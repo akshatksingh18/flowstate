@@ -7,7 +7,6 @@ Phases run in order; each ends at a gate Akshat confirms.
 The make-or-break check. Apple lists HealthKit as available to free developer accounts, but
 nobody documents whether Sideloadly keeps the entitlement when it signs with one.
 
-- [ ] Ask Akshat before creating the GitHub repository (public, so macOS minutes are free).
 - [ ] A minimal SwiftUI app: request read access (heart rate, HRV, sleep, steps, workouts) and
   write access (dietary energy, body mass), then show the latest value of each, with background
   delivery registered for one type.

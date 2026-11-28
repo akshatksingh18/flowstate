@@ -12,7 +12,8 @@ Planned; nothing is built yet.
 
 - No local Mac. Windows for editing; GitHub Actions macOS runners for project generation,
   builds, tests and simulator screenshots. Pin the Xcode version in the workflow.
-- The repository is meant to be public, so macOS minutes are free. Creating it needs Akshat's yes.
+- `origin` is the public <https://github.com/akshatksingh18/flowstate> (public, so macOS minutes
+  are free). Commits use the GitHub noreply address, set in this repo's local Git config.
 
 ## Signing and install
 

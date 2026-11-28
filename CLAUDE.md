@@ -37,7 +37,6 @@ phase 1), then mockups.
 - **Cloud builds:** there is no local Mac. Builds, tests and simulator screenshots run on GitHub
   Actions macOS. Every push passes the root GitHub privacy gate, and the repo carries no personal
   data, Apple team ID or local user paths.
-- **Ask first** before creating the GitHub repository, adding a dependency, or adding any network
-  request beyond the barcode lookup.
+- **Ask first** before adding a dependency or any network request beyond the barcode lookup.
 - Index every new working file under `## Files` in the same edit, and update the owning doc with
   each material change.
