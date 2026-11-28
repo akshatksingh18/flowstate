@@ -1,0 +1,20 @@
+# Xcode and Swift build output
+build/
+DerivedData/
+.build/
+*.xcuserstate
+xcuserdata/
+*.ipa
+*.dSYM.zip
+
+# Generated project (if XcodeGen is chosen)
+*.xcodeproj/
+*.xcworkspace/
+
+# Local-only notes, captures and handoffs: never pushed
+local/
+.handoff.md
+
+# OS
+.DS_Store
+Thumbs.db
