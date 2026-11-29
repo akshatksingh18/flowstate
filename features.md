@@ -19,6 +19,9 @@ body engines (0.3.0) and the score and maintenance formulas (0.4.0) exist withou
 - **Body and Progress:** weight (written to Apple Health), measurements, progress photos, goal
   phases and the Progress page.
 - **Trends:** each metric over 7 days, 30 days and 3 months.
+- **Settings** (Akshat's request), opened from Today: the week's first day (Monday by default),
+  used by the calorie bank, Strain's week and Body's week blocks, and his other preferences.
+  The proposed list is the mockups' Settings page (open in [todo.md](todo.md#open-decisions)).
 
 ## Added from the mockups
 

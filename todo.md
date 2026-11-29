@@ -51,8 +51,10 @@ Developer membership; the question is which free signer enables it on the App ID
   Default: the "Accepted" look; Jewel night, Jewel black, Forest night and Earth day (WHOOP
   light) sit beside it for comparison.
 - [x] Design accepted: the "Accepted" look in the mockups (the default), recorded in
-  [architecture.md](architecture.md#design); seven idea cards and the weekly calorie bank joined the scope
-  ([features.md](features.md#added-from-the-mockups)).
+  [architecture.md](architecture.md#design); seven idea cards and the weekly calorie bank
+  joined the scope ([features.md](features.md#added-from-the-mockups)).
+- [ ] Settings page mocked (week start, calorie bank spread, goals, sleep target, units, Health
+  writes, barcode lookup, backup, signing, diagnostics); waits on Akshat's review.
 
 ## 4. Features, in order
 
@@ -80,4 +82,4 @@ accepted mockup ideas.
 ## Open decisions
 
 - **Lift log in Health:** save each lift session as a strength workout in Apple Health or keep it
-  in-app only.
+  in-app only; the mocked Settings page makes it a switch, off by default.
