@@ -1,9 +1,10 @@
-# Score formulas (draft for review)
+# Score and maintenance formulas (draft for review)
 
-Proposed Recovery, Strain and Sleep formulas; nothing here is implemented. Once Akshat approves
-them, the accepted rules move to [architecture.md](../architecture.md), the code goes into
-`Scores/` and this file is removed. The starting point is WHOOP's code (`packages/analytics/`,
-`lib/compute/`), adjusted for Watch data. Its decisions are marked **Decision**.
+Proposed Recovery, Strain and Sleep formulas and the maintenance-calorie estimate; nothing here
+is implemented. Once Akshat approves them, the accepted rules move to
+[architecture.md](../architecture.md), the code goes into `Scores/` and this file is removed.
+The starting point is WHOOP's code (`packages/analytics/`, `lib/compute/`), adjusted for Watch
+data. Its decisions are marked **Decision**.
 
 ## Shared rules
 
@@ -112,6 +113,76 @@ rules inside each part are FlowState's own and are shown.
 Source for the 7 h adult floor behind the 6 h clamp and an 8 h default target: Watson et al.
 2015 ([doi](https://doi.org/10.5665/sleep.4716)).
 
+## Maintenance calories (kcal/day)
+
+Two labelled numbers: a **starting estimate** from day one, and **measured maintenance** from
+your own food log and weight once there are 14 days of them. The influencer analysis Akshat
+shared (a step-based multiplier, then a two-week adjustment) has the right shape; FlowState uses
+the same shape with measured inputs instead of a lookup table.
+
+### Starting estimate (Decision 6)
+
+estimate = BMR + walking + running + digestion
+
+- **BMR:** Mifflin–St Jeor, 10·kg + 6.25·cm − 5·age, +5 for men, −161 for women. kg is the
+  seven-day mean weigh-in (`BodyProgress.sevenDayMean`); height, age and sex come from
+  **Decision 3**. Without them there is no estimate, and the screen says what is missing.
+- **Walking:** 0.5 kcal per kg per km of the Watch's walking distance outside runs (ACSM's net
+  walking cost, 0.1 mL O₂/kg/m at about 5 kcal per litre). Measured distance already reflects
+  stride length, which is all a steps-per-mile figure corrects for.
+- **Running:** WHOOP's Method 1, 0.005·kg·(0.17·m run + 0.1·m walked inside the run + 0.9·m
+  climbed), from Watch running workouts. `WorkoutRecord` gains distance and climb for this.
+- **Digestion:** WHOOP's rule: 20% of protein kcal, 5% of carbohydrate, 0% of fat, capped at 20%
+  of the entry. 0 until food is logged.
+- **Lifting and other workouts** are not added; their estimate is shown beside it, as in WHOOP.
+
+On a synthetic day (80 kg, 178 cm, 30, man, 10,000 steps over 7.5 km, no run, 150 g protein,
+250 g carbohydrate, 80 g fat logged):
+
+| Method | kcal |
+|---|---|
+| BMR alone | 1,768 |
+| This estimate: 1,768 + 300 walking + 170 digestion | 2,238 |
+| Influencer table: 10,000 steps ≈ 4 miles → BMR × 1.3 (× 1.4 with his +0.1) | 2,298 (2,475) |
+| Old "lightly active" × 1.375 | 2,430 |
+| Ohkawara 2011, calorimeter, ~9,000 steps, PAL 1.42 | 2,510 |
+| Ohkawara 2011, free-living, ~10,000 steps, PAL 1.73 | 3,058 |
+
+What the influencer analysis gets right, and its limits:
+
+- Right: the 1.2–1.9 activity labels are vague, tying activity to a measured count is better,
+  and any estimate should be checked against weight after about two weeks.
+- A flat 100 kcal per mile ignores body weight. Net walking is about 0.5 kcal/kg/km, which is
+  100 kcal per mile only near 124 kg; at 80 kg it is about 64.
+- Its multipliers sit below the paper it cites. Ohkawara et al. measured PAL 1.42 at about 9,000
+  steps in a calorimeter, where the table gives about 1.3.
+- In free-living adults that paper found no significant link between steps and PAL: non-walking
+  activity mattered as much. Steps can't carry the whole activity term; only the log-and-weight
+  check below sees the rest. The "+0.1 for other stuff" is a guess at that gap.
+
+So the table is a conservative budgeting estimate, not a more accurate one, which is also what
+WHOOP's Budget is. Source: Ohkawara et al. 2011
+([PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC3245484)).
+
+### Measured maintenance (Decision 7)
+
+From day 14, over the last 28 days (at least 14):
+
+maintenance = mean intake on complete days − weight trend × E
+
+- **Intake:** kcal on days marked complete in the food diary; a day without the mark is left
+  out, since partial logs would make maintenance look low. At least 10 complete days.
+- **Weight trend:** the Theil–Sen slope of daily weights in kg per day, from at least 8 weigh-in
+  days spanning 14 or more. A median of pairwise slopes, so one salty dinner doesn't swing it.
+- **E, energy per kg:** 7,700 kcal/kg fits fat tissue, but lean people lose lower-density weight
+  (Hall 2008, [doi](https://doi.org/10.1038/sj.ijo.0803720)) and early change is partly water.
+  Until the window spans 42 days the screen shows the range over 4,858–7,700 kcal/kg (WHOOP's
+  envelope) and the slope's interval: "2,610 (2,480–2,740) from 24 logged days, 19 weigh-ins".
+- It replaces the estimate as the headline; the estimate stays beside it. The calorie goal
+  moves only as **Decision 8** says.
+- **Changes from WHOOP.** Walking uses measured distance instead of a per-step constant; the
+  food-and-weight calibration becomes the headline after 14 days instead of a side display.
+
 ## Decisions for Akshat
 
 1. **Recovery's resting heart rate.**
@@ -121,9 +192,9 @@ Source for the 7 h adult floor behind the 6 h clamp and an 8 h default target: W
    - **Only a rise counts against Recovery, and a drop is neutral** (recommended): a cold wrist
      is not a recovered body.
    - Or WHOOP's rule, where lower always counts as better.
-3. **Age and sex for Strain.**
-   - **Read date of birth and biological sex from Apple Health** (recommended): two more read
-     permissions, no typing.
+3. **Age, sex and height** (Strain and BMR).
+   - **Read date of birth, biological sex and height from Apple Health** (recommended): three
+     more read permissions, no typing.
    - Or entered once in Settings.
 4. **Sleep need.**
    - **A target you set, 8 h by default** (recommended): labelled as your target.
@@ -132,3 +203,16 @@ Source for the 7 h adult floor behind the 6 h clamp and an 8 h default target: W
 5. **Calibration.**
    - **Recovery appears after 14 nights** (recommended).
    - Or after 7 nights, sooner but noisier.
+6. **Starting maintenance estimate.**
+   - **BMR + walking distance + runs + digestion** (recommended), with Apple's active plus basal
+     energy shown beside it as Apple's number: conservative, and every part is shown.
+   - Or the influencer's step table (BMR × 1.2–1.6): simple, but blind to body weight and below
+     the paper it cites.
+   - Or Apple's active plus basal energy alone: it can't be split into parts.
+7. **Measured maintenance.**
+   - **Shown after 14 days of complete logs and weigh-ins, as the headline** (recommended).
+   - Or the estimate only.
+8. **The calorie goal.**
+   - **Stays as you typed it, with maintenance beside it** (recommended), as in WHOOP.
+   - Or every 14 days the app suggests a new goal from measured maintenance, which you accept or
+     ignore.
