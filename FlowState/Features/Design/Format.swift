@@ -62,10 +62,17 @@ enum Format {
         return day.start(calendar: calendar).formatted(style)
     }
 
-    /// "Mon".
-    static func weekday(_ day: Day, calendar: Calendar = .current, locale: Locale = .current) -> String {
-        let style = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone).weekday(.abbreviated)
+    /// "Mon", or "Monday" when `wide`.
+    static func weekday(_ day: Day, wide: Bool = false, calendar: Calendar = .current, locale: Locale = .current) -> String {
+        let style = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone).weekday(wide ? .wide : .abbreviated)
         return day.start(calendar: calendar).formatted(style)
+    }
+
+    /// "1st", "2nd", "3rd", "11th".
+    static func ordinal(_ value: Int) -> String {
+        let teen = (11...13).contains(value % 100)
+        let suffix = teen ? "th" : [1: "st", 2: "nd", 3: "rd"][value % 10] ?? "th"
+        return "\(value)\(suffix)"
     }
 
     /// The workout's name from its `HKWorkoutActivityType` raw value.

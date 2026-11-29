@@ -69,7 +69,7 @@ Accepted by Akshat from the phase 3 mockups (the "Accepted" look in
 
 ## Code map
 
-Dependencies point down: screens (`Features/`) → `Food/`, `Lifts/`, `Body/`, `Scores/` → `Health/`, `Store/` →
+Dependencies point down: screens (`Features/`) → `Food/`, `Lifts/`, `Body/`, `Workouts/`, `Scores/` → `Health/`, `Store/` →
 Foundation. In each domain, `*Models.swift` holds the values, `*Log.swift` the stored operations
 and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 `Tests/<Area>Tests.swift`.
@@ -96,10 +96,12 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Weight, measurements, photos, goal phases | `Body/BodyModels.swift`, `BodyLog.swift` |
 | Seven-day mean, week blocks, change, phase in force | `Body/BodyProgress.swift` |
 | Photo re-encoding and metadata stripping | `Body/ProgressPhotoEncoder.swift` |
+| Splits, best efforts, heart-rate zones, pace at the same heart rate | `Workouts/WorkoutModels.swift`, `WorkoutProgress.swift` |
+| One workout's distance, heart-rate and route samples, read when its page opens | `Health/WorkoutDetailReader.swift` |
 | Owned data the screens read (preferences, today's food, the weight); the week's first day, sleep target, bank spread | `App/ScreenData.swift`, `Store/Preferences.swift` |
 | Colours, type, panels, rings, meters, charts, number and time wording | `Features/Design/` (`Theme`, `Tone`, `Panel`, `Ring`, `Charts`, `Format`) |
 | Tabs, the floating dock, pages still to come | `Features/Root/` |
-| A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Today, Recovery, Strain, Sleep) |
+| A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Today, Recovery, Strain, Sleep; Train holds Workouts and its detail page) |
 | The diagnostic screen, opened from Today's gear | `Probe/` |
 
 ## Sync and storage
@@ -219,3 +221,23 @@ labelled on screen.
 - Lifting and other workouts' Apple energy, and Apple's active + basal energy, are shown beside
   it, never added: non-walking activity moves total energy as much as steps do
   ([Ohkawara 2011](https://pmc.ncbi.nlm.nih.gov/articles/PMC3245484)).
+
+## Workouts
+
+- Workouts are Apple's (the Workout app's records in Health); the page reads each one's samples
+  when it opens and stores nothing. Strain per workout comes from the Strain score.
+- Splits come from the cumulative distance samples, interpolated at each km; a last part under
+  50 m is dropped. Best efforts are the fastest stretch of the distance over any start.
+- Heart-rate zones are shares of heart-rate reserve (Karvonen) on the Strain anchors: Z1 below
+  60%, then 70, 80 and 90%. Each sample counts until the next, at most 30 s.
+- **Pace at the same heart rate**, a labelled estimate: each run's pace scaled to a reference
+  heart rate (the median run heart rate, nearest 5 bpm) as pace × (HR − rest) / (ref − rest),
+  weekly means over 8 weeks, shown from 2 weeks. On flat ground running VO2 above rest grows
+  with speed ([ACSM equation](https://www.depts.ttu.edu/ksm/_documents/grad/acsm_comps/6c-23-2013_HFI_Metabolic_Calculations.pdf)),
+  and %HRR tracks %VO2R ([Swain & Leutholtz 1997](https://scilit.net/publications/45f098e5d33c41d8d771ea66fe49d00e)).
+  That study was in cycling, and HRR drifts above VO2R in long efforts
+  ([2014](https://pubmed.ncbi.nlm.nih.gov/24376318/),
+  [Wynne 2023](https://jcep.kglmeridian.com/downloadpdf/view/journals/ceph/12/3/article-p65.pdf)),
+  so only 15–90 min runs with 80% heart-rate cover and 20 bpm above rest count; hills and heat
+  are not corrected.
+- The route is a drawn line with no map: map tiles would be a network request.

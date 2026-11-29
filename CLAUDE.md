@@ -9,8 +9,9 @@ data. No backend, account, telemetry or LLM calls.
 encrypted backup engine; 0.3.0 (build 3) the owned-data engines (food diary and barcode lookup,
 lift log, body tracking, Health write-back); 0.4.0 (build 4) the accepted Recovery, Strain, Sleep
 and maintenance formulas; 0.5.0 (build 5) the first screens in the accepted design (Today,
-Recovery, Strain, Sleep, the dock; other tabs are placeholders). Build 1 is installed (Impactor, HealthKit
-granted). The phase 1 gate waits on the Watch (todo.md).
+Recovery, Strain, Sleep, the dock); 0.6.0 (build 6) Workouts on the Train tab (Lifts, Food,
+Body and Trends are placeholders). Build 1 is installed (Impactor, HealthKit granted). The
+phase 1 gate waits on the Watch (todo.md).
 
 ## Files
 
@@ -30,9 +31,9 @@ granted). The phase 1 gate waits on the Watch (todo.md).
 - `project.yml` — XcodeGen spec: targets, bundle ID, version, Info.plist keys. CI generates the
   Xcode project from it; never commit a generated `.xcodeproj`.
 - `FlowState/` — app source: `App/`, `Health/` (HealthKit reads, sync, write-back), `Scores/`
-  (pure daily-input and score math), `Food/`, `Lifts/`, `Body/` (owned data and its rules), `Store/`
-  (SwiftData, backup, preferences), `Features/` (design system and screens), `Probe/` (diagnostic
-  screen); where each change goes is the
+  (pure daily-input and score math), `Food/`, `Lifts/`, `Body/` (owned data and its rules),
+  `Workouts/` (pure workout analysis), `Store/` (SwiftData, backup, preferences), `Features/`
+  (design system and screens), `Probe/` (diagnostic screen); where each change goes is the
   [code map](architecture.md#code-map). `Support/FlowState.entitlements` — HealthKit
   capabilities, applied by the CI ad-hoc signature.
 - `Tests/` — unit tests, run on the simulator in CI.
@@ -45,8 +46,8 @@ granted). The phase 1 gate waits on the Watch (todo.md).
 
 - One job per file, folders by domain. A new file joins the [code map](architecture.md#code-map)
   in the same change.
-- Dependencies point down only: screens → `Food/`, `Lifts/`, `Body/`, `Scores/` → `Health/`,
-  `Store/` → Foundation.
+- Dependencies point down only: screens → `Food/`, `Lifts/`, `Body/`, `Workouts/`, `Scores/` →
+  `Health/`, `Store/` → Foundation.
 - HealthKit only in `Health/` and `Probe/`. SwiftData only in `App/`, `Store/`, the `*Log.swift`
   files, `HealthSync` and `HealthWriteBack`. Models, `*Progress.swift` and `Scores/` import only
   Foundation and stay pure.

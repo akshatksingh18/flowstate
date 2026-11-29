@@ -36,4 +36,12 @@ final class FormatTests: XCTestCase {
         XCTAssertEqual(Format.activity(50), "Strength")
         XCTAssertEqual(Format.activity(9_999), "Workout")
     }
+
+    func testOrdinalsAndWeekdays() {
+        XCTAssertEqual([1, 2, 3, 4, 11, 12, 13, 21, 22, 103, 111].map(Format.ordinal),
+                       ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "103rd", "111th"])
+        let saturday = Day(year: 2026, month: 11, day: 28)
+        XCTAssertEqual(Format.weekday(saturday, calendar: TestCalendar.utc, locale: posix), "Sat")
+        XCTAssertEqual(Format.weekday(saturday, wide: true, calendar: TestCalendar.utc, locale: posix), "Saturday")
+    }
 }

@@ -1,0 +1,119 @@
+import Charts
+import SwiftUI
+
+/// Train's Workouts page: this week's and earlier workouts, bests and the pace trend.
+struct WorkoutsView: View {
+    let sync: HealthSync
+    let data: ScreenData
+
+    @State private var model: WorkoutsModel?
+    @State private var effort: WorkoutsModel.Effort?
+    @State private var effortError: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            if let model {
+                content(model)
+            } else {
+                ProgressView().frame(maxWidth: .infinity).padding(.top, 80)
+            }
+        }
+        .task(id: sync.revision) {
+            let model = WorkoutsModel.make(history: sync.history, profile: sync.profile, today: Day(.now), weekday: data.preferences.weekday)
+            self.model = model
+            do {
+                effort = WorkoutsModel.effort(try await WorkoutDetailReader.distances(model.effortRuns))
+                effortError = nil
+            } catch {
+                effortError = "Run distances couldn't be read from Health: \(error.localizedDescription)"
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func content(_ model: WorkoutsModel) -> some View {
+        if model.thisWeek.isEmpty && model.earlier.isEmpty {
+            Panel("Workouts") {
+                Text("No workouts yet. Runs, walks and other sessions recorded with Apple's Workout app appear here after the next sync.")
+                    .font(.system(size: 14)).foregroundStyle(Theme.text2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        if !model.thisWeek.isEmpty { list("This week", model.thisWeek) }
+        if !model.earlier.isEmpty { list("Earlier", model.earlier) }
+        bests(model)
+        if let trend = model.paceTrend { paceTrend(trend) }
+        if let effortError { Text(effortError).font(.caption).foregroundStyle(Theme.red) }
+    }
+
+    private func list(_ title: String, _ items: [WorkoutsModel.Item]) -> some View {
+        Panel(title, trailing: "strain", flush: true) {
+            ForEach(items.indices, id: \.self) { index in
+                let item = items[index]
+                NavigationLink(value: item.ref) {
+                    HStack(spacing: 8) {
+                        RowView(item: RowItem(item.label, sub: item.sub, value: item.strain.map { Format.number($0, digits: 1) } ?? "—"))
+                        Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.text2)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                if index < items.count - 1 { Rectangle().fill(Theme.line).frame(height: 1) }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func bests(_ model: WorkoutsModel) -> some View {
+        let items = bestItems(model)
+        if !items.isEmpty {
+            RowsPanel("Personal bests", footer: "From the last \(ScoreHistory.span) days of Health history.", items: items)
+        }
+    }
+
+    private func bestItems(_ model: WorkoutsModel) -> [RowItem] {
+        var items: [RowItem] = []
+        if let effort {
+            let sub = effort.latestRank.map { "Newest run: \($0 == 1 ? "fastest" : "\(Format.ordinal($0)) fastest")" }
+                ?? "Fastest stretch of any run"
+            items.append(RowItem("5 km", sub: sub, value: Format.elapsed(effort.best)))
+        }
+        if let longest = model.bests.longestRun {
+            items.append(RowItem("Longest run", sub: Format.shortDate(longest.day), value: Format.number(longest.metres / 1_000, digits: 1), unit: "km"))
+        }
+        if model.bests.bestMonthRuns > 0 {
+            items.append(RowItem("Runs this month", sub: "Best month: \(model.bests.bestMonthRuns)", value: "\(model.bests.runsThisMonth)",
+                                 viz: AnyView(MeterBar(fraction: Double(model.bests.runsThisMonth) / Double(model.bests.bestMonthRuns), color: Theme.strain, width: 60))))
+        }
+        return items
+    }
+
+    private func paceTrend(_ trend: WorkoutsModel.PaceTrend) -> some View {
+        let first = trend.weeks.first?.pace ?? 0
+        let last = trend.weeks.last?.pace ?? 0
+        return Panel("Pace at the same heart rate",
+                     footer: "Estimate: each run's pace scaled to \(Format.number(trend.reference)) bpm by heart rate above rest, weekly: \(Format.elapsed(first)) to \(Format.elapsed(last)) /km. Lower is fitter.") {
+            Chart(trend.weeks, id: \.weekStart) { week in
+                LineMark(x: .value("Week", week.weekStart.start()), y: .value("Pace", week.pace))
+                    .interpolationMethod(.monotone)
+                    .foregroundStyle(Theme.strain)
+                PointMark(x: .value("Week", week.weekStart.start()), y: .value("Pace", week.pace))
+                    .symbolSize(18)
+                    .foregroundStyle(Theme.strain)
+            }
+            .chartYScale(domain: .automatic(includesZero: false, reversed: true))
+            .chartXAxis { dayAxis() }
+            .chartYAxis {
+                AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { value in
+                    AxisGridLine().foregroundStyle(Theme.line)
+                    AxisValueLabel {
+                        if let seconds = value.as(Double.self) {
+                            Text(Format.elapsed(seconds)).font(.system(size: 10)).foregroundStyle(Theme.text2)
+                        }
+                    }
+                }
+            }
+            .frame(height: 130)
+        }
+    }
+}
