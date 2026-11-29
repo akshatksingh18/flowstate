@@ -28,6 +28,9 @@ phase 1 gate waits on the Watch (todo.md).
   `architecture.md`.
 - `mockups/phase3.html` — open in a browser to compare the phase 3 page mockups (synthetic data,
   switchable options); read before designing screens.
+- `mockups/body-flows.html` — the Body screens around the accepted Body page (weigh-in, the
+  weigh-in list, tape measurements, photos, comparing photos, the body goal), waiting on
+  Akshat's pick; delete once built.
 - `README.md` — public overview.
 - `project.yml` — XcodeGen spec: targets, bundle ID, version, Info.plist keys. CI generates the
   Xcode project from it; never commit a generated `.xcodeproj`.

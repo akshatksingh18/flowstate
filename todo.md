@@ -86,7 +86,8 @@ accepted mockup ideas.
   ([architecture.md](architecture.md#food), [lifts](architecture.md#lifts)); CI run pending.
 - [ ] On the phone: a barcode scan and lookup, the rest alert with the screen locked, and a
   session saved to Health as a strength workout.
-- [ ] Body and Progress.
+- [ ] Body and Progress: its flows are mocked in `mockups/body-flows.html`; build after Akshat
+  picks. A goal with a rate and end date adds those as optional fields to `GoalPhase`.
 - [ ] Trends.
 
 ## 5. Daily use
