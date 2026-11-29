@@ -1,0 +1,91 @@
+import XCTest
+@testable import FlowState
+
+final class DailyInputsTests: XCTestCase {
+    private let calendar = TestCalendar.utc
+    private let saturday = Day(year: 2026, month: 11, day: 28)
+
+    private func at(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date { TestCalendar.date(2026, 11, day, hour, minute) }
+    private func value(_ date: Date, _ number: Double) -> TimedValue { TimedValue(start: date, end: date, value: number) }
+
+    private func workout(_ start: Date) -> WorkoutRecord {
+        WorkoutRecord(activity: 37, start: start, end: start.addingTimeInterval(1_800), activeEnergy: 300, fromWatch: true)
+    }
+
+    private var fullDay: RawDay {
+        RawDay(
+            day: saturday,
+            sleep: [SleepSegment(start: at(27, 23), end: at(28, 7), stage: .core, fromWatch: true)],
+            heartRate: [value(at(27, 20), 70), value(at(28, 2), 50), value(at(28, 4), 54), value(at(28, 12), 90)],
+            sdnn: [value(at(28, 3), 40), value(at(28, 15), 80)],
+            beatSeries: [
+                BeatSeries(start: at(28, 1), beats: beats(Array(repeating: 1.0, count: 30))),
+                BeatSeries(start: at(28, 5), beats: beats(alternating(1.0, 1.05, count: 40))),
+                BeatSeries(start: at(28, 12), beats: beats(alternating(1.0, 1.1, count: 40))),
+            ],
+            restingHeartRate: [value(at(27, 8), 60), value(at(28, 8), 48)],
+            respiratoryRate: [value(at(28, 3), 14), value(at(28, 13), 20)],
+            wristTemperature: [TimedValue(start: at(27, 23, 30), end: at(28, 6, 30), value: -0.2)],
+            oxygenSaturation: [value(at(28, 4), 97)],
+            steps: 8_000,
+            activeEnergy: 450,
+            basalEnergy: 1_700,
+            exerciseMinutes: 35,
+            workouts: [workout(at(27, 17)), workout(at(28, 17))]
+        )
+    }
+
+    func testOvernightValuesComeFromInsideTheMainSleep() throws {
+        let inputs = DailyInputs(fullDay, calendar: calendar)
+        XCTAssertEqual(inputs.sleep?.asleepSeconds, 8 * 3600)
+        XCTAssertEqual(inputs.sleepingHeartRate, 52)
+        XCTAssertEqual(inputs.rmssdSeriesCount, 2)
+        XCTAssertEqual(try XCTUnwrap(inputs.overnightRMSSD), 25, accuracy: 1e-6)
+        XCTAssertEqual(inputs.overnightSDNN, 40)
+        XCTAssertEqual(inputs.respiratoryRate, 14)
+        XCTAssertEqual(inputs.wristTemperature, -0.2)
+        XCTAssertEqual(inputs.oxygenSaturation, 97)
+    }
+
+    func testDayValuesComeFromTheCalendarDay() throws {
+        let inputs = DailyInputs(fullDay, calendar: calendar)
+        XCTAssertEqual(inputs.restingHeartRate, 48)
+        XCTAssertEqual(inputs.heartRateSampleCount, 3)
+        XCTAssertEqual(try XCTUnwrap(inputs.meanHeartRate), 194.0 / 3, accuracy: 1e-9)
+        XCTAssertEqual(inputs.maxHeartRate, 90)
+        XCTAssertEqual(inputs.workouts.map(\.start), [at(28, 17)])
+        XCTAssertEqual(inputs.steps, 8_000)
+        XCTAssertTrue(inputs.hasData)
+    }
+
+    func testNoSleepLeavesOvernightValuesMissing() {
+        var raw = fullDay
+        raw.sleep = []
+        let inputs = DailyInputs(raw, calendar: calendar)
+        XCTAssertNil(inputs.sleep)
+        XCTAssertNil(inputs.overnightRMSSD)
+        XCTAssertEqual(inputs.rmssdSeriesCount, 0)
+        XCTAssertNil(inputs.overnightSDNN)
+        XCTAssertNil(inputs.sleepingHeartRate)
+        XCTAssertNil(inputs.respiratoryRate)
+        XCTAssertNil(inputs.wristTemperature)
+        XCTAssertNil(inputs.oxygenSaturation)
+        XCTAssertEqual(inputs.restingHeartRate, 48)
+    }
+
+    func testEmptyDayHasNoData() {
+        XCTAssertFalse(DailyInputs(RawDay(day: saturday), calendar: calendar).hasData)
+    }
+
+    func testRoundTripsThroughJSON() throws {
+        let inputs = DailyInputs(fullDay, calendar: calendar)
+        let decoded = try JSONDecoder().decode(DailyInputs.self, from: JSONEncoder().encode(inputs))
+        XCTAssertEqual(decoded, inputs)
+    }
+
+    func testMedian() {
+        XCTAssertEqual(DailyInputs.median([3, 1, 2]), 2)
+        XCTAssertEqual(DailyInputs.median([4, 1, 2, 3]), 2.5)
+        XCTAssertNil(DailyInputs.median([]))
+    }
+}

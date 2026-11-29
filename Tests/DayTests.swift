@@ -1,0 +1,42 @@
+import XCTest
+@testable import FlowState
+
+final class DayTests: XCTestCase {
+    private let calendar = TestCalendar.utc
+    private func date(_ day: Int, _ hour: Int) -> Date { TestCalendar.date(2026, 11, day, hour) }
+
+    func testKeyRoundTrips() {
+        let day = Day(year: 2026, month: 3, day: 7)
+        XCTAssertEqual(day.key, "2026-03-07")
+        XCTAssertEqual(Day(key: "2026-03-07"), day)
+        XCTAssertNil(Day(key: "2026-03"))
+        XCTAssertNil(Day(key: "not a day"))
+    }
+
+    func testOrderingAndAddingAcrossMonths() {
+        let end = Day(year: 2026, month: 11, day: 30)
+        XCTAssertEqual(end.adding(days: 1, calendar: calendar), Day(year: 2026, month: 12, day: 1))
+        XCTAssertEqual(Day(year: 2026, month: 12, day: 1).adding(days: -1, calendar: calendar), end)
+        XCTAssertLessThan(end, Day(year: 2026, month: 12, day: 1))
+    }
+
+    func testReadWindowStartsAtNoonTheDayBefore() {
+        let window = Day(year: 2026, month: 11, day: 28).readWindow(calendar: calendar)
+        XCTAssertEqual(window.start, date(27, 12))
+        XCTAssertEqual(window.end, date(29, 0))
+    }
+
+    func testMorningSampleAffectsTheDaysItTouches() {
+        let night = DateInterval(start: date(27, 23), end: date(28, 7))
+        XCTAssertEqual(Day.affected(by: night, calendar: calendar), [
+            Day(year: 2026, month: 11, day: 27), Day(year: 2026, month: 11, day: 28),
+        ])
+    }
+
+    func testAfternoonSampleAlsoAffectsTheNextDay() {
+        let afternoon = DateInterval(start: date(28, 10), end: date(28, 13))
+        XCTAssertEqual(Day.affected(by: afternoon, calendar: calendar), [
+            Day(year: 2026, month: 11, day: 28), Day(year: 2026, month: 11, day: 29),
+        ])
+    }
+}

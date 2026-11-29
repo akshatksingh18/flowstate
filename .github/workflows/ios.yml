@@ -88,8 +88,8 @@ jobs:
           lipo "$app/FlowState" -verify_arch arm64
           echo "APP_PATH=$app" >> "$GITHUB_ENV"
 
-      # Sideloadly re-signs with the free Personal Team. An unsigned binary carries no
-      # entitlements, so an ad-hoc signature records which capabilities the app needs.
+      # The signer (Impactor) re-signs with the free Personal Team and enables the capabilities
+      # it finds in this ad-hoc signature; an unsigned binary carries no entitlements.
       - name: Ad-hoc sign with the HealthKit entitlements and check the bundle
         run: |
           set -euo pipefail

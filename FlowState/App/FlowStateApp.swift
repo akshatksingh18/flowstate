@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 import UIKit
 
@@ -6,19 +7,34 @@ struct FlowStateApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @Environment(\.scenePhase) private var scenePhase
     private let probe = HealthProbe.shared
+    private let sync = HealthSync.shared
 
     var body: some Scene {
         WindowGroup {
-            ProbeView(probe: probe)
+            ProbeView(probe: probe, sync: sync, storeError: AppStore.error)
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await probe.refresh() } }
+            guard phase == .active else { return }
+            Task {
+                await sync.sync(reason: "app opened")
+                await probe.refresh()
+            }
         }
     }
 }
 
-/// HealthKit background delivery can launch the app with no scene, so the observer query is
-/// started here, at every launch, rather than from a view.
+/// The one store for the app. Built before any scene, because HealthKit background delivery can
+/// launch the app with no scene at all.
+@MainActor
+enum AppStore {
+    static let result = Result { try Persistence.makeContainer() }
+    static var container: ModelContainer? { try? result.get() }
+    static var error: String? {
+        if case .failure(let error) = result { return error.localizedDescription }
+        return nil
+    }
+}
+
 final class AppDelegate: NSObject, UIApplicationDelegate {
     func application(
         _ application: UIApplication,
@@ -27,7 +43,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         // Unit tests host the app in an unsigned simulator build, which has no HealthKit entitlement.
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return true }
         ProbeLog.markFirstLaunch()
-        HealthProbe.shared.startBackgroundObserver()
+        if let container = AppStore.container {
+            HealthSync.shared.start(container: container)
+        }
         return true
     }
 }

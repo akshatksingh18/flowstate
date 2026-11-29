@@ -1,8 +1,8 @@
 import Foundation
 
 /// What the signer granted this installed build, read from the provisioning profile inside the
-/// bundle. The phase 1 question is whether a free Personal Team profile made by Sideloadly carries
-/// the HealthKit entitlements; this answers it on the phone, whoever signed the app.
+/// bundle: whether the free Personal Team profile carries the HealthKit entitlements, and when it
+/// expires. It answers on the phone, whoever signed the app.
 ///
 /// Foundation only, so every rule here is testable from synthetic data.
 struct ProvisioningProfile: Equatable {

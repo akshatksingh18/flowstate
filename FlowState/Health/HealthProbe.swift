@@ -2,9 +2,9 @@ import Foundation
 import HealthKit
 import Observation
 
-/// Phase 1 HealthKit probe: asks for the read and write access FlowState will need, shows the
-/// latest value of each type, proves a write round-trips and registers background delivery for
-/// heart rate. It reports what happened and never fills a gap with a guess.
+/// Diagnostic HealthKit probe: asks for every read and write type in `HealthCatalog`, shows the
+/// latest value of the core types and proves a write round-trips. Background delivery and daily
+/// summaries belong to `HealthSync`. It reports what happened and never fills a gap with a guess.
 @MainActor
 @Observable
 final class HealthProbe {
@@ -17,32 +17,15 @@ final class HealthProbe {
 
     static let shared = HealthProbe()
 
-    static let readTypes: Set<HKObjectType> = [
-        HKQuantityType(.heartRate),
-        HKQuantityType(.heartRateVariabilitySDNN),
-        HKQuantityType(.restingHeartRate),
-        HKQuantityType(.stepCount),
-        HKQuantityType(.bodyMass),
-        HKCategoryType(.sleepAnalysis),
-        HKObjectType.workoutType(),
-    ]
-
-    static let shareTypes: Set<HKSampleType> = [
-        HKQuantityType(.dietaryEnergyConsumed),
-        HKQuantityType(.bodyMass),
-    ]
-
     let isAvailable = HKHealthStore.isHealthDataAvailable()
     private(set) var authorization = "Not requested yet"
     private(set) var rows: [Row] = []
     private(set) var writeResult = "Not tried yet"
-    private(set) var backgroundResult = "Not registered yet"
     private(set) var backgroundWakes = 0
     private(set) var lastBackgroundWake: Date?
     private(set) var isBusy = false
 
-    private let store = HKHealthStore()
-    private var observerStarted = false
+    private let store = HealthCatalog.store
 
     // MARK: Access
 
@@ -52,44 +35,17 @@ final class HealthProbe {
             return
         }
         do {
-            try await store.requestAuthorization(toShare: Self.shareTypes, read: Self.readTypes)
-            let write = Self.shareTypes
+            try await store.requestAuthorization(toShare: HealthCatalog.shareTypes, read: HealthCatalog.readTypes)
+            let write = HealthCatalog.shareTypes
                 .map { "\(Self.name(of: $0)) \(Self.describe(store.authorizationStatus(for: $0)))" }
                 .sorted()
                 .joined(separator: ", ")
             authorization = "Answered. Write: \(write). iOS never reports read access; it shows as data below."
-            await enableBackgroundDelivery()
+            await HealthSync.shared.enableBackgroundDelivery()
+            await HealthSync.shared.sync(reason: "access granted")
             await refresh()
         } catch {
             authorization = "Request failed: \(error.localizedDescription)"
-        }
-    }
-
-    // MARK: Background delivery
-
-    /// HealthKit wakes the app only for types with a live observer query, so this runs at every
-    /// launch, including background launches.
-    func startBackgroundObserver() {
-        guard isAvailable, !observerStarted else { return }
-        observerStarted = true
-        store.execute(Self.makeHeartRateObserver())
-        Task { await enableBackgroundDelivery() }
-    }
-
-    private func enableBackgroundDelivery() async {
-        do {
-            try await store.enableBackgroundDelivery(for: HKQuantityType(.heartRate), frequency: .hourly)
-            backgroundResult = "Registered for heart rate, at most hourly"
-        } catch {
-            backgroundResult = "Failed: \(error.localizedDescription)"
-        }
-    }
-
-    /// Built outside the main actor: HealthKit calls the handler on its own queue.
-    nonisolated private static func makeHeartRateObserver() -> HKObserverQuery {
-        HKObserverQuery(sampleType: HKQuantityType(.heartRate), predicate: nil) { _, completion, error in
-            if error == nil { ProbeLog.recordBackgroundWake() }
-            completion()
         }
     }
 
@@ -238,6 +194,10 @@ final class HealthProbe {
         switch type.identifier {
         case HKQuantityTypeIdentifier.bodyMass.rawValue: "Body weight"
         case HKQuantityTypeIdentifier.dietaryEnergyConsumed.rawValue: "Food energy"
+        case HKQuantityTypeIdentifier.dietaryProtein.rawValue: "Protein"
+        case HKQuantityTypeIdentifier.dietaryCarbohydrates.rawValue: "Carbs"
+        case HKQuantityTypeIdentifier.dietaryFatTotal.rawValue: "Fat"
+        case HKQuantityTypeIdentifier.dietaryFiber.rawValue: "Fiber"
         default: type.identifier
         }
     }

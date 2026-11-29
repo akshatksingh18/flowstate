@@ -1,9 +1,11 @@
 import SwiftUI
 
-/// The phase 1 diagnostic screen: a plain list of what signing granted and what Apple Health
-/// returned. Not product UI; the real screens wait for the phase 3 mockups.
+/// The diagnostic screen: what signing granted, what Apple Health returned and what the sync
+/// stored. Not product UI; the real screens wait for the phase 3 mockups.
 struct ProbeView: View {
     let probe: HealthProbe
+    let sync: HealthSync
+    let storeError: String?
     private let profile = ProvisioningProfile.installed()
 
     var body: some View {
@@ -13,10 +15,14 @@ struct ProbeView: View {
                 access
                 values
                 writing
-                background
+                syncing
+                daily
             }
             .navigationTitle("FlowState probe")
-            .refreshable { await probe.refresh() }
+            .refreshable {
+                await sync.sync(reason: "pulled to refresh")
+                await probe.refresh()
+            }
         }
     }
 
@@ -69,13 +75,52 @@ struct ProbeView: View {
         }
     }
 
-    private var background: some View {
-        Section("Background delivery") {
-            Text(probe.backgroundResult)
+    private var syncing: some View {
+        Section("Sync and background delivery") {
+            if let storeError {
+                Text("Store failed to open: \(storeError)").foregroundStyle(.red)
+            }
+            LabeledContent("Status", value: sync.isSyncing ? "Syncing…" : sync.status)
+            LabeledContent("Background delivery", value: sync.backgroundDelivery)
+            LabeledContent("Last sync", value: dateText(sync.lastSync))
             LabeledContent("Background wakes", value: "\(probe.backgroundWakes)")
             LabeledContent("Last wake", value: dateText(probe.lastBackgroundWake))
             LabeledContent("First launch", value: dateText(ProbeLog.firstLaunch()))
+            Button("Sync now") { Task { await sync.sync(reason: "button") } }
+                .disabled(sync.isSyncing)
         }
+    }
+
+    private var daily: some View {
+        Section("Daily inputs, last 7 stored days") {
+            if sync.recent.isEmpty {
+                Text("No stored days yet").foregroundStyle(.secondary)
+            }
+            ForEach(sync.recent, id: \.day) { inputs in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(inputs.day.key).font(.headline)
+                    Text(Self.summary(inputs)).font(.caption.monospaced()).foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    /// One line per measurement; a dash means Health had nothing for it.
+    private static func summary(_ inputs: DailyInputs) -> String {
+        func value(_ number: Double?, _ format: String) -> String {
+            number.map { String(format: format, $0) } ?? "–"
+        }
+        let sleep = inputs.sleep.map {
+            "\(value($0.asleepSeconds / 3_600, "%.1f")) h\($0.fromWatch ? "" : " (not Watch)")"
+        } ?? "–"
+        return [
+            "Sleep \(sleep), naps \(inputs.napCount)",
+            "RMSSD \(value(inputs.overnightRMSSD, "%.0f")) ms from \(inputs.rmssdSeriesCount) series, SDNN \(value(inputs.overnightSDNN, "%.0f")) ms",
+            "RHR \(value(inputs.restingHeartRate, "%.0f")), sleeping HR \(value(inputs.sleepingHeartRate, "%.0f")), resp \(value(inputs.respiratoryRate, "%.1f"))",
+            "Wrist temp \(value(inputs.wristTemperature, "%.2f")) °C, SpO2 \(value(inputs.oxygenSaturation, "%.0f")) %",
+            "Steps \(value(inputs.steps, "%.0f")), active \(value(inputs.activeEnergy, "%.0f")) kcal, exercise \(value(inputs.exerciseMinutes, "%.0f")) min",
+            "HR samples \(inputs.heartRateSampleCount), mean \(value(inputs.meanHeartRate, "%.0f")), max \(value(inputs.maxHeartRate, "%.0f")), workouts \(inputs.workouts.count)",
+        ].joined(separator: "\n")
     }
 
     private func expiryText(_ profile: ProvisioningProfile) -> String {

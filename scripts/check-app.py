@@ -4,7 +4,7 @@
 Usage: check-app.py <FlowState.app | FlowState.ipa>
 
 Fails unless the bundle has the expected identity and Health usage strings, carries exactly
-the HealthKit entitlements in its ad-hoc signature (so Sideloadly can see them), and ships no
+the HealthKit entitlements in its ad-hoc signature (so the signer enables them), and ships no
 provisioning profile, extensions or Watch app. Runs on macOS: it uses `codesign`.
 """
 import plistlib

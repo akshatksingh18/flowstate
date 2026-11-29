@@ -1,0 +1,138 @@
+import HealthKit
+import Observation
+import SwiftData
+import UIKit
+
+/// Keeps the daily summaries current with Apple Health. Every observed type has an observer query
+/// with background delivery, so new Watch data wakes the app; each sync asks the anchored queries
+/// what changed, recomputes the affected days and saves them. Opening the app always syncs too,
+/// because background wakes are an opportunity, not a promise. While the phone is locked, Health
+/// data is unreadable, so a sync waits for the next unlock.
+@MainActor
+@Observable
+final class HealthSync {
+    static let shared = HealthSync()
+
+    private(set) var status = "Not synced yet"
+    private(set) var backgroundDelivery = "Not registered yet"
+    private(set) var recent: [DailyInputs] = []
+    private(set) var isSyncing = false
+
+    private let store = HealthCatalog.store
+    private let state = SyncState()
+    private var container: ModelContainer?
+    private var observersStarted = false
+    private var rerunRequested = false
+
+    var lastSync: Date? { state.lastSync }
+
+    /// Called at every launch, including background launches with no scene: HealthKit only
+    /// wakes the app for types with a running observer query.
+    func start(container: ModelContainer) {
+        self.container = container
+        loadRecent()
+        guard HKHealthStore.isHealthDataAvailable(), !observersStarted else { return }
+        observersStarted = true
+        for entry in HealthCatalog.observed {
+            store.execute(Self.makeObserver(entry.type))
+        }
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil, queue: .main
+        ) { _ in
+            Task { @MainActor in await HealthSync.shared.sync(reason: "phone unlocked") }
+        }
+        Task { await enableBackgroundDelivery() }
+    }
+
+    func enableBackgroundDelivery() async {
+        var failed: [String] = []
+        for entry in HealthCatalog.observed {
+            do {
+                try await store.enableBackgroundDelivery(for: entry.type, frequency: entry.frequency)
+            } catch {
+                failed.append(entry.type.identifier)
+            }
+        }
+        backgroundDelivery = failed.isEmpty
+            ? "Registered for \(HealthCatalog.observed.count) types"
+            : "Failed for \(failed.count) of \(HealthCatalog.observed.count) types"
+    }
+
+    /// Built outside the main actor: HealthKit calls the handler on its own queue. HealthKit
+    /// expects `completion` once the work is done; it backs off if it is never called.
+    nonisolated private static func makeObserver(_ type: HKSampleType) -> HKObserverQuery {
+        HKObserverQuery(sampleType: type, predicate: nil) { _, completion, error in
+            guard error == nil else { completion(); return }
+            Task { @MainActor in
+                if UIApplication.shared.applicationState == .background { ProbeLog.recordBackgroundWake() }
+                await HealthSync.shared.sync(reason: "Health update")
+                completion()
+            }
+        }
+    }
+
+    /// Syncs now, or once more after the sync already running, so overlapping wakes never run
+    /// two syncs at the same time.
+    func sync(reason: String) async {
+        guard let container else { return }
+        if isSyncing {
+            rerunRequested = true
+            return
+        }
+        isSyncing = true
+        defer { isSyncing = false }
+        repeat {
+            rerunRequested = false
+            await runOnce(reason: reason, context: container.mainContext)
+        } while rerunRequested
+    }
+
+    private func runOnce(reason: String, context: ModelContext) async {
+        guard UIApplication.shared.isProtectedDataAvailable else {
+            status = "Waiting for the phone to unlock"
+            return
+        }
+        let summaries = SummaryStore(context: context)
+        let today = Day(.now)
+        let epoch = state.epoch()
+        let firstDay = Day(epoch)
+        var dirty: Set<Day> = [today, today.adding(days: -1)]
+        var anchors: [(HKSampleType, HKQueryAnchor)] = []
+        do {
+            dirty.formUnion(try summaries.outdatedDays())
+            let since = HKQuery.predicateForSamples(withStart: epoch, end: nil)
+            for entry in HealthCatalog.observed {
+                let result = try await HKAnchoredObjectQueryDescriptor(
+                    predicates: [.sample(type: entry.type, predicate: since)],
+                    anchor: state.anchor(for: entry.type)
+                ).result(for: store)
+                for sample in result.addedSamples {
+                    dirty.formUnion(Day.affected(by: DateInterval(start: sample.startDate, end: max(sample.startDate, sample.endDate))))
+                }
+                // A deletion carries no date, so the recent fortnight is recomputed.
+                if !result.deletedObjects.isEmpty {
+                    dirty.formUnion((0..<14).map { today.adding(days: -$0) })
+                }
+                anchors.append((entry.type, result.newAnchor))
+            }
+            let days = dirty.filter { $0 >= firstDay && $0 <= today }.sorted(by: >)
+            for day in days {
+                try summaries.save(DailyInputs(try await HealthReader.rawDay(day, store: store)))
+            }
+            // Anchors move only after every affected day is saved, so an interrupted sync repeats.
+            for (type, anchor) in anchors { state.setAnchor(anchor, for: type) }
+            state.markSynced()
+            status = "Synced \(days.count) day\(days.count == 1 ? "" : "s") (\(reason))"
+            loadRecent()
+        } catch let error as HKError where error.code == .errorDatabaseInaccessible {
+            status = "Waiting for the phone to unlock"
+        } catch {
+            status = "Sync failed: \(error.localizedDescription)"
+        }
+    }
+
+    private func loadRecent() {
+        guard let container else { return }
+        recent = (try? SummaryStore(context: container.mainContext).recent(limit: 7)) ?? []
+    }
+}

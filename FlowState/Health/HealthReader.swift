@@ -1,0 +1,115 @@
+import HealthKit
+
+/// Reads one day's window from Apple Health into a `RawDay` of plain values. Types without read
+/// access simply come back empty; iOS never says which reads were refused.
+enum HealthReader {
+    private static let bpm = HKUnit.count().unitDivided(by: .minute())
+
+    static func rawDay(_ day: Day, store: HKHealthStore = HealthCatalog.store, calendar: Calendar = .current) async throws -> RawDay {
+        let window = day.readWindow(calendar: calendar)
+        let dayInterval = DateInterval(
+            start: day.start(calendar: calendar),
+            end: day.adding(days: 1, calendar: calendar).start(calendar: calendar)
+        )
+        var raw = RawDay(day: day)
+        raw.sleep = try await sleep(window, store)
+        raw.heartRate = try await values(.heartRate, bpm, window, store)
+        raw.sdnn = try await values(.heartRateVariabilitySDNN, .secondUnit(with: .milli), window, store)
+        raw.beatSeries = try await beatSeries(window, store)
+        raw.restingHeartRate = try await values(.restingHeartRate, bpm, dayInterval, store)
+        raw.respiratoryRate = try await values(.respiratoryRate, bpm, window, store)
+        raw.wristTemperature = try await values(.appleSleepingWristTemperature, .degreeCelsius(), window, store)
+        raw.oxygenSaturation = try await values(.oxygenSaturation, .percent(), window, store).map {
+            TimedValue(start: $0.start, end: $0.end, value: $0.value * 100)
+        }
+        raw.steps = try await sum(.stepCount, .count(), dayInterval, store)
+        raw.activeEnergy = try await sum(.activeEnergyBurned, .kilocalorie(), dayInterval, store)
+        raw.basalEnergy = try await sum(.basalEnergyBurned, .kilocalorie(), dayInterval, store)
+        raw.exerciseMinutes = try await sum(.appleExerciseTime, .minute(), dayInterval, store)
+        raw.workouts = try await workouts(dayInterval, store)
+        return raw
+    }
+
+    private static func overlapping(_ interval: DateInterval) -> NSPredicate {
+        HKQuery.predicateForSamples(withStart: interval.start, end: interval.end)
+    }
+
+    private static func values(
+        _ id: HKQuantityTypeIdentifier, _ unit: HKUnit, _ interval: DateInterval, _ store: HKHealthStore
+    ) async throws -> [TimedValue] {
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.quantitySample(type: HKQuantityType(id), predicate: overlapping(interval))],
+            sortDescriptors: [SortDescriptor(\.startDate)]
+        )
+        return try await descriptor.result(for: store).map {
+            TimedValue(start: $0.startDate, end: $0.endDate, value: $0.quantity.doubleValue(for: unit))
+        }
+    }
+
+    /// Day total from a statistics query, which deduplicates overlapping iPhone and Watch samples.
+    private static func sum(
+        _ id: HKQuantityTypeIdentifier, _ unit: HKUnit, _ interval: DateInterval, _ store: HKHealthStore
+    ) async throws -> Double? {
+        let descriptor = HKStatisticsQueryDescriptor(
+            predicate: .quantitySample(type: HKQuantityType(id), predicate: overlapping(interval)),
+            options: .cumulativeSum
+        )
+        return try await descriptor.result(for: store)?.sumQuantity()?.doubleValue(for: unit)
+    }
+
+    private static func sleep(_ interval: DateInterval, _ store: HKHealthStore) async throws -> [SleepSegment] {
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.categorySample(type: HKCategoryType(.sleepAnalysis), predicate: overlapping(interval))],
+            sortDescriptors: [SortDescriptor(\.startDate)]
+        )
+        return try await descriptor.result(for: store).compactMap { sample in
+            guard let stage = stage(sample.value) else { return nil }
+            return SleepSegment(start: sample.startDate, end: sample.endDate, stage: stage, fromWatch: HealthCatalog.isWatch(sample))
+        }
+    }
+
+    private static func stage(_ value: Int) -> SleepSegment.Stage? {
+        switch HKCategoryValueSleepAnalysis(rawValue: value) {
+        case .inBed: .inBed
+        case .awake: .awake
+        case .asleepCore: .core
+        case .asleepDeep: .deep
+        case .asleepREM: .rem
+        case .asleepUnspecified: .unspecified
+        default: nil
+        }
+    }
+
+    private static func beatSeries(_ interval: DateInterval, _ store: HKHealthStore) async throws -> [BeatSeries] {
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.sample(type: HKSeriesType.heartbeat(), predicate: overlapping(interval))],
+            sortDescriptors: [SortDescriptor(\.startDate)]
+        )
+        var series: [BeatSeries] = []
+        for case let sample as HKHeartbeatSeriesSample in try await descriptor.result(for: store) {
+            var beats: [HeartRateVariability.Beat] = []
+            for try await beat in HKHeartbeatSeriesQueryDescriptor(sample).results(for: store) {
+                beats.append(.init(time: beat.timeIntervalSinceStart, precededByGap: beat.precededByGap))
+            }
+            series.append(BeatSeries(start: sample.startDate, beats: beats))
+        }
+        return series
+    }
+
+    private static func workouts(_ interval: DateInterval, _ store: HKHealthStore) async throws -> [WorkoutRecord] {
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.workout(overlapping(interval))],
+            sortDescriptors: [SortDescriptor(\.startDate)]
+        )
+        return try await descriptor.result(for: store).map { workout in
+            WorkoutRecord(
+                activity: workout.workoutActivityType.rawValue,
+                start: workout.startDate,
+                end: workout.endDate,
+                activeEnergy: workout.statistics(for: HKQuantityType(.activeEnergyBurned))?
+                    .sumQuantity()?.doubleValue(for: .kilocalorie()),
+                fromWatch: HealthCatalog.isWatch(workout)
+            )
+        }
+    }
+}

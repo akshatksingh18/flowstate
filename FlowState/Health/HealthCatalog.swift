@@ -1,0 +1,52 @@
+import HealthKit
+
+/// Every Apple Health type FlowState reads or writes, asked for in one permission sheet so later
+/// features need no second prompt, and the types whose changes trigger a sync.
+enum HealthCatalog {
+    /// One store for the whole app, as Apple recommends.
+    static let store = HKHealthStore()
+
+    static let quantityReads: [HKQuantityTypeIdentifier] = [
+        .heartRate, .heartRateVariabilitySDNN, .restingHeartRate, .respiratoryRate,
+        .appleSleepingWristTemperature, .oxygenSaturation, .vo2Max, .heartRateRecoveryOneMinute,
+        .stepCount, .distanceWalkingRunning, .activeEnergyBurned, .basalEnergyBurned, .appleExerciseTime,
+        .bodyMass, .dietaryEnergyConsumed, .dietaryProtein, .dietaryCarbohydrates, .dietaryFatTotal, .dietaryFiber,
+    ]
+
+    static let quantityWrites: [HKQuantityTypeIdentifier] = [
+        .dietaryEnergyConsumed, .dietaryProtein, .dietaryCarbohydrates, .dietaryFatTotal, .dietaryFiber, .bodyMass,
+    ]
+
+    static var readTypes: Set<HKObjectType> {
+        var types: Set<HKObjectType> = Set(quantityReads.map { HKQuantityType($0) })
+        types.insert(HKCategoryType(.sleepAnalysis))
+        types.insert(HKObjectType.workoutType())
+        types.insert(HKSeriesType.workoutRoute())
+        types.insert(HKSeriesType.heartbeat())
+        return types
+    }
+
+    static var shareTypes: Set<HKSampleType> { Set(quantityWrites.map { HKQuantityType($0) }) }
+
+    /// Types that change a day's inputs. Frequent types wake the app at most hourly; sparse ones
+    /// (a night's sleep, a workout, a daily value) as soon as iOS allows.
+    static let observed: [(type: HKSampleType, frequency: HKUpdateFrequency)] = [
+        (HKCategoryType(.sleepAnalysis), .immediate),
+        (HKObjectType.workoutType(), .immediate),
+        (HKSeriesType.heartbeat(), .immediate),
+        (HKQuantityType(.heartRateVariabilitySDNN), .immediate),
+        (HKQuantityType(.restingHeartRate), .immediate),
+        (HKQuantityType(.respiratoryRate), .immediate),
+        (HKQuantityType(.appleSleepingWristTemperature), .immediate),
+        (HKQuantityType(.oxygenSaturation), .immediate),
+        (HKQuantityType(.heartRate), .hourly),
+        (HKQuantityType(.stepCount), .hourly),
+        (HKQuantityType(.activeEnergyBurned), .hourly),
+        (HKQuantityType(.basalEnergyBurned), .hourly),
+        (HKQuantityType(.appleExerciseTime), .hourly),
+    ]
+
+    static func isWatch(_ sample: HKSample) -> Bool {
+        sample.sourceRevision.productType?.hasPrefix("Watch") == true
+    }
+}
