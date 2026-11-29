@@ -15,7 +15,7 @@ data. Its decisions are marked **Decision**.
   MAD × 1.4826, which robust z-scores need; when MAD is 0 it falls back to mean and SD.
 - **Source check before coding.** A rule taken from WHOOP is checked against published
   research or Apple's documentation first, and replaced or flagged if it doesn't hold. The
-  maintenance section is checked; [Still to check](#still-to-check) has the rest.
+  maintenance section and the [source check](#source-check) record the results.
 - No population default is ever shown as a personal number. A score without enough data says
   what it is waiting for ("Recovery: 9 of 14 nights").
 
@@ -31,13 +31,13 @@ For day D, from the main sleep that ended on D.
 | Respiratory rate | overnight mean | 0.12 | lower (**Decision 2**) |
 | Wrist temperature | Apple's nightly value | 0.08 | lower (**Decision 2**) |
 
-1. Each input gets a robust z-score against its own last 30 nights and is oriented so that +
-   means good for recovery.
+1. Each input gets a robust z-score against its own prior nights (**Decision 9**) and is
+   oriented so that + means good for recovery.
 2. The composite is z = Σ wᵢ·zᵢ / Σ wᵢ, summed over the inputs present. Missing inputs drop
    out and the other weights renormalise; nothing is filled in.
 3. Score = 100 / (1 + e^(−z)). A night like your usual scores 50, ±1 z scores 73 or 27, and
    ±2 z scores 88 or 12.
-4. Bands: green 67 and up, yellow 34–66, red 33 and below (WHOOP's bands).
+4. Bands: **Decision 8**.
 5. **Gates.**
    - HRV is required, from at least 2 heartbeat series inside the main sleep.
    - Each input is used only once it has 14 baseline nights (**Decision 5**).
@@ -47,7 +47,7 @@ For day D, from the main sleep that ended on D.
    - HRV is required: without it, one input would carry the score.
    - The resting heart rate comes from the Watch's samples during sleep (WHOOP used its 1 Hz
      lowest 30 min).
-   - Weights, mapping and bands are kept.
+   - Weights and mapping are kept; bands and baseline follow the source check.
 
 Sources: whole-night ln RMSSD against a rolling personal baseline follows Plews et al. 2013
 ([doi](https://doi.org/10.1007/s40279-013-0071-8)); WHOOP's input set is described in its
@@ -102,7 +102,8 @@ rules inside each part are FlowState's own and are shown.
 | Bedtime consistency | 30 | sleep onset within 15 min of the median of the prior 13 nights | 150 min or more away |
 | Interruptions | 20 | 10 min awake or less after falling asleep | 70 min or more awake |
 
-- **Need for night N.** Base need + ¼ × sleep debt − naps on day N, clamped to 6–11 h.
+- **Need for night N.** Base need + ¼ × sleep debt − naps on day N, clamped to 6–11 h at
+  ages 18–25 and 6–10 h from 26 (source check).
   - Base need comes from **Decision 4**.
   - Sleep debt is Σ max(0, base need − asleep) over the last 7 nights.
   - WHOOP's repayment rule is kept: a quarter of the debt per night.
@@ -113,7 +114,7 @@ rules inside each part are FlowState's own and are shown.
 - **Changes from WHOOP.** WHOOP's sleep performance was asleep ÷ need alone. Consistency and
   interruptions are added, and the need is an explicit target instead of WHOOP's noisy estimate.
 
-Source for the 7 h adult floor behind the 6 h clamp and an 8 h default target: Watson et al.
+Source for the 7 h adult floor and an 8 h default target: Watson et al.
 2015 ([doi](https://doi.org/10.5665/sleep.4716)).
 
 ## Maintenance calories (kcal/day)
@@ -180,35 +181,64 @@ The influencer analysis Akshat shared, checked:
 
 Source: Ohkawara et al. 2011 ([PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC3245484)).
 
-## Still to check
+## Source check
 
-WHOOP's own choices. Each is checked against published sources before it is coded. Done so far:
+Every rule taken from WHOOP, checked against published sources. "FlowState's own" means no
+published source exists; the rule stays only with its reason, and the screen labels it.
 
-- **Recovery weights:** no published weighting exists. A review of 14 composite wearable scores
-  found them neither transparent nor validated, and warned that sleep and HRV double count,
-  since a short night lowers HRV ([2025 review](https://doi.org/10.1515/teb-2025-0001)). The
-  weights stay FlowState's own, are shown on screen, and the sleep weight is open to lowering.
-- **Recovery baseline and day value:** HRV guidance compares a 7-day rolling mean of ln RMSSD
-  with the personal normal range, which tracks adaptation better than one night
-  ([AIS guide](https://www.ais.gov.au/__data/assets/pdf_file/0013/1130260/HRV-BPG_FINAL.pdf));
-  baselines of 40–60 days are common. HRV-guided training trials set the normal range per person
-  ([Vesterinen 2016](https://pubmed.ncbi.nlm.nih.gov/26909534/)). Open: a 7-day mean beside the
-  nightly value, and a longer baseline than 30 nights.
+**Recovery**
+
+- **Input weights:** FlowState's own. A review of 14 composite wearable scores found none
+  transparent or validated, and warned that sleep and HRV double count, since a short night
+  lowers HRV ([2025 review](https://doi.org/10.1515/teb-2025-0001)). The weights are shown on
+  screen; the +1 z cap on a long night is kept for that reason.
+- **Baseline length:** HRV practice uses 40–60 days and a personal normal range, not 30 nights
+  ([AIS guide](https://www.ais.gov.au/__data/assets/pdf_file/0013/1130260/HRV-BPG_FINAL.pdf);
+  [Vesterinen 2016](https://pubmed.ncbi.nlm.nih.gov/26909534/)) (**Decision 9**). A 7-day mean
+  of ln RMSSD tracks adaptation better than one night, so the screen shows it beside the score.
+- **0–100 map:** the logistic curve is display only, with no source; any curve that keeps the
+  order would do. It stays because 50 means "a usual night".
+- **Bands:** WHOOP's 67/34 have no source. Research reads a change as meaningful only when it is
+  larger than the smallest worthwhile change, about 3% for HRV and 2% for resting HR
+  ([Buchheit 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC3936188)), so yellow should be the
+  personal normal range (**Decision 8**).
 - **Respiratory rate and temperature:** studied as illness signals, where a rise is what matters
   ([challenge-cohort study](https://pmc.ncbi.nlm.nih.gov/articles/PMC8482058)); one small cohort
   saw no skin-temperature change ([CEDiD](https://pmc.ncbi.nlm.nih.gov/articles/PMC11973797/)).
   This supports Decision 2's rise-only rule and their low weights.
-- **Strain's Banister weighting:** the coefficients are widely reproduced, but the weighting is
-  called somewhat arbitrary and Banister TRIMP retested poorly (15.6% CV) in one validity study
-  ([review](https://export.arxiv.org/pdf/2503.14841)). It was built for exercise sessions, not a
-  whole waking day.
-- **Watch heart-rate sampling:** Apple says the newest Watches measure as often as every 5 s all
-  day ([Apple](https://support.apple.com/en-us/120277)); older models' daytime rate is not
+
+**Strain**
+
+- **Banister weighting:** the coefficients are widely reproduced, but the weighting is called
+  somewhat arbitrary and Banister TRIMP retested poorly (15.6% CV) in one validity study
+  ([review](https://export.arxiv.org/pdf/2503.14841)). It was built for exercise sessions, so on
+  screen Strain is an index, not a measured cost.
+- **Quiet-waking subtraction:** supported in principle. The flex heart-rate method, standard for
+  free-living energy since the late 1980s, treats heart rate below a personal flex point as
+  resting, because heart rate barely tracks energy at light activity
+  ([Ceesay 1989](https://www.cambridge.org/core/product/identifier/S0007114589000267/type/journal_article)). The 0.40 cap is FlowState's own.
+- **Scale:** WHOOP says only that Strain is logarithmic, inspired by Borg's exertion scale, and
+  that 21 would take 24 hours at max heart rate
+  ([WHOOP](https://www.whoop.com/thelocker/how-does-whoop-strain-work-101)). The 400 cap and
+  curvature 15 are FlowState's own display calibration; the screen calls it FlowState's Strain
+  and claims no match with WHOOP's.
+- **Watch sampling:** Apple says the newest Watches measure as often as every 5 s all day
+  ([Apple](https://support.apple.com/en-us/120277)); older models' daytime rate is not
   published, so the 10 min cover is checked on Akshat's Watch in the phase 1 probe.
 
-Not yet checked (searches hit a usage limit): Recovery's logistic map, 67/34 bands and +1 z
-sleep cap; Strain's quiet-waking subtraction, 0.40 cap, 400 cap and curvature 15; Sleep's
-quarter-of-debt repayment, 7-night debt window and 6–11 h clamp.
+**Sleep**
+
+- **Repaying a quarter of the debt per night:** consistent with research, not derived from it.
+  One hour of sleep debt took about four days of extended sleep to repay
+  ([Kitamura 2016](https://doi.org/10.1038/srep35812)); one 10-hour night after five 4-hour
+  nights did not fully recover ([Banks 2010](https://pubmed.ncbi.nlm.nih.gov/20815182/)); some
+  measures were still impaired after three recovery nights
+  ([Belenky 2003](https://pubmed.ncbi.nlm.nih.gov/12603781/)). The 7-night window is FlowState's
+  own.
+- **Clamp on need:** replaced. The National Sleep Foundation recommends 7–9 h for adults and
+  calls 6 h up to 11 h (ages 18–25) or 10 h (26–64) "may be appropriate"
+  ([Hirshkowitz 2015](https://pubmed.ncbi.nlm.nih.gov/29073412/)), so the clamp follows age. The
+  upper bounds were read from fragments of the paper's table; confirm them when coding.
 
 ## Decisions for Akshat
 
@@ -240,3 +270,10 @@ quarter-of-debt repayment, 7-night debt window and 6–11 h clamp.
    - **c = 0.2, about 1 kcal/kg/km** (recommended): the measured average.
    - Or WHOOP's c = 0.17 (0.85 kcal/kg/km): Akshat's deliberately conservative budget, about 15%
      below the measured average.
+8. **Recovery bands.**
+   - **Yellow is your normal range, within ±0.5 z of usual** (recommended): green 62 and up, red
+     38 and below. A change inside it is smaller than research treats as meaningful.
+   - Or WHOOP's 67/34 (about ±0.7 z).
+9. **Recovery baseline.**
+   - **Up to 60 prior nights** (recommended): the HRV norm; still usable from 14.
+   - Or 30 nights: follows recent change faster, but noisier.
