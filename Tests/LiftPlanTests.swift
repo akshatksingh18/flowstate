@@ -13,7 +13,7 @@ final class LiftPlanTests: XCTestCase {
     }
 
     private func session(_ split: LiftSplit?, at date: Date, sets: Int = 1, name: String = "Bench press") -> LiftWorkout {
-        let lifts = (0..<sets).map { LiftSet(reps: 8, load: 60, completedAt: date) }
+        let lifts = (0..<sets).map { _ in LiftSet(reps: 8, load: 60, completedAt: date) }
         return LiftWorkout(startedAt: date, endedAt: date.addingTimeInterval(3_600),
                            exercises: [LiftExercise(name: name, loadMode: .platesPerSide, unit: .kg, sets: lifts)],
                            splitID: split?.id, splitName: split?.name)
