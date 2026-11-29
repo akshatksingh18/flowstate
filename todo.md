@@ -54,7 +54,8 @@ Developer membership; the question is which free signer enables it on the App ID
 The food, lift and body engines exist (0.3.0); each feature adds its designed screens.
 
 - [x] Recovery, Strain, Sleep and maintenance formulas accepted, source-checked and coded with
-  tests in 0.4.0 ([architecture.md](architecture.md#scores)); the probe shows them per day.
+  tests in 0.4.0 ([architecture.md](architecture.md#scores)); the probe shows them per day
+  (commit `6a51d9f`, run `46265967795`, 118 tests green, artifact `flowstate-ipa-5`).
 - [ ] With the Watch: the scores' waiting states clear on schedule (14 nights, 7 quiet days)
   and the 10 min heart-rate cover holds on Akshat's Watch.
 - [ ] Today, Recovery, Strain, Sleep screens.
