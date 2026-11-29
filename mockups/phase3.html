@@ -236,9 +236,10 @@ const OPTIONS = [
   ["tabbar", "Tab bar", [["bar", "Standard"], ["dock", "Floating dock"]]],
   ["nav", "Tabs", [["five", "Today · Workouts · Food · Lifts · Body"], ["train", "Today · Train · Food · Body · Trends"]]],
   ["data", "Data", [["ready", "Full history"], ["first", "First week"]]],
-  ["ideas", "Idea cards", [["on", "Show"], ["off", "Hide"]]],
+  ["ideas", "Idea cards", [["rec", "Recommended"], ["on", "All"], ["off", "None"]]],
 ];
 const LOOKS = [
+  ["picked", "Akshat's pick", { style: "panel", palette: "jewelblack", today: "stack", score: "ring", bands: "band", fx: "flat", bg: "mesh", type: "mono", tabbar: "dock", nav: "train", ideas: "rec" }],
   ["jewelnight", "Jewel night (WHOOP in dark)", { style: "panel", palette: "jewelnight", today: "stack", score: "ring", bands: "band", fx: "flat", bg: "top", type: "default", tabbar: "bar" }],
   ["jewelblack", "Jewel black", { style: "panel", palette: "jewelblack", today: "stack", score: "ring", bands: "band", fx: "flat", bg: "top", type: "default", tabbar: "bar" }],
   ["forest", "Forest night", { style: "panel", palette: "forest", today: "stack", score: "ring", bands: "band", fx: "flat", bg: "top", type: "default", tabbar: "bar" }],
@@ -252,8 +253,8 @@ const LOOKS = [
   ["nebula", "Nebula", { style: "glass", palette: "nebula", today: "bento", score: "gauge", bands: "own", fx: "glow", bg: "mesh", type: "condensed", tabbar: "dock" }],
   ["graphite", "Graphite", { style: "instr", palette: "graphite", today: "timeline", score: "number", bands: "band", fx: "flat", bg: "plain", type: "mono", tabbar: "bar" }],
 ];
-const S = Object.assign({ nav: "five", data: "ready", ideas: "on", metric: "HRV", range: 30, open: true }, LOOKS[0][2]);
-try { Object.assign(S, JSON.parse(localStorage.getItem("flowstate-mockups-v4") || "{}")); } catch (e) {}
+const S = Object.assign({ nav: "five", data: "ready", ideas: "rec", metric: "HRV", range: 30, open: true }, LOOKS[0][2]);
+try { Object.assign(S, JSON.parse(localStorage.getItem("flowstate-mockups-v5") || "{}")); } catch (e) {}
 
 // ---------- helpers ----------
 const ready = () => S.data === "ready";
@@ -362,7 +363,8 @@ function rows(title, items, o = {}) {
   }
   return panel(title, items.map(row).join(""), { flush: true, right: o.right, foot: o.foot });
 }
-const idea = (title, body, o = {}) => S.ideas === "on" ? panel(title, `<div class="itag">Idea · not in scope yet</div>${body}`, o) : "";
+const IDEAS_REC = ["Eaten, goal and burn on one line", "Records and milestones", "This week against your usual", "Pace at the same heart rate", "Protein left for dinner", "Next session", "Scale against the food log"];
+const idea = (title, body, o = {}) => S.ideas === "on" || (S.ideas === "rec" && IDEAS_REC.includes(title)) ? panel(title, `<div class="itag">Idea · not in scope yet</div>${body}`, o) : "";
 function hero(f, color, text, unit, title, sub) {
   return panel("", `<div class="hero ${S.score === "bar" ? "big" : ""}">${scoreViz(f, color, 150, text, unit)}<div class="hl">${title}</div><div class="hs">${sub}</div></div>`);
 }
@@ -743,7 +745,7 @@ function render() {
   document.getElementById("controls").innerHTML = looks + OPTIONS.map(([k, lbl, opts]) => `<div class="ctl"><span>${lbl}</span><div class="seg">${opts.map(([v, l]) =>
     `<button data-k="${k}" data-v="${v}" class="${S[k] === v ? "on" : ""}">${k === "palette" ? swatch(PALETTES[v]) : ""}${l}</button>`).join("")}</div></div>`).join("");
   document.getElementById("frames").innerHTML = frame("Probe", probe(), "") + PAGES.map(([n, fn, t]) => frame(n, fn(), t)).join("");
-  try { localStorage.setItem("flowstate-mockups-v4", JSON.stringify(S)); } catch (e) {}
+  try { localStorage.setItem("flowstate-mockups-v5", JSON.stringify(S)); } catch (e) {}
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-k]"), lk = e.target.closest("[data-look]"), m = e.target.closest("[data-metric]"), r = e.target.closest("[data-range]");
