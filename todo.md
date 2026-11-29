@@ -7,13 +7,15 @@ Phases run in order; each ends at a gate Akshat confirms.
 The make-or-break check. Apple lists HealthKit as available to free developer accounts, but
 nobody documents whether Sideloadly keeps the entitlement when it signs with one.
 
-- [ ] A minimal SwiftUI app: request read access (heart rate, HRV, sleep, steps, workouts) and
-  write access (dietary energy, body mass), then show the latest value of each, with background
-  delivery registered for one type.
-- [ ] macOS workflow: generate the project, build an unsigned IPA, check its entitlements and
-  payload, upload it as an artifact.
-- [ ] Akshat sideloads it with Sideloadly into the slot WHOOP frees. Gate: the Health permission
-  sheet appears, values read, a test weight writes and the app survives one seven-day refresh.
+- [x] A minimal SwiftUI app: request read access (heart rate, HRV, resting HR, sleep, steps,
+  body weight, workouts) and write access (dietary energy, body mass), show the latest value of
+  each, write, read back and delete a test weight, and register heart-rate background delivery.
+  Its Signing section shows whether the installed profile grants HealthKit.
+- [x] macOS workflow: generate the project, run unit tests, build, ad-hoc sign with the HealthKit
+  entitlements, check bundle and IPA, upload the artifact. First green run: `46210445699`.
+- [ ] Akshat sideloads it with Sideloadly into the slot WHOOP frees ([setup.md](setup.md#probe-test)).
+  Gate: the Health permission sheet appears, values read, a test weight writes and the app
+  survives one seven-day refresh.
 - [ ] If the gate fails: compare the paid Apple Developer Program and SideStore, and ask.
 
 ## 2. Foundations
@@ -47,11 +49,13 @@ nobody documents whether Sideloadly keeps the entitlement when it signs with one
 ## Open decisions
 
 - **Storage** for food, lifts and body: SwiftData (native, no dependency; recommended) or SQLite.
-- **Project generator:** XcodeGen in CI (recommended: a readable `project.yml` instead of
-  hand-edited Xcode files on Windows) or a checked-in Xcode project.
+- **Project generator:** XcodeGen in CI is in use from phase 1 (the recommended option, the same
+  pinned setup as AkshatOS); a checked-in Xcode project stays the alternative until Akshat
+  confirms.
 - **Maintenance calories:** keep WHOOP's conservative Budget (resting + steps + runs +
   digestion), or use Apple's active plus basal energy, or show both.
 - **Lift log in Health:** save each lift session as a strength workout in Apple Health or keep it
   in-app only.
-- **Minimum iOS:** iOS 27 only (RMSSD type, if it exists) or also iOS 26.
+- **Minimum iOS:** iOS 27 only (RMSSD type, if it exists) or also iOS 26. The probe targets
+  iOS 26.0 because CI builds with Xcode 26.6.
 - **Design direction:** chosen in phase 3.

@@ -48,6 +48,6 @@ How FlowState is built and why. Accepted decisions are marked; open ones live in
 
 ## Source layout
 
-Planned; set in phase 2. Expected areas: `App/` (entry, navigation), `Health/` (HealthKit
-access, queries, write-back), `Scores/` (pure, testable formulas), `Store/` (food, lifts, body),
-`Features/<screen>/`, `Tests/`.
+Set in phase 2. `FlowState/App/`, `FlowState/Health/` and `Tests/` exist from the phase 1
+probe, with the probe's own screen in `FlowState/Probe/` until it is retired. Still to come:
+`Scores/` (pure, testable formulas), `Store/` (food, lifts, body) and `Features/<screen>/`.

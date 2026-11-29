@@ -5,8 +5,8 @@ Apple Health (HealthKit). The app adds what Apple's own apps don't have: a food 
 body tracking and Progress, plus its own Recovery, Strain and Sleep scores computed from the Watch
 data. No backend, account, telemetry or LLM calls.
 
-**Status:** Planning. No code yet. The next gate is the HealthKit sideload probe (todo.md
-phase 1), then mockups.
+**Status:** Phase 1. The HealthKit sideload probe (0.1.0, build 1) is built and checked in CI
+and waits for Akshat's sideload test (todo.md phase 1); mockups follow.
 
 ## Files
 
@@ -20,6 +20,16 @@ phase 1), then mockups.
   HealthKit, how often, and the checks still open. Temporary; fold its conclusions into
   `architecture.md`.
 - `README.md` — public overview.
+- `project.yml` — XcodeGen spec: targets, bundle ID, version, Info.plist keys. CI generates the
+  Xcode project from it; never commit a generated `.xcodeproj`.
+- `FlowState/` — app source: `App/` (entry), `Health/` (HealthKit access), `Probe/` (the phase 1
+  diagnostic screen, profile and launch log). `Support/FlowState.entitlements` — HealthKit
+  capabilities, applied by the CI ad-hoc signature.
+- `Tests/` — unit tests, run on the simulator in CI.
+- `scripts/check-app.py` — bundle and IPA check (identity, usage strings, exact entitlements, no
+  profile or extensions); runs in CI.
+- `.github/workflows/ios.yml` — workflow lint, then macOS: generate, test, build, ad-hoc sign,
+  package and upload the IPA.
 
 ## Working agreement
 
