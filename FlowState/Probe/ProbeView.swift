@@ -86,6 +86,7 @@ struct ProbeView: View {
             LabeledContent("Background wakes", value: "\(probe.backgroundWakes)")
             LabeledContent("Last wake", value: dateText(probe.lastBackgroundWake))
             LabeledContent("First launch", value: dateText(ProbeLog.firstLaunch()))
+            LabeledContent("Health write-back", value: HealthWriteBack.shared.status)
             Button("Sync now") { Task { await sync.sync(reason: "button") } }
                 .disabled(sync.isSyncing)
         }

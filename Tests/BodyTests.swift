@@ -1,0 +1,112 @@
+import ImageIO
+import SwiftData
+import UniformTypeIdentifiers
+import XCTest
+@testable import FlowState
+
+final class BodyTests: XCTestCase {
+    private func reading(_ kilograms: Double, _ day: Int, _ hour: Int) -> WeightReading {
+        let date = TestCalendar.date(2026, 11, day, hour)
+        return WeightReading(id: UUID(), day: Day(date, calendar: TestCalendar.utc), kilograms: kilograms, enteredUnit: .kg,
+                             measuredAt: date, revision: 1, healthRevision: nil)
+    }
+
+    @MainActor
+    func testWeightMustBePlausible() throws {
+        XCTAssertEqual(try BodyLog.kilograms(180, .lb), 81.646_6, accuracy: 0.001)
+        XCTAssertThrowsError(try BodyLog.kilograms(20, .kg)) { XCTAssertEqual($0 as? BodyLog.Failure, .implausibleWeight) }
+        XCTAssertThrowsError(try BodyLog.kilograms(.nan, .kg))
+    }
+
+    func testDayWeightIsFirstReadingAndAveragesSkipEmptyDays() {
+        // 2026-11-21 and 2026-11-28 are Saturdays (weekday 7).
+        let readings = [reading(81, 21, 20), reading(80, 21, 7), reading(82, 24, 7), reading(79, 28, 7)]
+        XCTAssertEqual(BodyProgress.dailyWeights(readings).map(\.kilograms), [80, 82, 79])
+
+        let mean = BodyProgress.sevenDayMean(readings, endingOn: Day(year: 2026, month: 11, day: 28), calendar: TestCalendar.utc)
+        XCTAssertEqual(mean?.kilograms, 80.5)
+        XCTAssertEqual(mean?.days, 2)
+
+        let blocks = BodyProgress.weekBlocks(readings, weekday: 7, calendar: TestCalendar.utc)
+        XCTAssertEqual(blocks, [
+            .init(start: Day(year: 2026, month: 11, day: 28), kilograms: 79, days: 1, change: -2),
+            .init(start: Day(year: 2026, month: 11, day: 21), kilograms: 81, days: 2, change: nil),
+        ])
+    }
+
+    @MainActor
+    func testMeasurementsAreValidatedRoundedAndCompared() throws {
+        let container = try Persistence.makeContainer(inMemory: true)
+        let log = BodyLog(context: container.mainContext, calendar: TestCalendar.utc)
+        let day = Day(year: 2026, month: 11, day: 28)
+        try log.save(BodyMeasurement(day: day.adding(days: -7, calendar: TestCalendar.utc), recordedAt: TestCalendar.date(2026, 11, 21, 8),
+                                     inches: [.waistNavel: 34, .neck: 15.5]))
+        try log.save(BodyMeasurement(day: day, recordedAt: TestCalendar.date(2026, 11, 28, 8), inches: [.waistNavel: 33.456]))
+        XCTAssertThrowsError(try log.save(BodyMeasurement(day: day, recordedAt: .now, inches: [.neck: 3]))) {
+            XCTAssertEqual($0 as? BodyLog.Failure, .implausibleMeasurement(.neck))
+        }
+        XCTAssertThrowsError(try log.save(BodyMeasurement(day: day, recordedAt: .now, inches: [:])))
+
+        let sessions = try log.measurements()
+        XCTAssertEqual(sessions.first?[.waistNavel], 33.46)
+        XCTAssertEqual(BodyProgress.change(at: .waistNavel, in: sessions[0], history: sessions) ?? 0, -0.54, accuracy: 0.0001)
+        XCTAssertNil(BodyProgress.change(at: .neck, in: sessions[0], history: sessions))
+    }
+
+    @MainActor
+    func testWeighInsAreMarkedForHealth() throws {
+        let container = try Persistence.makeContainer(inMemory: true)
+        let context = container.mainContext
+        let log = BodyLog(context: context, calendar: TestCalendar.utc)
+        let first = try log.logWeight(180, .lb, at: TestCalendar.date(2026, 11, 28, 7))
+        XCTAssertEqual(first.day, Day(year: 2026, month: 11, day: 28))
+        XCTAssertEqual(first.healthSamples.map(\.field), [.bodyMass])
+        XCTAssertTrue(first.needsHealthWrite)
+
+        try log.correctWeight(first, to: 81, .kg)
+        XCTAssertEqual(try log.readings().first?.revision, 2)
+        try log.deleteWeight(first.id)
+        XCTAssertTrue(try log.readings().isEmpty)
+        XCTAssertTrue(try RecordStore<HealthTombstone>(context: context).all().isEmpty)
+    }
+
+    @MainActor
+    func testPhaseInForceIsTheLatestStarted() throws {
+        let container = try Persistence.makeContainer(inMemory: true)
+        let log = BodyLog(context: container.mainContext, calendar: TestCalendar.utc)
+        try log.setPhase(.cut, from: Day(year: 2026, month: 9, day: 1))
+        try log.setPhase(.maintain, from: Day(year: 2026, month: 11, day: 1), targetKilograms: 78)
+        XCTAssertEqual(try log.phase(on: Day(year: 2026, month: 10, day: 15))?.phase, .cut)
+        XCTAssertEqual(try log.phase(on: Day(year: 2026, month: 11, day: 28))?.targetKilograms, 78)
+        XCTAssertNil(try log.phase(on: Day(year: 2026, month: 8, day: 31)))
+    }
+
+    func testPhotoEncoderStripsMetadata() throws {
+        let context = try XCTUnwrap(CGContext(data: nil, width: 40, height: 30, bitsPerComponent: 8, bytesPerRow: 0,
+                                              space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
+        context.setFillColor(red: 0.2, green: 0.5, blue: 0.8, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: 40, height: 30))
+        let image = try XCTUnwrap(context.makeImage())
+        let original = NSMutableData()
+        let destination = try XCTUnwrap(CGImageDestinationCreateWithData(original, UTType.jpeg.identifier as CFString, 1, nil))
+        let metadata: [CFString: Any] = [
+            kCGImagePropertyGPSDictionary: [kCGImagePropertyGPSLatitude: 51.5, kCGImagePropertyGPSLatitudeRef: "N"] as [CFString: Any],
+            kCGImagePropertyTIFFDictionary: [kCGImagePropertyTIFFMake: "TestCam"],
+        ]
+        CGImageDestinationAddImage(destination, image, metadata as CFDictionary)
+        XCTAssertTrue(CGImageDestinationFinalize(destination))
+        XCTAssertNotNil(properties(original as Data)[kCGImagePropertyGPSDictionary as String])
+
+        let encoded = try ProgressPhotoEncoder.encode(original as Data)
+        let result = properties(encoded)
+        XCTAssertNil(result[kCGImagePropertyGPSDictionary as String])
+        XCTAssertNil((result[kCGImagePropertyTIFFDictionary as String] as? [String: Any])?[kCGImagePropertyTIFFMake as String])
+        XCTAssertEqual(result[kCGImagePropertyPixelWidth as String] as? Int, 40)
+        XCTAssertThrowsError(try ProgressPhotoEncoder.encode(Data("not an image".utf8)))
+    }
+
+    private func properties(_ data: Data) -> [String: Any] {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return [:] }
+        return CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [String: Any] ?? [:]
+    }
+}

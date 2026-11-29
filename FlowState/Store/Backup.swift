@@ -1,10 +1,12 @@
 import Foundation
 import SwiftData
 
-/// Everything FlowState owns, as one versioned document. Each new owned model (food, lifts, body)
-/// adds its rows here in the same change that adds the model, so a backup never misses data.
+/// Everything FlowState owns, as one versioned document: the daily summaries and every
+/// `StoredRecord` row, so a new `StoredValue` kind is backed up with no change here. A new
+/// SwiftData model adds its rows here in the same change that adds it. Format 1 files (no
+/// records) still restore.
 struct BackupSnapshot: Codable, Equatable {
-    static let currentFormat = 1
+    static let currentFormat = 2
 
     struct Summary: Codable, Equatable {
         let dayKey: String
@@ -13,10 +15,36 @@ struct BackupSnapshot: Codable, Equatable {
         let updatedAt: Date
     }
 
+    struct Record: Codable, Equatable {
+        let key: String
+        let kind: String
+        let date: Date
+        let payload: Data
+        let updatedAt: Date
+    }
+
     let format: Int
     let createdAt: Date
     let appVersion: String
     let dailySummaries: [Summary]
+    let records: [Record]
+
+    init(format: Int, createdAt: Date, appVersion: String, dailySummaries: [Summary], records: [Record]) {
+        self.format = format
+        self.createdAt = createdAt
+        self.appVersion = appVersion
+        self.dailySummaries = dailySummaries
+        self.records = records
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        format = try container.decode(Int.self, forKey: .format)
+        createdAt = try container.decode(Date.self, forKey: .createdAt)
+        appVersion = try container.decode(String.self, forKey: .appVersion)
+        dailySummaries = try container.decode([Summary].self, forKey: .dailySummaries)
+        records = try container.decodeIfPresent([Record].self, forKey: .records) ?? []
+    }
 }
 
 /// Export and restore of the whole store through `BackupCrypto`. The file picker UI comes with
@@ -30,16 +58,21 @@ enum Backup {
     struct RestoreSummary: Equatable {
         let createdAt: Date
         let dailySummaries: Int
+        let records: Int
     }
 
     static func snapshot(_ context: ModelContext, now: Date = .now, appVersion: String = Bundle.main.versionString) throws -> BackupSnapshot {
-        let records = try context.fetch(FetchDescriptor<DailySummaryRecord>(sortBy: [SortDescriptor(\.dayKey)]))
+        let summaries = try context.fetch(FetchDescriptor<DailySummaryRecord>(sortBy: [SortDescriptor(\.dayKey)]))
+        let records = try context.fetch(FetchDescriptor<StoredRecord>(sortBy: [SortDescriptor(\.key)]))
         return BackupSnapshot(
             format: BackupSnapshot.currentFormat,
             createdAt: now,
             appVersion: appVersion,
-            dailySummaries: records.map {
+            dailySummaries: summaries.map {
                 .init(dayKey: $0.dayKey, inputsVersion: $0.inputsVersion, inputsData: $0.inputsData, updatedAt: $0.updatedAt)
+            },
+            records: records.map {
+                .init(key: $0.key, kind: $0.kind, date: $0.date, payload: $0.payload, updatedAt: $0.updatedAt)
             }
         )
     }
@@ -56,12 +89,16 @@ enum Backup {
         guard snapshot.format <= BackupSnapshot.currentFormat else { throw Failure.newerFormat(snapshot.format) }
         try context.transaction {
             try context.delete(model: DailySummaryRecord.self)
+            try context.delete(model: StoredRecord.self)
             for row in snapshot.dailySummaries {
                 context.insert(DailySummaryRecord(dayKey: row.dayKey, inputsVersion: row.inputsVersion, inputsData: row.inputsData, updatedAt: row.updatedAt))
             }
+            for row in snapshot.records {
+                context.insert(StoredRecord(key: row.key, kind: row.kind, date: row.date, payload: row.payload, updatedAt: row.updatedAt))
+            }
         }
         try context.save()
-        return RestoreSummary(createdAt: snapshot.createdAt, dailySummaries: snapshot.dailySummaries.count)
+        return RestoreSummary(createdAt: snapshot.createdAt, dailySummaries: snapshot.dailySummaries.count, records: snapshot.records.count)
     }
 
     /// A file name that sorts by date, for example `FlowState-2026-11-28.fsbackup`.

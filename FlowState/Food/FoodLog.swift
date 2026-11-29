@@ -1,0 +1,148 @@
+import Foundation
+import SwiftData
+
+/// The food diary's operations: My foods, saved meals, goals and logged entries. Every change
+/// to an entry bumps its revision, so `HealthWriteBack` rewrites it in Apple Health.
+@MainActor
+struct FoodLog {
+    enum Failure: Error, Equatable {
+        case emptyName
+        case invalidAmount
+        case unknownFood(UUID)
+    }
+
+    let context: ModelContext
+    var calendar: Calendar = .current
+
+    private var foodsStore: RecordStore<Food> { RecordStore(context: context) }
+    private var entriesStore: RecordStore<FoodEntry> { RecordStore(context: context) }
+    private var mealsStore: RecordStore<SavedMeal> { RecordStore(context: context) }
+    private var goalsStore: RecordStore<NutritionGoal> { RecordStore(context: context) }
+
+    // MARK: My foods
+
+    func foods() throws -> [Food] {
+        try foodsStore.all().sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
+
+    func food(barcode: String) throws -> Food? {
+        try foodsStore.all().first { $0.barcode == barcode }
+    }
+
+    func save(_ food: Food) throws {
+        var food = food
+        food.name = food.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        food.category = food.category.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !food.name.isEmpty else { throw Failure.emptyName }
+        try foodsStore.save(food)
+    }
+
+    /// Removes the food from My foods; diary entries keep their copied name and nutrients.
+    func deleteFood(_ id: UUID) throws {
+        try foodsStore.delete(id)
+    }
+
+    // MARK: Diary
+
+    /// The day's entries by their own `day`, so a time-zone change never moves one.
+    func entries(on day: Day) throws -> [FoodEntry] {
+        let window = DateInterval(start: day.adding(days: -1, calendar: calendar).start(calendar: calendar),
+                                  end: day.adding(days: 2, calendar: calendar).start(calendar: calendar))
+        return try entriesStore.values(in: window).filter { $0.day == day }
+    }
+
+    func totals(on day: Day) throws -> NutrientTotals {
+        NutrientTotals(try entries(on: day).map(\.nutrients))
+    }
+
+    @discardableResult
+    func log(_ food: Food, amount: Double, slot: MealSlot, on day: Day, group: String = "", now: Date = .now) throws -> FoodEntry {
+        guard amount.isFinite, amount > 0 else { throw Failure.invalidAmount }
+        let entry = FoodEntry(
+            id: UUID(), day: day, slot: slot, group: group, foodID: food.id, name: food.name,
+            amount: amount, unit: food.unit, nutrients: food.nutrients(amount: amount),
+            eatenAt: eatenAt(day, now: now), loggedAt: now, revision: 1, healthRevision: nil
+        )
+        try entriesStore.save(entry)
+        return entry
+    }
+
+    /// Logs every item of a saved meal under one group named after it.
+    @discardableResult
+    func log(_ meal: SavedMeal, slot: MealSlot? = nil, on day: Day, now: Date = .now) throws -> [FoodEntry] {
+        let foods = Dictionary(uniqueKeysWithValues: try foodsStore.all().map { ($0.id, $0) })
+        let resolved = try meal.items.map { item in
+            guard let food = foods[item.foodID] else { throw Failure.unknownFood(item.foodID) }
+            return (food, item.amount)
+        }
+        return try resolved.map { food, amount in
+            try log(food, amount: amount, slot: slot ?? meal.slot, on: day, group: meal.name, now: now)
+        }
+    }
+
+    /// Saves an edited entry, keeping its day and time consistent, and marks it for Health.
+    func update(_ entry: FoodEntry) throws {
+        guard entry.amount.isFinite, entry.amount > 0 else { throw Failure.invalidAmount }
+        var entry = entry
+        if !interval(entry.day).contains(entry.eatenAt) {
+            entry.eatenAt = eatenAt(entry.day, now: entry.eatenAt)
+        }
+        entry.revision += 1
+        try entriesStore.save(entry)
+    }
+
+    /// Changes the amount and scales the copied nutrients with it.
+    func update(_ entry: FoodEntry, amount: Double) throws {
+        guard amount.isFinite, amount > 0, entry.amount > 0 else { throw Failure.invalidAmount }
+        var entry = entry
+        entry.nutrients = entry.nutrients.scaled(by: amount / entry.amount)
+        entry.amount = amount
+        try update(entry)
+    }
+
+    func delete(_ entry: FoodEntry) throws {
+        try entriesStore.deleteRemovingFromHealth(entry.id)
+    }
+
+    // MARK: Saved meals
+
+    func meals() throws -> [SavedMeal] {
+        try mealsStore.all().sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
+
+    func save(_ meal: SavedMeal) throws {
+        var meal = meal
+        meal.name = meal.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !meal.name.isEmpty else { throw Failure.emptyName }
+        guard meal.items.allSatisfy({ $0.amount.isFinite && $0.amount > 0 }) else { throw Failure.invalidAmount }
+        try mealsStore.save(meal)
+    }
+
+    func deleteMeal(_ id: UUID) throws {
+        try mealsStore.delete(id)
+    }
+
+    // MARK: Goals
+
+    /// The goal in force on `day`: the latest one effective on or before it.
+    func goal(on day: Day) throws -> NutritionGoal? {
+        try goalsStore.all().filter { $0.effectiveFrom <= day }.max { $0.effectiveFrom < $1.effectiveFrom }
+    }
+
+    /// Sets targets from `day` onward, replacing a goal that started the same day.
+    func setGoal(_ targets: Nutrients, from day: Day) throws {
+        let existing = try goalsStore.all().first { $0.effectiveFrom == day }
+        try goalsStore.save(NutritionGoal(id: existing?.id ?? UUID(), effectiveFrom: day, targets: targets))
+    }
+
+    // MARK: Helpers
+
+    private func interval(_ day: Day) -> DateInterval {
+        DateInterval(start: day.start(calendar: calendar), end: day.adding(days: 1, calendar: calendar).start(calendar: calendar))
+    }
+
+    /// `now` when it falls on `day`; otherwise noon of `day`, for food logged on another day.
+    private func eatenAt(_ day: Day, now: Date) -> Date {
+        interval(day).contains(now) ? now : day.start(calendar: calendar).addingTimeInterval(12 * 3600)
+    }
+}

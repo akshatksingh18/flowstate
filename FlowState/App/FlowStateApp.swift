@@ -17,6 +17,7 @@ struct FlowStateApp: App {
             guard phase == .active else { return }
             Task {
                 await sync.sync(reason: "app opened")
+                await HealthWriteBack.shared.flush()
                 await probe.refresh()
             }
         }
@@ -45,6 +46,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         ProbeLog.markFirstLaunch()
         if let container = AppStore.container {
             HealthSync.shared.start(container: container)
+            HealthWriteBack.shared.start(container: container)
         }
         return true
     }

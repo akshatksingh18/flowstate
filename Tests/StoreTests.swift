@@ -53,7 +53,7 @@ final class StoreTests: XCTestCase {
         try SummaryStore(context: target.mainContext).save(inputs(other, steps: 5))
 
         let summary = try Backup.restore(file, passphrase: "a long passphrase", into: target.mainContext)
-        XCTAssertEqual(summary, Backup.RestoreSummary(createdAt: created, dailySummaries: 2))
+        XCTAssertEqual(summary, Backup.RestoreSummary(createdAt: created, dailySummaries: 2, records: 0))
         XCTAssertEqual(try rows(target.mainContext), [first.key, second.key])
         XCTAssertEqual(
             try SummaryStore(context: target.mainContext).recent(limit: 7),
@@ -92,5 +92,30 @@ final class StoreTests: XCTestCase {
         XCTAssertNil(state.lastSync)
         state.markSynced(epoch)
         XCTAssertEqual(state.lastSync, epoch)
+    }
+
+    @MainActor
+    func testRestoreCarriesOwnedRecords() throws {
+        let source = try Persistence.makeContainer(inMemory: true)
+        let food = Food(name: "Oats", nutrientsPerBase: Nutrients(energy: 389))
+        let log = FoodLog(context: source.mainContext, calendar: TestCalendar.utc)
+        try log.save(food)
+        try log.log(food, amount: 50, slot: .breakfast, on: first, now: TestCalendar.date(2026, 11, 27, 8))
+        let file = try Backup.export(source.mainContext, passphrase: "a long passphrase", iterations: 1_000)
+
+        let target = try Persistence.makeContainer(inMemory: true)
+        try RecordStore<Food>(context: target.mainContext).save(Food(name: "Stale", nutrientsPerBase: .unknown))
+        let summary = try Backup.restore(file, passphrase: "a long passphrase", into: target.mainContext)
+
+        XCTAssertEqual(summary.records, 2)
+        XCTAssertEqual(try RecordStore<Food>(context: target.mainContext).all(), [food])
+        XCTAssertEqual(try FoodLog(context: target.mainContext, calendar: TestCalendar.utc).entries(on: first).map(\.amount), [50])
+    }
+
+    func testFormatOneBackupsStillDecode() throws {
+        let json = #"{"format":1,"createdAt":0,"appVersion":"0.2.0 (2)","dailySummaries":[]}"#
+        let snapshot = try JSONDecoder().decode(BackupSnapshot.self, from: Data(json.utf8))
+        XCTAssertEqual(snapshot.format, 1)
+        XCTAssertTrue(snapshot.records.isEmpty)
     }
 }

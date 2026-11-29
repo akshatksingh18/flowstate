@@ -1,0 +1,90 @@
+import Foundation
+import SwiftData
+
+/// The lift log's operations: the one active workout, finished history and splits. Workout
+/// edits themselves are `LiftWorkout`'s mutating methods; this saves the result. Lifts stay in
+/// FlowState and are not written to Apple Health.
+@MainActor
+struct LiftLog {
+    enum Failure: Error, Equatable {
+        case workoutAlreadyActive
+        case emptySplitName
+        case splitNameTooLong
+        case duplicateSplitName
+        case tooManyExercises
+    }
+
+    let context: ModelContext
+
+    private var workouts: RecordStore<LiftWorkout> { RecordStore(context: context) }
+    private var splitsStore: RecordStore<LiftSplit> { RecordStore(context: context) }
+
+    // MARK: Workouts
+
+    /// The workout in progress, if any; there is at most one.
+    func active() throws -> LiftWorkout? {
+        try workouts.all().last { $0.isActive }
+    }
+
+    /// Finished workouts, newest first.
+    func finished() throws -> [LiftWorkout] {
+        try workouts.all().filter { !$0.isActive }.reversed()
+    }
+
+    @discardableResult
+    func start(split: LiftSplit? = nil, at date: Date = .now) throws -> LiftWorkout {
+        guard try active() == nil else { throw Failure.workoutAlreadyActive }
+        let workout = split.map { LiftWorkout(split: $0, startedAt: date) } ?? LiftWorkout(startedAt: date)
+        try workouts.save(workout)
+        return workout
+    }
+
+    func save(_ workout: LiftWorkout) throws {
+        try workouts.save(workout)
+    }
+
+    /// Finishes the workout; one with no sets is deleted rather than kept empty.
+    func finish(_ workout: LiftWorkout, at date: Date = .now) throws {
+        var workout = workout
+        try workout.finish(at: date)
+        if workout.setCount == 0 {
+            try workouts.delete(workout.id)
+        } else {
+            try workouts.save(workout)
+        }
+    }
+
+    func delete(_ id: UUID) throws {
+        try workouts.delete(id)
+    }
+
+    /// The last finished session of a comparable exercise, every set of it.
+    func lastPerformance(of exercise: LiftExercise, excluding workoutID: UUID? = nil) throws -> LiftProgress.Session? {
+        LiftProgress.history(of: exercise, in: try finished(), excluding: workoutID).first
+    }
+
+    // MARK: Splits
+
+    func splits() throws -> [LiftSplit] {
+        try splitsStore.all()
+    }
+
+    /// Saves a split and brings the active workout in step with it if it came from this split.
+    func save(_ split: LiftSplit) throws {
+        guard !split.name.isEmpty else { throw Failure.emptySplitName }
+        guard split.name.count <= LiftSplit.maxNameLength else { throw Failure.splitNameTooLong }
+        guard split.exercises.count <= LiftSplit.maxExercises else { throw Failure.tooManyExercises }
+        guard !split.exercises.contains(where: \.name.isEmpty) else { throw LiftWorkout.Failure.emptyName }
+        let others = try splitsStore.all().filter { $0.id != split.id }
+        guard !others.contains(where: { LiftName.key($0.name) == LiftName.key(split.name) }) else { throw Failure.duplicateSplitName }
+        try splitsStore.save(split)
+        if var workout = try active(), workout.splitID == split.id {
+            workout.sync(with: split)
+            try workouts.save(workout)
+        }
+    }
+
+    func deleteSplit(_ id: UUID) throws {
+        try splitsStore.delete(id)
+    }
+}
