@@ -102,10 +102,10 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Photo re-encoding and metadata stripping | `Body/ProgressPhotoEncoder.swift` |
 | Splits, best efforts, heart-rate zones, pace at the same heart rate | `Workouts/WorkoutModels.swift`, `WorkoutProgress.swift` |
 | One workout's distance, heart-rate and route samples, read when its page opens | `Health/WorkoutDetailReader.swift` |
-| Owned data the screens read (preferences, a day's food diary and the week's bank, the weight, body tracking with the food log's prediction); the week's first day, sleep target, bank spread | `App/ScreenData.swift`, `Store/Preferences.swift` |
+| Owned data the screens read (preferences, a day's food diary and the week's bank, the weight, body tracking with the food log's prediction, Trends' weigh-ins and food energy); the week's first day, sleep target, bank spread | `App/ScreenData.swift`, `Store/Preferences.swift` |
 | Colours, type, panels, rings, meters, charts, number and time wording | `Features/Design/` (`Theme`, `Tone`, `Panel`, `Ring`, `Charts`, `Format`) |
-| Tabs, the floating dock, pages still to come | `Features/Root/` |
-| A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Today, Recovery, Strain, Sleep, Food, Body; Train holds the Workouts/Lifts switch, `TrainView`, and Workouts with its detail page) |
+| Tabs and the floating dock | `Features/Root/` |
+| A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Today, Recovery, Strain, Sleep, Food, Body, Trends; Train holds the Workouts/Lifts switch, `TrainView`, and Workouts with its detail page) |
 | The add-food sheets: search, amount, new food, goal, saved meal, a meal's items, the barcode camera | `Features/Food/` (`FoodAddView`, `FoodAmountView`, `FoodEditorView`, `GoalEditorView`, `SavedMealLogView`, `FoodEntriesView`, `BarcodeScanView`) |
 | The lift screens: between sessions, the session, adding an exercise, the split, the finish summary; their wording; the rest alert | `Features/Lifts/` (`LiftsView`, `LiftSessionView`, `AddExerciseView`, `SplitEditorView`, `SplitWorkoutView`, `LiftSummaryView`, `LiftText`, `RestAlerts`) |
 | The Body sheets and pages: weigh-in, the weigh-in list, tape, the body goal, the progress camera and its capture session, comparing photos, photo thumbnails | `Features/Body/` (`WeighInView`, `WeighInsView`, `MeasurementsView`, `BodyGoalView`, `ProgressCameraView`, `PhotoCamera`, `PhotoCompareView`, `PhotoThumbnail`) |
@@ -322,3 +322,15 @@ Accepted from the flow mockups' first options, around the accepted Body page.
 - **Scale against the food log:** over the last four finished weeks, the days with food logged
   and a maintenance estimate (at least seven) predict a weekly change at 7,700 kcal per kg
   ([Food](#food) explains why it is rough), shown beside the scale's 4-week trend.
+
+## Trends
+
+The accepted phase 3 Trends page, without its pairs card (out of scope, features.md).
+
+- One metric at a time from chips (Recovery, HRV, Sleeping HR, Sleep, Strain, Steps, Weight,
+  Calories) over 7 days, 30 days or 3 months: its line with the average, low, high and latest,
+  then every other metric over the same range with its average, a sparkline and its latest.
+- Missing days are left out, never zero. Strain, steps and calories build through the day, so
+  they count finished days and end yesterday; the nightly metrics and weight include today.
+  Weight is the 7-day mean on each weighed day, in the latest weigh-in's unit; calories are the
+  days with food logged.

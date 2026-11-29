@@ -62,7 +62,7 @@ struct MeasurementsView: View {
 
     /// The latest earlier session that measured `site`.
     private func previous(_ site: BodySite) -> (day: Day, value: Double)? {
-        sessions.first { $0.day < today && $0[site] != nil }.flatMap { session in session[site].map { (session.day, $0) } }
+        sessions.first { $0.day < today && $0[site] != nil }.flatMap { session in session[site].map { (day: session.day, value: $0) } }
     }
 
     private var todays: BodyMeasurement? { sessions.first { $0.day == today } }

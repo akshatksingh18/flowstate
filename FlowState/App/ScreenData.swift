@@ -3,7 +3,8 @@ import Observation
 import SwiftData
 
 /// The owned data the screens read and write (preferences, the food diary, the lift log, body
-/// tracking), through the one store so the screens never touch SwiftData. A read or write that fails is shown, never dropped.
+/// tracking, what Trends needs), through the one store so the screens never touch SwiftData. A
+/// read or write that fails is shown, never dropped.
 @MainActor
 @Observable
 final class ScreenData {
@@ -323,6 +324,25 @@ final class ScreenData {
             try BodyLog(context: context).setPhase(phase, from: day, ratePerWeek: GoalPhase.rate(rate, for: phase),
                                                    endDay: phase == .maintain ? nil : endDay)
         }
+    }
+
+    // MARK: Trends
+
+    struct TrendRecords: Equatable {
+        let readings: [WeightReading]
+        /// Food energy on each day with food logged.
+        let eaten: [Day: Double]
+
+        static let empty = TrendRecords(readings: [], eaten: [:])
+    }
+
+    /// Weigh-ins and the `days` of food energy ending `day`, for Trends.
+    func trends(on day: Day, days: Int, calendar: Calendar = .current) -> TrendRecords {
+        read("Trends") { context in
+            let entries = try FoodLog(context: context, calendar: calendar).entries(endingOn: day, days: days)
+            let eaten = Dictionary(grouping: entries, by: \.day).mapValues { $0.compactMap(\.nutrients.energy).reduce(0, +) }
+            return TrendRecords(readings: try BodyLog(context: context, calendar: calendar).readings(), eaten: eaten)
+        } ?? .empty
     }
 
     /// Shows a failure from work done outside the store, such as a Health write.

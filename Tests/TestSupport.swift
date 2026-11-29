@@ -35,13 +35,13 @@ func storedDay(
     _ day: Day, sleep: SleepNight? = nil, napSeconds: Double = 0, rmssd: Double? = nil, series: Int = 0,
     sleepingHeartRate: Double? = nil, respiratoryRate: Double? = nil, wristTemperature: Double? = nil,
     distance: Double? = nil, activeEnergy: Double? = nil, basalEnergy: Double? = nil,
-    waking: [HeartRateMinute] = [], workouts: [WorkoutRecord] = []
+    waking: [HeartRateMinute] = [], workouts: [WorkoutRecord] = [], steps: Double? = nil
 ) -> DailyInputs {
     DailyInputs(
         day: day, sleep: sleep, napCount: napSeconds > 0 ? 1 : 0, napSeconds: napSeconds,
         overnightRMSSD: rmssd, rmssdSeriesCount: series, overnightSDNN: nil, restingHeartRate: nil,
         sleepingHeartRate: sleepingHeartRate, respiratoryRate: respiratoryRate, wristTemperature: wristTemperature,
-        oxygenSaturation: nil, steps: nil, walkingRunningDistance: distance, activeEnergy: activeEnergy,
+        oxygenSaturation: nil, steps: steps, walkingRunningDistance: distance, activeEnergy: activeEnergy,
         basalEnergy: basalEnergy, exerciseMinutes: nil, heartRateSampleCount: waking.count, meanHeartRate: nil,
         maxHeartRate: nil, wakingHeartRate: waking, workouts: workouts
     )

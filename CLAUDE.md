@@ -11,8 +11,8 @@ lift log, body tracking, Health write-back); 0.4.0 (build 4) the accepted Recove
 and maintenance formulas; 0.5.0 (build 5) the first screens in the accepted design (Today,
 Recovery, Strain, Sleep, the dock); 0.6.0 (build 6) Workouts on the Train tab; 0.7.0 (build 7)
 the Food page and weekly calorie bank; 0.8.0 (build 8) the add-food flows and the lift log;
-0.9.0 (build 9) Body and Progress (Trends is a placeholder). Build 1 is installed (Impactor,
-HealthKit granted). The phase 1 gate waits on the Watch (todo.md).
+0.9.0 (build 9) Body and Progress, and Trends; every tab is built. Build 1 is installed
+(Impactor, HealthKit granted). The phase 1 gate waits on the Watch (todo.md).
 
 ## Files
 

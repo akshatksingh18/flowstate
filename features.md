@@ -21,7 +21,8 @@ Accepted scope for the first daily-use build; what is built so far is the status
 - **Body and Progress:** weight (written to Apple Health), measurements, progress photos from
   FlowState's own camera, a body goal with a rate and end date, and the Body page
   ([architecture.md](architecture.md#body)).
-- **Trends:** each metric over 7 days, 30 days and 3 months.
+- **Trends:** each metric over 7 days, 30 days and 3 months
+  ([architecture.md](architecture.md#trends)).
 - **Settings** (Akshat's request), opened from Today: the week's first day (Monday by default),
   used by the calorie bank, Strain's week and Body's week blocks, and his other preferences.
   The proposed list is the mockups' Settings page (open in [todo.md](todo.md#open-decisions)).

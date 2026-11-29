@@ -7,7 +7,7 @@ adds a food diary, a lift log, body tracking and its own Recovery, Strain and Sl
   barcode lookup.
 - **Apple Health first:** Watch measurements are read from Health, and logged food and body
   weight are written back to it.
-- **Status:** in development. Today, the scores, Workouts, the food diary, the lift log and body
-  tracking are built; Trends is still to come.
+- **Status:** in development. Today, the scores, Workouts, the food diary, the lift log, body
+  tracking and Trends are built.
 
 This is a personal project, not a medical device. Scores are estimates.

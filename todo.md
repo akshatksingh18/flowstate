@@ -88,10 +88,12 @@ accepted mockup ideas.
 - [ ] On the phone: a barcode scan and lookup, the rest alert with the screen locked, and a
   session saved to Health as a strength workout.
 - [x] Body and Progress in 0.9.0, from the flow mockups' first options
-  ([architecture.md](architecture.md#body)); CI run pending.
+  ([architecture.md](architecture.md#body)) (commit `3c73a58`, run `46295134200`, 189 tests green,
+  artifact `flowstate-ipa-19`).
 - [ ] On the phone: the camera's outline lines up, the timer, a photo saved without metadata and
   absent from the photo library, a weigh-in and its correction reaching Health.
-- [ ] Trends.
+- [x] Trends in 0.9.0, the accepted phase 3 page ([architecture.md](architecture.md#trends));
+  CI run pending.
 
 ## 5. Daily use
 

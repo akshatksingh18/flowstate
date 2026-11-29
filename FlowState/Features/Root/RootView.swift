@@ -32,7 +32,7 @@ struct RootView: View {
         case .train: TrainView(sync: sync, data: data)
         case .food: FoodView(sync: sync, data: data)
         case .body: BodyView(sync: sync, data: data)
-        case .trends: PlaceholderPage(tab: page, note: "Long-range trends come in a later phase.")
+        case .trends: TrendsView(sync: sync, data: data)
         }
     }
 }
