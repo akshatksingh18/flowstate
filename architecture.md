@@ -16,6 +16,22 @@ How FlowState is built and why. Accepted decisions are marked; open ones live in
 - **iOS 26.0 minimum** (accepted), since CI builds with Xcode 26.6. RMSSD is computed from the
   Watch's beat-to-beat series rather than waiting for an Apple RMSSD type.
 
+## Design
+
+Accepted by Akshat from the phase 3 mockups (the "Accepted" look in
+[mockups/phase3.html](mockups/phase3.html), which holds the exact values).
+
+- **Jewel black palette:** pure black ground for the OLED screen, near-black panels, near-white
+  text. One colour per family: Recovery emerald, Strain coral, Sleep periwinkle. The Recovery
+  score itself is green, yellow or red by band. Every text colour clears 4.5:1 on its panel.
+- **Panels:** WHOOP's idea: 26 pt continuous corners, a hairline edge and a faint top light.
+- **Colour mesh background:** soft emerald and periwinkle washes on the black. Akshat's explicit
+  pick, the one exception to the workspace's no-gradient rule. Everything else is flat: no glow.
+- **Today, stacked:** Recovery, Strain and Sleep rings first, then Watch tiles, food, workouts and
+  streaks. Scores are rings everywhere.
+- **Type:** SF Pro for text; SF Mono with tabular figures for numbers and page titles.
+- **Floating dock tab bar:** Today · Train (a Workouts/Lifts switch) · Food · Body · Trends.
+
 ## Data ownership
 
 | Data | Owner | Notes |

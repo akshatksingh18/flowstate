@@ -20,6 +20,20 @@ body engines (0.3.0) and the score and maintenance formulas (0.4.0) exist withou
   phases and the Progress page.
 - **Trends:** each metric over 7 days, 30 days and 3 months.
 
+## Added from the mockups
+
+Accepted with the design ([architecture.md](architecture.md#design)); each is built with its
+screen.
+
+- **Today:** eaten, goal and maintenance estimate (and Apple's burn) on one line; records and
+  milestones (bests, distance and streak goals as rings).
+- **Strain:** this week's summed load against the 4-week weekly mean.
+- **Workouts:** easy-run pace at the same heart rate, weekly, as a fitness trend.
+- **Food:** protein left for dinner, with saved meals that fit.
+- **Lifts:** the next planned session (last done, exercises, length).
+- **Body:** the scale's 7-day trend against the trend the food log and maintenance estimate
+  predict.
+
 ## Not at launch
 
 - Pushups (Akshat left it out).
@@ -27,6 +41,8 @@ body engines (0.3.0) and the score and maintenance formulas (0.4.0) exist withou
 - Phone-side GPS run recording and voice cues: the Workout app replaces them.
 - Importing any WHOOP history.
 - The WHOOP band.
+- Mockup ideas left out: a bedtime target (removed from WHOOP at Akshat's request), bench
+  sessions by recovery and bedtime-to-HRV pairs (too few samples to mean much).
 
 ## Open scope questions
 

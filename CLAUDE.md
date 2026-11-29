@@ -8,8 +8,8 @@ data. No backend, account, telemetry or LLM calls.
 **Status:** Phase 2 foundations. 0.2.0 (build 2) added Health sync, per-day inputs and the
 encrypted backup engine; 0.3.0 (build 3) adds the owned-data engines (food diary and barcode
 lookup, lift log, body tracking, Health write-back); 0.4.0 (build 4) codes the accepted
-Recovery, Strain, Sleep and maintenance formulas, shown only on the probe. No designed screens
-yet: the phase 3 mockups wait on Akshat's picks. Build 1 is installed (Impactor, HealthKit
+Recovery, Strain, Sleep and maintenance formulas, shown only on the probe. The design is
+accepted (architecture.md); no screens are built yet. Build 1 is installed (Impactor, HealthKit
 granted). The phase 1 gate waits on the Watch (todo.md).
 
 ## Files
@@ -72,8 +72,8 @@ granted). The phase 1 gate waits on the Watch (todo.md).
 - **Honest numbers:** missing data stays missing, estimates are labelled, and every score shows
   its inputs. No score is shown without enough data.
 - **Mockups before UI:** show full pages with synthetic data and switchable options, build only
-  after Akshat picks. The Jewel, Forest and Earth looks adapt WHOOP's `DESIGN.md` (panels,
-  family colours; dark by default, at his request); nothing else in it binds FlowState.
+  after Akshat picks. The accepted design borrows WHOOP's panels and family colours; nothing
+  else in WHOOP's `DESIGN.md` binds FlowState.
 - **Cloud builds:** there is no local Mac. Builds, tests and simulator screenshots run on GitHub
   Actions macOS. Every push passes the root GitHub privacy gate, and the repo carries no personal
   data, Apple team ID or local user paths.

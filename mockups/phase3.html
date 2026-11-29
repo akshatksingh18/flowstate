@@ -202,7 +202,7 @@ body { margin: 0; background: var(--page); color: var(--text);
 <body>
 <div class="top" id="top">
   <div class="top-h"><h1>FlowState phase 3 mockups</h1>
-    <p>Synthetic data, every page beside the current probe. Pick a look, then change any row. Cards tagged "Idea" are proposals outside the accepted scope.</p>
+    <p>Synthetic data, every page beside the current probe. Pick a look, then change any row. Cards tagged "Added from the mockups" joined the scope; "Idea" cards stayed out.</p>
     <button class="toggle" id="toggle">Hide options</button></div>
   <div class="controls" id="controls"></div>
 </div>
@@ -236,10 +236,10 @@ const OPTIONS = [
   ["tabbar", "Tab bar", [["bar", "Standard"], ["dock", "Floating dock"]]],
   ["nav", "Tabs", [["five", "Today · Workouts · Food · Lifts · Body"], ["train", "Today · Train · Food · Body · Trends"]]],
   ["data", "Data", [["ready", "Full history"], ["first", "First week"]]],
-  ["ideas", "Idea cards", [["rec", "Recommended"], ["on", "All"], ["off", "None"]]],
+  ["ideas", "Idea cards", [["rec", "Accepted (7)"], ["on", "All"], ["off", "None"]]],
 ];
 const LOOKS = [
-  ["picked", "Akshat's pick", { style: "panel", palette: "jewelblack", today: "stack", score: "ring", bands: "band", fx: "flat", bg: "mesh", type: "mono", tabbar: "dock", nav: "train", ideas: "rec" }],
+  ["picked", "Accepted", { style: "panel", palette: "jewelblack", today: "stack", score: "ring", bands: "band", fx: "flat", bg: "mesh", type: "mono", tabbar: "dock", nav: "train", ideas: "rec" }],
   ["jewelnight", "Jewel night (WHOOP in dark)", { style: "panel", palette: "jewelnight", today: "stack", score: "ring", bands: "band", fx: "flat", bg: "top", type: "default", tabbar: "bar" }],
   ["jewelblack", "Jewel black", { style: "panel", palette: "jewelblack", today: "stack", score: "ring", bands: "band", fx: "flat", bg: "top", type: "default", tabbar: "bar" }],
   ["forest", "Forest night", { style: "panel", palette: "forest", today: "stack", score: "ring", bands: "band", fx: "flat", bg: "top", type: "default", tabbar: "bar" }],
@@ -364,7 +364,7 @@ function rows(title, items, o = {}) {
   return panel(title, items.map(row).join(""), { flush: true, right: o.right, foot: o.foot });
 }
 const IDEAS_REC = ["Eaten, goal and burn on one line", "Records and milestones", "This week against your usual", "Pace at the same heart rate", "Protein left for dinner", "Next session", "Scale against the food log"];
-const idea = (title, body, o = {}) => S.ideas === "on" || (S.ideas === "rec" && IDEAS_REC.includes(title)) ? panel(title, `<div class="itag">Idea · not in scope yet</div>${body}`, o) : "";
+const idea = (title, body, o = {}) => S.ideas === "on" || (S.ideas === "rec" && IDEAS_REC.includes(title)) ? panel(title, `<div class="itag">${IDEAS_REC.includes(title) ? "Added from the mockups" : "Idea · not in scope"}</div>${body}`, o) : "";
 function hero(f, color, text, unit, title, sub) {
   return panel("", `<div class="hero ${S.score === "bar" ? "big" : ""}">${scoreViz(f, color, 150, text, unit)}<div class="hl">${title}</div><div class="hs">${sub}</div></div>`);
 }

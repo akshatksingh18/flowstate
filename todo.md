@@ -48,18 +48,16 @@ Developer membership; the question is which free signer enables it on the App ID
 - [x] Full-page mockups drafted in [mockups/phase3.html](mockups/phase3.html): every page with
   synthetic data beside the probe; thirteen looks (presets) over switchable style, palette, Today
   layout, score visual, glow, background, type and tab bar, plus idea cards outside the scope.
-  Default: Jewel night, WHOOP's panels and family colours in a brighter dark (Akshat found the
-  brown version dull); Jewel black, Forest night and Earth day (WHOOP light) sit beside it.
-- [x] Akshat's picks, shown as the "Akshat's pick" look (the mock's default): Jewel black, Today
-  stacked, ring scores, flat, colour mesh, mono numbers and titles, floating dock. Claude's calls
-  where he had no preference: Panels style, Recovery in green/yellow/red, tabs Today · Train
-  (Workouts/Lifts) · Food · Body · Trends, and seven recommended idea cards.
-- [ ] Akshat confirms the mock and the idea cards that join the scope; then the picks go into
-  architecture.md (and features.md for ideas), and screens are built.
+  Default: the "Accepted" look; Jewel night, Jewel black, Forest night and Earth day (WHOOP
+  light) sit beside it for comparison.
+- [x] Design accepted: the "Accepted" look in the mockups (the default), recorded in
+  [architecture.md](architecture.md#design); seven idea cards joined the scope
+  ([features.md](features.md#added-from-the-mockups)).
 
 ## 4. Features, in order
 
-The food, lift and body engines exist (0.3.0); each feature adds its designed screens.
+The food, lift and body engines exist (0.3.0); each feature adds its designed screens, with its
+accepted mockup ideas.
 
 - [x] Recovery, Strain, Sleep and maintenance formulas accepted, source-checked and coded with
   tests in 0.4.0 ([architecture.md](architecture.md#scores)); the probe shows them per day
@@ -83,4 +81,3 @@ The food, lift and body engines exist (0.3.0); each feature adds its designed sc
 
 - **Lift log in Health:** save each lift session as a strength workout in Apple Health or keep it
   in-app only.
-- **Design direction:** Akshat picks from the phase 3 mockups.
