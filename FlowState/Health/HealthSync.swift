@@ -15,7 +15,9 @@ final class HealthSync {
 
     private(set) var status = "Not synced yet"
     private(set) var backgroundDelivery = "Not registered yet"
-    private(set) var recent: [DailyInputs] = []
+    /// Stored days, newest first, as far back as any score reads.
+    private(set) var history: [DailyInputs] = []
+    private(set) var profile = Profile()
     private(set) var isSyncing = false
 
     private let store = HealthCatalog.store
@@ -30,7 +32,7 @@ final class HealthSync {
     /// wakes the app for types with a running observer query.
     func start(container: ModelContainer) {
         self.container = container
-        loadRecent()
+        loadHistory()
         guard HKHealthStore.isHealthDataAvailable(), !observersStarted else { return }
         observersStarted = true
         for entry in HealthCatalog.observed {
@@ -119,11 +121,12 @@ final class HealthSync {
             for day in days {
                 try summaries.save(DailyInputs(try await HealthReader.rawDay(day, store: store)))
             }
+            profile = try await HealthReader.profile(store: store)
             // Anchors move only after every affected day is saved, so an interrupted sync repeats.
             for (type, anchor) in anchors { state.setAnchor(anchor, for: type) }
             state.markSynced()
             status = "Synced \(days.count) day\(days.count == 1 ? "" : "s") (\(reason))"
-            loadRecent()
+            loadHistory()
         } catch let error as HKError where error.code == .errorDatabaseInaccessible {
             status = "Waiting for the phone to unlock"
         } catch {
@@ -131,8 +134,8 @@ final class HealthSync {
         }
     }
 
-    private func loadRecent() {
+    private func loadHistory() {
         guard let container else { return }
-        recent = (try? SummaryStore(context: container.mainContext).recent(limit: 7)) ?? []
+        history = (try? SummaryStore(context: container.mainContext).recent(limit: ScoreHistory.span)) ?? []
     }
 }

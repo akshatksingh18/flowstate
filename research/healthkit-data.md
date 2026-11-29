@@ -41,8 +41,8 @@ Reported iOS 27 HealthKit additions: [Momentum](https://www.themomentum.ai/blog/
 
 ## Score inputs
 
-The proposed formulas and the decisions they wait on are in
-[score-formulas.md](score-formulas.md).
+The accepted formulas and their sources are in
+[architecture.md](../architecture.md#scores).
 
 ## Checks still open
 

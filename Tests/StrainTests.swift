@@ -1,0 +1,93 @@
+import XCTest
+@testable import FlowState
+
+final class StrainTests: XCTestCase {
+    private let calendar = TestCalendar.utc
+    private let today = Day(year: 2026, month: 11, day: 28)
+    private let man = Profile(birthday: Day(year: 2000, month: 1, day: 1), sex: .male, heightCentimeters: 178)
+
+    private func minutes(_ range: Range<Int>, bpm: Double) -> [HeartRateMinute] {
+        range.map { HeartRateMinute(minute: $0, bpm: bpm) }
+    }
+
+    /// Fourteen prior nights at 60 bpm asleep, with 120 quiet waking minutes at 92.5 bpm.
+    private func prior(_ count: Int = 14, wakingBPM: Double = 92.5) -> [DailyInputs] {
+        (1...count).map { storedDay(today.adding(days: -$0, calendar: calendar), sleepingHeartRate: 60, waking: minutes(600..<720, bpm: wakingBPM)) }
+    }
+
+    func testAnchorProfileMatchesTheScale() {
+        let anchors = Strain.Anchors(restingHeartRate: 60, maximumHeartRate: 190, sex: .male)
+        func strain(_ count: Int, _ bpm: Double) -> Double {
+            Strain.scale(Strain.netLoad(minutes(0..<count, bpm: bpm), anchors: anchors, quiet: 0.25))
+        }
+        XCTAssertEqual(strain(60, 108.1), 3, accuracy: 0.1, "60 min walk")
+        XCTAssertEqual(strain(45, 149.7), 9, accuracy: 0.1, "45 min moderate run")
+        XCTAssertEqual(strain(90, 170.5), 17, accuracy: 0.1, "90 min hard session")
+    }
+
+    func testScaleEnds() {
+        XCTAssertEqual(Strain.scale(0), 0)
+        XCTAssertEqual(Strain.scale(400), 21, accuracy: 1e-12)
+        XCTAssertEqual(Strain.scale(800), 21, accuracy: 1e-12)
+    }
+
+    func testLoadCurvesBySex() {
+        let man = Strain.Anchors(restingHeartRate: 60, maximumHeartRate: 190, sex: .male)
+        let woman = Strain.Anchors(restingHeartRate: 60, maximumHeartRate: 190, sex: .female)
+        XCTAssertEqual(man.load(0.5), 0.5 * 0.64 * exp(0.96), accuracy: 1e-12)
+        XCTAssertEqual(woman.load(0.5), 0.5 * 0.86 * exp(0.835), accuracy: 1e-12)
+        XCTAssertEqual(man.intensity(30), 0)
+        XCTAssertEqual(man.intensity(250), 1)
+    }
+
+    func testDayWithAWorkout() throws {
+        let workout = WorkoutRecord(
+            activity: WorkoutRecord.running, start: TestCalendar.date(2026, 11, 28, 10), end: TestCalendar.date(2026, 11, 28, 11),
+            activeEnergy: 500, fromWatch: true, maxHeartRate: 195
+        )
+        let day = storedDay(today, waking: minutes(540..<600, bpm: 92.5) + minutes(600..<660, bpm: 140), workouts: [workout])
+        let strain = try XCTUnwrap(Strain.compute(today, history: ScoreHistory(prior() + [day], calendar: calendar), profile: man).value)
+
+        XCTAssertEqual(strain.anchors, Strain.Anchors(restingHeartRate: 60, maximumHeartRate: 195, sex: .male))
+        XCTAssertEqual(strain.quietIntensity, 32.5 / 135, accuracy: 1e-12)
+        let expected = 60 * (strain.anchors.load(80.0 / 135) - strain.anchors.load(32.5 / 135))
+        XCTAssertEqual(strain.netLoad, expected, accuracy: 1e-9)
+        XCTAssertEqual(strain.strain, 8.444, accuracy: 1e-3)
+        XCTAssertEqual(strain.measuredMinutes, 120)
+        XCTAssertEqual(strain.workoutMinutes, 60)
+        XCTAssertEqual(strain.workouts.first?.netLoad ?? 0, expected, accuracy: 1e-9)
+    }
+
+    func testTanakaMaximumWithoutWorkouts() throws {
+        let day = storedDay(today, waking: minutes(540..<660, bpm: 100))
+        let strain = try XCTUnwrap(Strain.compute(today, history: ScoreHistory(prior() + [day], calendar: calendar), profile: man).value)
+        XCTAssertEqual(strain.anchors.maximumHeartRate, 208 - 0.7 * 26, accuracy: 1e-12)
+    }
+
+    func testQuietLevelIsCapped() throws {
+        let day = storedDay(today, waking: minutes(540..<660, bpm: 160))
+        let history = ScoreHistory(prior(wakingBPM: 140) + [day], calendar: calendar)
+        XCTAssertEqual(try XCTUnwrap(Strain.compute(today, history: history, profile: man).value).quietIntensity, 0.40)
+    }
+
+    func testGates() {
+        let day = storedDay(today, waking: minutes(540..<599, bpm: 100))
+        XCTAssertEqual(
+            Strain.compute(today, history: ScoreHistory(prior() + [day], calendar: calendar), profile: Profile()),
+            .waiting(.missing("biological sex in Apple Health"))
+        )
+        XCTAssertEqual(
+            Strain.compute(today, history: ScoreHistory(prior(13) + [day], calendar: calendar), profile: man),
+            .waiting(.calibrating("Sleeping heart rate nights", have: 13, need: 14))
+        )
+        XCTAssertEqual(
+            Strain.compute(today, history: ScoreHistory(prior() + [day], calendar: calendar), profile: man),
+            .waiting(.calibrating("Measured waking minutes", have: 59, need: 60))
+        )
+        let quietless = (1...14).map { storedDay(today.adding(days: -$0, calendar: calendar), sleepingHeartRate: 60) }
+        XCTAssertEqual(
+            Strain.compute(today, history: ScoreHistory(quietless + [day], calendar: calendar), profile: man),
+            .waiting(.calibrating("Quiet waking days", have: 0, need: 7))
+        )
+    }
+}

@@ -93,17 +93,47 @@ struct ProbeView: View {
     }
 
     private var daily: some View {
-        Section("Daily inputs, last 7 stored days") {
-            if sync.recent.isEmpty {
+        let history = ScoreHistory(sync.history)
+        return Section("Daily inputs and scores, last 7 stored days") {
+            Text(Self.profileText(sync.profile)).font(.caption.monospaced())
+            if sync.history.isEmpty {
                 Text("No stored days yet").foregroundStyle(.secondary)
             }
-            ForEach(sync.recent, id: \.day) { inputs in
+            ForEach(sync.history.prefix(7), id: \.day) { inputs in
                 VStack(alignment: .leading, spacing: 2) {
                     Text(inputs.day.key).font(.headline)
                     Text(Self.summary(inputs)).font(.caption.monospaced()).foregroundStyle(.secondary)
+                    Text(Self.scores(inputs.day, history, sync.profile)).font(.caption.monospaced())
                 }
             }
         }
+    }
+
+    private static func profileText(_ profile: Profile) -> String {
+        let birthday = profile.birthday.map { "born \($0.key)" } ?? "no date of birth"
+        let height = profile.heightCentimeters.map { String(format: "%.0f cm", $0) } ?? "no height"
+        return "Profile: \(birthday), \(profile.sex?.rawValue ?? "no sex"), \(height)"
+    }
+
+    /// Each score, or what it is waiting for.
+    private static func scores(_ day: Day, _ history: ScoreHistory, _ profile: Profile) -> String {
+        func line<Value: Equatable>(_ name: String, _ outcome: ScoreOutcome<Value>, _ text: (Value) -> String) -> String {
+            switch outcome {
+            case .ready(let value): return "\(name) \(text(value))"
+            case .waiting(let reason): return "\(name): \(reason.text)"
+            }
+        }
+        return [
+            line("Recovery", Recovery.compute(day, history: history)) {
+                "\(String(format: "%.0f", $0.score)), \($0.band.rawValue)"
+            },
+            line("Strain", Strain.compute(day, history: history, profile: profile)) {
+                "\(String(format: "%.1f", $0.strain)) from \($0.measuredMinutes) min, \($0.workoutMinutes) in workouts"
+            },
+            line("Sleep", SleepScore.compute(day, history: history, profile: profile)) {
+                String(format: "%.0f, need %.1f h", $0.score, $0.need.need / 3_600)
+            },
+        ].joined(separator: "\n")
     }
 
     /// One line per measurement; a dash means Health had nothing for it.
@@ -119,6 +149,7 @@ struct ProbeView: View {
             "RMSSD \(value(inputs.overnightRMSSD, "%.0f")) ms from \(inputs.rmssdSeriesCount) series, SDNN \(value(inputs.overnightSDNN, "%.0f")) ms",
             "RHR \(value(inputs.restingHeartRate, "%.0f")), sleeping HR \(value(inputs.sleepingHeartRate, "%.0f")), resp \(value(inputs.respiratoryRate, "%.1f"))",
             "Wrist temp \(value(inputs.wristTemperature, "%.2f")) °C, SpO2 \(value(inputs.oxygenSaturation, "%.0f")) %",
+            "Distance \(value(inputs.walkingRunningDistance.map { $0 / 1_000 }, "%.2f")) km, waking HR minutes \(inputs.wakingHeartRate.count)",
             "Steps \(value(inputs.steps, "%.0f")), active \(value(inputs.activeEnergy, "%.0f")) kcal, exercise \(value(inputs.exerciseMinutes, "%.0f")) min",
             "HR samples \(inputs.heartRateSampleCount), mean \(value(inputs.meanHeartRate, "%.0f")), max \(value(inputs.maxHeartRate, "%.0f")), workouts \(inputs.workouts.count)",
         ].joined(separator: "\n")

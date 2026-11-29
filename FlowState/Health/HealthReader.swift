@@ -23,11 +23,33 @@ enum HealthReader {
             TimedValue(start: $0.start, end: $0.end, value: $0.value * 100)
         }
         raw.steps = try await sum(.stepCount, .count(), dayInterval, store)
+        raw.walkingRunningDistance = try await sum(.distanceWalkingRunning, .meter(), dayInterval, store)
         raw.activeEnergy = try await sum(.activeEnergyBurned, .kilocalorie(), dayInterval, store)
         raw.basalEnergy = try await sum(.basalEnergyBurned, .kilocalorie(), dayInterval, store)
         raw.exerciseMinutes = try await sum(.appleExerciseTime, .minute(), dayInterval, store)
         raw.workouts = try await workouts(dayInterval, store)
         return raw
+    }
+
+    /// Date of birth, biological sex and the latest height. The characteristic reads throw when
+    /// the value is unset or not shared; either way it stays missing.
+    static func profile(store: HKHealthStore = HealthCatalog.store) async throws -> Profile {
+        var profile = Profile()
+        if let birth = try? store.dateOfBirthComponents(), let year = birth.year, let month = birth.month, let day = birth.day {
+            profile.birthday = Day(year: year, month: month, day: day)
+        }
+        switch (try? store.biologicalSex())?.biologicalSex {
+        case .female: profile.sex = .female
+        case .male: profile.sex = .male
+        default: break
+        }
+        let height = HKSampleQueryDescriptor(
+            predicates: [.quantitySample(type: HKQuantityType(.height))],
+            sortDescriptors: [SortDescriptor(\.endDate, order: .reverse)],
+            limit: 1
+        )
+        profile.heightCentimeters = try await height.result(for: store).first?.quantity.doubleValue(for: .meterUnit(with: .centi))
+        return profile
     }
 
     private static func overlapping(_ interval: DateInterval) -> NSPredicate {
@@ -108,7 +130,12 @@ enum HealthReader {
                 end: workout.endDate,
                 activeEnergy: workout.statistics(for: HKQuantityType(.activeEnergyBurned))?
                     .sumQuantity()?.doubleValue(for: .kilocalorie()),
-                fromWatch: HealthCatalog.isWatch(workout)
+                fromWatch: HealthCatalog.isWatch(workout),
+                distance: workout.statistics(for: HKQuantityType(.distanceWalkingRunning))?
+                    .sumQuantity()?.doubleValue(for: .meter()),
+                elevationGain: (workout.metadata?[HKMetadataKeyElevationAscended] as? HKQuantity)?.doubleValue(for: .meter()),
+                maxHeartRate: workout.statistics(for: HKQuantityType(.heartRate))?
+                    .maximumQuantity()?.doubleValue(for: bpm)
             )
         }
     }

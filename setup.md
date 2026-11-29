@@ -1,13 +1,13 @@
 # Setup
 
-0.3.0 (build 3) builds in CI. Signed by Impactor, build 1 is installed with HealthKit granted;
+0.4.0 (build 4) builds in CI. Signed by Impactor, build 1 is installed with HealthKit granted;
 Sideloadly signing gets no HealthKit.
 
 ## Identity
 
 - Display name `FlowState`. Source bundle ID `com.akshat.personal.flowstate`. The signer may add a
   team suffix at signing. Record the final signed ID only in local, untracked notes.
-- Version `0.3.0` (build `3`). Every new IPA gets a new build number.
+- Version `0.4.0` (build `4`). Every new IPA gets a new build number.
 
 ## Toolchain
 

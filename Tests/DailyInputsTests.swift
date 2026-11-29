@@ -28,6 +28,7 @@ final class DailyInputsTests: XCTestCase {
             wristTemperature: [TimedValue(start: at(27, 23, 30), end: at(28, 6, 30), value: -0.2)],
             oxygenSaturation: [value(at(28, 4), 97)],
             steps: 8_000,
+            walkingRunningDistance: 6_000,
             activeEnergy: 450,
             basalEnergy: 1_700,
             exerciseMinutes: 35,
@@ -55,6 +56,7 @@ final class DailyInputsTests: XCTestCase {
         XCTAssertEqual(inputs.maxHeartRate, 90)
         XCTAssertEqual(inputs.workouts.map(\.start), [at(28, 17)])
         XCTAssertEqual(inputs.steps, 8_000)
+        XCTAssertEqual(inputs.walkingRunningDistance, 6_000)
         XCTAssertTrue(inputs.hasData)
     }
 
@@ -83,9 +85,9 @@ final class DailyInputsTests: XCTestCase {
         XCTAssertEqual(decoded, inputs)
     }
 
-    func testMedian() {
-        XCTAssertEqual(DailyInputs.median([3, 1, 2]), 2)
-        XCTAssertEqual(DailyInputs.median([4, 1, 2, 3]), 2.5)
-        XCTAssertNil(DailyInputs.median([]))
+    func testWakingHeartRateLeavesOutSleepAndOtherDays() {
+        let waking = DailyInputs(fullDay, calendar: calendar).wakingHeartRate
+        XCTAssertEqual(waking.map(\.minute), Array(720..<730))
+        XCTAssertEqual(Set(waking.map(\.bpm)), [90])
     }
 }

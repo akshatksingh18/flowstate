@@ -7,12 +7,14 @@ data. No backend, account, telemetry or LLM calls.
 
 **Status:** Phase 2 foundations. 0.2.0 (build 2) added Health sync, per-day inputs and the
 encrypted backup engine; 0.3.0 (build 3) adds the owned-data engines (food diary and barcode
-lookup, lift log, body tracking, Health write-back), with no screens yet. Build 1 is installed
-(Impactor, HealthKit granted). The phase 1 gate waits on the Watch (todo.md); mockups follow.
+lookup, lift log, body tracking, Health write-back); 0.4.0 (build 4) codes the accepted
+Recovery, Strain, Sleep and maintenance formulas, shown only on the probe. No designed screens
+yet. Build 1 is installed (Impactor, HealthKit granted). The phase 1 gate waits on the Watch (todo.md); mockups follow.
 
 ## Files
 
-- `architecture.md` — read before any design or code choice: the accepted decisions and why.
+- `architecture.md` — read before any design or code choice: the accepted decisions and why,
+  including the score and maintenance formulas with their sources.
 - `features.md` — read before adding or changing a feature: accepted scope at launch and what
   is out.
 - `todo.md` — read before planning work: ordered phases, their gates and open decisions.
@@ -21,14 +23,11 @@ lookup, lift log, body tracking, Health write-back), with no screens yet. Build 
 - `research/healthkit-data.md` — read before score or data work: what the Watch records through
   HealthKit, how often, and the checks still open. Temporary; fold its conclusions into
   `architecture.md`.
-- `research/score-formulas.md` — read before score or calorie work: the Recovery, Strain, Sleep
-  and maintenance-calorie formulas proposed for Akshat's review, the source check of rules from
-  WHOOP, and the decisions they wait on. Temporary; accepted rules move to `architecture.md`.
 - `README.md` — public overview.
 - `project.yml` — XcodeGen spec: targets, bundle ID, version, Info.plist keys. CI generates the
   Xcode project from it; never commit a generated `.xcodeproj`.
 - `FlowState/` — app source: `App/`, `Health/` (HealthKit reads, sync, write-back), `Scores/`
-  (pure daily-input math), `Food/`, `Lifts/`, `Body/` (owned data and its rules), `Store/`
+  (pure daily-input and score math), `Food/`, `Lifts/`, `Body/` (owned data and its rules), `Store/`
   (SwiftData, backup), `Probe/` (diagnostic screen); where each change goes is the
   [code map](architecture.md#code-map). `Support/FlowState.entitlements` — HealthKit
   capabilities, applied by the CI ad-hoc signature.

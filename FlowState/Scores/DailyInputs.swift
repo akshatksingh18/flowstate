@@ -14,6 +14,9 @@ struct BeatSeries: Equatable {
 }
 
 struct WorkoutRecord: Equatable, Codable {
+    /// `HKWorkoutActivityType.running`.
+    static let running: UInt = 37
+
     /// `HKWorkoutActivityType` raw value.
     let activity: UInt
     let start: Date
@@ -21,6 +24,28 @@ struct WorkoutRecord: Equatable, Codable {
     /// kcal, when the workout recorded it.
     let activeEnergy: Double?
     let fromWatch: Bool
+    /// m walked or run, when the workout recorded it.
+    let distance: Double?
+    /// m climbed, from the workout's elevation-ascended metadata.
+    let elevationGain: Double?
+    /// bpm, the highest heart rate during the workout.
+    let maxHeartRate: Double?
+
+    init(
+        activity: UInt, start: Date, end: Date, activeEnergy: Double?, fromWatch: Bool,
+        distance: Double? = nil, elevationGain: Double? = nil, maxHeartRate: Double? = nil
+    ) {
+        self.activity = activity
+        self.start = start
+        self.end = end
+        self.activeEnergy = activeEnergy
+        self.fromWatch = fromWatch
+        self.distance = distance
+        self.elevationGain = elevationGain
+        self.maxHeartRate = maxHeartRate
+    }
+
+    var isRun: Bool { activity == Self.running }
 }
 
 /// What Apple Health holds for one day's read window (`Day.readWindow`), as plain values, so the
@@ -43,6 +68,8 @@ struct RawDay: Equatable {
     var oxygenSaturation: [TimedValue] = []
     /// Day totals from statistics queries, which deduplicate iPhone and Watch.
     var steps: Double?
+    /// m walked or run
+    var walkingRunningDistance: Double?
     /// kcal
     var activeEnergy: Double?
     /// kcal
@@ -54,7 +81,7 @@ struct RawDay: Equatable {
 /// The day's score inputs, computed from Apple Health and stored with `version` so a change here
 /// recomputes history instead of mixing methods. Missing data stays nil; nothing is estimated.
 struct DailyInputs: Equatable, Codable {
-    static let version = 1
+    static let version = 2
 
     let day: Day
     /// The main sleep that ended this day; overnight values below come from inside it.
@@ -72,18 +99,24 @@ struct DailyInputs: Equatable, Codable {
     let wristTemperature: Double?
     let oxygenSaturation: Double?
     let steps: Double?
+    /// m walked or run, runs included
+    let walkingRunningDistance: Double?
     let activeEnergy: Double?
     let basalEnergy: Double?
     let exerciseMinutes: Double?
     let heartRateSampleCount: Int
     let meanHeartRate: Double?
     let maxHeartRate: Double?
+    /// The calendar day's heart rate outside every sleep session, per minute (Strain's input).
+    let wakingHeartRate: [HeartRateMinute]
     let workouts: [WorkoutRecord]
 
     var hasData: Bool {
         sleep != nil || heartRateSampleCount > 0 || steps != nil || activeEnergy != nil || !workouts.isEmpty
     }
+}
 
+extension DailyInputs {
     init(_ raw: RawDay, calendar: Calendar = .current) {
         let nights = SleepNights.group(raw.sleep, calendar: calendar)
         let main = nights.main[raw.day]
@@ -107,38 +140,30 @@ struct DailyInputs: Equatable, Codable {
         let rmssds = raw.beatSeries
             .filter { night?.contains($0.start) == true }
             .compactMap { HeartRateVariability.rmssd($0.beats) }
-        overnightRMSSD = Self.median(rmssds)
+        overnightRMSSD = Statistics.median(rmssds)
         rmssdSeriesCount = rmssds.count
-        overnightSDNN = Self.mean(inNight(raw.sdnn))
-        sleepingHeartRate = Self.mean(inNight(raw.heartRate))
-        respiratoryRate = Self.mean(inNight(raw.respiratoryRate))
-        oxygenSaturation = Self.mean(inNight(raw.oxygenSaturation))
+        overnightSDNN = Statistics.mean(inNight(raw.sdnn))
+        sleepingHeartRate = Statistics.mean(inNight(raw.heartRate))
+        respiratoryRate = Statistics.mean(inNight(raw.respiratoryRate))
+        oxygenSaturation = Statistics.mean(inNight(raw.oxygenSaturation))
         // Apple writes one wrist-temperature value per night, spanning the sleep.
-        wristTemperature = Self.mean(raw.wristTemperature
+        wristTemperature = Statistics.mean(raw.wristTemperature
             .filter { night?.intersects(DateInterval(start: $0.start, end: max($0.start, $0.end))) == true }
             .map(\.value))
-        restingHeartRate = Self.mean(raw.restingHeartRate.filter { dayInterval.contains($0.start) }.map(\.value))
+        restingHeartRate = Statistics.mean(raw.restingHeartRate.filter { dayInterval.contains($0.start) }.map(\.value))
 
         let dayHeartRate = raw.heartRate.filter { dayInterval.contains($0.start) }.map(\.value)
         heartRateSampleCount = dayHeartRate.count
-        meanHeartRate = Self.mean(dayHeartRate)
+        meanHeartRate = Statistics.mean(dayHeartRate)
         maxHeartRate = dayHeartRate.max()
+        let sessions = nights.main.values.map(\.window) + nights.naps.values.flatMap { $0.map(\.window) }
+        wakingHeartRate = HeartRateMinutes.build(raw.heartRate, day: dayInterval, excluding: sessions)
 
         steps = raw.steps
+        walkingRunningDistance = raw.walkingRunningDistance
         activeEnergy = raw.activeEnergy
         basalEnergy = raw.basalEnergy
         exerciseMinutes = raw.exerciseMinutes
         workouts = raw.workouts.filter { dayInterval.contains($0.start) }.sorted { $0.start < $1.start }
-    }
-
-    static func mean(_ values: [Double]) -> Double? {
-        values.isEmpty ? nil : values.reduce(0, +) / Double(values.count)
-    }
-
-    static func median(_ values: [Double]) -> Double? {
-        guard !values.isEmpty else { return nil }
-        let sorted = values.sorted()
-        let middle = sorted.count / 2
-        return sorted.count.isMultiple(of: 2) ? (sorted[middle - 1] + sorted[middle]) / 2 : sorted[middle]
     }
 }

@@ -29,3 +29,29 @@ func beats(_ intervals: [Double], gaps: Set<Int> = []) -> [HeartRateVariability.
 func alternating(_ first: Double, _ second: Double, count: Int) -> [Double] {
     (0..<count).map { $0.isMultiple(of: 2) ? first : second }
 }
+
+/// A stored day holding only the values a score test sets.
+func storedDay(
+    _ day: Day, sleep: SleepNight? = nil, napSeconds: Double = 0, rmssd: Double? = nil, series: Int = 0,
+    sleepingHeartRate: Double? = nil, respiratoryRate: Double? = nil, wristTemperature: Double? = nil,
+    distance: Double? = nil, activeEnergy: Double? = nil, basalEnergy: Double? = nil,
+    waking: [HeartRateMinute] = [], workouts: [WorkoutRecord] = []
+) -> DailyInputs {
+    DailyInputs(
+        day: day, sleep: sleep, napCount: napSeconds > 0 ? 1 : 0, napSeconds: napSeconds,
+        overnightRMSSD: rmssd, rmssdSeriesCount: series, overnightSDNN: nil, restingHeartRate: nil,
+        sleepingHeartRate: sleepingHeartRate, respiratoryRate: respiratoryRate, wristTemperature: wristTemperature,
+        oxygenSaturation: nil, steps: nil, walkingRunningDistance: distance, activeEnergy: activeEnergy,
+        basalEnergy: basalEnergy, exerciseMinutes: nil, heartRateSampleCount: waking.count, meanHeartRate: nil,
+        maxHeartRate: nil, wakingHeartRate: waking, workouts: workouts
+    )
+}
+
+/// A main sleep with `asleepHours` asleep and `awakeMinutes` awake after falling asleep.
+func night(start: Date, asleepHours: Double, awakeMinutes: Double = 0, fromWatch: Bool = true) -> SleepNight {
+    SleepNight(
+        start: start, end: start.addingTimeInterval(asleepHours * 3_600 + awakeMinutes * 60),
+        asleepSeconds: asleepHours * 3_600, awakeSeconds: awakeMinutes * 60, stageSeconds: [:],
+        interruptions: awakeMinutes > 0 ? 1 : 0, fromWatch: fromWatch
+    )
+}

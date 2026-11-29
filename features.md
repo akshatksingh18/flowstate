@@ -1,7 +1,7 @@
 # Features
 
 Accepted scope for the first daily-use build. No feature screen is built yet; the food, lift and
-body engines exist without UI (0.3.0).
+body engines (0.3.0) and the score and maintenance formulas (0.4.0) exist without UI.
 
 ## At launch
 
