@@ -13,7 +13,7 @@ nobody documents whether Sideloadly keeps the entitlement when it signs with one
   Its Signing section shows whether the installed profile grants HealthKit.
 - [x] macOS workflow: generate the project, run unit tests, build, ad-hoc sign with the HealthKit
   entitlements, check bundle and IPA, upload the artifact. First green run: `46210445699`.
-- [ ] Akshat sideloads it with Sideloadly into the slot WHOOP frees ([setup.md](setup.md#probe-test)).
+- [ ] Akshat sideloads it with Sideloadly into the free third slot, WHOOP staying installed ([setup.md](setup.md#probe-test)).
   Gate: the Health permission sheet appears, values read, a test weight writes and the app
   survives one seven-day refresh.
 - [ ] If the gate fails: compare the paid Apple Developer Program and SideStore, and ask.

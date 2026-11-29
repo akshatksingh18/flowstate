@@ -27,8 +27,9 @@ The phase 1 probe builds in CI; nothing is installed yet.
 - Free Apple Personal Team through Sideloadly, the same route as WHOOP: an unsigned IPA from CI,
   signed and installed from Windows, with automatic refresh enabled. See WHOOP's
   `guides/IOS_SIDELOAD.md` for the procedure and its known stalls.
-- Free signing allows three apps. FlowState takes the slot WHOOP uses; the AkshatOS hub and the
-  SideStore pilot keep theirs.
+- Free signing allows three apps. The phone has AkshatOS and WHOOP, so FlowState takes the free
+  third slot and WHOOP stays installed while FlowState is tested. The SideStore pilot then has no
+  slot until WHOOP is retired (phase 5).
 - Capabilities: HealthKit (read and write, background delivery). No App Groups, extensions,
   push notifications or iCloud.
 - Candidate IPAs go to `../final-ipas/flowstate/testing/` (its README owns promotion). Current:
@@ -37,8 +38,8 @@ The phase 1 probe builds in CI; nothing is installed yet.
 
 ## Probe test
 
-1. Free the WHOOP slot: delete WHOOP from the phone (its IPA stays cached) and remove its
-   Sideloadly automatic refresh.
+1. Check the phone has a free slot (AkshatOS and WHOOP use two of three). If all three are
+   taken, delete WHOOP (its IPA stays cached) and remove its Sideloadly automatic refresh.
 2. In Sideloadly, sign and install the cached FlowState IPA with automatic refresh on.
 3. Open FlowState. Under Signing, note whether HealthKit and background delivery are granted.
 4. Tap Request Health access and allow everything; the values appear under Latest values.
