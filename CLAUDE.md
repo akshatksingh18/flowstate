@@ -5,8 +5,8 @@ Apple Health (HealthKit). The app adds what Apple's own apps don't have: a food 
 body tracking and Progress, plus its own Recovery, Strain and Sleep scores computed from the Watch
 data. No backend, account, telemetry or LLM calls.
 
-**Status:** Phase 1. The HealthKit sideload probe (0.1.0, build 1) is built and checked in CI
-and waits for Akshat's sideload test (todo.md phase 1); mockups follow.
+**Status:** Phase 1. The HealthKit probe (0.1.0, build 1) passes CI; signed by Sideloadly it
+installs without HealthKit, so the Impactor signer is next (todo.md phase 1); mockups follow.
 
 ## Files
 

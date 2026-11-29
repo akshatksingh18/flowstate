@@ -4,8 +4,8 @@ Phases run in order; each ends at a gate Akshat confirms.
 
 ## 1. HealthKit sideload probe (current)
 
-The make-or-break check. Apple lists HealthKit as available to free developer accounts, but
-nobody documents whether Sideloadly keeps the entitlement when it signs with one.
+The make-or-break check. Apple's supported-capabilities table lists HealthKit for the free Apple
+Developer membership; the question is which free signer enables it on the App ID.
 
 - [x] A minimal SwiftUI app: request read access (heart rate, HRV, resting HR, sleep, steps,
   body weight, workouts) and write access (dietary energy, body mass), show the latest value of
@@ -13,10 +13,13 @@ nobody documents whether Sideloadly keeps the entitlement when it signs with one
   Its Signing section shows whether the installed profile grants HealthKit.
 - [x] macOS workflow: generate the project, run unit tests, build, ad-hoc sign with the HealthKit
   entitlements, check bundle and IPA, upload the artifact. First green run: `46210445699`.
-- [ ] Akshat sideloads it with Sideloadly into the free third slot, WHOOP staying installed ([setup.md](setup.md#probe-test)).
-  Gate: the Health permission sheet appears, values read, a test weight writes and the app
-  survives one seven-day refresh.
-- [ ] If the gate fails: compare the paid Apple Developer Program and SideStore, and ask.
+- [x] Sideloadly route: **failed.** It installed into the free third slot, but its profile holds
+  only `get-task-allow`; every Health call fails with the missing-HealthKit-entitlement error.
+- [ ] Impactor route (Akshat's choice pending): re-sign the same IPA with Impactor
+  ([setup.md](setup.md#probe-test)). Gate: Signing shows HealthKit granted, the Health permission
+  sheet appears, values read, a test weight writes and the app survives one seven-day refresh.
+- [ ] If Impactor fails too: the paid Apple Developer Program (HealthKit on the App ID, one-year
+  profiles), bought by Akshat.
 
 ## 2. Foundations
 

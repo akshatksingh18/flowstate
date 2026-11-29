@@ -1,10 +1,11 @@
 # Setup
 
-The phase 1 probe builds in CI; nothing is installed yet.
+The phase 1 probe builds in CI. Signed by Sideloadly it installs but gets no HealthKit; the
+Impactor route is next.
 
 ## Identity
 
-- Display name `FlowState`. Source bundle ID `com.akshat.personal.flowstate`. Sideloadly adds a
+- Display name `FlowState`. Source bundle ID `com.akshat.personal.flowstate`. The signer may add a
   team suffix at signing. Record the final signed ID only in local, untracked notes.
 - Version starts at `0.1.0` (build `1`). Every new IPA gets a new build number.
 
@@ -17,16 +18,23 @@ The phase 1 probe builds in CI; nothing is installed yet.
   device app, ad-hoc signs it with `Support/FlowState.entitlements`, checks the bundle and IPA
   with `scripts/check-app.py` and uploads `flowstate-ipa-<run>` (IPA, `SHA256SUMS`,
   `build-info.txt`; kept 14 days).
-- The ad-hoc signature is there so Sideloadly can see which capabilities to request: an
+- The ad-hoc signature is there so the signer can see which capabilities to request: an
   unsigned binary carries no entitlements.
 - `origin` is the public <https://github.com/akshatksingh18/flowstate> (public, so macOS minutes
   are free). Commits use the GitHub noreply address, set in this repo's local Git config.
 
 ## Signing and install
 
-- Free Apple Personal Team through Sideloadly, the same route as WHOOP: an unsigned IPA from CI,
-  signed and installed from Windows, with automatic refresh enabled. See WHOOP's
-  `guides/IOS_SIDELOAD.md` for the procedure and its known stalls.
+- Free Apple Personal Team. **Sideloadly does not work for FlowState:** it never enables
+  HealthKit on the App ID, so its profile carries only `get-task-allow` (probe result, build 1).
+- Candidate signer: Impactor (open source, native Windows ARM64 build). Its signer reads the
+  binary's entitlements and enables each matching capability on the App ID unless the capability
+  is on its free-account blocklist; HealthKit is not on it. Unverified on the phone. With a free
+  account it may revoke an existing certificate to make its own, which would stop the
+  Sideloadly-signed AkshatOS and WHOOP until they are re-signed. Refresh is from the computer,
+  every seven days.
+- Fallback: the paid Apple Developer Program. HealthKit is then enabled on the App ID in the
+  developer portal, and profiles last a year.
 - Free signing allows three apps. The phone has AkshatOS and WHOOP, so FlowState takes the free
   third slot and WHOOP stays installed while FlowState is tested. The SideStore pilot then has no
   slot until WHOOP is retired (phase 5).
@@ -34,18 +42,20 @@ The phase 1 probe builds in CI; nothing is installed yet.
   push notifications or iCloud.
 - Candidate IPAs go to `../final-ipas/flowstate/testing/` (its README owns promotion). Current:
   0.1.0 build 1 from `53c4fb1`, run `46210445699`, SHA-256
-  `bd3ac1f50f104b598509b47ea42f4ad2837c6c92224825fd71de72a9ad8c9db9`; not installed yet.
+  `bd3ac1f50f104b598509b47ea42f4ad2837c6c92224825fd71de72a9ad8c9db9`; installed with Sideloadly
+  (HealthKit not granted).
 
 ## Probe test
 
-1. Check the phone has a free slot (AkshatOS and WHOOP use two of three). If all three are
-   taken, delete WHOOP (its IPA stays cached) and remove its Sideloadly automatic refresh.
-2. In Sideloadly, sign and install the cached FlowState IPA with automatic refresh on.
+1. Delete the Sideloadly-signed FlowState from the phone and remove its Sideloadly automatic
+   refresh, so the third slot is free again.
+2. In Impactor, sign in with the Apple ID and install the same cached FlowState IPA.
 3. Open FlowState. Under Signing, note whether HealthKit and background delivery are granted.
 4. Tap Request Health access and allow everything; the values appear under Latest values.
 5. Tap the write test: it saves a 70 kg weight, reads it back and deletes it.
-6. Leave the app installed through one automatic refresh. Afterwards, First launch keeps its
+6. Re-sign it from Impactor before the seven days run out. Afterwards, First launch keeps its
    date and the Background wakes count has risen.
+7. Check AkshatOS and WHOOP still open; re-sign them in Sideloadly if a certificate was revoked.
 
 If Signing shows HealthKit not granted, or the access request fails, the free route does not
 work; phase 1's fallback applies (todo.md).
