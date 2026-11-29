@@ -50,21 +50,53 @@ How FlowState is built and why. Accepted decisions are marked; open ones live in
 - Background work is a bounded opportunity, not a promise. HealthKit background delivery wakes
   the app occasionally; the foreground refresh must always catch up on its own.
 
-## Source layout
+## Code map
 
-- `App/`: entry, the one SwiftData container (built before any scene, since background delivery
-  can launch the app without one).
-- `Health/`: `HealthCatalog` (types, observed types), `HealthReader` (one day's raw values),
-  `HealthSync` (observers, anchors, recompute), `SyncState`; `HealthProbe` for diagnostics.
-- `Scores/`: Foundation-only, unit-tested: `Day`, `SleepNights`, `HeartRateVariability`,
-  `Baseline`, `DailyInputs`. Score formulas join after Akshat's review.
-- `Store/`: `Schema` (versioned SwiftData), `SummaryStore`, `Backup`, `BackupCrypto`.
-- `Probe/`: the diagnostic screen until the phase 3 screens replace it; then `Features/<screen>/`.
+Dependencies point down: screens → `Food/`, `Lifts/`, `Body/`, `Scores/` → `Health/`, `Store/` →
+Foundation. In each domain, `*Models.swift` holds the values, `*Log.swift` the stored operations
+and their rules, `*Progress.swift` the pure analysis. An area's tests are in
+`Tests/<Area>Tests.swift`.
+
+| To change | Go to (`FlowState/`) |
+|---|---|
+| Launch, the one container (built before any scene: background delivery can launch the app), foreground refresh | `App/FlowStateApp.swift` |
+| Which Health types are read, written or observed | `Health/HealthCatalog.swift` |
+| One day's raw Health values | `Health/HealthReader.swift` |
+| Observers, anchors, which days recompute | `Health/HealthSync.swift`, `SyncState.swift` |
+| What an owned value writes to Health, sync IDs, tombstones | `Health/HealthWritable.swift` |
+| How and when writes reach Health | `Health/HealthWriteBack.swift` |
+| Sleep nights, RMSSD, baselines, the daily digest | `Scores/`; score formulas join after Akshat's review |
+| Schema versions and migrations | `Store/Schema.swift` |
+| Saving and loading owned values; a new owned kind | `Store/RecordStore.swift` (a new kind is a `StoredValue` struct, no schema change) |
+| Stored daily digests | `Store/SummaryStore.swift` |
+| Export and restore, encryption | `Store/Backup.swift`, `BackupCrypto.swift` |
+| Foods, diary entries, saved meals, goals, nutrient totals | `Food/FoodModels.swift`, `Nutrients.swift`, `FoodLog.swift` |
+| Barcode lookup and its plausibility gates | `Food/OpenFoodFacts.swift` |
+| Splits, workouts, sets | `Lifts/LiftModels.swift`, `LiftLog.swift` |
+| Best set, trend, records, comparisons | `Lifts/LiftProgress.swift` |
+| Weight, measurements, photos, goal phases | `Body/BodyModels.swift`, `BodyLog.swift` |
+| Seven-day mean, week blocks, change, phase in force | `Body/BodyProgress.swift` |
+| Photo re-encoding and metadata stripping | `Body/ProgressPhotoEncoder.swift` |
+| The diagnostic screen | `Probe/`, until phase 3 screens replace it with `Features/<screen>/` |
 
 ## Sync and storage
 
-- **SwiftData, local only** (accepted), a `VersionedSchema` with a migration plan from v1. Food,
-  lifts and body arrive as new schema versions.
+- **SwiftData, local only** (accepted), a `VersionedSchema` with a migration plan. v2 holds the
+  daily digests and one generic table of owned values (food, lifts, body, Health tombstones),
+  each a JSON row keyed `<kind>/<uuid>`. A new kind or an optional field needs no migration; a
+  renamed or removed field does.
+- **Health write-back:** food entries (energy, protein, carbs, fat, fiber) and weigh-ins are
+  written after every save, on unlock and when the app opens, only for types Akshat allowed.
+  Each sample carries the sync ID `flowstate.<kind>.<uuid>.<field>` and the value's revision; an
+  edit replaces the value's samples, a deletion leaves a tombstone until Health confirms the
+  removal. Only FlowState's own samples are ever deleted. Lifts, measurements and photos stay
+  in the app.
+- **Barcode lookup** (Open Food Facts): off until Akshat allows it; sends only a check-digit-valid
+  barcode, without cookies or cache. Implausible values are dropped (energy over 900 kcal or far
+  from the macros' Atwater estimate, macros outside 0 to 100 g) and flagged products need a
+  check before saving.
+- **Progress photos** are re-encoded (longest side 2048 px), which strips location and camera
+  metadata.
 - **Sync:** every observed type has an observer query with background delivery (immediate for
   sleep, workouts, heartbeat series, HRV, resting HR, respiration, wrist temperature and SpO2;
   hourly for heart rate, steps, energy and exercise). A sync asks anchored queries what changed
@@ -80,4 +112,5 @@ How FlowState is built and why. Accepted decisions are marked; open ones live in
 - **Backup file** (`FlowState-<date>.fsbackup`): `FSBK`, format byte, PBKDF2-HMAC-SHA256
   iterations (600,000) and a 16-byte salt, then AES-256-GCM with the header authenticated. A
   restore decrypts and decodes everything before replacing all rows in one transaction. Sync
-  anchors are not backed up: after a restore the next sync recomputes.
+  anchors are not backed up: after a restore the next sync recomputes. Format 2 carries the owned
+  values; format 1 files still restore.

@@ -5,9 +5,10 @@ Apple Health (HealthKit). The app adds what Apple's own apps don't have: a food 
 body tracking and Progress, plus its own Recovery, Strain and Sleep scores computed from the Watch
 data. No backend, account, telemetry or LLM calls.
 
-**Status:** Phase 2 foundations. 0.2.0 (build 2) adds Health sync with background delivery,
-per-day inputs in SwiftData and the encrypted backup engine; build 1 is installed (Impactor,
-HealthKit granted). The phase 1 gate waits on the Watch (todo.md); mockups follow.
+**Status:** Phase 2 foundations. 0.2.0 (build 2) added Health sync, per-day inputs and the
+encrypted backup engine; 0.3.0 (build 3) adds the owned-data engines (food diary and barcode
+lookup, lift log, body tracking, Health write-back), with no screens yet. Build 1 is installed
+(Impactor, HealthKit granted). The phase 1 gate waits on the Watch (todo.md); mockups follow.
 
 ## Files
 
@@ -23,15 +24,33 @@ HealthKit granted). The phase 1 gate waits on the Watch (todo.md); mockups follo
 - `README.md` — public overview.
 - `project.yml` — XcodeGen spec: targets, bundle ID, version, Info.plist keys. CI generates the
   Xcode project from it; never commit a generated `.xcodeproj`.
-- `FlowState/` — app source: `App/`, `Health/` (HealthKit reads and sync), `Scores/` (pure
-  daily-input math), `Store/` (SwiftData, backup), `Probe/` (diagnostic screen); layout in
-  `architecture.md`. `Support/FlowState.entitlements` — HealthKit capabilities, applied by the
-  CI ad-hoc signature.
+- `FlowState/` — app source: `App/`, `Health/` (HealthKit reads, sync, write-back), `Scores/`
+  (pure daily-input math), `Food/`, `Lifts/`, `Body/` (owned data and its rules), `Store/`
+  (SwiftData, backup), `Probe/` (diagnostic screen); where each change goes is the
+  [code map](architecture.md#code-map). `Support/FlowState.entitlements` — HealthKit
+  capabilities, applied by the CI ad-hoc signature.
 - `Tests/` — unit tests, run on the simulator in CI.
 - `scripts/check-app.py` — bundle and IPA check (identity, usage strings, exact entitlements, no
   profile or extensions); runs in CI.
 - `.github/workflows/ios.yml` — workflow lint, then macOS: generate, test, build, ad-hoc sign,
   package and upload the IPA.
+
+## Code rules
+
+- One job per file, folders by domain. A new file joins the [code map](architecture.md#code-map)
+  in the same change.
+- Dependencies point down only: screens → `Food/`, `Lifts/`, `Body/`, `Scores/` → `Health/`,
+  `Store/` → Foundation.
+- HealthKit only in `Health/` and `Probe/`. SwiftData only in `App/`, `Store/`, the `*Log.swift`
+  files, `HealthSync` and `HealthWriteBack`. Models, `*Progress.swift` and `Scores/` import only
+  Foundation and stay pure.
+- Owned values are `StoredValue` structs saved through `RecordStore`; fields added later are
+  optional. A value written to Health conforms to `HealthWritable` and joins the list in
+  `HealthWriteBack.runOnce`.
+- Missing data stays `nil`; no force unwraps outside tests; errors are thrown or shown, never
+  dropped.
+- Every change ships with tests in `Tests/<Area>Tests.swift` (`TestCalendar`, in-memory
+  container). Comments describe current behaviour only.
 
 ## Working agreement
 

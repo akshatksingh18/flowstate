@@ -32,6 +32,10 @@ Developer membership; the question is which free signer enables it on the App ID
   (sleep nights, overnight RMSSD and vitals, activity) in a versioned SwiftData store, the probe
   screen showing sync state and stored days, 51 unit tests green in CI (commit `29b7925`, run
   `46214371992`, artifact `flowstate-ipa-3`).
+- [x] 0.3.0 (build 3): owned-data engines without UI: the record store (schema v2), food diary
+  with saved meals and goals, Open Food Facts lookup, lift log and progress, body weight,
+  measurements, photos and goal phases, Health write-back for food and weight, backup format 2
+  (commit `dcd6b62`, run `46216532080`, 86 tests green, artifact `flowstate-ipa-4`).
 - [x] Encrypted export/restore engine, tested; its Files picker comes with the designed Settings
   screen (phase 3), before any daily-use install.
 - [ ] Install 0.2.0 with Impactor and allow the new Health types ([setup.md](setup.md#probe-test)).
@@ -46,6 +50,8 @@ Developer membership; the question is which free signer enables it on the App ID
   Akshat picks.
 
 ## 4. Features, in order
+
+The food, lift and body engines exist (0.3.0); each feature adds its designed screens.
 
 - [ ] Today, Recovery, Strain, Sleep (score formulas reviewed with Akshat first; see
   [research](research/healthkit-data.md#score-inputs)).
