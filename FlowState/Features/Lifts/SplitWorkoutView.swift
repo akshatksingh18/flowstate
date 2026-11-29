@@ -1,0 +1,162 @@
+import SwiftUI
+
+/// One workout of the split on its own page: its name and exercises, each with its load type,
+/// sets and rest. Drag to reorder, swipe to remove, tap one to change it.
+struct SplitWorkoutView: View {
+    let data: ScreenData
+    let splitID: UUID
+
+    @State private var split: LiftSplit?
+    @State private var lifts = ScreenData.Lifts.empty
+    @State private var name = ""
+    @State private var adding = false
+
+    var body: some View {
+        List {
+            if let split {
+                Section("Name") {
+                    TextField("Name", text: $name)
+                        .textInputAutocapitalization(.words)
+                        .onSubmit { rename(split) }
+                }
+                Section {
+                    ForEach(split.exercises) { exercise in
+                        NavigationLink(value: LiftRoute.exercise(split: split.id, exercise: exercise.id)) {
+                            RowView(item: RowItem(exercise.name, sub: LiftText.detail(exercise)))
+                        }
+                    }
+                    .onMove { from, to in
+                        var changed = split
+                        changed.exercises.move(fromOffsets: from, toOffset: to)
+                        save(changed)
+                    }
+                    .onDelete { offsets in
+                        var changed = split
+                        changed.exercises.remove(atOffsets: offsets)
+                        save(changed)
+                    }
+                    Button { adding = true } label: { Label("Add exercise", systemImage: "plus") }
+                } header: {
+                    Text("Exercises")
+                } footer: {
+                    Text("About \(LiftPlan.minutes(split)) min. Hold and drag to reorder; swipe to remove. A session in progress from this workout follows the changes.")
+                }
+            } else {
+                Text("This workout is no longer in the split.").foregroundStyle(Theme.text2)
+            }
+            if let error = data.error {
+                Section { Text(error).font(.caption).foregroundStyle(Theme.red) }
+            }
+        }
+        .listStyle(.insetGrouped)
+        .flowPage()
+        .navigationTitle(split?.name ?? "Workout")
+        .toolbar { EditButton() }
+        .task(id: data.revision) {
+            lifts = data.lifts()
+            split = lifts.splits.first { $0.id == splitID }
+            if let split, name.isEmpty { name = split.name }
+        }
+        .onDisappear {
+            if let split { rename(split) }
+        }
+        .sheet(isPresented: $adding) {
+            AddExerciseView(doneBefore: LiftPlan.doneBefore(lifts.finished, splits: lifts.splits), finished: lifts.finished,
+                            action: "Add") { exercise in
+                guard let split else { return false }
+                var changed = split
+                changed.exercises.append(exercise)
+                return data.save(changed)
+            }
+        }
+    }
+
+    private func rename(_ split: LiftSplit) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed != split.name else { return }
+        var changed = split
+        changed.name = trimmed
+        if !data.save(changed) { name = split.name }
+    }
+
+    private func save(_ split: LiftSplit) {
+        self.split = split
+        data.save(split)
+    }
+}
+
+/// One exercise of a split workout: what it is and how it is planned.
+struct SplitExerciseView: View {
+    let data: ScreenData
+    let splitID: UUID
+    let exerciseID: UUID
+
+    static let restChoices = [0, 30, 45, 60, 75, 90, 120, 150, 180, 210, 240, 300]
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var split: LiftSplit?
+    @State private var draft: LiftSplit.Exercise?
+
+    var body: some View {
+        Form {
+            if let draft = Binding($draft) {
+                Section {
+                    TextField("Name", text: draft.name).textInputAutocapitalization(.words)
+                    Picker("Load", selection: draft.loadMode) {
+                        ForEach(LoadMode.allCases, id: \.self) { Text(LiftText.mode($0)).tag($0) }
+                    }
+                    Picker("Unit", selection: draft.unit) {
+                        ForEach(LoadUnit.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    TextField("Setup, such as cable, rope", text: draft.equipmentNote)
+                } footer: {
+                    Text("\(LiftText.modeHint(draft.wrappedValue.loadMode)). Changing the name, load type, setup or unit starts a new history for it.")
+                }
+                Section {
+                    Stepper("\(LiftText.count(draft.wrappedValue.sets, "set", "sets"))", value: Binding(
+                        get: { draft.wrappedValue.sets }, set: { draft.wrappedValue.targetSets = $0 }
+                    ), in: 1...10)
+                    Picker("Rest after each set", selection: Binding(
+                        get: { draft.wrappedValue.rest }, set: { draft.wrappedValue.restSeconds = $0 }
+                    )) {
+                        ForEach(Self.choices(including: draft.wrappedValue.rest), id: \.self) { seconds in
+                            Text(seconds == 0 ? "None" : LiftText.rest(seconds)).tag(seconds)
+                        }
+                    }
+                } footer: {
+                    Text("The rest ring counts this down after each set and alerts you when it ends.")
+                }
+            } else {
+                Text("This exercise is no longer in the workout.").foregroundStyle(Theme.text2)
+            }
+            if let error = data.error {
+                Section { Text(error).font(.caption).foregroundStyle(Theme.red) }
+            }
+        }
+        .flowPage()
+        .navigationTitle(draft?.name ?? "Exercise")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Save") { save() }.disabled(draft == nil)
+            }
+        }
+        .task {
+            split = data.lifts().splits.first { $0.id == splitID }
+            draft = split?.exercises.first { $0.id == exerciseID }
+        }
+    }
+
+    static func choices(including value: Int) -> [Int] {
+        restChoices.contains(value) ? restChoices : (restChoices + [value]).sorted()
+    }
+
+    private func save() {
+        guard var split, let draft, let index = split.exercises.firstIndex(where: { $0.id == exerciseID }) else { return }
+        split.exercises[index] = LiftSplit.Exercise(id: draft.id, name: draft.name, loadMode: draft.loadMode, unit: draft.unit,
+                                                    equipmentNote: draft.equipmentNote, targetSets: draft.targetSets,
+                                                    restSeconds: draft.restSeconds)
+        if data.save(split) { dismiss() }
+    }
+}

@@ -1,0 +1,190 @@
+import SwiftUI
+
+/// Where the lift pages push to inside the Train tab.
+enum LiftRoute: Hashable {
+    case split
+    case workout(UUID)
+    case exercise(split: UUID, exercise: UUID)
+}
+
+/// Train's Lifts page. Between sessions: the next workout of the split, the week and recent
+/// sessions. During one: the session itself (`LiftSessionView`).
+struct LiftsView<Header: View>: View {
+    let sync: HealthSync
+    let data: ScreenData
+    @ViewBuilder let header: () -> Header
+
+    @State private var lifts = ScreenData.Lifts.empty
+    @State private var loaded = false
+    @State private var summary: LiftWorkout?
+    @State private var deleting: LiftWorkout?
+
+    var body: some View {
+        Group {
+            if loaded, let active = lifts.active {
+                LiftSessionView(data: data, workout: active, lifts: lifts, header: header) { summary = $0 }
+            } else {
+                List {
+                    Section { header() }
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
+                    if loaded {
+                        between
+                    } else {
+                        ProgressView().frame(maxWidth: .infinity).listRowBackground(Color.clear)
+                    }
+                    if let error = data.error {
+                        Section { Text(error).font(.caption).foregroundStyle(Theme.red) }
+                    }
+                }
+                .confirmationDialog(deleting.map { "Delete \(name($0))?" } ?? "", isPresented: Binding(
+                    get: { deleting != nil }, set: { if !$0 { deleting = nil } }
+                ), titleVisibility: .visible, presenting: deleting) { workout in
+                    Button("Delete session", role: .destructive) { data.deleteLift(workout.id) }
+                } message: { workout in
+                    Text(workout.healthWorkoutID == nil
+                         ? "Its sets leave the lift log and its records."
+                         : "Its sets leave the lift log and its records. The workout saved to Apple Health stays there; delete it in the Health app.")
+                }
+            }
+        }
+        .listStyle(.insetGrouped)
+        .task(id: data.revision) {
+            lifts = data.lifts()
+            loaded = true
+        }
+        .sheet(item: $summary) { workout in
+            LiftSummaryView(data: data, workout: workout, finished: lifts.finished)
+        }
+        .navigationDestination(for: LiftRoute.self) { route in
+            switch route {
+            case .split: SplitEditorView(data: data)
+            case .workout(let id): SplitWorkoutView(data: data, splitID: id)
+            case .exercise(let split, let exercise): SplitExerciseView(data: data, splitID: split, exerciseID: exercise)
+            }
+        }
+    }
+
+    // MARK: Between sessions
+
+    @ViewBuilder
+    private var between: some View {
+        let now = Date.now
+        if let next = LiftPlan.next(lifts.splits, finished: lifts.finished) {
+            Section {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(next.name).font(.system(size: 20, weight: .semibold))
+                    Text(nextLine(next, now: now)).font(.system(size: 13.5)).foregroundStyle(Theme.text2)
+                    if let recovery = recoveryLine { recovery.font(.system(size: 13.5)).foregroundStyle(Theme.text2) }
+                }
+                .padding(.vertical, 4)
+                Button { start(next) } label: {
+                    Text("Start").font(.system(size: 16, weight: .semibold)).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Theme.accent)
+                .foregroundStyle(Color.black)
+            } header: {
+                Text("Next session")
+            } footer: {
+                Text("The workout after the last one you did in your split.")
+            }
+            Section {
+                Menu {
+                    ForEach(lifts.splits.filter { $0.id != next.id }) { split in
+                        Button(split.name) { start(split) }
+                    }
+                    Button("Empty session") { start(nil) }
+                } label: {
+                    Label("Start another", systemImage: "play")
+                }
+                NavigationLink(value: LiftRoute.split) { Label("Edit split", systemImage: "list.bullet") }
+            }
+        } else {
+            Section {
+                Text("No split yet. Make one to have the next workout picked for you, or start an empty session and add exercises as you go.")
+                    .font(.system(size: 14)).foregroundStyle(Theme.text2)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button { start(nil) } label: { Label("Start an empty session", systemImage: "play") }
+                NavigationLink(value: LiftRoute.split) { Label("Make a split", systemImage: "list.bullet") }
+            } header: {
+                Text("Lifts")
+            }
+        }
+        week(now: now)
+        recent(now: now)
+    }
+
+    private func nextLine(_ split: LiftSplit, now: Date) -> String {
+        let last = LiftPlan.lastDone(split, finished: lifts.finished).map { "Last done \(LiftText.when($0.startedAt, now: now))" }
+            ?? "Not done yet"
+        return [last, LiftText.count(split.exercises.count, "exercise", "exercises"), "about \(LiftPlan.minutes(split)) min"]
+            .joined(separator: " · ")
+    }
+
+    /// "Recovery this morning: 65, above normal range", the score in its band's colour.
+    private var recoveryLine: Text? {
+        guard let recovery = Recovery.compute(Day(.now), history: ScoreHistory(sync.history)).value else { return nil }
+        let band = ScoreSummary.bandText(recovery.band, short: true).lowercased()
+        let value = Text("\(Format.number(recovery.score)), \(band)").foregroundStyle(Theme.color(.band(recovery.band)))
+        return Text("Recovery this morning: \(value)")
+    }
+
+    private func week(now: Date) -> some View {
+        let week = LiftPlan.week(lifts.finished, splits: lifts.splits.count, now: now,
+                                 weekday: data.preferences.weekday, calendar: .current)
+        let plan = lifts.splits.isEmpty ? "No split yet" : "Plan: " + lifts.splits.map(\.name).joined(separator: ", ")
+        return Section("This week") {
+            RowView(item: RowItem("Sessions", sub: plan, value: week.target > 0 ? "\(week.sessions)/\(week.target)" : "\(week.sessions)"))
+            RowView(item: RowItem("Sets", sub: "Last week \(week.lastWeekSets) by now", value: "\(week.sets)"))
+        }
+    }
+
+    @ViewBuilder
+    private func recent(now: Date) -> some View {
+        let recent = Array(lifts.finished.prefix(6))
+        if !recent.isEmpty {
+            Section {
+                ForEach(recent) { workout in
+                    let records = LiftProgress.records(in: workout, earlier: lifts.finished).count
+                    RowView(item: RowItem(name(workout), sub: recentLine(workout, now: now),
+                                          value: records == 0 ? nil : LiftText.count(records, "record", "records")))
+                        .swipeActions {
+                            Button("Delete", role: .destructive) { deleting = workout }
+                        }
+                }
+            } header: {
+                Text("Recent")
+            } footer: {
+                Text("Swipe a session to delete it.")
+            }
+        }
+    }
+
+    private func recentLine(_ workout: LiftWorkout, now: Date) -> String {
+        var parts = [LiftText.when(workout.startedAt, now: now).capitalizedFirst]
+        if let end = workout.endedAt { parts.append("\(LiftText.minutes(from: workout.startedAt, to: end)) min") }
+        parts.append(LiftText.count(workout.setCount, "set", "sets"))
+        if workout.healthWorkoutID != nil { parts.append("in Health") }
+        return parts.joined(separator: " · ")
+    }
+
+    private func name(_ workout: LiftWorkout) -> String {
+        workout.splitName ?? "Session"
+    }
+
+    private func start(_ split: LiftSplit?) {
+        Task {
+            if let message = await RestAlerts.shared.requestPermission() { data.report(message) }
+            data.startLift(split)
+        }
+    }
+}
+
+extension String {
+    /// "Today" from "today"; the rest unchanged.
+    var capitalizedFirst: String {
+        guard let first else { return self }
+        return first.uppercased() + dropFirst()
+    }
+}

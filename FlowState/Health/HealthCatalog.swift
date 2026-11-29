@@ -28,7 +28,12 @@ enum HealthCatalog {
         return types
     }
 
-    static var shareTypes: Set<HKSampleType> { Set(quantityWrites.map { HKQuantityType($0) }) }
+    /// Food, body weight, and lift sessions as strength workouts.
+    static var shareTypes: Set<HKSampleType> {
+        var types: Set<HKSampleType> = Set(quantityWrites.map { HKQuantityType($0) })
+        types.insert(HKObjectType.workoutType())
+        return types
+    }
 
     /// Types that change a day's inputs. Frequent types wake the app at most hourly; sparse ones
     /// (a night's sleep, a workout, a daily value) as soon as iOS allows.

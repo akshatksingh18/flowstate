@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// The Train tab: Workouts and Lifts behind one switch.
+/// The Train tab: Workouts and Lifts behind one switch. Workouts scrolls panels; Lifts is a list,
+/// so sets and sessions can be swiped away.
 struct TrainView: View {
     enum Page: String, CaseIterable { case workouts = "Workouts", lifts = "Lifts" }
 
@@ -11,28 +12,32 @@ struct TrainView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    Picker("Page", selection: $page) {
-                        ForEach(Page.allCases, id: \.self) { Text($0.rawValue) }
-                    }
-                    .pickerStyle(.segmented)
-                    switch page {
-                    case .workouts:
-                        WorkoutsView(sync: sync, data: data)
-                    case .lifts:
-                        Panel {
-                            Text("The lift log comes in a later phase.").font(.system(size: 15)).foregroundStyle(Theme.text2)
+            Group {
+                switch page {
+                case .workouts:
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 22) {
+                            picker
+                            WorkoutsView(sync: sync, data: data)
                         }
+                        .padding(.horizontal, Theme.gutter)
+                        .padding(.bottom, 24)
                     }
+                    .refreshable { await sync.sync(reason: "pulled to refresh") }
+                case .lifts:
+                    LiftsView(sync: sync, data: data) { picker }
                 }
-                .padding(.horizontal, Theme.gutter)
-                .padding(.bottom, 24)
             }
             .flowPage()
             .navigationTitle(page.rawValue)
             .navigationDestination(for: WorkoutRef.self) { ref in WorkoutDetailView(sync: sync, ref: ref) }
-            .refreshable { await sync.sync(reason: "pulled to refresh") }
         }
+    }
+
+    private var picker: some View {
+        Picker("Page", selection: $page) {
+            ForEach(Page.allCases, id: \.self) { Text($0.rawValue) }
+        }
+        .pickerStyle(.segmented)
     }
 }

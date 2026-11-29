@@ -44,7 +44,7 @@ struct TodayView: View {
                 }
             }
             .refreshable { await sync.sync(reason: "pulled to refresh") }
-            .task(id: sync.revision) { reload() }
+            .task(id: [sync.revision, data.revision]) { reload() }
         }
     }
 

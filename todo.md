@@ -82,10 +82,10 @@ accepted mockup ideas.
   and macros, the weekly calorie bank ([architecture.md](architecture.md#food)) with its row on
   Today's food card, protein left for dinner and the maintenance estimate (commit `8b195d5`,
   run `46286076132`, 152 tests green, artifact `flowstate-ipa-16`).
-- [ ] Add-food flows (search and My foods, amount, new food, saved meals, goal editor, barcode
-  scan with the lookup consent): mockup first, then build; the camera needs
-  `NSCameraUsageDescription` in `project.yml` and `scripts/check-app.py`.
-- [ ] Lift log: its flows are mocked in `mockups/lift-flows.html`; build after Akshat picks.
+- [x] Add-food flows and the lift log in 0.8.0, from the flow mockups' defaults
+  ([architecture.md](architecture.md#food), [lifts](architecture.md#lifts)); CI run pending.
+- [ ] On the phone: a barcode scan and lookup, the rest alert with the screen locked, and a
+  session saved to Health as a strength workout.
 - [ ] Body and Progress.
 - [ ] Trends.
 
@@ -96,5 +96,4 @@ accepted mockup ideas.
 
 ## Open decisions
 
-- **Lift log in Health:** save each lift session as a strength workout in Apple Health or keep it
-  in-app only; the mocked Settings page makes it a switch, off by default.
+- None beyond the Settings review above.

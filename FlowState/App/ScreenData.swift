@@ -2,14 +2,16 @@ import Foundation
 import Observation
 import SwiftData
 
-/// The owned data the screens read (preferences, today's food, the weight for the maintenance
-/// estimate), loaded from the one store so the screens never touch SwiftData. A read that fails
-/// is shown, never dropped.
+/// The owned data the screens read and write (preferences, the food diary, the lift log, the
+/// weight for the maintenance estimate), through the one store so the screens never touch
+/// SwiftData. A read or write that fails is shown, never dropped.
 @MainActor
 @Observable
 final class ScreenData {
     private(set) var preferences = Preferences()
     private(set) var error: String?
+    /// Bumped after every write, so screens that list owned data reload.
+    private(set) var revision = 0
     private let container: ModelContainer?
 
     init(container: ModelContainer?, storeError: String?) {
@@ -84,6 +86,191 @@ final class ScreenData {
         } catch {
             self.error = "Food couldn't be read: \(error.localizedDescription)"
             return .empty(day)
+        }
+    }
+
+    // MARK: Food writes
+
+    /// What the add-food list offers on `day`: recent foods, My foods and saved meals.
+    func foodChoices(on day: Day, calendar: Calendar = .current) -> FoodPicker.Choices {
+        read("Foods") { context in
+            let log = FoodLog(context: context, calendar: calendar)
+            return FoodPicker.choices(entries: try log.entries(endingOn: day, days: FoodPicker.recentDays), foods: try log.foods(),
+                                      meals: try log.meals())
+        } ?? .empty
+    }
+
+    func food(barcode: String) -> Food? {
+        read("Foods") { try FoodLog(context: $0).food(barcode: barcode) } ?? nil
+    }
+
+    func goal(on day: Day) -> Nutrients? {
+        read("The goal") { try FoodLog(context: $0).goal(on: day)?.targets } ?? nil
+    }
+
+    @discardableResult
+    func log(_ food: Food, amount: Double, slot: MealSlot, on day: Day) -> Bool {
+        write("Logging \(food.name)") { _ = try FoodLog(context: $0).log(food, amount: amount, slot: slot, on: day) }
+    }
+
+    @discardableResult
+    func log(_ meal: SavedMeal, slot: MealSlot, on day: Day) -> Bool {
+        write("Logging \(meal.name)") { _ = try FoodLog(context: $0).log(meal, slot: slot, on: day) }
+    }
+
+    /// Saves to My foods; returns the food as stored, or nil when it failed.
+    func save(_ food: Food) -> Food? {
+        var saved = food
+        saved.name = food.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        saved.category = food.category.trimmingCharacters(in: .whitespacesAndNewlines)
+        return write("Saving \(saved.name)") { try FoodLog(context: $0).save(saved) } ? saved : nil
+    }
+
+    func deleteFood(_ id: UUID) {
+        write("Deleting the food") { try FoodLog(context: $0).deleteFood(id) }
+    }
+
+    /// Changes an entry's amount, meal and day; its nutrients scale with the amount.
+    @discardableResult
+    func update(_ entry: FoodEntry, amount: Double, slot: MealSlot, day: Day) -> Bool {
+        var changed = entry
+        changed.slot = slot
+        changed.day = day
+        return write("Saving \(entry.name)") { try FoodLog(context: $0).update(changed, amount: amount) }
+    }
+
+    @discardableResult
+    func delete(_ entries: [FoodEntry]) -> Bool {
+        write(entries.count == 1 ? "Deleting \(entries[0].name)" : "Deleting the meal") { context in
+            let log = FoodLog(context: context)
+            for entry in entries { try log.delete(entry) }
+        }
+    }
+
+    /// Saves a meal's logged entries as a saved meal; entries whose food was deleted are left out.
+    @discardableResult
+    func saveMeal(name: String, slot: MealSlot, entries: [FoodEntry]) -> Bool {
+        guard let foods = read("Foods", { try FoodLog(context: $0).foods() }) else { return false }
+        let items = FoodPicker.mealItems(entries, foods: foods)
+        guard !items.isEmpty else {
+            error = "Nothing in this meal can be saved: its foods are no longer in My foods."
+            return false
+        }
+        return write("Saving the meal") { try FoodLog(context: $0).save(SavedMeal(id: UUID(), name: name, slot: slot, items: items, createdAt: .now)) }
+    }
+
+    func deleteMeal(_ id: UUID) {
+        write("Deleting the saved meal") { try FoodLog(context: $0).deleteMeal(id) }
+    }
+
+    @discardableResult
+    func setGoal(_ targets: Nutrients, from day: Day) -> Bool {
+        write("Saving the goal") { try FoodLog(context: $0).setGoal(targets, from: day) }
+    }
+
+    // MARK: Lifts
+
+    /// The lift log as the Lifts page needs it: the active session, finished ones (newest
+    /// first) and the split's workouts in rotation order.
+    struct Lifts: Equatable {
+        var active: LiftWorkout?
+        var finished: [LiftWorkout]
+        var splits: [LiftSplit]
+
+        static let empty = Lifts(active: nil, finished: [], splits: [])
+    }
+
+    func lifts() -> Lifts {
+        read("The lift log") { context in
+            let log = LiftLog(context: context)
+            return Lifts(active: try log.active(), finished: try log.finished(), splits: LiftPlan.ordered(try log.splits()))
+        } ?? .empty
+    }
+
+    @discardableResult
+    func startLift(_ split: LiftSplit?) -> Bool {
+        write("Starting the session") { _ = try LiftLog(context: $0).start(split: split) }
+    }
+
+    /// Applies one change to the stored copy of a session (the screen's may be a reload behind)
+    /// and saves it.
+    @discardableResult
+    func changeLift(_ workout: LiftWorkout, _ what: String, _ change: (inout LiftWorkout) throws -> Void) -> Bool {
+        write(what) { context in
+            var changed = try RecordStore<LiftWorkout>(context: context).value(workout.id) ?? workout
+            try change(&changed)
+            try LiftLog(context: context).save(changed)
+        }
+    }
+
+    /// Finishes the session; returns it as saved, or nil when it failed or had no sets.
+    func finishLift(_ workout: LiftWorkout) -> LiftWorkout? {
+        var finished: LiftWorkout?
+        write("Finishing the session") { context in
+            let log = LiftLog(context: context)
+            try log.finish(try RecordStore<LiftWorkout>(context: context).value(workout.id) ?? workout)
+            finished = try log.finished().first { $0.id == workout.id }
+        }
+        return finished
+    }
+
+    func deleteLift(_ id: UUID) {
+        write("Deleting the session") { try LiftLog(context: $0).delete(id) }
+    }
+
+    @discardableResult
+    func save(_ split: LiftSplit) -> Bool {
+        write("Saving \(split.name.isEmpty ? "the workout" : split.name)") { try LiftLog(context: $0).save(split) }
+    }
+
+    func deleteSplit(_ id: UUID) {
+        write("Deleting the workout") { try LiftLog(context: $0).deleteSplit(id) }
+    }
+
+    /// Saves the rotation order as each workout's position.
+    func reorder(_ splits: [LiftSplit]) {
+        write("Reordering the split") { context in
+            let log = LiftLog(context: context)
+            for (index, split) in splits.enumerated() where split.position != index {
+                var placed = split
+                placed.position = index
+                try log.save(placed)
+            }
+        }
+    }
+
+    /// Shows a failure from work done outside the store, such as a Health write.
+    func report(_ message: String) {
+        error = message
+    }
+
+    // MARK: Helpers
+
+    private func read<T>(_ what: String, _ body: (ModelContext) throws -> T) -> T? {
+        guard let container else { return nil }
+        do {
+            return try body(container.mainContext)
+        } catch {
+            self.error = "\(what) couldn't be read: \(error.localizedDescription)"
+            return nil
+        }
+    }
+
+    /// Runs one write; on success bumps `revision` and clears the last failure.
+    @discardableResult
+    private func write(_ what: String, _ body: (ModelContext) throws -> Void) -> Bool {
+        guard let container else {
+            error = "\(what) failed: the store isn't open."
+            return false
+        }
+        do {
+            try body(container.mainContext)
+            revision += 1
+            error = nil
+            return true
+        } catch {
+            self.error = "\(what) failed: \(error.localizedDescription)"
+            return false
         }
     }
 }

@@ -49,6 +49,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         // Unit tests host the app in an unsigned simulator build, which has no HealthKit entitlement.
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return true }
         ProbeLog.markFirstLaunch()
+        RestAlerts.shared.install()
         if let container = AppStore.container {
             HealthSync.shared.start(container: container)
             HealthWriteBack.shared.start(container: container)

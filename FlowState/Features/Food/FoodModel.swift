@@ -43,9 +43,14 @@ struct FoodModel: Equatable {
     }
 
     struct Meal: Equatable {
+        let slot: MealSlot
         let title: String
         let kcal: Double
         let lines: [Line]
+        /// The entries behind each line, in the same order: one, or a saved meal's group.
+        let lineEntries: [[FoodEntry]]
+
+        var entries: [FoodEntry] { lineEntries.flatMap { $0 } }
     }
 
     struct Row: Equatable {
@@ -142,18 +147,22 @@ struct FoodModel: Equatable {
     static func meal(_ slot: MealSlot, _ entries: [FoodEntry]) -> Meal {
         let own = entries.filter { $0.slot == slot }.sorted { $0.eatenAt < $1.eatenAt }
         var lines: [Line] = []
+        var lineEntries: [[FoodEntry]] = []
         var seen: Set<String> = []
         for entry in own {
             if entry.group.isEmpty {
                 lines.append(Line(label: entry.name, sub: amount(entry.amount, entry.unit), kcal: entry.nutrients.energy))
+                lineEntries.append([entry])
             } else if seen.insert(entry.group).inserted {
                 let items = own.filter { $0.group == entry.group }
                 let known = items.compactMap(\.nutrients.energy)
                 lines.append(Line(label: entry.group, sub: items.count == 1 ? "1 item" : "\(items.count) items",
                                   kcal: known.isEmpty ? nil : known.reduce(0, +)))
+                lineEntries.append(items)
             }
         }
-        return Meal(title: slot.rawValue.capitalized, kcal: own.compactMap(\.nutrients.energy).reduce(0, +), lines: lines)
+        return Meal(slot: slot, title: slot.title, kcal: own.compactMap(\.nutrients.energy).reduce(0, +), lines: lines,
+                    lineEntries: lineEntries)
     }
 
     static func bank(_ bank: CalorieBank, spread: CalorieBank.Spread, calendar: Calendar) -> Bank {

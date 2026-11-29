@@ -43,7 +43,7 @@ Accepted by Akshat from the phase 3 mockups (the "Accepted" look in
 | Food diary, My foods, saved meals, goals | FlowState | Written to Apple Health as dietary energy and macros (accepted) |
 | Body weight | FlowState | Written to Apple Health (accepted) |
 | Measurements, progress photos | FlowState | Stay in the app |
-| Lift log (sets, reps, load, rest) | FlowState | Optionally saved as a strength workout in Health (open) |
+| Lift log (sets, reps, load, rest) | FlowState | A finished session is saved to Health as a strength workout only when the finish summary's switch is on (accepted) |
 | Daily inputs (one digest per day of the Health values the scores use) | FlowState | Computed, versioned, recomputable from Health |
 | Recovery, Strain, Sleep scores and maintenance estimate | FlowState | Computed on the fly from the stored digests ([Scores](#scores)) |
 | Date of birth, biological sex, height | Apple Health | Read only, for Strain, Sleep need and BMR |
@@ -90,10 +90,13 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Stored daily digests | `Store/SummaryStore.swift` |
 | Export and restore, encryption | `Store/Backup.swift`, `BackupCrypto.swift` |
 | Foods, diary entries, saved meals, goals, nutrient totals | `Food/FoodModels.swift`, `Nutrients.swift`, `FoodLog.swift` |
+| Food form numbers, blank-means-unknown nutrients, the macro check; what the add-food search offers | `Food/FoodForm.swift`, `FoodPicker.swift` |
 | Barcode lookup and its plausibility gates | `Food/OpenFoodFacts.swift` |
 | The weekly calorie bank | `Food/CalorieBank.swift` |
 | Splits, workouts, sets | `Lifts/LiftModels.swift`, `LiftLog.swift` |
 | Best set, trend, records, comparisons | `Lifts/LiftProgress.swift` |
+| The split's rotation, session length, planned sets and rest, the next set's suggestion, the week's count | `Lifts/LiftPlan.swift` |
+| Saving a lift session to Health as a strength workout | `Health/LiftHealthWriter.swift` |
 | Weight, measurements, photos, goal phases | `Body/BodyModels.swift`, `BodyLog.swift` |
 | Seven-day mean, week blocks, change, phase in force | `Body/BodyProgress.swift` |
 | Photo re-encoding and metadata stripping | `Body/ProgressPhotoEncoder.swift` |
@@ -102,7 +105,9 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Owned data the screens read (preferences, a day's food diary and the week's bank, the weight); the week's first day, sleep target, bank spread | `App/ScreenData.swift`, `Store/Preferences.swift` |
 | Colours, type, panels, rings, meters, charts, number and time wording | `Features/Design/` (`Theme`, `Tone`, `Panel`, `Ring`, `Charts`, `Format`) |
 | Tabs, the floating dock, pages still to come | `Features/Root/` |
-| A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Today, Recovery, Strain, Sleep, Food; Train holds Workouts and its detail page) |
+| A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Today, Recovery, Strain, Sleep, Food; Train holds the Workouts/Lifts switch, `TrainView`, and Workouts with its detail page) |
+| The add-food sheets: search, amount, new food, goal, saved meal, a meal's items, the barcode camera | `Features/Food/` (`FoodAddView`, `FoodAmountView`, `FoodEditorView`, `GoalEditorView`, `SavedMealLogView`, `FoodEntriesView`, `BarcodeScanView`) |
+| The lift screens: between sessions, the session, adding an exercise, the split, the finish summary; their wording; the rest alert | `Features/Lifts/` (`LiftsView`, `LiftSessionView`, `AddExerciseView`, `SplitEditorView`, `SplitWorkoutView`, `LiftSummaryView`, `LiftText`, `RestAlerts`) |
 | The diagnostic screen, opened from Today's gear | `Probe/` |
 
 ## Sync and storage
@@ -115,9 +120,13 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
   written after every save, on unlock and when the app opens, only for types Akshat allowed.
   Each sample carries the sync ID `flowstate.<kind>.<uuid>.<field>` and the value's revision; an
   edit replaces the value's samples, a deletion leaves a tombstone until Health confirms the
-  removal. Only FlowState's own samples are ever deleted. Lifts, measurements and photos stay
-  in the app.
-- **Barcode lookup** (Open Food Facts): off until Akshat allows it; sends only a check-digit-valid
+  removal. Only FlowState's own samples are ever deleted. Measurements and photos stay in the
+  app. A lift session reaches Health only as a strength workout (its start and end, saved by
+  `HKWorkoutBuilder` when the session finishes with the switch on); its sets stay in the app,
+  and deleting the session leaves that workout in Health.
+- **Barcode lookup** (Open Food Facts): off until Akshat allows it, asked at the first scan
+  ("Not now" opens the new-food form and asks again next scan); once answered, a switch at the
+  foot of the add-food list changes it. It sends only a check-digit-valid
   barcode, without cookies or cache. Implausible values are dropped (energy over 900 kcal or far
   from the macros' Atwater estimate, macros outside 0 to 100 g) and flagged products need a
   check before saving.
@@ -256,3 +265,33 @@ labelled on screen.
   ([Hall 2008](https://pubmed.ncbi.nlm.nih.gov/17848938/)), so it is shown as rough only.
 - Protein left for dinner appears on today while dinner is empty: the saved meals that fit the
   calories left, nearest the protein gap, at most two.
+- **Adding food** (accepted from the flow mockups): four buttons on the Food page (Scan barcode,
+  Search, My foods, Saved meals) open one searchable list of recent foods, My foods and saved
+  meals, with New food and Scan barcode below. A food opens its amount: quick picks (serving,
+  last time's amount, the base unit), what it adds and leaves of the goal, and the meal, which
+  follows the time of day. The new-food form needs only a name and calories; a blank value stays
+  unknown rather than zero. Holding a meal saves it as a meal, edits its amounts or deletes it.
+  A new goal starts today, with the macros' 4/4/9 energy checked against its calories.
+
+## Lifts
+
+Accepted from the flow mockups, around the accepted session page.
+
+- **Between sessions:** the next session (the workout after the last one done, in the split's
+  order) with when it was last done, its exercises, its length (each planned set at 40 s plus its
+  rest) and this morning's Recovery; Start another and Edit split; the week's sessions against
+  the split's workouts and its sets against the same days of last week; recent sessions.
+- **The session:** one table per exercise (set, last time, load, reps, ✓). Grey fields repeat
+  the set before, else the same set last time; ✓ logs, a swipe deletes. Changes apply to the
+  stored session, so a screen a reload behind can't drop a set.
+- **Rest:** a ring at the top counts down each exercise's rest from the split (2:30 unless set)
+  after every logged set; tapping it gives −15 s, +15 s and skip. Its end is stored, so it
+  survives a relaunch, and a local notification with sound marks it; permission is asked when
+  the first session starts.
+- **Adding an exercise:** one form, with what was done before (one per name, load type, setup
+  and unit) above the name, load type, unit and setup. Loads compare only within the same name,
+  load type and setup.
+- **The split:** a list of workouts whose order sets the rotation, each on its own page with its
+  exercises (drag to reorder, swipe to remove) and each exercise's sets and rest.
+- **Finishing:** the summary shows records and each exercise's best set against last time, and
+  the Save to Apple Health switch (off by default, remembered).

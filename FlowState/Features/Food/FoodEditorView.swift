@@ -1,0 +1,186 @@
+import SwiftUI
+
+/// The new-food form: name and calories required, every other value optional and blank when
+/// the label doesn't give it. A barcode lookup pre-fills it, marked for checking.
+struct FoodEditorView: View {
+    /// How the form was reached from a barcode.
+    enum Lookup: Hashable {
+        /// Typed in, or the lookup wasn't allowed.
+        case manual
+        case found(needsCheck: Bool)
+        case notFound
+        case failed(String)
+    }
+
+    let data: ScreenData
+    let draft: Food?
+    let lookup: Lookup
+    let onSaved: (Food) -> Void
+
+    @State private var name: String
+    @State private var brand: String
+    @State private var unit: FoodUnit
+    @State private var fields: [Nutrient: String]
+    @State private var servingAmount: String
+    @State private var servingLabel: String
+    @State private var category: String
+    @State private var barcode: String
+    @State private var tried = false
+
+    init(data: ScreenData, draft: Food?, lookup: Lookup, onSaved: @escaping (Food) -> Void) {
+        self.data = data
+        self.draft = draft
+        self.lookup = lookup
+        self.onSaved = onSaved
+        _name = State(initialValue: draft?.name ?? "")
+        _brand = State(initialValue: draft?.brand ?? "")
+        _unit = State(initialValue: draft?.unit ?? .gram)
+        _fields = State(initialValue: FoodForm.fields(draft?.nutrientsPerBase ?? Nutrients()))
+        _servingAmount = State(initialValue: FoodForm.text(draft?.servingAmount))
+        _servingLabel = State(initialValue: draft?.servingLabel ?? "")
+        _category = State(initialValue: draft?.category ?? "")
+        _barcode = State(initialValue: draft?.barcode ?? "")
+    }
+
+    var body: some View {
+        Form {
+            if let banner {
+                Section {
+                    HStack {
+                        Text(banner.title).font(.system(size: 15, weight: .semibold))
+                        Spacer()
+                        if banner.check {
+                            Text("check").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.page)
+                                .padding(.horizontal, 8).padding(.vertical, 3)
+                                .background(Capsule().fill(Theme.yellow))
+                        }
+                    }
+                } footer: {
+                    Text(banner.detail)
+                }
+                .listRowBackground(Theme.surface)
+            }
+
+            Section("Food") {
+                TextField("Name (required)", text: $name)
+                TextField("Brand", text: $brand)
+                Picker("Measured in", selection: $unit) {
+                    Text("Grams").tag(FoodUnit.gram)
+                    Text("Millilitres").tag(FoodUnit.milliliter)
+                    Text("Pieces").tag(FoodUnit.piece)
+                }
+            }
+            .listRowBackground(Theme.surface)
+
+            Section {
+                ForEach(FoodForm.nutrientFields.indices, id: \.self) { index in
+                    let field = FoodForm.nutrientFields[index]
+                    HStack {
+                        Text(field.0 == .energy ? "\(field.1) (required)" : field.1)
+                        TextField("—", text: binding(field.0))
+                            .keyboardType(.decimalPad)
+                            .multilineTextAlignment(.trailing)
+                            .font(Theme.number(15, weight: .regular))
+                        Text(field.2).foregroundStyle(Theme.text2).frame(width: 34, alignment: .leading)
+                    }
+                }
+            } header: {
+                Text("Per \(FoodModel.amount(unit.baseAmount, unit))")
+            } footer: {
+                Text("Leave a value blank when the label doesn't give it: blank stays unknown, never zero.")
+            }
+            .listRowBackground(Theme.surface)
+
+            Section {
+                HStack {
+                    Text("Amount")
+                    TextField("—", text: $servingAmount)
+                        .keyboardType(.decimalPad)
+                        .multilineTextAlignment(.trailing)
+                    Text(unit == .piece ? "pieces" : unit == .gram ? "g" : "ml").foregroundStyle(Theme.text2)
+                        .frame(width: 44, alignment: .leading)
+                }
+                TextField("Label, like \u{201C}2 biscuits\u{201D}", text: $servingLabel)
+            } header: {
+                Text("Serving")
+            } footer: {
+                Text("Optional. The serving is offered first on the amount screen.")
+            }
+            .listRowBackground(Theme.surface)
+
+            Section("More") {
+                TextField("Category", text: $category)
+                TextField("Barcode", text: $barcode).keyboardType(.numberPad)
+            }
+            .listRowBackground(Theme.surface)
+
+            Section {
+                Button(action: save) {
+                    Text("Save food").font(.system(size: 16, weight: .semibold)).frame(maxWidth: .infinity)
+                }
+            } footer: {
+                if tried, !problems.isEmpty {
+                    Text(problems.joined(separator: " ")).foregroundStyle(Theme.red)
+                } else if let error = data.error {
+                    Text(error).foregroundStyle(Theme.red)
+                }
+            }
+            .listRowBackground(Theme.surface)
+        }
+        .flowPage()
+        .navigationTitle(lookup == .manual && draft?.barcode == nil ? "New food" : "Barcode food")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var banner: (title: String, detail: String, check: Bool)? {
+        switch lookup {
+        case .manual:
+            guard let code = draft?.barcode else { return nil }
+            return ("Barcode \(code)", "Not looked up. Type the label in; the food is saved with its barcode for next time.", false)
+        case .found(let needsCheck):
+            return ("Found on Open Food Facts",
+                    "From Open Food Facts, which anyone can edit: check the label before saving. Values that fail the plausibility checks stay blank."
+                        + (needsCheck ? " This record carries data-quality warnings." : ""),
+                    true)
+        case .notFound:
+            return ("Not on Open Food Facts", "Type the label in; the food is saved with its barcode for next time.", false)
+        case .failed(let message):
+            return ("The lookup failed", "\(message) Type the label in instead.", false)
+        }
+    }
+
+    private func binding(_ nutrient: Nutrient) -> Binding<String> {
+        Binding(get: { fields[nutrient] ?? "" }, set: { fields[nutrient] = $0 })
+    }
+
+    private var trimmedBarcode: String {
+        barcode.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var problems: [String] {
+        var result = FoodForm.problems(name: name, fields: fields, others: [("Serving amount", servingAmount)]).map { problem in
+            switch problem {
+            case .noName: "Give the food a name."
+            case .noCalories: "Calories are required."
+            case .badNumber(let label): "\(label) isn't a number."
+            }
+        }
+        if !trimmedBarcode.isEmpty, !OpenFoodFacts.isValidBarcode(trimmedBarcode) {
+            result.append("The barcode isn't a valid EAN or UPC number.")
+        }
+        return result
+    }
+
+    private func save() {
+        tried = true
+        guard problems.isEmpty else { return }
+        let food = Food(
+            id: draft?.id ?? UUID(), name: name, brand: brand.trimmingCharacters(in: .whitespacesAndNewlines), category: category,
+            barcode: trimmedBarcode.isEmpty ? nil : trimmedBarcode, unit: unit, nutrientsPerBase: FoodForm.nutrients(fields),
+            servingAmount: FoodForm.number(servingAmount).flatMap { $0 > 0 ? $0 : nil },
+            servingLabel: servingLabel.trimmingCharacters(in: .whitespacesAndNewlines),
+            source: draft?.source ?? .label, createdAt: draft?.createdAt ?? .now
+        )
+        if let saved = data.save(food) { onSaved(saved) }
+    }
+}

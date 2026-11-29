@@ -69,11 +69,15 @@ enum LiftName {
     static func key(_ name: String) -> String { name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
 }
 
-/// A named template of exercises (Push, Pull, Legs...).
+/// A named workout of the split (Push A, Pull A, Legs...). The workouts' `position` sets the
+/// order they come round in.
 struct LiftSplit: StoredValue {
     static let kind = "liftSplit"
     static let maxNameLength = 40
     static let maxExercises = 40
+    static let defaultSets = 3
+    /// Seconds of rest after a set when the exercise sets none.
+    static let defaultRest = 150
 
     struct Exercise: Codable, Equatable, Identifiable {
         let id: UUID
@@ -81,28 +85,41 @@ struct LiftSplit: StoredValue {
         var loadMode: LoadMode
         var unit: LoadUnit
         var equipmentNote: String
+        /// Sets planned; nil is `LiftSplit.defaultSets`.
+        var targetSets: Int?
+        /// Rest after each set, seconds; nil is `LiftSplit.defaultRest`.
+        var restSeconds: Int?
 
-        init(id: UUID = UUID(), name: String, loadMode: LoadMode, unit: LoadUnit = .lb, equipmentNote: String = "") {
+        init(id: UUID = UUID(), name: String, loadMode: LoadMode, unit: LoadUnit = .lb, equipmentNote: String = "",
+             targetSets: Int? = nil, restSeconds: Int? = nil) {
             self.id = id
             self.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
             self.loadMode = loadMode
             self.unit = unit
             self.equipmentNote = equipmentNote.trimmingCharacters(in: .whitespacesAndNewlines)
+            self.targetSets = targetSets
+            self.restSeconds = restSeconds
         }
+
+        var sets: Int { targetSets ?? LiftSplit.defaultSets }
+        var rest: Int { restSeconds ?? LiftSplit.defaultRest }
     }
 
     let id: UUID
     var name: String
     var exercises: [Exercise]
     var createdAt: Date
+    /// Place in the rotation; nil sorts after the placed ones, by creation.
+    var position: Int?
 
     var date: Date { createdAt }
 
-    init(id: UUID = UUID(), name: String, exercises: [Exercise], createdAt: Date = .now) {
+    init(id: UUID = UUID(), name: String, exercises: [Exercise], createdAt: Date = .now, position: Int? = nil) {
         self.id = id
         self.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         self.exercises = exercises
         self.createdAt = createdAt
+        self.position = position
     }
 }
 
@@ -126,6 +143,8 @@ struct LiftWorkout: StoredValue {
     var splitName: String?
     /// Split exercises skipped for this workout only, so a split sync does not bring them back.
     var skipped: [UUID]
+    /// The strength workout saved to Apple Health for this session, if one was.
+    var healthWorkoutID: UUID?
 
     var date: Date { startedAt }
     var isActive: Bool { endedAt == nil }
@@ -297,5 +316,18 @@ struct LiftWorkout: StoredValue {
     private func indexOf(_ exerciseID: UUID) throws -> Int {
         guard let index = exercises.firstIndex(where: { $0.id == exerciseID }) else { throw Failure.exerciseNotFound }
         return index
+    }
+}
+
+extension LiftWorkout.Failure: LocalizedError {
+    var errorDescription: String? {
+        switch self {
+        case .emptyName: "The exercise needs a name."
+        case .invalidReps: "Reps must be at least 1."
+        case .invalidLoad: "The load must be zero or more."
+        case .exerciseNotFound: "That exercise is no longer in the session."
+        case .setNotFound: "That set is no longer in the session."
+        case .finished: "The session is already finished."
+        }
     }
 }

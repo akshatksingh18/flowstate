@@ -20,7 +20,7 @@ EXPECTED_ENTITLEMENTS = {
     "com.apple.developer.healthkit.access": [],
     "com.apple.developer.healthkit.background-delivery": True,
 }
-USAGE_KEYS = ("NSHealthShareUsageDescription", "NSHealthUpdateUsageDescription")
+USAGE_KEYS = ("NSHealthShareUsageDescription", "NSHealthUpdateUsageDescription", "NSCameraUsageDescription")
 FORBIDDEN = ("embedded.mobileprovision", "PlugIns", "Watch", "AppClips", "Extensions")
 
 

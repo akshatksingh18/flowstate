@@ -2,8 +2,8 @@ import Foundation
 import SwiftData
 
 /// The lift log's operations: the one active workout, finished history and splits. Workout
-/// edits themselves are `LiftWorkout`'s mutating methods; this saves the result. Lifts stay in
-/// FlowState and are not written to Apple Health.
+/// edits themselves are `LiftWorkout`'s mutating methods; this saves the result. A session reaches
+/// Apple Health only as a strength workout, when the finish summary's switch is on.
 @MainActor
 struct LiftLog {
     enum Failure: Error, Equatable {
@@ -86,5 +86,17 @@ struct LiftLog {
 
     func deleteSplit(_ id: UUID) throws {
         try splitsStore.delete(id)
+    }
+}
+
+extension LiftLog.Failure: LocalizedError {
+    var errorDescription: String? {
+        switch self {
+        case .workoutAlreadyActive: "A session is already in progress."
+        case .emptySplitName: "The workout needs a name."
+        case .splitNameTooLong: "Workout names are at most \(LiftSplit.maxNameLength) characters."
+        case .duplicateSplitName: "Another workout in the split has that name."
+        case .tooManyExercises: "A workout holds at most \(LiftSplit.maxExercises) exercises."
+        }
     }
 }

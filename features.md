@@ -15,7 +15,9 @@ Accepted scope for the first daily-use build; what is built so far is the status
   route, splits, heart rate and our analysis (pace, effort, personal bests).
 - **Food diary:** meals, My foods, saved meals, macros and goals, barcode lookup, and a
   maintenance/budget calorie view. Logged food is written to Apple Health.
-- **Lift log:** sets, reps and load, rest timers, previous sets and strength progress.
+- **Lift log:** sets, reps and load against last time, a rest timer with an alert, the split's
+  rotation and editor, records, and an optional strength workout in Apple Health
+  ([architecture.md](architecture.md#lifts)).
 - **Body and Progress:** weight (written to Apple Health), measurements, progress photos, goal
   phases and the Progress page.
 - **Trends:** each metric over 7 days, 30 days and 3 months.

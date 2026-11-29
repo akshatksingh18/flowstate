@@ -41,6 +41,9 @@ enum OpenFoodFacts {
 
     static func setAllowed(_ allowed: Bool, _ defaults: UserDefaults = .standard) { defaults.set(allowed, forKey: consentKey) }
 
+    /// Whether the user has answered the first-scan question either way.
+    static func hasAnswered(_ defaults: UserDefaults = .standard) -> Bool { defaults.object(forKey: consentKey) != nil }
+
     // MARK: Lookup
 
     private static let session: URLSession = {

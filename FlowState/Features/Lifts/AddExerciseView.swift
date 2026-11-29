@@ -1,0 +1,104 @@
+import SwiftUI
+
+/// Adding an exercise to a session or a workout of the split: search what was done before (it
+/// keeps its load type and setup, so history carries on), or one short form for a new one.
+struct AddExerciseView: View {
+    let doneBefore: [LiftSplit.Exercise]
+    let finished: [LiftWorkout]
+    /// The confirm button's title.
+    let action: String
+    /// Adds it; true closes the sheet.
+    let onAdd: (LiftSplit.Exercise) -> Bool
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var query = ""
+    @State private var name = ""
+    @State private var mode: LoadMode = .platesPerSide
+    @State private var unit: LoadUnit = .kg
+    @State private var setup = ""
+    @State private var primed = false
+
+    var body: some View {
+        NavigationStack {
+            List {
+                let matches = self.matches
+                if !matches.isEmpty {
+                    Section {
+                        ForEach(matches) { exercise in
+                            Button { add(exercise) } label: {
+                                RowView(item: RowItem(exercise.name, sub: detail(exercise)))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    } header: {
+                        Text("Done before")
+                    } footer: {
+                        Text("Picking one keeps its load type and setup, so its history and records carry on.")
+                    }
+                }
+                Section {
+                    TextField("Name", text: $name)
+                        .textInputAutocapitalization(.words)
+                    Picker("Load", selection: $mode) {
+                        ForEach(LoadMode.allCases, id: \.self) { mode in
+                            Text(LiftText.mode(mode)).tag(mode)
+                        }
+                    }
+                    Picker("Unit", selection: $unit) {
+                        ForEach(LoadUnit.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    TextField("Setup, such as cable, rope", text: $setup)
+                } header: {
+                    Text("New exercise")
+                } footer: {
+                    Text("\(LiftText.modeHint(mode)). Loads are only compared within the same name, load type and setup.")
+                }
+            }
+            .searchable(text: $query, prompt: "Search exercises")
+            .navigationTitle("Add exercise")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(action) {
+                        add(LiftSplit.Exercise(name: name, loadMode: mode, unit: unit, equipmentNote: setup))
+                    }
+                    .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+            .onChange(of: query) { _, text in
+                // The search doubles as the new exercise's name until the name is typed in.
+                if name.isEmpty || !primed { name = text }
+            }
+            .onChange(of: name) { _, text in primed = text != query }
+            .onAppear {
+                if let recent = doneBefore.first { unit = recent.unit }
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+
+    private var matches: [LiftSplit.Exercise] {
+        let key = LiftName.key(query)
+        guard !key.isEmpty else { return Array(doneBefore.prefix(12)) }
+        return doneBefore.filter { LiftName.key($0.name).contains(key) }
+    }
+
+    /// "Per hand · cable · last 10 × 12 kg".
+    private func detail(_ exercise: LiftSplit.Exercise) -> String {
+        var parts = [LiftText.mode(exercise.loadMode)]
+        if !exercise.equipmentNote.isEmpty { parts.append(exercise.equipmentNote) }
+        let probe = LiftExercise(name: exercise.name, loadMode: exercise.loadMode, unit: exercise.unit, equipmentNote: exercise.equipmentNote)
+        if let best = LiftProgress.history(of: probe, in: finished).first?.best {
+            parts.append("last \(LiftText.set(best, mode: exercise.loadMode)) \(exercise.unit.rawValue)")
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    private func add(_ exercise: LiftSplit.Exercise) {
+        let fresh = LiftSplit.Exercise(name: exercise.name, loadMode: exercise.loadMode, unit: exercise.unit,
+                                       equipmentNote: exercise.equipmentNote)
+        if onAdd(fresh) { dismiss() }
+    }
+}

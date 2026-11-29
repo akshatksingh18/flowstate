@@ -51,6 +51,12 @@ struct FoodLog {
         return try entriesStore.values(in: window).filter { $0.day == day }
     }
 
+    /// Entries eaten in the `days` days ending on `day`, for the recent foods.
+    func entries(endingOn day: Day, days: Int) throws -> [FoodEntry] {
+        try entriesStore.values(in: DateInterval(start: day.adding(days: 1 - days, calendar: calendar).start(calendar: calendar),
+                                                 end: day.adding(days: 1, calendar: calendar).start(calendar: calendar)))
+    }
+
     func totals(on day: Day) throws -> NutrientTotals {
         NutrientTotals(try entries(on: day).map(\.nutrients))
     }
