@@ -53,8 +53,9 @@ Developer membership; the question is which free signer enables it on the App ID
 
 The food, lift and body engines exist (0.3.0); each feature adds its designed screens.
 
-- [ ] Today, Recovery, Strain, Sleep (score formulas reviewed with Akshat first; see
-  [research](research/healthkit-data.md#score-inputs)).
+- [ ] Today, Recovery, Strain, Sleep. The formulas are drafted and wait for Akshat's five
+  decisions ([score-formulas.md](research/score-formulas.md#decisions-for-akshat)); the scores
+  are coded only after he approves.
 - [ ] Workouts imported from Apple's Workout app.
 - [ ] Food diary with barcode lookup and Health write-back.
 - [ ] Lift log.

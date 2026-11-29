@@ -21,6 +21,9 @@ lookup, lift log, body tracking, Health write-back), with no screens yet. Build 
 - `research/healthkit-data.md` — read before score or data work: what the Watch records through
   HealthKit, how often, and the checks still open. Temporary; fold its conclusions into
   `architecture.md`.
+- `research/score-formulas.md` — read before score work: the Recovery, Strain and Sleep
+  formulas proposed for Akshat's review and the decisions they wait on. Temporary; accepted
+  rules move to `architecture.md`.
 - `README.md` — public overview.
 - `project.yml` — XcodeGen spec: targets, bundle ID, version, Info.plist keys. CI generates the
   Xcode project from it; never commit a generated `.xcodeproj`.

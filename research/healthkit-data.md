@@ -41,15 +41,8 @@ Reported iOS 27 HealthKit additions: [Momentum](https://www.themomentum.ai/blog/
 
 ## Score inputs
 
-Proposed for review with Akshat before any formula is written. WHOOP's formulas (its
-`metrics-map.md` and `packages/analytics/`) are the starting point, adjusted for Watch data.
-
-- **Recovery:** overnight HRV (RMSSD) and resting HR against a rolling personal baseline, plus
-  sleep, wrist temperature and respiratory rate deviation. Abstain until the baseline has enough
-  nights.
-- **Strain:** heart-rate-zone load across the day and workouts. Outside workouts Watch HR is
-  sparse, so daytime load is coarser than WHOOP's 1 Hz stream; say so on screen.
-- **Sleep:** duration against sleep need, stage balance, interruptions and bedtime consistency.
+The proposed formulas and the decisions they wait on are in
+[score-formulas.md](score-formulas.md).
 
 ## Checks still open
 
