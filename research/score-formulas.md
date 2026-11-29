@@ -15,7 +15,7 @@ data. Its decisions are marked **Decision**.
   MAD × 1.4826, which robust z-scores need; when MAD is 0 it falls back to mean and SD.
 - **Source check before coding.** A rule taken from WHOOP is checked against published
   research or Apple's documentation first, and replaced or flagged if it doesn't hold. The
-  maintenance section is checked; the rules under [Still to check](#still-to-check) are not.
+  maintenance section is checked; [Still to check](#still-to-check) has the rest.
 - No population default is ever shown as a personal number. A score without enough data says
   what it is waiting for ("Recovery: 9 of 14 nights").
 
@@ -182,14 +182,33 @@ Source: Ohkawara et al. 2011 ([PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC324
 
 ## Still to check
 
-WHOOP's own choices, with no published source yet; each is checked before it is coded.
+WHOOP's own choices. Each is checked against published sources before it is coded. Done so far:
 
-- **Recovery:** the input weights, the logistic map and the 67/34 bands, the 30-night window and
-  the +1 z cap on a long night.
-- **Strain:** the quiet-waking subtraction and its 0.40 cap, the 400 cap and curvature 15, and
-  the Banister coefficients' use on sparse Watch samples (the 10 min cover is FlowState's own).
-- **Sleep:** repaying a quarter of the debt per night over a 7-night debt window, and the 6–11 h
-  clamp.
+- **Recovery weights:** no published weighting exists. A review of 14 composite wearable scores
+  found them neither transparent nor validated, and warned that sleep and HRV double count,
+  since a short night lowers HRV ([2025 review](https://doi.org/10.1515/teb-2025-0001)). The
+  weights stay FlowState's own, are shown on screen, and the sleep weight is open to lowering.
+- **Recovery baseline and day value:** HRV guidance compares a 7-day rolling mean of ln RMSSD
+  with the personal normal range, which tracks adaptation better than one night
+  ([AIS guide](https://www.ais.gov.au/__data/assets/pdf_file/0013/1130260/HRV-BPG_FINAL.pdf));
+  baselines of 40–60 days are common. HRV-guided training trials set the normal range per person
+  ([Vesterinen 2016](https://pubmed.ncbi.nlm.nih.gov/26909534/)). Open: a 7-day mean beside the
+  nightly value, and a longer baseline than 30 nights.
+- **Respiratory rate and temperature:** studied as illness signals, where a rise is what matters
+  ([challenge-cohort study](https://pmc.ncbi.nlm.nih.gov/articles/PMC8482058)); one small cohort
+  saw no skin-temperature change ([CEDiD](https://pmc.ncbi.nlm.nih.gov/articles/PMC11973797/)).
+  This supports Decision 2's rise-only rule and their low weights.
+- **Strain's Banister weighting:** the coefficients are widely reproduced, but the weighting is
+  called somewhat arbitrary and Banister TRIMP retested poorly (15.6% CV) in one validity study
+  ([review](https://export.arxiv.org/pdf/2503.14841)). It was built for exercise sessions, not a
+  whole waking day.
+- **Watch heart-rate sampling:** Apple says the newest Watches measure as often as every 5 s all
+  day ([Apple](https://support.apple.com/en-us/120277)); older models' daytime rate is not
+  published, so the 10 min cover is checked on Akshat's Watch in the phase 1 probe.
+
+Not yet checked (searches hit a usage limit): Recovery's logistic map, 67/34 bands and +1 z
+sleep cap; Strain's quiet-waking subtraction, 0.40 cap, 400 cap and curvature 15; Sleep's
+quarter-of-debt repayment, 7-night debt window and 6–11 h clamp.
 
 ## Decisions for Akshat
 
