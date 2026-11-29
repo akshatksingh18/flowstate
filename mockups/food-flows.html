@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlowState food flows</title>
+<style>
+:root {
+  --page: #000; --surface: #111214; --surfHi: #18191c; --text: #f5f5f5; --text2: #a0a3a8;
+  --line: rgba(255,255,255,.09); --track: #25272b; --edge: rgba(255,255,255,.07);
+  --accent: #2ee59d; --yellow: #ffc23d; --red: #ff5c5c; color-scheme: dark;
+  --nf: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #0a0a0b; color: var(--text);
+  font: 15px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.top { position: sticky; top: 0; z-index: 5; background: rgba(10,10,11,.92); backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line); padding: 10px 16px; }
+.top h1 { font-size: 17px; margin: 0 0 2px; }
+.top p { margin: 0; color: var(--text2); font-size: 13px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 10px; }
+.ctl { display: flex; flex-direction: column; gap: 3px; }
+.ctl > span { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--text2); }
+.seg { display: inline-flex; flex-wrap: wrap; background: var(--track); border-radius: 9px; padding: 2px; }
+.seg button { border: 0; background: transparent; color: var(--text); font: inherit; font-size: 12.5px; padding: 4px 9px;
+  border-radius: 7px; cursor: pointer; }
+.seg button.on { background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,.4); font-weight: 600; }
+.frames { display: flex; flex-wrap: wrap; gap: 28px 24px; padding: 22px 16px 60px; align-items: flex-start; }
+.fw { width: 390px; max-width: 100%; }
+.fl { font-size: 13px; color: var(--text2); margin: 0 0 8px 4px; }
+.fl b { color: var(--text); }
+.phone { background: var(--page); border: 1px solid var(--line); border-radius: 36px; overflow: hidden; position: relative; min-height: 700px; }
+.status { display: flex; justify-content: space-between; padding: 12px 26px 4px; font-size: 14px; font-weight: 600; }
+.navbar { padding: 4px 16px 12px; display: flex; justify-content: space-between; align-items: center; }
+.navbar .t { font-size: 17px; font-weight: 600; }
+.navbar .a { color: var(--accent); font-size: 16px; min-width: 56px; }
+.navbar .a.r { text-align: right; font-weight: 600; }
+.lt { font-size: 32px; font-weight: 700; padding: 0 16px 10px; font-family: var(--nf); }
+.panel { margin: 0 16px 20px; }
+.ph { display: flex; justify-content: space-between; align-items: baseline; font-size: 17px; font-weight: 600; margin: 0 4px 8px; }
+.ph span { font-weight: 400; color: var(--text2); font-size: 12.5px; }
+.surf { background: linear-gradient(180deg, var(--surfHi), var(--surface)); border: 1px solid var(--edge); border-radius: 26px; }
+.pb { padding: 14px 16px; }
+.pb.flush { padding: 0 16px; }
+.pf { color: var(--text2); font-size: 12px; margin-top: 6px; padding: 0 16px; }
+.row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); min-height: 44px; }
+.row:last-child { border-bottom: 0; }
+.rl { flex: 1; min-width: 0; }
+.rt { font-size: 15px; }
+.rs { font-size: 12.5px; color: var(--text2); margin-top: 1px; }
+.rv { flex: none; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; font-family: var(--nf); }
+.rv small { font-weight: 400; color: var(--text2); font-size: 12px; }
+.plus { flex: none; width: 30px; height: 30px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent); display: grid; place-items: center; font-size: 20px; font-weight: 500; }
+.btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.btn { border: 1px solid var(--line); background: var(--surfHi); color: var(--text); font: inherit; font-size: 14px; font-weight: 600;
+  border-radius: 14px; padding: 11px 10px; text-align: center; }
+.btn.solid { background: var(--accent); color: #04140d; border-color: transparent; }
+.btn.wide { grid-column: 1 / -1; }
+.search { margin: 0 16px 12px; background: var(--surfHi); border-radius: 12px; padding: 9px 12px; color: var(--text2); display: flex; gap: 8px; }
+.tabs { margin: 0 16px 14px; display: flex; background: var(--track); border-radius: 10px; padding: 2px; }
+.tabs div { flex: 1; text-align: center; font-size: 13px; padding: 6px 0; border-radius: 8px; }
+.tabs .on { background: var(--surfHi); font-weight: 600; }
+.sec { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--text2); margin: 0 20px 6px; }
+.big { font-size: 40px; font-weight: 700; font-family: var(--nf); font-variant-numeric: tabular-nums; }
+.unitpick { display: inline-flex; background: var(--track); border-radius: 9px; padding: 2px; margin-left: 8px; vertical-align: middle; }
+.unitpick div { font-size: 13px; padding: 4px 10px; border-radius: 7px; }
+.unitpick .on { background: var(--surfHi); font-weight: 600; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.chip { border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 13px; }
+.chip.on { border-color: var(--accent); color: var(--accent); }
+.macros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; margin-top: 14px; }
+.macros b { display: block; font-family: var(--nf); font-size: 17px; }
+.macros span { font-size: 11.5px; color: var(--text2); }
+.slider { height: 6px; background: var(--track); border-radius: 3px; position: relative; margin: 18px 4px 6px; }
+.slider i { position: absolute; left: 0; top: 0; bottom: 0; width: 40%; background: var(--accent); border-radius: 3px; }
+.slider b { position: absolute; left: 40%; top: 50%; width: 24px; height: 24px; margin: -12px; border-radius: 50%; background: #fff; }
+.field { display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.field:last-child { border-bottom: 0; }
+.field span { color: var(--text2); }
+.field.req span::after { content: " *"; color: var(--accent); }
+.note { font-size: 12.5px; color: var(--text2); }
+.warn { color: var(--yellow); font-size: 12.5px; margin-top: 8px; }
+.badge { display: inline-block; font-size: 11px; border-radius: 6px; padding: 1px 6px; margin-left: 6px;
+  background: color-mix(in srgb, var(--yellow) 18%, transparent); color: var(--yellow); vertical-align: 2px; }
+.cam { margin: 0 16px 16px; height: 330px; border-radius: 26px; position: relative; overflow: hidden;
+  background: radial-gradient(80% 60% at 40% 40%, #2b2f36, #0c0d0f); }
+.cam .vf { position: absolute; left: 50%; top: 50%; width: 250px; height: 140px; transform: translate(-50%, -50%);
+  border: 2px solid var(--accent); border-radius: 18px; }
+.cam .bars { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 180px; height: 70px;
+  background: repeating-linear-gradient(90deg, #e8e8e8 0 3px, transparent 3px 5px, #e8e8e8 5px 6px, transparent 6px 10px); opacity: .8; }
+.cam .hint { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 13px; color: #ddd; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--surfHi); border-radius: 26px 26px 0 0;
+  border-top: 1px solid var(--edge); padding: 8px 16px 28px; box-shadow: 0 -10px 30px rgba(0,0,0,.6); }
+.grab { width: 36px; height: 5px; border-radius: 3px; background: #3a3c40; margin: 0 auto 12px; }
+.dim { position: absolute; inset: 0; background: rgba(0,0,0,.55); }
+.fab { position: absolute; right: 22px; bottom: 96px; width: 58px; height: 58px; border-radius: 50%; background: var(--accent);
+  color: #04140d; display: grid; place-items: center; font-size: 30px; box-shadow: 0 8px 22px rgba(46,229,157,.35); }
+.dock { position: absolute; left: 16px; right: 16px; bottom: 18px; height: 62px; border-radius: 31px; background: rgba(28,29,32,.9);
+  border: 1px solid var(--edge); display: flex; justify-content: space-around; align-items: center; font-size: 11px; color: var(--text2); }
+.dock .on { color: var(--accent); font-weight: 600; }
+.ring { width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: conic-gradient(var(--accent) 0 63%, var(--track) 63% 100%); }
+.ring div { width: 62px; height: 62px; border-radius: 50%; background: var(--surface); display: grid; place-items: center;
+  text-align: center; font-family: var(--nf); font-weight: 700; font-size: 17px; line-height: 1.05; }
+.ring small { display: block; font-size: 10px; color: var(--text2); font-weight: 400; }
+.wk { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; text-align: center; }
+.wk div { background: var(--track); border-radius: 10px; padding: 8px 0; font-size: 12px; }
+.wk b { display: block; font-family: var(--nf); font-size: 14px; margin-top: 2px; }
+.wk .hi { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.toggle { width: 46px; height: 28px; border-radius: 14px; background: var(--track); position: relative; flex: none; }
+.toggle.on { background: var(--accent); }
+.toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; }
+.toggle.on::after { left: 21px; }
+.alert { position: absolute; left: 40px; right: 40px; top: 36%; background: #2a2b2f; border-radius: 16px; text-align: center; overflow: hidden; }
+.alert .ab { padding: 18px 16px 14px; }
+.alert h3 { margin: 0 0 6px; font-size: 16px; }
+.alert p { margin: 0; font-size: 13px; color: #cfd1d5; }
+.alert .aa { display: flex; border-top: 1px solid rgba(255,255,255,.12); }
+.alert .aa div { flex: 1; padding: 11px; color: #4ea8ff; font-size: 16px; }
+.alert .aa div + div { border-left: 1px solid rgba(255,255,255,.12); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>FlowState: adding food</h1>
+  <p>Synthetic data. Pick one option per screen; the Food page itself is built (display only). Values use the stored model: foods per 100 g / 100 ml / 1 piece, saved meals, goals that start on a date.</p>
+  <div class="controls" id="controls"></div>
+</div>
+<div class="frames" id="frames"></div>
+<script>
+const OPTIONS = [
+  ["entry", "1 · Where adding starts", [["buttons", "Buttons on the Food page"], ["meal", "+ on each meal"], ["fab", "Floating +"]]],
+  ["find", "2 · Finding a food", [["one", "One list, sections"], ["tabs", "Tabs"]]],
+  ["amount", "3 · Amount", [["field", "Number + quick picks"], ["slider", "Slider"]]],
+  ["create", "4 · New food", [["full", "One form"], ["short", "Calories and protein first"]]],
+  ["meals", "5 · Saved meals", [["fromday", "Save a logged meal"], ["builder", "Build from My foods"]]],
+  ["goal", "6 · Goal", [["grams", "kcal + grams"], ["percent", "kcal + % split"], ["weekday", "Per weekday"]]],
+  ["scan", "7 · Barcode consent", [["first", "Ask on first scan"], ["settings", "Only in Settings"]]],
+];
+const S = Object.fromEntries(OPTIONS.map(([k, , o]) => [k, o[0][0]]));
+
+const row = (t, s, v, extra = "") => `<div class="row"><div class="rl"><div class="rt">${t}</div>${s ? `<div class="rs">${s}</div>` : ""}</div>${v ? `<div class="rv">${v}</div>` : ""}${extra}</div>`;
+const panel = (title, body, opts = {}) => `<div class="panel">${title ? `<div class="ph">${title}${opts.trail ? `<span>${opts.trail}</span>` : ""}</div>` : ""}<div class="surf ${opts.flush ? "pb flush" : "pb"}">${body}</div>${opts.foot ? `<div class="pf">${opts.foot}</div>` : ""}</div>`;
+const phone = (body, nav) => `<div class="phone"><div class="status"><span>9:41</span><span>100%</span></div>${nav ?? ""}${body}</div>`;
+const nav = (title, left = "Cancel", right = "") => `<div class="navbar"><div class="a">${left}</div><div class="t">${title}</div><div class="a r">${right}</div></div>`;
+const kcal = v => `${v} <small>kcal</small>`;
+const dock = `<div class="dock"><div>Today</div><div>Train</div><div class="on">Food</div><div>Body</div><div>Trends</div></div>`;
+const macros = (p, c, f, fi) => `<div class="macros"><div><b>${p}</b><span>Protein g</span></div><div><b>${c}</b><span>Carbs g</span></div><div><b>${f}</b><span>Fat g</span></div><div><b>${fi}</b><span>Fibre g</span></div></div>`;
+
+function foodTop() {
+  return panel("", `<div style="display:flex;gap:14px;align-items:center"><div class="ring"><div>859<small>kcal left</small></div></div>
+    <div class="note">1,441 eaten of your 2,300 kcal goal<br>Protein 96 / 160 g</div></div>`);
+}
+
+function entry() {
+  const meal = (name, kc, lines) => panel(name, lines + (S.entry === "meal" ? row(`<span style="color:var(--accent)">Add food</span>`, "", "", `<div class="plus">+</div>`) : ""),
+    { trail: kc ? `${kc} kcal` : "", flush: true });
+  const breakfast = row("Greek yoghurt", "250 g", kcal(243)) + row("Oats", "60 g", kcal(233));
+  const lunch = row("Chicken rice bowl", "3 items", kcal(965));
+  let body = `<div class="lt">Food</div>` + foodTop();
+  if (S.entry === "buttons") body += panel("", `<div class="btns"><div class="btn solid">Scan barcode</div><div class="btn">Search</div><div class="btn">My foods</div><div class="btn">Saved meals</div></div>`,
+    { foot: "Food goes into the meal for the time of day; change it on the amount screen." });
+  body += meal("Breakfast", 476, breakfast) + meal("Lunch", 965, lunch) + meal("Dinner", 0, S.entry === "meal" ? "" : row("Nothing logged"));
+  if (S.entry === "fab") body += `<div class="fab">+</div>`;
+  const notes = { buttons: "The accepted Food page layout: four buttons under the ring.",
+    meal: "Each meal ends in an Add row; it opens the search with that meal chosen.",
+    fab: "One floating button above the dock opens search; the meal follows the time of day." };
+  return [phone(body + dock), notes[S.entry]];
+}
+
+function find() {
+  let body = `<div class="search">⌕ <span>Search foods and meals</span></div>`;
+  const recent = row("Greek yoghurt", "Fage · 100 g = 97 kcal", "250 g") + row("Oats", "100 g = 389 kcal", "60 g") + row("Banana", "1 piece = 105 kcal", "1");
+  const mine = row("Chicken breast, cooked", "100 g = 165 kcal · 31 g protein") + row("Basmati rice, cooked", "100 g = 130 kcal") + row("Whey shake", "1 piece = 120 kcal · 24 g protein");
+  const saved = row("Chicken rice bowl", "3 items · 965 kcal · 62 g protein") + row("Overnight oats", "3 items · 480 kcal · 32 g protein");
+  if (S.find === "tabs") {
+    body += `<div class="tabs"><div class="on">Recent</div><div>My foods</div><div>Saved meals</div></div>` + panel("", recent, { flush: true });
+  } else {
+    body += `<div class="sec">Recent</div>` + panel("", recent, { flush: true }) + `<div class="sec">My foods</div>` + panel("", mine, { flush: true })
+      + `<div class="sec">Saved meals</div>` + panel("", saved, { flush: true });
+  }
+  body += panel("", `<div class="btns"><div class="btn">New food</div><div class="btn">Scan barcode</div></div>`);
+  const notes = { one: "One scrolling list: what you ate recently, then My foods, then saved meals; typing filters all three.",
+    tabs: "Three tabs under the search field; typing searches the open tab." };
+  return [phone(body, nav("Add to Dinner")), notes[S.find]];
+}
+
+function amount() {
+  let body = panel("", `<div class="rt" style="font-weight:600">Chicken breast, cooked</div><div class="rs">My foods · per 100 g: 165 kcal, 31 g protein</div>`);
+  if (S.amount === "field") {
+    body += panel("Amount", `<div><span class="big">180</span><span class="unitpick"><div class="on">g</div></span></div>
+      <div class="chips"><div class="chip">100 g</div><div class="chip on">180 g · last time</div><div class="chip">250 g</div></div>`, {});
+  } else {
+    body += panel("Amount", `<div class="big">180 <small style="font-size:16px;color:var(--text2)">g</small></div><div class="slider"><i></i><b></b></div>
+      <div style="display:flex;justify-content:space-between" class="note"><span>0</span><span>450 g</span></div>`);
+  }
+  body += panel("This adds", `<div class="big" style="font-size:28px">297 <small style="font-size:14px;color:var(--text2)">kcal</small></div>${macros("56", "0", "6", "0")}
+    <div class="note" style="margin-top:10px">Leaves 562 kcal and 48 g protein for today.</div>`);
+  body += panel("", row("Meal", "", "Dinner ›") + row("Day", "", "Today ›"), { flush: true });
+  body += `<div style="padding:0 16px"><div class="btn solid">Add to Dinner</div></div>`;
+  const notes = { field: "A number field with the keyboard up, the unit fixed by the food, and quick picks: a pack serving, last time's amount, 100 g.",
+    slider: "A slider for rough portions; tapping the number still opens the keyboard." };
+  return [phone(body, nav("Amount", "‹ Back")), notes[S.amount]];
+}
+
+function create() {
+  const req = (l, v) => `<div class="field req"><span>${l}</span><b>${v}</b></div>`;
+  const f = (l, v) => `<div class="field"><span>${l}</span><b>${v}</b></div>`;
+  let body = panel("", req("Name", "Skyr, plain") + f("Brand", "Arla") + `<div class="field"><span>Measured in</span><span class="unitpick" style="margin:0"><div class="on">g</div><div>ml</div><div>piece</div></span></div>`, { flush: true });
+  if (S.create === "full") {
+    body += panel("Per 100 g", req("Calories", "63 kcal") + f("Protein", "11 g") + f("Carbs", "4 g") + f("Fat", "0.2 g") + f("Fibre", "0 g"), { flush: true,
+      foot: "Blank stays blank: a missing value is never counted as zero." });
+    body += panel("", f("Serving", "150 g · “1 pot”") + f("Category", "Dairy") + f("Barcode", "None"), { flush: true });
+  } else {
+    body += panel("Per 100 g", req("Calories", "63 kcal") + f("Protein", "11 g") + row(`<span style="color:var(--accent)">Carbs, fat, fibre, serving, barcode</span>`, "", "›"), { flush: true,
+      foot: "The two numbers that matter most first; the rest is one tap away. Blank stays blank." });
+  }
+  const notes = { full: "Everything on one screen, as on a pack label.", short: "Calories and protein first, the rest folded under one row." };
+  return [phone(body, nav("New food", "Cancel", "Save")), notes[S.create]];
+}
+
+function meals() {
+  let body;
+  if (S.meals === "fromday") {
+    body = `<div class="lt">Food</div>` + panel("Lunch", row("Chicken breast, cooked", "180 g", kcal(297)) + row("Basmati rice, cooked", "250 g", kcal(325)) + row("Olive oil", "15 ml", kcal(124)), { trail: "746 kcal", flush: true });
+    body += `<div class="dim"></div><div class="sheet"><div class="grab"></div>
+      ${row("Save Lunch as a meal", "3 items · 746 kcal · 62 g protein")}${row("Edit amounts")}${row(`<span style="color:var(--red)">Delete Lunch</span>`)}
+      <div class="note" style="margin-top:10px">Long-press a meal's title. The saved meal logs as one line on any day; its items stay editable.</div></div>`;
+  } else {
+    body = panel("", `<div class="field req"><span>Name</span><b>Chicken rice bowl</b></div><div class="field"><span>Usual meal</span><b>Lunch</b></div>`, { flush: true });
+    body += panel("Items", row("Chicken breast, cooked", "180 g", kcal(297)) + row("Basmati rice, cooked", "250 g", kcal(325)) + row("Olive oil", "15 ml", kcal(124))
+      + row(`<span style="color:var(--accent)">Add item from My foods</span>`, "", "", `<div class="plus">+</div>`), { trail: "746 kcal · 62 g protein", flush: true });
+  }
+  const notes = { fromday: "Save what you just logged: one action from a meal on the Food page.",
+    builder: "Build a meal from My foods ahead of time, in Saved meals." };
+  return [phone(body, S.meals === "builder" ? nav("New meal", "Cancel", "Save") : ""), notes[S.meals]];
+}
+
+function goal() {
+  const f = (l, v) => `<div class="field"><span>${l}</span><b>${v}</b></div>`;
+  let body = "";
+  if (S.goal === "grams") {
+    body += panel("Daily goal", f("Calories", "2,300 kcal") + f("Protein", "160 g") + f("Carbs", "250 g") + f("Fat", "70 g") + f("Fibre", "30 g"), { flush: true,
+      foot: "Macros in grams add up to 2,270 kcal of the 2,300. Leave any blank to skip it." });
+  } else if (S.goal === "percent") {
+    body += panel("Daily goal", f("Calories", "2,300 kcal") + f("Protein", "28% · 160 g") + f("Carbs", "44% · 250 g") + f("Fat", "28% · 72 g") + f("Fibre", "30 g"), { flush: true,
+      foot: "Percentages of calories; grams follow. Fibre stays in grams." });
+  } else {
+    body += panel("Calories by weekday", `<div class="wk">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d, i) => `<div class="${i >= 5 ? "hi" : ""}">${d}<b>${i >= 5 ? "2,600" : "2,180"}</b></div>`).join("")}</div>`,
+      { foot: "Week budget 16,100 kcal either way. Needs a model change: goals are one set per start date today." });
+    body += panel("Macros", f("Protein", "160 g") + f("Fat", "70 g") + f("Fibre", "30 g"), { flush: true });
+  }
+  body += panel("", f("Starts", "Today, 29 Nov") + row("Past days keep the goal they had", ""), { flush: true });
+  body += panel("For reference", row("Maintenance estimate", "Labelled as an estimate", kcal("2,482")), { flush: true });
+  const notes = { grams: "Each target in grams, the way pack labels read.", percent: "Calories and a % split; grams worked out.",
+    weekday: "A calorie goal per weekday (e.g. more on the weekend); the bank already sums each day's goal." };
+  return [phone(body, nav("Goal", "Cancel", "Save")), notes[S.goal]];
+}
+
+function scan() {
+  let body = `<div class="cam"><div class="bars"></div><div class="vf"></div><div class="hint">Point at the barcode</div></div>`;
+  body += panel("Found", row(`Skyr, plain<span class="badge">check</span>`, "Arla · per 100 g: 63 kcal, 11 g protein", "›"), { flush: true,
+    foot: "From Open Food Facts, which anyone can edit: check the label before saving. Values that fail the plausibility checks stay blank." });
+  body += panel("", `<div class="btns"><div class="btn wide">Type it in instead</div></div>`);
+  if (S.scan === "first") {
+    body += `<div class="dim"></div><div class="alert"><div class="ab"><h3>Look up barcodes online?</h3><p>FlowState sends only the barcode number to Open Food Facts, nothing else. Barcodes you saved before are found without it. You can change this in Settings.</p></div><div class="aa"><div>Not now</div><div>Allow</div></div></div>`;
+  } else {
+    body = `<div class="cam"><div class="bars"></div><div class="vf"></div><div class="hint">Point at the barcode</div></div>`
+      + panel("Not in My foods", row("Barcode 5 701 234 567 893", "Lookup is off: Settings › Food lookup"), { flush: true,
+        foot: "Scanning still finds foods you saved with a barcode. Turn on the lookup in Settings to fill new ones from Open Food Facts." })
+      + panel("", `<div class="btns"><div class="btn solid wide">New food with this barcode</div></div>`);
+  }
+  const notes = { first: "The first scan asks once; a saved food with that barcode never needs the network.",
+    settings: "Never asks: the lookup is a Settings switch, off by default, and the scan says where it is." };
+  return [phone(body, nav("Scan", "Cancel")), notes[S.scan]];
+}
+
+const SCREENS = [["entry", entry], ["find", find], ["amount", amount], ["create", create], ["meals", meals], ["goal", goal], ["scan", scan]];
+
+function render() {
+  document.getElementById("controls").innerHTML = OPTIONS.map(([k, label, opts]) =>
+    `<div class="ctl"><span>${label}</span><div class="seg">${opts.map(([v, t]) => `<button data-k="${k}" data-v="${v}" class="${S[k] === v ? "on" : ""}">${t}</button>`).join("")}</div></div>`).join("");
+  document.getElementById("frames").innerHTML = SCREENS.map(([k, fn]) => {
+    const [html, note] = fn();
+    const label = OPTIONS.find(o => o[0] === k)[1];
+    return `<div class="fw"><div class="fl"><b>${label}</b> · ${note}</div>${html}</div>`;
+  }).join("");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("button[data-k]");
+  if (!b) return;
+  S[b.dataset.k] = b.dataset.v;
+  render();
+});
+render();
+</script>
+</body>
+</html>
