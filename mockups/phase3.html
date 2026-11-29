@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlowState mockups</title>
+<style>
+:root {
+  --page: #e8e8ec; --bg: #f2f2f7; --surface: #ffffff; --text: #111114; --text2: #6c6c72;
+  --line: rgba(0,0,0,.10); --track: #e5e5ea; --soft: #f6f6f8;
+  --green: #2f9e5b; --yellow: #c9961a; --red: #cc4a40; --accent: #2a8c82; --accent-soft: rgba(42,140,130,.14);
+}
+:root[data-theme="dark"] {
+  --page: #0b0b0d; --bg: #000000; --surface: #1c1c1e; --text: #f2f2f4; --text2: #9a9aa1;
+  --line: rgba(255,255,255,.12); --track: #2c2c30; --soft: #232326;
+  --green: #3fb46d; --yellow: #d8a92c; --red: #e0605a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text);
+  font: 15px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.top { position: sticky; top: 0; z-index: 5; background: var(--page); border-bottom: 1px solid var(--line); padding: 12px 16px; }
+.top h1 { font-size: 17px; margin: 0 0 2px; }
+.top p { margin: 0 0 10px; color: var(--text2); font-size: 13px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+.ctl { display: flex; flex-direction: column; gap: 4px; }
+.ctl > span { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--text2); }
+.seg { display: inline-flex; background: var(--track); border-radius: 9px; padding: 2px; flex-wrap: wrap; }
+.seg button { border: 0; background: transparent; color: var(--text); font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 7px; cursor: pointer; }
+.seg button.on { background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,.15); font-weight: 600; }
+.frames { display: flex; flex-wrap: wrap; gap: 28px 24px; padding: 22px 16px 60px; align-items: flex-start; }
+.fw { width: 390px; max-width: 100%; }
+.fl { font-size: 13px; color: var(--text2); margin: 0 0 8px 4px; }
+.fl b { color: var(--text); }
+.phone { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 34px; overflow: hidden; }
+.dir-dense.phone, .dir-dense .bar-under { background: var(--surface); }
+.status { display: flex; justify-content: space-between; padding: 12px 26px 4px; font-size: 14px; font-weight: 600; }
+.navbar { padding: 4px 16px 10px; }
+.back { color: var(--accent); font-size: 16px; height: 22px; }
+.lt { font-size: 32px; font-weight: 700; letter-spacing: -.01em; }
+.lsub { color: var(--text2); font-size: 14px; margin-top: 1px; }
+.content { padding-bottom: 8px; }
+.tabbar { display: flex; justify-content: space-around; border-top: 1px solid var(--line); background: var(--surface); padding: 7px 4px 22px; }
+.tab { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; color: var(--text2); width: 70px; }
+.tab.on { color: var(--accent); }
+.tab svg { width: 24px; height: 24px; }
+
+/* containers */
+.panel { margin: 0 16px 22px; }
+.ph { display: flex; justify-content: space-between; align-items: baseline; }
+.ph span { font-weight: 400; color: var(--text2); text-transform: none; letter-spacing: 0; font-size: 13px; }
+.pb { }
+.pf { color: var(--text2); font-size: 12px; margin-top: 6px; }
+.dir-list .ph { font-size: 13px; text-transform: uppercase; letter-spacing: .02em; color: var(--text2); padding: 0 16px 6px; }
+.dir-list .pb { background: var(--surface); border-radius: 12px; padding: 12px 16px; }
+.dir-list .pb.flush { padding: 0 16px; }
+.dir-list .pf { padding: 0 16px; }
+.dir-cards .panel { background: var(--surface); border-radius: 18px; padding: 14px 16px; margin: 0 16px 14px; }
+.dir-cards .ph { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+.dir-cards .tiles-wrap { margin: 0 16px 14px; }
+.dir-cards .ph.out { margin: 4px 4px 8px; }
+.dir-dense .panel { margin: 0; padding: 14px 16px 16px; border-top: 1px solid var(--line); }
+.dir-dense .ph { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--text2); margin-bottom: 6px; }
+.dir-dense .content > .panel:first-child { border-top: 0; }
+
+.row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); min-height: 44px; }
+.row:last-child { border-bottom: 0; }
+.rl { flex: 1; min-width: 0; }
+.rt { font-size: 15px; }
+.rs { font-size: 12.5px; color: var(--text2); margin-top: 1px; }
+.rz { flex: none; display: flex; align-items: center; }
+.rv { flex: none; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rv small { font-weight: 400; color: var(--text2); font-size: 12px; }
+.dir-dense .row { padding: 8px 0; min-height: 36px; }
+.dir-dense .rt { font-size: 14px; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tile { background: var(--surface); border-radius: 16px; padding: 12px 14px; min-width: 0; }
+.tt { font-size: 13px; color: var(--text2); }
+.tv { font-size: 22px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.tv small { font-size: 13px; font-weight: 400; color: var(--text2); }
+.ts { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.tz { margin-top: 6px; }
+
+/* pieces */
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+.trio .nm { font-size: 13px; font-weight: 600; margin-top: 4px; }
+.trio .sb { font-size: 11.5px; color: var(--text2); margin-top: 1px; }
+.hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 4px 0 2px; }
+.hero .hl { font-size: 15px; font-weight: 600; margin-top: 8px; }
+.hero .hs { font-size: 13px; color: var(--text2); margin-top: 2px; }
+.sbar { width: 100%; }
+.sbar .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sbar .num small { font-size: 13px; font-weight: 400; color: var(--text2); }
+.track { height: 8px; background: var(--track); border-radius: 4px; overflow: hidden; }
+.track > div { height: 100%; border-radius: 4px; }
+.big .sbar .num { font-size: 48px; }
+.big .track { height: 12px; border-radius: 6px; }
+.snum { font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.snum small { font-weight: 400; font-size: .38em; color: var(--text2); }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { border: 0; background: var(--accent-soft); color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; padding: 8px 12px; border-radius: 10px; }
+.btn.solid { background: var(--accent); color: #fff; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 16px; cursor: pointer; }
+.chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; text-align: center; margin-top: 8px; }
+.stats b { display: block; font-size: 16px; font-variant-numeric: tabular-nums; }
+.stats span { font-size: 11.5px; color: var(--text2); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--text2); margin-top: 6px; }
+.tbl { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; }
+.tbl th { font-size: 11.5px; font-weight: 500; color: var(--text2); text-align: left; padding: 4px 0; }
+.tbl td { padding: 7px 0; border-top: 1px solid var(--line); }
+.tbl .r { text-align: right; }
+.done { color: var(--accent); font-weight: 700; }
+.cur td { background: var(--accent-soft); }
+.photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.ph-box { aspect-ratio: 3/4; background: var(--soft); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text2); font-size: 11.5px; gap: 4px; }
+.waitbox { display: flex; gap: 12px; align-items: center; }
+.note { font-size: 13px; color: var(--text2); }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; color: var(--text2); white-space: pre-wrap; }
+.probe .ph { font-size: 13px; text-transform: uppercase; color: var(--text2); padding: 0 16px 6px; }
+.probe .pb { background: var(--surface); border-radius: 12px; padding: 0 16px; }
+.segc { display: flex; background: var(--track); border-radius: 9px; padding: 2px; margin: 0 16px 16px; }
+.segc div { flex: 1; text-align: center; font-size: 13px; padding: 5px; border-radius: 7px; }
+.segc .on { background: var(--surface); font-weight: 600; }
+svg text { font-family: inherit; }
+@media (max-width: 430px) { .frames { padding: 16px 0 40px; } .fw { width: 100%; } .phone { border-radius: 0; border-left: 0; border-right: 0; } }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>FlowState phase 3 mockups</h1>
+  <p>Synthetic data. Every page, top to bottom, beside the current probe screen. Pick one option per row; the Trends chips work.</p>
+  <div class="controls" id="controls"></div>
+</div>
+<div class="frames" id="frames"></div>
+
+<script>
+const OPTIONS = [
+  ["dir", "Direction", [["list", "A · Grouped list"], ["cards", "B · Cards"], ["dense", "C · Dense rows"]]],
+  ["score", "Score visual", [["ring", "Ring"], ["bar", "Bar"], ["number", "Number"]]],
+  ["bands", "Recovery colour", [["band", "Green / yellow / red"], ["accent", "Accent only"]]],
+  ["accent", "Accent", [["teal", "Teal"], ["blue", "Blue"], ["indigo", "Indigo"]]],
+  ["nav", "Tabs", [["five", "Today · Workouts · Food · Lifts · Body"], ["train", "Today · Train · Food · Body · Trends"]]],
+  ["data", "Data", [["ready", "Full history"], ["first", "First week"]]],
+  ["theme", "Theme", [["light", "Light"], ["dark", "Dark"]]],
+];
+const ACCENTS = { teal: ["#2a8c82", "rgba(42,140,130,.14)"], blue: ["#2f6fd6", "rgba(47,111,214,.13)"], indigo: ["#5856c9", "rgba(88,86,201,.14)"] };
+const S = { dir: "list", score: "ring", bands: "band", accent: "teal", nav: "five", data: "ready", theme: "light", metric: "HRV", range: 30 };
+try { Object.assign(S, JSON.parse(localStorage.getItem("flowstate-mockups") || "{}")); } catch (e) {}
+
+// ---------- helpers ----------
+const ready = () => S.data === "ready";
+const fmt = (n, d = 0) => n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const hm = m => `${Math.floor(m / 60)}h ${String(Math.round(m % 60)).padStart(2, "0")}m`;
+const clock = m => { m = ((m % 1440) + 1440) % 1440; return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(Math.round(m % 60)).padStart(2, "0")}`; };
+function rng(seed) { let s = seed % 2147483647; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+function series(n, base, amp, seed, trend = 0, last) {
+  const r = rng(seed); const out = Array.from({ length: n }, (_, i) => base + trend * i + (r() - .5) * 2 * amp);
+  if (last !== undefined) out[n - 1] = last; return out;
+}
+const bandOf = s => s >= 62 ? "green" : s <= 38 ? "red" : "yellow";
+const bandColor = s => S.bands === "band" ? `var(--${bandOf(s)})` : "var(--accent)";
+const bandText = s => s >= 62 ? "Above your normal range" : s <= 38 ? "Below your normal range" : "In your normal range";
+
+function ring(f, color, size, text, sub) {
+  const st = Math.max(6, size * .09), r = (size - st) / 2, c = 2 * Math.PI * r, k = Math.max(0, Math.min(1, f));
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--track)" stroke-width="${st}"/>
+    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${color}" stroke-width="${st}" stroke-linecap="round"
+      stroke-dasharray="${(c * k).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/>
+    <text x="50%" y="${sub ? "46%" : "50%"}" text-anchor="middle" dominant-baseline="central" font-size="${size * .27}" font-weight="700" fill="var(--text)">${text}</text>
+    ${sub ? `<text x="50%" y="66%" text-anchor="middle" dominant-baseline="central" font-size="${size * .11}" fill="var(--text2)">${sub}</text>` : ""}</svg>`;
+}
+function scoreViz(f, color, size, text, unit) {
+  if (S.score === "ring") return ring(f, color, size, text, size >= 120 ? unit : "");
+  if (S.score === "bar") return `<div class="sbar"><div class="num">${text}<small> ${unit}</small></div><div class="track"><div style="width:${Math.max(0, Math.min(1, f)) * 100}%;background:${color}"></div></div></div>`;
+  return `<div class="snum" style="font-size:${size * .42}px"><span class="dot" style="background:${color};width:${size * .1}px;height:${size * .1}px"></span>${text}<small> ${unit}</small></div>`;
+}
+function bar(f, color, w = 70, h = 6) {
+  return `<div class="track" style="width:${w}px;height:${h}px"><div style="width:${Math.max(0, Math.min(1, f)) * 100}%;background:${color}"></div></div>`;
+}
+function spark(d, color = "var(--accent)", w = 84, h = 26) {
+  const mn = Math.min(...d), mx = Math.max(...d);
+  const pts = d.map((v, i) => [i / (d.length - 1) * (w - 4) + 2, h - 3 - (v - mn) / (mx - mn || 1) * (h - 6)]);
+  const last = pts[pts.length - 1];
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline points="${pts.map(p => p.map(x => x.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${last[0]}" cy="${last[1]}" r="2.4" fill="${color}"/></svg>`;
+}
+function lineChart(d, o = {}) {
+  const w = 342, h = o.h || 140, pl = 30, pr = 6, pt = 8, pb = 18;
+  const vals = d.concat(o.band || [], o.extra || [], o.line !== undefined ? [o.line] : []);
+  let mn = o.min ?? Math.min(...vals), mx = o.max ?? Math.max(...vals); const pad = (mx - mn) * .08 || 1; mn -= pad; mx += pad;
+  const x = i => pl + i / (d.length - 1) * (w - pl - pr), y = v => pt + (1 - (v - mn) / (mx - mn)) * (h - pt - pb);
+  const color = o.color || "var(--accent)";
+  let s = `<svg width="100%" viewBox="0 0 ${w} ${h}">`;
+  if (o.band) s += `<rect x="${pl}" y="${y(o.band[1])}" width="${w - pl - pr}" height="${y(o.band[0]) - y(o.band[1])}" fill="var(--accent-soft)"/>`;
+  [mn + pad, (mn + mx) / 2, mx - pad].forEach(v => { s += `<line x1="${pl}" x2="${w - pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl - 4}" y="${y(v)}" font-size="10" fill="var(--text2)" text-anchor="end" dominant-baseline="central">${(o.yfmt || (v => fmt(v)))(v)}</text>`; });
+  if (o.line !== undefined) s += `<line x1="${pl}" x2="${w - pr}" y1="${y(o.line)}" y2="${y(o.line)}" stroke="var(--text2)" stroke-dasharray="4 3"/>`;
+  if (o.dots) d.forEach((v, i) => { s += `<circle cx="${x(i)}" cy="${y(v)}" r="2" fill="var(--text2)" opacity=".55"/>`; });
+  const main = o.mean || d;
+  s += `<polyline points="${main.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>`;
+  s += `<circle cx="${x(main.length - 1)}" cy="${y(main[main.length - 1])}" r="3.5" fill="${color}"/>`;
+  (o.xl || []).forEach(([i, t]) => { s += `<text x="${x(i)}" y="${h - 4}" font-size="10" fill="var(--text2)" text-anchor="${i === 0 ? "start" : i === d.length - 1 ? "end" : "middle"}">${t}</text>`; });
+  return s + `</svg>`;
+}
+function barChart(d, o = {}) {
+  const w = 342, h = o.h || 110, pb = 16, pt = 6, mx = o.max || Math.max(...d), bw = (w - 4) / d.length;
+  let s = `<svg width="100%" viewBox="0 0 ${w} ${h}">`;
+  d.forEach((v, i) => { const bh = v / mx * (h - pb - pt); s += `<rect x="${2 + i * bw + bw * .15}" y="${h - pb - bh}" width="${bw * .7}" height="${bh}" rx="2" fill="${o.colorFn ? o.colorFn(v, i) : "var(--accent)"}" opacity="${i === d.length - 1 || !o.fadeOld ? 1 : .75}"/>`; });
+  (o.xl || []).forEach(([i, t]) => { s += `<text x="${2 + i * bw + bw / 2}" y="${h - 3}" font-size="10" fill="var(--text2)" text-anchor="middle">${t}</text>`; });
+  return s + `</svg>`;
+}
+
+// ---------- containers (direction-aware) ----------
+function panel(title, body, o = {}) {
+  return `<section class="panel"><h3 class="ph" style="margin-top:0">${title || ""}${o.right ? `<span>${o.right}</span>` : ""}</h3>
+    <div class="pb ${o.flush ? "flush" : ""}">${body}</div>${o.foot ? `<div class="pf">${o.foot}</div>` : ""}</section>`;
+}
+function row(it) {
+  return `<div class="row"><div class="rl"><div class="rt">${it.label}</div>${it.sub ? `<div class="rs">${it.sub}</div>` : ""}</div>
+    ${it.viz ? `<div class="rz">${it.viz}</div>` : ""}<div class="rv">${it.value ?? ""}</div></div>`;
+}
+function rows(title, items, o = {}) {
+  if (S.dir === "cards" && !o.noTiles) {
+    return `<section class="tiles-wrap"><h3 class="ph out">${title}${o.right ? `<span>${o.right}</span>` : ""}</h3><div class="tiles">${items.map(it =>
+      `<div class="tile"><div class="tt">${it.label}</div><div class="tv">${it.value ?? ""}</div>${it.viz ? `<div class="tz">${it.viz}</div>` : ""}${it.sub ? `<div class="ts">${it.sub}</div>` : ""}</div>`).join("")}</div></section>`;
+  }
+  return panel(title, items.map(row).join(""), { flush: true, right: o.right, foot: o.foot });
+}
+function waitRing(have, need, size = 56) { return ring(have / need, "var(--text2)", size, `${have}/${need}`); }
+
+// ---------- synthetic data ----------
+const D = {
+  recovery: 65, strain: 11.6, sleep: 88, sleepFirst: 79,
+  recovery30: series(30, 58, 22, 11, 0, 65).map(v => Math.round(Math.max(18, Math.min(92, v)))),
+  hrv30: series(30, 52, 8, 5, 0, 61), strainWeek: [8.2, 13.9, 6.1, 10.4, 15.2, 4.8, 11.6],
+  contributions: [
+    ["HRV", "61 ms", "usual 52 ms", .455, "+17%"], ["Sleep", "7h 43m", "usual 7h 15m", .10, "+28 min"],
+    ["Wrist temperature", "+0.3 °C", "usual +0.0 °C", -.08, "rise"], ["Sleeping heart rate", "53 bpm", "usual 55 bpm", .15, "−2 bpm"],
+    ["Respiratory rate", "14.1 /min", "usual 14.0 /min", 0, "no rise"],
+  ].sort((a, b) => Math.abs(b[3]) - Math.abs(a[3])),
+  stages: [["core", 28], ["deep", 42], ["core", 35], ["rem", 14], ["awake", 4], ["core", 40], ["deep", 30], ["core", 28], ["rem", 22], ["core", 36], ["awake", 9], ["deep", 26], ["core", 30], ["rem", 30], ["core", 34], ["awake", 6], ["rem", 38], ["core", 30], ["awake", 9]],
+  bedtimes: series(13, 1398, 22, 9), weight: [], weightMean: [],
+};
+{ const r = rng(21); for (let i = 0; i < 84; i++) D.weight.push(80.6 - i * (2.2 / 83) + (r() - .5) * 1.0); D.weight[83] = 78.2;
+  D.weightMean = D.weight.map((_, i) => { const s = D.weight.slice(Math.max(0, i - 6), i + 1); return s.reduce((a, b) => a + b) / s.length; }); }
+const TRENDS = {
+  Recovery: [series(90, 58, 20, 31, 0, 65).map(v => Math.max(15, Math.min(95, v))), v => fmt(v), ""],
+  HRV: [series(90, 50, 8, 32, .03, 61), v => fmt(v), " ms"],
+  "Sleeping HR": [series(90, 56, 2.5, 33, -.015, 53), v => fmt(v), " bpm"],
+  Sleep: [series(90, 445, 45, 34, 0, 463), v => hm(v), ""],
+  Strain: [series(90, 10, 4.5, 35, 0, 11.6).map(v => Math.max(2, v)), v => fmt(v, 1), ""],
+  Steps: [series(90, 8200, 3000, 36, 0, 8412), v => fmt(v), ""],
+  Weight: [D.weightMean.slice(-90).concat([]).length >= 90 ? D.weightMean.slice(-90) : Array(90 - D.weightMean.length).fill(80.9).concat(D.weightMean), v => fmt(v, 1), " kg"],
+  Calories: [series(90, 2250, 260, 37, 0, 1441), v => fmt(v), " kcal"],
+};
+
+// ---------- icons ----------
+const ICON = {
+  today: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>`,
+  workouts: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>`,
+  train: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>`,
+  food: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M16 3c-2 1-3 4-3 7h3v11"/></svg>`,
+  lifts: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8v8M3 10v4M18 8v8M21 10v4M6 12h12"/></svg>`,
+  body: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="5" r="2.5"/><path d="M6 10h12M12 10v5M9 22l3-7 3 7"/></svg>`,
+  trends: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19h16M6 15l4-5 3 3 5-7"/></svg>`,
+};
+const TABS = {
+  five: [["today", "Today"], ["workouts", "Workouts"], ["food", "Food"], ["lifts", "Lifts"], ["body", "Body"]],
+  train: [["today", "Today"], ["train", "Train"], ["food", "Food"], ["body", "Body"], ["trends", "Trends"]],
+};
+
+// ---------- pages ----------
+function scoreItems() {
+  return [
+    { name: "Recovery", page: "Recovery", f: ready() ? D.recovery / 100 : 5 / 14, color: ready() ? bandColor(D.recovery) : "var(--text2)",
+      text: ready() ? D.recovery : "5/14", unit: ready() ? "" : "nights", sub: ready() ? bandText(D.recovery).replace("your ", "") : "HRV nights" },
+    { name: "Strain", page: "Strain", f: ready() ? D.strain / 21 : 3 / 7, color: ready() ? "var(--accent)" : "var(--text2)",
+      text: ready() ? fmt(D.strain, 1) : "3/7", unit: ready() ? "of 21" : "days", sub: ready() ? "Run 9.1 · walk 2.4" : "Quiet waking days" },
+    { name: "Sleep", page: "Sleep", f: (ready() ? D.sleep : D.sleepFirst) / 100, color: "var(--accent)",
+      text: ready() ? D.sleep : D.sleepFirst, unit: "", sub: ready() ? "7h 43m of 8h 21m" : "Out of 70 until 5 nights" },
+  ];
+}
+function today() {
+  const items = scoreItems();
+  let hero;
+  if (S.dir === "list") hero = rows("Last night and today", items.map(it => ({ label: it.name, sub: it.sub, viz: scoreViz(it.f, it.color, 46, it.text, it.unit) })), { noTiles: true });
+  else hero = panel(S.dir === "cards" ? "" : "Scores", `<div class="trio">${items.map(it => `<div>${scoreViz(it.f, it.color, S.dir === "cards" ? 96 : 76, it.text, it.unit)}<div class="nm">${it.name}</div><div class="sb">${it.sub}</div></div>`).join("")}</div>`);
+  const learning = ready() ? "" : rows("Getting to know you", [
+    { label: "Recovery", sub: "Needs 14 nights with HRV · about 9 more", viz: bar(5 / 14, "var(--accent)"), value: "5/14" },
+    { label: "Strain", sub: "Needs 7 days of quiet waking heart rate", viz: bar(3 / 7, "var(--accent)"), value: "3/7" },
+    { label: "Sleep consistency", sub: "Needs 5 earlier nights; scored out of 70 until then", viz: bar(3 / 5, "var(--accent)"), value: "3/5" },
+  ], { noTiles: true });
+  return hero + learning + rows("From your Watch", [
+    { label: "Heart rate", sub: "14:05 · today 52–171", viz: spark(series(24, 80, 14, 3, 0, 72)), value: "72 <small>bpm</small>" },
+    { label: "HRV", sub: ready() ? "Last night · usual 52 ms" : "Last night", viz: spark(series(7, 52, 6, 4, 0, 61)), value: "61 <small>ms</small>" },
+    { label: "Sleeping heart rate", sub: ready() ? "Last night · usual 55" : "Last night", viz: spark(series(7, 55, 1.5, 6, 0, 53)), value: "53 <small>bpm</small>" },
+    { label: "Steps", sub: "9.8 km walked and run", viz: spark(series(7, 8000, 2500, 7, 0, 8412)), value: "8,412" },
+  ]) + panel("Food today", `
+      <div style="display:flex;align-items:center;gap:14px">${ring(1441 / 2300, "var(--accent)", 64, "859", "")}
+      <div style="flex:1"><div style="font-weight:600">859 kcal left</div><div class="note">1,441 eaten of 2,300 goal</div>
+      <div style="display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;margin-top:8px;font-size:12.5px">
+      ${[["Protein", 118, 160], ["Carbs", 172, 230], ["Fat", 52, 75]].map(([n, a, g]) => `<span>${n}</span>${bar(a / g, "var(--accent)", 120, 5)}<span class="note">${a}/${g} g</span>`).join("")}</div></div></div>`,
+      { foot: "Maintenance estimate 2,482 kcal · estimate, see Food" })
+    + rows("Workouts today", [
+      { label: "Run · 18:10", sub: "5.20 km · 28:40 · 5:31 /km", viz: bar(9.1 / 21, "var(--accent)", 50), value: "9.1" },
+      { label: "Walk · 12:30", sub: "2.10 km · 24:10", viz: bar(2.4 / 21, "var(--accent)", 50), value: "2.4" },
+    ], { right: "strain" })
+    + rows("Streaks and goals", [
+      { label: "Food logged", sub: "12 days in a row · best 21", viz: bar(12 / 21, "var(--accent)"), value: "12" },
+      { label: "Bedtime within 30 min of usual", sub: "5 nights in a row", viz: bar(5 / 7, "var(--accent)"), value: "5" },
+      { label: "Lift sessions this week", sub: "Plan: 4", viz: bar(2 / 4, "var(--accent)"), value: "2/4" },
+    ]);
+}
+function recovery() {
+  if (!ready()) return panel("", `<div class="hero">${waitRing(5, 14, 140)}<div class="hl">Recovery starts after 14 nights</div><div class="hs">5 nights with HRV from at least 2 heartbeat series. A personal baseline needs about 9 more.</div></div>`)
+    + rows("Last night", [
+      { label: "HRV", sub: "From 4 heartbeat series", value: "61 <small>ms</small>" }, { label: "Sleeping heart rate", value: "53 <small>bpm</small>" },
+      { label: "Asleep", value: "7h 43m" }, { label: "Respiratory rate", value: "14.1 <small>/min</small>" }, { label: "Wrist temperature", value: "+0.3 <small>°C</small>" }])
+    + panel("HRV so far", lineChart(D.hrv30.slice(-5), { yfmt: v => fmt(v), xl: [[0, "Nov 24"], [4, "Today"]] }));
+  const c = bandColor(D.recovery);
+  const maxShare = .5;
+  const contrib = D.contributions.map(([n, v, u, s, d]) => {
+    const w = 120, x = Math.abs(s) / maxShare * (w / 2), pos = s >= 0;
+    const col = S.bands === "band" ? (pos ? "var(--green)" : "var(--red)") : (pos ? "var(--accent)" : "var(--text2)");
+    const viz = `<svg width="${w}" height="14" viewBox="0 0 ${w} 14"><line x1="${w / 2}" x2="${w / 2}" y1="0" y2="14" stroke="var(--line)"/><rect x="${pos ? w / 2 : w / 2 - x}" y="3" width="${Math.max(1.5, x)}" height="8" rx="2" fill="${col}"/></svg>`;
+    return { label: n, sub: `${v} · ${u}`, viz, value: `<small>${d}</small>` };
+  });
+  return panel("", `<div class="hero ${S.score === "bar" ? "big" : ""}" style="${S.score === "bar" ? "align-items:stretch" : ""}">${scoreViz(D.recovery / 100, c, 150, D.recovery, "of 100")}
+      <div class="hl">${bandText(D.recovery)}</div><div class="hs">Your normal range is 38–62. HRV is 17% above your usual.</div></div>`)
+    + rows("What moved it", contrib, { noTiles: true, foot: "Bars show each input's weighted share of tonight's difference from usual. Breathing and temperature count only when they rise." })
+    + panel("HRV, 30 nights", lineChart(D.hrv30, { dots: true, mean: D.hrv30.map((_, i) => { const s = D.hrv30.slice(Math.max(0, i - 6), i + 1); return s.reduce((a, b) => a + b) / s.length; }), band: [46, 59], xl: [[0, "Oct 31"], [15, "Nov 15"], [29, "Today"]] }),
+      { right: "7-night mean 56 ms", foot: "Shaded: your normal range. Line: 7-night mean. Dots: each night." })
+    + panel("Recovery, 30 days", barChart(D.recovery30, { max: 100, colorFn: v => bandColor(v), xl: [[0, "Oct 31"], [29, "Today"]] }))
+    + rows("Inputs and weights", [["HRV", "35%"], ["Sleeping heart rate", "25%"], ["Sleep", "20%, adds at most one step"], ["Respiratory rate", "12%, rises only"], ["Wrist temperature", "8%, rises only"]].map(([l, v]) => ({ label: l, value: `<small>${v}</small>` })),
+      { noTiles: true, foot: "Each input is compared with your last 60 nights. 50 is a usual night." });
+}
+function strain() {
+  const start = 473, end = 1380, step = 5, r = rng(41), hr = [];
+  for (let m = start; m <= end; m += step) {
+    let v = 84 + (r() - .5) * 16;
+    if (m >= 750 && m < 775) v = 104 + (r() - .5) * 8;
+    if (m >= 1090 && m < 1120) v = 152 + (m - 1090) * .6 + (r() - .5) * 8;
+    if (m >= 1120 && m < 1150) v = 120 - (m - 1120) * 1.2;
+    if (m > 1320) v -= 8; hr.push(v);
+  }
+  const w = 342, h = 150, pl = 28, pb = 18, mn = 45, mx = 195, x = m => pl + (m - start) / (end - start) * (w - pl - 6), y = v => 6 + (1 - (v - mn) / (mx - mn)) * (h - 24);
+  let chart = `<svg width="100%" viewBox="0 0 ${w} ${h}">`;
+  [[750, 775], [1090, 1119]].forEach(([a, b]) => { chart += `<rect x="${x(a)}" y="6" width="${x(b) - x(a)}" height="${h - 24}" fill="var(--accent-soft)"/>`; });
+  [60, 120, 180].forEach(v => { chart += `<line x1="${pl}" x2="${w - 6}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl - 4}" y="${y(v)}" font-size="10" fill="var(--text2)" text-anchor="end" dominant-baseline="central">${v}</text>`; });
+  chart += `<line x1="${pl}" x2="${w - 6}" y1="${y(87)}" y2="${y(87)}" stroke="var(--text2)" stroke-dasharray="4 3"/>`;
+  chart += `<polyline points="${hr.map((v, i) => `${x(start + i * step).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="1.6"/>`;
+  [[480, "08:00"], [720, "12:00"], [960, "16:00"], [1200, "20:00"]].forEach(([m, t]) => { chart += `<text x="${x(m)}" y="${h - 4}" font-size="10" fill="var(--text2)" text-anchor="middle">${t}</text>`; });
+  chart += `</svg>`;
+  const top = ready() ? panel("", `<div class="hero ${S.score === "bar" ? "big" : ""}" style="${S.score === "bar" ? "align-items:stretch" : ""}">${scoreViz(D.strain / 21, "var(--accent)", 150, fmt(D.strain, 1), "of 21")}
+      <div class="hl">From 684 measured minutes, 52 in workouts</div><div class="hs">FlowState's index of heart-rate load above your quiet waking level.</div></div>`)
+    : panel("", `<div class="hero">${waitRing(3, 7, 140)}<div class="hl">Strain starts after 7 quiet days</div><div class="hs">It needs your usual waking heart rate first: days with at least 60 measured minutes.</div></div>`);
+  return top + panel("Heart rate today", chart, { foot: "Shaded: workouts. Dashed: your quiet waking level (87 bpm). Only minutes above it add load." })
+    + rows("Workouts", [
+      { label: "Run · 18:10–18:39", sub: "29 min measured · max 188 bpm", viz: bar(9.1 / 21, "var(--accent)", 60), value: ready() ? "9.1" : "—" },
+      { label: "Walk · 12:30–12:55", sub: "25 min measured", viz: bar(2.4 / 21, "var(--accent)", 60), value: ready() ? "2.4" : "—" },
+    ], { noTiles: true, right: "strain", foot: "A day's strain is not the sum of its workouts: loads add, the scale doesn't." })
+    + rows("Anchors", [
+      { label: "Resting heart rate", sub: ready() ? "Median sleeping heart rate, 60 nights" : "Median sleeping heart rate so far", value: "54 <small>bpm</small>" },
+      { label: "Maximum heart rate", sub: "Highest in a workout, Nov 2 (age formula 187)", value: "192 <small>bpm</small>" },
+      { label: "Quiet waking level", sub: ready() ? "24% of heart-rate reserve, 30 days" : "3 of 7 days", value: ready() ? "87 <small>bpm</small>" : "—" },
+    ])
+    + (ready() ? panel("This week", barChart(D.strainWeek, { max: 21, xl: ["Fri", "Sat", "Sun", "Mon", "Tue", "Wed", "Today"].map((t, i) => [i, t]) })) : "");
+}
+function hypnogram() {
+  const w = 342, h = 120, pl = 44, lv = { awake: 0, rem: 1, core: 2, deep: 3 }, col = { awake: "var(--text2)", rem: "var(--accent)", core: "var(--accent)", deep: "var(--accent)" }, op = { awake: .5, rem: .55, core: .8, deep: 1 };
+  const total = D.stages.reduce((a, s) => a + s[1], 0), x = m => pl + m / total * (w - pl - 4), rh = (h - 18) / 4;
+  let s = `<svg width="100%" viewBox="0 0 ${w} ${h}">`, t = 0;
+  ["Awake", "REM", "Core", "Deep"].forEach((n, i) => { s += `<text x="0" y="${i * rh + rh / 2}" font-size="10.5" fill="var(--text2)" dominant-baseline="central">${n}</text><line x1="${pl}" x2="${w - 4}" y1="${(i + 1) * rh}" y2="${(i + 1) * rh}" stroke="var(--line)"/>`; });
+  D.stages.forEach(([st, m]) => { s += `<rect x="${x(t)}" y="${lv[st] * rh + 3}" width="${Math.max(1, x(t + m) - x(t))}" height="${rh - 6}" rx="2" fill="${col[st]}" opacity="${op[st]}"/>`; t += m; });
+  [[0, "23:42"], [138, "02:00"], [258, "04:00"], [491, "07:53"]].forEach(([m, l]) => { s += `<text x="${x(m)}" y="${h - 3}" font-size="10" fill="var(--text2)" text-anchor="${m === 0 ? "start" : m === 491 ? "end" : "middle"}">${l}</text>`; });
+  return s + `</svg>`;
+}
+function sleep() {
+  const parts = ready() ? [["Duration", 46.2, 50, "7h 43m asleep of 8h 21m need"], ["Consistency", 28.0, 30, "Asleep at 23:42, usual 23:18 (24 min later)"], ["Interruptions", 14.0, 20, "28 min awake after falling asleep"]]
+    : [["Duration", 46.2, 50, "7h 43m asleep of 8h 21m need"], ["Consistency", null, 30, "3 of 5 earlier nights · not scored yet"], ["Interruptions", 14.0, 20, "28 min awake after falling asleep"]];
+  const sc = ready() ? D.sleep : D.sleepFirst;
+  const dots = (() => {
+    const w = 342, h = 64, all = D.bedtimes.concat([1422]), mn = 1320, mx = 1470, x = v => 10 + (v - mn) / (mx - mn) * (w - 20);
+    let s = `<svg width="100%" viewBox="0 0 ${w} ${h}"><line x1="${x(1398)}" x2="${x(1398)}" y1="4" y2="${h - 18}" stroke="var(--text2)" stroke-dasharray="3 3"/>`;
+    s += `<rect x="${x(1398 - 15)}" y="4" width="${x(1413) - x(1383)}" height="${h - 22}" fill="var(--accent-soft)"/>`;
+    all.forEach((v, i) => { s += `<circle cx="${x(v)}" cy="${12 + (i % 4) * 9}" r="${i === all.length - 1 ? 5 : 3.5}" fill="${i === all.length - 1 ? "var(--accent)" : "var(--text2)"}" opacity="${i === all.length - 1 ? 1 : .55}"/>`; });
+    [[1320, "22:00"], [1380, "23:00"], [1440, "00:00"]].forEach(([v, l]) => { s += `<text x="${x(v)}" y="${h - 3}" font-size="10" fill="var(--text2)" text-anchor="middle">${l}</text>`; });
+    return s + `</svg>`;
+  })();
+  return panel("", `<div class="hero ${S.score === "bar" ? "big" : ""}" style="${S.score === "bar" ? "align-items:stretch" : ""}">${scoreViz(sc / 100, "var(--accent)", 150, sc, "of 100")}
+      <div class="hl">7h 43m asleep · 23:42–07:53</div><div class="hs">${ready() ? "Duration, consistency and interruptions, the same split as Apple's score." : "Out of 70 until consistency has 5 earlier nights, then out of 100."}</div></div>`)
+    + rows("Parts", parts.map(([n, v, m, sub]) => ({ label: n, sub, viz: v === null ? waitRing(3, 5, 30) : bar(v / m, "var(--accent)", 70), value: v === null ? "—" : `${fmt(v)} <small>/ ${m}</small>` })), { noTiles: true })
+    + panel("Stages", hypnogram() + `<div class="legend"><span>Awake 28m</span><span>REM 1h 44m</span><span>Core 4h 21m</span><span>Deep 1h 38m</span></div>`, { foot: "Shown, not scored: wrist staging is an estimate." })
+    + rows("Need tonight", [
+      { label: "Your target", value: "8h 00m" }, { label: "Sleep debt, 7 nights", sub: "2h 12m short; a quarter is added", value: "+33m" },
+      { label: "Nap yesterday", value: "−12m" }, { label: "<b>Need</b>", sub: "Kept within 6–10 h for your age", value: "8h 21m" }], { noTiles: true })
+    + panel("Bedtimes, 14 nights", dots, { foot: ready() ? "Dashed: your usual bedtime (23:18). Shaded: full points (±15 min). Large dot: last night." : "Consistency counts from 5 earlier nights." });
+}
+function route() {
+  const r = rng(51), pts = []; let a = 0;
+  for (let i = 0; i <= 60; i++) { a = i / 60 * Math.PI * 2; const rad = 1 + (r() - .5) * .18 + .25 * Math.sin(a * 3); pts.push([171 + Math.cos(a) * 120 * rad, 80 + Math.sin(a) * 58 * rad]); }
+  return `<svg width="100%" viewBox="0 0 342 160"><rect width="342" height="160" rx="10" fill="var(--soft)"/>
+    <polyline points="${pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="5" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.5"/></svg>`;
+}
+function workoutsBody() {
+  const splits = [["1", 344], ["2", 335], ["3", 329], ["4", 327], ["5", 318], ["0.2", 63]];
+  const zones = [["Z1", 2, .35], ["Z2", 6, .5], ["Z3", 11, .7], ["Z4", 8, .85], ["Z5", 1.7, 1]];
+  return rows("This week", [
+    { label: "Run · today", sub: "5.20 km · 28:40", value: ready() ? "9.1" : "—" }, { label: "Walk · today", sub: "2.10 km · 24:10", value: ready() ? "2.4" : "—" },
+    { label: "Run · Tuesday", sub: "8.04 km · 46:12", value: ready() ? "12.8" : "—" }, { label: "Strength · Monday", sub: "52 min · from the lift log", value: ready() ? "6.3" : "—" },
+  ], { noTiles: true, right: "strain" })
+    + panel("Run · today 18:10", route() + `<div class="stats" style="grid-template-columns:repeat(3,1fr)">
+      <div><b>5.20 km</b><span>Distance</span></div><div><b>28:40</b><span>Time</span></div><div><b>5:31</b><span>Pace /km</span></div>
+      <div><b>156</b><span>Avg bpm</span></div><div><b>38 m</b><span>Climb</span></div><div><b>402</b><span>kcal (Apple)</span></div></div>`)
+    + panel("Splits", `<table class="tbl"><tr><th>km</th><th>Pace</th><th></th></tr>${splits.map(([k, s]) => {
+      const p = k === "0.2" ? s / .2 : s; return `<tr><td>${k}</td><td>${Math.floor(p / 60)}:${String(Math.round(p % 60)).padStart(2, "0")}</td><td class="r">${bar((360 - p) / 60 + .2, "var(--accent)", 150)}</td></tr>`; }).join("")}</table>`, { foot: "Longer bar: faster. Fastest km: 5th." })
+    + panel("Heart-rate zones", `<div style="display:flex;height:18px;border-radius:5px;overflow:hidden">${zones.map(([z, m, o]) => `<div style="width:${m / 28.7 * 100}%;background:var(--accent);opacity:${o}"></div>`).join("")}</div>
+      <div class="legend">${zones.map(([z, m]) => `<span>${z} ${fmt(m, m % 1 ? 1 : 0)} min</span>`).join("")}</div>`, { foot: "Zones as shares of your heart-rate reserve (rest 54, max 192)." })
+    + rows("Personal bests", [
+      { label: "5 km", sub: "This run: 2nd fastest", value: "27:58" }, { label: "Longest run", sub: "Nov 9", value: "12.4 <small>km</small>" },
+      { label: "Runs this month", sub: "Best month: 11", viz: bar(7 / 11, "var(--accent)", 60), value: "7" }]);
+}
+function food() {
+  const meals = [
+    ["Breakfast", [["Greek yogurt, plain", "250 g", 243], ["Rolled oats", "60 g", 233], ["Banana", "1 piece", 105]]],
+    ["Lunch", [["Chicken rice bowl", "saved meal · 4 items", 640]]],
+    ["Dinner", []],
+    ["Snack", [["Protein shake", "1 scoop + 300 ml milk", 220]]],
+  ];
+  const hero = `<div style="display:flex;align-items:center;gap:16px">${ring(1441 / 2300, "var(--accent)", 104, "859", "kcal left")}
+    <div style="flex:1;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:13px">
+    ${[["Protein", 118, 160], ["Carbs", 172, 230], ["Fat", 52, 75], ["Fibre", 18, 35]].map(([n, a, g]) => `<span>${n}<br><span class="note">${a} / ${g} g</span></span>${bar(a / g, "var(--accent)", 110, 6)}`).join("")}</div></div>`;
+  return `<div class="segc" style="margin-top:0"><div>‹</div><div class="on">Today, Nov 29</div><div>›</div></div>`
+    + panel("", hero, { foot: "1,441 eaten of your 2,300 kcal goal. Written to Apple Health." })
+    + panel("", `<div class="btns"><button class="btn solid">Scan barcode</button><button class="btn">Search</button><button class="btn">My foods</button><button class="btn">Saved meals</button></div>`)
+    + meals.map(([m, items]) => rows(m, items.length ? items.map(([n, a, k]) => ({ label: n, sub: a, value: `${k} <small>kcal</small>` })) : [{ label: `<span style="color:var(--accent)">+ Add to ${m.toLowerCase()}</span>`, sub: "Usual: chicken, potatoes, salad · 720 kcal" }],
+      { noTiles: true, right: items.length ? `${items.reduce((a, i) => a + i[2], 0)} kcal` : "" })).join("")
+    + rows("Maintenance estimate", [
+      { label: "Resting (BMR)", sub: "78.4 kg 7-day mean · 178 cm · 30", value: "1,752" },
+      { label: "Walking", sub: "4.6 km outside runs", value: "180" },
+      { label: "Running", sub: "5.2 km, 38 m climb", value: "421" },
+      { label: "Digestion", sub: "From food logged so far", value: "129" },
+      { label: "<b>Estimate</b>", sub: "Labelled as an estimate; your goal stays 2,300", value: "2,482" },
+      { label: "Apple active + resting", sub: "Shown beside, never added", value: "<small>2,615</small>" },
+    ], { noTiles: true, right: "kcal", foot: "Lifting and other workouts aren't counted: Apple's 245 kcal for today's strength session is shown on the workout." })
+    + rows("Streak", [{ label: "Food logged", sub: "12 days in a row · best 21", viz: bar(12 / 21, "var(--accent)"), value: "12" }], { noTiles: true });
+}
+function lifts() {
+  const set = (n, prev, kg, reps, st) => `<tr class="${st === "cur" ? "cur" : ""}"><td>${n}</td><td class="note">${prev}</td><td>${kg}</td><td>${reps}</td><td class="r ${st === "done" ? "done" : "note"}">${st === "done" ? "✓" : st === "cur" ? "now" : ""}</td></tr>`;
+  const ex = (name, mode, rowsHtml, foot) => panel(name, `<table class="tbl"><tr><th>Set</th><th>Last time</th><th>kg</th><th>Reps</th><th></th></tr>${rowsHtml}</table>`, { right: mode, foot });
+  const e1 = [93.0, 93.5, 93.4, 94.5, 95.0, 94.8, 95.9, 96.2, 96.0, 97.1, 97.5, 98.2];
+  return panel("", `<div style="display:flex;align-items:center;gap:14px">${ring(92 / 150, "var(--accent)", 76, "1:32", "rest")}
+      <div style="flex:1"><div style="font-weight:600">Push A · 32 min</div><div class="note">Rest 1:32 of 2:30 · 5 of 12 sets</div>${bar(5 / 12, "var(--accent)", 170)}</div>
+      <button class="btn">Finish</button></div>`)
+    + ex("Bench press", "plates per side", set(1, "75 × 8", "77.5", 8, "done") + set(2, "75 × 8", "77.5", 8, "done") + set(3, "75 × 7", "77.5", "", "cur"), "Best set yet: 77.5 kg × 8, estimated 1RM 98.2 kg.")
+    + ex("Overhead press", "total", set(1, "45 × 8", "45", 8, "done") + set(2, "45 × 8", "45", 8, "done") + set(3, "45 × 6", "45", "", ""), "")
+    + ex("Incline dumbbell press", "per hand", set(1, "26 × 10", "26", "", "") + set(2, "26 × 9", "26", "", "") + set(3, "24 × 10", "24", "", ""), "")
+    + panel("", `<div class="btns"><button class="btn">+ Add exercise</button><button class="btn">Skip cable fly</button></div>`)
+    + panel("Bench press, 12 weeks", lineChart(e1, { yfmt: v => fmt(v), xl: [[0, "Sep 6"], [11, "This week"]] }), { right: "est. 1RM", foot: "+5.2 kg since September. Records: 77.5 × 8, 85 × 3." })
+    + rows("This week", [{ label: "Sessions", sub: "Plan: Push, Pull, Legs, Upper", viz: bar(2 / 4, "var(--accent)"), value: "2/4" },
+      { label: "Sets", sub: "Last week 58", viz: bar(31 / 58, "var(--accent)"), value: "31" }]);
+}
+function body() {
+  const xl = [[0, "Sep 6"], [41, "Oct 18"], [83, "Today"]];
+  const target = D.weight.map((_, i) => 80.6 - i * (0.5 / 7));
+  return panel("", `<div class="hero"><div class="snum" style="font-size:52px">78.4<small> kg</small></div>
+      <div class="hl">−0.4 kg per week over 4 weeks</div><div class="hs">Cut · target −0.5 kg per week · until Feb 1</div></div>`)
+    + panel("Weight, 12 weeks", lineChart(D.weight, { dots: true, mean: D.weightMean, extra: [target[83]], yfmt: v => fmt(v, 1), xl }), { right: "7-day mean", foot: "Dots: weigh-ins. Line: 7-day mean. Written to Apple Health." })
+    + panel("Weekly change", barChart([-.6, -.3, -.5, -.2, -.4, -.5, -.1, -.6, -.4, -.3, -.5, -.4].map(v => -v), { max: .7, h: 80, colorFn: v => v >= .5 ? "var(--accent)" : "var(--text2)", xl: [[0, "Sep"], [11, "Now"]] }), { foot: "Bar height: kg lost that week. Accent: on target (0.5 kg or more)." })
+    + rows("Measurements", [["Waist at navel", "32.4", "−0.6"], ["Lower belly", "33.1", "−0.4"], ["Hips", "38.2", "−0.3"], ["Chest", "39.5", "−0.1"], ["Upper arm, right", "13.4", "+0.1"], ["Thigh, right", "22.0", "−0.2"]]
+      .map(([n, v, c]) => { const dc = parseFloat(c.replace("−", "-")), dv = parseFloat(v);
+        return { label: n, sub: `${c} in over 4 weeks`, viz: spark(series(6, dv - dc, .15, n.length, dc / 5, dv), "var(--accent)", 60, 22), value: `${v} <small>in</small>` }; }), { right: "Nov 26" })
+    + panel("Progress photos", `<div class="photos">${["Front", "Side", "Back", "Front", "Side", "Back"].map((p, i) => `<div class="ph-box"><svg width="26" height="40" viewBox="0 0 26 40" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="13" cy="6" r="4.5"/><path d="M4 38V18a9 9 0 0118 0v20"/></svg>${p} · ${i < 3 ? "Nov 26" : "Oct 1"}</div>`).join("")}</div>`, { foot: "Re-encoded on save: no location or camera data. Compare any two dates side by side." });
+}
+function trends() {
+  const [d, f, unit] = TRENDS[S.metric], n = S.range, part = d.slice(-n);
+  const avg = part.reduce((a, b) => a + b) / n;
+  const labels = n === 7 ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Today"].map((t, i) => [i, t]) : n === 30 ? [[0, "Oct 31"], [29, "Today"]] : [[0, "Sep 1"], [44, "Oct 15"], [89, "Today"]];
+  return panel("", `<div class="chips">${Object.keys(TRENDS).map(k => `<button class="chip ${k === S.metric ? "on" : ""}" data-metric="${k}">${k}</button>`).join("")}</div>`)
+    + `<div class="segc">${[[7, "7 days"], [30, "30 days"], [90, "3 months"]].map(([v, l]) => `<div class="${v === n ? "on" : ""}" data-range="${v}" style="cursor:pointer">${l}</div>`).join("")}</div>`
+    + panel(S.metric, lineChart(part, { dots: n <= 30, yfmt: f, xl: labels }) + `<div class="stats"><div><b>${f(avg)}</b><span>Average</span></div><div><b>${f(Math.min(...part))}</b><span>Low</span></div><div><b>${f(Math.max(...part))}</b><span>High</span></div><div><b>${f(part[n - 1])}</b><span>Latest</span></div></div>`, { right: unit.trim() })
+    + rows("Everything, same range", Object.keys(TRENDS).filter(k => k !== S.metric).map(k => { const [dd, ff, uu] = TRENDS[k]; const p = dd.slice(-n); return { label: k, sub: `Average ${ff(p.reduce((a, b) => a + b) / n)}${uu}`, viz: spark(p), value: `${ff(p[n - 1])}<small>${uu}</small>` }; }), { noTiles: true });
+}
+function probe() {
+  const sec = (t, body) => `<section class="panel"><h3 class="ph" style="margin-top:0">${t}</h3><div class="pb">${body}</div></section>`;
+  const lc = (l, v) => row({ label: l, value: `<span style="font-weight:400;color:var(--text2)">${v}</span>` });
+  return `<div class="probe">` + sec("Signing", lc("HealthKit granted", "Yes") + lc("Background delivery granted", "Yes") + lc("Profile expires", "Dec 5, 2026") + lc("Build", "0.4.0 (4)"))
+    + sec("Apple Health access", row({ label: "Requested: 21 types" }) + row({ label: `<span style="color:var(--accent)">Request Health access</span>` }))
+    + sec("Latest values", lc("Heart rate", "72 bpm") + lc("HRV (SDNN)", "48 ms") + lc("Resting heart rate", "54 bpm") + lc("Steps today", "8,412") + lc("Body mass", "78.2 kg"))
+    + sec("Write test", row({ label: `<span style="color:var(--accent)">Write, read back and delete a test weight</span>` }))
+    + sec("Sync and background delivery", lc("Last sync", "14:05, unlocked") + lc("Background wakes", "17"))
+    + sec("Daily inputs", `<div class="mono" style="padding:10px 0">Nov 29: asleep 7h 43m, RMSSD 61 ms (4 series), sleeping HR 53
+Recovery 65 · Strain 11.6 · Sleep 88 · Maintenance 2,482
+Nov 28: asleep 7h 05m, RMSSD 49 ms (3 series), sleeping HR 55
+Recovery 47 · Strain 4.8 · Sleep 81 · Maintenance 2,201</div>`) + `</div>`;
+}
+
+const PAGES = [
+  ["Today", today, "today"], ["Recovery", recovery, "today"], ["Strain", strain, "today"], ["Sleep", sleep, "today"],
+  ["Workouts", workoutsBody, "workouts"], ["Food", food, "food"], ["Lifts", lifts, "lifts"], ["Body", body, "body"], ["Trends", trends, "trends"],
+];
+function tabFor(t) {
+  if (S.nav === "train") { if (t === "workouts" || t === "lifts") return "train"; return t; }
+  return t === "trends" ? "today" : t;
+}
+function parent(name, t) {
+  if (["Recovery", "Strain", "Sleep"].includes(name)) return "Today";
+  if (name === "Trends" && S.nav === "five") return "Today";
+  return "";
+}
+function frame(name, html, tab, o = {}) {
+  const back = o.probe ? "" : parent(name, tab);
+  const tabs = o.probe ? "" : `<div class="tabbar">${TABS[S.nav].map(([k, l]) => `<div class="tab ${k === tabFor(tab) ? "on" : ""}">${ICON[k]}${l}</div>`).join("")}</div>`;
+  const trainSeg = !o.probe && S.nav === "train" && (name === "Workouts" || name === "Lifts")
+    ? `<div class="segc"><div class="${name === "Workouts" ? "on" : ""}">Workouts</div><div class="${name === "Lifts" ? "on" : ""}">Lifts</div></div>` : "";
+  const title = !o.probe && S.nav === "train" && (name === "Workouts" || name === "Lifts") ? "Train" : name;
+  const where = o.probe ? "the only screen today" : back ? `opened from ${back}` : `${TABS[S.nav].find(t => t[0] === tabFor(tab))[1]} tab`;
+  return `<div class="fw"><div class="fl"><b>${o.probe ? "Current · Probe" : name}</b> · ${where}</div>
+    <div class="phone ${o.probe ? "dir-list" : "dir-" + S.dir}"><div class="status"><span>9:41</span><span>▮▮▮ ◔</span></div>
+    <div class="navbar"><div class="back">${back ? "‹ " + back : ""}</div><div class="lt">${o.probe ? "FlowState probe" : title}</div>${name === "Today" && !o.probe ? `<div class="lsub">Sunday, Nov 29</div>` : ""}</div>
+    ${trainSeg}<div class="content">${html}</div>${tabs}</div></div>`;
+}
+function render() {
+  document.documentElement.dataset.theme = S.theme;
+  const [a, soft] = ACCENTS[S.accent];
+  document.documentElement.style.setProperty("--accent", a);
+  document.documentElement.style.setProperty("--accent-soft", soft);
+  document.getElementById("controls").innerHTML = OPTIONS.map(([k, label, opts]) => `<div class="ctl"><span>${label}</span><div class="seg">${opts.map(([v, l]) => `<button data-k="${k}" data-v="${v}" class="${S[k] === v ? "on" : ""}">${l}</button>`).join("")}</div></div>`).join("");
+  document.getElementById("frames").innerHTML = frame("Probe", probe(), "", { probe: true }) + PAGES.map(([n, fn, t]) => frame(n, fn(), t)).join("");
+  try { localStorage.setItem("flowstate-mockups", JSON.stringify(S)); } catch (e) {}
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-k]"), m = e.target.closest("[data-metric]"), r = e.target.closest("[data-range]");
+  if (b) S[b.dataset.k] = b.dataset.v; else if (m) S.metric = m.dataset.metric; else if (r) S.range = +r.dataset.range; else return;
+  render();
+});
+render();
+</script>
+</body>
+</html>

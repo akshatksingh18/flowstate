@@ -45,9 +45,10 @@ Developer membership; the question is which free signer enables it on the App ID
 
 ## 3. Design
 
-- [ ] Fresh design direction and full-page mockups (Today, Recovery, Strain, Sleep, Workouts,
-  Food, Lift, Body/Progress, Trends) with synthetic data and switchable options. Build only after
-  Akshat picks.
+- [x] Full-page mockups drafted in [mockups/phase3.html](mockups/phase3.html): every page with
+  synthetic data beside the probe, three directions and the open choices switchable.
+- [ ] Akshat picks one option per row (direction, score visual, recovery colour, accent, tabs,
+  theme); the picks go into architecture.md, then screens are built.
 
 ## 4. Features, in order
 
@@ -75,4 +76,4 @@ The food, lift and body engines exist (0.3.0); each feature adds its designed sc
 
 - **Lift log in Health:** save each lift session as a strength workout in Apple Health or keep it
   in-app only.
-- **Design direction:** chosen in phase 3.
+- **Design direction:** Akshat picks from the phase 3 mockups.

@@ -9,7 +9,8 @@ data. No backend, account, telemetry or LLM calls.
 encrypted backup engine; 0.3.0 (build 3) adds the owned-data engines (food diary and barcode
 lookup, lift log, body tracking, Health write-back); 0.4.0 (build 4) codes the accepted
 Recovery, Strain, Sleep and maintenance formulas, shown only on the probe. No designed screens
-yet. Build 1 is installed (Impactor, HealthKit granted). The phase 1 gate waits on the Watch (todo.md); mockups follow.
+yet: the phase 3 mockups wait on Akshat's picks. Build 1 is installed (Impactor, HealthKit
+granted). The phase 1 gate waits on the Watch (todo.md).
 
 ## Files
 
@@ -23,6 +24,8 @@ yet. Build 1 is installed (Impactor, HealthKit granted). The phase 1 gate waits 
 - `research/healthkit-data.md` — read before score or data work: what the Watch records through
   HealthKit, how often, and the checks still open. Temporary; fold its conclusions into
   `architecture.md`.
+- `mockups/phase3.html` — open in a browser to compare the phase 3 page mockups (synthetic data,
+  switchable options); read before designing screens.
 - `README.md` — public overview.
 - `project.yml` — XcodeGen spec: targets, bundle ID, version, Info.plist keys. CI generates the
   Xcode project from it; never commit a generated `.xcodeproj`.
