@@ -202,7 +202,7 @@ body { margin: 0; background: var(--page); color: var(--text);
 <body>
 <div class="top" id="top">
   <div class="top-h"><h1>FlowState phase 3 mockups</h1>
-    <p>Synthetic data, every page beside the current probe. Pick a look, then change any row. Cards tagged "Added from the mockups" joined the scope; "Idea" cards stayed out.</p>
+    <p>Synthetic data, every page beside the current probe. Pick a look, then change any row. Cards tagged "Added from the mockups" joined the scope, "Proposed" cards wait for your pick, "Idea" cards stayed out.</p>
     <button class="toggle" id="toggle">Hide options</button></div>
   <div class="controls" id="controls"></div>
 </div>
@@ -236,7 +236,7 @@ const OPTIONS = [
   ["tabbar", "Tab bar", [["bar", "Standard"], ["dock", "Floating dock"]]],
   ["nav", "Tabs", [["five", "Today · Workouts · Food · Lifts · Body"], ["train", "Today · Train · Food · Body · Trends"]]],
   ["data", "Data", [["ready", "Full history"], ["first", "First week"]]],
-  ["ideas", "Idea cards", [["rec", "Accepted (7)"], ["on", "All"], ["off", "None"]]],
+  ["ideas", "Idea cards", [["rec", "Accepted + proposed"], ["on", "All"], ["off", "None"]]],
 ];
 const LOOKS = [
   ["picked", "Accepted", { style: "panel", palette: "jewelblack", today: "stack", score: "ring", bands: "band", fx: "flat", bg: "mesh", type: "mono", tabbar: "dock", nav: "train", ideas: "rec" }],
@@ -364,7 +364,9 @@ function rows(title, items, o = {}) {
   return panel(title, items.map(row).join(""), { flush: true, right: o.right, foot: o.foot });
 }
 const IDEAS_REC = ["Eaten, goal and burn on one line", "Records and milestones", "This week against your usual", "Pace at the same heart rate", "Protein left for dinner", "Next session", "Scale against the food log"];
-const idea = (title, body, o = {}) => S.ideas === "on" || (S.ideas === "rec" && IDEAS_REC.includes(title)) ? panel(title, `<div class="itag">${IDEAS_REC.includes(title) ? "Added from the mockups" : "Idea · not in scope"}</div>${body}`, o) : "";
+const IDEAS_NEW = ["This week's calories"];
+const shown = title => S.ideas === "on" || (S.ideas === "rec" && (IDEAS_REC.includes(title) || IDEAS_NEW.includes(title)));
+const idea = (title, body, o = {}) => shown(title) ? panel(title, `<div class="itag">${IDEAS_NEW.includes(title) ? "Proposed · to confirm" : IDEAS_REC.includes(title) ? "Added from the mockups" : "Idea · not in scope"}</div>${body}`, o) : "";
 function hero(f, color, text, unit, title, sub) {
   return panel("", `<div class="hero ${S.score === "bar" ? "big" : ""}">${scoreViz(f, color, 150, text, unit)}<div class="hl">${title}</div><div class="hs">${sub}</div></div>`);
 }
@@ -481,7 +483,9 @@ function today() {
     { label: "Steps", sub: "9.8 km walked and run", viz: spark(series(7, 8000, 2500, 7, 0, 8412)), value: "8,412" },
   ]);
   const food = panel("Food today", `<div style="display:flex;align-items:center;gap:14px">${ring(1441 / 2300, "var(--accent)", 66, "859")}
-    <div style="flex:1;min-width:0"><div style="font-weight:600">859 kcal left</div><div class="note">1,441 eaten of 2,300 goal</div>${macros(110)}</div></div>`, { foot: "Maintenance estimate 2,482 kcal, labelled as an estimate on Food." });
+    <div style="flex:1;min-width:0"><div style="font-weight:600">859 kcal left</div><div class="note">1,441 eaten of 2,300 goal</div>${macros(110)}</div></div>`
+    + (shown("This week's calories") ? `<div class="row" style="border-bottom:0;margin-top:6px;border-top:1px solid var(--line)"><div class="rl"><div class="rt">This week</div><div class="rs">+${fmt(WEEK.bank)} banked · ${fmt(WEEK.left)} left for today, the last day</div></div><div class="rv">${fmt(WEEK.eaten)} <small>of ${fmt(WEEK.goal * 7)}</small></div></div>` : ""),
+    { foot: "Maintenance estimate 2,482 kcal, labelled as an estimate on Food." });
   const workouts = rows("Workouts today", [
     { label: "Run · 18:10", sub: "5.20 km · 28:40 · 5:31 /km", viz: bar(9.1 / 21, "var(--s2)", 50), value: ready() ? "9.1" : "—" },
     { label: "Walk · 12:30", sub: "2.10 km · 24:10", viz: bar(2.4 / 21, "var(--s2)", 50), value: ready() ? "2.4" : "—" },
@@ -624,6 +628,35 @@ function workouts() {
     + idea("Pace at the same heart rate", lineChart([352, 349, 350, 345, 344, 341, 339, 338], { color: "var(--s2)", area: true, yfmt: mmss, xl: [[0, "Oct 4"], [7, "This week"]], h: 120 }),
       { foot: "Easy-run pace at 150 bpm, weekly: 5:52 to 5:38 /km over 8 weeks. Lower is fitter." });
 }
+// Weekly calorie bank, Mon 23 – Sun 29 (today): finished days bank goal − eaten; unlogged days count 0.
+const WEEK = { goal: 2300, days: [["Mon", 2050], ["Tue", 2180], ["Wed", 1920], ["Thu", 2610], ["Fri", 2240], ["Sat", 2050], ["Today", 1441]],
+  estimate: [2390, 2455, 2310, 2520, 2405, 2560] };
+WEEK.done = WEEK.days.slice(0, 6).reduce((a, d) => a + d[1], 0);
+WEEK.bank = WEEK.goal * 6 - WEEK.done;
+WEEK.eaten = WEEK.done + WEEK.days[6][1];
+WEEK.left = WEEK.goal * 7 - WEEK.eaten;
+WEEK.under = WEEK.estimate.reduce((a, b) => a + b, 0) - WEEK.done;
+function weekBars() {
+  const w = 342, h = 120, pb = 16, pt = 14, mx = 3200, bw = (w - 4) / 7, y = v => h - pb - v / mx * (h - pb - pt);
+  let s = `<svg class="g" style="color:var(--accent)" width="100%" viewBox="0 0 ${w} ${h}">`;
+  WEEK.days.forEach(([d, v], i) => {
+    const today = i === 6, over = v > WEEK.goal, x0 = 2 + i * bw + bw * .18, bwi = bw * .64;
+    if (today) s += `<rect x="${x0}" y="${y(WEEK.goal + WEEK.bank)}" width="${bwi}" height="${y(v) - y(WEEK.goal + WEEK.bank)}" rx="3" fill="none" stroke="var(--accent)" stroke-dasharray="3 3"/>`;
+    s += `<rect x="${x0}" y="${y(v)}" width="${bwi}" height="${h - pb - y(v)}" rx="3" fill="${over ? "var(--yellow)" : "var(--accent)"}" opacity="${today ? .55 : 1}"/>`;
+    s += `<text x="${x0 + bwi / 2}" y="${h - 3}" font-size="10" fill="var(--text2)" text-anchor="middle">${d}</text>`;
+  });
+  s += `<line x1="2" x2="${w - 2}" y1="${y(WEEK.goal)}" y2="${y(WEEK.goal)}" stroke="var(--text2)" stroke-dasharray="4 3"/><text x="4" y="${y(WEEK.goal) - 4}" font-size="10" fill="var(--text2)">goal ${fmt(WEEK.goal)}</text>`;
+  return s + `</svg>`;
+}
+function weekBank() {
+  return `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><div class="bv">${fmt(WEEK.left)} <small>kcal left this week</small></div><div class="note">+${fmt(WEEK.bank)} banked</div></div>`
+    + weekBars()
+    + [{ label: "Week budget", sub: `7 days × your ${fmt(WEEK.goal)} goal`, value: fmt(WEEK.goal * 7) },
+      { label: "Eaten so far", sub: "Mon–Sat logged, today so far", value: fmt(WEEK.eaten) },
+      { label: "Banked, Mon–Sat", sub: "Under goal on 5 days, 310 over on Thu", value: `+${fmt(WEEK.bank)}` },
+      { label: "<b>Today, to stay on the week</b>", sub: `Goal ${fmt(WEEK.goal)} + the bank, spread over the days left (1)`, value: fmt(WEEK.goal + WEEK.bank) },
+      { label: "Under the maintenance estimate", sub: `Mon–Sat, about ${fmt(WEEK.under / 7700, 1)} kg at 7,700 kcal per kg · estimate`, value: `<small>${fmt(WEEK.under)}</small>` }].map(row).join("");
+}
 function food() {
   const meals = [
     ["Breakfast", [["Greek yogurt, plain", "250 g", 243], ["Rolled oats", "60 g", 233], ["Banana", "1 piece", 105]]],
@@ -639,6 +672,8 @@ function food() {
     + panel("", `<div class="btns"><button class="btn solid">Scan barcode</button><button class="btn">Search</button><button class="btn">My foods</button><button class="btn">Saved meals</button></div>`)
     + meals.map(([m, items]) => rows(m, items.length ? items.map(([n, a, k]) => ({ label: n, sub: a, value: `${k} <small>kcal</small>` })) : [{ label: `<span style="color:var(--accent)">+ Add to ${m.toLowerCase()}</span>`, sub: "Usual: chicken, potatoes, salad · 720 kcal" }],
       { noTiles: true, right: items.length ? `${items.reduce((a, i) => a + i[2], 0)} kcal` : "" })).join("")
+    + idea("This week's calories", weekBank(), { right: "Mon 23 – Sun 29",
+      foot: "Your daily goal never changes; this shows what the week has left. Days left share the bank evenly, never below your BMR. A day with nothing logged neither banks nor spends." })
     + idea("Protein left for dinner", `<div class="bv">42 <small>g protein · 859 kcal left</small></div>` + [["Salmon, rice, greens", "saved meal", 46, 690], ["Chicken, potatoes, salad", "your usual dinner", 48, 720]].map(([n, s, p, k]) => row({ label: n, sub: `${s} · ${p} g protein`, value: `${k} <small>kcal</small>` })).join(""),
       { foot: "Saved meals that close the protein gap and stay within the goal." })
     + rows("Maintenance estimate", [
