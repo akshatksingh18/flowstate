@@ -15,7 +15,7 @@ Developer membership; the question is which free signer enables it on the App ID
   entitlements, check bundle and IPA, upload the artifact. First green run: `46210445699`.
 - [x] Sideloadly route: **failed.** It installed into the free third slot, but its profile holds
   only `get-task-allow`; every Health call fails with the missing-HealthKit-entitlement error.
-- [ ] Impactor route (Akshat's choice pending): re-sign the same IPA with Impactor
+- [ ] Impactor route (chosen; installer downloaded): re-sign the same IPA with Impactor
   ([setup.md](setup.md#probe-test)). Gate: Signing shows HealthKit granted, the Health permission
   sheet appears, values read, a test weight writes and the app survives one seven-day refresh.
 - [ ] If Impactor fails too: the paid Apple Developer Program (HealthKit on the App ID, one-year

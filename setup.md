@@ -32,7 +32,11 @@ Impactor route is next.
   is on its free-account blocklist; HealthKit is not on it. Unverified on the phone. With a free
   account it may revoke an existing certificate to make its own, which would stop the
   Sideloadly-signed AkshatOS and WHOOP until they are re-signed. Refresh is from the computer,
-  every seven days.
+  every seven days. Pilot copy: v2.7.3 `Impactor-windows-arm64-portable.exe` from the
+  `claration/impactor` GitHub release, SHA-256
+  `ef4a1fdceece04b35a14b099c336bc24fb81489a3297fca38727b34a754fc4a7` (matches the release
+  digest), in `../installers/impactor-2.7.3/`. It needs Apple's device drivers (iTunes or Apple
+  Devices), as Sideloadly does.
 - Fallback: the paid Apple Developer Program. HealthKit is then enabled on the App ID in the
   developer portal, and profiles last a year.
 - Free signing allows three apps. The phone has AkshatOS and WHOOP, so FlowState takes the free
