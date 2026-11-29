@@ -80,7 +80,8 @@ accepted mockup ideas.
 - [ ] With the Watch: a real run's splits, zones and route match Apple's Fitness app.
 - [x] Food page in 0.7.0, display only: the day's diary by meal with a day stepper, the goal ring
   and macros, the weekly calorie bank ([architecture.md](architecture.md#food)) with its row on
-  Today's food card, protein left for dinner and the maintenance estimate.
+  Today's food card, protein left for dinner and the maintenance estimate (commit `8b195d5`,
+  run `46286076132`, 152 tests green, artifact `flowstate-ipa-16`).
 - [ ] Add-food flows (search and My foods, amount, new food, saved meals, goal editor, barcode
   scan with the lookup consent): mockup first, then build; the camera needs
   `NSCameraUsageDescription` in `project.yml` and `scripts/check-app.py`.
