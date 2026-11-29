@@ -43,6 +43,7 @@ body { margin: 0; background: var(--page); color: var(--text);
   radial-gradient(90% 45% at 100% 30%, color-mix(in srgb, var(--m2) 36%, transparent), transparent 66%),
   radial-gradient(100% 40% at 10% 70%, color-mix(in srgb, var(--m2) 22%, transparent), transparent 70%),
   radial-gradient(100% 40% at 100% 95%, color-mix(in srgb, var(--m1) 26%, transparent), transparent 70%), var(--bg); }
+.phone.bg-top { background: radial-gradient(130% 34% at 50% 0%, color-mix(in srgb, var(--m1) 20%, transparent), transparent 72%), var(--bg); }
 .phone.bg-grid { background:
   linear-gradient(color-mix(in srgb, var(--line) 70%, transparent) 1px, transparent 1px) 0 0 / 100% 24px,
   linear-gradient(90deg, color-mix(in srgb, var(--line) 70%, transparent) 1px, transparent 1px) 0 0 / 24px 100%, var(--bg); }
@@ -210,8 +211,9 @@ body { margin: 0; background: var(--page); color: var(--text);
 <script>
 // ---------- themes ----------
 const PALETTES = {
-  earthnight: { name: "Earth night", dark: true, page: "#0b0806", bg: "#15110d", surface: "#211a14", surfHi: "#29211a", text: "#f4ebda", text2: "#bfae98", line: "rgba(244,235,218,.10)", track: "#352a21", accent: "#4cc196", onAccent: "#15110d", s1: "#4cc196", s2: "#ef7a4b", s3: "#8d9df2", green: "#5cc98f", yellow: "#e2a93f", red: "#ea6655", m1: "#c24e25", m2: "#2e7d63", edge: "rgba(244,235,218,.07)", shadow: "inset 0 1px 0 rgba(244,235,218,.05), 0 10px 28px rgba(0,0,0,.45)" },
-  earthgraphite: { name: "Earth graphite", dark: true, page: "#10110e", bg: "#1b1c19", surface: "#262922", surfHi: "#2c3027", text: "#f8f8f3", text2: "#ced2c5", line: "#3a4134", track: "#3a4134", accent: "#4cc196", onAccent: "#1b1c19", s1: "#4cc196", s2: "#ef7a4b", s3: "#8d9df2", green: "#5cc98f", yellow: "#e2a93f", red: "#ea6655", m1: "#c24e25", m2: "#2e7d63", edge: "rgba(248,248,243,.06)", shadow: "inset 0 1px 0 rgba(248,248,243,.04)" },
+  jewelnight: { name: "Jewel night", dark: true, page: "#05070b", bg: "#0a0e14", surface: "#141a23", surfHi: "#1a2230", text: "#f2f5f9", text2: "#a3aebd", line: "rgba(255,255,255,.08)", track: "#232c3a", accent: "#2ee59d", onAccent: "#06120d", s1: "#2ee59d", s2: "#ff6b3d", s3: "#7b93ff", green: "#2ee59d", yellow: "#ffc23d", red: "#ff5c5c", m1: "#2ee59d", m2: "#7b93ff", edge: "rgba(255,255,255,.06)", shadow: "inset 0 1px 0 rgba(255,255,255,.05), 0 10px 28px rgba(0,0,0,.5)" },
+  jewelblack: { name: "Jewel black", dark: true, page: "#000000", bg: "#000000", surface: "#111214", surfHi: "#18191c", text: "#f5f5f5", text2: "#a0a3a8", line: "rgba(255,255,255,.09)", track: "#25272b", accent: "#2ee59d", onAccent: "#06120d", s1: "#2ee59d", s2: "#ff6b3d", s3: "#7b93ff", green: "#2ee59d", yellow: "#ffc23d", red: "#ff5c5c", m1: "#2ee59d", m2: "#7b93ff", edge: "rgba(255,255,255,.07)", shadow: "inset 0 1px 0 rgba(255,255,255,.05)" },
+  forest: { name: "Forest night", dark: true, page: "#030a08", bg: "#07120f", surface: "#0f1e19", surfHi: "#152720", text: "#eef7f2", text2: "#9db5aa", line: "rgba(200,255,230,.09)", track: "#1d3029", accent: "#3ef0a8", onAccent: "#04140d", s1: "#3ef0a8", s2: "#ff7a45", s3: "#84a0ff", green: "#3ef0a8", yellow: "#ffc94a", red: "#ff6161", m1: "#1fbf80", m2: "#3d5cff", edge: "rgba(200,255,230,.06)", shadow: "inset 0 1px 0 rgba(200,255,230,.05), 0 10px 28px rgba(0,0,0,.5)" },
   earthday: { name: "Earth day (WHOOP)", dark: false, page: "#b59a70", bg: "#c9ae84", surface: "#f4ebda", text: "#2a211b", text2: "#3a2f27", line: "#e2d2b8", track: "#e2d2b8", accent: "#164a3a", onAccent: "#ffffff", s1: "#2e7d63", s2: "#c24e25", s3: "#34478f", green: "#2e7d63", yellow: "#a8730a", red: "#b23a3a", m1: "#f4ebda", m2: "#a8730a", shadow: "0 5px 18px rgba(59,47,35,.14)" },
   paper:    { name: "Paper", dark: false, page: "#e4e4ea", bg: "#f2f2f7", surface: "#ffffff", text: "#111114", text2: "#6c6c72", line: "rgba(0,0,0,.10)", track: "#e3e3e8", accent: "#2a8c82", s1: "#2a8c82", s2: "#2f6fd6", s3: "#6a5acd", green: "#2f9e5b", yellow: "#c9961a", red: "#cc4a40", m1: "#7fd8cc", m2: "#a9b6ff" },
   sand:     { name: "Sand", dark: false, page: "#e6ded1", bg: "#f5efe5", surface: "#fffaf2", text: "#2b241d", text2: "#7d7163", line: "rgba(60,40,20,.13)", track: "#e9e0d2", accent: "#c2612c", s1: "#3f8a63", s2: "#c2612c", s3: "#4b6fa8", green: "#3f8a63", yellow: "#c08a1e", red: "#b8473a", m1: "#f3b98a", m2: "#bcd3a8" },
@@ -223,13 +225,13 @@ const PALETTES = {
   nebula:   { name: "Nebula", dark: true, page: "#07040e", bg: "#0d0819", surface: "#1a1230", text: "#f1ebff", text2: "#9e93ba", line: "rgba(200,170,255,.13)", track: "#261b42", accent: "#c76bff", s1: "#6be3ff", s2: "#ff6bd0", s3: "#c76bff", green: "#6bffb5", yellow: "#ffd36b", red: "#ff6b8b", m1: "#8a2be2", m2: "#ff4fbf" },
 };
 const OPTIONS = [
-  ["style", "Style", [["panel", "Earth panels"], ["list", "Grouped list"], ["cards", "Cards"], ["dense", "Dense rows"], ["instr", "Instrument"], ["glass", "Glass"]]],
+  ["style", "Style", [["panel", "Panels (WHOOP)"], ["list", "Grouped list"], ["cards", "Cards"], ["dense", "Dense rows"], ["instr", "Instrument"], ["glass", "Glass"]]],
   ["palette", "Palette", Object.entries(PALETTES).map(([k, p]) => [k, p.name])],
   ["today", "Today layout", [["stack", "Stacked"], ["orbit", "Orbit rings"], ["timeline", "Day timeline"], ["bento", "Bento"]]],
   ["score", "Score visual", [["ring", "Ring"], ["gauge", "Segmented gauge"], ["bar", "Bar"], ["number", "Number"]]],
   ["bands", "Recovery colour", [["band", "Green / yellow / red"], ["own", "Palette colour"]]],
   ["fx", "Glow", [["flat", "Flat"], ["glow", "Glow"]]],
-  ["bg", "Background", [["plain", "Plain"], ["mesh", "Colour mesh"], ["grid", "Grid"]]],
+  ["bg", "Background", [["plain", "Plain"], ["top", "Top light"], ["mesh", "Colour mesh"], ["grid", "Grid"]]],
   ["type", "Numbers and titles", [["default", "SF Pro"], ["rounded", "Rounded"], ["mono", "Mono"], ["condensed", "Condensed"]]],
   ["tabbar", "Tab bar", [["bar", "Standard"], ["dock", "Floating dock"]]],
   ["nav", "Tabs", [["five", "Today · Workouts · Food · Lifts · Body"], ["train", "Today · Train · Food · Body · Trends"]]],
@@ -237,8 +239,9 @@ const OPTIONS = [
   ["ideas", "Idea cards", [["on", "Show"], ["off", "Hide"]]],
 ];
 const LOOKS = [
-  ["earthnight", "Earth night (WHOOP in dark)", { style: "panel", palette: "earthnight", today: "stack", score: "ring", bands: "band", fx: "flat", bg: "plain", type: "default", tabbar: "bar" }],
-  ["earthgraphite", "Earth graphite", { style: "panel", palette: "earthgraphite", today: "stack", score: "ring", bands: "band", fx: "flat", bg: "plain", type: "default", tabbar: "bar" }],
+  ["jewelnight", "Jewel night (WHOOP in dark)", { style: "panel", palette: "jewelnight", today: "stack", score: "ring", bands: "band", fx: "flat", bg: "top", type: "default", tabbar: "bar" }],
+  ["jewelblack", "Jewel black", { style: "panel", palette: "jewelblack", today: "stack", score: "ring", bands: "band", fx: "flat", bg: "top", type: "default", tabbar: "bar" }],
+  ["forest", "Forest night", { style: "panel", palette: "forest", today: "stack", score: "ring", bands: "band", fx: "flat", bg: "top", type: "default", tabbar: "bar" }],
   ["earthday", "Earth day (WHOOP light)", { style: "panel", palette: "earthday", today: "stack", score: "ring", bands: "band", fx: "flat", bg: "plain", type: "default", tabbar: "bar" }],
   ["calm", "Calm", { style: "list", palette: "paper", today: "stack", score: "ring", bands: "band", fx: "flat", bg: "plain", type: "default", tabbar: "bar" }],
   ["sand", "Sand", { style: "cards", palette: "sand", today: "orbit", score: "gauge", bands: "band", fx: "flat", bg: "plain", type: "rounded", tabbar: "dock" }],
@@ -250,7 +253,7 @@ const LOOKS = [
   ["graphite", "Graphite", { style: "instr", palette: "graphite", today: "timeline", score: "number", bands: "band", fx: "flat", bg: "plain", type: "mono", tabbar: "bar" }],
 ];
 const S = Object.assign({ nav: "five", data: "ready", ideas: "on", metric: "HRV", range: 30, open: true }, LOOKS[0][2]);
-try { Object.assign(S, JSON.parse(localStorage.getItem("flowstate-mockups-v3") || "{}")); } catch (e) {}
+try { Object.assign(S, JSON.parse(localStorage.getItem("flowstate-mockups-v4") || "{}")); } catch (e) {}
 
 // ---------- helpers ----------
 const ready = () => S.data === "ready";
@@ -729,7 +732,7 @@ function frame(name, html, tab) {
 }
 const swatch = p => `<span class="sw">${[p.s1, p.s2, p.s3].map(c => `<i style="background:${c}"></i>`).join("")}</span>`;
 function render() {
-  const p = PALETTES[S.palette] || PALETTES.earthnight, root = document.documentElement;
+  const p = PALETTES[S.palette] || PALETTES.jewelnight, root = document.documentElement;
   ["surfHi", "onAccent", "edge", "shadow"].forEach(k => root.style.removeProperty(`--${k}`));
   Object.entries(p).forEach(([k, v]) => { if (k !== "name" && k !== "dark") root.style.setProperty(`--${k}`, v); });
   root.dataset.theme = p.dark ? "dark" : "light";
@@ -740,7 +743,7 @@ function render() {
   document.getElementById("controls").innerHTML = looks + OPTIONS.map(([k, lbl, opts]) => `<div class="ctl"><span>${lbl}</span><div class="seg">${opts.map(([v, l]) =>
     `<button data-k="${k}" data-v="${v}" class="${S[k] === v ? "on" : ""}">${k === "palette" ? swatch(PALETTES[v]) : ""}${l}</button>`).join("")}</div></div>`).join("");
   document.getElementById("frames").innerHTML = frame("Probe", probe(), "") + PAGES.map(([n, fn, t]) => frame(n, fn(), t)).join("");
-  try { localStorage.setItem("flowstate-mockups-v3", JSON.stringify(S)); } catch (e) {}
+  try { localStorage.setItem("flowstate-mockups-v4", JSON.stringify(S)); } catch (e) {}
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-k]"), lk = e.target.closest("[data-look]"), m = e.target.closest("[data-metric]"), r = e.target.closest("[data-range]");

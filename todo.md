@@ -46,10 +46,10 @@ Developer membership; the question is which free signer enables it on the App ID
 ## 3. Design
 
 - [x] Full-page mockups drafted in [mockups/phase3.html](mockups/phase3.html): every page with
-  synthetic data beside the probe; eleven looks (presets) over switchable style, palette, Today
+  synthetic data beside the probe; twelve looks (presets) over switchable style, palette, Today
   layout, score visual, glow, background, type and tab bar, plus idea cards outside the scope.
-  Default: Earth night, WHOOP's kraft/cream theme in dark; Earth graphite and Earth day (WHOOP
-  light) sit beside it.
+  Default: Jewel night, WHOOP's panels and family colours in a brighter dark (Akshat found the
+  brown version dull); Jewel black, Forest night and Earth day (WHOOP light) sit beside it.
 - [ ] Akshat picks a look or one option per row, and which idea cards (if any) join the scope;
   the picks go into architecture.md (and features.md for ideas), then screens are built.
 
