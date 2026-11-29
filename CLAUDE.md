@@ -72,7 +72,8 @@ granted). The phase 1 gate waits on the Watch (todo.md).
 - **Honest numbers:** missing data stays missing, estimates are labelled, and every score shows
   its inputs. No score is shown without enough data.
 - **Mockups before UI:** show full pages with synthetic data and switchable options, build only
-  after Akshat picks. Fresh design; WHOOP's `DESIGN.md` does not apply.
+  after Akshat picks. The Earth looks adapt WHOOP's kraft/cream `DESIGN.md` (dark by default,
+  at his request); nothing else in it binds FlowState.
 - **Cloud builds:** there is no local Mac. Builds, tests and simulator screenshots run on GitHub
   Actions macOS. Every push passes the root GitHub privacy gate, and the repo carries no personal
   data, Apple team ID or local user paths.

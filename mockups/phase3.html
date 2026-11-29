@@ -48,6 +48,9 @@ body { margin: 0; background: var(--page); color: var(--text);
   linear-gradient(90deg, color-mix(in srgb, var(--line) 70%, transparent) 1px, transparent 1px) 0 0 / 24px 100%, var(--bg); }
 .st-dense.bg-plain { background: var(--surface); }
 .st-cards { --sf-r: 20px; }
+.st-panel { --sf-r: 26px; --sf-border: 1px solid var(--edge, transparent); }
+.st-panel .surf { background: linear-gradient(180deg, var(--surfHi, var(--sf-bg)), var(--sf-bg)); box-shadow: var(--shadow, 0 6px 18px rgba(0,0,0,.10)); }
+.st-panel .ph span { font-size: 12px; }
 .st-dense { --sf-bg: transparent; --sf-r: 0; }
 .st-instr { --sf-bg: color-mix(in srgb, var(--surface) 74%, transparent); --sf-border: 1px solid var(--line); --sf-r: 4px; }
 .st-glass { --sf-bg: color-mix(in srgb, var(--surface) 46%, transparent); --sf-border: 1px solid color-mix(in srgb, var(--text) 13%, transparent); --sf-r: 24px; --sf-blur: blur(22px) saturate(160%); }
@@ -135,10 +138,10 @@ body { margin: 0; background: var(--page); color: var(--text);
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
 .btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .btn { border: 0; background: var(--accent-soft); color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; padding: 8px 12px; border-radius: 10px; }
-.btn.solid { background: var(--accent); color: var(--bg); }
+.btn.solid { background: var(--accent); color: var(--onAccent, var(--bg)); }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .chip { border: 1px solid var(--line); background: transparent; color: var(--text); font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 16px; cursor: pointer; }
-.chip.on { background: var(--mc, var(--accent)); color: var(--bg); border-color: transparent; font-weight: 600; }
+.chip.on { background: var(--mc, var(--accent)); color: var(--onAccent, var(--bg)); border-color: transparent; font-weight: 600; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; text-align: center; margin-top: 8px; }
 .stats b { display: block; font-size: 16px; font-variant-numeric: tabular-nums; }
 .stats span { font-size: 11.5px; color: var(--text2); }
@@ -207,6 +210,9 @@ body { margin: 0; background: var(--page); color: var(--text);
 <script>
 // ---------- themes ----------
 const PALETTES = {
+  earthnight: { name: "Earth night", dark: true, page: "#0b0806", bg: "#15110d", surface: "#211a14", surfHi: "#29211a", text: "#f4ebda", text2: "#bfae98", line: "rgba(244,235,218,.10)", track: "#352a21", accent: "#4cc196", onAccent: "#15110d", s1: "#4cc196", s2: "#ef7a4b", s3: "#8d9df2", green: "#5cc98f", yellow: "#e2a93f", red: "#ea6655", m1: "#c24e25", m2: "#2e7d63", edge: "rgba(244,235,218,.07)", shadow: "inset 0 1px 0 rgba(244,235,218,.05), 0 10px 28px rgba(0,0,0,.45)" },
+  earthgraphite: { name: "Earth graphite", dark: true, page: "#10110e", bg: "#1b1c19", surface: "#262922", surfHi: "#2c3027", text: "#f8f8f3", text2: "#ced2c5", line: "#3a4134", track: "#3a4134", accent: "#4cc196", onAccent: "#1b1c19", s1: "#4cc196", s2: "#ef7a4b", s3: "#8d9df2", green: "#5cc98f", yellow: "#e2a93f", red: "#ea6655", m1: "#c24e25", m2: "#2e7d63", edge: "rgba(248,248,243,.06)", shadow: "inset 0 1px 0 rgba(248,248,243,.04)" },
+  earthday: { name: "Earth day (WHOOP)", dark: false, page: "#b59a70", bg: "#c9ae84", surface: "#f4ebda", text: "#2a211b", text2: "#3a2f27", line: "#e2d2b8", track: "#e2d2b8", accent: "#164a3a", onAccent: "#ffffff", s1: "#2e7d63", s2: "#c24e25", s3: "#34478f", green: "#2e7d63", yellow: "#a8730a", red: "#b23a3a", m1: "#f4ebda", m2: "#a8730a", shadow: "0 5px 18px rgba(59,47,35,.14)" },
   paper:    { name: "Paper", dark: false, page: "#e4e4ea", bg: "#f2f2f7", surface: "#ffffff", text: "#111114", text2: "#6c6c72", line: "rgba(0,0,0,.10)", track: "#e3e3e8", accent: "#2a8c82", s1: "#2a8c82", s2: "#2f6fd6", s3: "#6a5acd", green: "#2f9e5b", yellow: "#c9961a", red: "#cc4a40", m1: "#7fd8cc", m2: "#a9b6ff" },
   sand:     { name: "Sand", dark: false, page: "#e6ded1", bg: "#f5efe5", surface: "#fffaf2", text: "#2b241d", text2: "#7d7163", line: "rgba(60,40,20,.13)", track: "#e9e0d2", accent: "#c2612c", s1: "#3f8a63", s2: "#c2612c", s3: "#4b6fa8", green: "#3f8a63", yellow: "#c08a1e", red: "#b8473a", m1: "#f3b98a", m2: "#bcd3a8" },
   graphite: { name: "Graphite", dark: true, page: "#0b0c0e", bg: "#121316", surface: "#1c1e22", text: "#ececef", text2: "#8e939b", line: "rgba(255,255,255,.09)", track: "#2a2d33", accent: "#c8f250", s1: "#c8f250", s2: "#ffab40", s3: "#82a8ff", green: "#5fd38d", yellow: "#f2c14e", red: "#ff6b5e", m1: "#c8f250", m2: "#82a8ff" },
@@ -217,7 +223,7 @@ const PALETTES = {
   nebula:   { name: "Nebula", dark: true, page: "#07040e", bg: "#0d0819", surface: "#1a1230", text: "#f1ebff", text2: "#9e93ba", line: "rgba(200,170,255,.13)", track: "#261b42", accent: "#c76bff", s1: "#6be3ff", s2: "#ff6bd0", s3: "#c76bff", green: "#6bffb5", yellow: "#ffd36b", red: "#ff6b8b", m1: "#8a2be2", m2: "#ff4fbf" },
 };
 const OPTIONS = [
-  ["style", "Style", [["list", "Grouped list"], ["cards", "Cards"], ["dense", "Dense rows"], ["instr", "Instrument"], ["glass", "Glass"]]],
+  ["style", "Style", [["panel", "Earth panels"], ["list", "Grouped list"], ["cards", "Cards"], ["dense", "Dense rows"], ["instr", "Instrument"], ["glass", "Glass"]]],
   ["palette", "Palette", Object.entries(PALETTES).map(([k, p]) => [k, p.name])],
   ["today", "Today layout", [["stack", "Stacked"], ["orbit", "Orbit rings"], ["timeline", "Day timeline"], ["bento", "Bento"]]],
   ["score", "Score visual", [["ring", "Ring"], ["gauge", "Segmented gauge"], ["bar", "Bar"], ["number", "Number"]]],
@@ -231,6 +237,9 @@ const OPTIONS = [
   ["ideas", "Idea cards", [["on", "Show"], ["off", "Hide"]]],
 ];
 const LOOKS = [
+  ["earthnight", "Earth night (WHOOP in dark)", { style: "panel", palette: "earthnight", today: "stack", score: "ring", bands: "band", fx: "flat", bg: "plain", type: "default", tabbar: "bar" }],
+  ["earthgraphite", "Earth graphite", { style: "panel", palette: "earthgraphite", today: "stack", score: "ring", bands: "band", fx: "flat", bg: "plain", type: "default", tabbar: "bar" }],
+  ["earthday", "Earth day (WHOOP light)", { style: "panel", palette: "earthday", today: "stack", score: "ring", bands: "band", fx: "flat", bg: "plain", type: "default", tabbar: "bar" }],
   ["calm", "Calm", { style: "list", palette: "paper", today: "stack", score: "ring", bands: "band", fx: "flat", bg: "plain", type: "default", tabbar: "bar" }],
   ["sand", "Sand", { style: "cards", palette: "sand", today: "orbit", score: "gauge", bands: "band", fx: "flat", bg: "plain", type: "rounded", tabbar: "dock" }],
   ["cockpit", "Cockpit", { style: "instr", palette: "midnight", today: "timeline", score: "gauge", bands: "own", fx: "glow", bg: "grid", type: "mono", tabbar: "dock" }],
@@ -240,12 +249,12 @@ const LOOKS = [
   ["nebula", "Nebula", { style: "glass", palette: "nebula", today: "bento", score: "gauge", bands: "own", fx: "glow", bg: "mesh", type: "condensed", tabbar: "dock" }],
   ["graphite", "Graphite", { style: "instr", palette: "graphite", today: "timeline", score: "number", bands: "band", fx: "flat", bg: "plain", type: "mono", tabbar: "bar" }],
 ];
-const S = Object.assign({ nav: "five", data: "ready", ideas: "on", metric: "HRV", range: 30, open: true }, LOOKS[3][2]);
-try { Object.assign(S, JSON.parse(localStorage.getItem("flowstate-mockups-v2") || "{}")); } catch (e) {}
+const S = Object.assign({ nav: "five", data: "ready", ideas: "on", metric: "HRV", range: 30, open: true }, LOOKS[0][2]);
+try { Object.assign(S, JSON.parse(localStorage.getItem("flowstate-mockups-v3") || "{}")); } catch (e) {}
 
 // ---------- helpers ----------
 const ready = () => S.data === "ready";
-const boxed = () => S.style === "cards" || S.style === "glass";
+const boxed = () => S.style === "cards" || S.style === "glass" || S.style === "panel";
 const clamp = f => Math.max(0, Math.min(1, f));
 const fmt = (n, d = 0) => n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
 const hm = m => `${Math.floor(m / 60)}h ${String(Math.round(m % 60)).padStart(2, "0")}m`;
@@ -447,11 +456,11 @@ function todayBento(items) {
   </div>`;
 }
 function fuelLine() {
-  const w = 342, h = 74, mx = 2700, x = v => 4 + v / mx * (w - 8);
-  const mark = (v, l, c, up) => `<line x1="${x(v)}" x2="${x(v)}" y1="22" y2="46" stroke="${c}" stroke-width="2"/><text x="${x(v)}" y="${up ? 14 : 62}" font-size="10.5" fill="${c}" text-anchor="middle">${l}</text>`;
+  const w = 342, h = 88, mx = 2700, x = v => 4 + v / mx * (w - 8);
+  const mark = (v, l, c, y, a = "middle") => `<line x1="${x(v)}" x2="${x(v)}" y1="22" y2="46" stroke="${c}" stroke-width="2"/><text x="${x(v)}" y="${y}" font-size="10.5" fill="${c}" text-anchor="${a}">${l}</text>`;
   return `<svg class="g" style="color:var(--accent)" width="100%" viewBox="0 0 ${w} ${h}"><rect x="4" y="28" width="${w - 8}" height="12" rx="6" fill="var(--track)"/>
     <rect x="4" y="28" width="${x(1441) - 4}" height="12" rx="6" fill="var(--accent)"/>
-    ${mark(1441, "Eaten 1,441", "var(--accent)", true)}${mark(2300, "Goal 2,300", "var(--text)", true)}${mark(2482, "Estimate 2,482", "var(--text2)", false)}${mark(2615, "Apple 2,615", "var(--text2)", true)}</svg>`;
+    ${mark(1441, "Eaten 1,441", "var(--accent)", 14)}${mark(2300, "Goal 2,300", "var(--text)", 14, "end")}${mark(2482, "Estimate 2,482", "var(--text2)", 62, "end")}${mark(2615, "Apple 2,615", "var(--text2)", 78, "end")}</svg>`;
 }
 function today() {
   const items = scoreItems();
@@ -720,7 +729,8 @@ function frame(name, html, tab) {
 }
 const swatch = p => `<span class="sw">${[p.s1, p.s2, p.s3].map(c => `<i style="background:${c}"></i>`).join("")}</span>`;
 function render() {
-  const p = PALETTES[S.palette] || PALETTES.aurora, root = document.documentElement;
+  const p = PALETTES[S.palette] || PALETTES.earthnight, root = document.documentElement;
+  ["surfHi", "onAccent", "edge", "shadow"].forEach(k => root.style.removeProperty(`--${k}`));
   Object.entries(p).forEach(([k, v]) => { if (k !== "name" && k !== "dark") root.style.setProperty(`--${k}`, v); });
   root.dataset.theme = p.dark ? "dark" : "light";
   document.getElementById("top").classList.toggle("closed", !S.open);
@@ -730,7 +740,7 @@ function render() {
   document.getElementById("controls").innerHTML = looks + OPTIONS.map(([k, lbl, opts]) => `<div class="ctl"><span>${lbl}</span><div class="seg">${opts.map(([v, l]) =>
     `<button data-k="${k}" data-v="${v}" class="${S[k] === v ? "on" : ""}">${k === "palette" ? swatch(PALETTES[v]) : ""}${l}</button>`).join("")}</div></div>`).join("");
   document.getElementById("frames").innerHTML = frame("Probe", probe(), "") + PAGES.map(([n, fn, t]) => frame(n, fn(), t)).join("");
-  try { localStorage.setItem("flowstate-mockups-v2", JSON.stringify(S)); } catch (e) {}
+  try { localStorage.setItem("flowstate-mockups-v3", JSON.stringify(S)); } catch (e) {}
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-k]"), lk = e.target.closest("[data-look]"), m = e.target.closest("[data-metric]"), r = e.target.closest("[data-range]");
