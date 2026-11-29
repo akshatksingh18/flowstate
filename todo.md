@@ -75,10 +75,15 @@ accepted mockup ideas.
   screens that feed them.
 - [x] Workouts in 0.6.0 (Train tab): this week's and earlier workouts with strain, each one's
   route line, stats, km splits, heart-rate zones and fastest 5 km; bests (5 km, longest run,
-  runs this month) and pace at the same heart rate ([architecture.md](architecture.md#workouts)).
+  runs this month) and pace at the same heart rate ([architecture.md](architecture.md#workouts))
+  (commit `d201f7b`, run `46280699963`, 142 tests green, artifact `flowstate-ipa-15`).
 - [ ] With the Watch: a real run's splits, zones and route match Apple's Fitness app.
-- [ ] Food diary with barcode lookup and Health write-back, with the maintenance estimate beside
-  the goal, and the weekly calorie bank (its engine, and its row on Today's food card).
+- [x] Food page in 0.7.0, display only: the day's diary by meal with a day stepper, the goal ring
+  and macros, the weekly calorie bank ([architecture.md](architecture.md#food)) with its row on
+  Today's food card, protein left for dinner and the maintenance estimate.
+- [ ] Add-food flows (search and My foods, amount, new food, saved meals, goal editor, barcode
+  scan with the lookup consent): mockup first, then build; the camera needs
+  `NSCameraUsageDescription` in `project.yml` and `scripts/check-app.py`.
 - [ ] Lift log.
 - [ ] Body and Progress.
 - [ ] Trends.

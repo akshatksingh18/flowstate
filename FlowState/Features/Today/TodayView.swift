@@ -105,9 +105,10 @@ struct TodayView: View {
         let footer = food.maintenance.map { "Maintenance estimate \(Format.number($0)) kcal, labelled as an estimate on Food." }
         return Panel("Food today", footer: footer) {
             if food.entryCount == 0 && goal == nil {
-                Text("Nothing logged yet. The food diary comes with the Food tab.")
+                Text("Nothing logged yet. Food you log shows here and on the Food tab.")
                     .font(.system(size: 14)).foregroundStyle(Theme.text2)
             } else {
+                VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 14) {
                     let left = goal.map { $0 - eaten }
                     ScoreRing(fraction: goal.map { $0 > 0 ? eaten / $0 : 0 } ?? 0, color: Theme.accent, size: 66,
@@ -124,6 +125,15 @@ struct TodayView: View {
                         }
                         macros(food)
                     }
+                }
+                if let line = FoodToday.bankLine(food) {
+                    Rectangle().fill(Theme.line).frame(height: 1)
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(line.text).font(.system(size: 13))
+                        Spacer(minLength: 8)
+                        Text(line.sub).font(.system(size: 12)).foregroundStyle(Theme.text2)
+                    }
+                }
                 }
             }
         }

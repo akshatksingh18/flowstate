@@ -1,0 +1,270 @@
+import Foundation
+
+/// One day's food as the store holds it, loaded by `ScreenData` for the Food page.
+struct FoodDiary: Equatable {
+    /// A saved meal with its nutrients summed from My foods, for the dinner idea.
+    struct MealOption: Equatable {
+        let name: String
+        let nutrients: Nutrients
+    }
+
+    let day: Day
+    let entries: [FoodEntry]
+    let goal: Nutrients?
+    /// nil when the store couldn't be read.
+    let maintenance: ScoreOutcome<Maintenance>?
+    /// The seven-day mean weigh-in behind the estimate.
+    let kilograms: Double?
+    let profile: Profile
+    /// The week as of this day; nil without a goal.
+    let bank: CalorieBank?
+    let spread: CalorieBank.Spread
+    let meals: [MealOption]
+
+    static func empty(_ day: Day) -> FoodDiary {
+        FoodDiary(day: day, entries: [], goal: nil, maintenance: nil, kilograms: nil, profile: Profile(), bank: nil,
+                  spread: .even, meals: [])
+    }
+}
+
+/// Everything the Food page shows for one day, computed without SwiftUI.
+struct FoodModel: Equatable {
+    struct Macro: Equatable {
+        let name: String
+        let eaten: Double
+        let goal: Double?
+    }
+
+    struct Line: Equatable {
+        let label: String
+        let sub: String
+        /// kcal; nil when no item in the line has a calorie value.
+        let kcal: Double?
+    }
+
+    struct Meal: Equatable {
+        let title: String
+        let kcal: Double
+        let lines: [Line]
+    }
+
+    struct Row: Equatable {
+        let label: String
+        let sub: String
+        let value: String
+        var emphasised = false
+    }
+
+    struct Bar: Equatable {
+        let label: String
+        /// kcal; nil when nothing was logged or the day hasn't come.
+        let eaten: Double?
+        let isToday: Bool
+    }
+
+    struct Bank: Equatable {
+        let range: String
+        let weekLeft: Double
+        let banked: Double
+        let goal: Double
+        let allowance: Double
+        let bars: [Bar]
+        let rows: [Row]
+        let footnote: String
+    }
+
+    struct Dinner: Equatable {
+        let protein: Double
+        let kcal: Double
+        let options: [Row]
+    }
+
+    let title: String
+    let eaten: Double
+    let goal: Double?
+    let macros: [Macro]
+    let summary: String
+    let meals: [Meal]
+    let bank: Bank?
+    let dinner: Dinner?
+    let maintenance: [Row]
+    let maintenanceNote: String?
+
+    static let macroNames: [(String, Nutrient)] = [("Protein", .protein), ("Carbs", .carbs), ("Fat", .fat), ("Fibre", .fiber)]
+
+    static func make(_ diary: FoodDiary, today: Day, calendar: Calendar = .current) -> FoodModel {
+        let totals = NutrientTotals(diary.entries.map(\.nutrients))
+        let eaten = totals.total.energy ?? 0
+        let goal = diary.goal?.energy
+        return FoodModel(
+            title: title(diary.day, today: today, calendar: calendar),
+            eaten: eaten,
+            goal: goal,
+            macros: macroNames.map { name, nutrient in
+                Macro(name: name, eaten: totals.total[nutrient] ?? 0, goal: diary.goal?[nutrient])
+            },
+            summary: summary(totals, goal: goal),
+            meals: MealSlot.allCases.map { meal($0, diary.entries) },
+            bank: diary.day == today ? diary.bank.map { bank($0, spread: diary.spread, calendar: calendar) } : nil,
+            dinner: diary.day == today ? dinner(diary, totals: totals) : nil,
+            maintenance: maintenance(diary, isToday: diary.day == today, calendar: calendar),
+            maintenanceNote: maintenanceNote(diary)
+        )
+    }
+
+    static func title(_ day: Day, today: Day, calendar: Calendar) -> String {
+        let date = Format.shortDate(day, calendar: calendar)
+        if day == today { return "Today, \(date)" }
+        if day == today.adding(days: -1, calendar: calendar) { return "Yesterday, \(date)" }
+        return "\(Format.weekday(day, calendar: calendar)), \(date)"
+    }
+
+    static func summary(_ totals: NutrientTotals, goal: Double?) -> String {
+        let eaten = Format.number(totals.total.energy ?? 0)
+        var text = goal.map { "\(eaten) eaten of your \(Format.number($0)) kcal goal. Logged food is written to Apple Health." }
+            ?? "\(eaten) kcal eaten. No calorie goal set."
+        if let missing = totals.missing[.energy] {
+            text += missing == 1 ? " 1 item has no calories, so the total runs low." : " \(missing) items have no calories, so the total runs low."
+        }
+        return text
+    }
+
+    static func amount(_ value: Double, _ unit: FoodUnit) -> String {
+        let number = Format.number(value, digits: value.rounded() == value ? 0 : 1)
+        switch unit {
+        case .gram: return "\(number) g"
+        case .milliliter: return "\(number) ml"
+        case .piece: return value == 1 ? "1 piece" : "\(number) pieces"
+        }
+    }
+
+    /// The slot's entries by time; entries sharing a group (a logged saved meal) make one line.
+    static func meal(_ slot: MealSlot, _ entries: [FoodEntry]) -> Meal {
+        let own = entries.filter { $0.slot == slot }.sorted { $0.eatenAt < $1.eatenAt }
+        var lines: [Line] = []
+        var seen: Set<String> = []
+        for entry in own {
+            if entry.group.isEmpty {
+                lines.append(Line(label: entry.name, sub: amount(entry.amount, entry.unit), kcal: entry.nutrients.energy))
+            } else if seen.insert(entry.group).inserted {
+                let items = own.filter { $0.group == entry.group }
+                let known = items.compactMap(\.nutrients.energy)
+                lines.append(Line(label: entry.group, sub: items.count == 1 ? "1 item" : "\(items.count) items",
+                                  kcal: known.isEmpty ? nil : known.reduce(0, +)))
+            }
+        }
+        return Meal(title: slot.rawValue.capitalized, kcal: own.compactMap(\.nutrients.energy).reduce(0, +), lines: lines)
+    }
+
+    static func bank(_ bank: CalorieBank, spread: CalorieBank.Spread, calendar: Calendar) -> Bank {
+        let todayGoal = bank.today?.goal ?? 0
+        let end = bank.weekStart.adding(days: 6, calendar: calendar)
+        let range = "\(Format.weekday(bank.weekStart, calendar: calendar)) \(bank.weekStart.day) – \(Format.weekday(end, calendar: calendar)) \(end.day)"
+        let lines = Dictionary(uniqueKeysWithValues: bank.days.map { ($0.day, $0) })
+        let bars = (0..<7).map { offset -> Bar in
+            let day = bank.weekStart.adding(days: offset, calendar: calendar)
+            let line = lines[day]
+            return Bar(label: line?.isToday == true ? "Today" : Format.weekday(day, calendar: calendar), eaten: line?.eaten,
+                       isToday: line?.isToday == true)
+        }
+
+        let sameGoal = bank.budget == 7 * todayGoal && bank.days.allSatisfy { $0.goal == todayGoal }
+        var rows = [
+            Row(label: "Week budget", sub: sameGoal ? "7 days × your \(Format.number(todayGoal)) goal" : "Each day's goal, summed",
+                value: Format.number(bank.budget)),
+            Row(label: "Eaten so far", sub: "Logged days, and today so far", value: Format.number(bank.eaten)),
+        ]
+        let finished = bank.finished
+        if let first = finished.first, let last = finished.last {
+            let span = first == last ? Format.weekday(first.day, calendar: calendar)
+                : "\(Format.weekday(first.day, calendar: calendar))–\(Format.weekday(last.day, calendar: calendar))"
+            rows.append(Row(label: "Banked, \(span)", sub: bankedNote(finished, calendar: calendar), value: Format.signed(bank.banked)))
+        } else {
+            rows.append(Row(label: "Nothing banked yet", sub: "A finished day with food logged banks its goal minus what was eaten", value: "0"))
+        }
+        let share = spread == .even ? bank.banked / Double(bank.daysLeft) : bank.banked
+        let floored = bank.todayAllowance > todayGoal + share + 0.5
+        let how = spread == .even ? "spread over the days left (\(bank.daysLeft))" : "the whole bank"
+        rows.append(Row(label: "Today, to stay on the week",
+                        sub: floored ? "Held at your BMR" : "Goal \(Format.number(todayGoal)) + \(how)",
+                        value: Format.number(bank.todayAllowance), emphasised: true))
+        if let gap = bank.maintenanceGap, let kilograms = bank.gapKilograms {
+            rows.append(Row(label: gap <= 0 ? "Under the maintenance estimate" : "Over the maintenance estimate",
+                            sub: "Finished days, about \(Format.number(abs(kilograms), digits: 1)) kg at 7,700 kcal per kg · estimate",
+                            value: Format.number(abs(gap))))
+        }
+        let footnote = spread == .even
+            ? "Your daily goal never changes; this shows what the week has left. Days left share the bank evenly, never below your BMR. A day with nothing logged neither banks nor spends."
+            : "Your daily goal never changes; this shows what the week has left. The whole bank is available today, never below your BMR. A day with nothing logged neither banks nor spends."
+        return Bank(range: range, weekLeft: bank.weekLeft, banked: bank.banked, goal: todayGoal, allowance: bank.todayAllowance,
+                    bars: bars, rows: rows, footnote: footnote)
+    }
+
+    /// "Under goal on 5 days, 310 over on Thu".
+    static func bankedNote(_ finished: [CalorieBank.DayLine], calendar: Calendar) -> String {
+        let over = finished.filter { ($0.eaten ?? 0) > $0.goal }
+        let under = finished.count - over.count
+        var parts: [String] = []
+        if under > 0 { parts.append(under == 1 ? "Under goal on 1 day" : "Under goal on \(under) days") }
+        if over.count == 1, let day = over.first, let eaten = day.eaten {
+            parts.append("\(Format.number(eaten - day.goal)) over on \(Format.weekday(day.day, calendar: calendar))")
+        } else if over.count > 1 {
+            parts.append("over on \(over.count) days")
+        }
+        let text = parts.joined(separator: ", ")
+        return text.prefix(1).uppercased() + text.dropFirst()
+    }
+
+    /// Saved meals that close today's protein gap and fit the calories left, while dinner is empty.
+    static func dinner(_ diary: FoodDiary, totals: NutrientTotals) -> Dinner? {
+        guard !diary.entries.contains(where: { $0.slot == .dinner }),
+              let proteinGoal = diary.goal?.protein, let energyGoal = diary.goal?.energy else { return nil }
+        let protein = proteinGoal - (totals.total.protein ?? 0)
+        let kcal = energyGoal - (totals.total.energy ?? 0)
+        guard protein > 0, kcal > 0 else { return nil }
+        let options = diary.meals
+            .filter { ($0.nutrients.energy ?? .infinity) <= kcal && $0.nutrients.protein != nil }
+            .sorted { abs(($0.nutrients.protein ?? 0) - protein) < abs(($1.nutrients.protein ?? 0) - protein) }
+            .prefix(2)
+            .map { meal in
+                Row(label: meal.name, sub: "Saved meal · \(Format.number(meal.nutrients.protein ?? 0)) g protein",
+                    value: Format.number(meal.nutrients.energy ?? 0))
+            }
+        return options.isEmpty ? nil : Dinner(protein: protein, kcal: kcal, options: Array(options))
+    }
+
+    static func maintenance(_ diary: FoodDiary, isToday: Bool, calendar: Calendar) -> [Row] {
+        guard case .ready(let estimate) = diary.maintenance else { return [] }
+        var body: [String] = []
+        if let kilograms = diary.kilograms { body.append("\(Format.number(kilograms, digits: 1)) kg 7-day mean") }
+        if let height = diary.profile.heightCentimeters { body.append("\(Format.number(height)) cm") }
+        if let age = diary.profile.age(on: diary.day) { body.append("\(age)") }
+        var rows = [
+            Row(label: "Resting (BMR)", sub: body.joined(separator: " · "), value: Format.number(estimate.bmr)),
+            Row(label: "Walking", sub: estimate.walkingKilometres.map { "\(Format.number($0, digits: 1)) km outside runs" } ?? "No distance in Health",
+                value: Format.number(estimate.walking)),
+            Row(label: "Running", sub: estimate.runKilometres > 0 ? "\(Format.number(estimate.runKilometres, digits: 1)) km run, with its climb" : "No runs",
+                value: Format.number(estimate.running)),
+            Row(label: "Digestion", sub: isToday ? "From food logged so far" : "From the food logged", value: Format.number(estimate.digestion)),
+            Row(label: "Estimate", sub: diary.goal?.energy.map { "Labelled as an estimate; your goal stays \(Format.number($0))" } ?? "Labelled as an estimate",
+                value: Format.number(estimate.total), emphasised: true),
+        ]
+        if let apple = estimate.appleEnergy {
+            rows.append(Row(label: "Apple active + resting", sub: "Shown beside, never added", value: Format.number(apple)))
+        }
+        return rows
+    }
+
+    static func maintenanceNote(_ diary: FoodDiary) -> String? {
+        switch diary.maintenance {
+        case .ready(let estimate):
+            return estimate.otherWorkoutEnergy.map {
+                "Lifting and other workouts aren't counted: Apple's \(Format.number($0)) kcal for them is shown beside, never added."
+            }
+        case .waiting(let waiting):
+            return "The maintenance estimate is waiting. \(waiting.text)."
+        case nil:
+            return nil
+        }
+    }
+}

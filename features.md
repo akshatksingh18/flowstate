@@ -1,7 +1,7 @@
 # Features
 
-Accepted scope for the first daily-use build. No feature screen is built yet; the food, lift and
-body engines (0.3.0) and the score and maintenance formulas (0.4.0) exist without UI.
+Accepted scope for the first daily-use build; what is built so far is the status in
+[CLAUDE.md](CLAUDE.md).
 
 ## At launch
 
@@ -37,8 +37,8 @@ screen.
   of each day's goal; each finished day banks its goal minus what was eaten, and the days left
   share the bank evenly, never below BMR. A day with nothing logged neither banks nor spends; the
   daily goal never moves. Beside it, the finished days' gap to the maintenance estimate,
-  labelled, with a rough kg (7,700 kcal per kg, source-checked before it is built). Today's food
-  card shows the bank and what is left.
+  labelled, with a rough kg ([architecture.md](architecture.md#food)). Today's food card shows
+  the bank and what is left.
 - **Lifts:** the next planned session (last done, exercises, length).
 - **Body:** the scale's 7-day trend against the trend the food log and maintenance estimate
   predict.

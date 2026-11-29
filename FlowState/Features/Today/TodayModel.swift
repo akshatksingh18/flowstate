@@ -7,8 +7,19 @@ struct FoodToday: Equatable {
     let goal: Nutrients?
     /// kcal, the labelled maintenance estimate; nil while it waits on its inputs.
     let maintenance: Double?
+    /// The week's calorie bank as of today; nil without a goal.
+    let bank: CalorieBank?
 
-    static let empty = FoodToday(eaten: Nutrients(), entryCount: 0, goal: nil, maintenance: nil)
+    static let empty = FoodToday(eaten: Nutrients(), entryCount: 0, goal: nil, maintenance: nil, bank: nil)
+
+    /// "This week: +750 banked · 1,609 left for today" over "14,491 of 16,100"; nil without a bank.
+    static func bankLine(_ food: FoodToday) -> (text: String, sub: String)? {
+        guard let bank = food.bank else { return nil }
+        let left = bank.todayAllowance - (food.eaten.energy ?? 0)
+        let today = left >= 0 ? "\(Format.number(left)) left for today" : "\(Format.number(-left)) over for today"
+        return ("This week: \(Format.signed(bank.banked)) banked · \(today)",
+                "\(Format.number(bank.eaten)) of \(Format.number(bank.budget))")
+    }
 }
 
 /// Everything the Today page shows, computed from the stored days without SwiftUI.

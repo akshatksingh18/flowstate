@@ -1,0 +1,131 @@
+import XCTest
+@testable import FlowState
+
+final class FoodModelTests: XCTestCase {
+    private let calendar = TestCalendar.utc
+    private let monday = Day(year: 2026, month: 11, day: 23)
+    /// The Sunday that ends the mockup week.
+    private var sunday: Day { monday.adding(days: 6, calendar: calendar) }
+
+    private func entry(
+        _ name: String, _ slot: MealSlot, hour: Int, group: String = "", amount: Double = 1, unit: FoodUnit = .piece,
+        _ nutrients: Nutrients
+    ) -> FoodEntry {
+        FoodEntry(id: UUID(), day: sunday, slot: slot, group: group, foodID: nil, name: name, amount: amount, unit: unit,
+                  nutrients: nutrients, eatenAt: TestCalendar.date(2026, 11, 29, hour), loggedAt: .now, revision: 1, healthRevision: nil)
+    }
+
+    private func diary(
+        _ entries: [FoodEntry], day: Day? = nil, goal: Nutrients? = Nutrients(energy: 2_300, protein: 150),
+        bank: CalorieBank? = nil, meals: [FoodDiary.MealOption] = []
+    ) -> FoodDiary {
+        FoodDiary(day: day ?? sunday, entries: entries, goal: goal, maintenance: nil, kilograms: nil, profile: Profile(),
+                  bank: bank, spread: .even, meals: meals)
+    }
+
+    private func mockupBank() throws -> CalorieBank {
+        let eaten: [Double] = [2_050, 2_180, 1_920, 2_610, 2_240, 2_050, 1_441]
+        let estimates: [Double] = [2_390, 2_455, 2_310, 2_520, 2_405, 2_560]
+        let days = (0..<7).map { monday.adding(days: $0, calendar: calendar) }
+        return try XCTUnwrap(CalorieBank.make(
+            today: sunday, weekday: 2, goal: { _ in 2_300 },
+            eaten: Dictionary(uniqueKeysWithValues: zip(days, eaten)),
+            maintenance: Dictionary(uniqueKeysWithValues: zip(days, estimates)),
+            bmr: 1_800, spread: .even, calendar: calendar
+        ))
+    }
+
+    func testTitlesNameTodayAndYesterday() {
+        let date = Format.shortDate(sunday, calendar: calendar)
+        XCTAssertEqual(FoodModel.title(sunday, today: sunday, calendar: calendar), "Today, \(date)")
+        let saturday = sunday.adding(days: -1, calendar: calendar)
+        XCTAssertEqual(FoodModel.title(saturday, today: sunday, calendar: calendar),
+                       "Yesterday, \(Format.shortDate(saturday, calendar: calendar))")
+        let friday = sunday.adding(days: -2, calendar: calendar)
+        XCTAssertEqual(FoodModel.title(friday, today: sunday, calendar: calendar),
+                       "\(Format.weekday(friday, calendar: calendar)), \(Format.shortDate(friday, calendar: calendar))")
+    }
+
+    func testSavedMealEntriesShareOneLine() {
+        let entries = [
+            entry("Chicken", .lunch, hour: 13, group: "Chicken bowl", Nutrients(energy: 300, protein: 40)),
+            entry("Eggs", .lunch, hour: 12, amount: 2, Nutrients(energy: 140, protein: 12)),
+            entry("Rice", .lunch, hour: 13, group: "Chicken bowl", Nutrients(energy: 200, protein: 4)),
+            entry("Tea", .snack, hour: 16, amount: 250, unit: .milliliter, Nutrients()),
+        ]
+        let model = FoodModel.make(diary(entries), today: sunday, calendar: calendar)
+        XCTAssertEqual(model.meals.map(\.title), ["Breakfast", "Lunch", "Dinner", "Snack"])
+        XCTAssertTrue(model.meals[0].lines.isEmpty)
+        XCTAssertEqual(model.meals[1].lines, [
+            FoodModel.Line(label: "Eggs", sub: "2 pieces", kcal: 140),
+            FoodModel.Line(label: "Chicken bowl", sub: "2 items", kcal: 500),
+        ])
+        XCTAssertEqual(model.meals[1].kcal, 640)
+        XCTAssertEqual(model.meals[3].lines, [FoodModel.Line(label: "Tea", sub: "250 ml", kcal: nil)])
+        XCTAssertEqual(model.eaten, 640)
+        XCTAssertEqual(model.macros.map(\.name), ["Protein", "Carbs", "Fat", "Fibre"])
+        XCTAssertEqual(model.macros[0].eaten, 56)
+        XCTAssertEqual(model.macros[0].goal, 150)
+        XCTAssertTrue(model.summary.hasSuffix(" 1 item has no calories, so the total runs low."))
+        XCTAssertTrue(model.maintenance.isEmpty)
+        XCTAssertNil(model.maintenanceNote)
+    }
+
+    func testSummaryWithoutAGoal() {
+        let totals = NutrientTotals([Nutrients(energy: 500)])
+        XCTAssertEqual(FoodModel.summary(totals, goal: nil), "\(Format.number(500)) kcal eaten. No calorie goal set.")
+    }
+
+    func testBankRowsForTheMockupWeek() throws {
+        let model = FoodModel.make(diary([], bank: try mockupBank()), today: sunday, calendar: calendar)
+        let bank = try XCTUnwrap(model.bank)
+        XCTAssertEqual(bank.weekLeft, 1_609)
+        XCTAssertEqual(bank.goal, 2_300)
+        XCTAssertEqual(bank.allowance, 3_050)
+        XCTAssertEqual(bank.bars.count, 7)
+        XCTAssertEqual(bank.bars.last, FoodModel.Bar(label: "Today", eaten: 1_441, isToday: true))
+        XCTAssertEqual(bank.rows.map(\.label), [
+            "Week budget", "Eaten so far",
+            "Banked, \(Format.weekday(monday, calendar: calendar))–\(Format.weekday(sunday.adding(days: -1, calendar: calendar), calendar: calendar))",
+            "Today, to stay on the week", "Under the maintenance estimate",
+        ])
+        XCTAssertEqual(bank.rows[0].sub, "7 days × your \(Format.number(2_300)) goal")
+        XCTAssertEqual(bank.rows[0].value, Format.number(16_100))
+        let thursday = monday.adding(days: 3, calendar: calendar)
+        XCTAssertEqual(bank.rows[2].sub, "Under goal on 5 days, \(Format.number(310)) over on \(Format.weekday(thursday, calendar: calendar))")
+        XCTAssertEqual(bank.rows[2].value, Format.signed(750))
+        XCTAssertEqual(bank.rows[3].sub, "Goal \(Format.number(2_300)) + spread over the days left (1)")
+        XCTAssertEqual(bank.rows[3].value, Format.number(3_050))
+        XCTAssertTrue(bank.rows[3].emphasised)
+        XCTAssertEqual(bank.rows[4].value, Format.number(1_590))
+
+        let earlier = FoodModel.make(diary([], day: monday, bank: try mockupBank()), today: sunday, calendar: calendar)
+        XCTAssertNil(earlier.bank)
+    }
+
+    func testDinnerIdeasFitTheCaloriesLeft() {
+        let breakfast = entry("Oats", .breakfast, hour: 8, Nutrients(energy: 1_500, protein: 100))
+        let meals = [
+            FoodDiary.MealOption(name: "Salmon plate", nutrients: Nutrients(energy: 600, protein: 45)),
+            FoodDiary.MealOption(name: "Steak dinner", nutrients: Nutrients(energy: 900, protein: 60)),
+            FoodDiary.MealOption(name: "Tofu stir-fry", nutrients: Nutrients(energy: 400, protein: 30)),
+            FoodDiary.MealOption(name: "Salad", nutrients: Nutrients(energy: 200)),
+        ]
+        let dinner = FoodModel.make(diary([breakfast], meals: meals), today: sunday, calendar: calendar).dinner
+        XCTAssertEqual(dinner?.protein, 50)
+        XCTAssertEqual(dinner?.kcal, 800)
+        XCTAssertEqual(dinner?.options.map(\.label), ["Salmon plate", "Tofu stir-fry"])
+
+        let eaten = [breakfast, entry("Soup", .dinner, hour: 19, Nutrients(energy: 300, protein: 20))]
+        XCTAssertNil(FoodModel.make(diary(eaten, meals: meals), today: sunday, calendar: calendar).dinner)
+    }
+
+    func testTodayCardBankLine() throws {
+        let food = FoodToday(eaten: Nutrients(energy: 1_441), entryCount: 3, goal: Nutrients(energy: 2_300), maintenance: nil,
+                             bank: try mockupBank())
+        let line = try XCTUnwrap(FoodToday.bankLine(food))
+        XCTAssertEqual(line.text, "This week: \(Format.signed(750)) banked · \(Format.number(1_609)) left for today")
+        XCTAssertEqual(line.sub, "\(Format.number(14_491)) of \(Format.number(16_100))")
+        XCTAssertNil(FoodToday.bankLine(.empty))
+    }
+}

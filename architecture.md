@@ -91,6 +91,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Export and restore, encryption | `Store/Backup.swift`, `BackupCrypto.swift` |
 | Foods, diary entries, saved meals, goals, nutrient totals | `Food/FoodModels.swift`, `Nutrients.swift`, `FoodLog.swift` |
 | Barcode lookup and its plausibility gates | `Food/OpenFoodFacts.swift` |
+| The weekly calorie bank | `Food/CalorieBank.swift` |
 | Splits, workouts, sets | `Lifts/LiftModels.swift`, `LiftLog.swift` |
 | Best set, trend, records, comparisons | `Lifts/LiftProgress.swift` |
 | Weight, measurements, photos, goal phases | `Body/BodyModels.swift`, `BodyLog.swift` |
@@ -98,10 +99,10 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Photo re-encoding and metadata stripping | `Body/ProgressPhotoEncoder.swift` |
 | Splits, best efforts, heart-rate zones, pace at the same heart rate | `Workouts/WorkoutModels.swift`, `WorkoutProgress.swift` |
 | One workout's distance, heart-rate and route samples, read when its page opens | `Health/WorkoutDetailReader.swift` |
-| Owned data the screens read (preferences, today's food, the weight); the week's first day, sleep target, bank spread | `App/ScreenData.swift`, `Store/Preferences.swift` |
+| Owned data the screens read (preferences, a day's food diary and the week's bank, the weight); the week's first day, sleep target, bank spread | `App/ScreenData.swift`, `Store/Preferences.swift` |
 | Colours, type, panels, rings, meters, charts, number and time wording | `Features/Design/` (`Theme`, `Tone`, `Panel`, `Ring`, `Charts`, `Format`) |
 | Tabs, the floating dock, pages still to come | `Features/Root/` |
-| A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Today, Recovery, Strain, Sleep; Train holds Workouts and its detail page) |
+| A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Today, Recovery, Strain, Sleep, Food; Train holds Workouts and its detail page) |
 | The diagnostic screen, opened from Today's gear | `Probe/` |
 
 ## Sync and storage
@@ -241,3 +242,17 @@ labelled on screen.
   so only 15–90 min runs with 80% heart-rate cover and 20 bpm above rest count; hills and heat
   are not corrected.
 - The route is a drawn line with no map: map tiles would be a network request.
+
+## Food
+
+- The weekly calorie bank's budget is the sum of each day's goal in the week (the chosen first
+  day), the days after today included. A finished day with food logged banks its goal minus what
+  was eaten; a day with nothing logged neither banks nor spends, and days before the first goal
+  are left out. Today's allowance is its goal plus the bank spread evenly over the days left
+  (or the whole bank, by preference), never below BMR; the daily goal itself never moves.
+- Beside the bank, the finished logged days' gap to the maintenance estimate, with a kg labelled
+  as an estimate at 7,700 kcal per kg (the 3,500 kcal per lb rule). That rule overstates the
+  deficit a lean person needs, since the energy in lost tissue depends on body fat
+  ([Hall 2008](https://pubmed.ncbi.nlm.nih.gov/17848938/)), so it is shown as rough only.
+- Protein left for dinner appears on today while dinner is empty: the saved meals that fit the
+  calories left, nearest the protein gap, at most two.
