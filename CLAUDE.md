@@ -30,6 +30,9 @@ phase 1 gate waits on the Watch (todo.md).
   switchable options); read before designing screens.
 - `mockups/food-flows.html` — the add-food flow options (entry point, search, amount, new food,
   saved meals, goal, barcode consent) waiting on Akshat's pick; delete once built.
+- `mockups/lift-flows.html` — the lift screens around the accepted session page (between
+  sessions, set entry, rest timer, adding an exercise, split editor, finish and Health), waiting
+  on Akshat's pick; delete once built.
 - `README.md` — public overview.
 - `project.yml` — XcodeGen spec: targets, bundle ID, version, Info.plist keys. CI generates the
   Xcode project from it; never commit a generated `.xcodeproj`.

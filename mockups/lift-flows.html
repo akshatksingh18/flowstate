@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlowState lift flows</title>
+<style>
+:root {
+  --page: #000; --surface: #111214; --surfHi: #18191c; --text: #f5f5f5; --text2: #a0a3a8;
+  --line: rgba(255,255,255,.09); --track: #25272b; --edge: rgba(255,255,255,.07);
+  --accent: #2ee59d; --yellow: #ffc23d; --red: #ff5c5c; color-scheme: dark;
+  --nf: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #0a0a0b; color: var(--text);
+  font: 15px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.top { position: sticky; top: 0; z-index: 5; background: rgba(10,10,11,.92); backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line); padding: 10px 16px; }
+.top h1 { font-size: 17px; margin: 0 0 2px; }
+.top p { margin: 0; color: var(--text2); font-size: 13px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 10px; }
+.ctl { display: flex; flex-direction: column; gap: 3px; }
+.ctl > span { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--text2); }
+.seg { display: inline-flex; flex-wrap: wrap; background: var(--track); border-radius: 9px; padding: 2px; }
+.seg button { border: 0; background: transparent; color: var(--text); font: inherit; font-size: 12.5px; padding: 4px 9px;
+  border-radius: 7px; cursor: pointer; }
+.seg button.on { background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,.4); font-weight: 600; }
+.frames { display: flex; flex-wrap: wrap; gap: 28px 24px; padding: 22px 16px 60px; align-items: flex-start; }
+.fw { width: 390px; max-width: 100%; }
+.fl { font-size: 13px; color: var(--text2); margin: 0 0 8px 4px; }
+.fl b { color: var(--text); }
+.phone { background: var(--page); border: 1px solid var(--line); border-radius: 36px; overflow: hidden; position: relative; min-height: 700px; }
+.status { display: flex; justify-content: space-between; padding: 12px 26px 4px; font-size: 14px; font-weight: 600; }
+.navbar { padding: 4px 16px 12px; display: flex; justify-content: space-between; align-items: center; }
+.navbar .t { font-size: 17px; font-weight: 600; }
+.navbar .a { color: var(--accent); font-size: 16px; min-width: 56px; }
+.navbar .a.r { text-align: right; font-weight: 600; }
+.lt { font-size: 32px; font-weight: 700; padding: 0 16px 10px; font-family: var(--nf); }
+.panel { margin: 0 16px 20px; }
+.ph { display: flex; justify-content: space-between; align-items: baseline; font-size: 17px; font-weight: 600; margin: 0 4px 8px; }
+.ph span { font-weight: 400; color: var(--text2); font-size: 12.5px; }
+.surf { background: linear-gradient(180deg, var(--surfHi), var(--surface)); border: 1px solid var(--edge); border-radius: 26px; }
+.pb { padding: 14px 16px; }
+.pb.flush { padding: 0 16px; }
+.pf { color: var(--text2); font-size: 12px; margin-top: 6px; padding: 0 16px; }
+.row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); min-height: 44px; }
+.row:last-child { border-bottom: 0; }
+.rl { flex: 1; min-width: 0; }
+.rt { font-size: 15px; }
+.rs { font-size: 12.5px; color: var(--text2); margin-top: 1px; }
+.rv { flex: none; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; font-family: var(--nf); }
+.rv small { font-weight: 400; color: var(--text2); font-size: 12px; }
+.plus { flex: none; width: 30px; height: 30px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent); display: grid; place-items: center; font-size: 20px; font-weight: 500; }
+.btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.btn { border: 1px solid var(--line); background: var(--surfHi); color: var(--text); font: inherit; font-size: 14px; font-weight: 600;
+  border-radius: 14px; padding: 11px 10px; text-align: center; }
+.btn.solid { background: var(--accent); color: #04140d; border-color: transparent; }
+.btn.wide { grid-column: 1 / -1; }
+.search { margin: 0 16px 12px; background: var(--surfHi); border-radius: 12px; padding: 9px 12px; color: var(--text2); display: flex; gap: 8px; }
+.tabs { margin: 0 16px 14px; display: flex; background: var(--track); border-radius: 10px; padding: 2px; }
+.tabs div { flex: 1; text-align: center; font-size: 13px; padding: 6px 0; border-radius: 8px; }
+.tabs .on { background: var(--surfHi); font-weight: 600; }
+.sec { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--text2); margin: 0 20px 6px; }
+.big { font-size: 40px; font-weight: 700; font-family: var(--nf); font-variant-numeric: tabular-nums; }
+.unitpick { display: inline-flex; background: var(--track); border-radius: 9px; padding: 2px; margin-left: 8px; vertical-align: middle; }
+.unitpick div { font-size: 13px; padding: 4px 10px; border-radius: 7px; }
+.unitpick .on { background: var(--surfHi); font-weight: 600; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.chip { border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 13px; }
+.chip.on { border-color: var(--accent); color: var(--accent); }
+.macros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; margin-top: 14px; }
+.macros b { display: block; font-family: var(--nf); font-size: 17px; }
+.macros span { font-size: 11.5px; color: var(--text2); }
+.slider { height: 6px; background: var(--track); border-radius: 3px; position: relative; margin: 18px 4px 6px; }
+.slider i { position: absolute; left: 0; top: 0; bottom: 0; width: 40%; background: var(--accent); border-radius: 3px; }
+.slider b { position: absolute; left: 40%; top: 50%; width: 24px; height: 24px; margin: -12px; border-radius: 50%; background: #fff; }
+.field { display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.field:last-child { border-bottom: 0; }
+.field span { color: var(--text2); }
+.field.req span::after { content: " *"; color: var(--accent); }
+.note { font-size: 12.5px; color: var(--text2); }
+.warn { color: var(--yellow); font-size: 12.5px; margin-top: 8px; }
+.badge { display: inline-block; font-size: 11px; border-radius: 6px; padding: 1px 6px; margin-left: 6px;
+  background: color-mix(in srgb, var(--yellow) 18%, transparent); color: var(--yellow); vertical-align: 2px; }
+.cam { margin: 0 16px 16px; height: 330px; border-radius: 26px; position: relative; overflow: hidden;
+  background: radial-gradient(80% 60% at 40% 40%, #2b2f36, #0c0d0f); }
+.cam .vf { position: absolute; left: 50%; top: 50%; width: 250px; height: 140px; transform: translate(-50%, -50%);
+  border: 2px solid var(--accent); border-radius: 18px; }
+.cam .bars { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 180px; height: 70px;
+  background: repeating-linear-gradient(90deg, #e8e8e8 0 3px, transparent 3px 5px, #e8e8e8 5px 6px, transparent 6px 10px); opacity: .8; }
+.cam .hint { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 13px; color: #ddd; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--surfHi); border-radius: 26px 26px 0 0;
+  border-top: 1px solid var(--edge); padding: 8px 16px 28px; box-shadow: 0 -10px 30px rgba(0,0,0,.6); }
+.grab { width: 36px; height: 5px; border-radius: 3px; background: #3a3c40; margin: 0 auto 12px; }
+.dim { position: absolute; inset: 0; background: rgba(0,0,0,.55); }
+.fab { position: absolute; right: 22px; bottom: 96px; width: 58px; height: 58px; border-radius: 50%; background: var(--accent);
+  color: #04140d; display: grid; place-items: center; font-size: 30px; box-shadow: 0 8px 22px rgba(46,229,157,.35); }
+.dock { position: absolute; left: 16px; right: 16px; bottom: 18px; height: 62px; border-radius: 31px; background: rgba(28,29,32,.9);
+  border: 1px solid var(--edge); display: flex; justify-content: space-around; align-items: center; font-size: 11px; color: var(--text2); }
+.dock .on { color: var(--accent); font-weight: 600; }
+.ring { width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: conic-gradient(var(--accent) 0 63%, var(--track) 63% 100%); }
+.ring div { width: 62px; height: 62px; border-radius: 50%; background: var(--surface); display: grid; place-items: center;
+  text-align: center; font-family: var(--nf); font-weight: 700; font-size: 17px; line-height: 1.05; }
+.ring small { display: block; font-size: 10px; color: var(--text2); font-weight: 400; }
+.wk { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; text-align: center; }
+.wk div { background: var(--track); border-radius: 10px; padding: 8px 0; font-size: 12px; }
+.wk b { display: block; font-family: var(--nf); font-size: 14px; margin-top: 2px; }
+.wk .hi { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.toggle { width: 46px; height: 28px; border-radius: 14px; background: var(--track); position: relative; flex: none; }
+.toggle.on { background: var(--accent); }
+.toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; }
+.toggle.on::after { left: 21px; }
+.alert { position: absolute; left: 40px; right: 40px; top: 36%; background: #2a2b2f; border-radius: 16px; text-align: center; overflow: hidden; }
+.alert .ab { padding: 18px 16px 14px; }
+.alert h3 { margin: 0 0 6px; font-size: 16px; }
+.alert p { margin: 0; font-size: 13px; color: #cfd1d5; }
+.alert .aa { display: flex; border-top: 1px solid rgba(255,255,255,.12); }
+.alert .aa div { flex: 1; padding: 11px; color: #4ea8ff; font-size: 16px; }
+.alert .aa div + div { border-left: 1px solid rgba(255,255,255,.12); font-weight: 600; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.tbl th { font-size: 11.5px; font-weight: 500; color: var(--text2); text-align: left; padding: 4px 0 6px; }
+.tbl td { padding: 7px 0; border-top: 1px solid var(--line); }
+.tbl td.r, .tbl th.r { text-align: right; }
+.tbl tr.cur td { color: var(--accent); }
+.cell { display: inline-block; min-width: 46px; padding: 3px 8px; border-radius: 8px; background: var(--track); text-align: center; }
+.cell.ph { color: var(--text2); }
+.tick { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--track); color: var(--text2); }
+.tick.done { background: var(--accent); color: #04140d; }
+.step { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.step:last-child { border-bottom: 0; }
+.step .pm { display: flex; gap: 8px; align-items: center; }
+.step .pm div { width: 40px; height: 34px; border-radius: 10px; background: var(--track); display: grid; place-items: center; font-size: 20px; }
+.step .pm b { min-width: 70px; text-align: center; font-family: var(--nf); font-size: 24px; }
+.pill { position: absolute; left: 50%; transform: translateX(-50%); bottom: 92px; background: #1f2a24; border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  color: var(--accent); border-radius: 999px; padding: 8px 16px; font-weight: 600; font-family: var(--nf); white-space: nowrap; }
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mode { border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
+.mode.on { border-color: var(--accent); }
+.mode b { display: block; font-size: 14px; }
+.mode span { font-size: 12px; color: var(--text2); }
+.grip { color: var(--text2); flex: none; }
+.next { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>FlowState: lifting</h1>
+  <p>Synthetic data. The accepted Lifts page is the in-progress session in mockups/phase3.html; these are the screens around it. Pick one option per screen.</p>
+  <div class="controls" id="controls"></div>
+</div>
+<div class="frames" id="frames"></div>
+<script>
+const OPTIONS = [
+  ["idle", "1 · Lifts between sessions", [["next", "Next session first"], ["split", "Whole split"]]],
+  ["entry", "2 · Logging a set", [["inline", "Fields in the table"], ["sheet", "Steppers sheet"]]],
+  ["rest", "3 · Rest timer", [["ring", "Ring at the top"], ["pill", "Pill above the dock"]]],
+  ["add", "4 · Adding an exercise", [["form", "One form"], ["modes", "Load type cards"]]],
+  ["split", "5 · Editing the split", [["pages", "A page per workout"], ["list", "One list"]]],
+  ["finish", "6 · Finishing", [["summary", "Health switch on the summary"], ["quiet", "Health in Settings only"]]],
+];
+const S = Object.fromEntries(OPTIONS.map(([k, , o]) => [k, o[0][0]]));
+
+const row = (t, s, v, extra = "") => `<div class="row"><div class="rl"><div class="rt">${t}</div>${s ? `<div class="rs">${s}</div>` : ""}</div>${v ? `<div class="rv">${v}</div>` : ""}${extra}</div>`;
+const panel = (title, body, opts = {}) => `<div class="panel">${title ? `<div class="ph">${title}${opts.trail ? `<span>${opts.trail}</span>` : ""}</div>` : ""}<div class="surf ${opts.flush ? "pb flush" : "pb"}">${body}</div>${opts.foot ? `<div class="pf">${opts.foot}</div>` : ""}</div>`;
+const phone = (body, nav) => `<div class="phone"><div class="status"><span>9:41</span><span>100%</span></div>${nav ?? ""}${body}</div>`;
+const nav = (title, left = "Cancel", right = "") => `<div class="navbar"><div class="a">${left}</div><div class="t">${title}</div><div class="a r">${right}</div></div>`;
+const dock = `<div class="dock"><div>Today</div><div class="on">Train</div><div>Food</div><div>Body</div><div>Trends</div></div>`;
+const ring = (pct, top, sub) => `<div class="ring" style="background:conic-gradient(var(--accent) 0 ${pct}%, var(--track) ${pct}% 100%)"><div>${top}<small>${sub}</small></div></div>`;
+const meter = (f, w = 160) => `<div style="height:6px;width:${w}px;max-width:100%;background:var(--track);border-radius:3px;margin-top:6px"><div style="height:6px;width:${f * 100}%;background:var(--accent);border-radius:3px"></div></div>`;
+const small = (t, solid) => `<div class="btn ${solid ? "solid" : ""}" style="padding:6px 12px">${t}</div>`;
+const header = foot => panel("", `<div style="display:flex;align-items:center;gap:14px">${ring(61, "1:32", "rest")}<div style="flex:1"><div style="font-weight:600">Push A · 32 min</div><div class="note">Rest 1:32 of 2:30 · 5 of 12 sets</div>${meter(5 / 12)}</div><div class="btn">Finish</div></div>`, { foot });
+
+function idle() {
+  let body = `<div class="lt">Train</div><div class="tabs"><div>Workouts</div><div class="on">Lifts</div></div>`;
+  if (S.idle === "next") {
+    body += panel("Next session", `<div style="display:flex;align-items:center;gap:12px"><div style="flex:1"><div style="font-weight:600">Pull A</div>
+      <div class="note">Last done Tuesday · 6 exercises · about 55 min</div><div class="note">Recovery this morning: <span style="color:var(--accent)">65, above normal</span></div></div>
+      <div class="btn solid" style="padding:10px 18px">Start</div></div>`, { foot: "The workout after the last one you did in your split." });
+    body += panel("", `<div class="btns"><div class="btn">Start another</div><div class="btn">Edit split</div></div>`);
+  } else {
+    body += panel("Your split", row("Push A", "Last done Monday · 6 exercises", "", small("Start"))
+      + row(`Pull A <span class="badge next">next</span>`, "Last done Tuesday · 6 exercises", "", small("Start", true))
+      + row("Legs", "Last done Wednesday · 5 exercises", "", small("Start"))
+      + row("Upper", "Not done yet · 7 exercises", "", small("Start")), { trail: "Edit", flush: true, foot: "An empty session starts from the bottom of the list." });
+  }
+  body += panel("This week", row("Sessions", "Plan: Push, Pull, Legs, Upper", "2/4") + row("Sets", "Last week 58", "31"), { flush: true });
+  body += panel("Recent", row("Push A", "Monday · 52 min · 18 sets", "2 records") + row("Legs", "Saturday · 61 min · 16 sets", ""), { flush: true });
+  return [phone(body + dock), S.idle === "next" ? "The accepted Next session card first, then the week and recent sessions." : "The whole split as a list, each with Start; the next one marked."];
+}
+
+function entry() {
+  let body = header();
+  if (S.entry === "inline") {
+    const tr = (n, last, kg, reps, st) => `<tr class="${st === "cur" ? "cur" : ""}"><td>${n}</td><td class="note">${last}</td><td><span class="cell ${st === "todo" ? "ph" : ""}">${kg}</span></td><td><span class="cell ${st !== "done" ? "ph" : ""}">${reps}</span></td><td class="r"><span class="tick ${st === "done" ? "done" : ""}">✓</span></td></tr>`;
+    body += panel("Bench press", `<table class="tbl"><tr><th>Set</th><th>Last time</th><th>kg</th><th>Reps</th><th class="r"></th></tr>
+      ${tr(1, "75 × 8", "77.5", "8", "done")}${tr(2, "75 × 8", "77.5", "8", "done")}${tr(3, "75 × 7", "77.5", "8", "cur")}${tr(4, "—", "77.5", "8", "todo")}</table>`,
+      { trail: "plates per side", foot: "Grey fields repeat the set before. Tap ✓ to log it as shown, or tap a field to change it first. Swipe a row to delete it." });
+  } else {
+    body += panel("Bench press", row("Set 1", "Last time 75 × 8", "77.5 × 8 ✓") + row("Set 2", "Last time 75 × 8", "77.5 × 8 ✓"), { trail: "plates per side", flush: true });
+    body += `<div class="dim"></div><div class="sheet"><div class="grab"></div><div style="font-weight:600;margin-bottom:4px">Set 3 · Bench press</div><div class="note">Last time 75 × 7 · to beat it: 77.5 × 8</div>
+      <div class="step"><span>kg per side</span><div class="pm"><div>−</div><b>77.5</b><div>+</div></div></div>
+      <div class="step"><span>Reps</span><div class="pm"><div>−</div><b>8</b><div>+</div></div></div>
+      <div class="btn solid" style="margin-top:12px">Log set · rest 2:30</div></div>`;
+  }
+  return [phone(body), S.entry === "inline" ? "Log in the table itself: one tap per set when nothing changes." : "Tap an exercise for a sheet with −/+ steppers (2.5 kg, 1 rep) and the number to beat."];
+}
+
+function rest() {
+  let body = "";
+  if (S.rest === "ring") {
+    body += header("The accepted header ring counts down after each logged set; tap it for −15 s, +15 s or skip.");
+    body += panel("Bench press", row("Set 3", "", "77.5 × 8 ✓"), { flush: true });
+  } else {
+    body += panel("", `<div style="font-weight:600">Push A · 32 min</div><div class="note">5 of 12 sets</div>${meter(5 / 12, 300)}`);
+    body += panel("Bench press", row("Set 3", "", "77.5 × 8 ✓"), { flush: true }) + panel("Overhead press", row("Set 1", "Last time 45 × 8", ""), { flush: true });
+    body += `<div class="pill">Rest 1:32 · Skip</div>` + dock;
+  }
+  body += panel("When rest ends", row("Sound and vibration", "Needs notification permission, asked at the first session", "", `<div class="toggle on"></div>`) + row("Rest length", "Per exercise, set in the split", "2:30"), { flush: true });
+  return [phone(body), S.rest === "ring" ? "Rest lives in the header ring, as accepted." : "A floating pill that stays visible while scrolling and on other tabs."];
+}
+
+function add() {
+  const f = (l, v) => `<div class="field"><span>${l}</span><b>${v}</b></div>`;
+  let body = `<div class="search">⌕ <span>Lateral raise</span></div>`;
+  body += panel("Done before", row("Lateral raise", "Per hand · last 10 kg × 12") + row("Lateral raise", "Stack · cable, single · last 15 × 12"), { flush: true,
+    foot: "Picking one keeps its load type and setup, so its history and records carry on." });
+  if (S.add === "form") {
+    body += panel("New exercise", f("Name", "Lateral raise") + f("Load", "Per hand ›") + f("Unit", "kg") + f("Setup", "Cable, rope"), { flush: true,
+      foot: "Loads are only compared within the same name, load type and setup." });
+  } else {
+    const m = (t, s, on) => `<div class="mode ${on ? "on" : ""}"><b>${t}</b><span>${s}</span></div>`;
+    body += panel("How is it loaded?", `<div class="modes">${m("Plates per side", "Barbell, bar not counted")}${m("Per hand", "One dumbbell or kettlebell", true)}${m("Stack", "The machine's pin")}${m("Plate-loaded", "Plates on a machine")}${m("Added weight", "On top of bodyweight")}${m("Total", "Everything, bar included")}</div>`,
+      { foot: "The load type decides what the number means, so each comes with an example. Unit and setup follow." });
+  }
+  return [phone(body, nav("Add exercise", "Cancel", "Add")), S.add === "form" ? "A short form; the load type is a menu." : "Six cards that explain each load type."];
+}
+
+function split() {
+  let body;
+  const ex = list => list.map(([n, s]) => row(n, s, "", `<span class="grip">≡</span>`)).join("");
+  if (S.split === "pages") {
+    body = panel("Workouts", row("Push A", "6 exercises", "›") + row("Pull A", "6 exercises", "›") + row("Legs", "5 exercises", "›") + row("Upper", "7 exercises", "›")
+      + row(`<span style="color:var(--accent)">New workout</span>`, "", "", `<div class="plus">+</div>`), { flush: true, foot: "The order sets which workout comes next." });
+    body += panel("Push A", ex([["Bench press", "Plates per side · 3 sets · rest 2:30"], ["Overhead press", "Total · 3 sets · rest 2:00"], ["Incline dumbbell press", "Per hand · 3 sets · rest 1:30"], ["Cable fly", "Stack · cable, single · 3 sets · rest 1:00"]]),
+      { flush: true, trail: "opened from the list", foot: "Each workout's own page: drag to reorder, swipe to remove." });
+  } else {
+    body = panel("Push A", ex([["Bench press", "Plates per side · 3 sets · 2:30"], ["Overhead press", "Total · 3 sets · 2:00"], ["Incline dumbbell press", "Per hand · 3 sets · 1:30"]])
+      + row(`<span style="color:var(--accent)">Add exercise</span>`, "", "", `<div class="plus">+</div>`), { flush: true, trail: "⋯" })
+      + panel("Pull A", ex([["Pull-up", "Added weight · 3 sets · 2:00"], ["Barbell row", "Plates per side · 3 sets · 2:00"]])
+      + row(`<span style="color:var(--accent)">Add exercise</span>`, "", "", `<div class="plus">+</div>`), { flush: true, trail: "⋯" })
+      + panel("", `<div class="btns"><div class="btn wide">New workout</div></div>`, { foot: "The whole split on one page; drag exercises within or between workouts." });
+  }
+  return [phone(body, nav("Split", "Done", "")), S.split === "pages" ? "A list of workouts, each with its own page." : "Everything on one long page."];
+}
+
+function finish() {
+  let body = panel("", `<div class="big" style="font-size:30px">Push A</div><div class="note">52 min · 18 sets · 6 exercises</div>`);
+  body += panel("Records", row("Bench press", "Most reps at 77.5 kg", "77.5 × 8") + row("Overhead press", "Heaviest for 6", "47.5 × 6"), { flush: true });
+  body += panel("Against last time", row("Bench press", "Best set 77.5 × 8 vs 75 × 8", `<span style="color:var(--accent)">better</span>`)
+    + row("Overhead press", "47.5 × 6 vs 45 × 8", `<span style="color:var(--text2)">mixed</span>`) + row("Incline dumbbell press", "26 × 9 vs 26 × 10", `<span style="color:var(--yellow)">fewer reps</span>`), { flush: true });
+  if (S.finish === "summary") {
+    body += panel("", row("Save to Apple Health", "As a strength workout, 52 min", "", `<div class="toggle"></div>`), { flush: true,
+      foot: "Off by default and remembered for next time." });
+  }
+  body += `<div style="padding:0 16px"><div class="btn solid">Done</div></div>`;
+  return [phone(body, nav("Finished", "", "")), S.finish === "summary" ? "Settles the open Health question on the finish screen." : "Saving to Health is only a Settings switch, as the Settings mockup has it."];
+}
+
+const SCREENS = [["idle", idle], ["entry", entry], ["rest", rest], ["add", add], ["split", split], ["finish", finish]];
+function render() {
+  document.getElementById("controls").innerHTML = OPTIONS.map(([k, label, opts]) =>
+    `<div class="ctl"><span>${label}</span><div class="seg">${opts.map(([v, t]) => `<button data-k="${k}" data-v="${v}" class="${S[k] === v ? "on" : ""}">${t}</button>`).join("")}</div></div>`).join("");
+  document.getElementById("frames").innerHTML = SCREENS.map(([k, fn]) => {
+    const [html, note] = fn();
+    return `<div class="fw"><div class="fl"><b>${OPTIONS.find(o => o[0] === k)[1]}</b> · ${note}</div>${html}</div>`;
+  }).join("");
+}
+document.addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return; S[b.dataset.k] = b.dataset.v; render(); });
+render();
+</script>
+</body>
+</html>

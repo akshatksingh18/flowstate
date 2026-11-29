@@ -84,7 +84,7 @@ accepted mockup ideas.
 - [ ] Add-food flows (search and My foods, amount, new food, saved meals, goal editor, barcode
   scan with the lookup consent): mockup first, then build; the camera needs
   `NSCameraUsageDescription` in `project.yml` and `scripts/check-app.py`.
-- [ ] Lift log.
+- [ ] Lift log: its flows are mocked in `mockups/lift-flows.html`; build after Akshat picks.
 - [ ] Body and Progress.
 - [ ] Trends.
 
