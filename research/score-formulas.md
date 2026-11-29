@@ -13,6 +13,9 @@ data. Its decisions are marked **Decision**.
   screen.
 - A baseline uses **prior days only**, never today. Its centre is the median and its spread is
   MAD × 1.4826, which robust z-scores need; when MAD is 0 it falls back to mean and SD.
+- **Source check before coding.** A rule taken from WHOOP is checked against published
+  research or Apple's documentation first, and replaced or flagged if it doesn't hold. The
+  maintenance section is checked; the rules under [Still to check](#still-to-check) are not.
 - No population default is ever shown as a personal number. A score without enough data says
   what it is waiting for ("Recovery: 9 of 14 nights").
 
@@ -115,26 +118,42 @@ Source for the 7 h adult floor behind the 6 h clamp and an 8 h default target: W
 
 ## Maintenance calories (kcal/day)
 
-Two labelled numbers: a **starting estimate** from day one, and **measured maintenance** from
-your own food log and weight once there are 14 days of them. The influencer analysis Akshat
-shared (a step-based multiplier, then a two-week adjustment) has the right shape; FlowState uses
-the same shape with measured inputs instead of a lookup table.
+A formula estimate only, recomputed each day from that day's measured data and labelled an
+estimate. There is no adjustment period and no calibration from weight change. Every part is
+shown with its numbers. The calorie goal is typed once and never moves; maintenance is shown
+beside it.
 
-### Starting estimate (Decision 6)
-
-estimate = BMR + walking + running + digestion
+maintenance = BMR + walking + running + digestion
 
 - **BMR:** Mifflin–St Jeor, 10·kg + 6.25·cm − 5·age, +5 for men, −161 for women. kg is the
   seven-day mean weigh-in (`BodyProgress.sevenDayMean`); height, age and sex come from
   **Decision 3**. Without them there is no estimate, and the screen says what is missing.
-- **Walking:** 0.5 kcal per kg per km of the Watch's walking distance outside runs (ACSM's net
-  walking cost, 0.1 mL O₂/kg/m at about 5 kcal per litre). Measured distance already reflects
+  - It is the equation most likely to land within 10% of measured resting energy in adults
+    ([Frankenfield 2005](https://pubmed.ncbi.nlm.nih.gov/15883556/)); about 1 in 5 people fall
+    outside 10% ([Frankenfield 2003](https://pubmed.ncbi.nlm.nih.gov/12963943/)), and it is less
+    reliable for athletes ([2023 meta-analysis](https://pubmed.ncbi.nlm.nih.gov/37632665/)).
+- **Walking:** 0.5 kcal per kg per km of the Watch's walking distance outside runs: ACSM's net
+  walking cost, 0.1 mL O₂/kg/m at about 5 kcal per litre. Measured distance already reflects
   stride length, which is all a steps-per-mile figure corrects for.
-- **Running:** WHOOP's Method 1, 0.005·kg·(0.17·m run + 0.1·m walked inside the run + 0.9·m
-  climbed), from Watch running workouts. `WorkoutRecord` gains distance and climb for this.
-- **Digestion:** WHOOP's rule: 20% of protein kcal, 5% of carbohydrate, 0% of fat, capped at 20%
-  of the entry. 0 until food is logged.
-- **Lifting and other workouts** are not added; their estimate is shown beside it, as in WHOOP.
+  - ACSM validates it for 50–100 m/min. One study found it close to measured
+    ([Hall 2004](https://pubmed.ncbi.nlm.nih.gov/15570150/)); a cadence-equation study found it
+    about 1 MET low on a treadmill ([2020](https://pubmed.ncbi.nlm.nih.gov/32555022/)). So it
+    leans low.
+- **Running:** 0.005·kg·(c·m run + 0.1·m walked inside the run + 0.9·m climbed), from Watch
+  running workouts (ACSM's running and walking terms, 0.005 = 5 kcal/L ÷ 1000).
+  `WorkoutRecord` gains distance and elevation gain for this.
+  - c is **Decision 7**. Net running cost is about 1 kcal/kg/km whatever the speed (c = 0.2),
+    as Margaria et al. 1963 measured ([doi](https://doi.org/10.1152/jappl.1963.18.2.367)).
+- **Digestion:** 20% of protein kcal, 5% of carbohydrate, 0% of fat, the low end of each range
+  in [Westerterp 2004](https://doi.org/10.1186/1743-7075-1-5) (20–30%, 5–10%, 0–3%). An entry
+  without macros adds 5% of its kcal, the low end of that review's mixed-diet range. 0 until food
+  is logged.
+- **Not counted:**
+  - Lifting and other workouts; their own estimate is shown beside maintenance.
+  - Everyday non-walking activity (chores, standing, fidgeting). Ohkawara et al. found it moves
+    total energy as much as steps do, and no formula here measures it. On active days the
+    estimate therefore runs low, which is why Apple's number is shown beside it
+    (**Decision 6**).
 
 On a synthetic day (80 kg, 178 cm, 30, man, 10,000 steps over 7.5 km, no run, 150 g protein,
 250 g carbohydrate, 80 g fat logged):
@@ -142,46 +161,35 @@ On a synthetic day (80 kg, 178 cm, 30, man, 10,000 steps over 7.5 km, no run, 15
 | Method | kcal |
 |---|---|
 | BMR alone | 1,768 |
-| This estimate: 1,768 + 300 walking + 170 digestion | 2,238 |
+| This formula: 1,768 + 300 walking + 170 digestion | 2,238 |
 | Influencer table: 10,000 steps ≈ 4 miles → BMR × 1.3 (× 1.4 with his +0.1) | 2,298 (2,475) |
 | Old "lightly active" × 1.375 | 2,430 |
 | Ohkawara 2011, calorimeter, ~9,000 steps, PAL 1.42 | 2,510 |
 | Ohkawara 2011, free-living, ~10,000 steps, PAL 1.73 | 3,058 |
 
-What the influencer analysis gets right, and its limits:
+The influencer analysis Akshat shared, checked:
 
-- Right: the 1.2–1.9 activity labels are vague, tying activity to a measured count is better,
-  and any estimate should be checked against weight after about two weeks.
+- Right: the 1.2–1.9 activity labels are vague, and tying activity to a measured count is
+  better. This formula does that with measured distance.
 - A flat 100 kcal per mile ignores body weight. Net walking is about 0.5 kcal/kg/km, which is
   100 kcal per mile only near 124 kg; at 80 kg it is about 64.
 - Its multipliers sit below the paper it cites. Ohkawara et al. measured PAL 1.42 at about 9,000
   steps in a calorimeter, where the table gives about 1.3.
-- In free-living adults that paper found no significant link between steps and PAL: non-walking
-  activity mattered as much. Steps can't carry the whole activity term; only the log-and-weight
-  check below sees the rest. The "+0.1 for other stuff" is a guess at that gap.
+- In free-living adults that paper found no significant link between steps and PAL, so steps
+  can't carry the whole activity term. The "+0.1 for other stuff" is a guess at that gap.
 
-So the table is a conservative budgeting estimate, not a more accurate one, which is also what
-WHOOP's Budget is. Source: Ohkawara et al. 2011
-([PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC3245484)).
+Source: Ohkawara et al. 2011 ([PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC3245484)).
 
-### Measured maintenance (Decision 7)
+## Still to check
 
-From day 14, over the last 28 days (at least 14):
+WHOOP's own choices, with no published source yet; each is checked before it is coded.
 
-maintenance = mean intake on complete days − weight trend × E
-
-- **Intake:** kcal on days marked complete in the food diary; a day without the mark is left
-  out, since partial logs would make maintenance look low. At least 10 complete days.
-- **Weight trend:** the Theil–Sen slope of daily weights in kg per day, from at least 8 weigh-in
-  days spanning 14 or more. A median of pairwise slopes, so one salty dinner doesn't swing it.
-- **E, energy per kg:** 7,700 kcal/kg fits fat tissue, but lean people lose lower-density weight
-  (Hall 2008, [doi](https://doi.org/10.1038/sj.ijo.0803720)) and early change is partly water.
-  Until the window spans 42 days the screen shows the range over 4,858–7,700 kcal/kg (WHOOP's
-  envelope) and the slope's interval: "2,610 (2,480–2,740) from 24 logged days, 19 weigh-ins".
-- It replaces the estimate as the headline; the estimate stays beside it. The calorie goal
-  moves only as **Decision 8** says.
-- **Changes from WHOOP.** Walking uses measured distance instead of a per-step constant; the
-  food-and-weight calibration becomes the headline after 14 days instead of a side display.
+- **Recovery:** the input weights, the logistic map and the 67/34 bands, the 30-night window and
+  the +1 z cap on a long night.
+- **Strain:** the quiet-waking subtraction and its 0.40 cap, the 400 cap and curvature 15, and
+  the Banister coefficients' use on sparse Watch samples (the 10 min cover is FlowState's own).
+- **Sleep:** repaying a quarter of the debt per night over a 7-night debt window, and the 6–11 h
+  clamp.
 
 ## Decisions for Akshat
 
@@ -203,16 +211,13 @@ maintenance = mean intake on complete days − weight trend × E
 5. **Calibration.**
    - **Recovery appears after 14 nights** (recommended).
    - Or after 7 nights, sooner but noisier.
-6. **Starting maintenance estimate.**
-   - **BMR + walking distance + runs + digestion** (recommended), with Apple's active plus basal
-     energy shown beside it as Apple's number: conservative, and every part is shown.
+6. **Maintenance estimate.**
+   - **The formula above, with Apple's active plus basal energy beside it** (recommended): every
+     part is shown, and Apple's number covers the non-walking activity the formula misses.
    - Or the influencer's step table (BMR × 1.2–1.6): simple, but blind to body weight and below
      the paper it cites.
    - Or Apple's active plus basal energy alone: it can't be split into parts.
-7. **Measured maintenance.**
-   - **Shown after 14 days of complete logs and weigh-ins, as the headline** (recommended).
-   - Or the estimate only.
-8. **The calorie goal.**
-   - **Stays as you typed it, with maintenance beside it** (recommended), as in WHOOP.
-   - Or every 14 days the app suggests a new goal from measured maintenance, which you accept or
-     ignore.
+7. **Running cost.**
+   - **c = 0.2, about 1 kcal/kg/km** (recommended): the measured average.
+   - Or WHOOP's c = 0.17 (0.85 kcal/kg/km): Akshat's deliberately conservative budget, about 15%
+     below the measured average.

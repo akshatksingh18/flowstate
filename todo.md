@@ -58,7 +58,7 @@ The food, lift and body engines exist (0.3.0); each feature adds its designed sc
   are coded only after he approves.
 - [ ] Workouts imported from Apple's Workout app.
 - [ ] Food diary with barcode lookup and Health write-back; maintenance calories wait for
-  decisions 6–8 ([score-formulas.md](research/score-formulas.md#maintenance-calories-kcalday)).
+  decisions 6–7 ([score-formulas.md](research/score-formulas.md#maintenance-calories-kcalday)).
 - [ ] Lift log.
 - [ ] Body and Progress.
 - [ ] Trends.

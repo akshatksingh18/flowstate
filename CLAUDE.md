@@ -62,6 +62,9 @@ lookup, lift log, body tracking, Health write-back), with no screens yet. Build 
   (`metrics-map.md`, `rules.md`, `setup.md`, `guides/IOS_SIDELOAD.md`,
   `.github/workflows/personal-ios.yml`). Copy ideas, not Flutter code. Never change WHOOP from
   here: it is the fallback if the Watch goes back.
+- **WHOOP facts are leads, not truth:** before any WHOOP formula, constant or claim is
+  implemented, check it against published research or Apple's documentation on the web, cite
+  the source in the owning doc, and replace or flag what doesn't hold.
 - **Apple Health is the source** for Watch measurements. Read them, never copy them into our own
   store as truth. The app stores only what it owns (food, lifts, body, its computed scores).
 - **Honest numbers:** missing data stays missing, estimates are labelled, and every score shows
