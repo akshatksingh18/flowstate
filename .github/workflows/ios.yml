@@ -1,0 +1,135 @@
+name: iOS
+
+on:
+  push:
+    paths-ignore:
+      - "**.md"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  XCODEGEN_VERSION: "2.46.0"
+  XCODE_PATH: /Applications/Xcode_26.6.app/Contents/Developer
+  PROJECT_PATH: FlowState.xcodeproj
+  SCHEME: FlowState
+
+jobs:
+  lint:
+    name: Lint workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6.0.2
+        with:
+          persist-credentials: false
+      - name: actionlint
+        run: |
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          "$(go env GOPATH)/bin/actionlint" -shellcheck=""
+
+  build:
+    name: Build, test and package
+    needs: lint
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select --switch "$XCODE_PATH"
+          xcodebuild -version
+
+      - name: Install pinned XcodeGen and generate the project
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/xcodegen.zip"
+          install_root="$RUNNER_TEMP/xcodegen"
+          curl --fail --location --retry 3 \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip" \
+            --output "$archive"
+          mkdir -p "$install_root"
+          unzip -q "$archive" -d "$install_root"
+          xcodegen_bin="$(find "$install_root" -type f -name xcodegen -perm -111 -print -quit)"
+          test -n "$xcodegen_bin"
+          "$xcodegen_bin" --version
+          "$xcodegen_bin" generate --spec project.yml
+          xcodebuild -list -project "$PROJECT_PATH"
+
+      - name: Run unit tests on the simulator
+        run: |
+          set -euo pipefail
+          device_id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next(x["udid"] for devices in d["devices"].values() for x in devices if "iPhone" in x["name"]))')
+          xcodebuild test -project "$PROJECT_PATH" -scheme "$SCHEME" \
+            -destination "platform=iOS Simulator,id=$device_id" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData-simulator" \
+            -resultBundlePath "$RUNNER_TEMP/Tests.xcresult" \
+            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO
+
+      - name: Build the device app
+        run: |
+          set -euo pipefail
+          xcodebuild build -project "$PROJECT_PATH" -scheme "$SCHEME" \
+            -configuration Release -sdk iphoneos -destination "generic/platform=iOS" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData-device" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            COMPILER_INDEX_STORE_ENABLE=NO
+          app="$RUNNER_TEMP/DerivedData-device/Build/Products/Release-iphoneos/FlowState.app"
+          lipo "$app/FlowState" -verify_arch arm64
+          echo "APP_PATH=$app" >> "$GITHUB_ENV"
+
+      # Sideloadly re-signs with the free Personal Team. An unsigned binary carries no
+      # entitlements, so an ad-hoc signature records which capabilities the app needs.
+      - name: Ad-hoc sign with the HealthKit entitlements and check the bundle
+        run: |
+          set -euo pipefail
+          codesign --force --sign - --timestamp=none \
+            --entitlements Support/FlowState.entitlements "$APP_PATH"
+          python3 scripts/check-app.py "$APP_PATH"
+
+      - name: Package and check the IPA
+        run: |
+          set -euo pipefail
+          build=$(plutil -extract CFBundleVersion raw "$APP_PATH/Info.plist")
+          version=$(plutil -extract CFBundleShortVersionString raw "$APP_PATH/Info.plist")
+          out="$GITHUB_WORKSPACE/dist"
+          ipa="$out/FlowState-$version-$build-${GITHUB_SHA:0:12}.ipa"
+          mkdir -p "$RUNNER_TEMP/package/Payload" "$out"
+          ditto "$APP_PATH" "$RUNNER_TEMP/package/Payload/FlowState.app"
+          (cd "$RUNNER_TEMP/package" && zip -qry "$ipa" Payload)
+          python3 scripts/check-app.py "$ipa"
+          (cd "$out" && shasum -a 256 "${ipa##*/}" > SHA256SUMS)
+          {
+            echo "commit=$GITHUB_SHA"
+            echo "version=$version"
+            echo "build=$build"
+            xcodebuild -version
+          } > "$out/build-info.txt"
+
+      - name: Upload the IPA
+        uses: actions/upload-artifact@v6.0.0
+        with:
+          name: flowstate-ipa-${{ github.run_number }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+      - name: Upload test results on failure
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v6.0.0
+        with:
+          name: test-results-${{ github.run_number }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/Tests.xcresult
+          if-no-files-found: ignore
+          retention-days: 7
