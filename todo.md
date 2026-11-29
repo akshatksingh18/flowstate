@@ -51,7 +51,7 @@ Developer membership; the question is which free signer enables it on the App ID
   Default: the "Accepted" look; Jewel night, Jewel black, Forest night and Earth day (WHOOP
   light) sit beside it for comparison.
 - [x] Design accepted: the "Accepted" look in the mockups (the default), recorded in
-  [architecture.md](architecture.md#design); seven idea cards joined the scope
+  [architecture.md](architecture.md#design); seven idea cards and the weekly calorie bank joined the scope
   ([features.md](features.md#added-from-the-mockups)).
 
 ## 4. Features, in order
@@ -81,8 +81,3 @@ accepted mockup ideas.
 
 - **Lift log in Health:** save each lift session as a strength workout in Apple Health or keep it
   in-app only.
-- **Weekly calorie bank** (proposed in the mockups' Food page and Today food card): a Monday-to-
-  Sunday budget of each day's goal; finished days bank goal minus eaten; the days left share the
-  bank evenly, never below BMR; a day with nothing logged neither banks nor spends; the daily goal
-  never moves. Beside it, the finished days' gap to the maintenance estimate (labelled, with a
-  rough kg). Waiting on Akshat: accept, week start, spread evenly or all available today.

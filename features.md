@@ -30,6 +30,12 @@ screen.
 - **Strain:** this week's summed load against the 4-week weekly mean.
 - **Workouts:** easy-run pace at the same heart rate, weekly, as a fitness trend.
 - **Food:** protein left for dinner, with saved meals that fit.
+- **Food and Today: weekly calorie bank** (Akshat's request). A Monday-to-Sunday budget, the sum
+  of each day's goal; each finished day banks its goal minus what was eaten, and the days left
+  share the bank evenly, never below BMR. A day with nothing logged neither banks nor spends; the
+  daily goal never moves. Beside it, the finished days' gap to the maintenance estimate,
+  labelled, with a rough kg (7,700 kcal per kg, source-checked before it is built). Today's food
+  card shows the bank and what is left.
 - **Lifts:** the next planned session (last done, exercises, length).
 - **Body:** the scale's 7-day trend against the trend the food log and maintenance estimate
   predict.
