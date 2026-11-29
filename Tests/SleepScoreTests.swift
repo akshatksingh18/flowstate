@@ -30,6 +30,12 @@ final class SleepScoreTests: XCTestCase {
         XCTAssertEqual(sleep.score, 83.333, accuracy: 1e-3)
     }
 
+    func testNeedMatchesTheScore() throws {
+        let history = ScoreHistory(prior(7, napSeconds: 2_700) + [tonight()], calendar: calendar)
+        let sleep = try XCTUnwrap(SleepScore.compute(today, history: history, profile: thirty).value)
+        XCTAssertEqual(SleepScore.need(today, history: history, profile: thirty, target: SleepScore.defaultTarget), sleep.need)
+    }
+
     func testNeedIsClampedByAge() throws {
         let short = prior(7, hours: 4) + [tonight(hours: 5)]
         let young = Profile(birthday: Day(year: 2004, month: 1, day: 1))

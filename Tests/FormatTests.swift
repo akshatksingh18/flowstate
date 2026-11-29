@@ -1,0 +1,39 @@
+import XCTest
+@testable import FlowState
+
+final class FormatTests: XCTestCase {
+    private let posix = Locale(identifier: "en_US_POSIX")
+
+    func testDurations() {
+        XCTAssertEqual(Format.hoursMinutes(7 * 3_600 + 43 * 60), "7h 43m")
+        XCTAssertEqual(Format.hoursMinutes(-60), "0h 00m")
+        XCTAssertEqual(Format.signedDuration(33 * 60), "+33m")
+        XCTAssertEqual(Format.signedDuration(-12 * 60), "\u{2212}12m")
+        XCTAssertEqual(Format.signedDuration(65 * 60), "+1h 05m")
+        XCTAssertEqual(Format.signedDuration(0), "+0m")
+    }
+
+    func testNumbers() {
+        XCTAssertEqual(Format.number(11.64, digits: 1, locale: posix), "11.6")
+        XCTAssertEqual(Format.signed(-2, locale: posix), "\u{2212}2")
+        XCTAssertEqual(Format.signed(0.3, digits: 1, locale: posix), "+0.3")
+        XCTAssertEqual(Format.signed(-0.04, digits: 1, locale: posix), "0.0")
+    }
+
+    func testClocks() {
+        XCTAssertEqual(Format.clock(TestCalendar.date(2026, 11, 27, 23, 42), calendar: TestCalendar.utc), "23:42")
+        XCTAssertEqual(Format.clock(minutesAfterNoon: 678), "23:18")
+        XCTAssertEqual(Format.clock(minutesAfterNoon: 780), "01:00")
+        XCTAssertEqual(Format.clock(minutesAfterNoon: -30), "11:30")
+        XCTAssertEqual(Format.elapsed(28 * 60 + 40), "28:40")
+        XCTAssertEqual(Format.elapsed(3_725), "1:02:05")
+        XCTAssertEqual(Format.pace(seconds: 1_655, metres: 5_000), "5:31")
+        XCTAssertNil(Format.pace(seconds: 600, metres: 0))
+    }
+
+    func testActivityNames() {
+        XCTAssertEqual(Format.activity(37), "Run")
+        XCTAssertEqual(Format.activity(50), "Strength")
+        XCTAssertEqual(Format.activity(9_999), "Workout")
+    }
+}

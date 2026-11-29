@@ -1,0 +1,46 @@
+import XCTest
+@testable import FlowState
+
+final class ScreenModelTests: XCTestCase {
+    private let calendar = TestCalendar.utc
+    /// A Saturday.
+    private let today = Day(year: 2026, month: 11, day: 28)
+    private let thirty = Profile(birthday: Day(year: 1996, month: 6, day: 1), sex: .male)
+
+    func testWaitingSummaryShowsHistoryFilling() {
+        let summary = ScoreSummary.waiting(.recovery, .calibrating("nights of HRV", have: 3, need: 14))
+        XCTAssertFalse(summary.isReady)
+        XCTAssertEqual(summary.text, "3/14")
+        XCTAssertEqual(summary.unit, "nights")
+        XCTAssertEqual(summary.fraction, 3.0 / 14, accuracy: 1e-9)
+        XCTAssertEqual(summary.tone, .muted)
+        XCTAssertEqual(ScoreSummary.unit("minutes of heart rate"), "min")
+    }
+
+    func testRecoveryWithoutHistoryIsNotAScore() {
+        let model = RecoveryModel.make(history: [], today: today, calendar: calendar)
+        XCTAssertFalse(model.summary.isReady)
+        XCTAssertTrue(model.drivers.isEmpty)
+    }
+
+    func testStrainWeekFollowsTheChosenFirstDay() {
+        let history = ScoreHistory([], calendar: calendar)
+        let monday = StrainModel.week(history: history, profile: thirty, today: today, weekday: 2, calendar: calendar)
+        XCTAssertEqual(monday.map(\.day).first, Day(year: 2026, month: 11, day: 23))
+        XCTAssertEqual(monday.firstIndex { $0.isToday }, 5)
+        XCTAssertEqual(monday[5].label, "Today")
+
+        let sunday = StrainModel.week(history: history, profile: thirty, today: today, weekday: 1, calendar: calendar)
+        XCTAssertEqual(sunday.map(\.day).first, Day(year: 2026, month: 11, day: 22))
+        XCTAssertEqual(sunday.firstIndex { $0.isToday }, 6)
+    }
+
+    func testSleepNeedIsForTonightAndCountsTodaysNap() {
+        let start = TestCalendar.date(2026, 11, 27, 23, 30)
+        let inputs = [storedDay(today, sleep: night(start: start, asleepHours: 7), napSeconds: 1_800)]
+        let model = SleepModel.make(history: inputs, profile: thirty, today: today, target: 8 * 3_600, calendar: calendar)
+        XCTAssertEqual(model.need.naps, 1_800)
+        XCTAssertEqual(model.need.target, 8 * 3_600)
+        XCTAssertEqual(model.bedtimes.map(\.isLast), [true])
+    }
+}

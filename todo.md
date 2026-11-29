@@ -66,10 +66,15 @@ accepted mockup ideas.
   (commit `6a51d9f`, run `46265967795`, 118 tests green, artifact `flowstate-ipa-5`).
 - [ ] With the Watch: the scores' waiting states clear on schedule (14 nights, 7 quiet days)
   and the 10 min heart-rate cover holds on Akshat's Watch.
-- [ ] Today, Recovery, Strain, Sleep screens.
+- [x] Today, Recovery, Strain, Sleep screens in 0.5.0, in the accepted look: the dock with
+  placeholder Train, Food, Body and Trends tabs, the probe as Today's diagnostics sheet, and the
+  week's first day (Monday by default) and sleep target read from stored preferences.
+- [ ] With the Watch: the four screens read right on the phone (rings, charts, waiting states).
+- [ ] Today's records and milestones and streaks: built after the Workouts, Lifts and Food
+  screens that feed them.
 - [ ] Workouts imported from Apple's Workout app.
 - [ ] Food diary with barcode lookup and Health write-back, with the maintenance estimate beside
-  the goal.
+  the goal, and the weekly calorie bank (its engine, and its row on Today's food card).
 - [ ] Lift log.
 - [ ] Body and Progress.
 - [ ] Trends.

@@ -60,12 +60,8 @@ struct SleepScore: Equatable {
             return .waiting(.missing("a main sleep recorded by the Watch"))
         }
         let calendar = history.calendar
-        let debt = history.prior(debtNights, before: day).compactMap(\.sleep)
-            .reduce(0) { $0 + max(0, target - $1.asleepSeconds) }
-        let naps = history[day.adding(days: -1, calendar: calendar)]?.napSeconds ?? 0
-        let range = needRange(age: profile.age(on: day))
-        let need = min(range.upperBound * 3600, max(range.lowerBound * 3600, target + debt / 4 - naps))
-        let duration = 50 * min(1, night.asleepSeconds / need)
+        let need = need(day, history: history, profile: profile, target: target)
+        let duration = 50 * min(1, night.asleepSeconds / need.need)
 
         let onsets = history.prior(consistencyNights, before: day).compactMap(\.sleep)
             .map { onsetMinutes($0.start, calendar: calendar) }
@@ -81,7 +77,19 @@ struct SleepScore: Equatable {
             consistencyNightCount: onsets.count,
             onsetOffset: offset,
             interruptions: interruptions,
-            need: Need(target: target, debt: debt, naps: naps, need: need)
+            need: need
         ))
+    }
+
+    /// The need for the night that ends on `day`: the target, plus a quarter of the shortfall
+    /// over the 7 nights before, minus the naps of the day before, inside the age range.
+    static func need(_ day: Day, history: ScoreHistory, profile: Profile, target: TimeInterval) -> Need {
+        let calendar = history.calendar
+        let debt = history.prior(debtNights, before: day).compactMap(\.sleep)
+            .reduce(0) { $0 + max(0, target - $1.asleepSeconds) }
+        let naps = history[day.adding(days: -1, calendar: calendar)]?.napSeconds ?? 0
+        let range = needRange(age: profile.age(on: day))
+        let need = min(range.upperBound * 3600, max(range.lowerBound * 3600, target + debt / 4 - naps))
+        return Need(target: target, debt: debt, naps: naps, need: need)
     }
 }

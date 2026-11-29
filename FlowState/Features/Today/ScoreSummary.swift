@@ -1,0 +1,79 @@
+import Foundation
+
+/// What one score's ring says: the value when ready, or how far its history has filled, or
+/// what it needs. Nothing is shown as a score without enough data.
+struct ScoreSummary: Equatable {
+    enum Kind: String { case recovery = "Recovery", strain = "Strain", sleep = "Sleep" }
+
+    let kind: Kind
+    let isReady: Bool
+    /// The ring's fill, 0–1.
+    let fraction: Double
+    let text: String
+    let unit: String
+    let sub: String
+    let tone: Tone
+
+    static func waiting(_ kind: Kind, _ reason: Waiting) -> ScoreSummary {
+        switch reason {
+        case .calibrating(let what, let have, let need):
+            ScoreSummary(kind: kind, isReady: false, fraction: need > 0 ? Double(have) / Double(need) : 0,
+                         text: "\(have)/\(need)", unit: unit(what), sub: what, tone: .muted)
+        case .missing:
+            ScoreSummary(kind: kind, isReady: false, fraction: 0, text: "—", unit: "", sub: reason.text, tone: .muted)
+        }
+    }
+
+    /// The ring's unit for a filling history: "nights", "days" or "min".
+    static func unit(_ what: String) -> String {
+        let text = what.lowercased()
+        if text.contains("night") { return "nights" }
+        if text.contains("minute") { return "min" }
+        return "days"
+    }
+
+    static func recovery(_ outcome: ScoreOutcome<Recovery>) -> ScoreSummary {
+        let recovery: Recovery
+        switch outcome {
+        case .waiting(let reason): return waiting(.recovery, reason)
+        case .ready(let value): recovery = value
+        }
+        return ScoreSummary(kind: .recovery, isReady: true, fraction: recovery.score / 100,
+                            text: Format.number(recovery.score), unit: "", sub: bandText(recovery.band, short: true),
+                            tone: .band(recovery.band))
+    }
+
+    static func strain(_ outcome: ScoreOutcome<Strain>) -> ScoreSummary {
+        let strain: Strain
+        switch outcome {
+        case .waiting(let reason): return waiting(.strain, reason)
+        case .ready(let value): strain = value
+        }
+        let parts = strain.workouts.prefix(2).map { "\(Format.activity($0.record.activity)) \(Format.number($0.strain, digits: 1))" }
+        let sub = parts.isEmpty ? "\(strain.measuredMinutes) min measured" : parts.joined(separator: " · ")
+        return ScoreSummary(kind: .strain, isReady: true, fraction: strain.strain / 21,
+                            text: Format.number(strain.strain, digits: 1), unit: "of 21", sub: sub, tone: .strain)
+    }
+
+    static func sleep(_ outcome: ScoreOutcome<SleepScore>, asleep: TimeInterval?) -> ScoreSummary {
+        let sleep: SleepScore
+        switch outcome {
+        case .waiting(let reason): return waiting(.sleep, reason)
+        case .ready(let value): sleep = value
+        }
+        let sub = sleep.consistency == nil
+            ? "Out of 70 for now"
+            : "\(Format.hoursMinutes(asleep ?? 0)) of \(Format.hoursMinutes(sleep.need.need))"
+        return ScoreSummary(kind: .sleep, isReady: true, fraction: sleep.score / 100,
+                            text: Format.number(sleep.score), unit: "", sub: sub, tone: .sleep)
+    }
+
+    static func bandText(_ band: Recovery.Band, short: Bool = false) -> String {
+        let range = short ? "normal range" : "your normal range"
+        switch band {
+        case .green: return "Above \(range)"
+        case .yellow: return "In \(range)"
+        case .red: return "Below \(range)"
+        }
+    }
+}

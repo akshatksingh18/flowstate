@@ -69,7 +69,7 @@ Accepted by Akshat from the phase 3 mockups (the "Accepted" look in
 
 ## Code map
 
-Dependencies point down: screens → `Food/`, `Lifts/`, `Body/`, `Scores/` → `Health/`, `Store/` →
+Dependencies point down: screens (`Features/`) → `Food/`, `Lifts/`, `Body/`, `Scores/` → `Health/`, `Store/` →
 Foundation. In each domain, `*Models.swift` holds the values, `*Log.swift` the stored operations
 and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 `Tests/<Area>Tests.swift`.
@@ -96,7 +96,11 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Weight, measurements, photos, goal phases | `Body/BodyModels.swift`, `BodyLog.swift` |
 | Seven-day mean, week blocks, change, phase in force | `Body/BodyProgress.swift` |
 | Photo re-encoding and metadata stripping | `Body/ProgressPhotoEncoder.swift` |
-| The diagnostic screen | `Probe/`, until phase 3 screens replace it with `Features/<screen>/` |
+| Owned data the screens read (preferences, today's food, the weight); the week's first day, sleep target, bank spread | `App/ScreenData.swift`, `Store/Preferences.swift` |
+| Colours, type, panels, rings, meters, charts, number and time wording | `Features/Design/` (`Theme`, `Tone`, `Panel`, `Ring`, `Charts`, `Format`) |
+| Tabs, the floating dock, pages still to come | `Features/Root/` |
+| A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Today, Recovery, Strain, Sleep) |
+| The diagnostic screen, opened from Today's gear | `Probe/` |
 
 ## Sync and storage
 

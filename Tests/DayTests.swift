@@ -20,6 +20,14 @@ final class DayTests: XCTestCase {
         XCTAssertLessThan(end, Day(year: 2026, month: 12, day: 1))
     }
 
+    func testWeekStartIsTheLatestChosenWeekday() {
+        let saturday = Day(year: 2026, month: 11, day: 28)
+        XCTAssertEqual(saturday.weekStart(weekday: 2, calendar: calendar), Day(year: 2026, month: 11, day: 23))
+        XCTAssertEqual(saturday.weekStart(weekday: 1, calendar: calendar), Day(year: 2026, month: 11, day: 22))
+        XCTAssertEqual(saturday.weekStart(weekday: 7, calendar: calendar), saturday)
+        XCTAssertEqual(Day(year: 2026, month: 12, day: 1).weekStart(weekday: 2, calendar: calendar), Day(year: 2026, month: 11, day: 30))
+    }
+
     func testReadWindowStartsAtNoonTheDayBefore() {
         let window = Day(year: 2026, month: 11, day: 28).readWindow(calendar: calendar)
         XCTAssertEqual(window.start, date(27, 12))

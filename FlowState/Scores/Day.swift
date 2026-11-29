@@ -42,6 +42,13 @@ struct Day: Hashable, Comparable, Codable, CustomStringConvertible {
         return DateInterval(start: start, end: adding(days: 1, calendar: calendar).start(calendar: calendar))
     }
 
+    /// The latest day on or before this one that falls on `weekday` (1 Sunday ... 7 Saturday):
+    /// the first day of its week.
+    func weekStart(weekday: Int, calendar: Calendar = .current) -> Day {
+        let current = calendar.component(.weekday, from: start(calendar: calendar))
+        return adding(days: -((current - weekday + 7) % 7), calendar: calendar)
+    }
+
     static func < (lhs: Day, rhs: Day) -> Bool { lhs.key < rhs.key }
 
     /// The days whose summary a sample can change: every day it touches, plus the next day when

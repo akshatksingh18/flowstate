@@ -1,0 +1,58 @@
+import SwiftUI
+
+/// The app's five tabs.
+enum AppTab: String, CaseIterable, Identifiable {
+    case today = "Today"
+    case train = "Train"
+    case food = "Food"
+    case body = "Body"
+    case trends = "Trends"
+
+    var id: String { rawValue }
+
+    var symbol: String {
+        switch self {
+        case .today: "sun.max"
+        case .train: "dumbbell"
+        case .food: "fork.knife"
+        case .body: "figure"
+        case .trends: "chart.line.uptrend.xyaxis"
+        }
+    }
+}
+
+/// The floating tab dock at the bottom of every page.
+struct Dock: View {
+    @Binding var selection: AppTab
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(AppTab.allCases) { tab in
+                let selected = tab == selection
+                Button {
+                    selection = tab
+                } label: {
+                    VStack(spacing: 3) {
+                        Image(systemName: tab.symbol).font(.system(size: 18, weight: .medium))
+                        Text(tab.rawValue).font(.system(size: 10.5, weight: .medium))
+                    }
+                    .foregroundStyle(selected ? Theme.accent : Theme.text2)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .background(Capsule().fill(selected ? Theme.accent.opacity(0.14) : .clear))
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(tab.rawValue)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }
+        .padding(6)
+        .background(
+            Capsule().fill(.ultraThinMaterial)
+                .overlay(Capsule().fill(Theme.surface.opacity(0.6)))
+                .overlay(Capsule().strokeBorder(Theme.edge, lineWidth: 1))
+        )
+        .padding(.horizontal, Theme.gutter)
+        .padding(.bottom, 4)
+    }
+}

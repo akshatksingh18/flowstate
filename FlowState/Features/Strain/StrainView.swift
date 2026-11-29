@@ -1,0 +1,120 @@
+import Charts
+import SwiftUI
+
+/// Strain: the day's score, its heart rate against the quiet level, workouts, anchors and the week.
+struct StrainView: View {
+    let sync: HealthSync
+    let data: ScreenData
+
+    @State private var model: StrainModel?
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                if let model { content(model) } else { ProgressView().frame(maxWidth: .infinity).padding(.top, 80) }
+            }
+            .padding(.horizontal, Theme.gutter)
+            .padding(.bottom, 24)
+        }
+        .flowPage()
+        .navigationTitle("Strain")
+        .navigationBarTitleDisplayMode(.inline)
+        .task(id: sync.revision) {
+            model = StrainModel.make(history: sync.history, profile: sync.profile, today: Day(.now), weekday: data.preferences.weekday)
+        }
+    }
+
+    @ViewBuilder
+    private func content(_ model: StrainModel) -> some View {
+        let summary = model.summary
+        HeroPanel(fraction: summary.fraction, tone: summary.tone, text: summary.text,
+                  unit: summary.unit, title: model.headline, sub: model.explanation)
+
+        if model.heartRate.count >= 2 {
+            Panel("Heart rate today", footer: footer(model)) { heartRateChart(model) }
+        }
+
+        if !model.workouts.isEmpty {
+            RowsPanel("Workouts", trailing: "strain",
+                      footer: "A day's strain is not the sum of its workouts: loads add, the scale doesn't.",
+                      items: model.workouts.map { line in
+                          RowItem(line.label, sub: line.sub, value: line.strain.map { Format.number($0, digits: 1) } ?? "—",
+                                  viz: AnyView(MeterBar(fraction: (line.strain ?? 0) / 21, color: Theme.strain, width: 60)))
+                      })
+        }
+
+        RowsPanel("Anchors", items: model.anchors.map {
+            RowItem($0.label, sub: $0.sub, value: $0.value, unit: $0.unit.isEmpty ? nil : $0.unit)
+        })
+
+        if model.week.contains(where: { $0.strain != nil }) {
+            Panel("This week") {
+                DailyBarChart(bars: model.week.map { day in
+                    DailyBarChart.Bar(id: day.day.key, label: day.label, value: day.strain ?? 0, color: Theme.strain)
+                }, maximum: 21)
+            }
+        }
+
+        if let load = model.weekLoad {
+            Panel("This week against your usual",
+                  footer: "This week's summed load so far against the same days of your last \(load.weeks) week\(load.weeks == 1 ? "" : "s"). Load totals add; the 0–21 scale doesn't.") {
+                let top = max(load.thisWeek, load.usual)
+                Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 8) {
+                    GridRow {
+                        Text("This week").font(.system(size: 13))
+                        MeterBar(fraction: load.thisWeek / top, color: Theme.strain, width: 150, height: 8)
+                        Text("\(Format.number(load.ratio * 100))%").font(Theme.number(13))
+                    }
+                    GridRow {
+                        Text("Usual week").font(.system(size: 13))
+                        MeterBar(fraction: load.usual / top, color: Theme.text2, width: 150, height: 8)
+                        Text("\(load.weeks)-week mean").font(.system(size: 12)).foregroundStyle(Theme.text2)
+                    }
+                }
+            }
+        }
+    }
+
+    private func footer(_ model: StrainModel) -> String {
+        var parts: [String] = []
+        if !model.workoutSpans.isEmpty { parts.append("Shaded: workouts.") }
+        if let quiet = model.quietHeartRate {
+            parts.append("Dashed: your quiet waking level (\(Format.number(quiet)) bpm). Only minutes above it add load.")
+        }
+        return parts.isEmpty ? "Waking heart rate, 5-minute means." : parts.joined(separator: " ")
+    }
+
+    private func heartRateChart(_ model: StrainModel) -> some View {
+        Chart {
+            ForEach(model.workoutSpans.indices, id: \.self) { index in
+                let span = model.workoutSpans[index]
+                RectangleMark(xStart: .value("Start", span.lowerBound), xEnd: .value("End", span.upperBound))
+                    .foregroundStyle(Theme.strain.opacity(0.15))
+            }
+            if let quiet = model.quietHeartRate {
+                RuleMark(y: .value("Quiet", quiet))
+                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                    .foregroundStyle(Theme.text2)
+            }
+            ForEach(model.heartRate, id: \.minute) { point in
+                LineMark(x: .value("Time", point.minute), y: .value("bpm", point.bpm))
+                    .lineStyle(StrokeStyle(lineWidth: 1.6))
+                    .foregroundStyle(Theme.strain)
+            }
+        }
+        .chartXScale(domain: (model.heartRate.first?.minute ?? 0)...(model.heartRate.last?.minute ?? 1440))
+        .chartYScale(domain: .automatic(includesZero: false))
+        .chartXAxis {
+            AxisMarks(values: Array(stride(from: 0, through: 1440, by: 240))) { value in
+                AxisGridLine().foregroundStyle(Theme.line)
+                AxisValueLabel {
+                    if let minute = value.as(Int.self) {
+                        Text(String(format: "%02d:00", minute / 60)).font(.system(size: 10)).foregroundStyle(Theme.text2)
+                    }
+                }
+            }
+        }
+        .chartYAxis { valueAxis() }
+        .frame(height: 160)
+    }
+}

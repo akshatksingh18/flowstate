@@ -8,10 +8,15 @@ struct FlowStateApp: App {
     @Environment(\.scenePhase) private var scenePhase
     private let probe = HealthProbe.shared
     private let sync = HealthSync.shared
+    @State private var data = ScreenData(container: AppStore.container, storeError: AppStore.error)
+
+    init() {
+        Theme.applyNavigationBar()
+    }
 
     var body: some Scene {
         WindowGroup {
-            ProbeView(probe: probe, sync: sync, storeError: AppStore.error)
+            RootView(sync: sync, data: data)
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }

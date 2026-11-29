@@ -5,11 +5,11 @@ Apple Health (HealthKit). The app adds what Apple's own apps don't have: a food 
 body tracking and Progress, plus its own Recovery, Strain and Sleep scores computed from the Watch
 data. No backend, account, telemetry or LLM calls.
 
-**Status:** Phase 2 foundations. 0.2.0 (build 2) added Health sync, per-day inputs and the
-encrypted backup engine; 0.3.0 (build 3) adds the owned-data engines (food diary and barcode
-lookup, lift log, body tracking, Health write-back); 0.4.0 (build 4) codes the accepted
-Recovery, Strain, Sleep and maintenance formulas, shown only on the probe. The design is
-accepted (architecture.md); no screens are built yet. Build 1 is installed (Impactor, HealthKit
+**Status:** Phase 4 features. 0.2.0 (build 2) added Health sync, per-day inputs and the
+encrypted backup engine; 0.3.0 (build 3) the owned-data engines (food diary and barcode lookup,
+lift log, body tracking, Health write-back); 0.4.0 (build 4) the accepted Recovery, Strain, Sleep
+and maintenance formulas; 0.5.0 (build 5) the first screens in the accepted design (Today,
+Recovery, Strain, Sleep, the dock; other tabs are placeholders). Build 1 is installed (Impactor, HealthKit
 granted). The phase 1 gate waits on the Watch (todo.md).
 
 ## Files
@@ -31,7 +31,8 @@ granted). The phase 1 gate waits on the Watch (todo.md).
   Xcode project from it; never commit a generated `.xcodeproj`.
 - `FlowState/` — app source: `App/`, `Health/` (HealthKit reads, sync, write-back), `Scores/`
   (pure daily-input and score math), `Food/`, `Lifts/`, `Body/` (owned data and its rules), `Store/`
-  (SwiftData, backup), `Probe/` (diagnostic screen); where each change goes is the
+  (SwiftData, backup, preferences), `Features/` (design system and screens), `Probe/` (diagnostic
+  screen); where each change goes is the
   [code map](architecture.md#code-map). `Support/FlowState.entitlements` — HealthKit
   capabilities, applied by the CI ad-hoc signature.
 - `Tests/` — unit tests, run on the simulator in CI.

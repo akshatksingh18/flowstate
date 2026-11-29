@@ -1,0 +1,158 @@
+import SwiftUI
+
+/// Today: the three scores, what they still need, the Watch's latest values, food and workouts.
+struct TodayView: View {
+    let sync: HealthSync
+    let data: ScreenData
+    let openDiagnostics: () -> Void
+
+    @State private var model: TodayModel?
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    if let model {
+                        scores(model)
+                        if !model.learning.isEmpty { learning(model) }
+                        watch(model)
+                        food(model.food)
+                        if !model.workouts.isEmpty { workouts(model) }
+                    } else {
+                        ProgressView().frame(maxWidth: .infinity).padding(.top, 80)
+                    }
+                    if let error = data.error {
+                        Text(error).font(.caption).foregroundStyle(Theme.red)
+                    }
+                }
+                .padding(.horizontal, Theme.gutter)
+                .padding(.bottom, 24)
+            }
+            .flowPage()
+            .navigationTitle("Today")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(action: openDiagnostics) { Image(systemName: "gearshape") }
+                        .accessibilityLabel("Diagnostics")
+                }
+            }
+            .navigationDestination(for: ScoreSummary.Kind.self) { kind in
+                switch kind {
+                case .recovery: RecoveryView(sync: sync)
+                case .strain: StrainView(sync: sync, data: data)
+                case .sleep: SleepView(sync: sync, data: data)
+                }
+            }
+            .refreshable { await sync.sync(reason: "pulled to refresh") }
+            .task(id: sync.revision) { reload() }
+        }
+    }
+
+    private func reload() {
+        let today = Day(.now)
+        model = TodayModel.make(
+            history: sync.history, profile: sync.profile, today: today,
+            sleepTarget: data.preferences.sleepTarget, food: data.food(on: today, profile: sync.profile, history: sync.history)
+        )
+    }
+
+    private func scores(_ model: TodayModel) -> some View {
+        Panel {
+            HStack(alignment: .top, spacing: 8) {
+                ForEach(model.scores, id: \.kind) { score in
+                    NavigationLink(value: score.kind) {
+                        VStack(spacing: 6) {
+                            ScoreRing(fraction: score.fraction, color: Theme.color(score.tone), size: 90, text: score.text, sub: score.unit)
+                            Text(score.kind.rawValue).font(.system(size: 14, weight: .semibold))
+                            Text(score.sub).font(.system(size: 11.5)).foregroundStyle(Theme.text2)
+                                .multilineTextAlignment(.center).lineLimit(2)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Opens \(score.kind.rawValue)")
+                }
+            }
+        }
+    }
+
+    private func learning(_ model: TodayModel) -> some View {
+        RowsPanel("Getting to know you", items: model.learning.map { item in
+            RowItem(item.label, sub: item.sub, value: "\(item.have)/\(item.need)",
+                    viz: AnyView(MeterBar(fraction: Double(item.have) / Double(max(1, item.need)), color: Theme.color(item.tone))))
+        })
+    }
+
+    @ViewBuilder
+    private func watch(_ model: TodayModel) -> some View {
+        if model.watch.isEmpty {
+            Panel("From your Watch") {
+                Text("Nothing from the Watch today yet. Values appear after the next sync.")
+                    .font(.system(size: 14)).foregroundStyle(Theme.text2)
+            }
+        } else {
+            RowsPanel("From your Watch", items: model.watch.map { tile in
+                RowItem(tile.label, sub: tile.sub, value: tile.value, unit: tile.unit.isEmpty ? nil : tile.unit,
+                        viz: tile.trend.count >= 2 ? AnyView(Sparkline(values: tile.trend, color: Theme.color(tile.tone))) : nil)
+            })
+        }
+    }
+
+    private func food(_ food: FoodToday) -> some View {
+        let goal = food.goal?.energy
+        let eaten = food.eaten.energy ?? 0
+        let footer = food.maintenance.map { "Maintenance estimate \(Format.number($0)) kcal, labelled as an estimate on Food." }
+        return Panel("Food today", footer: footer) {
+            if food.entryCount == 0 && goal == nil {
+                Text("Nothing logged yet. The food diary comes with the Food tab.")
+                    .font(.system(size: 14)).foregroundStyle(Theme.text2)
+            } else {
+                HStack(spacing: 14) {
+                    let left = goal.map { $0 - eaten }
+                    ScoreRing(fraction: goal.map { $0 > 0 ? eaten / $0 : 0 } ?? 0, color: Theme.accent, size: 66,
+                              text: left.map { Format.number(max(0, $0)) } ?? Format.number(eaten))
+                    VStack(alignment: .leading, spacing: 4) {
+                        if let left {
+                            Text(left >= 0 ? "\(Format.number(left)) kcal left" : "\(Format.number(-left)) kcal over")
+                                .font(.system(size: 15, weight: .semibold))
+                            Text("\(Format.number(eaten)) eaten of \(Format.number(goal ?? 0)) goal")
+                                .font(.system(size: 12.5)).foregroundStyle(Theme.text2)
+                        } else {
+                            Text("\(Format.number(eaten)) kcal eaten").font(.system(size: 15, weight: .semibold))
+                            Text("No calorie goal set").font(.system(size: 12.5)).foregroundStyle(Theme.text2)
+                        }
+                        macros(food)
+                    }
+                }
+            }
+        }
+    }
+
+    private func macros(_ food: FoodToday) -> some View {
+        let rows: [(String, Double?, Double?)] = [
+            ("Protein", food.eaten.protein, food.goal?.protein),
+            ("Carbs", food.eaten.carbs, food.goal?.carbs),
+            ("Fat", food.eaten.fat, food.goal?.fat),
+        ]
+        return Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 5) {
+            ForEach(rows.indices, id: \.self) { index in
+                let (name, eaten, goal) = rows[index]
+                GridRow {
+                    Text(name).font(.system(size: 12.5))
+                    MeterBar(fraction: goal.map { $0 > 0 ? (eaten ?? 0) / $0 : 0 } ?? 0, color: Theme.accent, width: 100, height: 5)
+                    Text("\(Format.number(eaten ?? 0))\(goal.map { "/\(Format.number($0))" } ?? "") g")
+                        .font(Theme.number(12, weight: .regular)).foregroundStyle(Theme.text2)
+                }
+            }
+        }
+        .padding(.top, 4)
+    }
+
+    private func workouts(_ model: TodayModel) -> some View {
+        RowsPanel("Workouts today", trailing: "strain", items: model.workouts.map { line in
+            RowItem(line.label, sub: line.sub, value: line.strain.map { Format.number($0, digits: 1) } ?? "—",
+                    viz: AnyView(MeterBar(fraction: (line.strain ?? 0) / 21, color: Theme.strain, width: 50)))
+        })
+    }
+}

@@ -43,8 +43,7 @@ enum BodyProgress {
     }
 
     static func blockStart(_ day: Day, weekday: Int, calendar: Calendar = .current) -> Day {
-        let current = calendar.component(.weekday, from: day.start(calendar: calendar))
-        return day.adding(days: -((current - weekday + 7) % 7), calendar: calendar)
+        day.weekStart(weekday: weekday, calendar: calendar)
     }
 
     /// A site's change since the latest earlier session that measured it.

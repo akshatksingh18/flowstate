@@ -19,6 +19,8 @@ final class HealthSync {
     private(set) var history: [DailyInputs] = []
     private(set) var profile = Profile()
     private(set) var isSyncing = false
+    /// Rises every time `history` reloads, so screens recompute only then.
+    private(set) var revision = 0
 
     private let store = HealthCatalog.store
     private let state = SyncState()
@@ -137,5 +139,6 @@ final class HealthSync {
     private func loadHistory() {
         guard let container else { return }
         history = (try? SummaryStore(context: container.mainContext).recent(limit: ScoreHistory.span)) ?? []
+        revision += 1
     }
 }
