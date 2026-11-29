@@ -5,9 +5,9 @@ Apple Health (HealthKit). The app adds what Apple's own apps don't have: a food 
 body tracking and Progress, plus its own Recovery, Strain and Sleep scores computed from the Watch
 data. No backend, account, telemetry or LLM calls.
 
-**Status:** Phase 1. The HealthKit probe (0.1.0, build 1), signed by Impactor, is installed with
-HealthKit granted; the rest of the gate (Watch reads, write test, refresh) is open (todo.md
-phase 1); mockups follow.
+**Status:** Phase 2 foundations. 0.2.0 (build 2) adds Health sync with background delivery,
+per-day inputs in SwiftData and the encrypted backup engine; build 1 is installed (Impactor,
+HealthKit granted). The phase 1 gate waits on the Watch (todo.md); mockups follow.
 
 ## Files
 
@@ -23,9 +23,10 @@ phase 1); mockups follow.
 - `README.md` — public overview.
 - `project.yml` — XcodeGen spec: targets, bundle ID, version, Info.plist keys. CI generates the
   Xcode project from it; never commit a generated `.xcodeproj`.
-- `FlowState/` — app source: `App/` (entry), `Health/` (HealthKit access), `Probe/` (the phase 1
-  diagnostic screen, profile and launch log). `Support/FlowState.entitlements` — HealthKit
-  capabilities, applied by the CI ad-hoc signature.
+- `FlowState/` — app source: `App/`, `Health/` (HealthKit reads and sync), `Scores/` (pure
+  daily-input math), `Store/` (SwiftData, backup), `Probe/` (diagnostic screen); layout in
+  `architecture.md`. `Support/FlowState.entitlements` — HealthKit capabilities, applied by the
+  CI ad-hoc signature.
 - `Tests/` — unit tests, run on the simulator in CI.
 - `scripts/check-app.py` — bundle and IPA check (identity, usage strings, exact entitlements, no
   profile or extensions); runs in CI.

@@ -2,7 +2,7 @@
 
 Phases run in order; each ends at a gate Akshat confirms.
 
-## 1. HealthKit sideload probe (current)
+## 1. HealthKit sideload probe (gate open, waits on the Watch)
 
 The make-or-break check. Apple's supported-capabilities table lists HealthKit for the free Apple
 Developer membership; the question is which free signer enables it on the App ID.
@@ -24,12 +24,20 @@ Developer membership; the question is which free signer enables it on the App ID
 - [ ] If the gate still fails: the paid Apple Developer Program (one-year profiles), bought by
   Akshat.
 
-## 2. Foundations
+## 2. Foundations (current, alongside the phase 1 gate)
 
-- [ ] Settle the open decisions below that block code (storage, project generator).
-- [ ] Source layout, HealthKit access layer, score engine skeleton with unit tests, CI with tests,
-  simulator screenshots and the IPA build.
-- [ ] Encrypted export/restore to Files, before any daily-use install.
+- [x] Decisions that block code: SwiftData, XcodeGen in CI, iOS 26 with computed RMSSD
+  ([architecture.md](architecture.md)).
+- [x] 0.2.0 (build 2): source layout, Health sync with background delivery, per-day daily inputs
+  (sleep nights, overnight RMSSD and vitals, activity) in a versioned SwiftData store, the probe
+  screen showing sync state and stored days, 51 unit tests green in CI (commit `29b7925`, run
+  `46214371992`, artifact `flowstate-ipa-3`).
+- [x] Encrypted export/restore engine, tested; its Files picker comes with the designed Settings
+  screen (phase 3), before any daily-use install.
+- [ ] Install 0.2.0 with Impactor and allow the new Health types ([setup.md](setup.md#probe-test)).
+- [ ] With the Watch: real nights fill the daily inputs; sleep totals match Apple's Health app
+  and overnight RMSSD is plausible next to Apple's SDNN.
+- [ ] Simulator screenshots in CI, once there are designed screens.
 
 ## 3. Design
 
@@ -54,14 +62,8 @@ Developer membership; the question is which free signer enables it on the App ID
 
 ## Open decisions
 
-- **Storage** for food, lifts and body: SwiftData (native, no dependency; recommended) or SQLite.
-- **Project generator:** XcodeGen in CI is in use from phase 1 (the recommended option, the same
-  pinned setup as AkshatOS); a checked-in Xcode project stays the alternative until Akshat
-  confirms.
 - **Maintenance calories:** keep WHOOP's conservative Budget (resting + steps + runs +
   digestion), or use Apple's active plus basal energy, or show both.
 - **Lift log in Health:** save each lift session as a strength workout in Apple Health or keep it
   in-app only.
-- **Minimum iOS:** iOS 27 only (RMSSD type, if it exists) or also iOS 26. The probe targets
-  iOS 26.0 because CI builds with Xcode 26.6.
 - **Design direction:** chosen in phase 3.

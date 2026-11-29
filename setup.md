@@ -1,13 +1,13 @@
 # Setup
 
-The phase 1 probe builds in CI. Signed by Impactor it is installed with HealthKit granted;
+0.2.0 (build 2) builds in CI. Signed by Impactor, build 1 is installed with HealthKit granted;
 Sideloadly signing gets no HealthKit.
 
 ## Identity
 
 - Display name `FlowState`. Source bundle ID `com.akshat.personal.flowstate`. The signer may add a
   team suffix at signing. Record the final signed ID only in local, untracked notes.
-- Version starts at `0.1.0` (build `1`). Every new IPA gets a new build number.
+- Version `0.2.0` (build `2`). Every new IPA gets a new build number.
 
 ## Toolchain
 
@@ -53,11 +53,13 @@ Sideloadly signing gets no HealthKit.
 
 ## Probe test
 
-1. Delete the Sideloadly-signed FlowState from the phone and remove its Sideloadly automatic
-   refresh, so the third slot is free again.
-2. In Impactor, sign in with the Apple ID and install the same cached FlowState IPA.
-3. Open FlowState. Under Signing, note whether HealthKit and background delivery are granted.
-4. Tap Request Health access and allow everything; the values appear under Latest values.
+1. In Impactor, install the newest IPA over the installed FlowState with the same Apple ID; the
+   app keeps its data.
+2. Open FlowState. Under Signing, HealthKit and background delivery are granted and Build shows
+   the new version.
+3. Tap Request Health access and allow everything: 0.2.0 asks for more types than build 1.
+4. Under Sync, Background delivery reads Registered for 13 types and Status shows synced days;
+   Daily inputs lists the stored days (steps and energy only until the Watch is worn).
 5. Tap the write test: it saves a 70 kg weight, reads it back and deletes it.
 6. Re-sign it from Impactor before the seven days run out. Afterwards, First launch keeps its
    date and the Background wakes count has risen.

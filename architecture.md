@@ -12,6 +12,9 @@ How FlowState is built and why. Accepted decisions are marked; open ones live in
   link. Apple's Workout app already records runs and walks.
 - **Fresh repository** (accepted). WHOOP stays untouched as the fallback. A fork would mean
   deleting almost all of it (Flutter, WHOOP band Bluetooth stack), so there is nothing to reuse.
+- **XcodeGen in CI** (accepted): `project.yml` is the project; no `.xcodeproj` is committed.
+- **iOS 26.0 minimum** (accepted), since CI builds with Xcode 26.6. RMSSD is computed from the
+  Watch's beat-to-beat series rather than waiting for an Apple RMSSD type.
 
 ## Data ownership
 
@@ -25,6 +28,7 @@ How FlowState is built and why. Accepted decisions are marked; open ones live in
 | Body weight | FlowState | Written to Apple Health (accepted) |
 | Measurements, progress photos | FlowState | Stay in the app |
 | Lift log (sets, reps, load, rest) | FlowState | Optionally saved as a strength workout in Health (open) |
+| Daily inputs (one digest per day of the Health values the scores use) | FlowState | Computed, versioned, recomputable from Health |
 | Recovery, Strain, Sleep scores and their baselines | FlowState | Computed, versioned, recomputable from Health |
 
 - **Scores are our own** (accepted). Apple shows raw measurements plus its own Readiness, Sleep
@@ -48,6 +52,32 @@ How FlowState is built and why. Accepted decisions are marked; open ones live in
 
 ## Source layout
 
-Set in phase 2. `FlowState/App/`, `FlowState/Health/` and `Tests/` exist from the phase 1
-probe, with the probe's own screen in `FlowState/Probe/` until it is retired. Still to come:
-`Scores/` (pure, testable formulas), `Store/` (food, lifts, body) and `Features/<screen>/`.
+- `App/`: entry, the one SwiftData container (built before any scene, since background delivery
+  can launch the app without one).
+- `Health/`: `HealthCatalog` (types, observed types), `HealthReader` (one day's raw values),
+  `HealthSync` (observers, anchors, recompute), `SyncState`; `HealthProbe` for diagnostics.
+- `Scores/`: Foundation-only, unit-tested: `Day`, `SleepNights`, `HeartRateVariability`,
+  `Baseline`, `DailyInputs`. Score formulas join after Akshat's review.
+- `Store/`: `Schema` (versioned SwiftData), `SummaryStore`, `Backup`, `BackupCrypto`.
+- `Probe/`: the diagnostic screen until the phase 3 screens replace it; then `Features/<screen>/`.
+
+## Sync and storage
+
+- **SwiftData, local only** (accepted), a `VersionedSchema` with a migration plan from v1. Food,
+  lifts and body arrive as new schema versions.
+- **Sync:** every observed type has an observer query with background delivery (immediate for
+  sleep, workouts, heartbeat series, HRV, resting HR, respiration, wrist temperature and SpO2;
+  hourly for heart rate, steps, energy and exercise). A sync asks anchored queries what changed
+  since a fixed start (35 days before the first sync), recomputes each affected day and saves
+  the anchors only after those days are saved. A deletion recomputes the last 14 days. Opening
+  the app or unlocking the phone always syncs today and yesterday; a locked phone waits.
+- **A day** is the calendar day; it reads from noon the day before. Its main sleep is the longest
+  session ending that day (asleep samples over 2 h apart split sessions), from Watch samples
+  when the session has any, overlaps counted once; the rest are naps. Overnight values come only
+  from inside the main sleep and stay empty without one.
+- **RMSSD:** beat intervals outside 0.3 to 2.0 s, after a Watch gap, or over 20% from the previous
+  interval are dropped; a series needs 20 differences; the night's value is the median series.
+- **Backup file** (`FlowState-<date>.fsbackup`): `FSBK`, format byte, PBKDF2-HMAC-SHA256
+  iterations (600,000) and a 16-byte salt, then AES-256-GCM with the header authenticated. A
+  restore decrypts and decodes everything before replacing all rows in one transaction. Sync
+  anchors are not backed up: after a restore the next sync recomputes.

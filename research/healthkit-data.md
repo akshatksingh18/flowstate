@@ -8,8 +8,8 @@ Temporary research. When phase 1 and the score review are done, move the conclus
 - Apple's capability table lists **HealthKit as available to free "Apple Developer" accounts**.
   Push notifications, Time Sensitive Notifications and HealthKit Estimate Recalibration are not
   ([Supported capabilities (iOS)](https://developer.apple.com/help/account/reference/supported-capabilities-ios/)).
-- Unverified: whether Sideloadly carries the HealthKit entitlement into the free profile. The
-  phase 1 probe settles it.
+- Verified by the phase 1 probe: Sideloadly's free profile carries no HealthKit; Impactor
+  enables HealthKit and background delivery on the App ID ([setup.md](../setup.md)).
 
 ## What the Watch gives us
 
