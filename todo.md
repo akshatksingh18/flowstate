@@ -46,9 +46,10 @@ Developer membership; the question is which free signer enables it on the App ID
 ## 3. Design
 
 - [x] Full-page mockups drafted in [mockups/phase3.html](mockups/phase3.html): every page with
-  synthetic data beside the probe, three directions and the open choices switchable.
-- [ ] Akshat picks one option per row (direction, score visual, recovery colour, accent, tabs,
-  theme); the picks go into architecture.md, then screens are built.
+  synthetic data beside the probe; eight looks (presets) over switchable style, palette, Today
+  layout, score visual, glow, background, type and tab bar, plus idea cards outside the scope.
+- [ ] Akshat picks a look or one option per row, and which idea cards (if any) join the scope;
+  the picks go into architecture.md (and features.md for ideas), then screens are built.
 
 ## 4. Features, in order
 

@@ -5,104 +5,140 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FlowState mockups</title>
 <style>
-:root {
-  --page: #e8e8ec; --bg: #f2f2f7; --surface: #ffffff; --text: #111114; --text2: #6c6c72;
-  --line: rgba(0,0,0,.10); --track: #e5e5ea; --soft: #f6f6f8;
-  --green: #2f9e5b; --yellow: #c9961a; --red: #cc4a40; --accent: #2a8c82; --accent-soft: rgba(42,140,130,.14);
-}
-:root[data-theme="dark"] {
-  --page: #0b0b0d; --bg: #000000; --surface: #1c1c1e; --text: #f2f2f4; --text2: #9a9aa1;
-  --line: rgba(255,255,255,.12); --track: #2c2c30; --soft: #232326;
-  --green: #3fb46d; --yellow: #d8a92c; --red: #e0605a;
-}
+:root { --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent); color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--text);
   font: 15px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-.top { position: sticky; top: 0; z-index: 5; background: var(--page); border-bottom: 1px solid var(--line); padding: 12px 16px; }
-.top h1 { font-size: 17px; margin: 0 0 2px; }
-.top p { margin: 0 0 10px; color: var(--text2); font-size: 13px; }
-.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; }
-.ctl { display: flex; flex-direction: column; gap: 4px; }
-.ctl > span { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--text2); }
-.seg { display: inline-flex; background: var(--track); border-radius: 9px; padding: 2px; flex-wrap: wrap; }
-.seg button { border: 0; background: transparent; color: var(--text); font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 7px; cursor: pointer; }
-.seg button.on { background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,.15); font-weight: 600; }
+
+/* option bar */
+.top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--page) 90%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); padding: 10px 16px; }
+.top-h { display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; }
+.top h1 { font-size: 17px; margin: 0; }
+.top p { margin: 0; color: var(--text2); font-size: 13px; flex: 1; min-width: 220px; }
+.toggle { border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 13px; border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 10px; max-height: 46vh; overflow-y: auto; }
+.top.closed .controls { display: none; }
+.ctl { display: flex; flex-direction: column; gap: 3px; }
+.ctl.wide { flex-basis: 100%; }
+.ctl > span { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--text2); }
+.seg { display: inline-flex; flex-wrap: wrap; background: var(--track); border-radius: 9px; padding: 2px; }
+.seg button { border: 0; background: transparent; color: var(--text); font: inherit; font-size: 12.5px; padding: 4px 9px; border-radius: 7px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.seg button.on { background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,.25); font-weight: 600; }
+.sw { display: inline-flex; }
+.sw i { width: 10px; height: 10px; border-radius: 50%; margin-left: -3px; border: 1px solid rgba(128,128,128,.4); }
+
+/* frames */
 .frames { display: flex; flex-wrap: wrap; gap: 28px 24px; padding: 22px 16px 60px; align-items: flex-start; }
 .fw { width: 390px; max-width: 100%; }
 .fl { font-size: 13px; color: var(--text2); margin: 0 0 8px 4px; }
 .fl b { color: var(--text); }
-.phone { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 34px; overflow: hidden; }
-.dir-dense.phone, .dir-dense .bar-under { background: var(--surface); }
+
+/* phone and its option classes */
+.phone { --nf: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  --sf-bg: var(--surface); --sf-border: 0 solid transparent; --sf-r: 12px; --sf-blur: none;
+  width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 36px; overflow: hidden; }
+.phone.bg-mesh { background:
+  radial-gradient(110% 55% at 0% 0%, color-mix(in srgb, var(--m1) 40%, transparent), transparent 62%),
+  radial-gradient(90% 45% at 100% 30%, color-mix(in srgb, var(--m2) 36%, transparent), transparent 66%),
+  radial-gradient(100% 40% at 10% 70%, color-mix(in srgb, var(--m2) 22%, transparent), transparent 70%),
+  radial-gradient(100% 40% at 100% 95%, color-mix(in srgb, var(--m1) 26%, transparent), transparent 70%), var(--bg); }
+.phone.bg-grid { background:
+  linear-gradient(color-mix(in srgb, var(--line) 70%, transparent) 1px, transparent 1px) 0 0 / 100% 24px,
+  linear-gradient(90deg, color-mix(in srgb, var(--line) 70%, transparent) 1px, transparent 1px) 0 0 / 24px 100%, var(--bg); }
+.st-dense.bg-plain { background: var(--surface); }
+.st-cards { --sf-r: 20px; }
+.st-dense { --sf-bg: transparent; --sf-r: 0; }
+.st-instr { --sf-bg: color-mix(in srgb, var(--surface) 74%, transparent); --sf-border: 1px solid var(--line); --sf-r: 4px; }
+.st-glass { --sf-bg: color-mix(in srgb, var(--surface) 46%, transparent); --sf-border: 1px solid color-mix(in srgb, var(--text) 13%, transparent); --sf-r: 24px; --sf-blur: blur(22px) saturate(160%); }
+.ty-rounded { --nf: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Segoe UI", sans-serif; }
+.ty-mono { --nf: var(--mono); }
+.ty-condensed { --nf: "SF Pro Display Condensed", "Bahnschrift SemiCondensed", Bahnschrift, "Arial Narrow", sans-serif; }
+.lt, .tv, .rv, .snum, .sbar .num, .stats b, .n, .num, .bv, .tl-t, .ov { font-family: var(--nf); }
+
+.surf { background: var(--sf-bg); border: var(--sf-border); border-radius: var(--sf-r); -webkit-backdrop-filter: var(--sf-blur); backdrop-filter: var(--sf-blur); }
 .status { display: flex; justify-content: space-between; padding: 12px 26px 4px; font-size: 14px; font-weight: 600; }
 .navbar { padding: 4px 16px 10px; }
 .back { color: var(--accent); font-size: 16px; height: 22px; }
 .lt { font-size: 32px; font-weight: 700; letter-spacing: -.01em; }
 .lsub { color: var(--text2); font-size: 14px; margin-top: 1px; }
 .content { padding-bottom: 8px; }
-.tabbar { display: flex; justify-content: space-around; border-top: 1px solid var(--line); background: var(--surface); padding: 7px 4px 22px; }
-.tab { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; color: var(--text2); width: 70px; }
-.tab.on { color: var(--accent); }
-.tab svg { width: 24px; height: 24px; }
 
-/* containers */
+/* panels */
 .panel { margin: 0 16px 22px; }
-.ph { display: flex; justify-content: space-between; align-items: baseline; }
-.ph span { font-weight: 400; color: var(--text2); text-transform: none; letter-spacing: 0; font-size: 13px; }
-.pb { }
-.pf { color: var(--text2); font-size: 12px; margin-top: 6px; }
-.dir-list .ph { font-size: 13px; text-transform: uppercase; letter-spacing: .02em; color: var(--text2); padding: 0 16px 6px; }
-.dir-list .pb { background: var(--surface); border-radius: 12px; padding: 12px 16px; }
-.dir-list .pb.flush { padding: 0 16px; }
-.dir-list .pf { padding: 0 16px; }
-.dir-cards .panel { background: var(--surface); border-radius: 18px; padding: 14px 16px; margin: 0 16px 14px; }
-.dir-cards .ph { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
-.dir-cards .tiles-wrap { margin: 0 16px 14px; }
-.dir-cards .ph.out { margin: 4px 4px 8px; }
-.dir-dense .panel { margin: 0; padding: 14px 16px 16px; border-top: 1px solid var(--line); }
-.dir-dense .ph { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--text2); margin-bottom: 6px; }
-.dir-dense .content > .panel:first-child { border-top: 0; }
+.ph { margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.ph span { font-weight: 400; color: var(--text2); text-transform: none; letter-spacing: 0; font-size: 12.5px; font-family: inherit; }
+.pb { padding: 12px 16px; }
+.pb.flush { padding: 0 16px; }
+.pf { color: var(--text2); font-size: 12px; margin-top: 6px; padding: 0 16px; }
+.st-list .ph, .st-instr .ph { font-size: 13px; text-transform: uppercase; letter-spacing: .02em; color: var(--text2); font-weight: 600; padding: 0 16px 6px; }
+.boxed .panel { padding: 14px 16px; margin: 0 16px 14px; }
+.boxed .panel .pb, .boxed .panel .pb.flush { padding: 0; }
+.boxed .ph { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+.boxed .pf { padding: 0; }
+.st-dense .panel { margin: 0; padding: 14px 16px 16px; border-top: 1px solid var(--line); }
+.st-dense .pb, .st-dense .pb.flush, .st-dense .pf { padding: 0; }
+.st-dense .ph { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--text2); margin-bottom: 6px; }
+.st-dense .content > :first-child { border-top: 0; }
+.st-instr .ph { font-family: var(--mono); font-size: 11px; letter-spacing: .16em; color: var(--accent); padding: 0 2px 7px; }
+.st-instr .pf { padding: 0 2px; font-family: var(--mono); font-size: 11px; }
+.st-instr .surf { position: relative; }
+.st-instr .surf::before, .st-instr .surf::after { content: ""; position: absolute; width: 10px; height: 10px; pointer-events: none; }
+.st-instr .surf::before { left: -1px; top: -1px; border-left: 2px solid var(--accent); border-top: 2px solid var(--accent); }
+.st-instr .surf::after { right: -1px; bottom: -1px; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); }
+.st-instr .lt { text-transform: uppercase; letter-spacing: .1em; font-size: 26px; }
+.st-instr .row { border-bottom-style: dashed; }
+.st-instr .rs, .st-instr .note, .st-instr .tt, .st-instr .bl { font-family: var(--mono); font-size: 11px; letter-spacing: .02em; }
 
+/* rows and tiles */
 .row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); min-height: 44px; }
 .row:last-child { border-bottom: 0; }
 .rl { flex: 1; min-width: 0; }
 .rt { font-size: 15px; }
 .rs { font-size: 12.5px; color: var(--text2); margin-top: 1px; }
 .rz { flex: none; display: flex; align-items: center; }
+.rz .sbar { width: 104px; }
+.rz .sbar .num { font-size: 18px; }
 .rv { flex: none; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
-.rv small { font-weight: 400; color: var(--text2); font-size: 12px; }
-.dir-dense .row { padding: 8px 0; min-height: 36px; }
-.dir-dense .rt { font-size: 14px; }
+.rv small, .bv small, .ov small { font-weight: 400; color: var(--text2); font-size: 12px; }
+.st-dense .row { padding: 8px 0; min-height: 36px; }
+.st-dense .rt { font-size: 14px; }
+.tiles-wrap { margin: 0 16px 14px; }
+.tiles-wrap .ph { font-size: 15px; font-weight: 600; margin: 4px 4px 8px; }
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.tile { background: var(--surface); border-radius: 16px; padding: 12px 14px; min-width: 0; }
+.tile { padding: 12px 14px; min-width: 0; }
 .tt { font-size: 13px; color: var(--text2); }
 .tv { font-size: 22px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
 .tv small { font-size: 13px; font-weight: 400; color: var(--text2); }
 .ts { font-size: 12px; color: var(--text2); margin-top: 2px; }
 .tz { margin-top: 6px; }
 
-/* pieces */
+/* score pieces */
 .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+.trio > div { display: flex; flex-direction: column; align-items: center; min-width: 0; }
 .trio .nm { font-size: 13px; font-weight: 600; margin-top: 4px; }
 .trio .sb { font-size: 11.5px; color: var(--text2); margin-top: 1px; }
+.trio .ov { font-size: 22px; font-weight: 700; margin-top: 2px; }
 .hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 4px 0 2px; }
+.hero.big { align-items: stretch; }
 .hero .hl { font-size: 15px; font-weight: 600; margin-top: 8px; }
 .hero .hs { font-size: 13px; color: var(--text2); margin-top: 2px; }
-.sbar { width: 100%; }
+.sbar { width: 100%; text-align: left; }
 .sbar .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .sbar .num small { font-size: 13px; font-weight: 400; color: var(--text2); }
 .track { height: 8px; background: var(--track); border-radius: 4px; overflow: hidden; }
 .track > div { height: 100%; border-radius: 4px; }
 .big .sbar .num { font-size: 48px; }
 .big .track { height: 12px; border-radius: 6px; }
-.snum { font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.snum { font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap; }
 .snum small { font-weight: 400; font-size: .38em; color: var(--text2); }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
 .btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .btn { border: 0; background: var(--accent-soft); color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; padding: 8px 12px; border-radius: 10px; }
-.btn.solid { background: var(--accent); color: #fff; }
+.btn.solid { background: var(--accent); color: var(--bg); }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
-.chip { border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 16px; cursor: pointer; }
-.chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.chip { border: 1px solid var(--line); background: transparent; color: var(--text); font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 16px; cursor: pointer; }
+.chip.on { background: var(--mc, var(--accent)); color: var(--bg); border-color: transparent; font-weight: 600; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; text-align: center; margin-top: 8px; }
 .stats b { display: block; font-size: 16px; font-variant-numeric: tabular-nums; }
 .stats span { font-size: 11.5px; color: var(--text2); }
@@ -114,126 +150,216 @@ body { margin: 0; background: var(--page); color: var(--text);
 .done { color: var(--accent); font-weight: 700; }
 .cur td { background: var(--accent-soft); }
 .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.ph-box { aspect-ratio: 3/4; background: var(--soft); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text2); font-size: 11.5px; gap: 4px; }
-.waitbox { display: flex; gap: 12px; align-items: center; }
+.ph-box { aspect-ratio: 3/4; background: color-mix(in srgb, var(--text) 6%, transparent); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text2); font-size: 11.5px; gap: 4px; }
 .note { font-size: 13px; color: var(--text2); }
-.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; color: var(--text2); white-space: pre-wrap; }
-.probe .ph { font-size: 13px; text-transform: uppercase; color: var(--text2); padding: 0 16px 6px; }
-.probe .pb { background: var(--surface); border-radius: 12px; padding: 0 16px; }
-.segc { display: flex; background: var(--track); border-radius: 9px; padding: 2px; margin: 0 16px 16px; }
+.mono { font-family: var(--mono); font-size: 11.5px; color: var(--text2); white-space: pre-wrap; }
+.segc { display: flex; background: color-mix(in srgb, var(--text) 9%, transparent); border-radius: 9px; padding: 2px; margin: 0 16px 16px; }
 .segc div { flex: 1; text-align: center; font-size: 13px; padding: 5px; border-radius: 7px; }
 .segc .on { background: var(--surface); font-weight: 600; }
-svg text { font-family: inherit; }
+.itag { display: inline-block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 6px; padding: 1px 6px; margin-bottom: 8px; }
+
+/* today layouts */
+.tl-row { display: grid; grid-template-columns: 40px 18px 1fr auto; gap: 0 8px; align-items: start; padding: 9px 0; }
+.tl-t { font-size: 12.5px; color: var(--text2); padding-top: 2px; font-variant-numeric: tabular-nums; }
+.tl-d { position: relative; align-self: stretch; }
+.tl-d::before { content: ""; position: absolute; left: 8px; top: -9px; bottom: -9px; width: 2px; background: var(--line); }
+.tl-row:first-child .tl-d::before { top: 8px; }
+.tl-row:last-child .tl-d::before { bottom: calc(100% - 8px); }
+.tl-d i { position: relative; display: block; width: 12px; height: 12px; border-radius: 50%; margin: 3px 0 0 3px; background: var(--c); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 22%, transparent); }
+.fx-glow .tl-d i { box-shadow: 0 0 10px var(--c), 0 0 0 4px color-mix(in srgb, var(--c) 22%, transparent); }
+.ms { display: flex; gap: 1px; height: 6px; border-radius: 3px; overflow: hidden; margin-top: 7px; }
+.bento { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 16px 14px; }
+.bento .b { padding: 14px; min-width: 0; }
+.bento .w { grid-column: span 2; }
+.bento .viz { display: flex; justify-content: center; margin: 8px 0 4px; }
+.bl { font-size: 12.5px; color: var(--text2); }
+.bv { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.st-dense .bento .b { border: 1px solid var(--line); border-radius: 12px; }
+
+/* tab bars */
+.tabbar { display: flex; justify-content: space-around; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 88%, transparent); padding: 7px 4px 22px; }
+.tab { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; color: var(--text2); width: 70px; }
+.tab.on { color: var(--accent); }
+.tab svg { width: 24px; height: 24px; }
+.tabbar.dock { margin: 8px 14px 20px; border: 1px solid color-mix(in srgb, var(--text) 12%, transparent); border-radius: 30px; padding: 6px; background: color-mix(in srgb, var(--surface) 72%, transparent); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+.dock .tab { padding: 6px 0; border-radius: 22px; }
+.dock .tab.on { background: var(--accent-soft); }
+
+/* glow */
+.fx-glow svg.g { filter: drop-shadow(0 0 3px color-mix(in srgb, currentColor 85%, transparent)) drop-shadow(0 0 12px color-mix(in srgb, currentColor 40%, transparent)); }
+.fx-glow .track > div { box-shadow: 0 0 10px color-mix(in srgb, currentColor 80%, transparent); }
+.fx-glow .btn.solid, .fx-glow .chip.on { box-shadow: 0 0 16px color-mix(in srgb, var(--mc, var(--accent)) 60%, transparent); }
+.fx-glow .snum, .fx-glow .sbar .num, .fx-glow .bv { text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 50%, transparent); }
+.fx-glow .tab.on svg { filter: drop-shadow(0 0 6px var(--accent)); }
+
 @media (max-width: 430px) { .frames { padding: 16px 0 40px; } .fw { width: 100%; } .phone { border-radius: 0; border-left: 0; border-right: 0; } }
 </style>
 </head>
 <body>
-<div class="top">
-  <h1>FlowState phase 3 mockups</h1>
-  <p>Synthetic data. Every page, top to bottom, beside the current probe screen. Pick one option per row; the Trends chips work.</p>
+<div class="top" id="top">
+  <div class="top-h"><h1>FlowState phase 3 mockups</h1>
+    <p>Synthetic data, every page beside the current probe. Pick a look, then change any row. Cards tagged "Idea" are proposals outside the accepted scope.</p>
+    <button class="toggle" id="toggle">Hide options</button></div>
   <div class="controls" id="controls"></div>
 </div>
 <div class="frames" id="frames"></div>
 
 <script>
+// ---------- themes ----------
+const PALETTES = {
+  paper:    { name: "Paper", dark: false, page: "#e4e4ea", bg: "#f2f2f7", surface: "#ffffff", text: "#111114", text2: "#6c6c72", line: "rgba(0,0,0,.10)", track: "#e3e3e8", accent: "#2a8c82", s1: "#2a8c82", s2: "#2f6fd6", s3: "#6a5acd", green: "#2f9e5b", yellow: "#c9961a", red: "#cc4a40", m1: "#7fd8cc", m2: "#a9b6ff" },
+  sand:     { name: "Sand", dark: false, page: "#e6ded1", bg: "#f5efe5", surface: "#fffaf2", text: "#2b241d", text2: "#7d7163", line: "rgba(60,40,20,.13)", track: "#e9e0d2", accent: "#c2612c", s1: "#3f8a63", s2: "#c2612c", s3: "#4b6fa8", green: "#3f8a63", yellow: "#c08a1e", red: "#b8473a", m1: "#f3b98a", m2: "#bcd3a8" },
+  graphite: { name: "Graphite", dark: true, page: "#0b0c0e", bg: "#121316", surface: "#1c1e22", text: "#ececef", text2: "#8e939b", line: "rgba(255,255,255,.09)", track: "#2a2d33", accent: "#c8f250", s1: "#c8f250", s2: "#ffab40", s3: "#82a8ff", green: "#5fd38d", yellow: "#f2c14e", red: "#ff6b5e", m1: "#c8f250", m2: "#82a8ff" },
+  midnight: { name: "Midnight", dark: true, page: "#03060d", bg: "#060c18", surface: "#0d1828", text: "#e4efff", text2: "#7f95b6", line: "rgba(120,170,255,.15)", track: "#16243a", accent: "#3ad8ff", s1: "#3ad8ff", s2: "#ff8f40", s3: "#a08cff", green: "#34e39a", yellow: "#ffd24a", red: "#ff5d6c", m1: "#0f6bff", m2: "#00d0ff" },
+  oled:     { name: "OLED neon", dark: true, page: "#000000", bg: "#000000", surface: "#0d0d0e", text: "#f4f4f4", text2: "#8b8b8b", line: "rgba(255,255,255,.11)", track: "#1d1d1f", accent: "#3cff8f", s1: "#3cff8f", s2: "#ff3d81", s3: "#3dc8ff", green: "#3cff8f", yellow: "#ffe14a", red: "#ff3d5a", m1: "#3cff8f", m2: "#ff3d81" },
+  aurora:   { name: "Aurora", dark: true, page: "#05080f", bg: "#070c16", surface: "#111a2a", text: "#eaf3ff", text2: "#8ea2bd", line: "rgba(255,255,255,.10)", track: "#1b2740", accent: "#5ef2c4", s1: "#5ef2c4", s2: "#b38cff", s3: "#5aaeff", green: "#5ef2a0", yellow: "#ffd66b", red: "#ff6f8a", m1: "#12c9a0", m2: "#7b4dff" },
+  ember:    { name: "Ember", dark: true, page: "#0c0806", bg: "#120c09", surface: "#1f1712", text: "#f7ece3", text2: "#a9978a", line: "rgba(255,200,160,.11)", track: "#2e221b", accent: "#ff7a3c", s1: "#ffb648", s2: "#ff7a3c", s3: "#ef5a76", green: "#8fd16a", yellow: "#ffb648", red: "#ff5a4e", m1: "#ff5a1f", m2: "#b8325a" },
+  nebula:   { name: "Nebula", dark: true, page: "#07040e", bg: "#0d0819", surface: "#1a1230", text: "#f1ebff", text2: "#9e93ba", line: "rgba(200,170,255,.13)", track: "#261b42", accent: "#c76bff", s1: "#6be3ff", s2: "#ff6bd0", s3: "#c76bff", green: "#6bffb5", yellow: "#ffd36b", red: "#ff6b8b", m1: "#8a2be2", m2: "#ff4fbf" },
+};
 const OPTIONS = [
-  ["dir", "Direction", [["list", "A · Grouped list"], ["cards", "B · Cards"], ["dense", "C · Dense rows"]]],
-  ["score", "Score visual", [["ring", "Ring"], ["bar", "Bar"], ["number", "Number"]]],
-  ["bands", "Recovery colour", [["band", "Green / yellow / red"], ["accent", "Accent only"]]],
-  ["accent", "Accent", [["teal", "Teal"], ["blue", "Blue"], ["indigo", "Indigo"]]],
+  ["style", "Style", [["list", "Grouped list"], ["cards", "Cards"], ["dense", "Dense rows"], ["instr", "Instrument"], ["glass", "Glass"]]],
+  ["palette", "Palette", Object.entries(PALETTES).map(([k, p]) => [k, p.name])],
+  ["today", "Today layout", [["stack", "Stacked"], ["orbit", "Orbit rings"], ["timeline", "Day timeline"], ["bento", "Bento"]]],
+  ["score", "Score visual", [["ring", "Ring"], ["gauge", "Segmented gauge"], ["bar", "Bar"], ["number", "Number"]]],
+  ["bands", "Recovery colour", [["band", "Green / yellow / red"], ["own", "Palette colour"]]],
+  ["fx", "Glow", [["flat", "Flat"], ["glow", "Glow"]]],
+  ["bg", "Background", [["plain", "Plain"], ["mesh", "Colour mesh"], ["grid", "Grid"]]],
+  ["type", "Numbers and titles", [["default", "SF Pro"], ["rounded", "Rounded"], ["mono", "Mono"], ["condensed", "Condensed"]]],
+  ["tabbar", "Tab bar", [["bar", "Standard"], ["dock", "Floating dock"]]],
   ["nav", "Tabs", [["five", "Today · Workouts · Food · Lifts · Body"], ["train", "Today · Train · Food · Body · Trends"]]],
   ["data", "Data", [["ready", "Full history"], ["first", "First week"]]],
-  ["theme", "Theme", [["light", "Light"], ["dark", "Dark"]]],
+  ["ideas", "Idea cards", [["on", "Show"], ["off", "Hide"]]],
 ];
-const ACCENTS = { teal: ["#2a8c82", "rgba(42,140,130,.14)"], blue: ["#2f6fd6", "rgba(47,111,214,.13)"], indigo: ["#5856c9", "rgba(88,86,201,.14)"] };
-const S = { dir: "list", score: "ring", bands: "band", accent: "teal", nav: "five", data: "ready", theme: "light", metric: "HRV", range: 30 };
-try { Object.assign(S, JSON.parse(localStorage.getItem("flowstate-mockups") || "{}")); } catch (e) {}
+const LOOKS = [
+  ["calm", "Calm", { style: "list", palette: "paper", today: "stack", score: "ring", bands: "band", fx: "flat", bg: "plain", type: "default", tabbar: "bar" }],
+  ["sand", "Sand", { style: "cards", palette: "sand", today: "orbit", score: "gauge", bands: "band", fx: "flat", bg: "plain", type: "rounded", tabbar: "dock" }],
+  ["cockpit", "Cockpit", { style: "instr", palette: "midnight", today: "timeline", score: "gauge", bands: "own", fx: "glow", bg: "grid", type: "mono", tabbar: "dock" }],
+  ["aurora", "Aurora glass", { style: "glass", palette: "aurora", today: "orbit", score: "ring", bands: "own", fx: "glow", bg: "mesh", type: "rounded", tabbar: "dock" }],
+  ["neon", "Neon", { style: "dense", palette: "oled", today: "stack", score: "bar", bands: "own", fx: "glow", bg: "plain", type: "condensed", tabbar: "bar" }],
+  ["ember", "Ember bento", { style: "cards", palette: "ember", today: "bento", score: "ring", bands: "band", fx: "flat", bg: "plain", type: "rounded", tabbar: "dock" }],
+  ["nebula", "Nebula", { style: "glass", palette: "nebula", today: "bento", score: "gauge", bands: "own", fx: "glow", bg: "mesh", type: "condensed", tabbar: "dock" }],
+  ["graphite", "Graphite", { style: "instr", palette: "graphite", today: "timeline", score: "number", bands: "band", fx: "flat", bg: "plain", type: "mono", tabbar: "bar" }],
+];
+const S = Object.assign({ nav: "five", data: "ready", ideas: "on", metric: "HRV", range: 30, open: true }, LOOKS[3][2]);
+try { Object.assign(S, JSON.parse(localStorage.getItem("flowstate-mockups-v2") || "{}")); } catch (e) {}
 
 // ---------- helpers ----------
 const ready = () => S.data === "ready";
+const boxed = () => S.style === "cards" || S.style === "glass";
+const clamp = f => Math.max(0, Math.min(1, f));
 const fmt = (n, d = 0) => n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
 const hm = m => `${Math.floor(m / 60)}h ${String(Math.round(m % 60)).padStart(2, "0")}m`;
-const clock = m => { m = ((m % 1440) + 1440) % 1440; return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(Math.round(m % 60)).padStart(2, "0")}`; };
+const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 function rng(seed) { let s = seed % 2147483647; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 function series(n, base, amp, seed, trend = 0, last) {
   const r = rng(seed); const out = Array.from({ length: n }, (_, i) => base + trend * i + (r() - .5) * 2 * amp);
   if (last !== undefined) out[n - 1] = last; return out;
 }
 const bandOf = s => s >= 62 ? "green" : s <= 38 ? "red" : "yellow";
-const bandColor = s => S.bands === "band" ? `var(--${bandOf(s)})` : "var(--accent)";
+const recColor = s => S.bands === "band" ? `var(--${bandOf(s)})` : "var(--s1)";
 const bandText = s => s >= 62 ? "Above your normal range" : s <= 38 ? "Below your normal range" : "In your normal range";
+const soft = c => `color-mix(in srgb, ${c} 15%, transparent)`;
 
+function label(size, text, sub) {
+  return `<text class="n" x="50%" y="${sub ? "45%" : "50%"}" text-anchor="middle" dominant-baseline="central" font-size="${(size * .27).toFixed(1)}" font-weight="700" fill="var(--text)">${text}</text>`
+    + (sub ? `<text x="50%" y="66%" text-anchor="middle" dominant-baseline="central" font-size="${Math.max(9, size * .1).toFixed(1)}" fill="var(--text2)">${sub}</text>` : "");
+}
 function ring(f, color, size, text, sub) {
-  const st = Math.max(6, size * .09), r = (size - st) / 2, c = 2 * Math.PI * r, k = Math.max(0, Math.min(1, f));
-  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--track)" stroke-width="${st}"/>
-    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${color}" stroke-width="${st}" stroke-linecap="round"
-      stroke-dasharray="${(c * k).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/>
-    <text x="50%" y="${sub ? "46%" : "50%"}" text-anchor="middle" dominant-baseline="central" font-size="${size * .27}" font-weight="700" fill="var(--text)">${text}</text>
-    ${sub ? `<text x="50%" y="66%" text-anchor="middle" dominant-baseline="central" font-size="${size * .11}" fill="var(--text2)">${sub}</text>` : ""}</svg>`;
+  const st = Math.max(5, size * .09), h = size / 2, r = h - st / 2 - 1, c = 2 * Math.PI * r;
+  return `<svg class="g" style="color:${color}" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="var(--track)" stroke-width="${st}"/>
+    <circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="${color}" stroke-width="${st}" stroke-linecap="round" stroke-dasharray="${(c * clamp(f)).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${h} ${h})"/>
+    ${label(size, text, sub)}</svg>`;
+}
+function gauge(f, color, size, text, sub) {
+  const st = Math.max(5, size * .085), h = size / 2, r = h - st / 2 - 1, n = size >= 100 ? 36 : 18, k = clamp(f);
+  const pt = a => [(h + r * Math.cos(a * Math.PI / 180)).toFixed(2), (h + r * Math.sin(a * Math.PI / 180)).toFixed(2)];
+  let s = `<svg class="g" style="color:${color}" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`;
+  for (let i = 0; i < n; i++) {
+    const a0 = 135 + i * 270 / n, [x0, y0] = pt(a0), [x1, y1] = pt(a0 + 270 / n * .68);
+    s += `<path d="M${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1}" fill="none" stroke="${(i + .5) / n <= k ? color : "var(--track)"}" stroke-width="${st}"/>`;
+  }
+  return s + label(size, text, sub) + `</svg>`;
+}
+function orbit(list, size, center) {
+  const st = size * .085, gap = st * 1.3, h = size / 2;
+  let s = `<svg class="g" style="color:var(--accent)" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`;
+  list.forEach((it, i) => {
+    const r = h - st / 2 - 2 - i * gap, c = 2 * Math.PI * r;
+    s += `<circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="${it.color}" stroke-opacity=".17" stroke-width="${st}"/>
+      <circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="${it.color}" stroke-width="${st}" stroke-linecap="round" stroke-dasharray="${(c * clamp(it.f)).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${h} ${h})"/>`;
+  });
+  if (center) s += `<text class="n" x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="${size * .085}" fill="var(--text2)">${center}</text>`;
+  return s + `</svg>`;
 }
 function scoreViz(f, color, size, text, unit) {
   if (S.score === "ring") return ring(f, color, size, text, size >= 120 ? unit : "");
-  if (S.score === "bar") return `<div class="sbar"><div class="num">${text}<small> ${unit}</small></div><div class="track"><div style="width:${Math.max(0, Math.min(1, f)) * 100}%;background:${color}"></div></div></div>`;
-  return `<div class="snum" style="font-size:${size * .42}px"><span class="dot" style="background:${color};width:${size * .1}px;height:${size * .1}px"></span>${text}<small> ${unit}</small></div>`;
+  if (S.score === "gauge") return gauge(f, color, size, text, size >= 120 ? unit : "");
+  if (S.score === "bar") return `<div class="sbar"><div class="num">${text}<small> ${unit}</small></div><div class="track"><div style="width:${clamp(f) * 100}%;background:${color};color:${color}"></div></div></div>`;
+  return `<div class="snum" style="font-size:${(size * .42).toFixed(0)}px"><span class="dot" style="background:${color};width:${size * .1}px;height:${size * .1}px"></span>${text}<small> ${unit}</small></div>`;
 }
 function bar(f, color, w = 70, h = 6) {
-  return `<div class="track" style="width:${w}px;height:${h}px"><div style="width:${Math.max(0, Math.min(1, f)) * 100}%;background:${color}"></div></div>`;
+  return `<div class="track" style="width:${w}px;height:${h}px"><div style="width:${clamp(f) * 100}%;background:${color};color:${color}"></div></div>`;
 }
 function spark(d, color = "var(--accent)", w = 84, h = 26) {
   const mn = Math.min(...d), mx = Math.max(...d);
   const pts = d.map((v, i) => [i / (d.length - 1) * (w - 4) + 2, h - 3 - (v - mn) / (mx - mn || 1) * (h - 6)]);
   const last = pts[pts.length - 1];
-  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline points="${pts.map(p => p.map(x => x.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${last[0]}" cy="${last[1]}" r="2.4" fill="${color}"/></svg>`;
+  return `<svg class="g" style="color:${color}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline points="${pts.map(p => p.map(x => x.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${color}" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${last[0]}" cy="${last[1]}" r="2.5" fill="${color}"/></svg>`;
 }
 function lineChart(d, o = {}) {
-  const w = 342, h = o.h || 140, pl = 30, pr = 6, pt = 8, pb = 18;
-  const vals = d.concat(o.band || [], o.extra || [], o.line !== undefined ? [o.line] : []);
+  const w = 342, h = o.h || 140, pl = 32, pr = 6, pt = 8, pb = 18, color = o.color || "var(--accent)";
+  const vals = d.concat(o.band || [], o.line !== undefined ? [o.line] : []);
   let mn = o.min ?? Math.min(...vals), mx = o.max ?? Math.max(...vals); const pad = (mx - mn) * .08 || 1; mn -= pad; mx += pad;
   const x = i => pl + i / (d.length - 1) * (w - pl - pr), y = v => pt + (1 - (v - mn) / (mx - mn)) * (h - pt - pb);
-  const color = o.color || "var(--accent)";
-  let s = `<svg width="100%" viewBox="0 0 ${w} ${h}">`;
-  if (o.band) s += `<rect x="${pl}" y="${y(o.band[1])}" width="${w - pl - pr}" height="${y(o.band[0]) - y(o.band[1])}" fill="var(--accent-soft)"/>`;
+  let s = `<svg class="g" style="color:${color}" width="100%" viewBox="0 0 ${w} ${h}">`;
+  if (o.band) s += `<rect x="${pl}" y="${y(o.band[1])}" width="${w - pl - pr}" height="${y(o.band[0]) - y(o.band[1])}" fill="${soft(color)}"/>`;
   [mn + pad, (mn + mx) / 2, mx - pad].forEach(v => { s += `<line x1="${pl}" x2="${w - pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl - 4}" y="${y(v)}" font-size="10" fill="var(--text2)" text-anchor="end" dominant-baseline="central">${(o.yfmt || (v => fmt(v)))(v)}</text>`; });
   if (o.line !== undefined) s += `<line x1="${pl}" x2="${w - pr}" y1="${y(o.line)}" y2="${y(o.line)}" stroke="var(--text2)" stroke-dasharray="4 3"/>`;
   if (o.dots) d.forEach((v, i) => { s += `<circle cx="${x(i)}" cy="${y(v)}" r="2" fill="var(--text2)" opacity=".55"/>`; });
   const main = o.mean || d;
+  if (o.area) s += `<polygon points="${pl},${h - pb} ${main.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")} ${x(main.length - 1)},${h - pb}" fill="${soft(color)}"/>`;
   s += `<polyline points="${main.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>`;
   s += `<circle cx="${x(main.length - 1)}" cy="${y(main[main.length - 1])}" r="3.5" fill="${color}"/>`;
   (o.xl || []).forEach(([i, t]) => { s += `<text x="${x(i)}" y="${h - 4}" font-size="10" fill="var(--text2)" text-anchor="${i === 0 ? "start" : i === d.length - 1 ? "end" : "middle"}">${t}</text>`; });
   return s + `</svg>`;
 }
 function barChart(d, o = {}) {
-  const w = 342, h = o.h || 110, pb = 16, pt = 6, mx = o.max || Math.max(...d), bw = (w - 4) / d.length;
-  let s = `<svg width="100%" viewBox="0 0 ${w} ${h}">`;
-  d.forEach((v, i) => { const bh = v / mx * (h - pb - pt); s += `<rect x="${2 + i * bw + bw * .15}" y="${h - pb - bh}" width="${bw * .7}" height="${bh}" rx="2" fill="${o.colorFn ? o.colorFn(v, i) : "var(--accent)"}" opacity="${i === d.length - 1 || !o.fadeOld ? 1 : .75}"/>`; });
+  const w = 342, h = o.h || 110, pb = 16, pt = 6, mx = o.max || Math.max(...d), bw = (w - 4) / d.length, color = o.color || "var(--accent)";
+  let s = `<svg class="g" style="color:${color}" width="100%" viewBox="0 0 ${w} ${h}">`;
+  d.forEach((v, i) => { const bh = v / mx * (h - pb - pt); s += `<rect x="${2 + i * bw + bw * .15}" y="${h - pb - bh}" width="${bw * .7}" height="${bh}" rx="2" fill="${o.colorFn ? o.colorFn(v, i) : color}"/>`; });
   (o.xl || []).forEach(([i, t]) => { s += `<text x="${2 + i * bw + bw / 2}" y="${h - 3}" font-size="10" fill="var(--text2)" text-anchor="middle">${t}</text>`; });
   return s + `</svg>`;
 }
 
-// ---------- containers (direction-aware) ----------
+// ---------- containers ----------
 function panel(title, body, o = {}) {
-  return `<section class="panel"><h3 class="ph" style="margin-top:0">${title || ""}${o.right ? `<span>${o.right}</span>` : ""}</h3>
-    <div class="pb ${o.flush ? "flush" : ""}">${body}</div>${o.foot ? `<div class="pf">${o.foot}</div>` : ""}</section>`;
+  const head = title || o.right ? `<h3 class="ph">${title || ""}${o.right ? `<span>${o.right}</span>` : ""}</h3>` : "";
+  const foot = o.foot ? `<div class="pf">${o.foot}</div>` : "";
+  if (boxed()) return `<section class="panel surf">${head}<div class="pb">${body}</div>${foot}</section>`;
+  return `<section class="panel">${head}<div class="pb ${o.flush ? "flush" : ""} surf">${body}</div>${foot}</section>`;
 }
 function row(it) {
   return `<div class="row"><div class="rl"><div class="rt">${it.label}</div>${it.sub ? `<div class="rs">${it.sub}</div>` : ""}</div>
     ${it.viz ? `<div class="rz">${it.viz}</div>` : ""}<div class="rv">${it.value ?? ""}</div></div>`;
 }
 function rows(title, items, o = {}) {
-  if (S.dir === "cards" && !o.noTiles) {
-    return `<section class="tiles-wrap"><h3 class="ph out">${title}${o.right ? `<span>${o.right}</span>` : ""}</h3><div class="tiles">${items.map(it =>
-      `<div class="tile"><div class="tt">${it.label}</div><div class="tv">${it.value ?? ""}</div>${it.viz ? `<div class="tz">${it.viz}</div>` : ""}${it.sub ? `<div class="ts">${it.sub}</div>` : ""}</div>`).join("")}</div></section>`;
+  if (boxed() && !o.noTiles) {
+    return `<section class="tiles-wrap"><h3 class="ph">${title}${o.right ? `<span>${o.right}</span>` : ""}</h3><div class="tiles">${items.map(it =>
+      `<div class="tile surf"><div class="tt">${it.label}</div><div class="tv">${it.value ?? ""}</div>${it.viz ? `<div class="tz">${it.viz}</div>` : ""}${it.sub ? `<div class="ts">${it.sub}</div>` : ""}</div>`).join("")}</div></section>`;
   }
   return panel(title, items.map(row).join(""), { flush: true, right: o.right, foot: o.foot });
 }
-function waitRing(have, need, size = 56) { return ring(have / need, "var(--text2)", size, `${have}/${need}`); }
+const idea = (title, body, o = {}) => S.ideas === "on" ? panel(title, `<div class="itag">Idea · not in scope yet</div>${body}`, o) : "";
+function hero(f, color, text, unit, title, sub) {
+  return panel("", `<div class="hero ${S.score === "bar" ? "big" : ""}">${scoreViz(f, color, 150, text, unit)}<div class="hl">${title}</div><div class="hs">${sub}</div></div>`);
+}
+const waitRing = (have, need, size = 56) => ring(have / need, "var(--text2)", size, `${have}/${need}`);
 
 // ---------- synthetic data ----------
 const D = {
-  recovery: 65, strain: 11.6, sleep: 88, sleepFirst: 79,
-  recovery30: series(30, 58, 22, 11, 0, 65).map(v => Math.round(Math.max(18, Math.min(92, v)))),
   hrv30: series(30, 52, 8, 5, 0, 61), strainWeek: [8.2, 13.9, 6.1, 10.4, 15.2, 4.8, 11.6],
+  recovery30: series(30, 58, 22, 11, 0, 65).map(v => Math.round(Math.max(18, Math.min(92, v)))),
   contributions: [
     ["HRV", "61 ms", "usual 52 ms", .455, "+17%"], ["Sleep", "7h 43m", "usual 7h 15m", .10, "+28 min"],
     ["Wrist temperature", "+0.3 °C", "usual +0.0 °C", -.08, "rise"], ["Sleeping heart rate", "53 bpm", "usual 55 bpm", .15, "−2 bpm"],
@@ -245,95 +371,149 @@ const D = {
 { const r = rng(21); for (let i = 0; i < 84; i++) D.weight.push(80.6 - i * (2.2 / 83) + (r() - .5) * 1.0); D.weight[83] = 78.2;
   D.weightMean = D.weight.map((_, i) => { const s = D.weight.slice(Math.max(0, i - 6), i + 1); return s.reduce((a, b) => a + b) / s.length; }); }
 const TRENDS = {
-  Recovery: [series(90, 58, 20, 31, 0, 65).map(v => Math.max(15, Math.min(95, v))), v => fmt(v), ""],
-  HRV: [series(90, 50, 8, 32, .03, 61), v => fmt(v), " ms"],
-  "Sleeping HR": [series(90, 56, 2.5, 33, -.015, 53), v => fmt(v), " bpm"],
-  Sleep: [series(90, 445, 45, 34, 0, 463), v => hm(v), ""],
-  Strain: [series(90, 10, 4.5, 35, 0, 11.6).map(v => Math.max(2, v)), v => fmt(v, 1), ""],
-  Steps: [series(90, 8200, 3000, 36, 0, 8412), v => fmt(v), ""],
-  Weight: [D.weightMean.slice(-90).concat([]).length >= 90 ? D.weightMean.slice(-90) : Array(90 - D.weightMean.length).fill(80.9).concat(D.weightMean), v => fmt(v, 1), " kg"],
-  Calories: [series(90, 2250, 260, 37, 0, 1441), v => fmt(v), " kcal"],
+  Recovery: [series(90, 58, 20, 31, 0, 65).map(v => Math.max(15, Math.min(95, v))), v => fmt(v), "", "var(--s1)"],
+  HRV: [series(90, 50, 8, 32, .03, 61), v => fmt(v), " ms", "var(--s1)"],
+  "Sleeping HR": [series(90, 56, 2.5, 33, -.015, 53), v => fmt(v), " bpm", "var(--s1)"],
+  Sleep: [series(90, 445, 45, 34, 0, 463), v => hm(v), "", "var(--s3)"],
+  Strain: [series(90, 10, 4.5, 35, 0, 11.6).map(v => Math.max(2, v)), v => fmt(v, 1), "", "var(--s2)"],
+  Steps: [series(90, 8200, 3000, 36, 0, 8412), v => fmt(v), "", "var(--accent)"],
+  Weight: [Array(6).fill(80.8).concat(D.weightMean), v => fmt(v, 1), " kg", "var(--accent)"],
+  Calories: [series(90, 2250, 260, 37, 0, 1441), v => fmt(v), " kcal", "var(--accent)"],
 };
+const STAGE_OP = { awake: .35, rem: .5, core: .75, deep: 1 };
 
 // ---------- icons ----------
 const ICON = {
   today: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>`,
   workouts: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>`,
-  train: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>`,
   food: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M16 3c-2 1-3 4-3 7h3v11"/></svg>`,
   lifts: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8v8M3 10v4M18 8v8M21 10v4M6 12h12"/></svg>`,
   body: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="5" r="2.5"/><path d="M6 10h12M12 10v5M9 22l3-7 3 7"/></svg>`,
   trends: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19h16M6 15l4-5 3 3 5-7"/></svg>`,
 };
+ICON.train = ICON.workouts;
 const TABS = {
   five: [["today", "Today"], ["workouts", "Workouts"], ["food", "Food"], ["lifts", "Lifts"], ["body", "Body"]],
   train: [["today", "Today"], ["train", "Train"], ["food", "Food"], ["body", "Body"], ["trends", "Trends"]],
 };
 
-// ---------- pages ----------
+// ---------- Today ----------
 function scoreItems() {
   return [
-    { name: "Recovery", page: "Recovery", f: ready() ? D.recovery / 100 : 5 / 14, color: ready() ? bandColor(D.recovery) : "var(--text2)",
-      text: ready() ? D.recovery : "5/14", unit: ready() ? "" : "nights", sub: ready() ? bandText(D.recovery).replace("your ", "") : "HRV nights" },
-    { name: "Strain", page: "Strain", f: ready() ? D.strain / 21 : 3 / 7, color: ready() ? "var(--accent)" : "var(--text2)",
-      text: ready() ? fmt(D.strain, 1) : "3/7", unit: ready() ? "of 21" : "days", sub: ready() ? "Run 9.1 · walk 2.4" : "Quiet waking days" },
-    { name: "Sleep", page: "Sleep", f: (ready() ? D.sleep : D.sleepFirst) / 100, color: "var(--accent)",
-      text: ready() ? D.sleep : D.sleepFirst, unit: "", sub: ready() ? "7h 43m of 8h 21m" : "Out of 70 until 5 nights" },
+    { name: "Recovery", f: ready() ? .65 : 5 / 14, color: ready() ? recColor(65) : "var(--text2)", text: ready() ? "65" : "5/14", unit: ready() ? "" : "nights", sub: ready() ? "Above normal range" : "HRV nights" },
+    { name: "Strain", f: ready() ? 11.6 / 21 : 3 / 7, color: ready() ? "var(--s2)" : "var(--text2)", text: ready() ? "11.6" : "3/7", unit: ready() ? "of 21" : "days", sub: ready() ? "Run 9.1 · walk 2.4" : "Quiet waking days" },
+    { name: "Sleep", f: (ready() ? 88 : 79) / 100, color: "var(--s3)", text: ready() ? "88" : "79", unit: "", sub: ready() ? "7h 43m of 8h 21m" : "Out of 70 for now" },
   ];
+}
+const miniStages = () => `<div class="ms">${D.stages.map(([st, m]) => `<i style="flex:${m};background:${st === "awake" ? "var(--text2)" : "var(--s3)"};opacity:${STAGE_OP[st]}"></i>`).join("")}</div>`;
+const macros = (w = 120) => `<div style="display:grid;grid-template-columns:auto 1fr auto;gap:5px 8px;align-items:center;margin-top:8px;font-size:12.5px">
+  ${[["Protein", 118, 160], ["Carbs", 172, 230], ["Fat", 52, 75]].map(([n, a, g]) => `<span>${n}</span>${bar(a / g, "var(--accent)", w, 5)}<span class="note">${a}/${g} g</span>`).join("")}</div>`;
+function todayHeroStack(items) {
+  if (S.style === "list") return rows("Last night and today", items.map(it => ({ label: it.name, sub: it.sub, viz: scoreViz(it.f, it.color, 46, it.text, it.unit) })), { noTiles: true });
+  return panel(boxed() ? "" : "Scores", `<div class="trio">${items.map(it => `<div>${scoreViz(it.f, it.color, boxed() ? 96 : 76, it.text, it.unit)}<div class="nm">${it.name}</div><div class="sb">${it.sub}</div></div>`).join("")}</div>`);
+}
+function todayHeroOrbit(items) {
+  return panel("", `<div class="hero">${orbit(items, 214, "Nov 29")}</div><div class="trio" style="margin-top:12px">${items.map(it =>
+    `<div><div class="nm" style="margin:0"><span class="dot" style="background:${it.color}"></span>${it.name}</div><div class="ov">${it.text}<small> ${it.unit}</small></div><div class="sb">${it.sub}</div></div>`).join("")}</div>`,
+    { foot: "Outer ring Recovery, middle Strain (of 21), inner Sleep." });
+}
+function todayTimeline() {
+  const ev = [
+    ["23:42", "Fell asleep", "7h 43m asleep · woke 07:53", "var(--s3)", ready() ? "Sleep 88" : "Sleep 79", miniStages()],
+    ["07:53", "Recovery", "HRV 61 ms · sleeping HR 53 bpm", ready() ? recColor(65) : "var(--text2)", ready() ? "65" : "5/14"],
+    ["08:20", "Breakfast", "Yogurt, oats, banana", "var(--accent)", "581 <small>kcal</small>"],
+    ["12:30", "Walk", "2.10 km · 24 min", "var(--s2)", ready() ? "2.4" : ""],
+    ["13:10", "Lunch", "Chicken rice bowl", "var(--accent)", "640 <small>kcal</small>"],
+    ["16:00", "Snack", "Protein shake", "var(--accent)", "220 <small>kcal</small>"],
+    ["18:10", "Run", "5.20 km · 5:31 /km · avg 156 bpm", "var(--s2)", ready() ? "9.1" : ""],
+    ["21:05", "Now", `${ready() ? "Strain 11.6 so far · " : ""}859 kcal left · dinner not logged`, "var(--text2)", ""],
+  ];
+  return panel("Your day", ev.map(([t, n, sub, c, v, extra]) => `<div class="tl-row"><div class="tl-t">${t}</div><div class="tl-d" style="--c:${c}"><i></i></div>
+    <div class="rl"><div class="rt">${n}</div><div class="rs">${sub}</div>${extra || ""}</div><div class="rv">${v}</div></div>`).join(""), { right: "Nov 28 23:42 → now", foot: "Workout numbers are strain; meals are kcal." });
+}
+function todayBento(items) {
+  const [rec, str, slp] = items;
+  const recText = ready() ? `<div style="font-weight:600;margin:2px 0 6px">${bandText(65)}</div><div class="rs">HRV +17% · sleep +28 min</div><div class="rs">Wrist temperature up 0.3 °C</div>`
+    : `<div style="font-weight:600;margin:2px 0 6px">Learning your baseline</div><div class="rs">5 of 14 nights with HRV</div>`;
+  const streak = (n, v, f, s) => `<div>${ring(f, "var(--accent)", 52, v)}<div class="nm" style="font-size:12px">${n}</div><div class="sb">${s}</div></div>`;
+  return `<div class="bento">
+    <div class="b w surf"><div style="display:flex;gap:14px;align-items:center"><div style="flex:none;${S.score === "bar" ? "width:120px" : ""}">${scoreViz(rec.f, rec.color, 108, rec.text, rec.unit)}</div><div style="flex:1;min-width:0"><div class="bl">Recovery</div>${recText}</div></div></div>
+    <div class="b surf"><div class="bl">Strain</div><div class="viz">${scoreViz(str.f, str.color, 80, str.text, str.unit)}</div><div class="rs">${str.sub}</div></div>
+    <div class="b surf"><div class="bl">Sleep</div><div class="viz">${scoreViz(slp.f, slp.color, 80, slp.text, slp.unit)}</div><div class="rs">${slp.sub}</div></div>
+    <div class="b w surf"><div style="display:flex;justify-content:space-between;align-items:baseline"><div><div class="bl">Food</div><div class="bv">859 <small>kcal left</small></div></div><div class="note">1,441 of 2,300</div></div>${macros(170)}</div>
+    <div class="b surf"><div class="bl">Steps</div><div class="bv">8,412</div>${spark(series(14, 8000, 2500, 7, 0, 8412), "var(--accent)", 130, 30)}</div>
+    <div class="b surf"><div class="bl">Weight, 7-day mean</div><div class="bv">78.4 <small>kg</small></div>${spark(D.weightMean.slice(-28), "var(--accent)", 130, 30)}</div>
+    <div class="b w surf"><div class="bl" style="margin-bottom:8px">Streaks and goals</div><div class="trio">${streak("Food logged", "12", 12 / 21, "best 21")}${streak("Bedtime", "5", 5 / 7, "nights in a row")}${streak("Lifts", "2/4", 2 / 4, "this week")}</div></div>
+  </div>`;
+}
+function fuelLine() {
+  const w = 342, h = 74, mx = 2700, x = v => 4 + v / mx * (w - 8);
+  const mark = (v, l, c, up) => `<line x1="${x(v)}" x2="${x(v)}" y1="22" y2="46" stroke="${c}" stroke-width="2"/><text x="${x(v)}" y="${up ? 14 : 62}" font-size="10.5" fill="${c}" text-anchor="middle">${l}</text>`;
+  return `<svg class="g" style="color:var(--accent)" width="100%" viewBox="0 0 ${w} ${h}"><rect x="4" y="28" width="${w - 8}" height="12" rx="6" fill="var(--track)"/>
+    <rect x="4" y="28" width="${x(1441) - 4}" height="12" rx="6" fill="var(--accent)"/>
+    ${mark(1441, "Eaten 1,441", "var(--accent)", true)}${mark(2300, "Goal 2,300", "var(--text)", true)}${mark(2482, "Estimate 2,482", "var(--text2)", false)}${mark(2615, "Apple 2,615", "var(--text2)", true)}</svg>`;
 }
 function today() {
   const items = scoreItems();
-  let hero;
-  if (S.dir === "list") hero = rows("Last night and today", items.map(it => ({ label: it.name, sub: it.sub, viz: scoreViz(it.f, it.color, 46, it.text, it.unit) })), { noTiles: true });
-  else hero = panel(S.dir === "cards" ? "" : "Scores", `<div class="trio">${items.map(it => `<div>${scoreViz(it.f, it.color, S.dir === "cards" ? 96 : 76, it.text, it.unit)}<div class="nm">${it.name}</div><div class="sb">${it.sub}</div></div>`).join("")}</div>`);
   const learning = ready() ? "" : rows("Getting to know you", [
-    { label: "Recovery", sub: "Needs 14 nights with HRV · about 9 more", viz: bar(5 / 14, "var(--accent)"), value: "5/14" },
-    { label: "Strain", sub: "Needs 7 days of quiet waking heart rate", viz: bar(3 / 7, "var(--accent)"), value: "3/7" },
-    { label: "Sleep consistency", sub: "Needs 5 earlier nights; scored out of 70 until then", viz: bar(3 / 5, "var(--accent)"), value: "3/5" },
+    { label: "Recovery", sub: "Needs 14 nights with HRV · about 9 more", viz: bar(5 / 14, "var(--s1)"), value: "5/14" },
+    { label: "Strain", sub: "Needs 7 days of quiet waking heart rate", viz: bar(3 / 7, "var(--s2)"), value: "3/7" },
+    { label: "Sleep consistency", sub: "Needs 5 earlier nights; Sleep is out of 70 until then", viz: bar(3 / 5, "var(--s3)"), value: "3/5" },
   ], { noTiles: true });
-  return hero + learning + rows("From your Watch", [
-    { label: "Heart rate", sub: "14:05 · today 52–171", viz: spark(series(24, 80, 14, 3, 0, 72)), value: "72 <small>bpm</small>" },
-    { label: "HRV", sub: ready() ? "Last night · usual 52 ms" : "Last night", viz: spark(series(7, 52, 6, 4, 0, 61)), value: "61 <small>ms</small>" },
-    { label: "Sleeping heart rate", sub: ready() ? "Last night · usual 55" : "Last night", viz: spark(series(7, 55, 1.5, 6, 0, 53)), value: "53 <small>bpm</small>" },
+  const watch = rows("From your Watch", [
+    { label: "Heart rate", sub: "21:05 · today 52–188", viz: spark(series(24, 80, 14, 3, 0, 72), "var(--s2)"), value: "72 <small>bpm</small>" },
+    { label: "HRV", sub: ready() ? "Last night · usual 52 ms" : "Last night", viz: spark(series(7, 52, 6, 4, 0, 61), "var(--s1)"), value: "61 <small>ms</small>" },
+    { label: "Sleeping heart rate", sub: ready() ? "Last night · usual 55" : "Last night", viz: spark(series(7, 55, 1.5, 6, 0, 53), "var(--s1)"), value: "53 <small>bpm</small>" },
     { label: "Steps", sub: "9.8 km walked and run", viz: spark(series(7, 8000, 2500, 7, 0, 8412)), value: "8,412" },
-  ]) + panel("Food today", `
-      <div style="display:flex;align-items:center;gap:14px">${ring(1441 / 2300, "var(--accent)", 64, "859", "")}
-      <div style="flex:1"><div style="font-weight:600">859 kcal left</div><div class="note">1,441 eaten of 2,300 goal</div>
-      <div style="display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;margin-top:8px;font-size:12.5px">
-      ${[["Protein", 118, 160], ["Carbs", 172, 230], ["Fat", 52, 75]].map(([n, a, g]) => `<span>${n}</span>${bar(a / g, "var(--accent)", 120, 5)}<span class="note">${a}/${g} g</span>`).join("")}</div></div></div>`,
-      { foot: "Maintenance estimate 2,482 kcal · estimate, see Food" })
-    + rows("Workouts today", [
-      { label: "Run · 18:10", sub: "5.20 km · 28:40 · 5:31 /km", viz: bar(9.1 / 21, "var(--accent)", 50), value: "9.1" },
-      { label: "Walk · 12:30", sub: "2.10 km · 24:10", viz: bar(2.4 / 21, "var(--accent)", 50), value: "2.4" },
-    ], { right: "strain" })
-    + rows("Streaks and goals", [
-      { label: "Food logged", sub: "12 days in a row · best 21", viz: bar(12 / 21, "var(--accent)"), value: "12" },
-      { label: "Bedtime within 30 min of usual", sub: "5 nights in a row", viz: bar(5 / 7, "var(--accent)"), value: "5" },
-      { label: "Lift sessions this week", sub: "Plan: 4", viz: bar(2 / 4, "var(--accent)"), value: "2/4" },
-    ]);
+  ]);
+  const food = panel("Food today", `<div style="display:flex;align-items:center;gap:14px">${ring(1441 / 2300, "var(--accent)", 66, "859")}
+    <div style="flex:1;min-width:0"><div style="font-weight:600">859 kcal left</div><div class="note">1,441 eaten of 2,300 goal</div>${macros(110)}</div></div>`, { foot: "Maintenance estimate 2,482 kcal, labelled as an estimate on Food." });
+  const workouts = rows("Workouts today", [
+    { label: "Run · 18:10", sub: "5.20 km · 28:40 · 5:31 /km", viz: bar(9.1 / 21, "var(--s2)", 50), value: ready() ? "9.1" : "—" },
+    { label: "Walk · 12:30", sub: "2.10 km · 24:10", viz: bar(2.4 / 21, "var(--s2)", 50), value: ready() ? "2.4" : "—" },
+  ], { right: "strain" });
+  const streaks = rows("Streaks and goals", [
+    { label: "Food logged", sub: "12 days in a row · best 21", viz: bar(12 / 21, "var(--accent)"), value: "12" },
+    { label: "Bedtime within 30 min of usual", sub: "5 nights in a row", viz: bar(5 / 7, "var(--accent)"), value: "5" },
+    { label: "Lift sessions this week", sub: "Plan: 4", viz: bar(2 / 4, "var(--accent)"), value: "2/4" },
+  ]);
+  const ms = (v, l, f, s) => `<div>${ring(f, f >= 1 ? "var(--accent)" : "var(--text2)", 54, v)}<div class="nm" style="font-size:12px">${l}</div><div class="sb">${s}</div></div>`;
+  const ideas = idea("Eaten, goal and burn on one line", fuelLine(), { foot: "Dinner up to 859 kcal keeps you on goal, 182 under the maintenance estimate." })
+    + idea("Records and milestones", `<div class="trio" style="row-gap:12px">${ms("27:58", "5 km best", 1, "Nov 9")}${ms("98.2", "Bench est. 1RM", 1, "today, kg")}${ms("30", "Nights tracked", 1, "since Oct 31")}
+      ${ms("46", "100 km month", .46, "46 of 100 km")}${ms("4/7", "Green week", 4 / 7, "days above normal")}${ms("12", "Food streak", 12 / 21, "best 21")}</div>`, { foot: "Full ring: reached. Grey ring: progress towards the next one." });
+  if (S.today === "orbit") return todayHeroOrbit(items) + learning + watch + food + workouts + streaks + ideas;
+  if (S.today === "timeline") return panel("", `<div class="trio">${items.map(it => `<div>${scoreViz(it.f, it.color, 64, it.text, it.unit)}<div class="nm">${it.name}</div></div>`).join("")}</div>`) + learning + todayTimeline() + watch + streaks + ideas;
+  if (S.today === "bento") return learning + todayBento(items) + workouts + ideas;
+  return todayHeroStack(items) + learning + watch + food + workouts + streaks + ideas;
 }
+
+// ---------- score pages ----------
 function recovery() {
   if (!ready()) return panel("", `<div class="hero">${waitRing(5, 14, 140)}<div class="hl">Recovery starts after 14 nights</div><div class="hs">5 nights with HRV from at least 2 heartbeat series. A personal baseline needs about 9 more.</div></div>`)
     + rows("Last night", [
       { label: "HRV", sub: "From 4 heartbeat series", value: "61 <small>ms</small>" }, { label: "Sleeping heart rate", value: "53 <small>bpm</small>" },
       { label: "Asleep", value: "7h 43m" }, { label: "Respiratory rate", value: "14.1 <small>/min</small>" }, { label: "Wrist temperature", value: "+0.3 <small>°C</small>" }])
-    + panel("HRV so far", lineChart(D.hrv30.slice(-5), { yfmt: v => fmt(v), xl: [[0, "Nov 24"], [4, "Today"]] }));
-  const c = bandColor(D.recovery);
-  const maxShare = .5;
+    + panel("HRV so far", lineChart(D.hrv30.slice(-5), { color: "var(--s1)", xl: [[0, "Nov 25"], [4, "Today"]] }));
   const contrib = D.contributions.map(([n, v, u, s, d]) => {
-    const w = 120, x = Math.abs(s) / maxShare * (w / 2), pos = s >= 0;
-    const col = S.bands === "band" ? (pos ? "var(--green)" : "var(--red)") : (pos ? "var(--accent)" : "var(--text2)");
-    const viz = `<svg width="${w}" height="14" viewBox="0 0 ${w} 14"><line x1="${w / 2}" x2="${w / 2}" y1="0" y2="14" stroke="var(--line)"/><rect x="${pos ? w / 2 : w / 2 - x}" y="3" width="${Math.max(1.5, x)}" height="8" rx="2" fill="${col}"/></svg>`;
-    return { label: n, sub: `${v} · ${u}`, viz, value: `<small>${d}</small>` };
+    const w = 120, x = Math.abs(s) / .5 * (w / 2), pos = s >= 0;
+    const col = S.bands === "band" ? (pos ? "var(--green)" : "var(--red)") : (pos ? "var(--s1)" : "var(--text2)");
+    return { label: n, sub: `${v} · ${u}`, value: `<small>${d}</small>`,
+      viz: `<svg class="g" style="color:${col}" width="${w}" height="14" viewBox="0 0 ${w} 14"><line x1="${w / 2}" x2="${w / 2}" y1="0" y2="14" stroke="var(--line)"/><rect x="${pos ? w / 2 : w / 2 - x}" y="3" width="${Math.max(1.5, x)}" height="8" rx="2" fill="${col}"/></svg>` };
   });
-  return panel("", `<div class="hero ${S.score === "bar" ? "big" : ""}" style="${S.score === "bar" ? "align-items:stretch" : ""}">${scoreViz(D.recovery / 100, c, 150, D.recovery, "of 100")}
-      <div class="hl">${bandText(D.recovery)}</div><div class="hs">Your normal range is 38–62. HRV is 17% above your usual.</div></div>`)
-    + rows("What moved it", contrib, { noTiles: true, foot: "Bars show each input's weighted share of tonight's difference from usual. Breathing and temperature count only when they rise." })
-    + panel("HRV, 30 nights", lineChart(D.hrv30, { dots: true, mean: D.hrv30.map((_, i) => { const s = D.hrv30.slice(Math.max(0, i - 6), i + 1); return s.reduce((a, b) => a + b) / s.length; }), band: [46, 59], xl: [[0, "Oct 31"], [15, "Nov 15"], [29, "Today"]] }),
+  const mean = D.hrv30.map((_, i) => { const s = D.hrv30.slice(Math.max(0, i - 6), i + 1); return s.reduce((a, b) => a + b) / s.length; });
+  const dotc = b => S.bands === "band" ? `var(--${b})` : "var(--s1)";
+  return hero(.65, recColor(65), "65", "of 100", bandText(65), "Your normal range is 38–62. HRV is 17% above your usual.")
+    + rows("What moved it", contrib, { noTiles: true, foot: "Each bar is that input's weighted share of tonight's difference from usual. Breathing and temperature count only when they rise." })
+    + panel("HRV, 30 nights", lineChart(D.hrv30, { color: "var(--s1)", dots: true, mean, band: [46, 59], xl: [[0, "Oct 31"], [15, "Nov 15"], [29, "Today"]] }),
       { right: "7-night mean 56 ms", foot: "Shaded: your normal range. Line: 7-night mean. Dots: each night." })
-    + panel("Recovery, 30 days", barChart(D.recovery30, { max: 100, colorFn: v => bandColor(v), xl: [[0, "Oct 31"], [29, "Today"]] }))
+    + panel("Recovery, 30 days", barChart(D.recovery30, { max: 100, colorFn: v => recColor(v), xl: [[0, "Oct 31"], [29, "Today"]] }))
     + rows("Inputs and weights", [["HRV", "35%"], ["Sleeping heart rate", "25%"], ["Sleep", "20%, adds at most one step"], ["Respiratory rate", "12%, rises only"], ["Wrist temperature", "8%, rises only"]].map(([l, v]) => ({ label: l, value: `<small>${v}</small>` })),
-      { noTiles: true, foot: "Each input is compared with your last 60 nights. 50 is a usual night." });
+      { noTiles: true, foot: "Each input is compared with your last 60 nights. 50 is a usual night." })
+    + idea("Your bench sessions by recovery", `<table class="tbl"><tr><th>Recovery that morning</th><th class="r">Sessions</th><th class="r">Avg est. 1RM</th></tr>
+      <tr><td><span class="dot" style="background:${dotc("green")}"></span>Above normal</td><td class="r">9</td><td class="r">96.8 kg</td></tr>
+      <tr><td><span class="dot" style="background:${dotc("yellow")};opacity:.7"></span>Normal</td><td class="r">11</td><td class="r">95.1 kg</td></tr>
+      <tr><td><span class="dot" style="background:${dotc("red")};opacity:.45"></span>Below normal</td><td class="r">4</td><td class="r">93.0 kg</td></tr></table>`,
+      { foot: "Pairs Recovery with the lift log over 12 weeks. A pattern, not a cause." });
 }
 function strain() {
   const start = 473, end = 1380, step = 5, r = rng(41), hr = [];
@@ -344,69 +524,75 @@ function strain() {
     if (m >= 1120 && m < 1150) v = 120 - (m - 1120) * 1.2;
     if (m > 1320) v -= 8; hr.push(v);
   }
-  const w = 342, h = 150, pl = 28, pb = 18, mn = 45, mx = 195, x = m => pl + (m - start) / (end - start) * (w - pl - 6), y = v => 6 + (1 - (v - mn) / (mx - mn)) * (h - 24);
-  let chart = `<svg width="100%" viewBox="0 0 ${w} ${h}">`;
-  [[750, 775], [1090, 1119]].forEach(([a, b]) => { chart += `<rect x="${x(a)}" y="6" width="${x(b) - x(a)}" height="${h - 24}" fill="var(--accent-soft)"/>`; });
+  const w = 342, h = 150, pl = 28, mn = 45, mx = 195, x = m => pl + (m - start) / (end - start) * (w - pl - 6), y = v => 6 + (1 - (v - mn) / (mx - mn)) * (h - 24);
+  let chart = `<svg class="g" style="color:var(--s2)" width="100%" viewBox="0 0 ${w} ${h}">`;
+  [[750, 775], [1090, 1119]].forEach(([a, b]) => { chart += `<rect x="${x(a)}" y="6" width="${x(b) - x(a)}" height="${h - 24}" fill="${soft("var(--s2)")}"/>`; });
   [60, 120, 180].forEach(v => { chart += `<line x1="${pl}" x2="${w - 6}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl - 4}" y="${y(v)}" font-size="10" fill="var(--text2)" text-anchor="end" dominant-baseline="central">${v}</text>`; });
   chart += `<line x1="${pl}" x2="${w - 6}" y1="${y(87)}" y2="${y(87)}" stroke="var(--text2)" stroke-dasharray="4 3"/>`;
-  chart += `<polyline points="${hr.map((v, i) => `${x(start + i * step).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="1.6"/>`;
+  chart += `<polyline points="${hr.map((v, i) => `${x(start + i * step).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--s2)" stroke-width="1.6"/>`;
   [[480, "08:00"], [720, "12:00"], [960, "16:00"], [1200, "20:00"]].forEach(([m, t]) => { chart += `<text x="${x(m)}" y="${h - 4}" font-size="10" fill="var(--text2)" text-anchor="middle">${t}</text>`; });
   chart += `</svg>`;
-  const top = ready() ? panel("", `<div class="hero ${S.score === "bar" ? "big" : ""}" style="${S.score === "bar" ? "align-items:stretch" : ""}">${scoreViz(D.strain / 21, "var(--accent)", 150, fmt(D.strain, 1), "of 21")}
-      <div class="hl">From 684 measured minutes, 52 in workouts</div><div class="hs">FlowState's index of heart-rate load above your quiet waking level.</div></div>`)
+  const top = ready() ? hero(11.6 / 21, "var(--s2)", "11.6", "of 21", "From 684 measured minutes, 52 in workouts", "FlowState's index of heart-rate load above your quiet waking level.")
     : panel("", `<div class="hero">${waitRing(3, 7, 140)}<div class="hl">Strain starts after 7 quiet days</div><div class="hs">It needs your usual waking heart rate first: days with at least 60 measured minutes.</div></div>`);
   return top + panel("Heart rate today", chart, { foot: "Shaded: workouts. Dashed: your quiet waking level (87 bpm). Only minutes above it add load." })
     + rows("Workouts", [
-      { label: "Run · 18:10–18:39", sub: "29 min measured · max 188 bpm", viz: bar(9.1 / 21, "var(--accent)", 60), value: ready() ? "9.1" : "—" },
-      { label: "Walk · 12:30–12:55", sub: "25 min measured", viz: bar(2.4 / 21, "var(--accent)", 60), value: ready() ? "2.4" : "—" },
+      { label: "Run · 18:10–18:39", sub: "29 min measured · max 188 bpm", viz: bar(9.1 / 21, "var(--s2)", 60), value: ready() ? "9.1" : "—" },
+      { label: "Walk · 12:30–12:55", sub: "25 min measured", viz: bar(2.4 / 21, "var(--s2)", 60), value: ready() ? "2.4" : "—" },
     ], { noTiles: true, right: "strain", foot: "A day's strain is not the sum of its workouts: loads add, the scale doesn't." })
     + rows("Anchors", [
       { label: "Resting heart rate", sub: ready() ? "Median sleeping heart rate, 60 nights" : "Median sleeping heart rate so far", value: "54 <small>bpm</small>" },
       { label: "Maximum heart rate", sub: "Highest in a workout, Nov 2 (age formula 187)", value: "192 <small>bpm</small>" },
       { label: "Quiet waking level", sub: ready() ? "24% of heart-rate reserve, 30 days" : "3 of 7 days", value: ready() ? "87 <small>bpm</small>" : "—" },
     ])
-    + (ready() ? panel("This week", barChart(D.strainWeek, { max: 21, xl: ["Fri", "Sat", "Sun", "Mon", "Tue", "Wed", "Today"].map((t, i) => [i, t]) })) : "");
+    + (ready() ? panel("This week", barChart(D.strainWeek, { max: 21, color: "var(--s2)", xl: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Today"].map((t, i) => [i, t]) })) : "")
+    + idea("This week against your usual", `<div style="display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px;align-items:center;font-size:13px">
+      <span>This week</span>${bar(1, "var(--s2)", 160, 8)}<b>109%</b><span>Usual week</span>${bar(.917, "var(--text2)", 160, 8)}<span class="note">4-week mean</span></div>`,
+      { foot: "Compares this week's summed load with your 4-week weekly mean. Load totals add; the 0–21 scale doesn't." });
 }
 function hypnogram() {
-  const w = 342, h = 120, pl = 44, lv = { awake: 0, rem: 1, core: 2, deep: 3 }, col = { awake: "var(--text2)", rem: "var(--accent)", core: "var(--accent)", deep: "var(--accent)" }, op = { awake: .5, rem: .55, core: .8, deep: 1 };
+  const w = 342, h = 120, pl = 44, lv = { awake: 0, rem: 1, core: 2, deep: 3 };
   const total = D.stages.reduce((a, s) => a + s[1], 0), x = m => pl + m / total * (w - pl - 4), rh = (h - 18) / 4;
-  let s = `<svg width="100%" viewBox="0 0 ${w} ${h}">`, t = 0;
+  let s = `<svg class="g" style="color:var(--s3)" width="100%" viewBox="0 0 ${w} ${h}">`, t = 0;
   ["Awake", "REM", "Core", "Deep"].forEach((n, i) => { s += `<text x="0" y="${i * rh + rh / 2}" font-size="10.5" fill="var(--text2)" dominant-baseline="central">${n}</text><line x1="${pl}" x2="${w - 4}" y1="${(i + 1) * rh}" y2="${(i + 1) * rh}" stroke="var(--line)"/>`; });
-  D.stages.forEach(([st, m]) => { s += `<rect x="${x(t)}" y="${lv[st] * rh + 3}" width="${Math.max(1, x(t + m) - x(t))}" height="${rh - 6}" rx="2" fill="${col[st]}" opacity="${op[st]}"/>`; t += m; });
+  D.stages.forEach(([st, m]) => { s += `<rect x="${x(t)}" y="${lv[st] * rh + 3}" width="${Math.max(1, x(t + m) - x(t))}" height="${rh - 6}" rx="2" fill="${st === "awake" ? "var(--text2)" : "var(--s3)"}" opacity="${STAGE_OP[st] + .1}"/>`; t += m; });
   [[0, "23:42"], [138, "02:00"], [258, "04:00"], [491, "07:53"]].forEach(([m, l]) => { s += `<text x="${x(m)}" y="${h - 3}" font-size="10" fill="var(--text2)" text-anchor="${m === 0 ? "start" : m === 491 ? "end" : "middle"}">${l}</text>`; });
   return s + `</svg>`;
 }
 function sleep() {
-  const parts = ready() ? [["Duration", 46.2, 50, "7h 43m asleep of 8h 21m need"], ["Consistency", 28.0, 30, "Asleep at 23:42, usual 23:18 (24 min later)"], ["Interruptions", 14.0, 20, "28 min awake after falling asleep"]]
-    : [["Duration", 46.2, 50, "7h 43m asleep of 8h 21m need"], ["Consistency", null, 30, "3 of 5 earlier nights · not scored yet"], ["Interruptions", 14.0, 20, "28 min awake after falling asleep"]];
-  const sc = ready() ? D.sleep : D.sleepFirst;
-  const dots = (() => {
-    const w = 342, h = 64, all = D.bedtimes.concat([1422]), mn = 1320, mx = 1470, x = v => 10 + (v - mn) / (mx - mn) * (w - 20);
-    let s = `<svg width="100%" viewBox="0 0 ${w} ${h}"><line x1="${x(1398)}" x2="${x(1398)}" y1="4" y2="${h - 18}" stroke="var(--text2)" stroke-dasharray="3 3"/>`;
-    s += `<rect x="${x(1398 - 15)}" y="4" width="${x(1413) - x(1383)}" height="${h - 22}" fill="var(--accent-soft)"/>`;
-    all.forEach((v, i) => { s += `<circle cx="${x(v)}" cy="${12 + (i % 4) * 9}" r="${i === all.length - 1 ? 5 : 3.5}" fill="${i === all.length - 1 ? "var(--accent)" : "var(--text2)"}" opacity="${i === all.length - 1 ? 1 : .55}"/>`; });
-    [[1320, "22:00"], [1380, "23:00"], [1440, "00:00"]].forEach(([v, l]) => { s += `<text x="${x(v)}" y="${h - 3}" font-size="10" fill="var(--text2)" text-anchor="middle">${l}</text>`; });
-    return s + `</svg>`;
-  })();
-  return panel("", `<div class="hero ${S.score === "bar" ? "big" : ""}" style="${S.score === "bar" ? "align-items:stretch" : ""}">${scoreViz(sc / 100, "var(--accent)", 150, sc, "of 100")}
-      <div class="hl">7h 43m asleep · 23:42–07:53</div><div class="hs">${ready() ? "Duration, consistency and interruptions, the same split as Apple's score." : "Out of 70 until consistency has 5 earlier nights, then out of 100."}</div></div>`)
-    + rows("Parts", parts.map(([n, v, m, sub]) => ({ label: n, sub, viz: v === null ? waitRing(3, 5, 30) : bar(v / m, "var(--accent)", 70), value: v === null ? "—" : `${fmt(v)} <small>/ ${m}</small>` })), { noTiles: true })
+  const parts = [["Duration", 46.2, 50, "7h 43m asleep of 8h 21m need"],
+    ready() ? ["Consistency", 28.0, 30, "Asleep at 23:42, usual 23:18 (24 min later)"] : ["Consistency", null, 30, "3 of 5 earlier nights · not scored yet"],
+    ["Interruptions", 14.0, 20, "28 min awake after falling asleep"]];
+  const sc = ready() ? 88 : 79;
+  const w = 342, hh = 64, all = D.bedtimes.concat([1422]), x = v => 10 + (v - 1320) / 150 * (w - 20);
+  let dots = `<svg class="g" style="color:var(--s3)" width="100%" viewBox="0 0 ${w} ${hh}"><rect x="${x(1383)}" y="4" width="${x(1413) - x(1383)}" height="${hh - 22}" fill="${soft("var(--s3)")}"/><line x1="${x(1398)}" x2="${x(1398)}" y1="4" y2="${hh - 18}" stroke="var(--text2)" stroke-dasharray="3 3"/>`;
+  all.forEach((v, i) => { const last = i === all.length - 1; dots += `<circle cx="${x(v)}" cy="${12 + (i % 4) * 9}" r="${last ? 5 : 3.5}" fill="${last ? "var(--s3)" : "var(--text2)"}" opacity="${last ? 1 : .55}"/>`; });
+  [[1320, "22:00"], [1380, "23:00"], [1440, "00:00"]].forEach(([v, l]) => { dots += `<text x="${x(v)}" y="${hh - 3}" font-size="10" fill="var(--text2)" text-anchor="middle">${l}</text>`; });
+  dots += `</svg>`;
+  const win = (() => { const W = 342, x2 = m => 4 + (m - 1320) / 600 * (W - 8);
+    return `<svg class="g" style="color:var(--s3)" width="100%" viewBox="0 0 ${W} 52"><rect x="4" y="16" width="${W - 8}" height="14" rx="7" fill="var(--track)"/><rect x="${x2(1409)}" y="16" width="${x2(1910) - x2(1409)}" height="14" rx="7" fill="var(--s3)"/>
+      ${[[1320, "22:00"], [1440, "00:00"], [1560, "02:00"], [1680, "04:00"], [1800, "06:00"], [1920, "08:00"]].map(([m, l]) => `<text x="${x2(m)}" y="46" font-size="10" fill="var(--text2)" text-anchor="${m === 1320 ? "start" : m === 1920 ? "end" : "middle"}">${l}</text>`).join("")}
+      <text x="${x2(1409)}" y="10" font-size="10.5" fill="var(--text)" text-anchor="middle">23:29</text><text x="${x2(1910)}" y="10" font-size="10.5" fill="var(--text)" text-anchor="end">07:50</text></svg>`; })();
+  return hero(sc / 100, "var(--s3)", sc, "of 100", "7h 43m asleep · 23:42–07:53", ready() ? "Duration, consistency and interruptions, the same split as Apple's score." : "Out of 70 until consistency has 5 earlier nights, then out of 100.")
+    + rows("Parts", parts.map(([n, v, m, sub]) => ({ label: n, sub, viz: v === null ? waitRing(3, 5, 30) : bar(v / m, "var(--s3)", 70), value: v === null ? "—" : `${fmt(v)} <small>/ ${m}</small>` })), { noTiles: true })
     + panel("Stages", hypnogram() + `<div class="legend"><span>Awake 28m</span><span>REM 1h 44m</span><span>Core 4h 21m</span><span>Deep 1h 38m</span></div>`, { foot: "Shown, not scored: wrist staging is an estimate." })
     + rows("Need tonight", [
       { label: "Your target", value: "8h 00m" }, { label: "Sleep debt, 7 nights", sub: "2h 12m short; a quarter is added", value: "+33m" },
       { label: "Nap yesterday", value: "−12m" }, { label: "<b>Need</b>", sub: "Kept within 6–10 h for your age", value: "8h 21m" }], { noTiles: true })
-    + panel("Bedtimes, 14 nights", dots, { foot: ready() ? "Dashed: your usual bedtime (23:18). Shaded: full points (±15 min). Large dot: last night." : "Consistency counts from 5 earlier nights." });
+    + panel("Bedtimes, 14 nights", dots, { foot: ready() ? "Dashed: your usual bedtime (23:18). Shaded: full points (±15 min). Large dot: last night." : "Consistency counts from 5 earlier nights." })
+    + idea("Bedtime for tonight", win, { foot: "Asleep by 23:29 gives your 8h 21m need before your usual 07:50 wake." });
 }
+
+// ---------- feature pages ----------
 function route() {
-  const r = rng(51), pts = []; let a = 0;
-  for (let i = 0; i <= 60; i++) { a = i / 60 * Math.PI * 2; const rad = 1 + (r() - .5) * .18 + .25 * Math.sin(a * 3); pts.push([171 + Math.cos(a) * 120 * rad, 80 + Math.sin(a) * 58 * rad]); }
-  return `<svg width="100%" viewBox="0 0 342 160"><rect width="342" height="160" rx="10" fill="var(--soft)"/>
-    <polyline points="${pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
-    <circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="5" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.5"/></svg>`;
+  const r = rng(51), pts = [];
+  for (let i = 0; i <= 60; i++) { const a = i / 60 * Math.PI * 2, rad = 1 + (r() - .5) * .18 + .25 * Math.sin(a * 3); pts.push([171 + Math.cos(a) * 120 * rad, 80 + Math.sin(a) * 58 * rad]); }
+  return `<svg class="g" style="color:var(--s2)" width="100%" viewBox="0 0 342 160"><rect width="342" height="160" rx="10" fill="color-mix(in srgb, var(--text) 6%, transparent)"/>
+    <polyline points="${pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="var(--s2)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="5" fill="var(--bg)" stroke="var(--s2)" stroke-width="2.5"/></svg>`;
 }
-function workoutsBody() {
+function workouts() {
   const splits = [["1", 344], ["2", 335], ["3", 329], ["4", 327], ["5", 318], ["0.2", 63]];
-  const zones = [["Z1", 2, .35], ["Z2", 6, .5], ["Z3", 11, .7], ["Z4", 8, .85], ["Z5", 1.7, 1]];
+  const zones = [["Z1", 2, .3], ["Z2", 6, .45], ["Z3", 11, .65], ["Z4", 8, .85], ["Z5", 1.7, 1]];
   return rows("This week", [
     { label: "Run · today", sub: "5.20 km · 28:40", value: ready() ? "9.1" : "—" }, { label: "Walk · today", sub: "2.10 km · 24:10", value: ready() ? "2.4" : "—" },
     { label: "Run · Tuesday", sub: "8.04 km · 46:12", value: ready() ? "12.8" : "—" }, { label: "Strength · Monday", sub: "52 min · from the lift log", value: ready() ? "6.3" : "—" },
@@ -415,12 +601,14 @@ function workoutsBody() {
       <div><b>5.20 km</b><span>Distance</span></div><div><b>28:40</b><span>Time</span></div><div><b>5:31</b><span>Pace /km</span></div>
       <div><b>156</b><span>Avg bpm</span></div><div><b>38 m</b><span>Climb</span></div><div><b>402</b><span>kcal (Apple)</span></div></div>`)
     + panel("Splits", `<table class="tbl"><tr><th>km</th><th>Pace</th><th></th></tr>${splits.map(([k, s]) => {
-      const p = k === "0.2" ? s / .2 : s; return `<tr><td>${k}</td><td>${Math.floor(p / 60)}:${String(Math.round(p % 60)).padStart(2, "0")}</td><td class="r">${bar((360 - p) / 60 + .2, "var(--accent)", 150)}</td></tr>`; }).join("")}</table>`, { foot: "Longer bar: faster. Fastest km: 5th." })
-    + panel("Heart-rate zones", `<div style="display:flex;height:18px;border-radius:5px;overflow:hidden">${zones.map(([z, m, o]) => `<div style="width:${m / 28.7 * 100}%;background:var(--accent);opacity:${o}"></div>`).join("")}</div>
+      const p = k === "0.2" ? s / .2 : s; return `<tr><td>${k}</td><td>${mmss(p)}</td><td class="r">${bar((360 - p) / 60 + .2, "var(--s2)", 150)}</td></tr>`; }).join("")}</table>`, { foot: "Longer bar: faster. Fastest km: 5th." })
+    + panel("Heart-rate zones", `<div style="display:flex;height:18px;border-radius:5px;overflow:hidden;gap:2px">${zones.map(([z, m, o]) => `<div style="width:${m / 28.7 * 100}%;background:var(--s2);opacity:${o}"></div>`).join("")}</div>
       <div class="legend">${zones.map(([z, m]) => `<span>${z} ${fmt(m, m % 1 ? 1 : 0)} min</span>`).join("")}</div>`, { foot: "Zones as shares of your heart-rate reserve (rest 54, max 192)." })
     + rows("Personal bests", [
       { label: "5 km", sub: "This run: 2nd fastest", value: "27:58" }, { label: "Longest run", sub: "Nov 9", value: "12.4 <small>km</small>" },
-      { label: "Runs this month", sub: "Best month: 11", viz: bar(7 / 11, "var(--accent)", 60), value: "7" }]);
+      { label: "Runs this month", sub: "Best month: 11", viz: bar(7 / 11, "var(--s2)", 60), value: "7" }])
+    + idea("Pace at the same heart rate", lineChart([352, 349, 350, 345, 344, 341, 339, 338], { color: "var(--s2)", area: true, yfmt: mmss, xl: [[0, "Oct 4"], [7, "This week"]], h: 120 }),
+      { foot: "Easy-run pace at 150 bpm, weekly: 5:52 to 5:38 /km over 8 weeks. Lower is fitter." });
 }
 function food() {
   const meals = [
@@ -429,14 +617,16 @@ function food() {
     ["Dinner", []],
     ["Snack", [["Protein shake", "1 scoop + 300 ml milk", 220]]],
   ];
-  const hero = `<div style="display:flex;align-items:center;gap:16px">${ring(1441 / 2300, "var(--accent)", 104, "859", "kcal left")}
+  const top = `<div style="display:flex;align-items:center;gap:16px">${ring(1441 / 2300, "var(--accent)", 104, "859", "kcal left")}
     <div style="flex:1;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:13px">
-    ${[["Protein", 118, 160], ["Carbs", 172, 230], ["Fat", 52, 75], ["Fibre", 18, 35]].map(([n, a, g]) => `<span>${n}<br><span class="note">${a} / ${g} g</span></span>${bar(a / g, "var(--accent)", 110, 6)}`).join("")}</div></div>`;
-  return `<div class="segc" style="margin-top:0"><div>‹</div><div class="on">Today, Nov 29</div><div>›</div></div>`
-    + panel("", hero, { foot: "1,441 eaten of your 2,300 kcal goal. Written to Apple Health." })
+    ${[["Protein", 118, 160], ["Carbs", 172, 230], ["Fat", 52, 75], ["Fibre", 18, 35]].map(([n, a, g]) => `<span>${n}<br><span class="note">${a} / ${g} g</span></span>${bar(a / g, "var(--accent)", 104, 6)}`).join("")}</div></div>`;
+  return `<div class="segc"><div>‹</div><div class="on">Today, Nov 29</div><div>›</div></div>`
+    + panel("", top, { foot: "1,441 eaten of your 2,300 kcal goal. Written to Apple Health." })
     + panel("", `<div class="btns"><button class="btn solid">Scan barcode</button><button class="btn">Search</button><button class="btn">My foods</button><button class="btn">Saved meals</button></div>`)
     + meals.map(([m, items]) => rows(m, items.length ? items.map(([n, a, k]) => ({ label: n, sub: a, value: `${k} <small>kcal</small>` })) : [{ label: `<span style="color:var(--accent)">+ Add to ${m.toLowerCase()}</span>`, sub: "Usual: chicken, potatoes, salad · 720 kcal" }],
       { noTiles: true, right: items.length ? `${items.reduce((a, i) => a + i[2], 0)} kcal` : "" })).join("")
+    + idea("Protein left for dinner", `<div class="bv">42 <small>g protein · 859 kcal left</small></div>` + [["Salmon, rice, greens", "saved meal", 46, 690], ["Chicken, potatoes, salad", "your usual dinner", 48, 720]].map(([n, s, p, k]) => row({ label: n, sub: `${s} · ${p} g protein`, value: `${k} <small>kcal</small>` })).join(""),
+      { foot: "Saved meals that close the protein gap and stay within the goal." })
     + rows("Maintenance estimate", [
       { label: "Resting (BMR)", sub: "78.4 kg 7-day mean · 178 cm · 30", value: "1,752" },
       { label: "Walking", sub: "4.6 km outside runs", value: "180" },
@@ -449,91 +639,107 @@ function food() {
 }
 function lifts() {
   const set = (n, prev, kg, reps, st) => `<tr class="${st === "cur" ? "cur" : ""}"><td>${n}</td><td class="note">${prev}</td><td>${kg}</td><td>${reps}</td><td class="r ${st === "done" ? "done" : "note"}">${st === "done" ? "✓" : st === "cur" ? "now" : ""}</td></tr>`;
-  const ex = (name, mode, rowsHtml, foot) => panel(name, `<table class="tbl"><tr><th>Set</th><th>Last time</th><th>kg</th><th>Reps</th><th></th></tr>${rowsHtml}</table>`, { right: mode, foot });
-  const e1 = [93.0, 93.5, 93.4, 94.5, 95.0, 94.8, 95.9, 96.2, 96.0, 97.1, 97.5, 98.2];
+  const ex = (name, mode, body, foot) => panel(name, `<table class="tbl"><tr><th>Set</th><th>Last time</th><th>kg</th><th>Reps</th><th></th></tr>${body}</table>`, { right: mode, foot });
   return panel("", `<div style="display:flex;align-items:center;gap:14px">${ring(92 / 150, "var(--accent)", 76, "1:32", "rest")}
-      <div style="flex:1"><div style="font-weight:600">Push A · 32 min</div><div class="note">Rest 1:32 of 2:30 · 5 of 12 sets</div>${bar(5 / 12, "var(--accent)", 170)}</div>
+      <div style="flex:1;min-width:0"><div style="font-weight:600">Push A · 32 min</div><div class="note">Rest 1:32 of 2:30 · 5 of 12 sets</div>${bar(5 / 12, "var(--accent)", 160)}</div>
       <button class="btn">Finish</button></div>`)
     + ex("Bench press", "plates per side", set(1, "75 × 8", "77.5", 8, "done") + set(2, "75 × 8", "77.5", 8, "done") + set(3, "75 × 7", "77.5", "", "cur"), "Best set yet: 77.5 kg × 8, estimated 1RM 98.2 kg.")
     + ex("Overhead press", "total", set(1, "45 × 8", "45", 8, "done") + set(2, "45 × 8", "45", 8, "done") + set(3, "45 × 6", "45", "", ""), "")
     + ex("Incline dumbbell press", "per hand", set(1, "26 × 10", "26", "", "") + set(2, "26 × 9", "26", "", "") + set(3, "24 × 10", "24", "", ""), "")
     + panel("", `<div class="btns"><button class="btn">+ Add exercise</button><button class="btn">Skip cable fly</button></div>`)
-    + panel("Bench press, 12 weeks", lineChart(e1, { yfmt: v => fmt(v), xl: [[0, "Sep 6"], [11, "This week"]] }), { right: "est. 1RM", foot: "+5.2 kg since September. Records: 77.5 × 8, 85 × 3." })
+    + panel("Bench press, 12 weeks", lineChart([93.0, 93.5, 93.4, 94.5, 95.0, 94.8, 95.9, 96.2, 96.0, 97.1, 97.5, 98.2], { area: true, xl: [[0, "Sep 6"], [11, "This week"]] }), { right: "est. 1RM", foot: "+5.2 kg since September. Records: 77.5 × 8, 85 × 3." })
     + rows("This week", [{ label: "Sessions", sub: "Plan: Push, Pull, Legs, Upper", viz: bar(2 / 4, "var(--accent)"), value: "2/4" },
-      { label: "Sets", sub: "Last week 58", viz: bar(31 / 58, "var(--accent)"), value: "31" }]);
+      { label: "Sets", sub: "Last week 58", viz: bar(31 / 58, "var(--accent)"), value: "31" }])
+    + idea("Next session", `<div style="display:flex;align-items:center;gap:12px"><div style="flex:1"><div style="font-weight:600">Pull A</div><div class="note">Last done Tuesday · 6 exercises · about 55 min</div>
+      <div class="note">Recovery this morning: <span style="color:${recColor(65)}">65, above normal</span></div></div><button class="btn solid">Start</button></div>`,
+      { foot: "Picks the next workout in your split and shows this morning's Recovery beside it." });
 }
 function body() {
-  const xl = [[0, "Sep 6"], [41, "Oct 18"], [83, "Today"]];
-  const target = D.weight.map((_, i) => 80.6 - i * (0.5 / 7));
+  const target = 80.6 - 83 * (0.5 / 7);
   return panel("", `<div class="hero"><div class="snum" style="font-size:52px">78.4<small> kg</small></div>
       <div class="hl">−0.4 kg per week over 4 weeks</div><div class="hs">Cut · target −0.5 kg per week · until Feb 1</div></div>`)
-    + panel("Weight, 12 weeks", lineChart(D.weight, { dots: true, mean: D.weightMean, extra: [target[83]], yfmt: v => fmt(v, 1), xl }), { right: "7-day mean", foot: "Dots: weigh-ins. Line: 7-day mean. Written to Apple Health." })
-    + panel("Weekly change", barChart([-.6, -.3, -.5, -.2, -.4, -.5, -.1, -.6, -.4, -.3, -.5, -.4].map(v => -v), { max: .7, h: 80, colorFn: v => v >= .5 ? "var(--accent)" : "var(--text2)", xl: [[0, "Sep"], [11, "Now"]] }), { foot: "Bar height: kg lost that week. Accent: on target (0.5 kg or more)." })
+    + panel("Weight, 12 weeks", lineChart(D.weight, { dots: true, mean: D.weightMean, band: [target, target + .05], yfmt: v => fmt(v, 1), xl: [[0, "Sep 6"], [41, "Oct 18"], [83, "Today"]] }), { right: "7-day mean", foot: "Dots: weigh-ins. Line: 7-day mean. Written to Apple Health." })
+    + panel("Weekly change", barChart([.6, .3, .5, .2, .4, .5, .1, .6, .4, .3, .5, .4], { max: .7, h: 80, colorFn: v => v >= .5 ? "var(--accent)" : "var(--text2)", xl: [[0, "Sep"], [11, "Now"]] }), { foot: "Bar height: kg lost that week. Accent: on target (0.5 kg or more)." })
     + rows("Measurements", [["Waist at navel", "32.4", "−0.6"], ["Lower belly", "33.1", "−0.4"], ["Hips", "38.2", "−0.3"], ["Chest", "39.5", "−0.1"], ["Upper arm, right", "13.4", "+0.1"], ["Thigh, right", "22.0", "−0.2"]]
       .map(([n, v, c]) => { const dc = parseFloat(c.replace("−", "-")), dv = parseFloat(v);
         return { label: n, sub: `${c} in over 4 weeks`, viz: spark(series(6, dv - dc, .15, n.length, dc / 5, dv), "var(--accent)", 60, 22), value: `${v} <small>in</small>` }; }), { right: "Nov 26" })
-    + panel("Progress photos", `<div class="photos">${["Front", "Side", "Back", "Front", "Side", "Back"].map((p, i) => `<div class="ph-box"><svg width="26" height="40" viewBox="0 0 26 40" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="13" cy="6" r="4.5"/><path d="M4 38V18a9 9 0 0118 0v20"/></svg>${p} · ${i < 3 ? "Nov 26" : "Oct 1"}</div>`).join("")}</div>`, { foot: "Re-encoded on save: no location or camera data. Compare any two dates side by side." });
+    + panel("Progress photos", `<div class="photos">${["Front", "Side", "Back", "Front", "Side", "Back"].map((p, i) => `<div class="ph-box"><svg width="26" height="40" viewBox="0 0 26 40" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="13" cy="6" r="4.5"/><path d="M4 38V18a9 9 0 0118 0v20"/></svg>${p} · ${i < 3 ? "Nov 26" : "Oct 1"}</div>`).join("")}</div>`, { foot: "Re-encoded on save: no location or camera data. Compare any two dates side by side." })
+    + idea("Scale against the food log", [["Food logged, daily mean", "2,240 kcal"], ["Maintenance estimate, daily mean", "2,470 kcal"], ["Predicted from the gap", "−0.2 kg/week"], ["Scale, 7-day mean", "−0.4 kg/week"]].map(([l, v]) => row({ label: l, value: v })).join(""),
+      { foot: "Last 4 weeks, at roughly 7,700 kcal per kg. A gap means the log misses food or the estimate runs low; it never changes your goal." });
+}
+function pairs() {
+  const r = rng(77), pts = []; for (let i = 0; i < 30; i++) { const b = 1350 + r() * 110; pts.push([b, 72 - (b - 1350) * .16 + (r() - .5) * 18]); }
+  const n = pts.length, mx = pts.reduce((a, p) => a + p[0], 0) / n, my = pts.reduce((a, p) => a + p[1], 0) / n;
+  const cov = pts.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0), vx = pts.reduce((a, p) => a + (p[0] - mx) ** 2, 0), vy = pts.reduce((a, p) => a + (p[1] - my) ** 2, 0);
+  const rr = cov / Math.sqrt(vx * vy), W = 342, H = 140, x = b => 30 + (b - 1340) / 130 * (W - 40), y = v => 8 + (1 - (v - 40) / 45) * (H - 30);
+  let s = `<svg class="g" style="color:var(--s1)" width="100%" viewBox="0 0 ${W} ${H}">`;
+  [45, 60, 75].forEach(v => { s += `<line x1="30" x2="${W - 6}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="26" y="${y(v)}" font-size="10" fill="var(--text2)" text-anchor="end" dominant-baseline="central">${v}</text>`; });
+  pts.forEach(([b, v]) => { s += `<circle cx="${x(b)}" cy="${y(v)}" r="3.5" fill="var(--s1)" opacity=".8"/>`; });
+  [[1350, "22:30"], [1410, "23:30"], [1460, "00:20"]].forEach(([b, l]) => { s += `<text x="${x(b)}" y="${H - 4}" font-size="10" fill="var(--text2)" text-anchor="middle">${l}</text>`; });
+  return { svg: s + `</svg>`, r: rr };
 }
 function trends() {
-  const [d, f, unit] = TRENDS[S.metric], n = S.range, part = d.slice(-n);
-  const avg = part.reduce((a, b) => a + b) / n;
-  const labels = n === 7 ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Today"].map((t, i) => [i, t]) : n === 30 ? [[0, "Oct 31"], [29, "Today"]] : [[0, "Sep 1"], [44, "Oct 15"], [89, "Today"]];
-  return panel("", `<div class="chips">${Object.keys(TRENDS).map(k => `<button class="chip ${k === S.metric ? "on" : ""}" data-metric="${k}">${k}</button>`).join("")}</div>`)
+  const [d, f, unit, color] = TRENDS[S.metric], n = S.range, part = d.slice(-n), avg = part.reduce((a, b) => a + b) / n;
+  const labels = n === 7 ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Today"].map((t, i) => [i, t]) : n === 30 ? [[0, "Oct 31"], [29, "Today"]] : [[0, "Sep 1"], [44, "Oct 15"], [89, "Today"]];
+  const p = pairs();
+  return panel("", `<div class="chips">${Object.keys(TRENDS).map(k => `<button class="chip ${k === S.metric ? "on" : ""}" style="--mc:${TRENDS[k][3]}" data-metric="${k}">${k}</button>`).join("")}</div>`)
     + `<div class="segc">${[[7, "7 days"], [30, "30 days"], [90, "3 months"]].map(([v, l]) => `<div class="${v === n ? "on" : ""}" data-range="${v}" style="cursor:pointer">${l}</div>`).join("")}</div>`
-    + panel(S.metric, lineChart(part, { dots: n <= 30, yfmt: f, xl: labels }) + `<div class="stats"><div><b>${f(avg)}</b><span>Average</span></div><div><b>${f(Math.min(...part))}</b><span>Low</span></div><div><b>${f(Math.max(...part))}</b><span>High</span></div><div><b>${f(part[n - 1])}</b><span>Latest</span></div></div>`, { right: unit.trim() })
-    + rows("Everything, same range", Object.keys(TRENDS).filter(k => k !== S.metric).map(k => { const [dd, ff, uu] = TRENDS[k]; const p = dd.slice(-n); return { label: k, sub: `Average ${ff(p.reduce((a, b) => a + b) / n)}${uu}`, viz: spark(p), value: `${ff(p[n - 1])}<small>${uu}</small>` }; }), { noTiles: true });
+    + panel(S.metric, lineChart(part, { color, area: true, dots: n <= 30, yfmt: f, xl: labels }) + `<div class="stats"><div><b>${f(avg)}</b><span>Average</span></div><div><b>${f(Math.min(...part))}</b><span>Low</span></div><div><b>${f(Math.max(...part))}</b><span>High</span></div><div><b>${f(part[n - 1])}</b><span>Latest</span></div></div>`, { right: unit.trim() })
+    + rows("Everything, same range", Object.keys(TRENDS).filter(k => k !== S.metric).map(k => { const [dd, ff, uu, cc] = TRENDS[k], q = dd.slice(-n); return { label: k, sub: `Average ${ff(q.reduce((a, b) => a + b) / n)}${uu}`, viz: spark(q, cc), value: `${ff(q[n - 1])}<small>${uu}</small>` }; }), { noTiles: true })
+    + idea("Pairs: bedtime and next-morning HRV", p.svg, { foot: `30 nights, r = ${p.r.toFixed(2).replace("-", "−")}: later bedtimes went with lower HRV. A pattern, not a cause.` });
 }
 function probe() {
-  const sec = (t, body) => `<section class="panel"><h3 class="ph" style="margin-top:0">${t}</h3><div class="pb">${body}</div></section>`;
+  const sec = (t, b) => `<section class="panel"><h3 class="ph">${t}</h3><div class="pb flush surf">${b}</div></section>`;
   const lc = (l, v) => row({ label: l, value: `<span style="font-weight:400;color:var(--text2)">${v}</span>` });
-  return `<div class="probe">` + sec("Signing", lc("HealthKit granted", "Yes") + lc("Background delivery granted", "Yes") + lc("Profile expires", "Dec 5, 2026") + lc("Build", "0.4.0 (4)"))
+  return sec("Signing", lc("HealthKit granted", "Yes") + lc("Background delivery granted", "Yes") + lc("Profile expires", "Dec 5, 2026") + lc("Build", "0.4.0 (4)"))
     + sec("Apple Health access", row({ label: "Requested: 21 types" }) + row({ label: `<span style="color:var(--accent)">Request Health access</span>` }))
     + sec("Latest values", lc("Heart rate", "72 bpm") + lc("HRV (SDNN)", "48 ms") + lc("Resting heart rate", "54 bpm") + lc("Steps today", "8,412") + lc("Body mass", "78.2 kg"))
     + sec("Write test", row({ label: `<span style="color:var(--accent)">Write, read back and delete a test weight</span>` }))
-    + sec("Sync and background delivery", lc("Last sync", "14:05, unlocked") + lc("Background wakes", "17"))
+    + sec("Sync and background delivery", lc("Last sync", "21:05, unlocked") + lc("Background wakes", "17"))
     + sec("Daily inputs", `<div class="mono" style="padding:10px 0">Nov 29: asleep 7h 43m, RMSSD 61 ms (4 series), sleeping HR 53
 Recovery 65 · Strain 11.6 · Sleep 88 · Maintenance 2,482
 Nov 28: asleep 7h 05m, RMSSD 49 ms (3 series), sleeping HR 55
-Recovery 47 · Strain 4.8 · Sleep 81 · Maintenance 2,201</div>`) + `</div>`;
+Recovery 47 · Strain 4.8 · Sleep 81 · Maintenance 2,201</div>`);
 }
 
-const PAGES = [
-  ["Today", today, "today"], ["Recovery", recovery, "today"], ["Strain", strain, "today"], ["Sleep", sleep, "today"],
-  ["Workouts", workoutsBody, "workouts"], ["Food", food, "food"], ["Lifts", lifts, "lifts"], ["Body", body, "body"], ["Trends", trends, "trends"],
-];
-function tabFor(t) {
-  if (S.nav === "train") { if (t === "workouts" || t === "lifts") return "train"; return t; }
-  return t === "trends" ? "today" : t;
+// ---------- frames ----------
+const PAGES = [["Today", today, "today"], ["Recovery", recovery, "today"], ["Strain", strain, "today"], ["Sleep", sleep, "today"],
+  ["Workouts", workouts, "workouts"], ["Food", food, "food"], ["Lifts", lifts, "lifts"], ["Body", body, "body"], ["Trends", trends, "trends"]];
+const tabFor = t => S.nav === "train" ? (t === "workouts" || t === "lifts" ? "train" : t) : (t === "trends" ? "today" : t);
+const parentOf = name => ["Recovery", "Strain", "Sleep"].includes(name) || (name === "Trends" && S.nav === "five") ? "Today" : "";
+function frame(name, html, tab) {
+  const isProbe = name === "Probe", back = isProbe ? "" : parentOf(name), train = !isProbe && S.nav === "train" && (name === "Workouts" || name === "Lifts");
+  const cls = isProbe ? `st-list fx-flat bg-plain ty-default` : `st-${S.style} ${boxed() ? "boxed" : ""} fx-${S.fx} bg-${S.bg} ty-${S.type}`;
+  const tabs = isProbe ? "" : `<div class="tabbar ${S.tabbar === "dock" ? "dock" : ""}">${TABS[S.nav].map(([k, l]) => `<div class="tab ${k === tabFor(tab) ? "on" : ""}">${ICON[k]}${l}</div>`).join("")}</div>`;
+  const where = isProbe ? "the only screen today" : back ? `opened from ${back}` : `${TABS[S.nav].find(t => t[0] === tabFor(tab))[1]} tab`;
+  return `<div class="fw"><div class="fl"><b>${isProbe ? "Current · Probe" : name}</b> · ${where}</div>
+    <div class="phone ${cls}"><div class="status"><span>9:41</span><span>▮▮▮ ◔</span></div>
+    <div class="navbar"><div class="back">${back ? "‹ " + back : ""}</div><div class="lt">${isProbe ? "FlowState probe" : train ? "Train" : name}</div>${name === "Today" ? `<div class="lsub">Sunday, Nov 29</div>` : ""}</div>
+    ${train ? `<div class="segc"><div class="${name === "Workouts" ? "on" : ""}">Workouts</div><div class="${name === "Lifts" ? "on" : ""}">Lifts</div></div>` : ""}
+    <div class="content">${html}</div>${tabs}</div></div>`;
 }
-function parent(name, t) {
-  if (["Recovery", "Strain", "Sleep"].includes(name)) return "Today";
-  if (name === "Trends" && S.nav === "five") return "Today";
-  return "";
-}
-function frame(name, html, tab, o = {}) {
-  const back = o.probe ? "" : parent(name, tab);
-  const tabs = o.probe ? "" : `<div class="tabbar">${TABS[S.nav].map(([k, l]) => `<div class="tab ${k === tabFor(tab) ? "on" : ""}">${ICON[k]}${l}</div>`).join("")}</div>`;
-  const trainSeg = !o.probe && S.nav === "train" && (name === "Workouts" || name === "Lifts")
-    ? `<div class="segc"><div class="${name === "Workouts" ? "on" : ""}">Workouts</div><div class="${name === "Lifts" ? "on" : ""}">Lifts</div></div>` : "";
-  const title = !o.probe && S.nav === "train" && (name === "Workouts" || name === "Lifts") ? "Train" : name;
-  const where = o.probe ? "the only screen today" : back ? `opened from ${back}` : `${TABS[S.nav].find(t => t[0] === tabFor(tab))[1]} tab`;
-  return `<div class="fw"><div class="fl"><b>${o.probe ? "Current · Probe" : name}</b> · ${where}</div>
-    <div class="phone ${o.probe ? "dir-list" : "dir-" + S.dir}"><div class="status"><span>9:41</span><span>▮▮▮ ◔</span></div>
-    <div class="navbar"><div class="back">${back ? "‹ " + back : ""}</div><div class="lt">${o.probe ? "FlowState probe" : title}</div>${name === "Today" && !o.probe ? `<div class="lsub">Sunday, Nov 29</div>` : ""}</div>
-    ${trainSeg}<div class="content">${html}</div>${tabs}</div></div>`;
-}
+const swatch = p => `<span class="sw">${[p.s1, p.s2, p.s3].map(c => `<i style="background:${c}"></i>`).join("")}</span>`;
 function render() {
-  document.documentElement.dataset.theme = S.theme;
-  const [a, soft] = ACCENTS[S.accent];
-  document.documentElement.style.setProperty("--accent", a);
-  document.documentElement.style.setProperty("--accent-soft", soft);
-  document.getElementById("controls").innerHTML = OPTIONS.map(([k, label, opts]) => `<div class="ctl"><span>${label}</span><div class="seg">${opts.map(([v, l]) => `<button data-k="${k}" data-v="${v}" class="${S[k] === v ? "on" : ""}">${l}</button>`).join("")}</div></div>`).join("");
-  document.getElementById("frames").innerHTML = frame("Probe", probe(), "", { probe: true }) + PAGES.map(([n, fn, t]) => frame(n, fn(), t)).join("");
-  try { localStorage.setItem("flowstate-mockups", JSON.stringify(S)); } catch (e) {}
+  const p = PALETTES[S.palette] || PALETTES.aurora, root = document.documentElement;
+  Object.entries(p).forEach(([k, v]) => { if (k !== "name" && k !== "dark") root.style.setProperty(`--${k}`, v); });
+  root.dataset.theme = p.dark ? "dark" : "light";
+  document.getElementById("top").classList.toggle("closed", !S.open);
+  document.getElementById("toggle").textContent = S.open ? "Hide options" : "Show options";
+  const looks = `<div class="ctl wide"><span>Looks (each sets the rows below)</span><div class="seg">${LOOKS.map(([k, name, set]) =>
+    `<button data-look="${k}" class="${Object.entries(set).every(([a, b]) => S[a] === b) ? "on" : ""}">${swatch(PALETTES[set.palette])}${name}</button>`).join("")}</div></div>`;
+  document.getElementById("controls").innerHTML = looks + OPTIONS.map(([k, lbl, opts]) => `<div class="ctl"><span>${lbl}</span><div class="seg">${opts.map(([v, l]) =>
+    `<button data-k="${k}" data-v="${v}" class="${S[k] === v ? "on" : ""}">${k === "palette" ? swatch(PALETTES[v]) : ""}${l}</button>`).join("")}</div></div>`).join("");
+  document.getElementById("frames").innerHTML = frame("Probe", probe(), "") + PAGES.map(([n, fn, t]) => frame(n, fn(), t)).join("");
+  try { localStorage.setItem("flowstate-mockups-v2", JSON.stringify(S)); } catch (e) {}
 }
 document.addEventListener("click", e => {
-  const b = e.target.closest("[data-k]"), m = e.target.closest("[data-metric]"), r = e.target.closest("[data-range]");
-  if (b) S[b.dataset.k] = b.dataset.v; else if (m) S.metric = m.dataset.metric; else if (r) S.range = +r.dataset.range; else return;
+  const b = e.target.closest("[data-k]"), lk = e.target.closest("[data-look]"), m = e.target.closest("[data-metric]"), r = e.target.closest("[data-range]");
+  if (e.target.closest("#toggle")) S.open = !S.open;
+  else if (lk) Object.assign(S, LOOKS.find(l => l[0] === lk.dataset.look)[2]);
+  else if (b) S[b.dataset.k] = b.dataset.v;
+  else if (m) S.metric = m.dataset.metric;
+  else if (r) S.range = +r.dataset.range;
+  else return;
   render();
 });
 render();
