@@ -98,16 +98,17 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | The split's rotation, session length, planned sets and rest, the next set's suggestion, the week's count | `Lifts/LiftPlan.swift` |
 | Saving a lift session to Health as a strength workout | `Health/LiftHealthWriter.swift` |
 | Weight, measurements, photos, goal phases | `Body/BodyModels.swift`, `BodyLog.swift` |
-| Seven-day mean, week blocks, change, phase in force | `Body/BodyProgress.swift` |
+| Seven-day mean, week blocks, change, phase in force; the 4-week trend, the goal's target line, the scale against the food log, the weigh-in list, photo sets | `Body/BodyProgress.swift` |
 | Photo re-encoding and metadata stripping | `Body/ProgressPhotoEncoder.swift` |
 | Splits, best efforts, heart-rate zones, pace at the same heart rate | `Workouts/WorkoutModels.swift`, `WorkoutProgress.swift` |
 | One workout's distance, heart-rate and route samples, read when its page opens | `Health/WorkoutDetailReader.swift` |
-| Owned data the screens read (preferences, a day's food diary and the week's bank, the weight); the week's first day, sleep target, bank spread | `App/ScreenData.swift`, `Store/Preferences.swift` |
+| Owned data the screens read (preferences, a day's food diary and the week's bank, the weight, body tracking with the food log's prediction); the week's first day, sleep target, bank spread | `App/ScreenData.swift`, `Store/Preferences.swift` |
 | Colours, type, panels, rings, meters, charts, number and time wording | `Features/Design/` (`Theme`, `Tone`, `Panel`, `Ring`, `Charts`, `Format`) |
 | Tabs, the floating dock, pages still to come | `Features/Root/` |
-| A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Today, Recovery, Strain, Sleep, Food; Train holds the Workouts/Lifts switch, `TrainView`, and Workouts with its detail page) |
+| A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Today, Recovery, Strain, Sleep, Food, Body; Train holds the Workouts/Lifts switch, `TrainView`, and Workouts with its detail page) |
 | The add-food sheets: search, amount, new food, goal, saved meal, a meal's items, the barcode camera | `Features/Food/` (`FoodAddView`, `FoodAmountView`, `FoodEditorView`, `GoalEditorView`, `SavedMealLogView`, `FoodEntriesView`, `BarcodeScanView`) |
 | The lift screens: between sessions, the session, adding an exercise, the split, the finish summary; their wording; the rest alert | `Features/Lifts/` (`LiftsView`, `LiftSessionView`, `AddExerciseView`, `SplitEditorView`, `SplitWorkoutView`, `LiftSummaryView`, `LiftText`, `RestAlerts`) |
+| The Body sheets and pages: weigh-in, the weigh-in list, tape, the body goal, the progress camera and its capture session, comparing photos, photo thumbnails | `Features/Body/` (`WeighInView`, `WeighInsView`, `MeasurementsView`, `BodyGoalView`, `ProgressCameraView`, `PhotoCamera`, `PhotoCompareView`, `PhotoThumbnail`) |
 | The diagnostic screen, opened from Today's gear | `Probe/` |
 
 ## Sync and storage
@@ -130,8 +131,8 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
   barcode, without cookies or cache. Implausible values are dropped (energy over 900 kcal or far
   from the macros' Atwater estimate, macros outside 0 to 100 g) and flagged products need a
   check before saving.
-- **Progress photos** are re-encoded (longest side 2048 px), which strips location and camera
-  metadata.
+- **Progress photos** are taken with FlowState's own camera and re-encoded (longest side
+  2048 px), which strips location and camera metadata; they never reach the photo library.
 - **Sync:** every observed type has an observer query with background delivery (immediate for
   sleep, workouts, heartbeat series, HRV, resting HR, respiration, wrist temperature and SpO2;
   hourly for heart rate, steps, distance, energy and exercise). A sync asks anchored queries
@@ -295,3 +296,29 @@ Accepted from the flow mockups, around the accepted session page.
   exercises (drag to reorder, swipe to remove) and each exercise's sets and rest.
 - **Finishing:** the summary shows records and each exercise's best set against last time, and
   the Save to Apple Health switch (off by default, remembered).
+
+## Body
+
+Accepted from the flow mockups' first options, around the accepted Body page.
+
+- **The page:** the 7-day mean with the 4-week trend (the least-squares slope of the daily
+  weights, needing four weighed days over two weeks) and the body goal; the 12-week chart of
+  daily weights, the mean and the goal's target line; the weekly change, accented on target; the
+  latest tape with each site's change over four weeks; the newest two photo sets; the scale
+  against the food log. Weights read in the unit of the latest weigh-in, tape in inches.
+- **Weighing in:** a + on the hero opens a sheet starting at the last weigh-in, with ±0.1 steps,
+  kg or lb and the time; it saves to Apple Health. The day's first weigh-in is its weight; later
+  ones are listed as not counted. The list under the chart groups them by week with the week's
+  mean; a tap corrects one, a swipe deletes it, and Health follows.
+- **Tape:** one form with every site, last time's value in grey; a blank site is skipped.
+  Measuring again the same day edits that day's session.
+- **Photos:** front, side and back in turn with last time's same-pose photo faint on top, a
+  10-second timer and the camera switch; each is checked before it is kept. Comparing shows two
+  days side by side for one pose, each with that day's 7-day mean.
+- **The body goal:** cut, maintain or bulk, a rate per week (up to 1.5 kg) and an optional end
+  date, with where the rate ends near. It starts today; earlier days keep their phase. A cut or
+  bulk week is on target when it changes at least the rate; a maintain week within 0.25 kg. The
+  goal never changes the food goal.
+- **Scale against the food log:** over the last four finished weeks, the days with food logged
+  and a maintenance estimate (at least seven) predict a weekly change at 7,700 kcal per kg
+  ([Food](#food) explains why it is rough), shown beside the scale's 4-week trend.

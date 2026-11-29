@@ -10,9 +10,9 @@ encrypted backup engine; 0.3.0 (build 3) the owned-data engines (food diary and 
 lift log, body tracking, Health write-back); 0.4.0 (build 4) the accepted Recovery, Strain, Sleep
 and maintenance formulas; 0.5.0 (build 5) the first screens in the accepted design (Today,
 Recovery, Strain, Sleep, the dock); 0.6.0 (build 6) Workouts on the Train tab; 0.7.0 (build 7)
-the Food page and weekly calorie bank; 0.8.0 (build 8) the add-food flows and the lift log
-(Body and Trends are placeholders). Build 1 is installed (Impactor, HealthKit granted). The
-phase 1 gate waits on the Watch (todo.md).
+the Food page and weekly calorie bank; 0.8.0 (build 8) the add-food flows and the lift log;
+0.9.0 (build 9) Body and Progress (Trends is a placeholder). Build 1 is installed (Impactor,
+HealthKit granted). The phase 1 gate waits on the Watch (todo.md).
 
 ## Files
 
@@ -28,9 +28,6 @@ phase 1 gate waits on the Watch (todo.md).
   `architecture.md`.
 - `mockups/phase3.html` — open in a browser to compare the phase 3 page mockups (synthetic data,
   switchable options); read before designing screens.
-- `mockups/body-flows.html` — the Body screens around the accepted Body page (weigh-in, the
-  weigh-in list, tape measurements, photos, comparing photos, the body goal), waiting on
-  Akshat's pick; delete once built.
 - `README.md` — public overview.
 - `project.yml` — XcodeGen spec: targets, bundle ID, version, Info.plist keys. CI generates the
   Xcode project from it; never commit a generated `.xcodeproj`.

@@ -35,6 +35,19 @@ struct WeightReading: HealthWritable {
 /// The tape sites, in the order they are measured.
 enum BodySite: String, Codable, CaseIterable {
     case waistNavel, lowerBelly, hips, neck, chest, shoulders, upperArmRight, thighRight
+
+    var name: String {
+        switch self {
+        case .waistNavel: "Waist at navel"
+        case .lowerBelly: "Lower belly"
+        case .hips: "Hips"
+        case .neck: "Neck"
+        case .chest: "Chest"
+        case .shoulders: "Shoulders"
+        case .upperArmRight: "Upper arm, right"
+        case .thighRight: "Thigh, right"
+        }
+    }
 }
 
 /// One tape session: inches by site. Stored by raw site name, so a site added later or
@@ -62,6 +75,8 @@ struct BodyMeasurement: StoredValue {
 
 enum PhotoPose: String, Codable, CaseIterable {
     case front, side, back
+
+    var name: String { rawValue.capitalized }
 }
 
 /// A progress photo, kept only in FlowState (never in the photo library or Health). `jpeg` is
@@ -81,6 +96,8 @@ struct ProgressPhoto: StoredValue {
 /// What the body goal is from a day onward. Earlier days keep the phase they had.
 struct GoalPhase: StoredValue {
     static let kind = "goalPhase"
+    /// The fastest planned change accepted, in kg per week.
+    static let maximumRate = 1.5
 
     enum Phase: String, Codable, CaseIterable {
         case cut, maintain, bulk
@@ -92,6 +109,31 @@ struct GoalPhase: StoredValue {
     /// Where the phase is meant to end, when set.
     var targetKilograms: Double?
     var note: String
+    /// The planned change in kg per week: negative for a cut, positive for a bulk.
+    var ratePerWeek: Double?
+    /// The last day of the phase, when it has one.
+    var endDay: Day?
+
+    init(id: UUID = UUID(), phase: Phase, startDay: Day, targetKilograms: Double? = nil, note: String = "",
+         ratePerWeek: Double? = nil, endDay: Day? = nil) {
+        self.id = id
+        self.phase = phase
+        self.startDay = startDay
+        self.targetKilograms = targetKilograms
+        self.note = note
+        self.ratePerWeek = ratePerWeek
+        self.endDay = endDay
+    }
+
+    /// `magnitude` kg per week with the phase's sign; maintaining has no rate.
+    static func rate(_ magnitude: Double?, for phase: Phase) -> Double? {
+        guard let magnitude, magnitude.isFinite, magnitude > 0 else { return nil }
+        switch phase {
+        case .cut: return -magnitude
+        case .bulk: return magnitude
+        case .maintain: return nil
+        }
+    }
 
     var date: Date { startDay.start() }
 }

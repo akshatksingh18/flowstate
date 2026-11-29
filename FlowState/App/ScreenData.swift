@@ -2,9 +2,8 @@ import Foundation
 import Observation
 import SwiftData
 
-/// The owned data the screens read and write (preferences, the food diary, the lift log, the
-/// weight for the maintenance estimate), through the one store so the screens never touch
-/// SwiftData. A read or write that fails is shown, never dropped.
+/// The owned data the screens read and write (preferences, the food diary, the lift log, body
+/// tracking), through the one store so the screens never touch SwiftData. A read or write that fails is shown, never dropped.
 @MainActor
 @Observable
 final class ScreenData {
@@ -47,9 +46,7 @@ final class ScreenData {
             let byDay = Dictionary(history.map { ($0.day, $0) }, uniquingKeysWith: { _, last in last })
 
             func estimate(_ day: Day, _ entries: [FoodEntry]) -> (ScoreOutcome<Maintenance>, Double?) {
-                let kilograms = BodyProgress.sevenDayMean(readings, endingOn: day, calendar: calendar)?.kilograms
-                let digestion = entries.compactMap(\.nutrients.digestionEnergy).reduce(0, +)
-                return (Maintenance.estimate(day, inputs: byDay[day], kilograms: kilograms, profile: profile, digestion: digestion), kilograms)
+                self.maintenance(day, entries, readings: readings, inputs: byDay, profile: profile, calendar: calendar)
             }
 
             let entries = try log.entries(on: day)
@@ -239,12 +236,109 @@ final class ScreenData {
         }
     }
 
+    // MARK: Body
+
+    /// Everything the Body page shows: weigh-ins, tape sessions, photos, goal phases, and the
+    /// food log's last four weeks for the scale check.
+    struct BodyRecords: Equatable {
+        var readings: [WeightReading]
+        /// Newest first.
+        var measurements: [BodyMeasurement]
+        /// Oldest first.
+        var photos: [ProgressPhoto]
+        var phases: [GoalPhase]
+        var scale: BodyProgress.ScaleCheck?
+        var foodGoal: Double?
+        var maintenance: Double?
+
+        static let empty = BodyRecords(readings: [], measurements: [], photos: [], phases: [], scale: nil, foodGoal: nil, maintenance: nil)
+    }
+
+    func body(on day: Day, profile: Profile, history: [DailyInputs], calendar: Calendar = .current) -> BodyRecords {
+        read("Body") { context in
+            let body = BodyLog(context: context, calendar: calendar)
+            let food = FoodLog(context: context, calendar: calendar)
+            let readings = try body.readings()
+            let byDay = Dictionary(history.map { ($0.day, $0) }, uniquingKeysWith: { _, last in last })
+            var eaten: [Day: Double] = [:]
+            var estimates: [Day: Double] = [:]
+            // The four weeks before today: today's food and burn are still adding up.
+            let first = day.adding(days: -BodyProgress.trendDays, calendar: calendar), yesterday = day.adding(days: -1, calendar: calendar)
+            let past = try food.entries(endingOn: day, days: BodyProgress.trendDays + 2).filter { $0.day >= first && $0.day <= yesterday }
+            for (other, entries) in Dictionary(grouping: past, by: \.day) {
+                eaten[other] = entries.compactMap(\.nutrients.energy).reduce(0, +)
+                estimates[other] = self.maintenance(other, entries, readings: readings, inputs: byDay, profile: profile, calendar: calendar).0.value?.total
+            }
+            let today = self.maintenance(day, try food.entries(on: day), readings: readings, inputs: byDay, profile: profile, calendar: calendar)
+            return BodyRecords(readings: readings, measurements: try body.measurements(), photos: try body.photos(), phases: try body.phases(),
+                               scale: BodyProgress.scaleCheck(eaten: eaten, maintenance: estimates),
+                               foodGoal: try food.goal(on: day)?.targets.energy, maintenance: today.0.value?.total)
+        } ?? .empty
+    }
+
+    /// Every weigh-in, oldest first.
+    func weighIns() -> [WeightReading] {
+        read("Weigh-ins") { try BodyLog(context: $0).readings() } ?? []
+    }
+
+    @discardableResult
+    func logWeight(_ value: Double, _ unit: MassUnit, at date: Date) -> Bool {
+        write("Saving the weigh-in") { _ = try BodyLog(context: $0).logWeight(value, unit, at: date) }
+    }
+
+    @discardableResult
+    func correctWeight(_ reading: WeightReading, to value: Double, _ unit: MassUnit) -> Bool {
+        write("Correcting the weigh-in") { context in
+            let current = try RecordStore<WeightReading>(context: context).value(reading.id) ?? reading
+            try BodyLog(context: context).correctWeight(current, to: value, unit)
+        }
+    }
+
+    func deleteWeight(_ id: UUID) {
+        write("Deleting the weigh-in") { try BodyLog(context: $0).deleteWeight(id) }
+    }
+
+    @discardableResult
+    func save(_ measurement: BodyMeasurement) -> Bool {
+        write("Saving the measurements") { try BodyLog(context: $0).save(measurement) }
+    }
+
+    func deleteMeasurement(_ id: UUID) {
+        write("Deleting the measurements") { try BodyLog(context: $0).deleteMeasurement(id) }
+    }
+
+    @discardableResult
+    func addPhoto(_ data: Data, pose: PhotoPose, at date: Date) -> Bool {
+        write("Saving the \(pose.rawValue) photo") { _ = try BodyLog(context: $0).addPhoto(data, pose: pose, takenAt: date) }
+    }
+
+    func deletePhoto(_ id: UUID) {
+        write("Deleting the photo") { try BodyLog(context: $0).deletePhoto(id) }
+    }
+
+    /// Starts `phase` on `day`; `rate` is the kg per week to move, unsigned.
+    @discardableResult
+    func setPhase(_ phase: GoalPhase.Phase, from day: Day, rate: Double?, endDay: Day?) -> Bool {
+        write("Saving the body goal") { context in
+            try BodyLog(context: context).setPhase(phase, from: day, ratePerWeek: GoalPhase.rate(rate, for: phase),
+                                                   endDay: phase == .maintain ? nil : endDay)
+        }
+    }
+
     /// Shows a failure from work done outside the store, such as a Health write.
     func report(_ message: String) {
         error = message
     }
 
     // MARK: Helpers
+
+    /// A day's maintenance estimate with the 7-day mean weight it used.
+    private func maintenance(_ day: Day, _ entries: [FoodEntry], readings: [WeightReading], inputs: [Day: DailyInputs], profile: Profile,
+                             calendar: Calendar) -> (ScoreOutcome<Maintenance>, Double?) {
+        let kilograms = BodyProgress.sevenDayMean(readings, endingOn: day, calendar: calendar)?.kilograms
+        let digestion = entries.compactMap(\.nutrients.digestionEnergy).reduce(0, +)
+        return (Maintenance.estimate(day, inputs: inputs[day], kilograms: kilograms, profile: profile, digestion: digestion), kilograms)
+    }
 
     private func read<T>(_ what: String, _ body: (ModelContext) throws -> T) -> T? {
         guard let container else { return nil }

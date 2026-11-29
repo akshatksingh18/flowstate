@@ -9,6 +9,8 @@ struct BodyLog {
         case implausibleWeight
         case implausibleMeasurement(BodySite)
         case emptyMeasurement
+        case implausibleRate
+        case endBeforeStart
     }
 
     let context: ModelContext
@@ -106,14 +108,30 @@ struct BodyLog {
         BodyProgress.phase(on: day, in: try phases())
     }
 
-    /// Starts a phase on `day`, replacing one that started the same day.
-    func setPhase(_ phase: GoalPhase.Phase, from day: Day, targetKilograms: Double? = nil, note: String = "") throws {
+    /// Starts a phase on `day`, replacing one that started the same day. `ratePerWeek` is
+    /// signed (negative to lose); an end day before the start is refused.
+    func setPhase(_ phase: GoalPhase.Phase, from day: Day, targetKilograms: Double? = nil, ratePerWeek: Double? = nil,
+                  endDay: Day? = nil, note: String = "") throws {
+        if let rate = ratePerWeek, !(rate.isFinite && abs(rate) <= GoalPhase.maximumRate) { throw Failure.implausibleRate }
+        if let endDay, endDay <= day { throw Failure.endBeforeStart }
         let existing = try phases().first { $0.startDay == day }
-        try phasesStore.save(GoalPhase(id: existing?.id ?? UUID(), phase: phase, startDay: day,
-                                       targetKilograms: targetKilograms, note: note))
+        try phasesStore.save(GoalPhase(id: existing?.id ?? UUID(), phase: phase, startDay: day, targetKilograms: targetKilograms,
+                                       note: note, ratePerWeek: ratePerWeek, endDay: endDay))
     }
 
     func deletePhase(_ id: UUID) throws {
         try phasesStore.delete(id)
+    }
+}
+
+extension BodyLog.Failure: LocalizedError {
+    var errorDescription: String? {
+        switch self {
+        case .implausibleWeight: "Weights between 30 and 300 kg are accepted."
+        case let .implausibleMeasurement(site): "\(site.name) must be between 5 and 80 inches."
+        case .emptyMeasurement: "Type at least one measurement."
+        case .implausibleRate: "Rates up to 1.5 kg per week are accepted."
+        case .endBeforeStart: "The end date must be after today."
+        }
     }
 }

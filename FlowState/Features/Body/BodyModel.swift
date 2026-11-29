@@ -1,0 +1,221 @@
+import Foundation
+
+/// Everything the Body page shows, computed without SwiftUI. Weights read in the unit of the
+/// latest weigh-in; tape in inches.
+struct BodyModel: Equatable {
+    struct Hero: Equatable {
+        let value: String
+        /// "7-day mean", or when the last weigh-in was, if none is that recent.
+        let caption: String
+        let trend: String
+        let goal: String
+    }
+
+    struct Point: Equatable {
+        let day: Day
+        let value: Double
+    }
+
+    struct Week: Equatable {
+        let start: Day
+        let label: String
+        /// In the display unit; negative when lost.
+        let change: Double
+        let onTarget: Bool
+    }
+
+    struct Site: Equatable {
+        let site: BodySite
+        let value: String
+        let sub: String?
+        let trend: [Double]
+    }
+
+    struct PhotoSet: Equatable {
+        let day: Day
+        let label: String
+        let photos: [ProgressPhoto]
+    }
+
+    struct Row: Equatable {
+        let label: String
+        let value: String
+    }
+
+    static let chartDays = 84
+
+    let unit: MassUnit
+    /// nil before the first weigh-in.
+    let hero: Hero?
+    let dots: [Point]
+    let mean: [Point]
+    /// The goal's planned line, from its start (or the chart's) to its end (or today).
+    let target: [Point]
+    let weeks: [Week]
+    let weeksFooter: String
+    let tapeDay: String?
+    let sites: [Site]
+    let photoSets: [PhotoSet]
+    let scale: [Row]
+    let scaleNote: String
+
+    static func make(_ records: ScreenData.BodyRecords, today: Day, weekday: Int, calendar: Calendar = .current,
+                     locale: Locale = .current) -> BodyModel {
+        let readings = records.readings
+        let unit = BodyProgress.displayUnit(readings)
+        let phase = BodyProgress.phase(on: today, in: records.phases)
+        let first = today.adding(days: -(chartDays - 1), calendar: calendar)
+        let shown = { (kilograms: Double) in unit.value(fromKilograms: kilograms) }
+        let trend = BodyProgress.trend(readings, endingOn: today, calendar: calendar)
+
+        // Hero.
+        var hero: Hero?
+        if let latest = BodyProgress.dailyWeights(readings).last {
+            let mean = BodyProgress.sevenDayMean(readings, endingOn: today, calendar: calendar)
+            let trendText = trend.map { "\(Self.rate($0.perWeek, unit, locale: locale)) over \(Self.weeks($0.span))" }
+                ?? "A trend needs weigh-ins on four days across two weeks."
+            hero = Hero(value: Format.number(shown(mean?.kilograms ?? latest.kilograms), digits: 1, locale: locale),
+                        caption: mean != nil ? "7-day mean" : "Last weigh-in \(Format.shortDate(latest.day, calendar: calendar, locale: locale))",
+                        trend: trendText, goal: goalLine(phase, unit, calendar: calendar, locale: locale))
+        }
+
+        // Chart.
+        let dots = BodyProgress.dailyWeights(readings).filter { $0.day >= first && $0.day <= today }.map { Point(day: $0.day, value: shown($0.kilograms)) }
+        let meanLine = BodyProgress.meanLine(readings, from: first, calendar: calendar).filter { $0.day <= today }
+            .map { Point(day: $0.day, value: shown($0.kilograms)) }
+        var target: [Point] = []
+        if let phase, phase.ratePerWeek != nil {
+            let from = max(phase.startDay, first), to = min(phase.endDay ?? today, today)
+            target = [from, to].compactMap { day in
+                BodyProgress.target(on: day, phase: phase, readings: readings, calendar: calendar).map { Point(day: day, value: shown($0)) }
+            }
+            if target.count == 2, target[0].day == target[1].day { target = [] }
+        }
+
+        // Weekly change.
+        let blocks = BodyProgress.weekBlocks(readings, weekday: weekday, calendar: calendar)
+        let weeks: [Week] = blocks.prefix(12).reversed().compactMap { block in
+            guard let change = block.change else { return nil }
+            let inForce = BodyProgress.phase(on: block.start.adding(days: 6, calendar: calendar), in: records.phases)
+            return Week(start: block.start, label: Format.shortDate(block.start, calendar: calendar, locale: locale),
+                        change: shown(change), onTarget: BodyProgress.onTarget(change, phase: inForce))
+        }
+
+        // Tape.
+        let sessions = records.measurements
+        let sites: [Site] = BodySite.allCases.compactMap { site in
+            guard let latest = sessions.first(where: { $0[site] != nil }), let inches = latest[site] else { return nil }
+            let change = BodyProgress.change(at: site, over: 28, history: sessions, calendar: calendar)
+            let trend = sessions.filter { $0.day >= first }.reversed().compactMap { $0[site] }
+            return Site(site: site, value: Format.number(inches, digits: 1, locale: locale),
+                        sub: change.map { "\(Format.signed($0.inches, digits: 1, locale: locale)) in since \(Format.shortDate($0.since, calendar: calendar, locale: locale))" },
+                        trend: trend)
+        }
+
+        // Photos: the newest two days.
+        let photoSets = BodyProgress.photoSets(records.photos).prefix(2).map {
+            PhotoSet(day: $0.day, label: Format.shortDate($0.day, calendar: calendar, locale: locale), photos: $0.photos)
+        }
+
+        // Scale against the food log.
+        var scale: [Row] = []
+        var scaleNote = "Needs seven days in the last four weeks with food logged and a maintenance estimate."
+        if let check = records.scale {
+            let perWeek = { (kilograms: Double) in "\(Format.signed(shown(kilograms), digits: 1, locale: locale)) \(unit.rawValue)/week" }
+            scale = [
+                Row(label: "Food logged, daily mean", value: "\(Format.number(check.eaten, locale: locale)) kcal"),
+                Row(label: "Maintenance estimate, daily mean", value: "\(Format.number(check.maintenance, locale: locale)) kcal"),
+                Row(label: "Predicted from the gap", value: perWeek(check.predictedPerWeek)),
+                Row(label: "Scale, 4-week trend", value: trend.map { perWeek($0.perWeek) } ?? "—"),
+            ]
+            scaleNote = "\(check.days) days with food logged in the last 4 weeks, at roughly 7,700 kcal per kg. "
+                + "A gap means the log misses food or the estimate runs low; it never changes your goal."
+        }
+
+        return BodyModel(unit: unit, hero: hero, dots: dots, mean: meanLine, target: target, weeks: weeks,
+                         weeksFooter: weeksFooter(phase, unit, locale: locale),
+                         tapeDay: sessions.first.map { Format.shortDate($0.day, calendar: calendar, locale: locale) },
+                         sites: sites, photoSets: Array(photoSets), scale: scale, scaleNote: scaleNote)
+    }
+
+    // MARK: Wording
+
+    /// "78.4", one decimal, in `unit`.
+    static func weight(_ kilograms: Double, _ unit: MassUnit, locale: Locale = .current) -> String {
+        Format.number(unit.value(fromKilograms: kilograms), digits: 1, locale: locale)
+    }
+
+    /// "−0.4 kg per week".
+    static func rate(_ kilogramsPerWeek: Double, _ unit: MassUnit, locale: Locale = .current) -> String {
+        "\(Format.signed(unit.value(fromKilograms: kilogramsPerWeek), digits: 1, locale: locale)) \(unit.rawValue) per week"
+    }
+
+    static func weeks(_ days: Int) -> String {
+        let weeks = max(2, Int((Double(days) / 7).rounded()))
+        return "\(weeks) weeks"
+    }
+
+    /// "Cut · target −0.5 kg per week · until Feb 1".
+    static func goalLine(_ phase: GoalPhase?, _ unit: MassUnit, calendar: Calendar = .current, locale: Locale = .current) -> String {
+        guard let phase else { return "No body goal set" }
+        var parts = [phase.phase.rawValue.capitalized]
+        if let rate = phase.ratePerWeek { parts.append("target \(Self.rate(rate, unit, locale: locale))") }
+        if let end = phase.endDay { parts.append("until \(Format.shortDate(end, calendar: calendar, locale: locale))") }
+        return parts.joined(separator: " · ")
+    }
+
+    static func weeksFooter(_ phase: GoalPhase?, _ unit: MassUnit, locale: Locale = .current) -> String {
+        let base = "Each week's mean against the one before."
+        guard let phase else { return base + " Set a body goal to mark the weeks on target." }
+        if let rate = phase.ratePerWeek {
+            let amount = "\(Format.number(unit.value(fromKilograms: abs(rate)), digits: 1, locale: locale)) \(unit.rawValue)"
+            return base + " Accent: on target (\(amount) or more \(rate < 0 ? "lost" : "gained"))."
+        }
+        if phase.phase == .maintain {
+            let band = Format.number(unit.value(fromKilograms: BodyProgress.maintainTolerance), digits: 2, locale: locale)
+            return base + " Accent: on target (within \(band) \(unit.rawValue))."
+        }
+        return base + " Add a rate to the body goal to mark the weeks on target."
+    }
+
+    // MARK: Weigh-in list
+
+    struct WeighInRow: Equatable {
+        let reading: WeightReading
+        let label: String
+        let sub: String
+        let value: String
+        let unit: String
+        /// The day's first weigh-in, its weight.
+        let counts: Bool
+    }
+
+    struct WeighInSection: Equatable {
+        let title: String
+        let mean: String
+        let rows: [WeighInRow]
+    }
+
+    /// The weigh-in list by week; each weight in the unit it was typed in, the means in `unit`.
+    static func weighIns(_ readings: [WeightReading], today: Day, weekday: Int, calendar: Calendar = .current,
+                         locale: Locale = .current) -> [WeighInSection] {
+        let unit = BodyProgress.displayUnit(readings)
+        let perDay = Dictionary(grouping: readings, by: \.day).mapValues(\.count)
+        let thisWeek = today.weekStart(weekday: weekday, calendar: calendar)
+        return BodyProgress.weighInWeeks(readings, weekday: weekday, calendar: calendar).map { week in
+            let title = week.start == thisWeek ? "This week"
+                : week.start == thisWeek.adding(days: -7, calendar: calendar) ? "Last week"
+                : "Week of \(Format.shortDate(week.start, calendar: calendar, locale: locale))"
+            let rows = week.items.map { item in
+                let reading = item.reading
+                let time = Format.clock(reading.measuredAt, calendar: calendar)
+                let sub = !item.counts ? "\(time) · after the first, not counted"
+                    : (perDay[reading.day] ?? 0) > 1 ? "\(time) · the day's weight" : time
+                return WeighInRow(reading: reading, label: Format.weekday(reading.day, wide: true, calendar: calendar, locale: locale), sub: sub,
+                                  value: weight(reading.kilograms, reading.enteredUnit, locale: locale), unit: reading.enteredUnit.rawValue,
+                                  counts: item.counts)
+            }
+            return WeighInSection(title: title, mean: "mean \(weight(week.kilograms, unit, locale: locale))", rows: rows)
+        }
+    }
+}

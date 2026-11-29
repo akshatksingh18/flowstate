@@ -1,0 +1,120 @@
+import SwiftUI
+
+/// The weigh-in sheet: a big number starting at the last weigh-in, a 0.1 fine-tune stepper,
+/// kg or lb, and the time. Saving also writes it to Apple Health. With `correcting`, it edits
+/// that weigh-in's value instead.
+struct WeighInView: View {
+    let data: ScreenData
+    let last: WeightReading?
+    var correcting: WeightReading?
+    let onDone: () -> Void
+
+    @State private var text: String
+    @State private var unit: MassUnit
+    @State private var time = Date.now
+
+    init(data: ScreenData, last: WeightReading?, correcting: WeightReading? = nil, onDone: @escaping () -> Void) {
+        self.data = data
+        self.last = last
+        self.correcting = correcting
+        self.onDone = onDone
+        let start = correcting ?? last
+        let unit = start?.enteredUnit ?? .kg
+        _unit = State(initialValue: unit)
+        _text = State(initialValue: start.map { FoodForm.text(unit.value(fromKilograms: $0.kilograms)) } ?? "")
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(correcting == nil ? "Weigh-in" : "Correct weigh-in").font(.system(size: 17, weight: .semibold))
+                Text(note).font(.system(size: 13)).foregroundStyle(Theme.text2)
+            }
+
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                TextField("0.0", text: $text)
+                    .keyboardType(.decimalPad)
+                    .font(Theme.number(56, weight: .bold))
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityLabel("Weight")
+                Picker("Unit", selection: Binding(get: { unit }, set: changeUnit)) {
+                    ForEach(MassUnit.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .frame(width: 96)
+            }
+
+            HStack {
+                Text("Fine-tune").font(.system(size: 15))
+                Spacer()
+                Button { nudge(-0.1) } label: { Image(systemName: "minus").frame(width: 44, height: 36) }
+                    .accessibilityLabel("Less 0.1")
+                Text("0.1").font(Theme.number(14, weight: .regular)).foregroundStyle(Theme.text2)
+                Button { nudge(0.1) } label: { Image(systemName: "plus").frame(width: 44, height: 36) }
+                    .accessibilityLabel("More 0.1")
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Theme.text)
+
+            if correcting == nil {
+                DatePicker("Time", selection: $time, in: ...Date.now, displayedComponents: [.date, .hourAndMinute])
+                    .font(.system(size: 15))
+            }
+
+            if let problem {
+                Text(problem).font(.caption).foregroundStyle(Theme.red)
+            } else if let error = data.error {
+                Text(error).font(.caption).foregroundStyle(Theme.red)
+            }
+
+            Button(action: save) {
+                Text(correcting == nil ? "Save · also to Apple Health" : "Save · Apple Health follows")
+                    .font(.system(size: 16, weight: .semibold))
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .background(Capsule().fill(Theme.accent))
+                    .foregroundStyle(.black)
+            }
+            .buttonStyle(.plain)
+            .disabled(value == nil)
+            .opacity(value == nil ? 0.5 : 1)
+            Spacer(minLength: 0)
+        }
+        .padding(20)
+        .background(Theme.surface.ignoresSafeArea())
+    }
+
+    private var note: String {
+        if let correcting {
+            return "\(Format.weekday(correcting.day, wide: true)) · \(Format.clock(correcting.measuredAt))"
+        }
+        guard let last else { return "Your first weigh-in. The first of each day counts as that day's weight." }
+        let weekday = Format.weekday(last.day, wide: true)
+        return "Starts at your last one, \(BodyModel.weight(last.kilograms, last.enteredUnit)) \(last.enteredUnit.rawValue) on \(weekday)"
+    }
+
+    private var value: Double? { FoodForm.number(text) }
+
+    private var problem: String? {
+        guard !text.trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
+        guard let value else { return "Not a number." }
+        return (try? BodyLog.kilograms(value, unit)) == nil ? BodyLog.Failure.implausibleWeight.localizedDescription : nil
+    }
+
+    private func nudge(_ step: Double) {
+        let current = value ?? last.map { unit.value(fromKilograms: $0.kilograms) } ?? 0
+        text = FoodForm.text(max(0, ((current + step) * 10).rounded() / 10))
+    }
+
+    /// Switching unit converts the number, so the weight stays the same.
+    private func changeUnit(_ new: MassUnit) {
+        if let value { text = FoodForm.text(new.value(fromKilograms: unit.kilograms(value))) }
+        unit = new
+    }
+
+    private func save() {
+        guard let value else { return }
+        let saved = if let correcting { data.correctWeight(correcting, to: value, unit) } else { data.logWeight(value, unit, at: time) }
+        if saved { onDone() }
+    }
+}

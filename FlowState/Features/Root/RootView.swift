@@ -31,7 +31,7 @@ struct RootView: View {
         case .today: TodayView(sync: sync, data: data) { showsDiagnostics = true }
         case .train: TrainView(sync: sync, data: data)
         case .food: FoodView(sync: sync, data: data)
-        case .body: PlaceholderPage(tab: page, note: "Weight, measurements and photos come in a later phase.")
+        case .body: BodyView(sync: sync, data: data)
         case .trends: PlaceholderPage(tab: page, note: "Long-range trends come in a later phase.")
         }
     }

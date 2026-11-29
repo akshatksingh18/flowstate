@@ -83,11 +83,14 @@ accepted mockup ideas.
   Today's food card, protein left for dinner and the maintenance estimate (commit `8b195d5`,
   run `46286076132`, 152 tests green, artifact `flowstate-ipa-16`).
 - [x] Add-food flows and the lift log in 0.8.0, from the flow mockups' defaults
-  ([architecture.md](architecture.md#food), [lifts](architecture.md#lifts)); CI run pending.
+  ([architecture.md](architecture.md#food), [lifts](architecture.md#lifts)) (commit `9f1b223`,
+  run `46292090375`, 177 tests green, artifact `flowstate-ipa-18`).
 - [ ] On the phone: a barcode scan and lookup, the rest alert with the screen locked, and a
   session saved to Health as a strength workout.
-- [ ] Body and Progress: its flows are mocked in `mockups/body-flows.html`; build after Akshat
-  picks. A goal with a rate and end date adds those as optional fields to `GoalPhase`.
+- [x] Body and Progress in 0.9.0, from the flow mockups' first options
+  ([architecture.md](architecture.md#body)); CI run pending.
+- [ ] On the phone: the camera's outline lines up, the timer, a photo saved without metadata and
+  absent from the photo library, a weigh-in and its correction reaching Health.
 - [ ] Trends.
 
 ## 5. Daily use

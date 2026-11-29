@@ -18,8 +18,9 @@ Accepted scope for the first daily-use build; what is built so far is the status
 - **Lift log:** sets, reps and load against last time, a rest timer with an alert, the split's
   rotation and editor, records, and an optional strength workout in Apple Health
   ([architecture.md](architecture.md#lifts)).
-- **Body and Progress:** weight (written to Apple Health), measurements, progress photos, goal
-  phases and the Progress page.
+- **Body and Progress:** weight (written to Apple Health), measurements, progress photos from
+  FlowState's own camera, a body goal with a rate and end date, and the Body page
+  ([architecture.md](architecture.md#body)).
 - **Trends:** each metric over 7 days, 30 days and 3 months.
 - **Settings** (Akshat's request), opened from Today: the week's first day (Monday by default),
   used by the calorie bank, Strain's week and Body's week blocks, and his other preferences.
