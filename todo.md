@@ -15,11 +15,14 @@ Developer membership; the question is which free signer enables it on the App ID
   entitlements, check bundle and IPA, upload the artifact. First green run: `46210445699`.
 - [x] Sideloadly route: **failed.** It installed into the free third slot, but its profile holds
   only `get-task-allow`; every Health call fails with the missing-HealthKit-entitlement error.
-- [ ] Impactor route (chosen; installer downloaded): re-sign the same IPA with Impactor
-  ([setup.md](setup.md#probe-test)). Gate: Signing shows HealthKit granted, the Health permission
-  sheet appears, values read, a test weight writes and the app survives one seven-day refresh.
-- [ ] If Impactor fails too: the paid Apple Developer Program (HealthKit on the App ID, one-year
-  profiles), bought by Akshat.
+- [x] Impactor route signs it with HealthKit: the profile grants HealthKit and background
+  delivery, the permission sheet appears, both write types are allowed, body weight and steps
+  read, and heart-rate background delivery registers ([setup.md](setup.md#probe-test)).
+- [ ] Rest of the gate: Watch heart rate, HRV, resting HR, sleep and workouts read (all showed
+  No data on first run); the test weight writes, reads back and deletes; background wakes rise;
+  the app keeps its data through one Impactor re-sign before Dec 5, 2026.
+- [ ] If the gate still fails: the paid Apple Developer Program (one-year profiles), bought by
+  Akshat.
 
 ## 2. Foundations
 

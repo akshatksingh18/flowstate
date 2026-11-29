@@ -1,7 +1,7 @@
 # Setup
 
-The phase 1 probe builds in CI. Signed by Sideloadly it installs but gets no HealthKit; the
-Impactor route is next.
+The phase 1 probe builds in CI. Signed by Impactor it is installed with HealthKit granted;
+Sideloadly signing gets no HealthKit.
 
 ## Identity
 
@@ -27,9 +27,11 @@ Impactor route is next.
 
 - Free Apple Personal Team. **Sideloadly does not work for FlowState:** it never enables
   HealthKit on the App ID, so its profile carries only `get-task-allow` (probe result, build 1).
-- Candidate signer: Impactor (open source, native Windows ARM64 build). Its signer reads the
-  binary's entitlements and enables each matching capability on the App ID unless the capability
-  is on its free-account blocklist; HealthKit is not on it. Unverified on the phone. With a free
+- Signer: Impactor (open source, native Windows ARM64 build), with default options: no custom
+  entitlements file, Mode Install, Signing Apple ID, Auto Refresh off. It reads the binary's
+  entitlements and enables each matching capability on the App ID unless the capability is on
+  its free-account blocklist; HealthKit is not on it. On the phone its profile grants HealthKit
+  and background delivery (build 1, first install Nov 28, 2026). With a free
   account it may revoke an existing certificate to make its own, which would stop the
   Sideloadly-signed AkshatOS and WHOOP until they are re-signed. Refresh is from the computer,
   every seven days. Pilot copy: v2.7.3 `Impactor-windows-arm64-portable.exe` from the
@@ -46,8 +48,8 @@ Impactor route is next.
   push notifications or iCloud.
 - Candidate IPAs go to `../final-ipas/flowstate/testing/` (its README owns promotion). Current:
   0.1.0 build 1 from `53c4fb1`, run `46210445699`, SHA-256
-  `bd3ac1f50f104b598509b47ea42f4ad2837c6c92224825fd71de72a9ad8c9db9`; installed with Sideloadly
-  (HealthKit not granted).
+  `bd3ac1f50f104b598509b47ea42f4ad2837c6c92224825fd71de72a9ad8c9db9`; installed with Impactor
+  (HealthKit granted; profile expires Dec 5, 2026).
 
 ## Probe test
 
