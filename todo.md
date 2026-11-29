@@ -92,8 +92,8 @@ accepted mockup ideas.
   artifact `flowstate-ipa-19`).
 - [ ] On the phone: the camera's outline lines up, the timer, a photo saved without metadata and
   absent from the photo library, a weigh-in and its correction reaching Health.
-- [x] Trends in 0.9.0, the accepted phase 3 page ([architecture.md](architecture.md#trends));
-  CI run pending.
+- [x] Trends in 0.9.0, the accepted phase 3 page ([architecture.md](architecture.md#trends))
+  (commit `6e3331a`, run `46296162786`, 193 tests green, artifact `flowstate-ipa-20`).
 
 ## 5. Daily use
 
