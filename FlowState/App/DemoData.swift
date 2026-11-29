@@ -1,0 +1,137 @@
+import Foundation
+import SwiftData
+
+/// A launch mode for simulator screenshots in CI. Launched with `-FlowStateDemo YES`, a Debug
+/// build opens an in-memory store seeded with synthetic days, food, weigh-ins and tape sessions,
+/// and never touches HealthKit; `-FlowStateTab trends` picks the first tab. Release builds
+/// ignore both arguments, so the installed app has no demo path.
+enum DemoMode {
+    static var isOn: Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "FlowStateDemo")
+        #else
+        return false
+        #endif
+    }
+
+    /// The tab named by `-FlowStateTab`, in any case.
+    static var tab: AppTab? {
+        guard isOn, let name = UserDefaults.standard.string(forKey: "FlowStateTab")?.lowercased() else { return nil }
+        return AppTab.allCases.first { $0.rawValue.lowercased() == name }
+    }
+
+    static let profile = Profile(birthday: Day(year: 1994, month: 6, day: 12), sex: .male, heightCentimeters: 178)
+}
+
+/// The synthetic data a demo launch opens with: deterministic, smooth waves, so every
+/// screenshot run shows the same pages.
+@MainActor
+enum DemoData {
+    static let days = 120
+
+    static func makeContainer(today: Day = Day(.now), now: Date = .now, calendar: Calendar = .current) throws -> ModelContainer {
+        let container = try Persistence.makeContainer(inMemory: true)
+        try seed(container.mainContext, today: today, now: now, calendar: calendar)
+        return container
+    }
+
+    static func seed(_ context: ModelContext, today: Day, now: Date, calendar: Calendar) throws {
+        let summaries = SummaryStore(context: context)
+        for back in 0..<days {
+            let day = today.adding(days: -back, calendar: calendar)
+            try summaries.save(inputs(day, back: back, now: now, calendar: calendar), now: now)
+        }
+
+        let food = FoodLog(context: context, calendar: calendar)
+        try food.setGoal(Nutrients(energy: 2_300, protein: 160, carbs: 240, fat: 75, fiber: 30),
+                         from: today.adding(days: -60, calendar: calendar))
+        let foods = try menu.map { item in
+            let saved = Food(name: item.name, unit: item.unit, nutrientsPerBase: item.nutrients, createdAt: now)
+            try food.save(saved)
+            return saved
+        }
+        for back in 0..<21 {
+            let day = today.adding(days: -back, calendar: calendar)
+            let meals: [(Int, Double, MealSlot, Int)] = [(0, 80, .breakfast, 8), (1, 200, .breakfast, 8), (2, 180, .lunch, 13),
+                                                          (3, 150, .lunch, 13), (5, 160, .dinner, 19), (3, 120, .dinner, 19),
+                                                          (4, 1, .snack, 16), (6, 30, .snack, 16)]
+            for (index, (item, amount, slot, hour)) in meals.enumerated() {
+                let eatenAt = day.start(calendar: calendar).addingTimeInterval(Double(hour) * 3_600)
+                // Today stops at lunch, so the day reads as part-way through.
+                guard eatenAt <= now, back > 0 || hour <= 13 else { continue }
+                let scale = 1 + 0.08 * sin(Double(back * 3 + index))
+                _ = try food.log(foods[item], amount: (amount * scale).rounded(), slot: slot, on: day, now: eatenAt)
+            }
+        }
+
+        let body = BodyLog(context: context, calendar: calendar)
+        for back in stride(from: 89, through: 0, by: -2) {
+            let day = today.adding(days: -back, calendar: calendar)
+            let kilograms = 78.2 + Double(back) * 0.033 + 0.35 * sin(Double(back) * 1.3)
+            try body.logWeight((kilograms * 10).rounded() / 10, .kg, at: day.start(calendar: calendar).addingTimeInterval(7 * 3_600))
+        }
+        try body.setPhase(.cut, from: today.adding(days: -84, calendar: calendar), ratePerWeek: -0.25,
+                          endDay: today.adding(days: 63, calendar: calendar))
+        for (back, shrink) in [(56, 1.0), (28, 0.6), (0, 0.0)] {
+            let day = today.adding(days: -back, calendar: calendar)
+            let inches: [BodySite: Double] = [.waistNavel: 33.8 + shrink, .lowerBelly: 35.1 + shrink, .hips: 39.4 + shrink * 0.5,
+                                              .neck: 15.2, .chest: 40.1 + shrink * 0.3, .shoulders: 47.0, .upperArmRight: 13.6,
+                                              .thighRight: 22.9 + shrink * 0.4]
+            try body.save(BodyMeasurement(day: day, recordedAt: day.start(calendar: calendar).addingTimeInterval(7.5 * 3_600), inches: inches))
+        }
+    }
+
+    /// One synthetic day: a night ending that morning, HRV and heart rates on slow waves, steps,
+    /// energy, waking heart rate by the minute and a workout every other day. Today stops at `now`.
+    static func inputs(_ day: Day, back: Int, now: Date, calendar: Calendar) -> DailyInputs {
+        let start = day.start(calendar: calendar)
+        let wave = sin(Double(back) * 0.7)
+        let slow = cos(Double(back) * 0.23)
+        let asleep = (7.1 + 0.6 * wave + 0.3 * slow) * 3_600
+        let awake = (18 + 8 * slow) * 60
+        let bedtime = start.addingTimeInterval(-(80 + 25 * wave) * 60)
+        let night = SleepNight(start: bedtime, end: bedtime.addingTimeInterval(asleep + awake), asleepSeconds: asleep, awakeSeconds: awake,
+                               stageSeconds: [SleepSegment.Stage.deep.rawValue: asleep * 0.16, SleepSegment.Stage.rem.rawValue: asleep * 0.23,
+                                              SleepSegment.Stage.core.rawValue: asleep * 0.61, SleepSegment.Stage.awake.rawValue: awake],
+                               interruptions: 2 + back % 3, fromWatch: true)
+
+        let elapsed = min(now.timeIntervalSince(start), 86_400)
+        let fraction = max(0, elapsed - 7 * 3_600) / (16 * 3_600)
+        let trains = back % 2 == 0
+        let workoutStart = start.addingTimeInterval(17.5 * 3_600)
+        let workoutMinutes = 40 + 15 * (back % 3)
+        let workout = WorkoutRecord(activity: back % 4 == 0 ? 13 : 50, start: workoutStart,
+                                    end: workoutStart.addingTimeInterval(Double(workoutMinutes) * 60),
+                                    activeEnergy: Double(workoutMinutes) * 8.5, fromWatch: true, maxHeartRate: 162 + 6 * wave)
+        let workoutRange = 1_050..<(1_050 + workoutMinutes)
+        let lastMinute = Int(elapsed / 60)
+        let waking = stride(from: 7 * 60, to: min(23 * 60, lastMinute), by: 1).map { minute in
+            let bpm = trains && workoutRange.contains(minute) ? 138 + 14 * sin(Double(minute) / 6)
+                : 72 + 9 * sin(Double(minute) / 37) + 6 * wave
+            return HeartRateMinute(minute: minute, bpm: bpm)
+        }
+        let steps = (8_200 + 2_600 * wave - 900 * slow) * min(1, fraction)
+        let hasWorkout = trains && workoutStart.addingTimeInterval(Double(workoutMinutes) * 60) <= now
+
+        return DailyInputs(
+            day: day, sleep: night, napCount: 0, napSeconds: 0,
+            overnightRMSSD: 46 + 7 * slow - 5 * wave, rmssdSeriesCount: 34, overnightSDNN: nil, restingHeartRate: 55 + 2 * wave,
+            sleepingHeartRate: 51 + 3 * wave - 2 * slow, respiratoryRate: 14.6 + 0.4 * wave, wristTemperature: 35.4 + 0.15 * wave,
+            oxygenSaturation: 0.97, steps: steps.rounded(), walkingRunningDistance: steps * 0.74,
+            activeEnergy: (430 + 120 * wave + (hasWorkout ? Double(workoutMinutes) * 8.5 : 0)) * min(1, fraction),
+            basalEnergy: 1_760 * min(1, elapsed / 86_400), exerciseMinutes: hasWorkout ? Double(workoutMinutes) : 12,
+            heartRateSampleCount: waking.count, meanHeartRate: nil, maxHeartRate: hasWorkout ? 162 + 6 * wave : nil,
+            wakingHeartRate: waking, workouts: hasWorkout ? [workout] : []
+        )
+    }
+
+    private static let menu: [(name: String, unit: FoodUnit, nutrients: Nutrients)] = [
+        ("Rolled oats", .gram, Nutrients(energy: 379, protein: 13, carbs: 68, fat: 6.5, fiber: 10)),
+        ("Greek yogurt 2%", .gram, Nutrients(energy: 73, protein: 10, carbs: 3.9, fat: 2, fiber: 0)),
+        ("Chicken breast, grilled", .gram, Nutrients(energy: 165, protein: 31, carbs: 0, fat: 3.6, fiber: 0)),
+        ("Basmati rice, cooked", .gram, Nutrients(energy: 130, protein: 2.7, carbs: 28, fat: 0.3, fiber: 0.4)),
+        ("Banana", .piece, Nutrients(energy: 105, protein: 1.3, carbs: 27, fat: 0.4, fiber: 3.1)),
+        ("Salmon fillet", .gram, Nutrients(energy: 208, protein: 20, carbs: 0, fat: 13, fiber: 0)),
+        ("Almonds", .gram, Nutrients(energy: 579, protein: 21, carbs: 22, fat: 50, fiber: 12.5)),
+    ]
+}

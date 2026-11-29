@@ -75,6 +75,35 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/DerivedData-simulator" \
             -resultBundlePath "$RUNNER_TEMP/Tests.xcresult" \
             CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO
+          echo "DEVICE_ID=$device_id" >> "$GITHUB_ENV"
+
+      # The Debug simulator build from the tests, launched with synthetic data (DemoData.swift),
+      # one launch per tab. No HealthKit and no personal data.
+      - name: Screenshot every tab with demo data
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/DerivedData-simulator/Build/Products/Debug-iphonesimulator/FlowState.app"
+          bundle_id=$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")
+          out="$GITHUB_WORKSPACE/screenshots"
+          mkdir -p "$out"
+          xcrun simctl bootstatus "$DEVICE_ID" -b
+          xcrun simctl status_bar "$DEVICE_ID" override --time 9:41 --batteryState charged --batteryLevel 100             --cellularBars 4 --wifiBars 3
+          xcrun simctl install "$DEVICE_ID" "$app"
+          for tab in today train food body trends; do
+            xcrun simctl terminate "$DEVICE_ID" "$bundle_id" || true
+            xcrun simctl launch "$DEVICE_ID" "$bundle_id" -FlowStateDemo YES -FlowStateTab "$tab"
+            sleep 8
+            xcrun simctl io "$DEVICE_ID" screenshot "$out/$tab.png"
+          done
+          ls -l "$out"
+
+      - name: Upload the screenshots
+        uses: actions/upload-artifact@v6.0.0
+        with:
+          name: flowstate-screenshots-${{ github.run_number }}
+          path: screenshots/
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Build the device app
         run: |

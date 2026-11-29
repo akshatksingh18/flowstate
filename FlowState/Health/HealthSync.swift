@@ -27,6 +27,7 @@ final class HealthSync {
     private var container: ModelContainer?
     private var observersStarted = false
     private var rerunRequested = false
+    private var isDemo = false
 
     var lastSync: Date? { state.lastSync }
 
@@ -46,6 +47,15 @@ final class HealthSync {
             Task { @MainActor in await HealthSync.shared.sync(reason: "phone unlocked") }
         }
         Task { await enableBackgroundDelivery() }
+    }
+
+    /// A demo launch: the seeded store's days and a fixed profile, with no HealthKit at all.
+    func startDemo(container: ModelContainer, profile: Profile) {
+        self.container = container
+        self.profile = profile
+        isDemo = true
+        status = "Demo data"
+        loadHistory()
     }
 
     func enableBackgroundDelivery() async {
@@ -78,7 +88,7 @@ final class HealthSync {
     /// Syncs now, or once more after the sync already running, so overlapping wakes never run
     /// two syncs at the same time.
     func sync(reason: String) async {
-        guard let container else { return }
+        guard let container, !isDemo else { return }
         if isSyncing {
             rerunRequested = true
             return

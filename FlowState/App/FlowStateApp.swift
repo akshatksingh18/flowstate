@@ -19,7 +19,7 @@ struct FlowStateApp: App {
             RootView(sync: sync, data: data)
         }
         .onChange(of: scenePhase) { _, phase in
-            guard phase == .active else { return }
+            guard phase == .active, !DemoMode.isOn else { return }
             Task {
                 await sync.sync(reason: "app opened")
                 await HealthWriteBack.shared.flush()
@@ -33,7 +33,7 @@ struct FlowStateApp: App {
 /// launch the app with no scene at all.
 @MainActor
 enum AppStore {
-    static let result = Result { try Persistence.makeContainer() }
+    static let result = Result { try DemoMode.isOn ? DemoData.makeContainer() : Persistence.makeContainer() }
     static var container: ModelContainer? { try? result.get() }
     static var error: String? {
         if case .failure(let error) = result { return error.localizedDescription }
@@ -48,6 +48,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     ) -> Bool {
         // Unit tests host the app in an unsigned simulator build, which has no HealthKit entitlement.
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return true }
+        if DemoMode.isOn {
+            if let container = AppStore.container { HealthSync.shared.startDemo(container: container, profile: DemoMode.profile) }
+            return true
+        }
         ProbeLog.markFirstLaunch()
         RestAlerts.shared.install()
         if let container = AppStore.container {

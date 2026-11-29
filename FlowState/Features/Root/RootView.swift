@@ -6,7 +6,7 @@ struct RootView: View {
     let sync: HealthSync
     let data: ScreenData
 
-    @State private var tab: AppTab = .today
+    @State private var tab: AppTab = DemoMode.tab ?? .today
     @State private var showsDiagnostics = false
 
     var body: some View {

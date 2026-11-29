@@ -41,7 +41,8 @@ Developer membership; the question is which free signer enables it on the App ID
 - [ ] Install 0.2.0 with Impactor and allow the new Health types ([setup.md](setup.md#probe-test)).
 - [ ] With the Watch: real nights fill the daily inputs; sleep totals match Apple's Health app
   and overnight RMSSD is plausible next to Apple's SDNN.
-- [ ] Simulator screenshots in CI, once there are designed screens.
+- [x] Simulator screenshots in CI: every tab in demo mode ([setup.md](setup.md#toolchain));
+  CI run pending.
 
 ## 3. Design
 

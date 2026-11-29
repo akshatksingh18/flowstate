@@ -40,8 +40,8 @@ the Food page and weekly calorie bank; 0.8.0 (build 8) the add-food flows and th
 - `Tests/` — unit tests, run on the simulator in CI.
 - `scripts/check-app.py` — bundle and IPA check (identity, usage strings, exact entitlements, no
   profile or extensions); runs in CI.
-- `.github/workflows/ios.yml` — workflow lint, then macOS: generate, test, build, ad-hoc sign,
-  package and upload the IPA.
+- `.github/workflows/ios.yml` — workflow lint, then macOS: generate, test, demo-mode tab
+  screenshots, build, ad-hoc sign, package and upload the IPA and screenshots.
 
 ## Code rules
 

@@ -77,6 +77,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | To change | Go to (`FlowState/`) |
 |---|---|
 | Launch, the one container (built before any scene: background delivery can launch the app), foreground refresh | `App/FlowStateApp.swift` |
+| Debug-only demo launch for CI screenshots: synthetic in-memory store, no HealthKit | `App/DemoData.swift` |
 | Which Health types are read, written or observed | `Health/HealthCatalog.swift` |
 | One day's raw Health values | `Health/HealthReader.swift` |
 | Observers, anchors, which days recompute | `Health/HealthSync.swift`, `SyncState.swift` |
