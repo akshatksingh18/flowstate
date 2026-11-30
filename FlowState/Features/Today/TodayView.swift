@@ -59,7 +59,14 @@ struct TodayView: View {
                 // Today has drawn; a push already set at launch left the simulator on the launch screen.
                 guard DemoMode.opensSettings || DemoMode.scrollsToEnd else { return }
                 try? await Task.sleep(for: .seconds(1))
-                if DemoMode.opensSettings { showsSettings = true } else { scroll.scrollTo(edge: .bottom) }
+                if DemoMode.opensSettings {
+                    showsSettings = true
+                } else {
+                    scroll.scrollTo(edge: .bottom)
+                    // Once more after the panels settle, so the shot ends at the true bottom.
+                    try? await Task.sleep(for: .seconds(1))
+                    scroll.scrollTo(edge: .bottom)
+                }
             }
         }
     }
@@ -189,21 +196,28 @@ struct TodayView: View {
 
     private func milestonePanel(_ milestones: [StreaksModel.Milestone]) -> some View {
         Panel("Records and milestones", footer: "Full ring: reached. Grey ring: progress towards the next one.") {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: 3), spacing: 14) {
-                ForEach(milestones.indices, id: \.self) { index in
-                    let milestone = milestones[index]
-                    VStack(spacing: 5) {
-                        ScoreRing(fraction: milestone.fraction, color: milestone.reached ? Theme.accent : Theme.text2,
-                                  size: 58, text: milestone.value)
-                        Text(milestone.label).font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
-                        Text(milestone.sub).font(.system(size: 11)).foregroundStyle(Theme.text2).lineLimit(1)
-                            .minimumScaleFactor(0.8)
+            // At most six rings, so a plain grid: a lazy one grows as its cells draw.
+            Grid(horizontalSpacing: 8, verticalSpacing: 14) {
+                ForEach(Array(stride(from: 0, to: milestones.count, by: 3)), id: \.self) { start in
+                    GridRow(alignment: .top) {
+                        ForEach(start..<min(start + 3, milestones.count), id: \.self) { index in
+                            milestoneCell(milestones[index])
+                        }
                     }
-                    .frame(maxWidth: .infinity)
-                    .accessibilityElement(children: .combine)
                 }
             }
         }
+    }
+
+    private func milestoneCell(_ milestone: StreaksModel.Milestone) -> some View {
+        VStack(spacing: 5) {
+            ScoreRing(fraction: milestone.fraction, color: milestone.reached ? Theme.accent : Theme.text2, size: 58,
+                      text: milestone.value)
+            Text(milestone.label).font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+            Text(milestone.sub).font(.system(size: 11)).foregroundStyle(Theme.text2).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
     }
 
     private func workouts(_ model: TodayModel) -> some View {
