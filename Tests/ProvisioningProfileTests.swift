@@ -84,6 +84,12 @@ final class HealthAccessTextTests: XCTestCase {
         XCTAssertEqual(HealthProbe.accessText([("Fat", .notDetermined), ("Workouts", .notDetermined)]), "Not requested yet")
     }
 
+    func testHealthIsUnaskedUntilAnyTypeIsAnswered() {
+        XCTAssertTrue(HealthProbe.isUnasked([.notDetermined, .notDetermined]))
+        XCTAssertFalse(HealthProbe.isUnasked([.notDetermined, .sharingDenied]))
+        XCTAssertFalse(HealthProbe.isUnasked([]))
+    }
+
     func testAnyAnswerListsEveryTypeByName() {
         let text = HealthProbe.accessText([("Workouts", .sharingDenied), ("Fat", .sharingAuthorized), ("Fiber", .notDetermined)])
         XCTAssertTrue(text.hasPrefix("Answered. Write: Fat allowed, Fiber not asked, Workouts denied."), text)

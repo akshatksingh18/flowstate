@@ -139,13 +139,13 @@ struct FoodEditorView: View {
             return ("Barcode \(code)", "Not looked up. Type the label in; the food is saved with its barcode for next time.", false)
         case .found(let needsCheck):
             return ("Found on Open Food Facts",
-                    "From Open Food Facts, which anyone can edit: check the label before saving. Values that fail the plausibility checks stay blank."
-                        + (needsCheck ? " This record carries data-quality warnings." : ""),
+                    "From Open Food Facts, which anyone can edit: check the label before saving. Values that look wrong are left blank."
+                        + (needsCheck ? " Open Food Facts marks this record as possibly wrong." : ""),
                     true)
         case .notFound:
             return ("Not on Open Food Facts", "Type the label in; the food is saved with its barcode for next time.", false)
         case .failed(let message):
-            return ("The lookup failed", "\(message) Type the label in instead.", false)
+            return ("Couldn't look it up", "\(message) Type the label in instead.", false)
         }
     }
 

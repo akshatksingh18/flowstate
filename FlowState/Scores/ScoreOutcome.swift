@@ -7,6 +7,11 @@ enum Waiting: Equatable {
     /// A personal history is still filling.
     case calibrating(String, have: Int, need: Int)
 
+    /// "Nights with your Watch" as it reads inside a sentence: "nights with your Watch".
+    static func inSentence(_ what: String) -> String {
+        what.prefix(1).lowercased() + what.dropFirst()
+    }
+
     var text: String {
         switch self {
         case .missing(let what): "Needs \(what)"

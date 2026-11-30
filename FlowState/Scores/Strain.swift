@@ -70,7 +70,7 @@ struct Strain: Equatable {
         guard let age = profile.age(on: day) else { return .waiting(.missing("date of birth in Apple Health")) }
         let resting = history.prior(restingNights, before: day).compactMap(\.sleepingHeartRate)
         guard resting.count >= minimumRestingNights, let rest = Statistics.median(resting) else {
-            return .waiting(.calibrating("Sleeping heart rate nights", have: resting.count, need: minimumRestingNights))
+            return .waiting(.calibrating("Nights with your Watch", have: resting.count, need: minimumRestingNights))
         }
         let days = (history[day].map { [$0] } ?? []) + history.prior(maximumHeartRateDays, before: day)
         let workoutMaximum = days.flatMap(\.workouts).compactMap(\.maxHeartRate).max() ?? 0
@@ -86,7 +86,7 @@ struct Strain: Equatable {
             return Statistics.median(inputs.wakingHeartRate.map { anchors.intensity($0.bpm) })
         }
         guard medians.count >= minimumQuietDays, let quiet = Statistics.median(medians) else {
-            return .waiting(.calibrating("Quiet waking days", have: medians.count, need: minimumQuietDays))
+            return .waiting(.calibrating("Days with your Watch", have: medians.count, need: minimumQuietDays))
         }
         return .ready(min(quiet, quietCap))
     }
@@ -104,7 +104,7 @@ struct Strain: Equatable {
         }
         let minutes = history[day]?.wakingHeartRate ?? []
         guard minutes.count >= minimumMinutes else {
-            return .waiting(.calibrating("Measured waking minutes", have: minutes.count, need: minimumMinutes))
+            return .waiting(.calibrating("Minutes of heart rate today", have: minutes.count, need: minimumMinutes))
         }
         let dayStart = day.start(calendar: history.calendar)
         func inside(_ record: WorkoutRecord, _ minute: HeartRateMinute) -> Bool {

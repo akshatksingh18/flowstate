@@ -57,7 +57,7 @@ struct SleepScore: Equatable {
         _ day: Day, history: ScoreHistory, profile: Profile, target: TimeInterval = SleepScore.defaultTarget
     ) -> ScoreOutcome<SleepScore> {
         guard let night = history[day]?.sleep, night.fromWatch else {
-            return .waiting(.missing("a main sleep recorded by the Watch"))
+            return .waiting(.missing("a night with your Watch on"))
         }
         let calendar = history.calendar
         let need = need(day, history: history, profile: profile, target: target)

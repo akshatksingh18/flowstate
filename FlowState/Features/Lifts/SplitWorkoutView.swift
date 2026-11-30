@@ -89,7 +89,7 @@ struct SplitWorkoutView: View {
     }
 }
 
-/// One exercise of a split workout: what it is and how it is planned.
+/// One exercise of a split workout: what it is and how it is planned. Leaving the page saves it.
 struct SplitExerciseView: View {
     let data: ScreenData
     let splitID: UUID
@@ -98,7 +98,7 @@ struct SplitExerciseView: View {
     static let restChoices = [0, 30, 45, 60, 75, 90, 120, 150, 180, 210, 240, 300]
 
     @Environment(\.dismiss) private var dismiss
-    @State private var split: LiftSplit?
+    @State private var saved: LiftSplit.Exercise?
     @State private var draft: LiftSplit.Exercise?
 
     var body: some View {
@@ -115,7 +115,7 @@ struct SplitExerciseView: View {
                     .pickerStyle(.segmented)
                     TextField("Setup, such as cable, rope", text: draft.equipmentNote)
                 } footer: {
-                    Text("\(LiftText.modeHint(draft.wrappedValue.loadMode)). Changing the name, load type, setup or unit starts a new history for it.").foregroundStyle(Theme.text2)
+                    Text("\(LiftText.modeHint(draft.wrappedValue.loadMode)). Changing the name, load, setup or unit starts a new history for it.").foregroundStyle(Theme.text2)
                 }
                 .listRowBackground(Theme.surface)
                 Section {
@@ -145,24 +145,30 @@ struct SplitExerciseView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save") { save() }.disabled(draft == nil)
+                Button("Save") { if save() { dismiss() } }.disabled(draft == nil)
             }
         }
         .task {
-            split = data.lifts().splits.first { $0.id == splitID }
-            draft = split?.exercises.first { $0.id == exerciseID }
+            saved = data.lifts().splits.first { $0.id == splitID }?.exercises.first { $0.id == exerciseID }
+            draft = saved
         }
+        .onDisappear { if let draft, !draft.name.isEmpty { save() } }
     }
 
     static func choices(including value: Int) -> [Int] {
         restChoices.contains(value) ? restChoices : (restChoices + [value]).sorted()
     }
 
-    private func save() {
-        guard var split, let draft, let index = split.exercises.firstIndex(where: { $0.id == exerciseID }) else { return }
+    @discardableResult
+    private func save() -> Bool {
+        guard let draft, draft != saved else { return draft != nil }
+        guard var split = data.lifts().splits.first(where: { $0.id == splitID }),
+              let index = split.exercises.firstIndex(where: { $0.id == exerciseID }) else { return false }
         split.exercises[index] = LiftSplit.Exercise(id: draft.id, name: draft.name, loadMode: draft.loadMode, unit: draft.unit,
                                                     equipmentNote: draft.equipmentNote, targetSets: draft.targetSets,
                                                     restSeconds: draft.restSeconds)
-        if data.save(split) { dismiss() }
+        guard data.save(split) else { return false }
+        saved = draft
+        return true
     }
 }

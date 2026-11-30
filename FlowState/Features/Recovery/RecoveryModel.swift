@@ -107,7 +107,7 @@ struct RecoveryModel: Equatable {
         case .hrv: "HRV"
         case .sleepingHeartRate: "Sleeping heart rate"
         case .sleep: "Sleep"
-        case .respiratoryRate: "Respiratory rate"
+        case .respiratoryRate: "Breathing rate"
         case .wristTemperature: "Wrist temperature"
         }
     }
@@ -159,7 +159,7 @@ struct RecoveryModel: Equatable {
             rows.append(Reading(label: "Asleep", sub: nil, value: Format.hoursMinutes(sleep.asleepSeconds), unit: ""))
         }
         if let value = inputs.respiratoryRate {
-            rows.append(Reading(label: "Respiratory rate", sub: nil, value: Format.number(value, digits: 1), unit: "/min"))
+            rows.append(Reading(label: "Breathing rate", sub: nil, value: Format.number(value, digits: 1), unit: "/min"))
         }
         if let value = inputs.wristTemperature {
             rows.append(Reading(label: "Wrist temperature", sub: nil, value: Format.number(value, digits: 2), unit: "°C"))

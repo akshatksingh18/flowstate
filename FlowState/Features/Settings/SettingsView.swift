@@ -207,7 +207,7 @@ struct SettingsView: View {
             Hairline()
             RowView(item: RowItem("Version", value: Bundle.main.versionString))
             Hairline()
-            LinkRow(item: RowItem("Diagnostics", sub: "The probe: signing, Health reads, sync")) { sheet = .diagnostics }
+            LinkRow(item: RowItem("Diagnostics", sub: "For checking problems: signing and Apple Health")) { sheet = .diagnostics }
         }
     }
 

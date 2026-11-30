@@ -3,19 +3,23 @@ import SwiftUI
 /// Today: the three scores, what they still need, the Watch's latest values, food, workouts,
 /// streaks and goals, the calorie line, and records and milestones.
 struct TodayView: View {
+    private enum Page: Hashable { case settings }
+
     let sync: HealthSync
     let data: ScreenData
+    @Binding var path: NavigationPath
 
     @State private var model: TodayModel?
     @State private var streaks: StreaksModel?
-    @State private var showsSettings = false
     @State private var addingFood = false
+    @State private var connecting = false
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     if let model {
+                        if HealthProbe.shared.isUnasked || DemoMode.isEmpty { connectHealth }
                         scores(model)
                         if !model.learning.isEmpty { learning(model) }
                         watch(model)
@@ -40,11 +44,11 @@ struct TodayView: View {
             .navigationTitle("Today")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { showsSettings = true } label: { Image(systemName: "gearshape") }
+                    Button { path.append(Page.settings) } label: { Image(systemName: "gearshape") }
                         .accessibilityLabel("Settings")
                 }
             }
-            .navigationDestination(isPresented: $showsSettings) { SettingsView(sync: sync, data: data) }
+            .navigationDestination(for: Page.self) { _ in SettingsView(sync: sync, data: data) }
             .navigationDestination(for: ScoreSummary.Kind.self) { kind in
                 switch kind {
                 case .recovery: RecoveryView(sync: sync)
@@ -79,6 +83,31 @@ struct TodayView: View {
             history: sync.history, foodDays: data.foodDays(), finishedLifts: lifts.finished, splitCount: lifts.splits.count,
             today: today, weekday: data.preferences.weekday, units: units
         )
+    }
+
+    /// Offered until Health has been asked once; iOS then shows its own sheet.
+    private var connectHealth: some View {
+        Panel("Start here", footer: "Next, Apple asks what FlowState may read and save. Your health data stays on this phone.") {
+            Text("FlowState gets your heart rate, sleep and workouts from Apple Health.")
+                .font(.system(size: 15))
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                connecting = true
+                Task {
+                    if let message = await HealthProbe.shared.requestAccess() { data.report(message) }
+                    connecting = false
+                }
+            } label: {
+                Label("Connect Apple Health", systemImage: "heart").font(.system(size: 15, weight: .semibold))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .background(Capsule().fill(Theme.accent.opacity(0.14)))
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Theme.accent)
+            .disabled(connecting)
+            .padding(.top, 14)
+        }
     }
 
     private func scores(_ model: TodayModel) -> some View {

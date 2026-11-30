@@ -34,7 +34,7 @@ struct AddExerciseView: View {
                     } header: {
                         Text("Done before")
                     } footer: {
-                        Text("Picking one keeps its load type and setup, so its history and records carry on.").foregroundStyle(Theme.text2)
+                        Text("Pick one to continue its history and records.").foregroundStyle(Theme.text2)
                     }
                 }
                 Section {
@@ -53,7 +53,7 @@ struct AddExerciseView: View {
                 } header: {
                     Text("New exercise")
                 } footer: {
-                    Text("\(LiftText.modeHint(mode)). Loads are only compared within the same name, load type and setup.").foregroundStyle(Theme.text2)
+                    Text("\(LiftText.modeHint(mode)). A different name, load or setup counts as a different exercise.").foregroundStyle(Theme.text2)
                 }
             }
             .searchable(text: $query, prompt: "Search exercises")

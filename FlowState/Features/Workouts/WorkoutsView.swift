@@ -45,7 +45,7 @@ struct WorkoutsView: View {
     private func content(_ model: WorkoutsModel) -> some View {
         if model.thisWeek.isEmpty && model.earlier.isEmpty {
             Panel("Workouts") {
-                Text("No workouts yet. Runs, walks and other sessions recorded with Apple's Workout app appear here after the next sync.")
+                Text("No workouts yet. Runs, walks and other sessions recorded with Apple's Workout app appear here next time you open FlowState.")
                     .font(.system(size: 14)).foregroundStyle(Theme.text2)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -105,7 +105,7 @@ struct WorkoutsView: View {
         let first = units.pace(perKilometre: trend.weeks.first?.pace ?? 0)
         let last = units.pace(perKilometre: trend.weeks.last?.pace ?? 0)
         return Panel("Pace at the same heart rate",
-                     footer: "Estimate: each run's pace scaled to \(Format.number(trend.reference)) bpm by heart rate above rest, weekly: \(Format.elapsed(first)) to \(Format.elapsed(last)) /\(units.distanceName). Lower is fitter.") {
+                     footer: "How fast you'd run at \(Format.number(trend.reference)) bpm, week by week (estimate): \(Format.elapsed(first)) to \(Format.elapsed(last)) /\(units.distanceName). Faster at the same heart rate means fitter.") {
             Chart(trend.weeks, id: \.weekStart) { week in
                 LineMark(x: .value("Week", week.weekStart.start()), y: .value("Pace", units.pace(perKilometre: week.pace)))
                     .interpolationMethod(.monotone)

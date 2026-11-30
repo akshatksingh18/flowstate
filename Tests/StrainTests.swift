@@ -78,16 +78,16 @@ final class StrainTests: XCTestCase {
         )
         XCTAssertEqual(
             Strain.compute(today, history: ScoreHistory(prior(13) + [day], calendar: calendar), profile: man),
-            .waiting(.calibrating("Sleeping heart rate nights", have: 13, need: 14))
+            .waiting(.calibrating("Nights with your Watch", have: 13, need: 14))
         )
         XCTAssertEqual(
             Strain.compute(today, history: ScoreHistory(prior() + [day], calendar: calendar), profile: man),
-            .waiting(.calibrating("Measured waking minutes", have: 59, need: 60))
+            .waiting(.calibrating("Minutes of heart rate today", have: 59, need: 60))
         )
         let quietless = (1...14).map { storedDay(today.adding(days: -$0, calendar: calendar), sleepingHeartRate: 60) }
         XCTAssertEqual(
             Strain.compute(today, history: ScoreHistory(quietless + [day], calendar: calendar), profile: man),
-            .waiting(.calibrating("Quiet waking days", have: 0, need: 7))
+            .waiting(.calibrating("Days with your Watch", have: 0, need: 7))
         )
     }
 }

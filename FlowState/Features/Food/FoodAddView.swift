@@ -261,7 +261,7 @@ struct FoodAddView: View {
         switch error as? OpenFoodFacts.Failure {
         case .badResponse(let status): "Open Food Facts answered with status \(status)."
         case .unreadable: "Open Food Facts sent an answer that couldn't be read."
-        case .invalidBarcode: "The barcode's check digit is wrong."
+        case .invalidBarcode: "The barcode wasn't read cleanly."
         case .notAllowed: "Barcode lookup is turned off."
         case .notFound: "Open Food Facts has no record of this barcode."
         case nil: error.localizedDescription

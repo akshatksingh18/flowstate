@@ -50,14 +50,14 @@ final class RecoveryTests: XCTestCase {
         let one = storedDay(today, rmssd: 50, series: 1, sleepingHeartRate: 55)
         XCTAssertEqual(
             Recovery.compute(today, history: ScoreHistory(prior(20) + [one], calendar: calendar)),
-            .waiting(.missing("HRV from 2 heartbeat series in the main sleep"))
+            .waiting(.missing("a night with your Watch on"))
         )
     }
 
     func testCalibratesForFourteenNights() {
         XCTAssertEqual(
             Recovery.compute(today, history: ScoreHistory(prior(13) + [tonight], calendar: calendar)),
-            .waiting(.calibrating("HRV nights", have: 13, need: 14))
+            .waiting(.calibrating("Nights with your Watch", have: 13, need: 14))
         )
     }
 
@@ -65,7 +65,7 @@ final class RecoveryTests: XCTestCase {
         let thin = storedDay(today, rmssd: 50, series: 3, wristTemperature: 0.1)
         XCTAssertEqual(
             Recovery.compute(today, history: ScoreHistory(prior(20) + [thin], calendar: calendar)),
-            .waiting(.missing("a second input with 14 nights of history"))
+            .waiting(.missing("one more measurement with 14 nights"))
         )
     }
 

@@ -7,11 +7,12 @@ struct TrainView: View {
 
     let sync: HealthSync
     let data: ScreenData
+    @Binding var path: NavigationPath
 
     @State private var page: Page = DemoMode.opensLifts ? .lifts : .workouts
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             Group {
                 switch page {
                 case .workouts:

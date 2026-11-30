@@ -9,6 +9,8 @@ struct BodyView: View {
         let writes: Int
     }
 
+    private enum Page: Hashable { case weighIns, comparePhotos }
+
     private enum Sheet: String, Identifiable {
         case weigh, tape, camera, goal
         var id: String { rawValue }
@@ -16,15 +18,15 @@ struct BodyView: View {
 
     let sync: HealthSync
     let data: ScreenData
+    @Binding var path: NavigationPath
 
     @State private var records: ScreenData.BodyRecords?
     @State private var model: BodyModel?
     @State private var sheet: Sheet?
-    @State private var comparing = false
     @State private var deletingPhoto: ProgressPhoto?
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     if let model, let records { content(model, records) } else { ProgressView().frame(maxWidth: .infinity).padding(.top, 80) }
@@ -46,8 +48,12 @@ struct BodyView: View {
                 model = BodyModel.make(loaded, today: today, weekday: data.preferences.weekday, unit: data.preferences.massUnit,
                                        length: data.preferences.length, units: data.preferences.units)
             }
-            .navigationDestination(isPresented: $comparing) {
-                PhotoCompareView(photos: records?.photos ?? [], readings: records?.readings ?? [], unit: data.preferences.massUnit)
+            .navigationDestination(for: Page.self) { page in
+                switch page {
+                case .weighIns: WeighInsView(data: data)
+                case .comparePhotos:
+                    PhotoCompareView(photos: records?.photos ?? [], readings: records?.readings ?? [], unit: data.preferences.massUnit)
+                }
             }
             .demoPage("weigh-ins") { WeighInsView(data: data) }
             .sheet(item: $sheet) { which in
@@ -90,9 +96,7 @@ struct BodyView: View {
             }
             if !records.readings.isEmpty {
                 Rectangle().fill(Theme.line).frame(height: 1).padding(.top, 12)
-                NavigationLink {
-                    WeighInsView(data: data)
-                } label: {
+                NavigationLink(value: Page.weighIns) {
                     HStack {
                         Text("All weigh-ins").font(.system(size: 15))
                         Spacer()
@@ -261,7 +265,7 @@ struct BodyView: View {
             }
             HStack(spacing: 8) {
                 photoButton("Take photos", "camera") { sheet = .camera }
-                if records.photos.count >= 2 { photoButton("Compare", "square.split.2x1") { comparing = true } }
+                if records.photos.count >= 2 { photoButton("Compare", "square.split.2x1") { path.append(Page.comparePhotos) } }
             }
         }
     }

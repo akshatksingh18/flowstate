@@ -58,7 +58,7 @@ final class SleepScoreTests: XCTestCase {
     func testNeedsAWatchNight() {
         XCTAssertEqual(
             SleepScore.compute(today, history: ScoreHistory([tonight(fromWatch: false)], calendar: calendar), profile: thirty),
-            .waiting(.missing("a main sleep recorded by the Watch"))
+            .waiting(.missing("a night with your Watch on"))
         )
     }
 

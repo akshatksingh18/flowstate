@@ -109,7 +109,7 @@ struct BodyGoalView: View {
 
     private var problem: String? {
         guard phase != .maintain else { return nil }
-        if !FoodForm.isValid(rate) { return "Rate: not a number." }
+        if !FoodForm.isValid(rate) { return "Type a number for the rate." }
         if let magnitude, unit.kilograms(magnitude) > GoalPhase.maximumRate {
             return "Rates up to \(BodyModel.weight(GoalPhase.maximumRate, unit)) \(unit.rawValue) per week are accepted."
         }

@@ -26,9 +26,9 @@ struct Dock: View {
     /// The room it takes above the home indicator; `dockPage` keeps a page's end clear of it.
     static let height: CGFloat = 64
 
-    @Binding var selection: AppTab
-    /// Called with the tab already shown when it is tapped again.
-    let onRetap: (AppTab) -> Void
+    let selection: AppTab
+    /// Called with the tapped tab, also when it is the one on screen.
+    let onTap: (AppTab) -> Void
 
     var body: some View {
         HStack(spacing: 2) {
@@ -36,7 +36,7 @@ struct Dock: View {
                 let selected = tab == selection
                 Button {
                     Haptics.tick()
-                    if selected { onRetap(tab) } else { selection = tab }
+                    onTap(tab)
                 } label: {
                     VStack(spacing: 3) {
                         Image(systemName: tab.symbol).font(.system(size: 18, weight: .medium)).frame(height: 22)

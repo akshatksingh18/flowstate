@@ -2,7 +2,7 @@ import Foundation
 import HealthKit
 import Observation
 
-/// Diagnostic HealthKit probe: asks for every read and write type in `HealthCatalog`, shows the
+/// Asks for Health access, for Today's Connect Apple Health and the diagnostic screen: asks for every read and write type in `HealthCatalog`, shows the
 /// latest value of the core types and proves a write round-trips. Background delivery and daily
 /// summaries belong to `HealthSync`. It reports what happened and never fills a gap with a guess.
 @MainActor
@@ -19,6 +19,8 @@ final class HealthProbe {
 
     let isAvailable = HKHealthStore.isHealthDataAvailable()
     private(set) var authorization = "Not requested yet"
+    /// Whether Health has never been asked, so Today offers to connect it.
+    private(set) var isUnasked = false
     private(set) var rows: [Row] = []
     private(set) var writeResult = "Not tried yet"
     private(set) var backgroundWakes = 0
@@ -29,18 +31,22 @@ final class HealthProbe {
 
     // MARK: Access
 
-    func requestAccess() async {
+    /// Asks for access, then syncs. Returns what went wrong, if anything did.
+    @discardableResult
+    func requestAccess() async -> String? {
         guard isAvailable else {
             authorization = "Apple Health is not available on this device"
-            return
+            return authorization
         }
         do {
             try await store.requestAuthorization(toShare: HealthCatalog.shareTypes, read: HealthCatalog.readTypes)
             await HealthSync.shared.enableBackgroundDelivery()
             await HealthSync.shared.sync(reason: "access granted")
             await refresh()
+            return nil
         } catch {
             authorization = "Request failed: \(error.localizedDescription)"
+            return authorization
         }
     }
 
@@ -50,6 +56,7 @@ final class HealthProbe {
         guard isAvailable else { return }
         isBusy = true
         defer { isBusy = false }
+        isUnasked = Self.isUnasked(HealthCatalog.shareTypes.map { store.authorizationStatus(for: $0) })
         // Health keeps the answers between launches, so they are read again, not remembered.
         authorization = Self.accessText(HealthCatalog.shareTypes.map { (Self.name(of: $0), store.authorizationStatus(for: $0)) })
         let bpm = HKUnit.count().unitDivided(by: .minute())
@@ -198,6 +205,10 @@ final class HealthProbe {
         case HKObjectType.workoutType().identifier: "Workouts"
         default: type.identifier
         }
+    }
+
+    nonisolated static func isUnasked(_ statuses: [HKAuthorizationStatus]) -> Bool {
+        !statuses.isEmpty && statuses.allSatisfy { $0 == .notDetermined }
     }
 
     /// The write answers, or "Not requested yet" while every type is unasked.

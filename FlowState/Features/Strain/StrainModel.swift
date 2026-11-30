@@ -67,8 +67,8 @@ struct StrainModel: Equatable {
             headline = "From \(strain.measuredMinutes) measured minutes, \(strain.workoutMinutes) in workouts"
             explanation = "How hard your heart has worked today, from 0 to 21."
         case .waiting(.calibrating(let what, _, let need)):
-            headline = "Strain starts after \(need) \(what.lowercased())"
-            explanation = what.lowercased().contains("quiet")
+            headline = "Strain starts after \(need) \(Waiting.inSentence(what))"
+            explanation = what == "Days with your Watch"
                 ? "FlowState first learns your usual heart rate while awake, from days with at least \(Strain.minimumMinutes) measured minutes."
                 : "FlowState first learns your resting and highest heart rate."
         case .waiting(let reason):

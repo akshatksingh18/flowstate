@@ -84,7 +84,7 @@ struct Recovery: Equatable {
 
     static func compute(_ day: Day, history: ScoreHistory) -> ScoreOutcome<Recovery> {
         guard let tonight = history[day], Input.hrv.value(tonight) != nil else {
-            return .waiting(.missing("HRV from \(minimumSeries) heartbeat series in the main sleep"))
+            return .waiting(.missing("a night with your Watch on"))
         }
         let prior = history.prior(baselineNights, before: day)
         var parts: [(input: Input, value: Double, usual: Double, z: Double)] = []
@@ -92,18 +92,18 @@ struct Recovery: Equatable {
             guard let value = input.value(tonight) else { continue }
             let past = prior.compactMap(input.value)
             guard let baseline = Baseline.make(past, minimumCount: minimumNights) else {
-                if input == .hrv { return .waiting(.calibrating("HRV nights", have: past.count, need: minimumNights)) }
+                if input == .hrv { return .waiting(.calibrating("Nights with your Watch", have: past.count, need: minimumNights)) }
                 continue
             }
             guard let z = baseline.zScore(value) else {
-                if input == .hrv { return .waiting(.missing("HRV that varies between nights")) }
+                if input == .hrv { return .waiting(.missing("HRV that changes from night to night")) }
                 continue
             }
             parts.append((input, value, baseline.center, input.oriented(z)))
         }
         let weight = parts.reduce(0) { $0 + $1.input.weight }
         guard parts.count >= 2, weight >= minimumWeight else {
-            return .waiting(.missing("a second input with \(minimumNights) nights of history"))
+            return .waiting(.missing("one more measurement with \(minimumNights) nights"))
         }
         let z = parts.reduce(0) { $0 + $1.input.weight * $1.z } / weight
         let contributions = parts.map { part in

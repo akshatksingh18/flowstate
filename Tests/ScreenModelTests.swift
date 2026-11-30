@@ -8,13 +8,15 @@ final class ScreenModelTests: XCTestCase {
     private let thirty = Profile(birthday: Day(year: 1996, month: 6, day: 1), sex: .male)
 
     func testWaitingSummaryShowsHistoryFilling() {
-        let summary = ScoreSummary.waiting(.recovery, .calibrating("nights of HRV", have: 3, need: 14))
+        let summary = ScoreSummary.waiting(.recovery, .calibrating("Nights with your Watch", have: 3, need: 14))
         XCTAssertFalse(summary.isReady)
         XCTAssertEqual(summary.text, "3/14")
         XCTAssertEqual(summary.unit, "nights")
         XCTAssertEqual(summary.fraction, 3.0 / 14, accuracy: 1e-9)
         XCTAssertEqual(summary.tone, .muted)
-        XCTAssertEqual(ScoreSummary.unit("minutes of heart rate"), "min")
+        XCTAssertEqual(ScoreSummary.unit("Minutes of heart rate today"), "min")
+        XCTAssertEqual(ScoreSummary.unit("Days with your Watch"), "days")
+        XCTAssertEqual(Waiting.inSentence("Nights with your Watch"), "nights with your Watch")
     }
 
     func testRecoveryWithoutHistoryIsNotAScore() {

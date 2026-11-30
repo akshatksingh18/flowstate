@@ -11,13 +11,14 @@ struct TrendsView: View {
 
     let sync: HealthSync
     let data: ScreenData
+    @Binding var path: NavigationPath
 
     @State private var model: TrendsModel?
     @State private var metric: TrendsModel.Metric = .hrv
     @State private var range: TrendsModel.Range = .month
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     if let model { content(model) } else { ProgressView().frame(maxWidth: .infinity).padding(.top, 80) }

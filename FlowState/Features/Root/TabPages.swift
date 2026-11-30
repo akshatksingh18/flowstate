@@ -1,0 +1,64 @@
+import SwiftUI
+
+/// Which tab is on screen and the pages pushed on each. Tapping any tab shows its main page:
+/// leaving a tab closes its pushed pages, and tapping the tab you are on closes them too, or sends
+/// its main page back to its start when none is open.
+struct TabPages {
+    private(set) var current: AppTab
+    private var paths: [AppTab: NavigationPath] = [:]
+    private var starts: [AppTab: Int] = [:]
+
+    init(current: AppTab) {
+        self.current = current
+    }
+
+    /// The pages pushed on `tab`.
+    subscript(tab: AppTab) -> NavigationPath {
+        get { paths[tab] ?? NavigationPath() }
+        set { paths[tab] = newValue }
+    }
+
+    /// How often `tab` was tapped while its main page was showing.
+    func starts(_ tab: AppTab) -> Int {
+        starts[tab, default: 0]
+    }
+
+    mutating func tap(_ tab: AppTab) {
+        if tab != current {
+            self[current] = NavigationPath()
+            current = tab
+        } else if self[tab].isEmpty {
+            starts[tab, default: 0] += 1
+        } else {
+            self[tab] = NavigationPath()
+        }
+    }
+}
+
+extension EnvironmentValues {
+    /// Whether the page's tab is the one on screen; every tab stays alive behind it.
+    @Entry var tabIsCurrent = true
+    /// Changes when the tab is tapped while its main page is showing.
+    @Entry var tabStarts = 0
+}
+
+extension View {
+    /// Tapping the tab whose main page is showing scrolls it to the top.
+    @ViewBuilder
+    func scrollsToStart() -> some View {
+        if DemoMode.scroll == nil { modifier(StartScroll()) } else { self }
+    }
+}
+
+private struct StartScroll: ViewModifier {
+    @Environment(\.tabStarts) private var starts
+    @State private var position = ScrollPosition(edge: .top)
+
+    func body(content: Content) -> some View {
+        content
+            .scrollPosition($position)
+            .onChange(of: starts) {
+                withAnimation { position.scrollTo(edge: .top) }
+            }
+    }
+}

@@ -25,7 +25,9 @@ struct FoodView: View {
 
     let sync: HealthSync
     let data: ScreenData
+    @Binding var path: NavigationPath
 
+    @Environment(\.tabStarts) private var starts
     @State private var day = Day(.now)
     @State private var model: FoodModel?
     @State private var diary: FoodDiary?
@@ -37,7 +39,7 @@ struct FoodView: View {
     @State private var deletingMeal: FoodModel.Meal?
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     stepper
@@ -48,6 +50,7 @@ struct FoodView: View {
                 .padding(.bottom, 24)
             }
             .dockPage()
+            .onChange(of: starts) { day = Day(.now) }
             .navigationTitle("Food")
             .refreshable { await sync.sync(reason: "pulled to refresh") }
             .toolbar {

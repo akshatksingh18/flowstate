@@ -84,7 +84,7 @@ struct GoalEditorView: View {
 
     /// The macros' energy against the calorie target; a blank target is skipped.
     private var footer: String {
-        if tried, !invalid.isEmpty { return "\(invalid.joined(separator: ", ")): not a number." }
+        if tried, !invalid.isEmpty { return "Type a number for \(invalid.joined(separator: ", "))." }
         guard let macros = FoodForm.macroEnergy(targets) else {
             return "Leave a target blank to skip it. Protein, carbs and fat count \(units.energyPerGram)."
         }

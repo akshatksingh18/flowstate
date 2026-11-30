@@ -81,17 +81,17 @@ struct TodayModel: Equatable {
     ) -> [LearningItem] {
         var items: [LearningItem] = []
         if case .waiting(.calibrating(_, let have, let need)) = recovery {
-            items.append(LearningItem(label: "Recovery", sub: "Needs \(need) nights with HRV · about \(max(0, need - have)) more",
+            items.append(LearningItem(label: "Recovery", sub: "Wear your Watch to bed: about \(max(0, need - have)) more nights",
                                       have: have, need: need, tone: .recovery))
         }
         if case .waiting(.calibrating(let what, let have, let need)) = strain {
-            items.append(LearningItem(label: "Strain", sub: "Needs \(need) \(what.lowercased())", have: have, need: need, tone: .strain))
+            items.append(LearningItem(label: "Strain", sub: "Needs \(need) \(Waiting.inSentence(what))", have: have, need: need, tone: .strain))
         }
         let earlier = sleep.value?.consistencyNightCount
             ?? history.prior(SleepScore.consistencyNights, before: today).compactMap(\.sleep).count
         if earlier < SleepScore.minimumConsistencyNights {
             items.append(LearningItem(
-                label: "Sleep consistency",
+                label: "Regular bedtime",
                 sub: "Needs \(SleepScore.minimumConsistencyNights) earlier nights; Sleep is out of 70 until then",
                 have: earlier, need: SleepScore.minimumConsistencyNights, tone: .sleep
             ))

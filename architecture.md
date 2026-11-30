@@ -73,12 +73,12 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 
 | To change | Go to (`FlowState/`) |
 |---|---|
-| Launch, the one container (built before any scene: background delivery can launch the app), foreground refresh | `App/FlowStateApp.swift` |
-| Debug-only demo launch for CI screenshots: synthetic data, no HealthKit | `App/DemoData.swift`, `Features/Root/DemoPage.swift` |
+| Launch, the one container (built before any scene), foreground refresh | `App/FlowStateApp.swift` |
+| Debug-only demo launch for CI screenshots (no HealthKit) | `App/DemoData.swift`, `Features/Root/DemoPage.swift` |
 | Which Health types are read, written or observed | `Health/HealthCatalog.swift` |
 | One day's raw Health values | `Health/HealthReader.swift` |
 | Observers, anchors, which days recompute | `Health/HealthSync.swift`, `SyncState.swift` |
-| What an owned value writes to Health, sync IDs, tombstones | `Health/HealthWritable.swift` |
+| What an owned value writes to Health, tombstones | `Health/HealthWritable.swift` |
 | How and when writes reach Health | `Health/HealthWriteBack.swift` |
 | Sleep nights, RMSSD, waking heart-rate minutes, the daily digest | `Scores/SleepNights.swift`, `HeartRateVariability.swift`, `HeartRateMinutes.swift`, `DailyInputs.swift` |
 | Baselines, the score history, age/sex/height | `Scores/Baseline.swift`, `Statistics.swift`, `ScoreHistory.swift`, `ScoreOutcome.swift`, `Profile.swift` |
@@ -98,16 +98,17 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Weight, measurements, photos, goal phases | `Body/BodyModels.swift`, `BodyLog.swift` |
 | Seven-day mean, week blocks, change, phase in force; the 4-week trend, the goal's target line, the scale against the food log, the weigh-in list, photo sets | `Body/BodyProgress.swift` |
 | Photo re-encoding and metadata stripping | `Body/ProgressPhotoEncoder.swift` |
-| Splits, best efforts, heart-rate zones, pace at the same heart rate | `Workouts/WorkoutModels.swift`, `WorkoutProgress.swift` |
+| Splits, best efforts, zones, pace at the same heart rate | `Workouts/WorkoutModels.swift`, `WorkoutProgress.swift` |
 | One workout's distance, heart-rate and route samples, read when its page opens | `Health/WorkoutDetailReader.swift` |
 | Owned data the screens read (preferences, food diary and bank, weight, body tracking, Trends' inputs); the week's first day, sleep target, bank spread, units, the Health write switches; export and restore from Settings | `App/ScreenData.swift`, `Store/Preferences.swift`, `Store/Units.swift` |
 | Colours, type, panels, rings, meters, charts, number and time wording, vibrations | `Features/Design/` (`Theme`, `Tone`, `Panel`, `Ring`, `Charts`, `Format`, `Haptics`) |
-| Tabs, the dock, tapping the current tab again | `Features/Root/` (`RootView`, `Dock`, `TabRetap`) |
+| Tabs, the dock, which page a tab tap shows | `Features/Root/` (`RootView`, `Dock`, `TabPages`) |
 | A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Today, with `StreaksModel` and `FuelLine`, Recovery, Strain, Sleep with `SleepTimeline`, Food, Body, Trends; Train holds the Workouts/Lifts switch, `TrainView`, and Workouts with its detail page) |
 | The add-food sheets: search, amount, new food, goal, saved meal, a meal's items, the barcode camera | `Features/Food/` |
 | The lift screens, their wording (`LiftText`) and the rest alert (`RestAlerts`) | `Features/Lifts/` |
 | The Body sheets and pages: weigh-in, the weigh-in list, tape, the body goal, the progress camera and its capture session, comparing photos, photo thumbnails | `Features/Body/` (`WeighInView`, `WeighInsView`, `MeasurementsView`, `BodyGoalView`, `ProgressCameraView`, `PhotoCamera`, `PhotoCompareView`, `PhotoThumbnail`) |
 | Settings: its wording and the page | `Features/Settings/` (`SettingsModel`, `SettingsView`) |
+| Asking for Health access (Today, diagnostics) | `Health/HealthProbe.swift` |
 | The diagnostic screen | `Probe/` |
 
 ## Sync and storage

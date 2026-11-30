@@ -84,7 +84,7 @@ struct MeasurementsView: View {
 
     private var problem: String? {
         let bad = BodySite.allCases.filter { !FoodForm.isValid(fields[$0] ?? "") }
-        if !bad.isEmpty { return "\(bad.map(\.name).joined(separator: ", ")): not a number." }
+        if !bad.isEmpty { return "Type a number for \(bad.map(\.name).joined(separator: ", "))." }
         if tried, typed.isEmpty { return "Type at least one measurement." }
         return nil
     }
