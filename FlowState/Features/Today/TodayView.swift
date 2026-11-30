@@ -9,67 +9,71 @@ struct TodayView: View {
     @State private var model: TodayModel?
     @State private var streaks: StreaksModel?
     @State private var showsSettings = false
-    @State private var scroll = ScrollPosition(edge: .top)
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    if let model {
-                        scores(model)
-                        if !model.learning.isEmpty { learning(model) }
-                        watch(model)
-                        food(model.food)
-                        if !model.workouts.isEmpty { workouts(model) }
-                        if let streaks {
-                            streakPanel(streaks)
-                            if !streaks.milestones.isEmpty { milestonePanel(streaks.milestones) }
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 22) {
+                        if let model {
+                            scores(model)
+                            if !model.learning.isEmpty { learning(model) }
+                            watch(model)
+                            food(model.food)
+                            if !model.workouts.isEmpty { workouts(model) }
+                            if let streaks {
+                                streakPanel(streaks)
+                                if !streaks.milestones.isEmpty { milestonePanel(streaks.milestones) }
+                            }
+                        } else {
+                            ProgressView().frame(maxWidth: .infinity).padding(.top, 80)
                         }
-                    } else {
-                        ProgressView().frame(maxWidth: .infinity).padding(.top, 80)
+                        if let error = data.error {
+                            Text(error).font(.caption).foregroundStyle(Theme.red)
+                        }
+                        if DemoMode.scrollsToEnd { Color.clear.frame(height: 1).id(Self.end) }
                     }
-                    if let error = data.error {
-                        Text(error).font(.caption).foregroundStyle(Theme.red)
+                    .padding(.horizontal, Theme.gutter)
+                    .padding(.bottom, 24)
+                }
+                .flowPage()
+                .navigationTitle("Today")
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button { showsSettings = true } label: { Image(systemName: "gearshape") }
+                            .accessibilityLabel("Settings")
                     }
                 }
-                .padding(.horizontal, Theme.gutter)
-                .padding(.bottom, 24)
-            }
-            .scrollPosition($scroll)
-            .flowPage()
-            .navigationTitle("Today")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { showsSettings = true } label: { Image(systemName: "gearshape") }
-                        .accessibilityLabel("Settings")
+                .navigationDestination(isPresented: $showsSettings) { SettingsView(sync: sync, data: data) }
+                .navigationDestination(for: ScoreSummary.Kind.self) { kind in
+                    switch kind {
+                    case .recovery: RecoveryView(sync: sync)
+                    case .strain: StrainView(sync: sync, data: data)
+                    case .sleep: SleepView(sync: sync, data: data)
+                    }
                 }
-            }
-            .navigationDestination(isPresented: $showsSettings) { SettingsView(sync: sync, data: data) }
-            .navigationDestination(for: ScoreSummary.Kind.self) { kind in
-                switch kind {
-                case .recovery: RecoveryView(sync: sync)
-                case .strain: StrainView(sync: sync, data: data)
-                case .sleep: SleepView(sync: sync, data: data)
-                }
-            }
-            .refreshable { await sync.sync(reason: "pulled to refresh") }
-            .task(id: [sync.revision, data.revision]) { reload() }
-            .task {
-                // Demo mode's Settings and end-of-page shots act as a tap or a scroll would, once
-                // Today has drawn; a push already set at launch left the simulator on the launch screen.
-                guard DemoMode.opensSettings || DemoMode.scrollsToEnd else { return }
-                try? await Task.sleep(for: .seconds(1))
-                if DemoMode.opensSettings {
-                    showsSettings = true
-                } else {
-                    scroll.scrollTo(edge: .bottom)
-                    // Once more after the panels settle, so the shot ends at the true bottom.
+                .refreshable { await sync.sync(reason: "pulled to refresh") }
+                .task(id: [sync.revision, data.revision]) { reload() }
+                .task {
+                    // Demo mode's Settings and end-of-page shots act as a tap or a scroll would, once
+                    // Today has drawn; a push already set at launch left the simulator on the launch screen.
+                    guard DemoMode.opensSettings || DemoMode.scrollsToEnd else { return }
                     try? await Task.sleep(for: .seconds(1))
-                    scroll.scrollTo(edge: .bottom)
+                    if DemoMode.opensSettings {
+                        showsSettings = true
+                    } else {
+                        // A marker after the last panel: a scroll can't pass the page's true end, so the
+                        // shot shows whether the end clears the dock.
+                        proxy.scrollTo(Self.end, anchor: .bottom)
+                        try? await Task.sleep(for: .seconds(1))
+                        proxy.scrollTo(Self.end, anchor: .bottom)
+                    }
                 }
             }
         }
     }
+
+    private static let end = "today-end"
 
     private func reload() {
         let today = Day(.now)
