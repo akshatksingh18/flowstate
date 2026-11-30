@@ -48,10 +48,12 @@ gets no HealthKit.
 - Capabilities: HealthKit (read and write, background delivery). No App Groups, extensions,
   push notifications or iCloud.
 - Candidate IPAs go to `../final-ipas/flowstate/testing/` (its README owns promotion). Installed
-  with Impactor on Nov 30, 2026 (profile expires Dec 7, 2026): 0.13.0 build 16 from `7ac7bb9`, run `46430730685`, SHA-256
+  with Impactor on Nov 30, 2026 (profile expires Dec 7, 2026): 0.13.0 build 16 from
+  `7ac7bb9`, run `46430730685`, SHA-256
   `0a4aa4933bf68facfb32425006befb1e8f6f971146fce4338b52a6154a5b7a82`. Its First launch reads
-  Nov 30, though build 1 (installed Nov 28) kept the same key and bundle ID: FlowState was deleted first,
-  installed beside build 1 or replaced without its data (todo.md phase 1).
+  Nov 30, though build 1 (Nov 28) used the same key and source bundle ID and Akshat installed over
+  it. Cause unknown: FlowState never clears that key, and Impactor v2.7.3 signs as the source ID
+  plus the team ID and sends an upgrade, which should keep the data (todo.md phase 1).
 
 ## Probe test
 

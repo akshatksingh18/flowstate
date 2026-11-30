@@ -21,8 +21,10 @@ Developer membership; the question is which free signer enables it on the App ID
 - [x] Build 16 on the phone (Nov 30, 2026): profile grants HealthKit and background delivery, all
   seven write types are allowed, delivery registers for 14 types, a sync runs, and the test weight
   writes, reads back and deletes.
-- [ ] Why build 16's First launch reads Nov 30 ([setup.md](setup.md#signing-and-install)): Akshat
-  to say whether FlowState was deleted first, or whether two FlowState icons exist.
+- [ ] Build 1's data did not reach build 16 ([setup.md](setup.md#signing-and-install)). Settle it
+  by installing the same build 16 IPA over itself: First launch must stay Nov 30, 1:15 PM and a
+  logged entry must remain. Also check for two FlowState icons. Until it passes, export a backup
+  before every re-sign.
 - [ ] Rest of the gate: Watch heart rate, HRV, resting HR, sleep and workouts read (all showed
   No data on first run); background wakes rise (0 so far); the app keeps its data through one
   Impactor re-sign before Dec 7, 2026.
