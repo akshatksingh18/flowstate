@@ -8,7 +8,7 @@ struct TrainView: View {
     let sync: HealthSync
     let data: ScreenData
 
-    @State private var page: Page = .workouts
+    @State private var page: Page = DemoMode.opensLifts ? .lifts : .workouts
 
     var body: some View {
         NavigationStack {

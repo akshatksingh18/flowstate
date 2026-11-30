@@ -13,6 +13,7 @@ final class DemoDataTests: XCTestCase {
     func testOffWithoutTheLaunchArgument() {
         XCTAssertFalse(DemoMode.isOn)
         XCTAssertNil(DemoMode.tab)
+        XCTAssertFalse(DemoMode.opensLifts)
     }
 
     func testSeedScoresEveryDayAndStopsAtNow() throws {
@@ -31,7 +32,7 @@ final class DemoDataTests: XCTestCase {
         XCTAssertFalse(days.flatMap(\.workouts).isEmpty)
     }
 
-    func testSeedFillsFoodAndBody() throws {
+    func testSeedFillsFoodBodyAndLifts() throws {
         let container = try DemoData.makeContainer(today: today, now: now, calendar: calendar)
         let context = container.mainContext
         let food = FoodLog(context: context, calendar: calendar)
@@ -43,5 +44,12 @@ final class DemoDataTests: XCTestCase {
         XCTAssertEqual(try body.readings().count, 45)
         XCTAssertEqual(try body.measurements().count, 3)
         XCTAssertEqual(try body.phases().first?.phase, .cut)
+
+        let lifts = LiftLog(context: context)
+        XCTAssertEqual(try lifts.splits().map(\.name).sorted(), ["Pull", "Push"])
+        let sessions = try lifts.finished()
+        XCTAssertEqual(sessions.count, 14)
+        XCTAssertTrue(sessions.allSatisfy { $0.setCount == 12 && $0.endedAt.map { $0 < now } == true })
+        XCTAssertNil(try lifts.active())
     }
 }

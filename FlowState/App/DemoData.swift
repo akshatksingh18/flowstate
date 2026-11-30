@@ -2,9 +2,10 @@ import Foundation
 import SwiftData
 
 /// A launch mode for simulator screenshots in CI. Launched with `-FlowStateDemo YES`, a Debug
-/// build opens an in-memory store seeded with synthetic days, food, weigh-ins and tape sessions,
-/// and never touches HealthKit; `-FlowStateTab trends` picks the first tab. Release builds
-/// ignore both arguments, so the installed app has no demo path.
+/// build opens an in-memory store seeded with synthetic days, food, weigh-ins, tape sessions and
+/// lifts, and never touches HealthKit; `-FlowStateTab trends` picks the first tab and
+/// `-FlowStateTrain lifts` the Train page. Release builds ignore them all, so the installed app
+/// has no demo path.
 enum DemoMode {
     static var isOn: Bool {
         #if DEBUG
@@ -18,6 +19,11 @@ enum DemoMode {
     static var tab: AppTab? {
         guard isOn, let name = UserDefaults.standard.string(forKey: "FlowStateTab")?.lowercased() else { return nil }
         return AppTab.allCases.first { $0.rawValue.lowercased() == name }
+    }
+
+    /// Whether `-FlowStateTrain lifts` asks Train to open on Lifts.
+    static var opensLifts: Bool {
+        isOn && UserDefaults.standard.string(forKey: "FlowStateTrain")?.lowercased() == "lifts"
     }
 
     static let profile = Profile(birthday: Day(year: 1994, month: 6, day: 12), sex: .male, heightCentimeters: 178)
@@ -78,6 +84,36 @@ enum DemoData {
                                               .neck: 15.2, .chest: 40.1 + shrink * 0.3, .shoulders: 47.0, .upperArmRight: 13.6,
                                               .thighRight: 22.9 + shrink * 0.4]
             try body.save(BodyMeasurement(day: day, recordedAt: day.start(calendar: calendar).addingTimeInterval(7.5 * 3_600), inches: inches))
+        }
+
+        // A push/pull split on the strength days the synthetic workouts already hold, loads
+        // creeping up over eight weeks.
+        let lifts = LiftLog(context: context)
+        let push = LiftSplit(name: "Push", exercises: [
+            .init(name: "Bench press", loadMode: .platesPerSide), .init(name: "Overhead press", loadMode: .total),
+            .init(name: "Incline dumbbell press", loadMode: .perHand), .init(name: "Triceps pushdown", loadMode: .stack),
+        ], createdAt: now)
+        let pull = LiftSplit(name: "Pull", exercises: [
+            .init(name: "Deadlift", loadMode: .platesPerSide), .init(name: "Pull-up", loadMode: .addedWeight),
+            .init(name: "Barbell row", loadMode: .platesPerSide), .init(name: "Dumbbell curl", loadMode: .perHand),
+        ], createdAt: now)
+        try lifts.save(push)
+        try lifts.save(pull)
+        let loads: [String: Double] = ["Bench press": 70, "Overhead press": 95, "Incline dumbbell press": 50, "Triceps pushdown": 60,
+                                       "Deadlift": 115, "Pull-up": 15, "Barbell row": 60, "Dumbbell curl": 30]
+        for back in stride(from: 54, through: 2, by: -4) {
+            let split = (back / 4).isMultiple(of: 2) ? pull : push
+            let start = today.adding(days: -back, calendar: calendar).start(calendar: calendar).addingTimeInterval(17.5 * 3_600)
+            var workout = LiftWorkout(split: split, startedAt: start)
+            var time = start
+            for exercise in workout.exercises {
+                let load = ((loads[exercise.name] ?? 20) * (1 + Double(54 - back) * 0.004) / 2.5).rounded() * 2.5
+                for reps in [8, 8, 7] {
+                    time.addTimeInterval(150)
+                    try workout.addSet(to: exercise.id, reps: reps, load: load, at: time)
+                }
+            }
+            try lifts.finish(workout, at: time.addingTimeInterval(60))
         }
     }
 
