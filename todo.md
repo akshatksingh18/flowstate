@@ -93,10 +93,12 @@ accepted mockup ideas.
 - [x] Distance (km or mi) and energy (kcal or kJ) units in 0.13.0, and demo page pushes that survive
   a slow simulator (commit `7ac7bb9`, run `46430730685`, 246 tests green, artifact
   `flowstate-ipa-36`, all 33 shots right).
-- [ ] Friendlier pages in 0.14.0 (build 18): food logged into each meal, plain wording and empty
-  pages, lift session fixes, vibrations ([ui.md](research/ui.md) items 1 and 6); in build 19 Connect Apple
-  Health on Today, simpler waiting words, every tab tap opens that tab's main page. Waits on CI and
-  its screenshots.
+- [x] Friendlier pages in 0.14.0 (build 18): food logged into each meal, plain wording and empty
+  pages, lift session fixes, vibrations (commit `d1b4323`, run `46527539542`, 253 tests green,
+  artifact `flowstate-ipa-38`, all 42 shots reviewed).
+- [ ] 0.14.0 (builds 19 and 20): Connect Apple Health on Today, simpler waiting words, every tab tap
+  opens that tab's main page, plainer Trends, zone and Strain words, a Workouts/Lifts switch that
+  text no longer runs under. Waits on CI and its screenshots.
 - [ ] Mockups for the lift session and food entry ([ui.md](research/ui.md) items 2 and 3).
 - [x] Workouts in 0.6.0 (Train tab): this week's and earlier workouts with strain, each one's
   route line, stats, km splits, heart-rate zones and fastest 5 km; bests (5 km, longest run,

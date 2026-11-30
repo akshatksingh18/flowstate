@@ -14,6 +14,8 @@ struct WorkoutDetailModel: Equatable {
     /// Seconds in Z1–Z5; empty without heart rate or anchors.
     let zones: [Double]
     let zoneFootnote: String?
+
+    static let zoneNames = ["Z1 easy", "Z2 steady", "Z3 brisk", "Z4 hard", "Z5 all-out"]
     let route: [RoutePoint]
     /// The fastest 5 km inside this workout.
     let bestFiveKm: Double?
@@ -40,7 +42,7 @@ struct WorkoutDetailModel: Equatable {
 
         let zones = anchors.map { WorkoutProgress.zones(detail.heartRate, end: record.end, anchors: $0) } ?? []
         let footnote = anchors.map {
-            "Zones as shares of your heart-rate reserve (rest \(Format.number($0.restingHeartRate)), max \(Format.number($0.maximumHeartRate)))."
+            "How hard your heart worked, set by your resting (\(Format.number($0.restingHeartRate))) and maximum (\(Format.number($0.maximumHeartRate))) heart rate."
         }
         return WorkoutDetailModel(
             title: "\(Format.activity(record.activity)) · \(when) \(Format.clock(record.start, calendar: calendar))",

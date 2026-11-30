@@ -72,8 +72,10 @@ final class TrendsTests: XCTestCase {
     }
 
     func testWording() {
-        XCTAssertEqual(TrendsModel.empty(.recovery, .week), "Wear your Watch to bed: your first Recovery score comes after 14 nights.")
-        XCTAssertEqual(TrendsModel.empty(.steps, .month), "Nothing in the last 30 days.")
+        let none = TrendsModel(today: day(11, 28), units: [:], series: [:])
+        XCTAssertEqual(none.empty(.recovery, .week), "Wear your Watch to bed: your first Recovery score comes after 14 nights.")
+        XCTAssertEqual(none.empty(.weight, .month), "Log your weight on Body and it shows up here.")
+        XCTAssertEqual(make().empty(.weight, .week), "Nothing in the last 7 days. Try 3 months.")
         XCTAssertEqual(TrendsModel.text(.strain, 11.62, locale: us), "11.6")
         XCTAssertEqual(TrendsModel.text(.calories, 2140.4, locale: us), "2,140")
         XCTAssertEqual(TrendsModel.family(.sleepingHeartRate), .recovery)

@@ -51,9 +51,9 @@ struct TrendsView: View {
 
         let summary = model.summary(metric, range)
         let unit = model.units[metric] ?? ""
-        Panel(metric.rawValue, trailing: unit.isEmpty ? nil : unit, footer: TrendsModel.footer) {
+        Panel(metric.rawValue, trailing: unit.isEmpty ? nil : unit, footer: summary.values.isEmpty ? nil : TrendsModel.footer) {
             if summary.values.isEmpty {
-                Text(TrendsModel.empty(metric, range)).font(.system(size: 14)).foregroundStyle(Theme.text2)
+                Text(model.empty(metric, range)).font(.system(size: 14)).foregroundStyle(Theme.text2)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 chart(summary)
@@ -67,8 +67,8 @@ struct TrendsView: View {
                 let other = model.summary(others[index], range)
                 if index > 0 { Rectangle().fill(Theme.line).frame(height: 1) }
                 Button { metric = others[index] } label: {
-                    RowView(item: RowItem(others[index].rawValue, sub: other.average.map { "Average \($0)" } ?? "No data in this range",
-                                          value: other.latest ?? "—", unit: model.units[others[index]].flatMap { $0.isEmpty ? nil : $0 },
+                    RowView(item: RowItem(others[index].rawValue, sub: other.average.map { "Average \($0)" } ?? "Nothing yet",
+                                          value: other.latest ?? "—", unit: model.units[others[index]].flatMap { $0.isEmpty || other.latest == nil ? nil : $0 },
                                           viz: other.values.count >= 2
                                               ? AnyView(Sparkline(values: other.values.map(\.value), color: Self.color(others[index]), width: 60, height: 22))
                                               : nil))

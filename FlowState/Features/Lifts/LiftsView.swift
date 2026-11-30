@@ -146,7 +146,7 @@ struct LiftsView: View {
         let plan = lifts.splits.isEmpty ? "No split yet" : "Plan: " + lifts.splits.map(\.name).joined(separator: ", ")
         return Section("This week") {
             RowView(item: RowItem("Sessions", sub: plan, value: week.target > 0 ? "\(week.sessions)/\(week.target)" : "\(week.sessions)"))
-            RowView(item: RowItem("Sets", sub: "Last week \(week.lastWeekSets) by now", value: "\(week.sets)"))
+            RowView(item: RowItem("Sets", sub: "\(week.lastWeekSets) by this time last week", value: "\(week.sets)"))
         }
         .listRowBackground(Theme.surface)
     }

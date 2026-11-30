@@ -26,7 +26,7 @@ struct TrainView: View {
                     LiftsView(sync: sync, data: data)
                 }
             }
-            .safeAreaInset(edge: .top, spacing: 0) {
+            .safeAreaBar(edge: .top, spacing: 0) {
                 picker
                     .padding(.horizontal, Theme.gutter)
                     .padding(.vertical, 8)

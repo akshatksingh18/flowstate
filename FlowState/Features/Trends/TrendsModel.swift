@@ -128,9 +128,18 @@ struct TrendsModel: Equatable {
 
     static let footer = "Days with no data are left out, not counted as zero. Strain, steps and calories end yesterday, the last full day."
 
-    /// What shows when the range has no value.
-    static func empty(_ metric: Metric, _ range: Range) -> String {
-        metric == .recovery ? "Wear your Watch to bed: your first Recovery score comes after \(Recovery.minimumNights) nights."
-            : "Nothing in the last \(range.label)."
+    /// What shows when the range has no value: a longer range that has one, or how to get the first.
+    func empty(_ metric: Metric, _ range: Range) -> String {
+        guard series[metric, default: []].isEmpty else {
+            return "Nothing in the last \(range.label). Try \(Range.quarter.label)."
+        }
+        return switch metric {
+        case .recovery: "Wear your Watch to bed: your first Recovery score comes after \(Recovery.minimumNights) nights."
+        case .hrv, .sleepingHeartRate, .sleep: "Wear your Watch to bed and it shows up here."
+        case .strain: "Wear your Watch day and night and it shows up here."
+        case .steps: "Wear your Watch or carry your phone and your steps show up here tomorrow."
+        case .weight: "Log your weight on Body and it shows up here."
+        case .calories: "Log what you eat on Food and it shows up here tomorrow."
+        }
     }
 }

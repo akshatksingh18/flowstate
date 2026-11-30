@@ -129,13 +129,13 @@ struct StrainModel: Equatable {
                     value: Format.number(anchors.restingHeartRate), unit: "bpm"),
             Reading(label: "Maximum heart rate",
                     sub: fromWorkout
-                        ? "Highest in a workout, 180 days (age formula \(Format.number(formula ?? 0)))"
-                        : "Age formula, 208 − 0.7 × age",
+                        ? "Your highest in a workout, last 180 days"
+                        : "Estimated from your age",
                     value: Format.number(anchors.maximumHeartRate), unit: "bpm"),
         ]
         switch quiet {
-        case .ready(let intensity):
-            rows.append(Reading(label: "Awake but resting", sub: "\(Format.number(intensity * 100))% of the way to your maximum, 30 days",
+        case .ready:
+            rows.append(Reading(label: "Awake but resting", sub: "Your usual over the last 30 days",
                                 value: Format.number(quietBPM ?? 0), unit: "bpm"))
         case .waiting(let reason):
             rows.append(Reading(label: "Awake but resting", sub: reason.text, value: "—", unit: ""))

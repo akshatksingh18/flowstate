@@ -73,7 +73,7 @@ struct WorkoutDetailView: View {
             let total = model.zones.reduce(0, +)
             Panel("Heart-rate zones", footer: model.zoneFootnote) {
                 ProportionBar(parts: model.zones.indices.map { index in
-                    ProportionBar.Part(name: "Z\(index + 1)", value: model.zones[index] / total,
+                    ProportionBar.Part(name: WorkoutDetailModel.zoneNames[index], value: model.zones[index] / total,
                                        color: Theme.strain.opacity(0.3 + 0.175 * Double(index)),
                                        detail: "\(Format.number(model.zones[index] / 60, digits: (1..<600).contains(model.zones[index]) ? 1 : 0)) min")
                 })
