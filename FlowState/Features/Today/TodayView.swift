@@ -12,6 +12,7 @@ struct TodayView: View {
 
     var body: some View {
         NavigationStack {
+            // The reader holds only the scroll view: with navigationDestination inside it, Settings never opened.
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 22) {
@@ -36,35 +37,36 @@ struct TodayView: View {
                     .padding(.horizontal, Theme.gutter)
                     .padding(.bottom, 24)
                 }
-                .dockPage()
-                .navigationTitle("Today")
-                .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button { showsSettings = true } label: { Image(systemName: "gearshape") }
-                            .accessibilityLabel("Settings")
-                    }
-                }
-                .navigationDestination(isPresented: $showsSettings) { SettingsView(sync: sync, data: data) }
-                .navigationDestination(for: ScoreSummary.Kind.self) { kind in
-                    switch kind {
-                    case .recovery: RecoveryView(sync: sync)
-                    case .strain: StrainView(sync: sync, data: data)
-                    case .sleep: SleepView(sync: sync, data: data)
-                    }
-                }
-                .refreshable { await sync.sync(reason: "pulled to refresh") }
-                .task(id: [sync.revision, data.revision]) { reload() }
                 .task {
-                    // Demo mode's Settings and end-of-page shots act as a tap or a scroll would, once
-                    // Today has drawn; a push already set at launch left the simulator on the launch screen.
-                    guard DemoMode.opensSettings || DemoMode.scrollsToEnd else { return }
+                    guard DemoMode.scrollsToEnd else { return }
                     try? await Task.sleep(for: .seconds(1))
-                    if DemoMode.opensSettings {
-                        showsSettings = true
-                    } else {
-                        await DemoMode.scrollToEnd(proxy)
-                    }
+                    await DemoMode.scrollToEnd(proxy)
                 }
+            }
+            .dockPage()
+            .navigationTitle("Today")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { showsSettings = true } label: { Image(systemName: "gearshape") }
+                        .accessibilityLabel("Settings")
+                }
+            }
+            .navigationDestination(isPresented: $showsSettings) { SettingsView(sync: sync, data: data) }
+            .navigationDestination(for: ScoreSummary.Kind.self) { kind in
+                switch kind {
+                case .recovery: RecoveryView(sync: sync)
+                case .strain: StrainView(sync: sync, data: data)
+                case .sleep: SleepView(sync: sync, data: data)
+                }
+            }
+            .refreshable { await sync.sync(reason: "pulled to refresh") }
+            .task(id: [sync.revision, data.revision]) { reload() }
+            .task {
+                // Demo mode's Settings shot pushes as a tap would, once Today has drawn; a push already
+                // set at launch left the simulator on the launch screen.
+                guard DemoMode.opensSettings else { return }
+                try? await Task.sleep(for: .seconds(1))
+                showsSettings = true
             }
         }
     }
