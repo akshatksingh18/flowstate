@@ -21,13 +21,22 @@ private struct DemoPush<Page: View>: ViewModifier {
     let page: () -> Page
 
     @State private var isPushed = false
+    @State private var hasAppeared = false
 
     func body(content: Content) -> some View {
         content
-            .navigationDestination(isPresented: $isPushed) { page() }
+            .navigationDestination(isPresented: $isPushed) { page().onAppear { hasAppeared = true } }
             .task {
-                try? await Task.sleep(for: .seconds(1))
-                isPushed = true
+                // A push made while the stack is still settling after launch can be lost, so it is
+                // made again until the page shows.
+                for _ in 0..<3 where !hasAppeared {
+                    isPushed = false
+                    try? await Task.sleep(for: .seconds(1))
+                    if Task.isCancelled { return }
+                    isPushed = true
+                    try? await Task.sleep(for: .seconds(1))
+                    if Task.isCancelled { return }
+                }
             }
     }
 }
