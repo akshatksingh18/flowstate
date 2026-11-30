@@ -82,8 +82,8 @@ accepted mockup ideas.
   `46405499925`, 234 tests green, artifact `flowstate-ipa-31`).
 - [x] Sleep's stage timeline in 0.12.1, with the layout faults those shots showed fixed (commit
   `e0adc7e`, run `46409543101`, 238 tests green, artifact `flowstate-ipa-32`).
-- [x] Room for the last date on charts in 0.12.2 (commit `9ccaa0d`, run `46412823877`, 238 tests
-  green, artifact `flowstate-ipa-33`). Its `sleep.png` shows Today: the demo push was lost at launch.
+- [x] Room for the last date on charts in 0.12.2, and a demo page push that retries (commit
+  `9e8fde4`, run `46416142556`, 238 tests green, artifact `flowstate-ipa-34`, all 26 shots right).
 - [x] Workouts in 0.6.0 (Train tab): this week's and earlier workouts with strain, each one's
   route line, stats, km splits, heart-rate zones and fastest 5 km; bests (5 km, longest run,
   runs this month) and pace at the same heart rate ([architecture.md](architecture.md#workouts))
