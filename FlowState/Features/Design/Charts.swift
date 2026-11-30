@@ -68,7 +68,7 @@ struct DailyBarChart: View {
                 // Fixed size, or the first and last labels are cut to the room beside their bar.
                 AxisValueLabel(collisionResolution: .disabled) {
                     if let id = value.as(String.self), let bar = bars.first(where: { $0.id == id }) {
-                        Text(bar.label).font(.system(size: 10)).foregroundStyle(Theme.text2).fixedSize()
+                        Text(bar.label).font(.system(size: 11)).foregroundStyle(Theme.text2).fixedSize()
                     }
                 }
             }

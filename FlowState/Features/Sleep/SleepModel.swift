@@ -63,8 +63,8 @@ struct SleepModel: Equatable {
             let end = night.map { Format.clock($0.end, calendar: calendar) } ?? ""
             headline = "\(Format.hoursMinutes(night?.asleepSeconds ?? 0)) asleep · \(start)–\(end)"
             explanation = sleep.consistency == nil
-                ? "Out of 70 until consistency has \(SleepScore.minimumConsistencyNights) earlier nights, then out of 100."
-                : "Duration, consistency and interruptions, the same split as Apple's score."
+                ? "Out of 70 for now: regular bedtimes join the score after \(SleepScore.minimumConsistencyNights) nights."
+                : "How long, how regular and how unbroken your sleep was."
             parts = scoreParts(sleep, night: night, usual: usual, calendar: calendar)
         case .waiting(let reason):
             headline = night == nil ? "No main sleep last night" : "Last night wasn't recorded by the Watch"
@@ -102,19 +102,19 @@ struct SleepModel: Equatable {
             let minutes = Int((onset - usual).rounded())
             let side = minutes == 0 ? "on time" : "\(abs(minutes)) min \(minutes > 0 ? "later" : "earlier")"
             consistency = Part(
-                label: "Consistency",
+                label: "Regular bedtime",
                 sub: "Asleep at \(Format.clock(night.start, calendar: calendar)), usual \(Format.clock(minutesAfterNoon: usual)) (\(side))",
                 points: points, maximum: 30
             )
         } else {
             consistency = Part(
-                label: "Consistency",
+                label: "Regular bedtime",
                 sub: "\(sleep.consistencyNightCount) of \(SleepScore.minimumConsistencyNights) earlier nights · not scored yet",
                 points: nil, maximum: 30
             )
         }
         return [
-            Part(label: "Duration", sub: "\(Format.hoursMinutes(asleep)) asleep of \(Format.hoursMinutes(sleep.need.need)) need",
+            Part(label: "Time asleep", sub: "\(Format.hoursMinutes(asleep)) of the \(Format.hoursMinutes(sleep.need.need)) you needed",
                  points: sleep.duration, maximum: 50),
             consistency,
             Part(label: "Interruptions", sub: "\(Format.number((night?.awakeSeconds ?? 0) / 60)) min awake after falling asleep",

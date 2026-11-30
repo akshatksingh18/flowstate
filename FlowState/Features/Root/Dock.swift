@@ -27,17 +27,20 @@ struct Dock: View {
     static let height: CGFloat = 64
 
     @Binding var selection: AppTab
+    /// Called with the tab already shown when it is tapped again.
+    let onRetap: (AppTab) -> Void
 
     var body: some View {
         HStack(spacing: 2) {
             ForEach(AppTab.allCases) { tab in
                 let selected = tab == selection
                 Button {
-                    selection = tab
+                    Haptics.tick()
+                    if selected { onRetap(tab) } else { selection = tab }
                 } label: {
                     VStack(spacing: 3) {
                         Image(systemName: tab.symbol).font(.system(size: 18, weight: .medium)).frame(height: 22)
-                        Text(tab.rawValue).font(.system(size: 10.5, weight: .medium))
+                        Text(tab.rawValue).font(.system(size: 11, weight: .medium))
                     }
                     .foregroundStyle(selected ? Theme.accent : Theme.text2)
                     .frame(maxWidth: .infinity, minHeight: 48)

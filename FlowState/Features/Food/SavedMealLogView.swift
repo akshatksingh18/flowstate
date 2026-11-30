@@ -11,12 +11,12 @@ struct SavedMealLogView: View {
     @State private var day: Day
     @State private var confirmDelete = false
 
-    init(data: ScreenData, meal: SavedMeal, foods: [Food], day: Day, onDone: @escaping () -> Void) {
+    init(data: ScreenData, meal: SavedMeal, foods: [Food], day: Day, slot: MealSlot? = nil, onDone: @escaping () -> Void) {
         self.data = data
         self.meal = meal
         self.foods = foods
         self.onDone = onDone
-        _slot = State(initialValue: FoodPicker.slot(at: .now))
+        _slot = State(initialValue: slot ?? FoodPicker.slot(at: .now))
         _day = State(initialValue: day)
     }
 
@@ -47,9 +47,12 @@ struct SavedMealLogView: View {
 
             Section {
                 Button {
-                    if data.log(meal, slot: slot, on: day) { onDone() }
+                    if data.log(meal, slot: slot, on: day) {
+                        Haptics.saved()
+                        onDone()
+                    }
                 } label: {
-                    Text("Add to \(slot.title)").font(.system(size: 16, weight: .semibold)).frame(maxWidth: .infinity)
+                    Text(FoodModel.addTitle(slot)).font(.system(size: 16, weight: .semibold)).frame(maxWidth: .infinity)
                 }
                 Button("Delete saved meal", role: .destructive) { confirmDelete = true }.frame(maxWidth: .infinity)
             } footer: {

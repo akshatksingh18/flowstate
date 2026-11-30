@@ -2,7 +2,8 @@
 
 How FlowState's screens could improve, ranked, with the evidence. Nothing here is accepted scope:
 Akshat picks, then mockups, then code. New features live in [enhancements.md](enhancements.md).
-Checked Nov 2026 against the demo screenshots and the code of 0.13.1.
+Checked Nov 2026 against the demo screenshots and the code of 0.13.1; items 1 and 6 were picked and
+built in 0.14.0 and are out of this file, as are the measures they closed.
 
 Evidence: **A** controlled study or Apple guideline, **B** documented behaviour of another app,
 **C** user complaints or a vendor's own claim. Effort: **S** under a day, **M** one build, **L**
@@ -23,27 +24,22 @@ several builds.
 
 | Measure | Now | Target |
 |---|---|---|
-| Set as planned | 1 tap on a 32 pt wide button | 1 tap, 44 pt or more |
 | Set with a new load and reps | 3 taps plus digits, no Next key | 2 taps, steps or digits |
 | Add 15 s rest | 2 taps, behind the ring | 1 tap |
-| Recent food, from the Food page | 3 taps | 2 |
+| Recent food, from a meal's + | 3 taps | 2 |
 | Each further recent food | 3 more (the sheet closes) | 1 |
 | Read one day's value on a chart | not possible | drag |
 | Yesterday's Recovery, Strain or Sleep | not possible | 1 swipe or tap |
 | Text that follows the phone's text size | 0 of 101 fixed sizes | all reading text |
-| Text under Apple's 11 pt minimum | 9 places (10 and 10.5 pt) | 0 |
-| Haptics / animations / chart selection | 0 / 0 / 0 | a few, see item 6 |
 
 ## Recommended order
 
 | # | Item | Why | Effort | Mockup |
 |---|---|---|---|---|
-| 1 | Fixes that need no design pick | bugs and missing basics | M | no |
 | 2 | Lift session entry | the screen used under most pressure | M | yes |
 | 3 | Food entry | daily use; effort is why people quit | M | yes |
 | 4 | Today: one sentence, then rings, less repeat | answers "so what" first | M | yes |
 | 5 | Charts you can touch, with your normal range | values and context are hidden now | M | yes |
-| 6 | Haptics and a few animations | the app feels static | S | no |
 | 7 | Day navigation on the score pages | only today is visible | M | yes |
 | 8 | Colour roles | one green means seven things | S–M | yes |
 | 9 | System tab bar | mixed look, missing behaviours | M | yes |
@@ -51,26 +47,6 @@ several builds.
 | 11 | Workout list and run detail | text-only rows, unreadable zones | M | yes |
 | 12 | Body: one weight headline | long page, flat sparklines | S–M | yes |
 | 13 | Method details behind "How this works" | footnotes under most panels | S | yes |
-
-## 1. Fixes that need no design pick
-
-- **Keep the screen on** during a lift session. Hevy has it as a setting
-  ([B](https://www.hevyapp.com/features/workout-settings/)).
-- **44 pt targets:** the log ✓ is 32 pt wide and day arrows are 36 pt tall. Apple's iOS default is
-  44 × 44, floor 28 × 28
-  ([A](https://developer.apple.com/design/human-interface-guidelines/accessibility)). With
-  moving, sweaty hands, use the default.
-- **Entry errors beside the field.** "Enter a load…" appears at the bottom of the list, off screen.
-- **Edit a logged set** (today: delete and log again); keep swipe to delete.
-- **Search field focused** when Food → Search opens; keyboard dismisses on scroll.
-- **Empty meals tappable:** "Nothing logged" opens add for that meal.
-- **Tap the current tab** to scroll to top and pop to its first page.
-- **VoiceOver names for rings** ("Recovery 72, high"), with units; sparklines get a summary.
-- **Text floor of 11 pt;** fix "Scan barcode" touching its edges and 1,325 touching its ring.
-- **Same gutter and panel colour** on list pages (Lifts, Split, Weigh-ins, sessions) as the others;
-  the Workouts/Lifts switch stays in one place.
-- **No "101%" bars** and no sliver bars for "no rise": say it in words.
-- **Copy:** rewrite footnotes such as "labelled as an estimate on Food" into what the reader needs.
 
 ## 2. Lift session
 
@@ -101,7 +77,7 @@ The lock-screen part needs an extension and the signing probe in
 - **Proposed:** a **+** on each recent row that logs the last amount and keeps the sheet open, with a
   running total and Undo; tapping the row still opens the amount. Recents sorted by this time of
   day. One main Add button with scan inside the search field; My foods and Saved meals become
-  filters. **+** on each meal header; a visible ••• menu for save, edit, copy and delete.
+  filters. Copy a meal or a day from its ••• menu.
 - The day's bank and maintenance rows move below the diary's fold or to their own page.
 
 ## 4. Today
@@ -139,17 +115,6 @@ The lock-screen part needs an extension and the signing probe in
   [Charting data](https://developer.apple.com/design/human-interface-guidelines/charting-data)).
 - **Trends:** group chips (Sleep, Heart, Activity, Food, Body) so none are cut off; add 1 year.
 - **Sleep stages:** four clearly different steps of lightness plus labels on the rows.
-
-## 6. Haptics and motion
-
-- Success tap on set logged, food added and weigh-in saved; warning on a refused entry; a distinct
-  tap when rest ends; selection ticks on chart drag and steppers. Apple: standard patterns with
-  their documented meaning, used consistently, with an off switch (A:
-  [Haptics](https://developer.apple.com/design/human-interface-guidelines/playing-haptics)).
-- Motion only where it explains something: ring fills once per day, numbers roll on change, a row
-  slides in when added. Apple advises against motion on frequent interactions and asks that it be
-  optional (A: [Motion](https://developer.apple.com/design/human-interface-guidelines/motion)), so
-  honour Reduce Motion and never delay a tap.
 
 ## 7. Day navigation
 
@@ -223,7 +188,6 @@ workouts and Body were judged on demo data; check them again with real Watch dat
 
 ## Suggested path
 
-1. Build items 1 and 6 (no mockup needed).
-2. Mockups for items 2 and 3, the daily-use screens.
-3. Mockups for items 4, 5, 7, 8 and 9 together, since they share one look.
-4. Items 10–13 after real Watch data.
+1. Mockups for items 2 and 3, the daily-use screens.
+2. Mockups for items 4, 5, 7, 8 and 9 together, since they share one look.
+3. Items 10–13 after real Watch data.

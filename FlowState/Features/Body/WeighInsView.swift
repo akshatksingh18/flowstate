@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Every weigh-in by week with the week's mean. The day's first is its weight; later ones say
+/// Every weigh-in by week with the week's average. The day's first is its weight; later ones say
 /// they are not counted. Tap one to correct it, swipe to delete; Apple Health follows.
 struct WeighInsView: View {
     let data: ScreenData
@@ -43,11 +43,12 @@ struct WeighInsView: View {
                 Text(error).font(.caption).foregroundStyle(Theme.red).listRowBackground(Color.clear)
             }
         }
+        .listGutter()
         .dockPage()
         .navigationTitle("Weigh-ins")
         .navigationBarTitleDisplayMode(.inline)
         .overlay {
-            if sections.isEmpty { Text("No weigh-ins yet.").foregroundStyle(Theme.text2) }
+            if sections.isEmpty { Text("No weigh-ins yet. Log one on the Body page.").foregroundStyle(Theme.text2) }
         }
         .task(id: data.revision) {
             readings = data.weighIns()

@@ -1,12 +1,18 @@
 import SwiftUI
 
-/// A score ring: a track, the filled share and the value in the middle.
+/// A score ring: a track, the filled share and the value in the middle. It fills when it first
+/// shows, unless Reduce Motion is on.
 struct ScoreRing: View {
     let fraction: Double
     let color: Color
     let size: CGFloat
     let text: String
     var sub: String?
+    /// What the ring measures, for VoiceOver where no label beside it says so.
+    var name: String?
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isFilled = false
 
     var body: some View {
         let stroke = max(5, size * 0.09)
@@ -14,20 +20,23 @@ struct ScoreRing: View {
         ZStack {
             Circle().inset(by: stroke / 2 + 1).stroke(Theme.track, lineWidth: stroke)
             Circle().inset(by: stroke / 2 + 1)
-                .trim(from: 0, to: share)
+                .trim(from: 0, to: isFilled || reduceMotion ? share : 0)
                 .stroke(color, style: StrokeStyle(lineWidth: stroke, lineCap: .round))
                 .rotationEffect(.degrees(-90))
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.5), value: isFilled)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.5), value: share)
             VStack(spacing: 0) {
                 Text(text).font(Theme.number(size * 0.27, weight: .bold)).lineLimit(1).minimumScaleFactor(0.5)
                 if let sub, !sub.isEmpty {
-                    Text(sub).font(.system(size: max(9, size * 0.1))).foregroundStyle(Theme.text2).lineLimit(1)
+                    Text(sub).font(.system(size: max(11, size * 0.1))).foregroundStyle(Theme.text2).lineLimit(1).minimumScaleFactor(0.8)
                 }
             }
             .padding(stroke * 1.4)
         }
         .frame(width: size, height: size)
+        .onAppear { isFilled = true }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([text, sub].compactMap { $0 }.joined(separator: " "))
+        .accessibilityLabel([name, text, sub].compactMap { $0 }.joined(separator: " "))
     }
 }
 
@@ -49,7 +58,7 @@ struct MeterBar: View {
     }
 }
 
-/// A small line of recent values, the last one marked.
+/// A small line of recent values, the last one marked. The row beside it says the value.
 struct Sparkline: View {
     let values: [Double]
     let color: Color
@@ -88,11 +97,12 @@ struct ShareBar: View {
 
     var body: some View {
         let half = width / 2
-        let length = max(1.5, min(half, abs(share) / full * half))
+        // Too small to show reads as no bar.
+        let length = min(half, abs(share) / full * half)
         ZStack(alignment: .leading) {
             Rectangle().fill(Theme.line).frame(width: 1, height: 14).offset(x: half)
             RoundedRectangle(cornerRadius: 2).fill(color)
-                .frame(width: length, height: 8)
+                .frame(width: length < 0.5 ? 0 : max(1.5, length), height: 8)
                 .offset(x: share >= 0 ? half : half - length)
         }
         .frame(width: width, height: 14, alignment: .leading)

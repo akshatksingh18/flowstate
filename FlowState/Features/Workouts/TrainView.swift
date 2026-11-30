@@ -16,17 +16,19 @@ struct TrainView: View {
                 switch page {
                 case .workouts:
                     ScrollView {
-                        VStack(alignment: .leading, spacing: 22) {
-                            picker
-                            WorkoutsView(sync: sync, data: data)
-                        }
-                        .padding(.horizontal, Theme.gutter)
-                        .padding(.bottom, 24)
+                        WorkoutsView(sync: sync, data: data)
+                            .padding(.horizontal, Theme.gutter)
+                            .padding(.bottom, 24)
                     }
                     .refreshable { await sync.sync(reason: "pulled to refresh") }
                 case .lifts:
-                    LiftsView(sync: sync, data: data) { picker }
+                    LiftsView(sync: sync, data: data)
                 }
+            }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                picker
+                    .padding(.horizontal, Theme.gutter)
+                    .padding(.vertical, 8)
             }
             .dockPage()
             .navigationTitle(page.rawValue)

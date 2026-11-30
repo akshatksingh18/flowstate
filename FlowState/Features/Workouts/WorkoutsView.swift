@@ -122,7 +122,7 @@ struct WorkoutsView: View {
                     AxisGridLine().foregroundStyle(Theme.line)
                     AxisValueLabel {
                         if let seconds = value.as(Double.self) {
-                            Text(Format.elapsed(seconds)).font(.system(size: 10)).foregroundStyle(Theme.text2)
+                            Text(Format.elapsed(seconds)).font(.system(size: 11)).foregroundStyle(Theme.text2)
                         }
                     }
                 }

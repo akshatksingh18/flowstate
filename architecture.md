@@ -101,11 +101,11 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Splits, best efforts, heart-rate zones, pace at the same heart rate | `Workouts/WorkoutModels.swift`, `WorkoutProgress.swift` |
 | One workout's distance, heart-rate and route samples, read when its page opens | `Health/WorkoutDetailReader.swift` |
 | Owned data the screens read (preferences, food diary and bank, weight, body tracking, Trends' inputs); the week's first day, sleep target, bank spread, units, the Health write switches; export and restore from Settings | `App/ScreenData.swift`, `Store/Preferences.swift`, `Store/Units.swift` |
-| Colours, type, panels, rings, meters, charts, number and time wording | `Features/Design/` (`Theme`, `Tone`, `Panel`, `Ring`, `Charts`, `Format`) |
-| Tabs and the floating dock | `Features/Root/` |
+| Colours, type, panels, rings, meters, charts, number and time wording, vibrations | `Features/Design/` (`Theme`, `Tone`, `Panel`, `Ring`, `Charts`, `Format`, `Haptics`) |
+| Tabs, the dock, tapping the current tab again | `Features/Root/` (`RootView`, `Dock`, `TabRetap`) |
 | A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Today, with `StreaksModel` and `FuelLine`, Recovery, Strain, Sleep with `SleepTimeline`, Food, Body, Trends; Train holds the Workouts/Lifts switch, `TrainView`, and Workouts with its detail page) |
-| The add-food sheets: search, amount, new food, goal, saved meal, a meal's items, the barcode camera | `Features/Food/` (`FoodAddView`, `FoodAmountView`, `FoodEditorView`, `GoalEditorView`, `SavedMealLogView`, `FoodEntriesView`, `BarcodeScanView`) |
-| The lift screens: between sessions, the session, adding an exercise, the split, the finish summary; their wording; the rest alert | `Features/Lifts/` (`LiftsView`, `LiftSessionView`, `AddExerciseView`, `SplitEditorView`, `SplitWorkoutView`, `LiftSummaryView`, `LiftText`, `RestAlerts`) |
+| The add-food sheets: search, amount, new food, goal, saved meal, a meal's items, the barcode camera | `Features/Food/` |
+| The lift screens, their wording (`LiftText`) and the rest alert (`RestAlerts`) | `Features/Lifts/` |
 | The Body sheets and pages: weigh-in, the weigh-in list, tape, the body goal, the progress camera and its capture session, comparing photos, photo thumbnails | `Features/Body/` (`WeighInView`, `WeighInsView`, `MeasurementsView`, `BodyGoalView`, `ProgressCameraView`, `PhotoCamera`, `PhotoCompareView`, `PhotoThumbnail`) |
 | Settings: its wording and the page | `Features/Settings/` (`SettingsModel`, `SettingsView`) |
 | The diagnostic screen | `Probe/` |
@@ -268,11 +268,12 @@ labelled on screen.
   ([Hall 2008](https://pubmed.ncbi.nlm.nih.gov/17848938/)), so it is shown as rough only.
 - Protein left for dinner appears on today while dinner is empty: the saved meals that fit the
   calories left, nearest the protein gap, at most two.
-- **Adding food** (accepted from the flow mockups): the Food page's four buttons open one
-  searchable list (recent, My foods, saved meals; New food, Scan barcode). A food opens its
-  amount: quick picks, what it adds and leaves of the goal, and the meal by time of day. A new
-  food needs a name and calories; blanks stay unknown, not zero. Holding a meal saves, edits or
-  deletes it. A new goal starts today, its 4/4/9 macro energy checked against its calories.
+- **Adding food**: the Food page's four buttons and Today's Log food open
+  one searchable list (Scan barcode, New food; recent, My foods, saved meals). Each meal's + and an
+  empty meal open it for that meal, and the food goes there; opened elsewhere, the meal follows the
+  time of day. A food opens its amount: quick picks, what it adds and leaves of the goal, and the
+  meal. A new food needs a name and calories; blanks stay unknown, not zero. A meal's ••• saves,
+  edits or deletes it. A new goal starts today, its 4/4/9 macro energy checked against its calories.
 
 ## Lifts
 
@@ -282,7 +283,8 @@ Accepted from the flow mockups, around the accepted session page.
   exercises, its length (40 s per planned set plus rest) and this morning's Recovery; the week's
   sessions and sets against last week's same days; recent sessions.
 - **The session:** one table per exercise (set, last time, load, reps, ✓). Grey fields repeat
-  the set before, else the same set last time; ✓ logs, a swipe deletes. Changes apply to the
+  the set before, else the same set last time; ✓ logs, a tap corrects a logged set, a swipe
+  deletes. The screen stays on and an entry problem shows under its exercise. Changes apply to the
   stored session, so a screen a reload behind can't drop a set.
 - **Rest:** a ring counts down the split's rest (2:30 unless set) after each logged set, with
   −15 s, +15 s and skip; its stored end survives a relaunch and a local notification marks it.
@@ -303,7 +305,7 @@ Accepted from the flow mockups' first options, around the accepted Body page.
   latest tape with each site's change over four weeks; the newest two photo sets; the scale
   against the food log. Weights read in the Settings unit, else as weighed (the page
   in the latest weigh-in's); tape in inches or cm.
-- **Weighing in:** a + on the hero opens a sheet starting at the last weigh-in, with ±0.1 steps,
+- **Weighing in:** the hero's Log weight opens a sheet starting at the last weigh-in, with ±0.1 steps,
   kg or lb and the time; it saves to Apple Health. The day's first weigh-in is its weight; later
   ones are listed as not counted. The list under the chart groups them by week with the week's
   mean; a tap corrects one, a swipe deletes it, and Health follows.

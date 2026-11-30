@@ -9,6 +9,7 @@ struct TodayView: View {
     @State private var model: TodayModel?
     @State private var streaks: StreaksModel?
     @State private var showsSettings = false
+    @State private var addingFood = false
 
     var body: some View {
         NavigationStack {
@@ -22,7 +23,7 @@ struct TodayView: View {
                         if !model.workouts.isEmpty { workouts(model) }
                         if let streaks { streakPanel(streaks) }
                         if let line = FuelLine.make(model.food, units: units) {
-                            Panel("Eaten, goal and burn", trailing: line.unit, footer: line.note) { FuelLineView(line: line) }
+                            Panel("Eaten and burned", trailing: line.unit, footer: line.note) { FuelLineView(line: line) }
                         }
                         if let streaks, !streaks.milestones.isEmpty { milestonePanel(streaks.milestones) }
                     } else {
@@ -51,6 +52,10 @@ struct TodayView: View {
                 case .sleep: SleepView(sync: sync, data: data)
                 }
             }
+            .sheet(isPresented: $addingFood) {
+                FoodAddView(data: data, day: Day(.now), start: .search,
+                            left: FoodForm.left(goal: model?.food.goal, eaten: model?.food.eaten ?? Nutrients()))
+            }
             .demoPage("settings") { SettingsView(sync: sync, data: data) }
             .demoPage("recovery") { RecoveryView(sync: sync) }
             .demoPage("strain") { StrainView(sync: sync, data: data) }
@@ -77,12 +82,13 @@ struct TodayView: View {
     }
 
     private func scores(_ model: TodayModel) -> some View {
-        Panel {
+        Panel(footer: "How ready your body is, how hard it has worked and how well you slept. Tap one to see why.") {
             HStack(alignment: .top, spacing: 8) {
                 ForEach(model.scores, id: \.kind) { score in
                     NavigationLink(value: score.kind) {
                         VStack(spacing: 6) {
-                            ScoreRing(fraction: score.fraction, color: Theme.color(score.tone), size: 90, text: score.text, sub: score.unit)
+                            ScoreRing(fraction: score.fraction, color: Theme.color(score.tone), size: 90, text: score.text, sub: score.unit,
+                                      name: score.kind.rawValue)
                             Text(score.kind.rawValue).font(.system(size: 14, weight: .semibold))
                             Text(score.sub).font(.system(size: 11.5)).foregroundStyle(Theme.text2)
                                 .multilineTextAlignment(.center).lineLimit(2)
@@ -98,7 +104,8 @@ struct TodayView: View {
     }
 
     private func learning(_ model: TodayModel) -> some View {
-        RowsPanel("Getting to know you", items: model.learning.map { item in
+        RowsPanel("Getting to know you",
+                  footer: "Your scores compare you with your own normal, so they need some days of data first.", items: model.learning.map { item in
             RowItem(item.label, sub: item.sub, value: "\(item.have)/\(item.need)",
                     viz: AnyView(MeterBar(fraction: Double(item.have) / Double(max(1, item.need)), color: Theme.color(item.tone))))
         })
@@ -108,7 +115,7 @@ struct TodayView: View {
     private func watch(_ model: TodayModel) -> some View {
         if model.watch.isEmpty {
             Panel("From your Watch") {
-                Text("Nothing from the Watch today yet. Values appear after the next sync.")
+                Text("Nothing from your Watch today yet. Wear it and your readings show up here.")
                     .font(.system(size: 14)).foregroundStyle(Theme.text2)
             }
         } else {
@@ -122,10 +129,10 @@ struct TodayView: View {
     private func food(_ food: FoodToday) -> some View {
         let goal = food.goal?.energy
         let eaten = food.eaten.energy ?? 0
-        let footer = food.maintenance.map { "Maintenance estimate \(units.energyText($0)) \(units.energyName), labelled as an estimate on Food." }
+        let footer = food.maintenance.map { "You've burned about \(units.energyText($0)) \(units.energyName) today (estimate)." }
         return Panel("Food today", footer: footer) {
             if food.entryCount == 0 && goal == nil {
-                Text("Nothing logged yet. Food you log shows here and on the Food tab.")
+                Text("Nothing logged yet today. Log what you eat and your calories and protein add up here.")
                     .font(.system(size: 14)).foregroundStyle(Theme.text2)
             } else {
                 VStack(alignment: .leading, spacing: 12) {
@@ -141,7 +148,7 @@ struct TodayView: View {
                                 .font(.system(size: 12.5)).foregroundStyle(Theme.text2)
                         } else {
                             Text("\(units.energyText(eaten)) \(units.energyName) eaten").font(.system(size: 15, weight: .semibold))
-                            Text("No calorie goal set").font(.system(size: 12.5)).foregroundStyle(Theme.text2)
+                            Text("Set a daily goal on the Food tab").font(.system(size: 12.5)).foregroundStyle(Theme.text2)
                         }
                         macros(food)
                     }
@@ -156,6 +163,15 @@ struct TodayView: View {
                 }
                 }
             }
+            Button { addingFood = true } label: {
+                Label("Log food", systemImage: "plus").font(.system(size: 15, weight: .semibold))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .background(Capsule().fill(Theme.accent.opacity(0.14)))
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Theme.accent)
+            .padding(.top, 14)
         }
     }
 
@@ -187,7 +203,7 @@ struct TodayView: View {
     }
 
     private func milestonePanel(_ milestones: [StreaksModel.Milestone]) -> some View {
-        Panel("Records and milestones", footer: "Full ring: reached. Grey ring: progress towards the next one.") {
+        Panel("Records and milestones", footer: "A green ring is reached; a grey one shows how close you are.") {
             // At most six rings, so a plain grid.
             Grid(horizontalSpacing: 8, verticalSpacing: 14) {
                 ForEach(Array(stride(from: 0, to: milestones.count, by: 3)), id: \.self) { start in

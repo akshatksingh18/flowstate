@@ -7,17 +7,20 @@ struct RootView: View {
     let data: ScreenData
 
     @State private var tab: AppTab = DemoMode.tab ?? .today
+    @State private var retaps: [AppTab: Int] = [:]
 
     var body: some View {
         ZStack {
             ForEach(AppTab.allCases) { page in
                 content(page)
+                    .environment(\.tabIsCurrent, page == tab)
+                    .environment(\.tabRetaps, retaps[page, default: 0])
                     .opacity(page == tab ? 1 : 0)
                     .allowsHitTesting(page == tab)
                     .accessibilityHidden(page != tab)
             }
         }
-        .overlay(alignment: .bottom) { Dock(selection: $tab) }
+        .overlay(alignment: .bottom) { Dock(selection: $tab) { retaps[$0, default: 0] += 1 } }
         .preferredColorScheme(.dark)
     }
 

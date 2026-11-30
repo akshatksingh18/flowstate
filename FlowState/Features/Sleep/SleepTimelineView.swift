@@ -16,7 +16,7 @@ struct SleepTimelineView: View {
             let x = { (position: Double) -> CGFloat in Self.labelWidth + width * CGFloat(position) }
             for (index, lane) in lanes.enumerated() {
                 let top = CGFloat(index) * Self.laneHeight
-                context.draw(Text(lane.name).font(.system(size: 10.5)).foregroundStyle(Theme.text2),
+                context.draw(Text(lane.name).font(.system(size: 11)).foregroundStyle(Theme.text2),
                              at: CGPoint(x: 0, y: top + Self.laneHeight / 2), anchor: .leading)
                 context.fill(Path(CGRect(x: Self.labelWidth, y: top + Self.laneHeight - 0.5, width: width, height: 0.5)), with: .color(Theme.line))
             }

@@ -118,6 +118,11 @@ jobs:
           shot run-end -FlowStateTab train -FlowStatePage run -FlowStateScroll end
           shot split -FlowStateTab train -FlowStateTrain lifts -FlowStatePage split
           shot weigh-ins -FlowStateTab body -FlowStatePage weigh-ins
+          shot add-breakfast -FlowStateTab food -FlowStatePage add-breakfast
+          shot session -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session
+          for tab in today train food body trends; do shot "$tab-empty" -FlowStateTab "$tab" -FlowStateEmpty YES; done
+          shot lifts-empty -FlowStateTab train -FlowStateTrain lifts -FlowStateEmpty YES
+          shot body-empty-end -FlowStateTab body -FlowStateEmpty YES -FlowStateScroll end
           other=(-FlowStateUnits mi-kJ)
           shot settings-units -FlowStateTab today -FlowStatePage settings -FlowStateScroll 320 "${other[@]}"
           for tab in today food; do shot "$tab-middle-units" -FlowStateTab "$tab" -FlowStateScroll 640 "${other[@]}"; done

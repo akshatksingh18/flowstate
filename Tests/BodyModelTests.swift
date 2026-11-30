@@ -79,7 +79,7 @@ final class BodyModelTests: XCTestCase {
 
         let sections = BodyModel.weighIns(readings, today: day(11, 29), weekday: 2, calendar: calendar, locale: us)
         XCTAssertEqual(sections.map(\.title), ["This week", "Last week"])
-        XCTAssertEqual(sections[0].mean, "mean 78.3")
+        XCTAssertEqual(sections[0].mean, "average 78.3")
         XCTAssertEqual(sections[0].rows.map(\.label), ["Sunday", "Saturday", "Saturday"])
         XCTAssertEqual(sections[0].rows.map(\.sub), ["07:00", "19:00 · after the first, not counted", "07:00 · the day's weight"])
         XCTAssertEqual(sections[0].rows.first?.value, "78.2")
@@ -168,7 +168,7 @@ final class BodyModelTests: XCTestCase {
         let model = BodyModel.make(records, today: day(11, 28), weekday: 2, calendar: calendar, locale: us)
         let hero = try XCTUnwrap(model.hero)
         XCTAssertEqual(hero.value, "78.3")
-        XCTAssertEqual(hero.caption, "7-day mean")
+        XCTAssertEqual(hero.caption, "7-day average")
         XCTAssertEqual(hero.trend, "−0.5 kg per week over 4 weeks")
         XCTAssertEqual(hero.goal, "Cut · target −0.5 kg per week · until Feb 1")
 
@@ -176,7 +176,7 @@ final class BodyModelTests: XCTestCase {
         XCTAssertEqual(model.target.map(\.day), [day(11, 1), day(11, 28)])
         XCTAssertEqual(model.target.first?.value, 80)
         XCTAssertEqual(model.weeks.map(\.onTarget), [true, true, true, false])
-        XCTAssertEqual(model.weeksFooter, "Each week's mean against the one before. Accent: on target (0.5 kg or more lost).")
+        XCTAssertEqual(model.weeksFooter, "Each week's average against the week before. Coloured: on target (0.5 kg or more lost).")
 
         XCTAssertEqual(model.tapeDay, "Nov 28")
         XCTAssertEqual(model.sites.map(\.value), ["32.4"])
@@ -200,10 +200,10 @@ final class BodyModelTests: XCTestCase {
         XCTAssertEqual(BodyProgress.displayUnit([reading(80, 1), reading(80, 2, unit: .lb)]), .lb)
         XCTAssertEqual(BodyModel.weight(80, .lb, locale: us), "176.4")
         XCTAssertEqual(BodyModel.rate(-0.5, .lb, locale: us), "−1.1 lb per week")
-        XCTAssertEqual(BodyModel.goalLine(nil, .kg), "No body goal set")
+        XCTAssertEqual(BodyModel.goalLine(nil, .kg), "Tap Goal at the top to set a goal")
         XCTAssertEqual(BodyModel.goalLine(GoalPhase(phase: .maintain, startDay: day(11, 1)), .kg), "Maintain")
-        XCTAssertEqual(BodyModel.weeksFooter(nil, .kg, locale: us), "Each week's mean against the one before. Set a body goal to mark the weeks on target.")
+        XCTAssertEqual(BodyModel.weeksFooter(nil, .kg, locale: us), "Each week's average against the week before. Set a goal to see which weeks were on target.")
         XCTAssertEqual(BodyModel.weeksFooter(GoalPhase(phase: .maintain, startDay: day(11, 1)), .kg, locale: us),
-                       "Each week's mean against the one before. Accent: on target (within 0.25 kg).")
+                       "Each week's average against the week before. Coloured: on target (within 0.25 kg).")
     }
 }

@@ -5,8 +5,9 @@ import SwiftUI
 /// A launch mode for simulator screenshots in CI. Launched with `-FlowStateDemo YES`, a Debug
 /// build opens an in-memory store seeded with synthetic days, food, weigh-ins, tape sessions and
 /// lifts, and never touches HealthKit; `-FlowStateTab trends` picks the first tab,
-/// `-FlowStateTrain lifts` the Train page, `-FlowStatePage run` a pushed page and
-/// `-FlowStateScroll end` (or points) how far down. Release builds ignore them all, so the installed app has no demo path.
+/// `-FlowStateTrain lifts` the Train page, `-FlowStatePage run` a pushed page or sheet,
+/// `-FlowStateScroll end` (or points) how far down, and `-FlowStateEmpty YES` opens with no data,
+/// as on a first launch. Release builds ignore them all, so the installed app has no demo path.
 enum DemoMode {
     static var isOn: Bool {
         #if DEBUG
@@ -27,7 +28,13 @@ enum DemoMode {
         isOn && UserDefaults.standard.string(forKey: "FlowStateTrain")?.lowercased() == "lifts"
     }
 
-    /// The page named by `-FlowStatePage`: settings, recovery, strain, sleep, run, split or weigh-ins.
+    /// Whether `-FlowStateEmpty YES` asks for a store with nothing in it.
+    static var isEmpty: Bool {
+        isOn && UserDefaults.standard.bool(forKey: "FlowStateEmpty")
+    }
+
+    /// The page named by `-FlowStatePage`: settings, recovery, strain, sleep, run, split, weigh-ins,
+    /// add-breakfast (the food sheet) or session (a lift session under way).
     static var page: String? {
         isOn ? UserDefaults.standard.string(forKey: "FlowStatePage")?.lowercased() : nil
     }
@@ -67,9 +74,21 @@ enum DemoData {
 
     static func makeContainer(today: Day = Day(.now), now: Date = .now, calendar: Calendar = .current) throws -> ModelContainer {
         let container = try Persistence.makeContainer(inMemory: true)
-        try seed(container.mainContext, today: today, now: now, calendar: calendar)
+        if !DemoMode.isEmpty { try seed(container.mainContext, today: today, now: now, calendar: calendar) }
+        if DemoMode.page == "session" { try startSession(container.mainContext, now: now) }
         try DemoMode.preferences.save(container.mainContext)
         return container
+    }
+
+    /// A session under way, its first exercise two sets in.
+    static func startSession(_ context: ModelContext, now: Date) throws {
+        let lifts = LiftLog(context: context)
+        var workout = try lifts.start(split: lifts.splits().first, at: now.addingTimeInterval(-9 * 60))
+        guard let first = workout.exercises.first else { return }
+        for minutes in [6.0, 2.0] {
+            try workout.addSet(to: first.id, reps: 8, load: 85, at: now.addingTimeInterval(-minutes * 60))
+        }
+        try lifts.save(workout)
     }
 
     static func seed(_ context: ModelContext, today: Day, now: Date, calendar: Calendar) throws {

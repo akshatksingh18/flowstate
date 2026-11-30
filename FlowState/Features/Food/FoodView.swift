@@ -2,8 +2,8 @@ import Charts
 import SwiftUI
 
 /// The Food tab: one day's diary against the goal, the ways to add food, the week's calorie
-/// bank and the maintenance estimate. Tapping a logged line edits it; long-pressing a meal saves,
-/// edits or deletes it.
+/// bank and the calories burned. Each meal's + adds food to it, its ••• saves, edits or deletes it,
+/// and tapping a logged line edits that line.
 struct FoodView: View {
     private struct Reload: Equatable {
         let day: Day
@@ -17,13 +17,19 @@ struct FoodView: View {
         let entries: [FoodEntry]
     }
 
+    private struct Adding: Identifiable {
+        let id = UUID()
+        let start: FoodAddView.Start
+        var slot: MealSlot?
+    }
+
     let sync: HealthSync
     let data: ScreenData
 
     @State private var day = Day(.now)
     @State private var model: FoodModel?
     @State private var diary: FoodDiary?
-    @State private var adding: FoodAddView.Start?
+    @State private var adding: Adding? = DemoMode.page == "add-breakfast" ? Adding(start: .search, slot: .breakfast) : nil
     @State private var editingGoal = false
     @State private var editing: EntrySheet?
     @State private var savingMeal: FoodModel.Meal?
@@ -52,7 +58,9 @@ struct FoodView: View {
                 diary = loaded
                 model = FoodModel.make(loaded, today: Day(.now), units: units)
             }
-            .sheet(item: $adding) { start in FoodAddView(data: data, day: day, start: start, left: left) }
+            .sheet(item: $adding) { adding in
+                FoodAddView(data: data, day: day, start: adding.start, slot: adding.slot, left: left)
+            }
             .sheet(isPresented: $editingGoal) {
                 NavigationStack {
                     GoalEditorView(data: data, current: diary?.goal, maintenance: diary?.maintenance?.value?.total) { editingGoal = false }
@@ -110,13 +118,13 @@ struct FoodView: View {
     private var stepper: some View {
         let today = Day(.now)
         return HStack {
-            Button { day = day.adding(days: -1) } label: { Image(systemName: "chevron.left").frame(width: 44, height: 36) }
+            Button { day = day.adding(days: -1) } label: { Image(systemName: "chevron.left").frame(width: 44, height: 44).contentShape(Rectangle()) }
                 .accessibilityLabel("Previous day")
             Spacer()
             Text(model?.title ?? FoodModel.title(day, today: today, calendar: .current))
                 .font(.system(size: 15, weight: .semibold))
             Spacer()
-            Button { day = day.adding(days: 1) } label: { Image(systemName: "chevron.right").frame(width: 44, height: 36) }
+            Button { day = day.adding(days: 1) } label: { Image(systemName: "chevron.right").frame(width: 44, height: 44).contentShape(Rectangle()) }
                 .disabled(day >= today)
                 .accessibilityLabel("Next day")
         }
@@ -137,7 +145,7 @@ struct FoodView: View {
         if let bank = model.bank { self.bank(bank) }
 
         if let dinner = model.dinner {
-            Panel("Protein left for dinner", footer: "Saved meals that close the protein gap and stay within the goal.") {
+            Panel("Protein left for dinner", footer: "Saved meals that get you close to your protein goal and fit the calories left.") {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(Format.number(dinner.protein)).font(Theme.number(26, weight: .bold))
                     Text("g protein · \(units.energyText(dinner.kcal)) \(units.energyName) left").font(.system(size: 13)).foregroundStyle(Theme.text2)
@@ -152,7 +160,7 @@ struct FoodView: View {
         }
 
         if !model.maintenance.isEmpty {
-            RowsPanel("Maintenance estimate", trailing: units.energyName, footer: model.maintenanceNote, items: model.maintenance.map {
+            RowsPanel("Calories you burn", trailing: units.energyName, footer: model.maintenanceNote, items: model.maintenance.map {
                 RowItem($0.label, sub: $0.sub, value: $0.value, emphasised: $0.emphasised)
             })
         } else if let note = model.maintenanceNote {
@@ -162,7 +170,7 @@ struct FoodView: View {
 
     private var addButtons: some View {
         HStack(spacing: 8) {
-            addButton("Scan barcode", "barcode.viewfinder", .scan)
+            addButton("Scan", "barcode.viewfinder", .scan)
             addButton("Search", "magnifyingglass", .search)
             addButton("My foods", "fork.knife", .myFoods)
             addButton("Saved meals", "bookmark", .meals)
@@ -170,7 +178,7 @@ struct FoodView: View {
     }
 
     private func addButton(_ title: String, _ symbol: String, _ start: FoodAddView.Start) -> some View {
-        Button { adding = start } label: {
+        Button { adding = Adding(start: start) } label: {
             VStack(spacing: 6) {
                 Image(systemName: symbol).font(.system(size: 18)).frame(height: 22)
                 Text(title).font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
@@ -184,33 +192,74 @@ struct FoodView: View {
         .foregroundStyle(Theme.text)
     }
 
-    /// One meal: each line opens its entries; long-press for save, edit and delete.
+    /// One meal: + adds food to it, ••• saves, edits or deletes it, each line opens its entries.
     private func mealPanel(_ meal: FoodModel.Meal) -> some View {
-        Panel(meal.title, trailing: meal.kcal > 0 ? "\(units.energyText(meal.kcal)) \(units.energyName)" : nil, flush: true) {
-            if meal.lines.isEmpty { RowView(item: RowItem("Nothing logged")) }
-            ForEach(meal.lines.indices, id: \.self) { index in
-                let line = meal.lines[index]
-                Button { editing = EntrySheet(title: line.label, entries: meal.lineEntries[index]) } label: {
-                    RowView(item: RowItem(line.label, sub: line.sub, value: line.kcal.map { units.energyText($0) } ?? "—",
-                                          unit: units.energyName))
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 0) {
+                Text(meal.title).font(.system(size: 17, weight: .semibold)).accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                if meal.kcal > 0 {
+                    Text("\(units.energyText(meal.kcal)) \(units.energyName)").font(.caption).foregroundStyle(Theme.text2)
+                        .padding(.trailing, 6)
+                }
+                if !meal.lines.isEmpty { mealMenu(meal) }
+                Button { add(to: meal) } label: {
+                    Image(systemName: "plus.circle.fill").font(.system(size: 24)).symbolRenderingMode(.hierarchical)
+                        .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                if index < meal.lines.count - 1 { Rectangle().fill(Theme.line).frame(height: 1) }
+                .foregroundStyle(Theme.accent)
+                .accessibilityLabel(FoodModel.addTitle(meal.slot))
             }
-        }
-        .contextMenu {
-            if !meal.lines.isEmpty {
-                Button {
-                    mealName = meal.title
-                    savingMeal = meal
-                } label: { Label("Save \(meal.title) as a meal", systemImage: "bookmark") }
-                Button { editing = EntrySheet(title: meal.title, entries: meal.entries) } label: {
-                    Label("Edit amounts", systemImage: "slider.horizontal.3")
+            .padding(.leading, 4)
+            Panel(flush: true) {
+                if meal.lines.isEmpty {
+                    Button { add(to: meal) } label: {
+                        Text(FoodModel.addLabel(meal.slot)).font(.system(size: 15)).foregroundStyle(Theme.text2)
+                            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
-                Button(role: .destructive) { deletingMeal = meal } label: { Label("Delete \(meal.title)", systemImage: "trash") }
+                ForEach(meal.lines.indices, id: \.self) { index in
+                    let line = meal.lines[index]
+                    Button { editing = EntrySheet(title: line.label, entries: meal.lineEntries[index]) } label: {
+                        RowView(item: RowItem(line.label, sub: line.sub, value: line.kcal.map { units.energyText($0) } ?? "—",
+                                              unit: units.energyName))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Changes or deletes it")
+                    if index < meal.lines.count - 1 { Rectangle().fill(Theme.line).frame(height: 1) }
+                }
             }
         }
+    }
+
+    private func add(to meal: FoodModel.Meal) {
+        adding = Adding(start: .search, slot: meal.slot)
+    }
+
+    private func mealMenu(_ meal: FoodModel.Meal) -> some View {
+        Menu {
+            Button {
+                mealName = meal.title
+                savingMeal = meal
+            } label: { Label("Save as a meal", systemImage: "bookmark") }
+            Button { editing = EntrySheet(title: meal.title, entries: meal.entries) } label: {
+                Label("Edit amounts", systemImage: "slider.horizontal.3")
+            }
+            Button(role: .destructive) { deletingMeal = meal } label: {
+                Label("Delete \(meal.title.lowercased())", systemImage: "trash")
+            }
+        } label: {
+            Image(systemName: "ellipsis").font(.system(size: 16, weight: .semibold))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .foregroundStyle(Theme.text2)
+        .accessibilityLabel("\(meal.title) options")
     }
 
     private func top(_ model: FoodModel) -> some View {
@@ -243,7 +292,7 @@ struct FoodView: View {
                     Text("\(units.energyName) left this week").font(.system(size: 13)).foregroundStyle(Theme.text2)
                 }
                 Spacer()
-                Text("\(units.signedEnergy(bank.banked)) banked").font(.caption).foregroundStyle(Theme.text2)
+                Text(FoodModel.bankText(bank.banked, units: units)).font(.caption).foregroundStyle(Theme.text2)
             }
             weekChart(bank).padding(.vertical, 10)
             ForEach(bank.rows.indices, id: \.self) { index in
@@ -273,12 +322,12 @@ struct FoodView: View {
                 .foregroundStyle(Theme.text2)
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
                 .annotation(position: .top, alignment: .leading) {
-                    Text("goal \(units.energyText(bank.goal))").font(.system(size: 10)).foregroundStyle(Theme.text2)
+                    Text("goal \(units.energyText(bank.goal))").font(.system(size: 11)).foregroundStyle(Theme.text2)
                 }
         }
         .chartXAxis {
             AxisMarks { _ in
-                AxisValueLabel().font(.system(size: 10)).foregroundStyle(Theme.text2)
+                AxisValueLabel().font(.system(size: 11)).foregroundStyle(Theme.text2)
             }
         }
         .chartYAxis(.hidden)

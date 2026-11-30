@@ -19,6 +19,7 @@ struct SplitWorkoutView: View {
                         .textInputAutocapitalization(.words)
                         .onSubmit { rename(split) }
                 }
+                .listRowBackground(Theme.surface)
                 Section {
                     ForEach(split.exercises) { exercise in
                         NavigationLink(value: LiftRoute.exercise(split: split.id, exercise: exercise.id)) {
@@ -40,16 +41,18 @@ struct SplitWorkoutView: View {
                 } header: {
                     Text("Exercises")
                 } footer: {
-                    Text("About \(LiftPlan.minutes(split)) min. Hold and drag to reorder; swipe to remove. A session in progress from this workout follows the changes.").foregroundStyle(Theme.text2)
+                    Text("About \(LiftPlan.minutes(split)) min. Hold and drag to reorder; swipe to remove. Changes also reach a session already under way.").foregroundStyle(Theme.text2)
                 }
+                .listRowBackground(Theme.surface)
             } else {
                 Text("This workout is no longer in the split.").foregroundStyle(Theme.text2)
             }
             if let error = data.error {
-                Section { Text(error).font(.caption).foregroundStyle(Theme.red) }
+                Section { Text(error).font(.caption).foregroundStyle(Theme.red) }.listRowBackground(Color.clear)
             }
         }
         .listStyle(.insetGrouped)
+        .listGutter()
         .dockPage()
         .navigationTitle(split?.name ?? "Workout")
         .toolbar { EditButton() }
@@ -114,6 +117,7 @@ struct SplitExerciseView: View {
                 } footer: {
                     Text("\(LiftText.modeHint(draft.wrappedValue.loadMode)). Changing the name, load type, setup or unit starts a new history for it.").foregroundStyle(Theme.text2)
                 }
+                .listRowBackground(Theme.surface)
                 Section {
                     Stepper("\(LiftText.count(draft.wrappedValue.sets, "set", "sets"))", value: Binding(
                         get: { draft.wrappedValue.sets }, set: { draft.wrappedValue.targetSets = $0 }
@@ -128,11 +132,12 @@ struct SplitExerciseView: View {
                 } footer: {
                     Text("The rest ring counts this down after each set and alerts you when it ends.").foregroundStyle(Theme.text2)
                 }
+                .listRowBackground(Theme.surface)
             } else {
                 Text("This exercise is no longer in the workout.").foregroundStyle(Theme.text2)
             }
             if let error = data.error {
-                Section { Text(error).font(.caption).foregroundStyle(Theme.red) }
+                Section { Text(error).font(.caption).foregroundStyle(Theme.red) }.listRowBackground(Color.clear)
             }
         }
         .dockPage()

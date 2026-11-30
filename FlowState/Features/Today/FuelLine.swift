@@ -31,30 +31,31 @@ struct FuelLine: Equatable {
             value.map { Mark(kind: kind, value: $0, label: "\(name) \(units.energyText($0))") }
         }
         let above = [mark(.eaten, "Eaten", eaten), mark(.goal, "Goal", goal)].compactMap { $0 }.sorted { $0.value < $1.value }
-        let below = [mark(.estimate, "Estimate", food.maintenance), mark(.apple, "Apple", food.appleEnergy)].compactMap { $0 }
+        let below = [mark(.estimate, "Burned", food.maintenance), mark(.apple, "Burned, says Apple", food.appleEnergy)].compactMap { $0 }
         let highest = (above + below).map(\.value).max() ?? 0
         return FuelLine(eaten: eaten, above: above, below: below, scale: max(1, highest * 1.03),
                         note: note(eaten: eaten, goal: goal, estimate: food.maintenance, units: units), unit: units.energyName)
     }
 
-    /// "Up to 859 kcal more keeps you on goal, 182 under the maintenance estimate so far."
+    /// "You can eat 859 kcal more and stay on goal. Your goal is 182 less than you've burned so far."
     static func note(eaten: Double, goal: Double?, estimate: Double?, units: Units = Units()) -> String {
         guard let goal else {
             guard let estimate else { return "" }
-            return "\(units.energyText(eaten)) \(units.energyName) eaten, \(gap(eaten, estimate, units))."
+            return "You've eaten \(units.energyText(eaten)) \(units.energyName), \(gap(eaten, estimate, units))."
         }
         let left = goal - eaten
-        let lead = left >= 0 ? "Up to \(units.energyText(left)) \(units.energyName) more keeps you on goal"
-            : "\(units.energyText(-left)) \(units.energyName) over goal"
+        let lead = left >= 0 ? "You can eat \(units.energyText(left)) \(units.energyName) more and stay on goal"
+            : "You're \(units.energyText(-left)) \(units.energyName) over your goal"
         guard let estimate else { return "\(lead)." }
-        return "\(lead), \(gap(max(goal, eaten), estimate, units))."
+        let gap = gap(max(goal, eaten), estimate, units)
+        return left >= 0 ? "\(lead). Your goal is \(gap)." : "\(lead), \(gap)."
     }
 
     /// Today's estimate counts the walking and food so far, so the wording says so.
     private static func gap(_ value: Double, _ estimate: Double, _ units: Units) -> String {
         let gap = (estimate - value).rounded()
-        if gap == 0 { return "level with the maintenance estimate so far" }
-        return "\(units.energyText(abs(gap))) \(gap > 0 ? "under" : "over") the maintenance estimate so far"
+        if gap == 0 { return "what you've burned so far" }
+        return "\(units.energyText(abs(gap))) \(gap > 0 ? "less" : "more") than you've burned so far"
     }
 
     /// Left edges for one or two labels centred on their marks, kept inside `total` and `gap` apart.

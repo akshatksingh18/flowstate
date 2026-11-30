@@ -13,6 +13,15 @@ final class SettingsTests: XCTestCase {
 
     // MARK: Preferences
 
+    func testVibrationIsOnUntilTurnedOff() throws {
+        let name = "haptics-tests"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        XCTAssertTrue(Haptics.isOn(defaults))
+        defaults.set(false, forKey: Haptics.key)
+        XCTAssertFalse(Haptics.isOn(defaults))
+    }
+
     func testNewPreferencesDefault() {
         let preferences = Preferences()
         XCTAssertTrue(preferences.writesFood)

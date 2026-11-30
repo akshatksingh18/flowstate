@@ -115,6 +115,11 @@ extension View {
     /// A page shown above the dock, so its content scrolls clear of it. Each page sets this itself:
     /// an inset around a `NavigationStack` doesn't reach the pages inside. Sheets use `flowPage`.
     func dockPage() -> some View {
-        safeAreaPadding(.bottom, Dock.height).demoScroll().flowPage()
+        safeAreaPadding(.bottom, Dock.height).demoScroll().returnsOnRetap().flowPage()
+    }
+
+    /// A list whose rows line up with the panels on other pages.
+    func listGutter() -> some View {
+        contentMargins(.horizontal, Theme.gutter, for: .scrollContent)
     }
 }

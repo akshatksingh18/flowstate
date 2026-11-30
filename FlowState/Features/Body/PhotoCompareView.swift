@@ -16,7 +16,7 @@ struct PhotoCompareView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                Panel(footer: "Weight is the 7-day mean on that day.") {
+                Panel(footer: "Weight is your 7-day average on that day.") {
                     HStack(alignment: .top, spacing: 8) {
                         side(before)
                         side(after)

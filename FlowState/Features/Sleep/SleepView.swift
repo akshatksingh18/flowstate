@@ -27,11 +27,11 @@ struct SleepView: View {
     @ViewBuilder
     private func content(_ model: SleepModel) -> some View {
         let summary = model.summary
-        HeroPanel(fraction: summary.fraction, tone: summary.tone, text: summary.text,
+        HeroPanel(name: "Sleep", fraction: summary.fraction, tone: summary.tone, text: summary.text,
                   unit: summary.isReady ? "of 100" : summary.unit, title: model.headline, sub: model.explanation)
 
         if !model.parts.isEmpty {
-            RowsPanel("Parts", items: model.parts.map { part in
+            RowsPanel("What made the score", items: model.parts.map { part in
                 RowItem(part.label, sub: part.sub,
                         value: part.points.map { Format.number($0) } ?? "—",
                         unit: part.points == nil ? nil : "/ \(Format.number(part.maximum))",
@@ -40,7 +40,7 @@ struct SleepView: View {
         }
 
         if !model.stages.isEmpty {
-            Panel("Stages", footer: "Shown, not scored: wrist staging is an estimate.") {
+            Panel("Stages", footer: "An estimate from your wrist, so it doesn't change the score.") {
                 if let timeline = model.timeline {
                     VStack(alignment: .leading, spacing: 12) {
                         SleepTimelineView(timeline: timeline, color: color)
@@ -55,13 +55,13 @@ struct SleepView: View {
             }
         }
 
-        RowsPanel("Need tonight", items: [
+        RowsPanel("Sleep you need tonight", items: [
             RowItem("Your target", value: Format.hoursMinutes(model.need.target)),
             RowItem("Sleep debt, \(SleepScore.debtNights) nights",
-                    sub: "\(Format.hoursMinutes(model.need.debt)) short; a quarter is added",
+                    sub: model.need.debt < 60 ? "You're caught up" : "You're \(Format.hoursMinutes(model.need.debt)) short; tonight makes up a quarter",
                     value: Format.signedDuration(model.need.debt / 4)),
             RowItem("Nap today", value: Format.signedDuration(-model.need.naps)),
-            RowItem("Need", sub: "Kept within \(Format.number(model.needRange.lowerBound))–\(Format.number(model.needRange.upperBound)) h for your age",
+            RowItem("Aim for", sub: "Kept within \(Format.number(model.needRange.lowerBound))–\(Format.number(model.needRange.upperBound)) h for your age",
                     value: Format.hoursMinutes(model.need.need), emphasised: true),
         ])
 
@@ -82,9 +82,9 @@ struct SleepView: View {
 
     private func bedtimeFooter(_ model: SleepModel) -> String {
         guard let usual = model.usualBedtime else {
-            return "Consistency counts from \(SleepScore.minimumConsistencyNights) earlier nights."
+            return "Regular bedtimes count after \(SleepScore.minimumConsistencyNights) nights."
         }
-        return "Dashed: your usual bedtime (\(Format.clock(minutesAfterNoon: usual))). Shaded: full points (±\(Format.number(SleepModel.fullPointsWindow)) min). Large dot: last night."
+        return "Your usual bedtime is \(Format.clock(minutesAfterNoon: usual)) (dashed). Falling asleep in the shaded band gets full points; the large dot is last night."
     }
 
     private func bedtimeChart(_ model: SleepModel) -> some View {
@@ -114,7 +114,7 @@ struct SleepView: View {
                 AxisGridLine().foregroundStyle(Theme.line)
                 AxisValueLabel {
                     if let minutes = value.as(Int.self) {
-                        Text(Format.clock(minutesAfterNoon: Double(minutes))).font(.system(size: 10)).foregroundStyle(Theme.text2)
+                        Text(Format.clock(minutesAfterNoon: Double(minutes))).font(.system(size: 11)).foregroundStyle(Theme.text2)
                     }
                 }
             }

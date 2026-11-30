@@ -73,7 +73,7 @@ struct RecoveryModel: Equatable {
             headline = ScoreSummary.bandText(recovery.band)
             let low = Format.number(Recovery.score(z: -Recovery.bandZ))
             let high = Format.number(Recovery.score(z: Recovery.bandZ))
-            explanation = "Your normal range is \(low)–\(high)."
+            explanation = "How ready your body is today. Your normal range is \(low)–\(high)."
             if let hrv = recovery.contributions.first(where: { $0.input == .hrv }), hrv.usual > 0 {
                 let percent = (hrv.value / hrv.usual - 1) * 100
                 let rounded = Int(percent.rounded())
@@ -84,8 +84,8 @@ struct RecoveryModel: Equatable {
             drivers = recovery.contributions.map(driver)
         case .waiting(.calibrating(_, let have, let need)):
             headline = "Recovery starts after \(need) nights"
-            explanation = "\(have) night\(have == 1 ? "" : "s") with HRV from at least \(Recovery.minimumSeries) heartbeat series. "
-                + "A personal baseline needs about \(max(0, need - have)) more."
+            explanation = "\(have) night\(have == 1 ? "" : "s") so far, about \(max(0, need - have)) to go. "
+                + "Wear your Watch to bed so FlowState learns what is normal for you."
         case .waiting(let reason):
             headline = "No Recovery for last night"
             explanation = reason.text + "."
@@ -134,9 +134,9 @@ struct RecoveryModel: Equatable {
         case .sleep:
             change = Format.signedDuration(difference * 60)
         case .respiratoryRate:
-            change = part.share < 0 ? "\(Format.signed(difference, digits: 1)) /min" : "no rise"
+            change = part.share < 0 ? "\(Format.signed(difference, digits: 1)) /min" : "normal"
         case .wristTemperature:
-            change = part.share < 0 ? "\(Format.signed(difference, digits: 2)) °C" : "no rise"
+            change = part.share < 0 ? "\(Format.signed(difference, digits: 2)) °C" : "normal"
         }
         return Driver(
             label: name(part.input),

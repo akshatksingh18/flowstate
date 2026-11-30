@@ -49,10 +49,10 @@ struct WeighInView: View {
             HStack {
                 Text("Fine-tune").font(.system(size: 15))
                 Spacer()
-                Button { nudge(-0.1) } label: { Image(systemName: "minus").frame(width: 44, height: 36) }
+                Button { nudge(-0.1) } label: { Image(systemName: "minus").frame(width: 44, height: 44).contentShape(Rectangle()) }
                     .accessibilityLabel("Less 0.1")
                 Text("0.1").font(Theme.number(14, weight: .regular)).foregroundStyle(Theme.text2)
-                Button { nudge(0.1) } label: { Image(systemName: "plus").frame(width: 44, height: 36) }
+                Button { nudge(0.1) } label: { Image(systemName: "plus").frame(width: 44, height: 44).contentShape(Rectangle()) }
                     .accessibilityLabel("More 0.1")
             }
             .buttonStyle(.plain)
@@ -70,7 +70,7 @@ struct WeighInView: View {
             }
 
             Button(action: save) {
-                Text(correcting == nil ? "Save · also to Apple Health" : "Save · Apple Health follows")
+                Text(correcting == nil ? "Save" : "Save change")
                     .font(.system(size: 16, weight: .semibold))
                     .frame(maxWidth: .infinity, minHeight: 50)
                     .background(Capsule().fill(Theme.accent))
@@ -105,6 +105,7 @@ struct WeighInView: View {
     private func nudge(_ step: Double) {
         let current = value ?? last.map { unit.value(fromKilograms: $0.kilograms) } ?? 0
         text = FoodForm.text(max(0, ((current + step) * 10).rounded() / 10))
+        Haptics.tick()
     }
 
     /// Switching unit converts the number, so the weight stays the same.
@@ -116,6 +117,9 @@ struct WeighInView: View {
     private func save() {
         guard let value else { return }
         let saved = if let correcting { data.correctWeight(correcting, to: value, unit) } else { data.logWeight(value, unit, at: time) }
-        if saved { onDone() }
+        if saved {
+            Haptics.saved()
+            onDone()
+        }
     }
 }

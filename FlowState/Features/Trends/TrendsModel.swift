@@ -126,11 +126,11 @@ struct TrendsModel: Equatable {
         }
     }
 
-    static let footer = "Missing days are left out, never counted as zero. Strain, steps and calories count finished days, so they end yesterday."
+    static let footer = "Days with no data are left out, not counted as zero. Strain, steps and calories end yesterday, the last full day."
 
     /// What shows when the range has no value.
     static func empty(_ metric: Metric, _ range: Range) -> String {
-        metric == .recovery ? "Recovery needs \(Recovery.minimumNights) nights of history before its first score."
+        metric == .recovery ? "Wear your Watch to bed: your first Recovery score comes after \(Recovery.minimumNights) nights."
             : "Nothing in the last \(range.label)."
     }
 }

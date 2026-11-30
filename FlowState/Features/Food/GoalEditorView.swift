@@ -50,7 +50,7 @@ struct GoalEditorView: View {
             .listRowBackground(Theme.surface)
 
             Section("For reference") {
-                RowView(item: RowItem("Maintenance estimate", sub: maintenance == nil ? "Not enough data yet" : "Today, an estimate",
+                RowView(item: RowItem("Calories you burn", sub: maintenance == nil ? "Not enough data yet" : "Today, an estimate",
                                       value: maintenance.map { units.energyText($0) } ?? "—", unit: units.energyName))
             }
             .listRowBackground(Theme.surface)

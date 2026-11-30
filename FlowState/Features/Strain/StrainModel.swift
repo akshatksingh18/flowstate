@@ -21,6 +21,13 @@ struct StrainModel: Equatable {
         let usual: Double
         let weeks: Int
         var ratio: Double { usual > 0 ? thisWeek / usual : 0 }
+
+        /// "12% harder than usual so far."; within 5% reads as usual.
+        var sentence: String {
+            let percent = Int(((ratio - 1) * 100).rounded())
+            if abs(percent) < 5 { return "About as hard as usual so far." }
+            return "\(abs(percent))% \(percent > 0 ? "harder" : "easier") than usual so far."
+        }
     }
 
     static let chartStep = 5
@@ -58,12 +65,12 @@ struct StrainModel: Equatable {
         switch outcome {
         case .ready(let strain):
             headline = "From \(strain.measuredMinutes) measured minutes, \(strain.workoutMinutes) in workouts"
-            explanation = "FlowState's index of heart-rate load above your quiet waking level."
+            explanation = "How hard your heart has worked today, from 0 to 21."
         case .waiting(.calibrating(let what, _, let need)):
             headline = "Strain starts after \(need) \(what.lowercased())"
             explanation = what.lowercased().contains("quiet")
-                ? "It needs your usual waking heart rate first: days with at least \(Strain.minimumMinutes) measured minutes."
-                : "It needs your resting and maximum heart rate first."
+                ? "FlowState first learns your usual heart rate while awake, from days with at least \(Strain.minimumMinutes) measured minutes."
+                : "FlowState first learns your resting and highest heart rate."
         case .waiting(let reason):
             headline = "No Strain for today"
             explanation = reason.text + "."
@@ -118,7 +125,7 @@ struct StrainModel: Equatable {
         let formula = profile.age(on: today).map { 208 - 0.7 * Double($0) }
         let fromWorkout = formula.map { anchors.maximumHeartRate > $0 + 0.5 } ?? false
         var rows = [
-            Reading(label: "Resting heart rate", sub: "Median sleeping heart rate, \(nights) nights",
+            Reading(label: "Resting heart rate", sub: "Your middle sleeping heart rate over \(nights) nights",
                     value: Format.number(anchors.restingHeartRate), unit: "bpm"),
             Reading(label: "Maximum heart rate",
                     sub: fromWorkout
@@ -128,10 +135,10 @@ struct StrainModel: Equatable {
         ]
         switch quiet {
         case .ready(let intensity):
-            rows.append(Reading(label: "Quiet waking level", sub: "\(Format.number(intensity * 100))% of heart-rate reserve, 30 days",
+            rows.append(Reading(label: "Awake but resting", sub: "\(Format.number(intensity * 100))% of the way to your maximum, 30 days",
                                 value: Format.number(quietBPM ?? 0), unit: "bpm"))
         case .waiting(let reason):
-            rows.append(Reading(label: "Quiet waking level", sub: reason.text, value: "—", unit: ""))
+            rows.append(Reading(label: "Awake but resting", sub: reason.text, value: "—", unit: ""))
         case nil:
             break
         }

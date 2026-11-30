@@ -14,12 +14,12 @@ struct FoodToday: Equatable {
 
     static let empty = FoodToday(eaten: Nutrients(), entryCount: 0, goal: nil, maintenance: nil, bank: nil)
 
-    /// "This week: +750 banked · 1,609 left for today" over "14,491 of 16,100"; nil without a bank.
+    /// "This week: +750 saved · 1,609 left for today" over "14,491 of 16,100"; nil without a bank.
     static func bankLine(_ food: FoodToday, units: Units = Units()) -> (text: String, sub: String)? {
         guard let bank = food.bank else { return nil }
         let left = bank.todayAllowance - (food.eaten.energy ?? 0)
         let today = left >= 0 ? "\(units.energyText(left)) left for today" : "\(units.energyText(-left)) over for today"
-        return ("This week: \(units.signedEnergy(bank.banked)) banked · \(today)",
+        return ("This week: \(FoodModel.bankText(bank.banked, units: units)) · \(today)",
                 "\(units.energyText(bank.eaten)) of \(units.energyText(bank.budget))")
     }
 }

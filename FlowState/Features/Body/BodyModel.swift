@@ -5,7 +5,7 @@ import Foundation
 struct BodyModel: Equatable {
     struct Hero: Equatable {
         let value: String
-        /// "7-day mean", or when the last weigh-in was, if none is that recent.
+        /// "7-day average", or when the last weigh-in was, if none is that recent.
         let caption: String
         let trend: String
         let goal: String
@@ -75,9 +75,9 @@ struct BodyModel: Equatable {
         if let latest = BodyProgress.dailyWeights(readings).last {
             let mean = BodyProgress.sevenDayMean(readings, endingOn: today, calendar: calendar)
             let trendText = trend.map { "\(Self.rate($0.perWeek, unit, locale: locale)) over \(Self.weeks($0.span))" }
-                ?? "A trend needs weigh-ins on four days across two weeks."
+                ?? "Weigh in on four days across two weeks to see your trend."
             hero = Hero(value: Format.number(shown(mean?.kilograms ?? latest.kilograms), digits: 1, locale: locale),
-                        caption: mean != nil ? "7-day mean" : "Last weigh-in \(Format.shortDate(latest.day, calendar: calendar, locale: locale))",
+                        caption: mean != nil ? "7-day average" : "Last weigh-in \(Format.shortDate(latest.day, calendar: calendar, locale: locale))",
                         trend: trendText, goal: goalLine(phase, unit, calendar: calendar, locale: locale))
         }
 
@@ -121,17 +121,17 @@ struct BodyModel: Equatable {
 
         // Scale against the food log.
         var scale: [Row] = []
-        var scaleNote = "Needs seven days in the last four weeks with food logged and a maintenance estimate."
+        var scaleNote = "It uses the last four weeks and the calories you burn."
         if let check = records.scale {
             let perWeek = { (kilograms: Double) in "\(Format.signed(shown(kilograms), digits: 1, locale: locale)) \(unit.rawValue)/week" }
             scale = [
-                Row(label: "Food logged, daily mean", value: "\(units.energyText(check.eaten, locale: locale)) \(units.energyName)"),
-                Row(label: "Maintenance estimate, daily mean", value: "\(units.energyText(check.maintenance, locale: locale)) \(units.energyName)"),
-                Row(label: "Predicted from the gap", value: perWeek(check.predictedPerWeek)),
-                Row(label: "Scale, 4-week trend", value: trend.map { perWeek($0.perWeek) } ?? "—"),
+                Row(label: "You ate, per day", value: "\(units.energyText(check.eaten, locale: locale)) \(units.energyName)"),
+                Row(label: "You burned, per day (estimate)", value: "\(units.energyText(check.maintenance, locale: locale)) \(units.energyName)"),
+                Row(label: "So your weight should change", value: perWeek(check.predictedPerWeek)),
+                Row(label: "Your scale says", value: trend.map { perWeek($0.perWeek) } ?? "—"),
             ]
-            scaleNote = "\(check.days) days with food logged in the last 4 weeks, at roughly \(units.energyPerKilogram). "
-                + "A gap means the log misses food or the estimate runs low; it never changes your goal."
+            scaleNote = "From \(check.days) logged days in the last 4 weeks, at roughly \(units.energyPerKilogram). "
+                + "If they don't match, some food may not be logged or the estimate may be off. Your goal stays the same."
         }
 
         return BodyModel(unit: unit, length: length, hero: hero, dots: dots, mean: meanLine, target: target, weeks: weeks,
@@ -159,7 +159,7 @@ struct BodyModel: Equatable {
 
     /// "Cut · target −0.5 kg per week · until Feb 1".
     static func goalLine(_ phase: GoalPhase?, _ unit: MassUnit, calendar: Calendar = .current, locale: Locale = .current) -> String {
-        guard let phase else { return "No body goal set" }
+        guard let phase else { return "Tap Goal at the top to set a goal" }
         var parts = [phase.phase.rawValue.capitalized]
         if let rate = phase.ratePerWeek { parts.append("target \(Self.rate(rate, unit, locale: locale))") }
         if let end = phase.endDay { parts.append("until \(Format.shortDate(end, calendar: calendar, locale: locale))") }
@@ -167,17 +167,17 @@ struct BodyModel: Equatable {
     }
 
     static func weeksFooter(_ phase: GoalPhase?, _ unit: MassUnit, locale: Locale = .current) -> String {
-        let base = "Each week's mean against the one before."
-        guard let phase else { return base + " Set a body goal to mark the weeks on target." }
+        let base = "Each week's average against the week before."
+        guard let phase else { return base + " Set a goal to see which weeks were on target." }
         if let rate = phase.ratePerWeek {
             let amount = "\(Format.number(unit.value(fromKilograms: abs(rate)), digits: 1, locale: locale)) \(unit.rawValue)"
-            return base + " Accent: on target (\(amount) or more \(rate < 0 ? "lost" : "gained"))."
+            return base + " Coloured: on target (\(amount) or more \(rate < 0 ? "lost" : "gained"))."
         }
         if phase.phase == .maintain {
             let band = Format.number(unit.value(fromKilograms: BodyProgress.maintainTolerance), digits: 2, locale: locale)
-            return base + " Accent: on target (within \(band) \(unit.rawValue))."
+            return base + " Coloured: on target (within \(band) \(unit.rawValue))."
         }
-        return base + " Add a rate to the body goal to mark the weeks on target."
+        return base + " Add a weekly rate to your goal to see which weeks were on target."
     }
 
     // MARK: Weigh-in list
@@ -219,7 +219,7 @@ struct BodyModel: Equatable {
                                   value: weight(reading.kilograms, shown, locale: locale), unit: shown.rawValue,
                                   counts: item.counts)
             }
-            return WeighInSection(title: title, mean: "mean \(weight(week.kilograms, unit, locale: locale))", rows: rows)
+            return WeighInSection(title: title, mean: "average \(weight(week.kilograms, unit, locale: locale))", rows: rows)
         }
     }
 }

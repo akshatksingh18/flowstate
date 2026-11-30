@@ -25,12 +25,12 @@ struct RecoveryView: View {
     @ViewBuilder
     private func content(_ model: RecoveryModel) -> some View {
         let summary = model.summary
-        HeroPanel(fraction: summary.fraction, tone: summary.tone, text: summary.text,
+        HeroPanel(name: "Recovery", fraction: summary.fraction, tone: summary.tone, text: summary.text,
                   unit: summary.isReady ? "of 100" : summary.unit, title: model.headline, sub: model.explanation)
 
         if !model.drivers.isEmpty {
             RowsPanel("What moved it",
-                      footer: "Each bar is that input's weighted share of the night's difference from usual. Breathing and temperature count only when they rise.",
+                      footer: "Green bars raised today's score, red ones lowered it. Longer means it mattered more.",
                       items: model.drivers.map { driver in
                           RowItem(driver.label, sub: driver.sub, unit: driver.change,
                                   viz: AnyView(ShareBar(share: driver.share, color: driver.share >= 0 ? Theme.green : Theme.red)))
@@ -41,10 +41,10 @@ struct RecoveryView: View {
 
         if model.hrv.count >= 2 {
             Panel(summary.isReady ? "HRV, 30 nights" : "HRV so far",
-                  trailing: model.hrvMean.last.map { "7-night mean \(Format.number($0.value)) ms" },
+                  trailing: model.hrvMean.last.map { "7-night average \(Format.number($0.value)) ms" },
                   footer: model.hrvRange == nil
-                      ? "Line: 7-night mean. Dots: each night."
-                      : "Shaded: your normal range. Line: 7-night mean. Dots: each night.") {
+                      ? "The line is your 7-night average; each dot is a night. Heart-rate variability (HRV) tends to drop when you are tired or unwell."
+                      : "The band is your normal range, the line your 7-night average, each dot a night. Heart-rate variability (HRV) tends to drop when you are tired or unwell.") {
                 NightlyLineChart(values: model.hrv, mean: model.hrvMean, range: model.hrvRange, color: Theme.recovery, unit: "ms")
             }
         }
@@ -57,8 +57,8 @@ struct RecoveryView: View {
             }
         }
 
-        RowsPanel("Inputs and weights",
-                  footer: "Each input is compared with your last \(Recovery.baselineNights) nights. 50 is a usual night.",
+        RowsPanel("How it's worked out",
+                  footer: "Each one is compared with your last \(Recovery.baselineNights) nights; a usual night scores 50. The percentage is how much it counts.",
                   items: Recovery.Input.allCases.map { input in
                       RowItem(RecoveryModel.name(input), unit: weightText(input))
                   })
@@ -68,7 +68,7 @@ struct RecoveryView: View {
         let percent = "\(Format.number(input.weight * 100))%"
         switch input {
         case .sleep: return "\(percent), adds at most one step"
-        case .respiratoryRate, .wristTemperature: return "\(percent), rises only"
+        case .respiratoryRate, .wristTemperature: return "\(percent), only if it rises"
         default: return percent
         }
     }

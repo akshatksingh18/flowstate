@@ -1,7 +1,7 @@
 import Charts
 import SwiftUI
 
-/// The Body tab: the weight's 7-day mean and trend against the body goal, the 12-week chart,
+/// The Body tab: the weight's 7-day average and trend against the body goal, the 12-week chart,
 /// weekly change, tape measurements, progress photos, and the scale against the food log.
 struct BodyView: View {
     private struct Reload: Equatable {
@@ -72,7 +72,7 @@ struct BodyView: View {
                     deletingPhoto = nil
                 }
             } message: {
-                Text("It is removed from FlowState; it was never in the photo library.")
+                Text("FlowState has the only copy, so it can't be brought back.")
             }
         }
     }
@@ -81,10 +81,10 @@ struct BodyView: View {
     private func content(_ model: BodyModel, _ records: ScreenData.BodyRecords) -> some View {
         hero(model)
 
-        Panel("Weight, 12 weeks", trailing: "7-day mean",
-              footer: "Dots: weigh-ins. Line: 7-day mean.\(model.target.isEmpty ? "" : " Dashed: the goal's rate.") Written to Apple Health.") {
+        Panel("Weight, 12 weeks", trailing: "7-day average",
+              footer: "Each dot is a weigh-in; the line is your 7-day average, so one odd day doesn't move it much.\(model.target.isEmpty ? "" : " Dashed: your goal.")") {
             if model.dots.isEmpty {
-                Text("No weigh-ins in the last 12 weeks.").font(.system(size: 14)).foregroundStyle(Theme.text2)
+                Text("No weigh-ins in the last 12 weeks. Log your weight and the line starts here.").font(.system(size: 14)).foregroundStyle(Theme.text2)
             } else {
                 weightChart(model)
             }
@@ -100,6 +100,7 @@ struct BodyView: View {
                         Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text2)
                     }
                     .padding(.top, 12)
+                    .frame(minHeight: 44)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -113,9 +114,9 @@ struct BodyView: View {
         measurements(model)
         photos(model, records)
 
-        Panel("Scale against the food log", footer: model.scaleNote, flush: !model.scale.isEmpty) {
+        Panel("Does your food log match the scale?", footer: model.scaleNote, flush: !model.scale.isEmpty) {
             if model.scale.isEmpty {
-                Text("Not enough food logged yet.").font(.system(size: 14)).foregroundStyle(Theme.text2)
+                Text("Log food on seven days and this compares what you ate with what the scale says.").font(.system(size: 14)).foregroundStyle(Theme.text2)
             }
             ForEach(model.scale.indices, id: \.self) { index in
                 if index > 0 { Rectangle().fill(Theme.line).frame(height: 1) }
@@ -138,20 +139,22 @@ struct BodyView: View {
                         Text(hero.goal).font(.system(size: 13.5)).foregroundStyle(Theme.text2)
                     } else {
                         Text("No weigh-ins yet").font(.system(size: 20, weight: .semibold))
-                        Text("Tap + to log your weight; it is written to Apple Health too.")
+                        Text("Weigh yourself in the morning, any day you like. FlowState follows your average, not single days.")
                             .font(.system(size: 13.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Spacer(minLength: 8)
-                Button { sheet = .weigh } label: {
-                    Image(systemName: "plus").font(.system(size: 18, weight: .semibold))
-                        .frame(width: 44, height: 44)
-                        .background(Circle().fill(Theme.surfaceHigh))
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(Theme.accent)
-                .accessibilityLabel("Log a weigh-in")
             }
+            Button { sheet = .weigh } label: {
+                Label(model.hero == nil ? "Log your first weigh-in" : "Log weight", systemImage: "plus")
+                    .font(.system(size: 15, weight: .semibold))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .background(Capsule().fill(Theme.accent.opacity(0.14)))
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Theme.accent)
+            .padding(.top, 14)
         }
     }
 
@@ -198,7 +201,7 @@ struct BodyView: View {
             AxisMarks(values: sparseIndices(model.weeks.count, every: 3).map { model.weeks[$0].label }) { value in
                 AxisValueLabel(collisionResolution: .disabled) {
                     if let label = value.as(String.self) {
-                        Text(label).font(.system(size: 10)).foregroundStyle(Theme.text2).fixedSize()
+                        Text(label).font(.system(size: 11)).foregroundStyle(Theme.text2).fixedSize()
                     }
                 }
             }
@@ -210,7 +213,7 @@ struct BodyView: View {
     private func measurements(_ model: BodyModel) -> some View {
         Panel("Measurements", trailing: model.tapeDay, flush: true) {
             if model.sites.isEmpty {
-                RowView(item: RowItem("No measurements yet", sub: "Every site on one form, in \(model.length == .cm ? "centimetres" : "inches")."))
+                RowView(item: RowItem("No measurements yet", sub: "Waist, chest, arms and more. Fill in only the ones you want."))
             }
             ForEach(model.sites.indices, id: \.self) { index in
                 let site = model.sites[index]
@@ -219,7 +222,7 @@ struct BodyView: View {
                 Rectangle().fill(Theme.line).frame(height: 1)
             }
             Button { sheet = .tape } label: {
-                Label("Measure", systemImage: "ruler").font(.system(size: 15, weight: .semibold))
+                Label("Add measurements", systemImage: "ruler").font(.system(size: 15, weight: .semibold))
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .contentShape(Rectangle())
             }
@@ -230,9 +233,10 @@ struct BodyView: View {
 
     private func photos(_ model: BodyModel, _ records: ScreenData.BodyRecords) -> some View {
         Panel("Progress photos",
-              footer: "Kept only in FlowState, re-encoded without location or camera data, never in the photo library. Long-press a photo to delete it.") {
+              footer: model.photoSets.isEmpty ? "Only FlowState keeps them; they never go to your photo library."
+                  : "Only FlowState keeps them; they never go to your photo library. Hold a photo to delete it.") {
             if model.photoSets.isEmpty {
-                Text("Front, side and back, with last time's photo faint on top to line up the next.")
+                Text("Take front, side and back. Next time, your last photo shows faintly so you can line up the same way.")
                     .font(.system(size: 14)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, 12)
             }

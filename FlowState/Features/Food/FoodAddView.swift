@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// The add-food sheet: one list of recent foods, My foods and saved meals that the search
-/// filters, with New food and Scan barcode below. Picking a food opens its amount; a scanned
-/// barcode opens the saved food, or looks it up once Akshat has allowed it.
+/// The add-food sheet: Scan barcode and New food, then one list of recent foods, My foods and
+/// saved meals that the search filters. Opened from a meal, everything goes into that meal.
+/// Picking a food opens its amount; a scanned barcode opens the saved food, or looks it up once
+/// lookups are allowed in Settings.
 struct FoodAddView: View {
     enum Start: String, Identifiable {
         case search, myFoods, meals, scan
@@ -18,15 +19,18 @@ struct FoodAddView: View {
     let data: ScreenData
     let day: Day
     let start: Start
+    /// The meal it was opened from.
+    var slot: MealSlot?
     /// The day's kcal and protein left before anything is added.
     let left: (kcal: Double?, protein: Double?)
 
     @Environment(\.dismiss) private var dismiss
     @State private var path: [Route] = []
     @State private var query = ""
+    @State private var searching = false
     @State private var choices = FoodPicker.Choices.empty
     @State private var scanning = false
-    @State private var startedScan = false
+    @State private var started = false
     @State private var pendingCode: String?
     @State private var askConsent = false
     @State private var looking = false
@@ -42,6 +46,7 @@ struct FoodAddView: View {
                     }
                     .listRowBackground(Theme.surface)
                 }
+                if start != .meals, query.isEmpty { addSection }
                 if start == .search || start == .scan, !recent.isEmpty {
                     Section("Recent") {
                         ForEach(recent, id: \.food.id) { item in
@@ -55,8 +60,15 @@ struct FoodAddView: View {
                 if start != .meals {
                     Section("My foods") {
                         if foods.isEmpty {
-                            Text(choices.foods.isEmpty ? "No foods yet. Add one with New food or a barcode." : "No food matches.")
+                            Text(choices.foods.isEmpty ? "Nothing here yet. Scan a barcode or add a food once, and it's here to pick next time."
+                                : "Nothing called “\(query)” yet.")
                                 .foregroundStyle(Theme.text2).listRowBackground(Theme.surface)
+                        }
+                        if !query.isEmpty {
+                            Button { path.append(.newFood(Food(name: query, nutrientsPerBase: Nutrients()), .manual)) } label: {
+                                Label("Add “\(query)” as a new food", systemImage: "plus")
+                            }
+                            .listRowBackground(Theme.surface)
                         }
                         ForEach(foods, id: \.id) { food in
                             row(RowItem(food.name, sub: foodSub(food), value: energy(food.nutrientsPerBase), unit: data.preferences.units.energyName)) {
@@ -71,7 +83,7 @@ struct FoodAddView: View {
                 if start != .myFoods {
                     Section("Saved meals") {
                         if meals.isEmpty {
-                            Text(choices.meals.isEmpty ? "No saved meals yet. Long-press a logged meal on the Food page to save it."
+                            Text(choices.meals.isEmpty ? "None yet. Log a meal, then tap ••• beside it on the Food page to save it for next time."
                                 : "No saved meal matches.")
                                 .foregroundStyle(Theme.text2).listRowBackground(Theme.surface)
                         }
@@ -83,27 +95,24 @@ struct FoodAddView: View {
                         }
                     }
                 }
-                Section {
-                    Button { path.append(.newFood(nil, .manual)) } label: { Label("New food", systemImage: "plus") }
-                    Button { scanning = true } label: { Label("Scan barcode", systemImage: "barcode.viewfinder") }
-                    if OpenFoodFacts.hasAnswered() {
+                if OpenFoodFacts.hasAnswered() {
+                    Section {
                         Toggle("Look up barcodes on Open Food Facts", isOn: $lookupAllowed)
                             .onChange(of: lookupAllowed) { _, allowed in OpenFoodFacts.setAllowed(allowed) }
-                    }
-                } footer: {
-                    if OpenFoodFacts.hasAnswered() {
+                    } footer: {
                         Text("Only the barcode number is sent. \(OpenFoodFacts.attribution)").foregroundStyle(Theme.text2)
                     }
+                    .listRowBackground(Theme.surface)
                 }
-                .listRowBackground(Theme.surface)
                 if let error = data.error {
                     Text(error).font(.caption).foregroundStyle(Theme.red).listRowBackground(Color.clear)
                 }
             }
+            .scrollDismissesKeyboard(.immediately)
             .flowPage()
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search foods and meals")
+            .searchable(text: $query, isPresented: $searching, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search foods and meals")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             }
@@ -133,15 +142,39 @@ struct FoodAddView: View {
             }
         }
         .onAppear {
-            guard start == .scan, !startedScan else { return }
-            startedScan = true
-            scanning = true
+            guard !started else { return }
+            started = true
+            // Search opens ready to type; a meal's + opens on the list, where a recent food is one tap.
+            if start == .search, slot == nil { searching = true }
+            if start == .scan { scanning = true }
         }
+    }
+
+    private var addSection: some View {
+        Section {
+            HStack(spacing: 8) {
+                addButton("Scan barcode", "barcode.viewfinder") { scanning = true }
+                addButton("New food", "plus") { path.append(.newFood(nil, .manual)) }
+            }
+        }
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets())
+    }
+
+    private func addButton(_ title: String, _ symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: symbol).font(.system(size: 15, weight: .semibold))
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .background(PanelSurface())
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(Theme.accent)
     }
 
     private var title: String {
         switch start {
-        case .search, .scan: "Add food"
+        case .search, .scan: FoodModel.addTitle(slot)
         case .myFoods: "My foods"
         case .meals: "Saved meals"
         }
@@ -179,11 +212,12 @@ struct FoodAddView: View {
     private func destination(_ route: Route) -> some View {
         switch route {
         case .amount(let food):
-            FoodAmountView(data: data, mode: .log(food, last: choices.lastAmounts[food.id]), day: day, left: left) { dismiss() }
+            FoodAmountView(data: data, mode: .log(food, last: choices.lastAmounts[food.id]), day: day, slot: slot,
+                           left: left) { dismiss() }
         case .newFood(let draft, let lookup):
             FoodEditorView(data: data, draft: draft, lookup: lookup) { saved in path = [.amount(saved)] }
         case .meal(let meal):
-            SavedMealLogView(data: data, meal: meal, foods: choices.foods, day: day) { dismiss() }
+            SavedMealLogView(data: data, meal: meal, foods: choices.foods, day: day, slot: slot) { dismiss() }
         }
     }
 

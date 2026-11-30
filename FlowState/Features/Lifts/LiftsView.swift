@@ -9,10 +9,9 @@ enum LiftRoute: Hashable {
 
 /// Train's Lifts page. Between sessions: the next workout of the split, the week and recent
 /// sessions. During one: the session itself (`LiftSessionView`).
-struct LiftsView<Header: View>: View {
+struct LiftsView: View {
     let sync: HealthSync
     let data: ScreenData
-    @ViewBuilder let header: () -> Header
 
     @State private var lifts = ScreenData.Lifts.empty
     @State private var loaded = false
@@ -22,20 +21,17 @@ struct LiftsView<Header: View>: View {
     var body: some View {
         Group {
             if loaded, let active = lifts.active {
-                LiftSessionView(data: data, workout: active, lifts: lifts, header: header) { summary = $0 }
+                LiftSessionView(data: data, workout: active, lifts: lifts) { summary = $0 }
             } else {
                 ScrollViewReader { proxy in
                     List {
-                        Section { header() }
-                            .listRowBackground(Color.clear)
-                            .listRowInsets(EdgeInsets())
                         if loaded {
                             between
                         } else {
                             ProgressView().frame(maxWidth: .infinity).listRowBackground(Color.clear)
                         }
                         if let error = data.error {
-                            Section { Text(error).font(.caption).foregroundStyle(Theme.red) }
+                            Section { Text(error).font(.caption).foregroundStyle(Theme.red) }.listRowBackground(Color.clear)
                         }
                         if DemoMode.scroll == .end {
                             Color.clear.frame(height: 1).listRowBackground(Color.clear).id(DemoMode.end)
@@ -59,6 +55,7 @@ struct LiftsView<Header: View>: View {
             }
         }
         .listStyle(.insetGrouped)
+        .listGutter()
         .task(id: data.revision) {
             lifts = data.lifts()
             loaded = true
@@ -97,8 +94,9 @@ struct LiftsView<Header: View>: View {
             } header: {
                 Text("Next session")
             } footer: {
-                Text("The workout after the last one you did in your split.").foregroundStyle(Theme.text2)
+                Text("Comes after the last workout you did in your split.").foregroundStyle(Theme.text2)
             }
+            .listRowBackground(Theme.surface)
             Section {
                 Menu {
                     ForEach(lifts.splits.filter { $0.id != next.id }) { split in
@@ -110,9 +108,10 @@ struct LiftsView<Header: View>: View {
                 }
                 NavigationLink(value: LiftRoute.split) { Label("Edit split", systemImage: "list.bullet") }
             }
+            .listRowBackground(Theme.surface)
         } else {
             Section {
-                Text("No split yet. Make one to have the next workout picked for you, or start an empty session and add exercises as you go.")
+                Text("Ready to lift? Start an empty session and add exercises as you go. Or make a split, your repeating list of workouts, and FlowState picks the next one for you.")
                     .font(.system(size: 14)).foregroundStyle(Theme.text2)
                     .fixedSize(horizontal: false, vertical: true)
                 Button { start(nil) } label: { Label("Start an empty session", systemImage: "play") }
@@ -120,6 +119,7 @@ struct LiftsView<Header: View>: View {
             } header: {
                 Text("Lifts")
             }
+            .listRowBackground(Theme.surface)
         }
         week(now: now)
         recent(now: now)
@@ -148,6 +148,7 @@ struct LiftsView<Header: View>: View {
             RowView(item: RowItem("Sessions", sub: plan, value: week.target > 0 ? "\(week.sessions)/\(week.target)" : "\(week.sessions)"))
             RowView(item: RowItem("Sets", sub: "Last week \(week.lastWeekSets) by now", value: "\(week.sets)"))
         }
+        .listRowBackground(Theme.surface)
     }
 
     @ViewBuilder
@@ -168,6 +169,7 @@ struct LiftsView<Header: View>: View {
             } footer: {
                 Text("Swipe a session to delete it.").foregroundStyle(Theme.text2)
             }
+            .listRowBackground(Theme.surface)
         }
     }
 

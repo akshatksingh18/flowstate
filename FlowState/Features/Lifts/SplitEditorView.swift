@@ -38,13 +38,17 @@ struct SplitEditorView: View {
             } header: {
                 Text("Workouts")
             } footer: {
-                Text("The order sets which workout comes next. Hold and drag to reorder; swipe to delete.").foregroundStyle(Theme.text2)
+                Text(splits.isEmpty ? "A split is the list of workouts you repeat, such as Push, Pull and Legs. Add your first one."
+                    : "FlowState suggests them in this order. Hold and drag to reorder; swipe to delete.")
+                    .foregroundStyle(Theme.text2)
             }
+            .listRowBackground(Theme.surface)
             if let error = data.error {
-                Section { Text(error).font(.caption).foregroundStyle(Theme.red) }
+                Section { Text(error).font(.caption).foregroundStyle(Theme.red) }.listRowBackground(Color.clear)
             }
         }
         .listStyle(.insetGrouped)
+        .listGutter()
         .dockPage()
         .navigationTitle("Split")
         .toolbar { EditButton() }

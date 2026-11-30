@@ -23,6 +23,12 @@ final class ScreenModelTests: XCTestCase {
         XCTAssertTrue(model.drivers.isEmpty)
     }
 
+    func testWeekLoadSaysHowHardTheWeekIs() {
+        XCTAssertEqual(StrainModel.WeekLoad(thisWeek: 112, usual: 100, weeks: 4).sentence, "12% harder than usual so far.")
+        XCTAssertEqual(StrainModel.WeekLoad(thisWeek: 80, usual: 100, weeks: 4).sentence, "20% easier than usual so far.")
+        XCTAssertEqual(StrainModel.WeekLoad(thisWeek: 104, usual: 100, weeks: 4).sentence, "About as hard as usual so far.")
+    }
+
     func testStrainWeekFollowsTheChosenFirstDay() {
         let history = ScoreHistory([], calendar: calendar)
         let monday = StrainModel.week(history: history, profile: thirty, today: today, weekday: 2, calendar: calendar)

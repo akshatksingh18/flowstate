@@ -27,7 +27,7 @@ struct StrainView: View {
     @ViewBuilder
     private func content(_ model: StrainModel) -> some View {
         let summary = model.summary
-        HeroPanel(fraction: summary.fraction, tone: summary.tone, text: summary.text,
+        HeroPanel(name: "Strain", fraction: summary.fraction, tone: summary.tone, text: summary.text,
                   unit: summary.unit, title: model.headline, sub: model.explanation)
 
         if model.heartRate.count >= 2 {
@@ -36,14 +36,14 @@ struct StrainView: View {
 
         if !model.workouts.isEmpty {
             RowsPanel("Workouts", trailing: "strain",
-                      footer: "A day's strain is not the sum of its workouts: loads add, the scale doesn't.",
+                      footer: "Workouts don't simply add up: the scale gets harder to climb as the day's strain grows.",
                       items: model.workouts.map { line in
                           RowItem(line.label, sub: line.sub, value: line.strain.map { Format.number($0, digits: 1) } ?? "—",
                                   viz: AnyView(MeterBar(fraction: (line.strain ?? 0) / 21, color: Theme.strain, width: 60)))
                       })
         }
 
-        RowsPanel("Anchors", items: model.anchors.map {
+        RowsPanel("Your heart-rate levels", footer: "Strain is measured against these.", items: model.anchors.map {
             RowItem($0.label, sub: $0.sub, value: $0.value, unit: $0.unit.isEmpty ? nil : $0.unit)
         })
 
@@ -57,7 +57,7 @@ struct StrainView: View {
 
         if let load = model.weekLoad {
             Panel("This week against your usual",
-                  footer: "This week's summed load so far against the same days of your last \(load.weeks) week\(load.weeks == 1 ? "" : "s"). Load totals add; the 0–21 scale doesn't.") {
+                  footer: "\(load.sentence) Compared with the same days of your last \(load.weeks == 1 ? "week" : "\(load.weeks) weeks").") {
                 let top = max(load.thisWeek, load.usual)
                 Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 8) {
                     GridRow {
@@ -68,7 +68,7 @@ struct StrainView: View {
                     GridRow {
                         Text("Usual week").font(.system(size: 13))
                         MeterBar(fraction: load.usual / top, color: Theme.text2, width: 150, height: 8)
-                        Text("\(load.weeks)-week mean").font(.system(size: 12)).foregroundStyle(Theme.text2)
+                        Text("\(load.weeks)-week average").font(.system(size: 12)).foregroundStyle(Theme.text2)
                     }
                 }
             }
@@ -79,9 +79,9 @@ struct StrainView: View {
         var parts: [String] = []
         if !model.workoutSpans.isEmpty { parts.append("Shaded: workouts.") }
         if let quiet = model.quietHeartRate {
-            parts.append("Dashed: your quiet waking level (\(Format.number(quiet)) bpm). Only minutes above it add load.")
+            parts.append("Dashed: your heart rate when you're up but resting (\(Format.number(quiet)) bpm). Only time above it adds strain.")
         }
-        return parts.isEmpty ? "Waking heart rate, 5-minute means." : parts.joined(separator: " ")
+        return parts.isEmpty ? "Your heart rate while awake, averaged over 5 minutes." : parts.joined(separator: " ")
     }
 
     private func heartRateChart(_ model: StrainModel) -> some View {
@@ -112,7 +112,7 @@ struct StrainView: View {
                 AxisGridLine().foregroundStyle(Theme.line)
                 AxisValueLabel {
                     if let minute = value.as(Int.self) {
-                        Text(String(format: "%02d:00", minute / 60)).font(.system(size: 10)).foregroundStyle(Theme.text2)
+                        Text(String(format: "%02d:00", minute / 60)).font(.system(size: 11)).foregroundStyle(Theme.text2)
                     }
                 }
             }

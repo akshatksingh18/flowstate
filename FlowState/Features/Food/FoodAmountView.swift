@@ -21,7 +21,9 @@ struct FoodAmountView: View {
     @State private var confirmDelete = false
     @FocusState private var focused: Bool
 
-    init(data: ScreenData, mode: Mode, day: Day, left: (kcal: Double?, protein: Double?), onDone: @escaping () -> Void) {
+    /// `slot` is the meal the food goes into; without one, the meal for the time of day.
+    init(data: ScreenData, mode: Mode, day: Day, slot: MealSlot? = nil, left: (kcal: Double?, protein: Double?),
+         onDone: @escaping () -> Void) {
         self.data = data
         self.mode = mode
         shownDay = day
@@ -30,7 +32,7 @@ struct FoodAmountView: View {
         case .log(let food, let last):
             self.left = left
             _text = State(initialValue: FoodForm.text(FoodPicker.defaultAmount(food, last: last)))
-            _slot = State(initialValue: FoodPicker.slot(at: .now))
+            _slot = State(initialValue: slot ?? FoodPicker.slot(at: .now))
             _day = State(initialValue: day)
         case .edit(let entry):
             // The entry is already in the day's totals; count from before it.
@@ -97,7 +99,7 @@ struct FoodAmountView: View {
 
             Section {
                 Button(action: save) {
-                    Text(isEditing ? "Save" : "Add to \(slot.title)").font(.system(size: 16, weight: .semibold)).frame(maxWidth: .infinity)
+                    Text(isEditing ? "Save" : FoodModel.addTitle(slot)).font(.system(size: 16, weight: .semibold)).frame(maxWidth: .infinity)
                 }
                 .disabled(amount == nil)
                 if isEditing {
@@ -158,7 +160,7 @@ struct FoodAmountView: View {
         return FoodPicker.quickAmounts(food, last: last).map { value in
             if value == food.servingAmount { return (food.servingLabel.isEmpty ? "Serving" : food.servingLabel, value) }
             if value == last { return ("Last time", value) }
-            return ("Label basis", value)
+            return ("On the label", value)
         }
     }
 
@@ -203,6 +205,9 @@ struct FoodAmountView: View {
         case .log(let food, _): data.log(food, amount: amount, slot: slot, on: day)
         case .edit(let entry): data.update(entry, amount: amount, slot: slot, day: day)
         }
-        if saved { onDone() }
+        if saved {
+            Haptics.saved()
+            onDone()
+        }
     }
 }

@@ -40,6 +40,7 @@ struct TrendsView: View {
 
     @ViewBuilder
     private func content(_ model: TrendsModel) -> some View {
+        Text("Pick a number to see how it has changed.").font(.system(size: 14)).foregroundStyle(Theme.text2)
         chips
 
         Picker("Range", selection: $range) {
@@ -59,7 +60,7 @@ struct TrendsView: View {
             }
         }
 
-        Panel("Everything, same range", flush: true) {
+        Panel("Everything else", flush: true) {
             let others = TrendsModel.Metric.allCases.filter { $0 != metric }
             ForEach(others.indices, id: \.self) { index in
                 let other = model.summary(others[index], range)
@@ -86,11 +87,12 @@ struct TrendsView: View {
                         Text(item.rawValue)
                             .font(.system(size: 13, weight: .semibold))
                             .padding(.horizontal, 14)
-                            .frame(minHeight: 36)
+                            .frame(minHeight: 44)
                             .background(Capsule().fill(item == metric ? color.opacity(0.22) : Theme.surfaceHigh))
                             .foregroundStyle(item == metric ? color : Theme.text)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityAddTraits(item == metric ? .isSelected : [])
                 }
             }
         }

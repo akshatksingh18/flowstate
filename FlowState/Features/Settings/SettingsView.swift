@@ -2,7 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// Settings, opened from Today's gear: the week and goals, units, what goes to Apple Health,
-/// the barcode lookup, the encrypted backup, and this install's signing and diagnostics.
+/// the barcode lookup, vibration, the encrypted backup, and this install's signing and diagnostics.
 struct SettingsView: View {
     private enum Sheet: String, Identifiable {
         case goal, exportPassword, restorePassword, diagnostics
@@ -13,6 +13,7 @@ struct SettingsView: View {
     let data: ScreenData
 
     @AppStorage(LiftSummaryView.saveToHealthKey) private var saveLifts = false
+    @AppStorage(Haptics.key) private var haptics = true
     @Environment(\.openURL) private var openURL
     @State private var barcodeLookup = OpenFoodFacts.isAllowed()
     @State private var goal: Nutrients?
@@ -33,6 +34,7 @@ struct SettingsView: View {
                 units
                 health
                 foodLookup
+                feel
                 backup
                 install
                 if let notice { Text(notice).font(.caption).foregroundStyle(Theme.text2) }
@@ -101,9 +103,9 @@ struct SettingsView: View {
         let preferences = data.preferences
         let spread = SettingsModel.spread(preferences.spread)
         let goalText = SettingsModel.goal(goal, units: preferences.units)
-        let spreads: [(Preferences.BankSpread, String)] = [(.even, "Spread evenly"), (.whole, "Whole bank")]
+        let spreads: [(Preferences.BankSpread, String)] = [(.even, "Spread evenly"), (.whole, "All at once")]
         return Panel("Week and goals", flush: true) {
-            ChoiceRow(label: "Week starts on", sub: "Calorie bank, Strain this week, Body week blocks",
+            ChoiceRow(label: "Week starts on", sub: "For the calorie bank, Strain and Body",
                       value: SettingsModel.weekdayName(preferences.weekday),
                       options: SettingsModel.weekdays.map { ($0, SettingsModel.weekdayName($0)) },
                       selection: preferences.weekday) { day in data.setPreferences { $0.weekStart = day } }
@@ -114,7 +116,7 @@ struct SettingsView: View {
             Hairline()
             LinkRow(item: RowItem("Calorie and macro goals", sub: goalText.sub, value: goalText.value, unit: goalText.unit)) { sheet = .goal }
             Hairline()
-            ChoiceRow(label: "Sleep target", sub: "Sleep need starts here, then adds debt",
+            ChoiceRow(label: "Sleep target", sub: "How long you want to sleep on a normal night",
                       value: Format.hoursMinutes(preferences.sleepTarget),
                       options: SettingsModel.sleepTargets.map { ($0, Format.hoursMinutes(Double($0) * 60)) },
                       selection: Int((preferences.sleepTarget / 60).rounded())) { minutes in
@@ -171,6 +173,12 @@ struct SettingsView: View {
     private var foodLookup: some View {
         Panel("Food lookup", flush: true) {
             ToggleRow(label: "Barcode lookup", sub: "Open Food Facts; sends only the barcode", isOn: $barcodeLookup)
+        }
+    }
+
+    private var feel: some View {
+        Panel("This app", flush: true) {
+            ToggleRow(label: "Vibration", sub: "A tap when something saves or a rest ends", isOn: $haptics)
         }
     }
 

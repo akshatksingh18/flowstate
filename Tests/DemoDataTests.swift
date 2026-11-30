@@ -16,7 +16,16 @@ final class DemoDataTests: XCTestCase {
         XCTAssertFalse(DemoMode.opensLifts)
         XCTAssertNil(DemoMode.page)
         XCTAssertNil(DemoMode.scroll)
+        XCTAssertFalse(DemoMode.isEmpty)
         XCTAssertEqual(DemoMode.preferences, Preferences())
+    }
+
+    func testStartSessionLogsTwoSets() throws {
+        let container = try DemoData.makeContainer(today: today, now: now, calendar: calendar)
+        try DemoData.startSession(container.mainContext, now: now)
+        let active = try XCTUnwrap(LiftLog(context: container.mainContext).active())
+        XCTAssertEqual(active.setCount, 2)
+        XCTAssertFalse(active.exercises.isEmpty)
     }
 
     func testSeedScoresEveryDayAndStopsAtNow() throws {

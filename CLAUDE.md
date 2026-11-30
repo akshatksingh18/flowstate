@@ -16,7 +16,8 @@ from Today's gear and holds the backup export and restore; 0.11.0 (build 11) Tod
 records and milestones; 0.11.1 (build 12) page ends that scroll clear of the dock; 0.12.0 (build 13) Today's
 calorie line; 0.12.1 (build 14) Sleep's stage timeline; 0.12.2
 (build 15) room for the last date on charts; 0.13.0 (build 16) distance and energy units; 0.13.1 (build 17)
-Diagnostics keeps the Health answers after a relaunch. Build 16 is installed (Impactor, HealthKit
+Diagnostics keeps the Health answers after a relaunch; 0.14.0 (build 18) food logged into each
+meal, plainer wording, friendlier empty pages, vibrations. Build 16 is installed (Impactor, HealthKit
 granted). The phase 1 gate waits on the Watch (todo.md).
 
 ## Files

@@ -129,6 +129,8 @@ struct RowView: View {
 
 /// A score's big ring with its headline and explanation, at the top of a score page.
 struct HeroPanel: View {
+    /// The score's name, read before the value by VoiceOver.
+    let name: String
     let fraction: Double
     let tone: Tone
     let text: String
@@ -139,7 +141,7 @@ struct HeroPanel: View {
     var body: some View {
         Panel {
             VStack(spacing: 10) {
-                ScoreRing(fraction: fraction, color: Theme.color(tone), size: 150, text: text, sub: unit)
+                ScoreRing(fraction: fraction, color: Theme.color(tone), size: 150, text: text, sub: unit, name: name)
                 Text(title).font(.system(size: 17, weight: .semibold)).multilineTextAlignment(.center)
                 Text(sub).font(.system(size: 13.5)).foregroundStyle(Theme.text2).multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)

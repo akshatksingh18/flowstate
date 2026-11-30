@@ -18,8 +18,8 @@ enum SettingsModel {
 
     static func spread(_ spread: Preferences.BankSpread) -> (value: String, sub: String) {
         switch spread {
-        case .even: ("Spread evenly", "Or: the whole bank available on any day")
-        case .whole: ("Whole bank", "Or: shared evenly over the days left")
+        case .even: ("Spread evenly", "What you save is shared over the days left")
+        case .whole: ("All at once", "What you save is ready to use the next day")
         }
     }
 
