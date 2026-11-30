@@ -72,8 +72,8 @@ accepted mockup ideas.
   week's first day (Monday by default) and sleep target read from stored preferences (commit
   `ae01d22`, run `46277846218`, 131 tests green, artifact `flowstate-ipa-14`).
 - [ ] With the Watch: the four screens read right on the phone (rings, charts, waiting states).
-- [ ] Today's records and milestones and streaks: built after the Workouts, Lifts and Food
-  screens that feed them.
+- [ ] Today's streaks, records and milestones in 0.11.0 ([architecture.md](architecture.md#design)):
+  CI run and tests pending.
 - [x] Workouts in 0.6.0 (Train tab): this week's and earlier workouts with strain, each one's
   route line, stats, km splits, heart-rate zones and fastest 5 km; bests (5 km, longest run,
   runs this month) and pace at the same heart rate ([architecture.md](architecture.md#workouts))

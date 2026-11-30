@@ -16,6 +16,8 @@ struct BeatSeries: Equatable {
 struct WorkoutRecord: Equatable, Codable {
     /// `HKWorkoutActivityType.running`.
     static let running: UInt = 37
+    /// `HKWorkoutActivityType.walking`.
+    static let walking: UInt = 52
 
     /// `HKWorkoutActivityType` raw value.
     let activity: UInt

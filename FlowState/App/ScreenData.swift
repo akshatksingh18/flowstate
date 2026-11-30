@@ -37,6 +37,11 @@ final class ScreenData {
                          maintenance: diary.maintenance?.value?.total, bank: diary.bank)
     }
 
+    /// The days with food logged, for Today's food streak.
+    func foodDays() -> Set<Day> {
+        read("The food log") { try FoodLog(context: $0).loggedDays() } ?? []
+    }
+
     /// One day's diary for the Food page, with the week's bank as of that day.
     func diary(on day: Day, profile: Profile, history: [DailyInputs], calendar: Calendar = .current) -> FoodDiary {
         guard let container else { return .empty(day) }

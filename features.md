@@ -34,8 +34,9 @@ Accepted scope for the first daily-use build; what is built so far is the status
 Accepted with the design ([architecture.md](architecture.md#design)); each is built with its
 screen.
 
-- **Today:** eaten, goal and maintenance estimate (and Apple's burn) on one line; records and
-  milestones (bests, distance and streak goals as rings).
+- **Today:** eaten, goal and maintenance estimate (and Apple's burn) on one line; streaks and
+  goals as bars (food logged, bedtime, lift sessions this week); records and milestones as rings
+  (bests, distance and night goals).
 - **Strain:** this week's summed load against the 4-week weekly mean.
 - **Workouts:** easy-run pace at the same heart rate, weekly, as a fitness trend.
 - **Food:** protein left for dinner, with saved meals that fit.

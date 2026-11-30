@@ -26,8 +26,10 @@ Accepted by Akshat from the phase 3 mockups (the "Accepted" look in
 - **Panels:** WHOOP's idea: 26 pt continuous corners, a hairline edge and a faint top light.
 - **Colour mesh background:** soft emerald and periwinkle washes, Akshat's pick and the one
   exception to the no-gradient rule; everything else is flat.
-- **Today, stacked:** Recovery, Strain and Sleep rings first, then Watch tiles, food, workouts and
-  streaks. Scores are rings everywhere.
+- **Today, stacked:** Recovery, Strain and Sleep rings first, then Watch tiles, food, workouts,
+  streak bars (food days, bedtime within 30 min of the usual onset, lift sessions against the
+  split) and milestone rings (longest run, lift record, nights tracked, 100 km run-and-walk
+  month, green week, runs this month). Scores are rings everywhere.
 - **Type:** SF Pro for text; SF Mono with tabular figures for numbers and page titles.
 - **Floating dock tab bar:** Today · Train (a Workouts/Lifts switch) · Food · Body · Trends.
 
@@ -42,13 +44,13 @@ Accepted by Akshat from the phase 3 mockups (the "Accepted" look in
 | Food diary, My foods, saved meals, goals | FlowState | Written to Apple Health as dietary energy and macros (accepted) |
 | Body weight | FlowState | Written to Apple Health (accepted) |
 | Measurements, progress photos | FlowState | Stay in the app |
-| Lift log (sets, reps, load, rest) | FlowState | A finished session is saved to Health as a strength workout only when the finish summary's switch is on (accepted) |
+| Lift log (sets, reps, load, rest) | FlowState | A finished session goes to Health as a strength workout when the finish switch is on (accepted) |
 | Daily inputs (one digest per day of the Health values the scores use) | FlowState | Computed, versioned, recomputable from Health |
 | Recovery, Strain, Sleep scores and maintenance estimate | FlowState | Computed on the fly from the stored digests ([Scores](#scores)) |
 | Date of birth, biological sex, height | Apple Health | Read only, for Strain, Sleep need and BMR |
 
-- **Scores are our own** (accepted). Apple shows raw measurements plus its own Readiness, Sleep
-  Score, Training Load and Vitals, but none of those are exposed to apps
+- **Scores are our own** (accepted). Apple's Readiness, Sleep Score, Training Load and Vitals
+  aren't exposed to apps
   ([research](research/healthkit-data.md#what-apple-keeps-to-itself)). Ours are computed from the raw
   data, each with its inputs visible.
 - **Starts empty** (accepted). No WHOOP history, food or body data is imported.
@@ -60,7 +62,7 @@ Accepted by Akshat from the phase 3 mockups (the "Accepted" look in
 - A container doesn't survive uninstall and free signing makes reinstalls likely: the encrypted
   Files export comes before daily use, with an expiry warning and a cached known-good IPA.
 - Ship only the capabilities the signing profile grants; check the payload before every install.
-- Background delivery is a bounded opportunity: the foreground refresh always catches up alone.
+- Background delivery is bounded: the foreground refresh always catches up alone.
 
 ## Code map
 
@@ -101,7 +103,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Owned data the screens read (preferences, a day's food diary and the week's bank, the weight, body tracking with the food log's prediction, Trends' weigh-ins and food energy); the week's first day, sleep target, bank spread, units, the Health write switches; export and restore from Settings | `App/ScreenData.swift`, `Store/Preferences.swift` |
 | Colours, type, panels, rings, meters, charts, number and time wording | `Features/Design/` (`Theme`, `Tone`, `Panel`, `Ring`, `Charts`, `Format`) |
 | Tabs and the floating dock | `Features/Root/` |
-| A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Today, Recovery, Strain, Sleep, Food, Body, Trends; Train holds the Workouts/Lifts switch, `TrainView`, and Workouts with its detail page) |
+| A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Today, with `StreaksModel`, Recovery, Strain, Sleep, Food, Body, Trends; Train holds the Workouts/Lifts switch, `TrainView`, and Workouts with its detail page) |
 | The add-food sheets: search, amount, new food, goal, saved meal, a meal's items, the barcode camera | `Features/Food/` (`FoodAddView`, `FoodAmountView`, `FoodEditorView`, `GoalEditorView`, `SavedMealLogView`, `FoodEntriesView`, `BarcodeScanView`) |
 | The lift screens: between sessions, the session, adding an exercise, the split, the finish summary; their wording; the rest alert | `Features/Lifts/` (`LiftsView`, `LiftSessionView`, `AddExerciseView`, `SplitEditorView`, `SplitWorkoutView`, `LiftSummaryView`, `LiftText`, `RestAlerts`) |
 | The Body sheets and pages: weigh-in, the weigh-in list, tape, the body goal, the progress camera and its capture session, comparing photos, photo thumbnails | `Features/Body/` (`WeighInView`, `WeighInsView`, `MeasurementsView`, `BodyGoalView`, `ProgressCameraView`, `PhotoCamera`, `PhotoCompareView`, `PhotoThumbnail`) |
@@ -118,10 +120,9 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
   written after every save, on unlock and when the app opens, only for types Akshat allowed.
   Each sample carries the sync ID `flowstate.<kind>.<uuid>.<field>` and the value's revision; an
   edit replaces the value's samples, a deletion leaves a tombstone until Health confirms the
-  removal. Only FlowState's own samples are ever deleted. Measurements and photos stay in the
-  app. A lift session reaches Health only as a strength workout (its start and end, saved by
-  `HKWorkoutBuilder` when the session finishes with the switch on); its sets stay in the app,
-  and deleting the session leaves that workout in Health. Settings can turn the food and weight writes
+  removal. Only FlowState's own samples are ever deleted. A lift session reaches Health only as
+  a strength workout (start and end, via `HKWorkoutBuilder`); its sets stay in the app, and
+  deleting the session leaves that workout in Health. Settings can turn the food and weight writes
   off (on by default): Health keeps what it holds, deletions still follow, and turning one back
   on catches up.
 - **Barcode lookup** (Open Food Facts): off until Akshat allows it, asked at the first scan
@@ -136,9 +137,9 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
   sleep, workouts, heartbeat series, HRV, resting HR, respiration, wrist temperature and SpO2;
   hourly for heart rate, steps, distance, energy and exercise). A sync asks anchored queries
   what changed since a fixed start (35 days before the first sync), reads the Health profile,
-  recomputes each affected day and saves
-  the anchors only after those days are saved. A deletion recomputes the last 14 days. Opening
-  the app or unlocking the phone always syncs today and yesterday; a locked phone waits.
+  recomputes each affected day, and only then saves the anchors. A deletion recomputes the last
+  14 days. Opening the app or unlocking the phone always syncs today and yesterday; a locked
+  phone waits.
 - **A day** is the calendar day; it reads from noon the day before. Its main sleep is the longest
   session ending that day (asleep samples over 2 h apart split sessions), from Watch samples
   when the session has any, overlaps counted once; the rest are naps. Overnight values come only

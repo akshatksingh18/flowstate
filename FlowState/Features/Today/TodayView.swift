@@ -1,11 +1,13 @@
 import SwiftUI
 
-/// Today: the three scores, what they still need, the Watch's latest values, food and workouts.
+/// Today: the three scores, what they still need, the Watch's latest values, food, workouts,
+/// streaks and goals, and records and milestones.
 struct TodayView: View {
     let sync: HealthSync
     let data: ScreenData
 
     @State private var model: TodayModel?
+    @State private var streaks: StreaksModel?
     @State private var showsSettings = DemoMode.opensSettings
 
     var body: some View {
@@ -18,6 +20,10 @@ struct TodayView: View {
                         watch(model)
                         food(model.food)
                         if !model.workouts.isEmpty { workouts(model) }
+                        if let streaks {
+                            streakPanel(streaks)
+                            if !streaks.milestones.isEmpty { milestonePanel(streaks.milestones) }
+                        }
                     } else {
                         ProgressView().frame(maxWidth: .infinity).padding(.top, 80)
                     }
@@ -54,6 +60,11 @@ struct TodayView: View {
         model = TodayModel.make(
             history: sync.history, profile: sync.profile, today: today,
             sleepTarget: data.preferences.sleepTarget, food: data.food(on: today, profile: sync.profile, history: sync.history)
+        )
+        let lifts = data.lifts()
+        streaks = StreaksModel.make(
+            history: sync.history, foodDays: data.foodDays(), finishedLifts: lifts.finished, splitCount: lifts.splits.count,
+            today: today, weekday: data.preferences.weekday
         )
     }
 
@@ -158,6 +169,32 @@ struct TodayView: View {
             }
         }
         .padding(.top, 4)
+    }
+
+    private func streakPanel(_ streaks: StreaksModel) -> some View {
+        RowsPanel("Streaks and goals", items: streaks.streaks.map { streak in
+            RowItem(streak.label, sub: streak.sub, value: streak.value,
+                    viz: AnyView(MeterBar(fraction: streak.fraction, color: Theme.accent)))
+        })
+    }
+
+    private func milestonePanel(_ milestones: [StreaksModel.Milestone]) -> some View {
+        Panel("Records and milestones", footer: "Full ring: reached. Grey ring: progress towards the next one.") {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: 3), spacing: 14) {
+                ForEach(milestones.indices, id: \.self) { index in
+                    let milestone = milestones[index]
+                    VStack(spacing: 5) {
+                        ScoreRing(fraction: milestone.fraction, color: milestone.reached ? Theme.accent : Theme.text2,
+                                  size: 58, text: milestone.value)
+                        Text(milestone.label).font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(milestone.sub).font(.system(size: 11)).foregroundStyle(Theme.text2).lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
     }
 
     private func workouts(_ model: TodayModel) -> some View {

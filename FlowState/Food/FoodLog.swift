@@ -57,6 +57,11 @@ struct FoodLog {
                                                  end: day.adding(days: 1, calendar: calendar).start(calendar: calendar)))
     }
 
+    /// Every day with at least one entry, for the food streak.
+    func loggedDays() throws -> Set<Day> {
+        Set(try entriesStore.all().map(\.day))
+    }
+
     func totals(on day: Day) throws -> NutrientTotals {
         NutrientTotals(try entries(on: day).map(\.nutrients))
     }
