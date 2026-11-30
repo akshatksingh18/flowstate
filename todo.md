@@ -36,8 +36,8 @@ Developer membership; the question is which free signer enables it on the App ID
   with saved meals and goals, Open Food Facts lookup, lift log and progress, body weight,
   measurements, photos and goal phases, Health write-back for food and weight, backup format 2
   (commit `dcd6b62`, run `46216532080`, 86 tests green, artifact `flowstate-ipa-4`).
-- [x] Encrypted export/restore engine, tested; its Files picker comes with the designed Settings
-  screen (phase 3), before any daily-use install.
+- [x] Encrypted export/restore engine, tested; Settings exports to and restores from Files
+  (0.10.0).
 - [ ] Install 0.2.0 with Impactor and allow the new Health types ([setup.md](setup.md#probe-test)).
 - [ ] With the Watch: real nights fill the daily inputs; sleep totals match Apple's Health app
   and overnight RMSSD is plausible next to Apple's SDNN.
@@ -54,8 +54,8 @@ Developer membership; the question is which free signer enables it on the App ID
 - [x] Design accepted: the "Accepted" look in the mockups (the default), recorded in
   [architecture.md](architecture.md#design); seven idea cards and the weekly calorie bank
   joined the scope ([features.md](features.md#added-from-the-mockups)).
-- [ ] Settings page mocked (week start, calorie bank spread, goals, sleep target, units, Health
-  writes, barcode lookup, backup, signing, diagnostics); waits on Akshat's review.
+- [x] Settings page mocked (week start, calorie bank spread, goals, sleep target, units, Health
+  writes, barcode lookup, backup, signing, diagnostics) and accepted.
 
 ## 4. Features, in order
 
@@ -96,6 +96,11 @@ accepted mockup ideas.
 - [x] Trends in 0.9.0, the accepted phase 3 page ([architecture.md](architecture.md#trends))
   (commit `6e3331a`, run `46296162786`, 193 tests green, artifact `flowstate-ipa-20`).
 
+- [ ] Settings in 0.10.0 ([architecture.md](architecture.md#settings)): CI run, tests and the
+  settings screenshot pending.
+- [ ] On the phone: export a backup to Files and restore it into the app; the Health switches
+  stop and resume writes.
+
 ## 5. Daily use
 
 - [ ] Phone checks per feature, the seven-day refresh, restore from export, then WHOOP's slot is
@@ -103,4 +108,4 @@ accepted mockup ideas.
 
 ## Open decisions
 
-- None beyond the Settings review above.
+- None.

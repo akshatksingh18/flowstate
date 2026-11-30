@@ -50,7 +50,7 @@ struct WeighInsView: View {
         }
         .task(id: data.revision) {
             readings = data.weighIns()
-            sections = BodyModel.weighIns(readings, today: Day(.now), weekday: data.preferences.weekday)
+            sections = BodyModel.weighIns(readings, today: Day(.now), weekday: data.preferences.weekday, unit: data.preferences.massUnit)
         }
         .sheet(item: $correcting) { reading in
             WeighInView(data: data, last: nil, correcting: reading) { correcting = nil }

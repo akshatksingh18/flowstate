@@ -54,8 +54,12 @@ final class HealthWriteBack {
         }
         do {
             let removed = try await removeTombstoned(context)
-            // A new HealthWritable kind is added to this list.
-            let written = try await write(FoodEntry.self, context) + write(WeightReading.self, context)
+            // A new HealthWritable kind is added to this list. Settings can turn either off; what is
+            // already in Health stays, and deletes still follow.
+            let preferences = try Preferences.load(context)
+            var written = 0
+            if preferences.writesFood { written += try await write(FoodEntry.self, context) }
+            if preferences.writesWeight { written += try await write(WeightReading.self, context) }
             if removed + written > 0 {
                 status = "Wrote \(written), removed \(removed) at \(Date.now.formatted(date: .omitted, time: .shortened))"
             }

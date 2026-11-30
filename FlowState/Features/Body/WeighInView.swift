@@ -19,7 +19,8 @@ struct WeighInView: View {
         self.correcting = correcting
         self.onDone = onDone
         let start = correcting ?? last
-        let unit = start?.enteredUnit ?? .kg
+        // A correction keeps the unit it was weighed in; a new weigh-in starts in the chosen unit.
+        let unit = correcting?.enteredUnit ?? data.preferences.massUnit ?? last?.enteredUnit ?? .kg
         _unit = State(initialValue: unit)
         _text = State(initialValue: start.map { FoodForm.text(unit.value(fromKilograms: $0.kilograms)) } ?? "")
     }

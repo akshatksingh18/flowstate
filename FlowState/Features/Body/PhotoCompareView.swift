@@ -6,6 +6,8 @@ struct PhotoCompareView: View {
     /// Oldest first.
     let photos: [ProgressPhoto]
     let readings: [WeightReading]
+    /// The unit chosen in Settings; nil uses the latest weigh-in's.
+    var unit: MassUnit?
 
     @State private var pose: PhotoPose = .front
     @State private var before: Day?
@@ -74,7 +76,7 @@ struct PhotoCompareView: View {
         guard let day else { return "—" }
         let date = Format.shortDate(day)
         guard let mean = BodyProgress.sevenDayMean(readings, endingOn: day)?.kilograms else { return date }
-        let unit = BodyProgress.displayUnit(readings)
+        let unit = BodyProgress.displayUnit(readings, preferred: self.unit)
         return "\(date) · \(BodyModel.weight(mean, unit)) \(unit.rawValue)"
     }
 

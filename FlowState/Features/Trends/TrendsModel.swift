@@ -56,9 +56,9 @@ struct TrendsModel: Equatable {
     let series: [Metric: [DayValue]]
 
     static func make(history inputs: [DailyInputs], readings: [WeightReading], eaten: [Day: Double], profile: Profile,
-                     today: Day, calendar: Calendar = .current) -> TrendsModel {
+                     today: Day, unit preferred: MassUnit? = nil, calendar: Calendar = .current) -> TrendsModel {
         let history = ScoreHistory(inputs, calendar: calendar)
-        let unit = BodyProgress.displayUnit(readings)
+        let unit = BodyProgress.displayUnit(readings, preferred: preferred)
         let first = today.adding(days: -(days - 1), calendar: calendar)
         let span = (0..<days).map { first.adding(days: $0, calendar: calendar) }
 

@@ -18,7 +18,7 @@ struct BodyGoalView: View {
         self.data = data
         self.records = records
         self.onDone = onDone
-        let unit = BodyProgress.displayUnit(records.readings)
+        let unit = BodyProgress.displayUnit(records.readings, preferred: data.preferences.massUnit)
         self.unit = unit
         let current = BodyProgress.phase(on: Day(.now), in: records.phases)
         _phase = State(initialValue: current?.phase ?? .cut)

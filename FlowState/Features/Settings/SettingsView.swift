@@ -1,0 +1,396 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// Settings, opened from Today's gear: the week and goals, units, what goes to Apple Health,
+/// the barcode lookup, the encrypted backup, and this install's signing and diagnostics.
+struct SettingsView: View {
+    private enum Sheet: String, Identifiable {
+        case goal, exportPassword, restorePassword, diagnostics
+        var id: String { rawValue }
+    }
+
+    let sync: HealthSync
+    let data: ScreenData
+
+    @AppStorage(LiftSummaryView.saveToHealthKey) private var saveLifts = false
+    @Environment(\.openURL) private var openURL
+    @State private var barcodeLookup = OpenFoodFacts.isAllowed()
+    @State private var goal: Nutrients?
+    @State private var sheet: Sheet?
+    @State private var exportFile: BackupDocument?
+    @State private var exporting = false
+    @State private var importing = false
+    @State private var restoreFile: Data?
+    @State private var lastExport = Backup.lastExport()
+    @State private var notice: String?
+    @State private var working = false
+    private let profile = ProvisioningProfile.installed()
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                weekAndGoals
+                units
+                health
+                foodLookup
+                backup
+                install
+                if let notice { Text(notice).font(.caption).foregroundStyle(Theme.text2) }
+                if let error = data.error { Text(error).font(.caption).foregroundStyle(Theme.red) }
+            }
+            .padding(.horizontal, Theme.gutter)
+            .padding(.bottom, 24)
+        }
+        .flowPage()
+        .navigationTitle("Settings")
+        .navigationBarTitleDisplayMode(.inline)
+        .task(id: data.revision) { goal = data.goal(on: Day(.now)) }
+        .onChange(of: barcodeLookup) { _, allowed in OpenFoodFacts.setAllowed(allowed) }
+        .sheet(item: $sheet) { sheet in
+            if sheet == .diagnostics {
+                ProbeView(probe: HealthProbe.shared, sync: sync, storeError: AppStore.error)
+            } else {
+                NavigationStack {
+                    switch sheet {
+                    case .goal:
+                        GoalEditorView(data: data, current: goal, maintenance: nil) { self.sheet = nil }
+                    case .exportPassword:
+                        ExportPasswordView(working: working, error: data.error, onCancel: { self.sheet = nil }, onExport: export)
+                    case .restorePassword, .diagnostics:
+                        RestorePasswordView(working: working, error: data.error, onCancel: cancelRestore, onRestore: restore)
+                    }
+                }
+            }
+        }
+        .fileExporter(isPresented: $exporting, document: exportFile, contentType: .data,
+                      defaultFilename: Backup.fileName()) { result in
+            exportFile = nil
+            switch result {
+            case .success:
+                Backup.recordExport()
+                lastExport = Backup.lastExport()
+                notice = "Backup saved. Keep the password somewhere safe; without it the file can't be opened."
+            case let .failure(error):
+                data.report("The backup wasn't saved: \(error.localizedDescription)")
+            }
+        }
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
+            switch result {
+            case let .success(url):
+                let scoped = url.startAccessingSecurityScopedResource()
+                defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+                do {
+                    restoreFile = try Data(contentsOf: url)
+                    Task {
+                        // The password sheet opens once the file picker has gone.
+                        try? await Task.sleep(for: .milliseconds(450))
+                        sheet = .restorePassword
+                    }
+                } catch {
+                    data.report("That file couldn't be read: \(error.localizedDescription)")
+                }
+            case let .failure(error):
+                data.report("No file was opened: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    // MARK: Sections
+
+    private var weekAndGoals: some View {
+        let preferences = data.preferences
+        let spread = SettingsModel.spread(preferences.spread)
+        let goalText = SettingsModel.goal(goal)
+        let spreads: [(Preferences.BankSpread, String)] = [(.even, "Spread evenly"), (.whole, "Whole bank")]
+        return Panel("Week and goals", flush: true) {
+            ChoiceRow(label: "Week starts on", sub: "Calorie bank, Strain this week, Body week blocks",
+                      value: SettingsModel.weekdayName(preferences.weekday),
+                      options: SettingsModel.weekdays.map { ($0, SettingsModel.weekdayName($0)) },
+                      selection: preferences.weekday) { day in data.setPreferences { $0.weekStart = day } }
+            Hairline()
+            ChoiceRow(label: "Calorie bank", sub: spread.sub, value: spread.value,
+                      options: spreads,
+                      selection: preferences.spread) { choice in data.setPreferences { $0.bankSpread = choice } }
+            Hairline()
+            LinkRow(item: RowItem("Calorie and macro goals", sub: goalText.sub, value: goalText.value, unit: goalText.unit)) { sheet = .goal }
+            Hairline()
+            ChoiceRow(label: "Sleep target", sub: "Sleep need starts here, then adds debt",
+                      value: Format.hoursMinutes(preferences.sleepTarget),
+                      options: SettingsModel.sleepTargets.map { ($0, Format.hoursMinutes(Double($0) * 60)) },
+                      selection: Int((preferences.sleepTarget / 60).rounded())) { minutes in
+                data.setPreferences { $0.sleepTargetMinutes = minutes }
+            }
+        }
+    }
+
+    private var units: some View {
+        let preferences = data.preferences
+        let weights: [(String?, String)] = [(nil, "As weighed"), ("kg", "kg"), ("lb", "lb")]
+        return Panel("Units", footer: "Only what you see and type changes; saved values convert. Height and age come from Apple Health.",
+                     flush: true) {
+            ChoiceRow(label: "Weight", sub: "As weighed shows each weigh-in in the unit it was typed in",
+                      value: SettingsModel.weightUnit(preferences.massUnit),
+                      options: weights,
+                      selection: preferences.massUnit?.rawValue) { unit in data.setPreferences { $0.weightUnit = unit } }
+            Hairline()
+            ChoiceRow(label: "Measurements", sub: "Tape sites on Body", value: preferences.length.rawValue,
+                      options: Preferences.LengthUnit.allCases.map { ($0, $0.rawValue) },
+                      selection: preferences.length) { unit in data.setPreferences { $0.lengthUnit = unit } }
+        }
+    }
+
+    private var health: some View {
+        let preferences = data.preferences
+        return Panel("Apple Health", footer: "Turning a switch off keeps what is already in Health; turning it back on writes what was logged meanwhile.",
+                     flush: true) {
+            LinkRow(item: RowItem("Health access", sub: "Opens the Health app; FlowState's access is under your profile, Apps")) {
+                guard let url = URL(string: "x-apple-health://") else { return }
+                openURL(url) { opened in
+                    if !opened { data.report("The Health app didn't open. Find FlowState in it under your profile, Apps.") }
+                }
+            }
+            Hairline()
+            ToggleRow(label: "Write food to Health", sub: "Energy, protein, carbs, fat, fibre",
+                      isOn: Binding(get: { preferences.writesFood }, set: { on in data.setPreferences { $0.writeFoodToHealth = on } }))
+            Hairline()
+            ToggleRow(label: "Write weight to Health", sub: "Each weigh-in as body mass",
+                      isOn: Binding(get: { preferences.writesWeight }, set: { on in data.setPreferences { $0.writeWeightToHealth = on } }))
+            Hairline()
+            ToggleRow(label: "Save lift sessions as workouts", sub: "Strength workouts in Health, or app only", isOn: $saveLifts)
+        }
+    }
+
+    private var foodLookup: some View {
+        Panel("Food lookup", flush: true) {
+            ToggleRow(label: "Barcode lookup", sub: "Open Food Facts; sends only the barcode", isOn: $barcodeLookup)
+        }
+    }
+
+    private var backup: some View {
+        Panel("Backup", footer: "Encrypted with your password. FlowState can't recover a forgotten one.", flush: true) {
+            LinkRow(item: RowItem("Export encrypted backup", sub: SettingsModel.exportSub(lastExport: lastExport))) {
+                notice = nil
+                sheet = .exportPassword
+            }
+            Hairline()
+            LinkRow(item: RowItem("Restore from a backup", sub: "Replaces everything on this iPhone")) {
+                notice = nil
+                importing = true
+            }
+        }
+    }
+
+    private var install: some View {
+        let daysLeft = profile?.daysLeft(now: .now)
+        let signing = SettingsModel.signing(daysLeft: daysLeft)
+        return Panel("This install", flush: true) {
+            HStack(spacing: 10) {
+                RowView(item: RowItem("Signing", sub: SettingsModel.signingSub(daysLeft: daysLeft), value: signing.value))
+                Circle().fill(Theme.color(signing.tone)).frame(width: 8, height: 8)
+            }
+            Hairline()
+            RowView(item: RowItem("Version", value: Bundle.main.versionString))
+            Hairline()
+            LinkRow(item: RowItem("Diagnostics", sub: "The probe: signing, Health reads, sync")) { sheet = .diagnostics }
+        }
+    }
+
+    // MARK: Backup
+
+    private func export(_ password: String) {
+        working = true
+        Task {
+            // Lets the sheet show its spinner before the key derivation holds the main thread.
+            try? await Task.sleep(for: .milliseconds(80))
+            let file = data.exportBackup(passphrase: password)
+            working = false
+            sheet = nil
+            guard let file else { return }
+            exportFile = BackupDocument(data: file)
+            // The exporter opens once the sheet has gone.
+            try? await Task.sleep(for: .milliseconds(450))
+            exporting = true
+        }
+    }
+
+    private func restore(_ password: String) {
+        guard let file = restoreFile else { return }
+        working = true
+        Task {
+            try? await Task.sleep(for: .milliseconds(80))
+            let summary = data.restoreBackup(file, passphrase: password)
+            working = false
+            guard let summary else { return }
+            restoreFile = nil
+            sheet = nil
+            notice = SettingsModel.restored(summary)
+            await sync.sync(reason: "restored a backup")
+        }
+    }
+
+    private func cancelRestore() {
+        restoreFile = nil
+        sheet = nil
+    }
+}
+
+/// The backup file handed to Files.
+struct BackupDocument: FileDocument {
+    static let readableContentTypes: [UTType] = [.data]
+    let data: Data
+
+    init(data: Data) {
+        self.data = data
+    }
+
+    init(configuration: ReadConfiguration) throws {
+        data = configuration.file.regularFileContents ?? Data()
+    }
+
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+        FileWrapper(regularFileWithContents: data)
+    }
+}
+
+// MARK: Rows
+
+private struct Hairline: View {
+    var body: some View { Rectangle().fill(Theme.line).frame(height: 1) }
+}
+
+/// A row that opens something, with a chevron.
+private struct LinkRow: View {
+    let item: RowItem
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                RowView(item: item)
+                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text2)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// A row whose value is chosen from a short menu.
+private struct ChoiceRow<Value: Hashable>: View {
+    let label: String
+    let sub: String
+    let value: String
+    let options: [(Value, String)]
+    let selection: Value
+    let choose: (Value) -> Void
+
+    var body: some View {
+        Menu {
+            Picker(label, selection: Binding(get: { selection }, set: choose)) {
+                ForEach(options.indices, id: \.self) { index in Text(options[index].1).tag(options[index].0) }
+            }
+        } label: {
+            HStack(spacing: 10) {
+                RowView(item: RowItem(label, sub: sub, value: value))
+                Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.text2)
+            }
+            .foregroundStyle(Theme.text)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct ToggleRow: View {
+    let label: String
+    let sub: String
+    @Binding var isOn: Bool
+
+    var body: some View {
+        Toggle(isOn: $isOn) {
+            RowView(item: RowItem(label, sub: sub))
+        }
+        .tint(Theme.accent)
+    }
+}
+
+/// The export password, typed twice.
+private struct ExportPasswordView: View {
+    let working: Bool
+    let error: String?
+    let onCancel: () -> Void
+    let onExport: (String) -> Void
+
+    @State private var password = ""
+    @State private var confirm = ""
+
+    var body: some View {
+        let problem = SettingsModel.passwordProblem(password, confirm: confirm)
+        Form {
+            Section {
+                SecureField("Password", text: $password).textContentType(.newPassword)
+                SecureField("Again", text: $confirm).textContentType(.newPassword)
+            } footer: {
+                Text(password.isEmpty ? "Everything FlowState owns, encrypted. You'll choose where in Files to save it." : problem ?? "Ready.")
+                    .foregroundStyle(problem == nil || password.isEmpty ? Theme.text2 : Theme.red)
+            }
+            .listRowBackground(Theme.surface)
+            if working {
+                HStack { ProgressView(); Text("Encrypting…").foregroundStyle(Theme.text2) }.listRowBackground(Color.clear)
+            }
+            if let error {
+                Text(error).font(.caption).foregroundStyle(Theme.red).listRowBackground(Color.clear)
+            }
+        }
+        .flowPage()
+        .navigationTitle("Export backup")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onCancel).disabled(working) }
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Export") { onExport(password) }.disabled(problem != nil || working)
+            }
+        }
+    }
+}
+
+/// The restore's password and its warning; the button is the confirmation.
+private struct RestorePasswordView: View {
+    let working: Bool
+    let error: String?
+    let onCancel: () -> Void
+    let onRestore: (String) -> Void
+
+    @State private var password = ""
+
+    var body: some View {
+        Form {
+            Section {
+                SecureField("Backup password", text: $password).textContentType(.password)
+            } footer: {
+                Text("Everything on this iPhone is replaced by the backup: food, lifts, body, goals and settings. A wrong password changes nothing.")
+                    .foregroundStyle(Theme.text2)
+            }
+            .listRowBackground(Theme.surface)
+            Section {
+                Button(role: .destructive) { onRestore(password) } label: {
+                    HStack {
+                        Text("Replace everything")
+                        if working { Spacer(); ProgressView() }
+                    }
+                }
+                .disabled(password.isEmpty || working)
+            }
+            .listRowBackground(Theme.surface)
+            if let error {
+                Text(error).font(.caption).foregroundStyle(Theme.red).listRowBackground(Color.clear)
+            }
+        }
+        .flowPage()
+        .navigationTitle("Restore backup")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onCancel).disabled(working) }
+        }
+    }
+}

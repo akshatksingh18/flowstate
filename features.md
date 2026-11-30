@@ -24,8 +24,10 @@ Accepted scope for the first daily-use build; what is built so far is the status
 - **Trends:** each metric over 7 days, 30 days and 3 months
   ([architecture.md](architecture.md#trends)).
 - **Settings** (Akshat's request), opened from Today: the week's first day (Monday by default),
-  used by the calorie bank, Strain's week and Body's week blocks, and his other preferences.
-  The proposed list is the mockups' Settings page (open in [todo.md](todo.md#open-decisions)).
+  used by the calorie bank, Strain's week and Body's week blocks, the bank's spread, goals, sleep
+  target, weight and tape units, the Health write switches, barcode lookup, encrypted backup and
+  restore, signing and diagnostics ([architecture.md](architecture.md#settings)). Distance and
+  energy units are out until asked for.
 
 ## Added from the mockups
 

@@ -43,10 +43,11 @@ struct BodyView: View {
                 let today = Day(.now)
                 let loaded = data.body(on: today, profile: sync.profile, history: sync.history)
                 records = loaded
-                model = BodyModel.make(loaded, today: today, weekday: data.preferences.weekday)
+                model = BodyModel.make(loaded, today: today, weekday: data.preferences.weekday, unit: data.preferences.massUnit,
+                                       length: data.preferences.length)
             }
             .navigationDestination(isPresented: $comparing) {
-                PhotoCompareView(photos: records?.photos ?? [], readings: records?.readings ?? [])
+                PhotoCompareView(photos: records?.photos ?? [], readings: records?.readings ?? [], unit: data.preferences.massUnit)
             }
             .sheet(item: $sheet) { which in
                 switch which {
@@ -203,11 +204,11 @@ struct BodyView: View {
     private func measurements(_ model: BodyModel) -> some View {
         Panel("Measurements", trailing: model.tapeDay, flush: true) {
             if model.sites.isEmpty {
-                RowView(item: RowItem("No measurements yet", sub: "Every site on one form, in inches."))
+                RowView(item: RowItem("No measurements yet", sub: "Every site on one form, in \(model.length == .cm ? "centimetres" : "inches")."))
             }
             ForEach(model.sites.indices, id: \.self) { index in
                 let site = model.sites[index]
-                RowView(item: RowItem(site.site.name, sub: site.sub, value: site.value, unit: "in",
+                RowView(item: RowItem(site.site.name, sub: site.sub, value: site.value, unit: model.length.rawValue,
                                       viz: site.trend.count >= 2 ? AnyView(Sparkline(values: site.trend, color: Theme.accent, width: 60, height: 22)) : nil))
                 Rectangle().fill(Theme.line).frame(height: 1)
             }

@@ -1,13 +1,12 @@
 import SwiftUI
 
-/// The app's root: the five tabs, kept alive so each keeps its place, the dock and the
-/// diagnostics sheet.
+/// The app's root: the five tabs, kept alive so each keeps its place, and the dock. Settings and
+/// diagnostics open from Today's gear.
 struct RootView: View {
     let sync: HealthSync
     let data: ScreenData
 
     @State private var tab: AppTab = DemoMode.tab ?? .today
-    @State private var showsDiagnostics = false
 
     var body: some View {
         ZStack {
@@ -20,15 +19,12 @@ struct RootView: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { Dock(selection: $tab) }
         .preferredColorScheme(.dark)
-        .sheet(isPresented: $showsDiagnostics) {
-            ProbeView(probe: HealthProbe.shared, sync: sync, storeError: AppStore.error)
-        }
     }
 
     @ViewBuilder
     private func content(_ page: AppTab) -> some View {
         switch page {
-        case .today: TodayView(sync: sync, data: data) { showsDiagnostics = true }
+        case .today: TodayView(sync: sync, data: data)
         case .train: TrainView(sync: sync, data: data)
         case .food: FoodView(sync: sync, data: data)
         case .body: BodyView(sync: sync, data: data)

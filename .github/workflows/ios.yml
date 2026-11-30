@@ -89,7 +89,7 @@ jobs:
           xcrun simctl bootstatus "$DEVICE_ID" -b
           xcrun simctl status_bar "$DEVICE_ID" override --time 9:41 --batteryState charged --batteryLevel 100             --cellularBars 4 --wifiBars 3
           xcrun simctl install "$DEVICE_ID" "$app"
-          for tab in today train food body trends; do
+          for tab in today train food body trends settings; do
             xcrun simctl terminate "$DEVICE_ID" "$bundle_id" || true
             xcrun simctl launch "$DEVICE_ID" "$bundle_id" -FlowStateDemo YES -FlowStateTab "$tab"
             sleep 8

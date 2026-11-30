@@ -1,0 +1,78 @@
+import Foundation
+
+/// What the Settings page says, computed without SwiftUI so tests pin the wording.
+enum SettingsModel {
+    /// The week-start choices, Monday first.
+    static let weekdays = [2, 3, 4, 5, 6, 7, 1]
+
+    /// Sleep target choices: 6h to 10h in 15-minute steps, in minutes.
+    static let sleepTargets = Array(stride(from: 360, through: 600, by: 15))
+
+    /// "Monday" for 2.
+    static func weekdayName(_ weekday: Int, calendar: Calendar = .current, locale: Locale = .current) -> String {
+        var calendar = calendar
+        calendar.locale = locale
+        let symbols = calendar.weekdaySymbols
+        return (1...symbols.count).contains(weekday) ? symbols[weekday - 1] : "—"
+    }
+
+    static func spread(_ spread: Preferences.BankSpread) -> (value: String, sub: String) {
+        switch spread {
+        case .even: ("Spread evenly", "Or: the whole bank available on any day")
+        case .whole: ("Whole bank", "Or: shared evenly over the days left")
+        }
+    }
+
+    /// The calorie goal's number and its macro line, from today's goal.
+    static func goal(_ targets: Nutrients?, locale: Locale = .current) -> (value: String, unit: String?, sub: String) {
+        guard let targets else { return ("Not set", nil, "Calories and macros, from today on") }
+        let macros: [(String, Double?)] = [("Protein", targets.protein), ("carbs", targets.carbs), ("fat", targets.fat),
+                                           ("fibre", targets.fiber)]
+        let known = macros.compactMap { name, value in value.map { "\(name) \(Format.number($0, locale: locale))" } }
+        let sub = known.isEmpty ? "No macro targets" : known.joined(separator: " · ") + " g"
+        guard let energy = targets.energy else { return ("No calories", nil, sub) }
+        return (Format.number(energy, locale: locale), "kcal", sub)
+    }
+
+    static func weightUnit(_ unit: MassUnit?) -> String {
+        unit?.rawValue ?? "As weighed"
+    }
+
+    /// The install's signing state from the profile's days left; nil means no profile.
+    static func signing(daysLeft: Int?) -> (value: String, tone: Tone) {
+        guard let daysLeft else { return ("Not signed", .muted) }
+        let tone: Tone = daysLeft <= 1 ? .band(.red) : daysLeft <= 2 ? .band(.yellow) : .band(.green)
+        return switch daysLeft {
+        case ..<0: ("Expired", tone)
+        case 0: ("Expires today", tone)
+        case 1: ("1 day left", tone)
+        default: ("\(daysLeft) days left", tone)
+        }
+    }
+
+    static func signingSub(daysLeft: Int?) -> String {
+        daysLeft == nil ? "Simulator or unsigned build" : "Refresh with Impactor before it expires"
+    }
+
+    /// "To Files, with a password · last: Nov 29".
+    static func exportSub(lastExport: Date?, calendar: Calendar = .current, locale: Locale = .current) -> String {
+        let last = lastExport.map { Format.shortDate(Day($0, calendar: calendar), calendar: calendar, locale: locale) } ?? "never"
+        return "To Files, with a password · last: \(last)"
+    }
+
+    /// Why the export passwords can't be used yet, or nil when they can.
+    static func passwordProblem(_ password: String, confirm: String) -> String? {
+        if password.count < BackupCrypto.minimumPassphraseLength {
+            return "At least \(BackupCrypto.minimumPassphraseLength) characters."
+        }
+        return password == confirm ? nil : "The two passwords differ."
+    }
+
+    /// "Restored 120 days and 342 records from a backup made Nov 29."
+    static func restored(_ summary: Backup.RestoreSummary, calendar: Calendar = .current, locale: Locale = .current) -> String {
+        let made = Format.shortDate(Day(summary.createdAt, calendar: calendar), calendar: calendar, locale: locale)
+        let days = summary.dailySummaries == 1 ? "1 day" : "\(summary.dailySummaries) days"
+        let records = summary.records == 1 ? "1 record" : "\(summary.records) records"
+        return "Restored \(days) and \(records) from a backup made \(made)."
+    }
+}

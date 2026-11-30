@@ -47,12 +47,42 @@ struct BackupSnapshot: Codable, Equatable {
     }
 }
 
-/// Export and restore of the whole store through `BackupCrypto`. The file picker UI comes with
-/// the designed Settings screen (phase 3); this is the engine and its guarantees.
+/// Export and restore of the whole store through `BackupCrypto`; Settings saves the file to Files
+/// and picks one to restore.
 @MainActor
 enum Backup {
     enum Failure: Error, Equatable {
         case newerFormat(Int)
+    }
+
+    /// When this iPhone last exported a backup. Kept outside the store, so a restore never
+    /// overwrites it with the backup's own history.
+    static let lastExportKey = "backupLastExport"
+
+    static func lastExport(_ defaults: UserDefaults = .standard) -> Date? {
+        defaults.object(forKey: lastExportKey) as? Date
+    }
+
+    static func recordExport(_ date: Date = .now, _ defaults: UserDefaults = .standard) {
+        defaults.set(date, forKey: lastExportKey)
+    }
+
+    /// What a failed export or restore tells the user.
+    nonisolated static func message(_ error: Error) -> String {
+        if let failure = error as? BackupCrypto.Failure {
+            return switch failure {
+            case .passphraseTooShort: "The password needs at least \(BackupCrypto.minimumPassphraseLength) characters."
+            case .notABackup: "That file isn't a FlowState backup."
+            case let .unsupportedFormat(format):
+                "That backup uses encryption format \(format), which this version can't read. Update FlowState first."
+            case .wrongPassphraseOrDamaged: "Wrong password, or the file is damaged. Nothing was changed."
+            case .keyDerivationFailed: "The password couldn't be turned into a key. Try again."
+            }
+        }
+        if case let .newerFormat(format)? = error as? Failure {
+            return "That backup is format \(format), newer than this version reads. Update FlowState first."
+        }
+        return error.localizedDescription
     }
 
     struct RestoreSummary: Equatable {

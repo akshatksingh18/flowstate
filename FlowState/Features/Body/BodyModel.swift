@@ -1,7 +1,7 @@
 import Foundation
 
-/// Everything the Body page shows, computed without SwiftUI. Weights read in the unit of the
-/// latest weigh-in; tape in inches.
+/// Everything the Body page shows, computed without SwiftUI. Weights read in the unit chosen in
+/// Settings, else the latest weigh-in's; tape in the chosen length unit (stored in inches).
 struct BodyModel: Equatable {
     struct Hero: Equatable {
         let value: String
@@ -45,6 +45,7 @@ struct BodyModel: Equatable {
     static let chartDays = 84
 
     let unit: MassUnit
+    let length: Preferences.LengthUnit
     /// nil before the first weigh-in.
     let hero: Hero?
     let dots: [Point]
@@ -59,10 +60,11 @@ struct BodyModel: Equatable {
     let scale: [Row]
     let scaleNote: String
 
-    static func make(_ records: ScreenData.BodyRecords, today: Day, weekday: Int, calendar: Calendar = .current,
+    static func make(_ records: ScreenData.BodyRecords, today: Day, weekday: Int, unit preferred: MassUnit? = nil,
+                     length: Preferences.LengthUnit = .inch, calendar: Calendar = .current,
                      locale: Locale = .current) -> BodyModel {
         let readings = records.readings
-        let unit = BodyProgress.displayUnit(readings)
+        let unit = BodyProgress.displayUnit(readings, preferred: preferred)
         let phase = BodyProgress.phase(on: today, in: records.phases)
         let first = today.adding(days: -(chartDays - 1), calendar: calendar)
         let shown = { (kilograms: Double) in unit.value(fromKilograms: kilograms) }
@@ -106,9 +108,9 @@ struct BodyModel: Equatable {
         let sites: [Site] = BodySite.allCases.compactMap { site in
             guard let latest = sessions.first(where: { $0[site] != nil }), let inches = latest[site] else { return nil }
             let change = BodyProgress.change(at: site, over: 28, history: sessions, calendar: calendar)
-            let trend = sessions.filter { $0.day >= first }.reversed().compactMap { $0[site] }
-            return Site(site: site, value: Format.number(inches, digits: 1, locale: locale),
-                        sub: change.map { "\(Format.signed($0.inches, digits: 1, locale: locale)) in since \(Format.shortDate($0.since, calendar: calendar, locale: locale))" },
+            let trend = sessions.filter { $0.day >= first }.reversed().compactMap { $0[site] }.map(length.value(fromInches:))
+            return Site(site: site, value: Format.number(length.value(fromInches: inches), digits: 1, locale: locale),
+                        sub: change.map { "\(Format.signed(length.value(fromInches: $0.inches), digits: 1, locale: locale)) \(length.rawValue) since \(Format.shortDate($0.since, calendar: calendar, locale: locale))" },
                         trend: trend)
         }
 
@@ -132,7 +134,7 @@ struct BodyModel: Equatable {
                 + "A gap means the log misses food or the estimate runs low; it never changes your goal."
         }
 
-        return BodyModel(unit: unit, hero: hero, dots: dots, mean: meanLine, target: target, weeks: weeks,
+        return BodyModel(unit: unit, length: length, hero: hero, dots: dots, mean: meanLine, target: target, weeks: weeks,
                          weeksFooter: weeksFooter(phase, unit, locale: locale),
                          tapeDay: sessions.first.map { Format.shortDate($0.day, calendar: calendar, locale: locale) },
                          sites: sites, photoSets: Array(photoSets), scale: scale, scaleNote: scaleNote)
@@ -196,10 +198,11 @@ struct BodyModel: Equatable {
         let rows: [WeighInRow]
     }
 
-    /// The weigh-in list by week; each weight in the unit it was typed in, the means in `unit`.
-    static func weighIns(_ readings: [WeightReading], today: Day, weekday: Int, calendar: Calendar = .current,
-                         locale: Locale = .current) -> [WeighInSection] {
-        let unit = BodyProgress.displayUnit(readings)
+    /// The weigh-in list by week; each weight in the chosen unit, else the unit it was typed in,
+    /// the means in the display unit.
+    static func weighIns(_ readings: [WeightReading], today: Day, weekday: Int, unit preferred: MassUnit? = nil,
+                         calendar: Calendar = .current, locale: Locale = .current) -> [WeighInSection] {
+        let unit = BodyProgress.displayUnit(readings, preferred: preferred)
         let perDay = Dictionary(grouping: readings, by: \.day).mapValues(\.count)
         let thisWeek = today.weekStart(weekday: weekday, calendar: calendar)
         return BodyProgress.weighInWeeks(readings, weekday: weekday, calendar: calendar).map { week in
@@ -211,8 +214,9 @@ struct BodyModel: Equatable {
                 let time = Format.clock(reading.measuredAt, calendar: calendar)
                 let sub = !item.counts ? "\(time) · after the first, not counted"
                     : (perDay[reading.day] ?? 0) > 1 ? "\(time) · the day's weight" : time
+                let shown = preferred ?? reading.enteredUnit
                 return WeighInRow(reading: reading, label: Format.weekday(reading.day, wide: true, calendar: calendar, locale: locale), sub: sub,
-                                  value: weight(reading.kilograms, reading.enteredUnit, locale: locale), unit: reading.enteredUnit.rawValue,
+                                  value: weight(reading.kilograms, shown, locale: locale), unit: shown.rawValue,
                                   counts: item.counts)
             }
             return WeighInSection(title: title, mean: "mean \(weight(week.kilograms, unit, locale: locale))", rows: rows)

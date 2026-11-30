@@ -345,6 +345,53 @@ final class ScreenData {
         } ?? .empty
     }
 
+    // MARK: Settings
+
+    /// Changes and saves the preferences; on failure they stay as they were.
+    @discardableResult
+    func setPreferences(_ change: (inout Preferences) -> Void) -> Bool {
+        var updated = preferences
+        change(&updated)
+        let saved = write("Saving the setting") { try updated.save($0) }
+        if saved { preferences = updated }
+        return saved
+    }
+
+    /// The whole store as an encrypted backup file, or nil with the reason in `error`.
+    func exportBackup(passphrase: String) -> Data? {
+        guard let container else {
+            error = "The backup failed: the store isn't open."
+            return nil
+        }
+        do {
+            let file = try Backup.export(container.mainContext, passphrase: passphrase)
+            error = nil
+            return file
+        } catch {
+            self.error = "The backup failed. \(Backup.message(error))"
+            return nil
+        }
+    }
+
+    /// Replaces everything with the backup's contents; a wrong password or damaged file changes
+    /// nothing and says why.
+    func restoreBackup(_ file: Data, passphrase: String) -> Backup.RestoreSummary? {
+        guard let container else {
+            error = "The restore failed: the store isn't open."
+            return nil
+        }
+        do {
+            let summary = try Backup.restore(file, passphrase: passphrase, into: container.mainContext)
+            revision += 1
+            error = nil
+            reloadPreferences()
+            return summary
+        } catch {
+            self.error = "The restore failed. \(Backup.message(error))"
+            return nil
+        }
+    }
+
     /// Shows a failure from work done outside the store, such as a Health write.
     func report(_ message: String) {
         error = message

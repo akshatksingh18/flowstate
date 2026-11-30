@@ -15,7 +15,7 @@ enum DemoMode {
         #endif
     }
 
-    /// The tab named by `-FlowStateTab`, in any case.
+    /// The tab named by `-FlowStateTab`, in any case; "settings" opens Today with Settings pushed.
     static var tab: AppTab? {
         guard isOn, let name = UserDefaults.standard.string(forKey: "FlowStateTab")?.lowercased() else { return nil }
         return AppTab.allCases.first { $0.rawValue.lowercased() == name }
@@ -24,6 +24,11 @@ enum DemoMode {
     /// Whether `-FlowStateTrain lifts` asks Train to open on Lifts.
     static var opensLifts: Bool {
         isOn && UserDefaults.standard.string(forKey: "FlowStateTrain")?.lowercased() == "lifts"
+    }
+
+    /// Whether `-FlowStateTab settings` asks Today to open Settings.
+    static var opensSettings: Bool {
+        isOn && UserDefaults.standard.string(forKey: "FlowStateTab")?.lowercased() == "settings"
     }
 
     static let profile = Profile(birthday: Day(year: 1994, month: 6, day: 12), sex: .male, heightCentimeters: 178)

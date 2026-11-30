@@ -9,6 +9,11 @@ enum MassUnit: String, Codable, CaseIterable {
     func value(fromKilograms kilograms: Double) -> Double { self == .kg ? kilograms : kilograms * Self.poundsPerKilogram }
 }
 
+extension Preferences {
+    /// The unit weights are shown in, or nil to show each in the unit it was weighed in.
+    var massUnit: MassUnit? { weightUnit.flatMap(MassUnit.init(rawValue:)) }
+}
+
 /// One weigh-in, written to Apple Health as body mass. A day can hold several; the day's
 /// weight is its first, taken on waking.
 struct WeightReading: HealthWritable {

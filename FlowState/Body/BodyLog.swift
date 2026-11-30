@@ -128,7 +128,7 @@ extension BodyLog.Failure: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .implausibleWeight: "Weights between 30 and 300 kg are accepted."
-        case let .implausibleMeasurement(site): "\(site.name) must be between 5 and 80 inches."
+        case let .implausibleMeasurement(site): "\(site.name) must be between 5 and 80 inches (13 and 203 cm)."
         case .emptyMeasurement: "Type at least one measurement."
         case .implausibleRate: "Rates up to 1.5 kg per week are accepted."
         case .endBeforeStart: "The end date must be after today."

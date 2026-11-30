@@ -4,9 +4,9 @@ import SwiftUI
 struct TodayView: View {
     let sync: HealthSync
     let data: ScreenData
-    let openDiagnostics: () -> Void
 
     @State private var model: TodayModel?
+    @State private var showsSettings = DemoMode.opensSettings
 
     var body: some View {
         NavigationStack {
@@ -32,10 +32,11 @@ struct TodayView: View {
             .navigationTitle("Today")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(action: openDiagnostics) { Image(systemName: "gearshape") }
-                        .accessibilityLabel("Diagnostics")
+                    Button { showsSettings = true } label: { Image(systemName: "gearshape") }
+                        .accessibilityLabel("Settings")
                 }
             }
+            .navigationDestination(isPresented: $showsSettings) { SettingsView(sync: sync, data: data) }
             .navigationDestination(for: ScoreSummary.Kind.self) { kind in
                 switch kind {
                 case .recovery: RecoveryView(sync: sync)

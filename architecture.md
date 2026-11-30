@@ -7,11 +7,10 @@ How FlowState is built and why. Accepted decisions are marked; open ones live in
 
 - **Native SwiftUI, iPhone only** (accepted). HealthKit, background delivery and Swift Charts are
   first-class in Swift; a Flutter bridge would sit between the app and its only data source.
-- **No own Watch app at launch** (accepted). Free signing makes a Watch app unreliable to
-  sideload: WHOOP had to strip its Watch companion because sideloaders don't rewrite its bundle-ID
-  link. Apple's Workout app already records runs and walks.
-- **Fresh repository** (accepted). WHOOP stays untouched as the fallback. A fork would mean
-  deleting almost all of it (Flutter, WHOOP band Bluetooth stack), so there is nothing to reuse.
+- **No own Watch app at launch** (accepted). Sideloaders don't rewrite a Watch companion's
+  bundle-ID link (WHOOP had to strip its own), and Apple's Workout app already records runs.
+- **Fresh repository** (accepted). WHOOP stays untouched as the fallback; a fork would delete
+  almost all of it (Flutter, the band's Bluetooth stack).
 - **XcodeGen in CI** (accepted): `project.yml` is the project; no `.xcodeproj` is committed.
 - **iOS 26.0 minimum** (accepted), since CI builds with Xcode 26.6. RMSSD is computed from the
   Watch's beat-to-beat series rather than waiting for an Apple RMSSD type.
@@ -25,8 +24,8 @@ Accepted by Akshat from the phase 3 mockups (the "Accepted" look in
   text. One colour per family: Recovery emerald, Strain coral, Sleep periwinkle. The Recovery
   score itself is green, yellow or red by band. Every text colour clears 4.5:1 on its panel.
 - **Panels:** WHOOP's idea: 26 pt continuous corners, a hairline edge and a faint top light.
-- **Colour mesh background:** soft emerald and periwinkle washes on the black. Akshat's explicit
-  pick, the one exception to the workspace's no-gradient rule. Everything else is flat: no glow.
+- **Colour mesh background:** soft emerald and periwinkle washes, Akshat's pick and the one
+  exception to the no-gradient rule; everything else is flat.
 - **Today, stacked:** Recovery, Strain and Sleep rings first, then Watch tiles, food, workouts and
   streaks. Scores are rings everywhere.
 - **Type:** SF Pro for text; SF Mono with tabular figures for numbers and page titles.
@@ -58,14 +57,10 @@ Accepted by Akshat from the phase 3 mockups (the "Accepted" look in
 
 ## Lessons carried from WHOOP
 
-- An app container does not survive uninstall, and free signing makes reinstalling a real
-  risk. FlowState needs a full encrypted export/restore to Files before its first daily-use
-  install.
-- Free signing expires every seven days. Keep a status/expiry warning and a cached known-good IPA.
-- The personal IPA ships only the capabilities the signing profile grants: check the payload
-  before every install.
-- Background work is a bounded opportunity, not a promise. HealthKit background delivery wakes
-  the app occasionally; the foreground refresh must always catch up on its own.
+- A container doesn't survive uninstall and free signing makes reinstalls likely: the encrypted
+  Files export comes before daily use, with an expiry warning and a cached known-good IPA.
+- Ship only the capabilities the signing profile grants; check the payload before every install.
+- Background delivery is a bounded opportunity: the foreground refresh always catches up alone.
 
 ## Code map
 
@@ -103,14 +98,15 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Photo re-encoding and metadata stripping | `Body/ProgressPhotoEncoder.swift` |
 | Splits, best efforts, heart-rate zones, pace at the same heart rate | `Workouts/WorkoutModels.swift`, `WorkoutProgress.swift` |
 | One workout's distance, heart-rate and route samples, read when its page opens | `Health/WorkoutDetailReader.swift` |
-| Owned data the screens read (preferences, a day's food diary and the week's bank, the weight, body tracking with the food log's prediction, Trends' weigh-ins and food energy); the week's first day, sleep target, bank spread | `App/ScreenData.swift`, `Store/Preferences.swift` |
+| Owned data the screens read (preferences, a day's food diary and the week's bank, the weight, body tracking with the food log's prediction, Trends' weigh-ins and food energy); the week's first day, sleep target, bank spread, units, the Health write switches; export and restore from Settings | `App/ScreenData.swift`, `Store/Preferences.swift` |
 | Colours, type, panels, rings, meters, charts, number and time wording | `Features/Design/` (`Theme`, `Tone`, `Panel`, `Ring`, `Charts`, `Format`) |
 | Tabs and the floating dock | `Features/Root/` |
 | A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Today, Recovery, Strain, Sleep, Food, Body, Trends; Train holds the Workouts/Lifts switch, `TrainView`, and Workouts with its detail page) |
 | The add-food sheets: search, amount, new food, goal, saved meal, a meal's items, the barcode camera | `Features/Food/` (`FoodAddView`, `FoodAmountView`, `FoodEditorView`, `GoalEditorView`, `SavedMealLogView`, `FoodEntriesView`, `BarcodeScanView`) |
 | The lift screens: between sessions, the session, adding an exercise, the split, the finish summary; their wording; the rest alert | `Features/Lifts/` (`LiftsView`, `LiftSessionView`, `AddExerciseView`, `SplitEditorView`, `SplitWorkoutView`, `LiftSummaryView`, `LiftText`, `RestAlerts`) |
 | The Body sheets and pages: weigh-in, the weigh-in list, tape, the body goal, the progress camera and its capture session, comparing photos, photo thumbnails | `Features/Body/` (`WeighInView`, `WeighInsView`, `MeasurementsView`, `BodyGoalView`, `ProgressCameraView`, `PhotoCamera`, `PhotoCompareView`, `PhotoThumbnail`) |
-| The diagnostic screen, opened from Today's gear | `Probe/` |
+| Settings, opened from Today's gear: its wording and the page | `Features/Settings/` (`SettingsModel`, `SettingsView`) |
+| The diagnostic screen, opened from Settings | `Probe/` |
 
 ## Sync and storage
 
@@ -125,10 +121,12 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
   removal. Only FlowState's own samples are ever deleted. Measurements and photos stay in the
   app. A lift session reaches Health only as a strength workout (its start and end, saved by
   `HKWorkoutBuilder` when the session finishes with the switch on); its sets stay in the app,
-  and deleting the session leaves that workout in Health.
+  and deleting the session leaves that workout in Health. Settings can turn the food and weight writes
+  off (on by default): Health keeps what it holds, deletions still follow, and turning one back
+  on catches up.
 - **Barcode lookup** (Open Food Facts): off until Akshat allows it, asked at the first scan
   ("Not now" opens the new-food form and asks again next scan); once answered, a switch at the
-  foot of the add-food list changes it. It sends only a check-digit-valid
+  foot of the add-food list or in Settings changes it. It sends only a check-digit-valid
   barcode, without cookies or cache. Implausible values are dropped (energy over 900 kcal or far
   from the macros' Atwater estimate, macros outside 0 to 100 g) and flagged products need a
   check before saving.
@@ -151,7 +149,9 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
   iterations (600,000) and a 16-byte salt, then AES-256-GCM with the header authenticated. A
   restore decrypts and decodes everything before replacing all rows in one transaction. Sync
   anchors are not backed up: after a restore the next sync recomputes. Format 2 carries the owned
-  values; format 1 files still restore.
+  values; format 1 files still restore. Settings exports to Files (password typed twice, 8+
+  characters) and restores a picked file after a replace-everything warning; the last export's
+  date lives outside the store, so a restore never rewinds it.
 
 ## Scores
 
@@ -267,34 +267,28 @@ labelled on screen.
   ([Hall 2008](https://pubmed.ncbi.nlm.nih.gov/17848938/)), so it is shown as rough only.
 - Protein left for dinner appears on today while dinner is empty: the saved meals that fit the
   calories left, nearest the protein gap, at most two.
-- **Adding food** (accepted from the flow mockups): four buttons on the Food page (Scan barcode,
-  Search, My foods, Saved meals) open one searchable list of recent foods, My foods and saved
-  meals, with New food and Scan barcode below. A food opens its amount: quick picks (serving,
-  last time's amount, the base unit), what it adds and leaves of the goal, and the meal, which
-  follows the time of day. The new-food form needs only a name and calories; a blank value stays
-  unknown rather than zero. Holding a meal saves it as a meal, edits its amounts or deletes it.
-  A new goal starts today, with the macros' 4/4/9 energy checked against its calories.
+- **Adding food** (accepted from the flow mockups): the Food page's four buttons open one
+  searchable list (recent, My foods, saved meals; New food, Scan barcode). A food opens its
+  amount: quick picks, what it adds and leaves of the goal, and the meal by time of day. A new
+  food needs a name and calories; blanks stay unknown, not zero. Holding a meal saves, edits or
+  deletes it. A new goal starts today, its 4/4/9 macro energy checked against its calories.
 
 ## Lifts
 
 Accepted from the flow mockups, around the accepted session page.
 
-- **Between sessions:** the next session (the workout after the last one done, in the split's
-  order) with when it was last done, its exercises, its length (each planned set at 40 s plus its
-  rest) and this morning's Recovery; Start another and Edit split; the week's sessions against
-  the split's workouts and its sets against the same days of last week; recent sessions.
+- **Between sessions:** the next workout in the split's order, when it was last done, its
+  exercises, its length (40 s per planned set plus rest) and this morning's Recovery; the week's
+  sessions and sets against last week's same days; recent sessions.
 - **The session:** one table per exercise (set, last time, load, reps, ✓). Grey fields repeat
   the set before, else the same set last time; ✓ logs, a swipe deletes. Changes apply to the
   stored session, so a screen a reload behind can't drop a set.
-- **Rest:** a ring at the top counts down each exercise's rest from the split (2:30 unless set)
-  after every logged set; tapping it gives −15 s, +15 s and skip. Its end is stored, so it
-  survives a relaunch, and a local notification with sound marks it; permission is asked when
-  the first session starts.
-- **Adding an exercise:** one form, with what was done before (one per name, load type, setup
-  and unit) above the name, load type, unit and setup. Loads compare only within the same name,
-  load type and setup.
-- **The split:** a list of workouts whose order sets the rotation, each on its own page with its
-  exercises (drag to reorder, swipe to remove) and each exercise's sets and rest.
+- **Rest:** a ring counts down the split's rest (2:30 unless set) after each logged set, with
+  −15 s, +15 s and skip; its stored end survives a relaunch and a local notification marks it.
+- **Adding an exercise:** one form, past exercises above it; loads compare only within the same
+  name, load type and setup.
+- **The split:** workouts in rotation order, each a page of exercises (drag, swipe to remove)
+  with their sets and rest.
 - **Finishing:** the summary shows records and each exercise's best set against last time, and
   the Save to Apple Health switch (off by default, remembered).
 
@@ -306,7 +300,8 @@ Accepted from the flow mockups' first options, around the accepted Body page.
   weights, needing four weighed days over two weeks) and the body goal; the 12-week chart of
   daily weights, the mean and the goal's target line; the weekly change, accented on target; the
   latest tape with each site's change over four weeks; the newest two photo sets; the scale
-  against the food log. Weights read in the unit of the latest weigh-in, tape in inches.
+  against the food log. Weights read in the Settings unit, else as weighed (the page
+  in the latest weigh-in's); tape in inches or cm.
 - **Weighing in:** a + on the hero opens a sheet starting at the last weigh-in, with ±0.1 steps,
   kg or lb and the time; it saves to Apple Health. The day's first weigh-in is its weight; later
   ones are listed as not counted. The list under the chart groups them by week with the week's
@@ -333,5 +328,12 @@ The accepted phase 3 Trends page, without its pairs card (out of scope, features
   then every other metric over the same range with its average, a sparkline and its latest.
 - Missing days are left out, never zero. Strain, steps and calories build through the day, so
   they count finished days and end yesterday; the nightly metrics and weight include today.
-  Weight is the 7-day mean on each weighed day, in the latest weigh-in's unit; calories are the
+  Weight is the 7-day mean on each weighed day, in the Body page's unit; calories are the
   days with food logged.
+
+## Settings
+
+The mocked page, opened from Today's gear (`-FlowStateTab settings` in demo mode); features.md
+lists its rows. Units change only display and entry: weight as weighed, kg or lb; tape in inches
+or cm, stored in inches. Distance and energy units are left out (km and kcal only). The signing
+row is green, amber at 2 days left and red at 1.

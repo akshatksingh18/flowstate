@@ -171,9 +171,10 @@ enum BodyProgress {
         }
     }
 
-    /// The unit the latest weigh-in was typed in, so the page answers in it.
-    static func displayUnit(_ readings: [WeightReading]) -> MassUnit {
-        readings.max { $0.measuredAt < $1.measuredAt }?.enteredUnit ?? .kg
+    /// The unit chosen in Settings, else the one the latest weigh-in was typed in, so the page
+    /// answers in it.
+    static func displayUnit(_ readings: [WeightReading], preferred: MassUnit? = nil) -> MassUnit {
+        preferred ?? readings.max { $0.measuredAt < $1.measuredAt }?.enteredUnit ?? .kg
     }
 
     // MARK: Measurements and photos

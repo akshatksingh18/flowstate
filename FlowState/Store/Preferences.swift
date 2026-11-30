@@ -15,17 +15,37 @@ struct Preferences: StoredValue {
         case whole
     }
 
+    /// The unit tape measurements are typed and shown in; they are stored in inches either way.
+    enum LengthUnit: String, Codable, CaseIterable {
+        case inch = "in"
+        case cm
+
+        static let centimetresPerInch = 2.54
+
+        func value(fromInches inches: Double) -> Double { self == .inch ? inches : inches * Self.centimetresPerInch }
+        func inches(_ value: Double) -> Double { self == .inch ? value : value / Self.centimetresPerInch }
+    }
+
     var id: UUID = Preferences.singletonID
     /// The week's first day, 1 Sunday ... 7 Saturday.
     var weekStart: Int?
     var bankSpread: BankSpread?
     var sleepTargetMinutes: Int?
+    /// Whether logged food and weigh-ins are written to Apple Health; nil means yes.
+    var writeFoodToHealth: Bool?
+    var writeWeightToHealth: Bool?
+    /// The raw value of the mass unit weights are shown in; nil shows each in the unit it was weighed in.
+    var weightUnit: String?
+    var lengthUnit: LengthUnit?
 
     var date: Date { .distantPast }
 
     /// Monday unless set.
     var weekday: Int { weekStart.flatMap { (1...7).contains($0) ? $0 : nil } ?? 2 }
     var spread: BankSpread { bankSpread ?? .even }
+    var writesFood: Bool { writeFoodToHealth ?? true }
+    var writesWeight: Bool { writeWeightToHealth ?? true }
+    var length: LengthUnit { lengthUnit ?? .inch }
     /// Seconds; eight hours unless set.
     var sleepTarget: TimeInterval {
         sleepTargetMinutes.flatMap { $0 > 0 ? TimeInterval($0) * 60 : nil } ?? SleepScore.defaultTarget
