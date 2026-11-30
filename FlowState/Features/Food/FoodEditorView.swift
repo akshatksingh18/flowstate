@@ -35,7 +35,7 @@ struct FoodEditorView: View {
         _name = State(initialValue: draft?.name ?? "")
         _brand = State(initialValue: draft?.brand ?? "")
         _unit = State(initialValue: draft?.unit ?? .gram)
-        _fields = State(initialValue: FoodForm.fields(draft?.nutrientsPerBase ?? Nutrients()))
+        _fields = State(initialValue: FoodForm.fields(draft?.nutrientsPerBase ?? Nutrients(), units: data.preferences.units))
         _servingAmount = State(initialValue: FoodForm.text(draft?.servingAmount))
         _servingLabel = State(initialValue: draft?.servingLabel ?? "")
         _category = State(initialValue: draft?.category ?? "")
@@ -81,7 +81,7 @@ struct FoodEditorView: View {
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                             .font(Theme.number(15, weight: .regular))
-                        Text(field.2).foregroundStyle(Theme.text2).frame(width: 34, alignment: .leading)
+                        Text(field.0 == .energy ? units.energyName : "g").foregroundStyle(Theme.text2).frame(width: 34, alignment: .leading)
                     }
                 }
             } header: {
@@ -153,6 +153,8 @@ struct FoodEditorView: View {
         Binding(get: { fields[nutrient] ?? "" }, set: { fields[nutrient] = $0 })
     }
 
+    private var units: Units { data.preferences.units }
+
     private var trimmedBarcode: String {
         barcode.trimmingCharacters(in: .whitespacesAndNewlines)
     }
@@ -176,7 +178,7 @@ struct FoodEditorView: View {
         guard problems.isEmpty else { return }
         let food = Food(
             id: draft?.id ?? UUID(), name: name, brand: brand.trimmingCharacters(in: .whitespacesAndNewlines), category: category,
-            barcode: trimmedBarcode.isEmpty ? nil : trimmedBarcode, unit: unit, nutrientsPerBase: FoodForm.nutrients(fields),
+            barcode: trimmedBarcode.isEmpty ? nil : trimmedBarcode, unit: unit, nutrientsPerBase: FoodForm.nutrients(fields, units: units, prefill: draft?.nutrientsPerBase),
             servingAmount: FoodForm.number(servingAmount).flatMap { $0 > 0 ? $0 : nil },
             servingLabel: servingLabel.trimmingCharacters(in: .whitespacesAndNewlines),
             source: draft?.source ?? .label, createdAt: draft?.createdAt ?? .now

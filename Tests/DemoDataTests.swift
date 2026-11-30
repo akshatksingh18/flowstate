@@ -16,6 +16,7 @@ final class DemoDataTests: XCTestCase {
         XCTAssertFalse(DemoMode.opensLifts)
         XCTAssertNil(DemoMode.page)
         XCTAssertNil(DemoMode.scroll)
+        XCTAssertEqual(DemoMode.preferences, Preferences())
     }
 
     func testSeedScoresEveryDayAndStopsAtNow() throws {

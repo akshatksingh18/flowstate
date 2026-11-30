@@ -184,6 +184,10 @@ final class BodyModelTests: XCTestCase {
         XCTAssertEqual(model.sites.first?.trend, [33, 32.4])
         XCTAssertEqual(model.photoSets.map(\.label), ["Nov 28"])
         XCTAssertEqual(model.scale.map(\.value), ["2,000 kcal", "2,550 kcal", "−0.5 kg/week", "−0.5 kg/week"])
+
+        let kilojoules = BodyModel.make(records, today: day(11, 28), weekday: 2, units: Units(energy: .kJ), calendar: calendar, locale: us)
+        XCTAssertEqual(kilojoules.scale.map(\.value), ["8,368 kJ", "10,669 kJ", "−0.5 kg/week", "−0.5 kg/week"])
+        XCTAssertTrue(kilojoules.scaleNote.contains("roughly 32,200 kJ per kg"))
     }
 
     func testEmptyPageAndWording() {

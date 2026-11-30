@@ -8,7 +8,8 @@ struct WorkoutLine: Equatable {
     let strain: Double?
 
     /// `strain`'s workouts are in the same order as `records` (both come from the day's inputs).
-    static func lines(_ records: [WorkoutRecord], strain: Strain?, calendar: Calendar = .current, detailed: Bool = false) -> [WorkoutLine] {
+    static func lines(_ records: [WorkoutRecord], strain: Strain?, units: Units = Units(), calendar: Calendar = .current,
+                      detailed: Bool = false) -> [WorkoutLine] {
         records.enumerated().map { index, record in
             let scored = strain.flatMap { index < $0.workouts.count ? $0.workouts[index] : nil }
             let name = Format.activity(record.activity)
@@ -22,9 +23,11 @@ struct WorkoutLine: Equatable {
             } else {
                 let seconds = record.end.timeIntervalSince(record.start)
                 if let metres = record.distance, metres > 0 {
-                    parts.append("\(Format.number(metres / 1000, digits: 2)) km")
+                    parts.append("\(units.distanceText(metres, digits: 2)) \(units.distanceName)")
                     parts.append(Format.elapsed(seconds))
-                    if let pace = Format.pace(seconds: seconds, metres: metres) { parts.append("\(pace) /km") }
+                    if let pace = Format.pace(seconds: seconds, metres: metres, units: units) {
+                        parts.append("\(pace) /\(units.distanceName)")
+                    }
                 } else {
                     parts.append(Format.elapsed(seconds))
                 }

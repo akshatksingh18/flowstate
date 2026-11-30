@@ -37,6 +37,8 @@ struct Preferences: StoredValue {
     /// The raw value of the mass unit weights are shown in; nil shows each in the unit it was weighed in.
     var weightUnit: String?
     var lengthUnit: LengthUnit?
+    var distanceUnit: DistanceUnit?
+    var energyUnit: EnergyUnit?
 
     var date: Date { .distantPast }
 

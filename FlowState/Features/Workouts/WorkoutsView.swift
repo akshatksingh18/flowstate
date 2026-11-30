@@ -3,6 +3,12 @@ import SwiftUI
 
 /// Train's Workouts page: this week's and earlier workouts, bests and the pace trend.
 struct WorkoutsView: View {
+    private struct Reload: Equatable {
+        let revision: Int
+        let weekday: Int
+        let units: Units
+    }
+
     let sync: HealthSync
     let data: ScreenData
 
@@ -18,8 +24,9 @@ struct WorkoutsView: View {
                 ProgressView().frame(maxWidth: .infinity).padding(.top, 80)
             }
         }
-        .task(id: sync.revision) {
-            let model = WorkoutsModel.make(history: sync.history, profile: sync.profile, today: Day(.now), weekday: data.preferences.weekday)
+        .task(id: Reload(revision: sync.revision, weekday: data.preferences.weekday, units: units)) {
+            let model = WorkoutsModel.make(history: sync.history, profile: sync.profile, today: Day(.now),
+                                           weekday: data.preferences.weekday, units: units)
             self.model = model
             do {
                 let series = try await DemoMode.isOn ? model.effortRuns.map { ($0, DemoData.detail($0).distance) }
@@ -31,6 +38,8 @@ struct WorkoutsView: View {
             }
         }
     }
+
+    private var units: Units { data.preferences.units }
 
     @ViewBuilder
     private func content(_ model: WorkoutsModel) -> some View {
@@ -81,7 +90,8 @@ struct WorkoutsView: View {
             items.append(RowItem("5 km", sub: sub, value: Format.elapsed(effort.best)))
         }
         if let longest = model.bests.longestRun {
-            items.append(RowItem("Longest run", sub: Format.shortDate(longest.day), value: Format.number(longest.metres / 1_000, digits: 1), unit: "km"))
+            items.append(RowItem("Longest run", sub: Format.shortDate(longest.day), value: units.distanceText(longest.metres, digits: 1),
+                                 unit: units.distanceName))
         }
         if model.bests.bestMonthRuns > 0 {
             items.append(RowItem("Runs this month", sub: "Best month: \(model.bests.bestMonthRuns)", value: "\(model.bests.runsThisMonth)",
@@ -91,15 +101,16 @@ struct WorkoutsView: View {
     }
 
     private func paceTrend(_ trend: WorkoutsModel.PaceTrend) -> some View {
-        let first = trend.weeks.first?.pace ?? 0
-        let last = trend.weeks.last?.pace ?? 0
+        let units = self.units
+        let first = units.pace(perKilometre: trend.weeks.first?.pace ?? 0)
+        let last = units.pace(perKilometre: trend.weeks.last?.pace ?? 0)
         return Panel("Pace at the same heart rate",
-                     footer: "Estimate: each run's pace scaled to \(Format.number(trend.reference)) bpm by heart rate above rest, weekly: \(Format.elapsed(first)) to \(Format.elapsed(last)) /km. Lower is fitter.") {
+                     footer: "Estimate: each run's pace scaled to \(Format.number(trend.reference)) bpm by heart rate above rest, weekly: \(Format.elapsed(first)) to \(Format.elapsed(last)) /\(units.distanceName). Lower is fitter.") {
             Chart(trend.weeks, id: \.weekStart) { week in
-                LineMark(x: .value("Week", week.weekStart.start()), y: .value("Pace", week.pace))
+                LineMark(x: .value("Week", week.weekStart.start()), y: .value("Pace", units.pace(perKilometre: week.pace)))
                     .interpolationMethod(.monotone)
                     .foregroundStyle(Theme.strain)
-                PointMark(x: .value("Week", week.weekStart.start()), y: .value("Pace", week.pace))
+                PointMark(x: .value("Week", week.weekStart.start()), y: .value("Pace", units.pace(perKilometre: week.pace)))
                     .symbolSize(18)
                     .foregroundStyle(Theme.strain)
             }

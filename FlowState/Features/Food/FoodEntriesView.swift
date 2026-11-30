@@ -15,7 +15,8 @@ struct FoodEntriesView: View {
                 NavigationLink(value: entry) {
                     RowView(item: RowItem(entry.name, sub: entry.group.isEmpty ? FoodModel.amount(entry.amount, entry.unit)
                                               : "\(entry.group) · \(FoodModel.amount(entry.amount, entry.unit))",
-                                          value: entry.nutrients.energy.map { Format.number($0) } ?? "—", unit: "kcal"))
+                                          value: entry.nutrients.energy.map { data.preferences.units.energyText($0) } ?? "—",
+                                          unit: data.preferences.units.energyName))
                 }
                 .listRowInsets(RowView.listInsets)
                 .listRowBackground(Theme.surface)

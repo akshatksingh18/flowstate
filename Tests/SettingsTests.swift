@@ -19,6 +19,7 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(preferences.writesWeight)
         XCTAssertNil(preferences.massUnit)
         XCTAssertEqual(preferences.length, .inch)
+        XCTAssertEqual(preferences.units, Units(distance: .km, energy: .kcal))
     }
 
     func testWeightUnitReadsOnlyKnownUnits() {
@@ -32,6 +33,17 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(Preferences.LengthUnit.cm.inches(25.4), 10, accuracy: 1e-9)
         XCTAssertEqual(Preferences.LengthUnit.inch.value(fromInches: 10), 10)
         XCTAssertEqual(Preferences.LengthUnit.inch.inches(10), 10)
+    }
+
+    func testDistanceAndEnergyUnitsConvert() {
+        XCTAssertEqual(Preferences.EnergyUnit.kJ.value(fromKilocalories: 100), 418.4, accuracy: 1e-9)
+        XCTAssertEqual(Preferences.EnergyUnit.kJ.kilocalories(418.4), 100, accuracy: 1e-9)
+        XCTAssertEqual(Preferences.EnergyUnit.kcal.value(fromKilocalories: 100), 100)
+        XCTAssertEqual(Preferences.EnergyUnit.kcal.kilocalories(100), 100)
+        XCTAssertEqual(Preferences.DistanceUnit.km.metres, 1_000)
+        XCTAssertEqual(Preferences.DistanceUnit.mi.metres, 1_609.344)
+        XCTAssertEqual(Units().pace(perKilometre: 300), 300)
+        XCTAssertEqual(Units(distance: .mi).pace(perKilometre: 300), 482.8032, accuracy: 1e-9)
     }
 
     // MARK: Units on Body
@@ -104,6 +116,9 @@ final class SettingsTests: XCTestCase {
         let partial = SettingsModel.goal(Nutrients(energy: 2_000, protein: 150), locale: locale)
         XCTAssertEqual(partial.sub, "Protein 150 g")
         XCTAssertEqual(SettingsModel.goal(Nutrients(energy: 2_000), locale: locale).sub, "No macro targets")
+        let inKilojoules = SettingsModel.goal(Nutrients(energy: 2_300), units: Units(energy: .kJ), locale: locale)
+        XCTAssertEqual(inKilojoules.value, "9,623")
+        XCTAssertEqual(inKilojoules.unit, "kJ")
         XCTAssertEqual(SettingsModel.goal(nil).value, "Not set")
         XCTAssertNil(SettingsModel.goal(nil).unit)
     }
@@ -168,6 +183,8 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(data.setPreferences {
             $0.weightUnit = "lb"
             $0.lengthUnit = .cm
+            $0.distanceUnit = .mi
+            $0.energyUnit = .kJ
             $0.writeFoodToHealth = false
         })
         XCTAssertEqual(data.revision, before + 1)
@@ -176,6 +193,7 @@ final class SettingsTests: XCTestCase {
         let reopened = ScreenData(container: container, storeError: nil)
         XCTAssertEqual(reopened.preferences.massUnit, .lb)
         XCTAssertEqual(reopened.preferences.length, .cm)
+        XCTAssertEqual(reopened.preferences.units, Units(distance: .mi, energy: .kJ))
         XCTAssertFalse(reopened.preferences.writesFood)
         XCTAssertTrue(reopened.preferences.writesWeight)
     }

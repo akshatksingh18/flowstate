@@ -50,7 +50,7 @@ struct FoodView: View {
             .task(id: Reload(day: day, revision: sync.revision, writes: data.revision)) {
                 let loaded = data.diary(on: day, profile: sync.profile, history: sync.history)
                 diary = loaded
-                model = FoodModel.make(loaded, today: Day(.now))
+                model = FoodModel.make(loaded, today: Day(.now), units: units)
             }
             .sheet(item: $adding) { start in FoodAddView(data: data, day: day, start: start, left: left) }
             .sheet(isPresented: $editingGoal) {
@@ -100,6 +100,8 @@ struct FoodView: View {
         }
     }
 
+    private var units: Units { data.preferences.units }
+
     /// The day's kcal and protein left against its goal.
     private var left: (kcal: Double?, protein: Double?) {
         FoodForm.left(goal: diary?.goal, eaten: NutrientTotals((diary?.entries ?? []).map(\.nutrients)).total)
@@ -138,19 +140,19 @@ struct FoodView: View {
             Panel("Protein left for dinner", footer: "Saved meals that close the protein gap and stay within the goal.") {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(Format.number(dinner.protein)).font(Theme.number(26, weight: .bold))
-                    Text("g protein · \(Format.number(dinner.kcal)) kcal left").font(.system(size: 13)).foregroundStyle(Theme.text2)
+                    Text("g protein · \(units.energyText(dinner.kcal)) \(units.energyName) left").font(.system(size: 13)).foregroundStyle(Theme.text2)
                 }
                 .padding(.bottom, 8)
                 ForEach(dinner.options.indices, id: \.self) { index in
                     let option = dinner.options[index]
                     Rectangle().fill(Theme.line).frame(height: 1)
-                    RowView(item: RowItem(option.label, sub: option.sub, value: option.value, unit: "kcal"))
+                    RowView(item: RowItem(option.label, sub: option.sub, value: option.value, unit: units.energyName))
                 }
             }
         }
 
         if !model.maintenance.isEmpty {
-            RowsPanel("Maintenance estimate", trailing: "kcal", footer: model.maintenanceNote, items: model.maintenance.map {
+            RowsPanel("Maintenance estimate", trailing: units.energyName, footer: model.maintenanceNote, items: model.maintenance.map {
                 RowItem($0.label, sub: $0.sub, value: $0.value, emphasised: $0.emphasised)
             })
         } else if let note = model.maintenanceNote {
@@ -184,12 +186,13 @@ struct FoodView: View {
 
     /// One meal: each line opens its entries; long-press for save, edit and delete.
     private func mealPanel(_ meal: FoodModel.Meal) -> some View {
-        Panel(meal.title, trailing: meal.kcal > 0 ? "\(Format.number(meal.kcal)) kcal" : nil, flush: true) {
+        Panel(meal.title, trailing: meal.kcal > 0 ? "\(units.energyText(meal.kcal)) \(units.energyName)" : nil, flush: true) {
             if meal.lines.isEmpty { RowView(item: RowItem("Nothing logged")) }
             ForEach(meal.lines.indices, id: \.self) { index in
                 let line = meal.lines[index]
                 Button { editing = EntrySheet(title: line.label, entries: meal.lineEntries[index]) } label: {
-                    RowView(item: RowItem(line.label, sub: line.sub, value: line.kcal.map { Format.number($0) } ?? "—", unit: "kcal"))
+                    RowView(item: RowItem(line.label, sub: line.sub, value: line.kcal.map { units.energyText($0) } ?? "—",
+                                          unit: units.energyName))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -214,8 +217,8 @@ struct FoodView: View {
         let left = model.goal.map { $0 - model.eaten }
         return HStack(spacing: 16) {
             ScoreRing(fraction: model.goal.map { $0 > 0 ? model.eaten / $0 : 0 } ?? 0, color: Theme.accent, size: 104,
-                      text: Format.number(left.map { abs($0) } ?? model.eaten),
-                      sub: left.map { $0 >= 0 ? "kcal left" : "kcal over" } ?? "kcal eaten")
+                      text: units.energyText(left.map { abs($0) } ?? model.eaten),
+                      sub: "\(units.energyName) \(left.map { $0 >= 0 ? "left" : "over" } ?? "eaten")")
             Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 8) {
                 ForEach(model.macros.indices, id: \.self) { index in
                     let macro = model.macros[index]
@@ -236,11 +239,11 @@ struct FoodView: View {
         Panel("This week's calories", trailing: bank.range, footer: bank.footnote) {
             HStack(alignment: .firstTextBaseline) {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(Format.number(bank.weekLeft)).font(Theme.number(26, weight: .bold))
-                    Text("kcal left this week").font(.system(size: 13)).foregroundStyle(Theme.text2)
+                    Text(units.energyText(bank.weekLeft)).font(Theme.number(26, weight: .bold))
+                    Text("\(units.energyName) left this week").font(.system(size: 13)).foregroundStyle(Theme.text2)
                 }
                 Spacer()
-                Text("\(Format.signed(bank.banked)) banked").font(.caption).foregroundStyle(Theme.text2)
+                Text("\(units.signedEnergy(bank.banked)) banked").font(.caption).foregroundStyle(Theme.text2)
             }
             weekChart(bank).padding(.vertical, 10)
             ForEach(bank.rows.indices, id: \.self) { index in
@@ -270,7 +273,7 @@ struct FoodView: View {
                 .foregroundStyle(Theme.text2)
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
                 .annotation(position: .top, alignment: .leading) {
-                    Text("goal \(Format.number(bank.goal))").font(.system(size: 10)).foregroundStyle(Theme.text2)
+                    Text("goal \(units.energyText(bank.goal))").font(.system(size: 10)).foregroundStyle(Theme.text2)
                 }
         }
         .chartXAxis {

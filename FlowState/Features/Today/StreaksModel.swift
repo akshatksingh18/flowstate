@@ -33,7 +33,7 @@ struct StreaksModel: Equatable {
 
     static func make(
         history inputs: [DailyInputs], foodDays: Set<Day>, finishedLifts: [LiftWorkout], splitCount: Int,
-        today: Day, weekday: Int, calendar: Calendar = .current, locale: Locale = .current
+        today: Day, weekday: Int, units: Units = Units(), calendar: Calendar = .current, locale: Locale = .current
     ) -> StreaksModel {
         let past = inputs.filter { $0.day <= today }
         let history = ScoreHistory(past, calendar: calendar)
@@ -46,10 +46,10 @@ struct StreaksModel: Equatable {
             liftStreak(finishedLifts, splitCount: splitCount, weekStart: weekStart, today: today, calendar: calendar),
         ]
         let milestones = [
-            longestRun(past, calendar: calendar, locale: locale),
+            longestRun(past, units: units, calendar: calendar, locale: locale),
             liftRecord(finishedLifts, calendar: calendar, locale: locale),
             nightsTracked(past, calendar: calendar, locale: locale),
-            monthDistance(past, today: today, locale: locale),
+            monthDistance(past, today: today, units: units, locale: locale),
             greenWeek(history: history, weekStart: weekStart, today: today, calendar: calendar),
             monthRuns(past, today: today),
         ].compactMap { $0 }
@@ -133,13 +133,13 @@ struct StreaksModel: Equatable {
 
     // MARK: Milestones
 
-    static func longestRun(_ inputs: [DailyInputs], calendar: Calendar, locale: Locale) -> Milestone? {
+    static func longestRun(_ inputs: [DailyInputs], units: Units = Units(), calendar: Calendar, locale: Locale) -> Milestone? {
         let runs: [(Day, Double)] = inputs.flatMap { day in
             day.workouts.filter(\.isRun).compactMap { run -> (Day, Double)? in run.distance.map { (day.day, $0) } }
         }
         guard let longest = runs.max(by: { $0.1 < $1.1 }), longest.1 > 0 else { return nil }
-        return Milestone(value: Format.number(longest.1 / 1_000, digits: 1, locale: locale), label: "Longest run",
-                         sub: "km · \(Format.shortDate(longest.0, calendar: calendar, locale: locale))", fraction: 1)
+        return Milestone(value: units.distanceText(longest.1, digits: 1, locale: locale), label: "Longest run",
+                         sub: "\(units.distanceName) · \(Format.shortDate(longest.0, calendar: calendar, locale: locale))", fraction: 1)
     }
 
     /// The newest finished session's first record (more reps at a load, or more load for the reps).
@@ -170,15 +170,17 @@ struct StreaksModel: Equatable {
     }
 
     /// Run and walk workout distance this calendar month against `monthMetres`.
-    static func monthDistance(_ inputs: [DailyInputs], today: Day, locale: Locale) -> Milestone? {
+    static func monthDistance(_ inputs: [DailyInputs], today: Day, units: Units = Units(), locale: Locale) -> Milestone? {
         let moves: [(Day, WorkoutRecord)] = inputs.flatMap { day in
             day.workouts.filter { $0.isRun || $0.activity == WorkoutRecord.walking }.map { (day.day, $0) }
         }
         guard moves.contains(where: { ($0.1.distance ?? 0) > 0 }) else { return nil }
         let metres = moves.filter { $0.0.year == today.year && $0.0.month == today.month }.compactMap { $0.1.distance }.reduce(0, +)
-        let goal = Format.number(monthMetres / 1_000, locale: locale)
-        let done = Format.number((metres / 1_000).rounded(.down), locale: locale)
-        return Milestone(value: done, label: "\(goal) km month", sub: "\(done) of \(goal) km", fraction: metres / monthMetres)
+        let goal = units.distanceText(monthMetres, digits: units.distance == .km ? 0 : 1, locale: locale)
+        let done = Format.number((metres / units.distance.metres).rounded(.down), locale: locale)
+        // The milestone keeps its name in miles; the progress reads in the chosen unit.
+        return Milestone(value: done, label: "\(Format.number(monthMetres / 1_000, locale: locale)) km month",
+                         sub: "\(done) of \(goal) \(units.distanceName)", fraction: metres / monthMetres)
     }
 
     /// This week's days with a green Recovery, out of the week's seven.

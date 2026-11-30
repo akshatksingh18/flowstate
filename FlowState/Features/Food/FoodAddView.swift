@@ -46,7 +46,7 @@ struct FoodAddView: View {
                     Section("Recent") {
                         ForEach(recent, id: \.food.id) { item in
                             row(RowItem(item.food.name, sub: "\(FoodModel.amount(item.amount, item.food.unit)) last time",
-                                        value: kcal(item.food.nutrients(amount: item.amount)), unit: "kcal")) {
+                                        value: energy(item.food.nutrients(amount: item.amount)), unit: data.preferences.units.energyName)) {
                                 path.append(.amount(item.food))
                             }
                         }
@@ -59,7 +59,7 @@ struct FoodAddView: View {
                                 .foregroundStyle(Theme.text2).listRowBackground(Theme.surface)
                         }
                         ForEach(foods, id: \.id) { food in
-                            row(RowItem(food.name, sub: foodSub(food), value: kcal(food.nutrientsPerBase), unit: "kcal")) {
+                            row(RowItem(food.name, sub: foodSub(food), value: energy(food.nutrientsPerBase), unit: data.preferences.units.energyName)) {
                                 path.append(.amount(food))
                             }
                             .swipeActions {
@@ -77,7 +77,7 @@ struct FoodAddView: View {
                         }
                         ForEach(meals, id: \.meal.id) { item in
                             row(RowItem(item.meal.name, sub: item.meal.items.count == 1 ? "1 item" : "\(item.meal.items.count) items",
-                                        value: kcal(item.nutrients), unit: "kcal")) {
+                                        value: energy(item.nutrients), unit: data.preferences.units.energyName)) {
                                 path.append(.meal(item.meal))
                             }
                         }
@@ -166,8 +166,8 @@ struct FoodAddView: View {
             .listRowBackground(Theme.surface)
     }
 
-    private func kcal(_ nutrients: Nutrients) -> String {
-        nutrients.energy.map { Format.number($0) } ?? "—"
+    private func energy(_ nutrients: Nutrients) -> String {
+        nutrients.energy.map { data.preferences.units.energyText($0) } ?? "—"
     }
 
     private func foodSub(_ food: Food) -> String {

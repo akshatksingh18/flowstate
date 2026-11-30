@@ -77,7 +77,7 @@ struct FoodAmountView: View {
             .listRowBackground(Theme.surface)
 
             Section {
-                RowView(item: RowItem("Calories", value: adds.energy.map { Format.number($0) } ?? "—", unit: "kcal", emphasised: true))
+                RowView(item: RowItem("Calories", value: adds.energy.map { units.energyText($0) } ?? "—", unit: units.energyName, emphasised: true))
                 RowView(item: RowItem("Protein · carbs · fat · fibre", value: macros))
             } header: {
                 Text("This adds")
@@ -119,6 +119,8 @@ struct FoodAmountView: View {
             }
         }
     }
+
+    private var units: Units { data.preferences.units }
 
     private var isEditing: Bool {
         if case .edit = mode { return true }
@@ -182,10 +184,11 @@ struct FoodAmountView: View {
         var sentences: [String] = []
         switch (kcal, protein) {
         case let (kcal?, protein?) where kcal >= 0 && protein > 0:
-            sentences.append("Leaves \(Format.number(kcal)) kcal and \(Format.number(protein)) g protein for \(which).")
+            sentences.append("Leaves \(units.energyText(kcal)) \(units.energyName) and \(Format.number(protein)) g protein for \(which).")
         default:
             if let kcal {
-                sentences.append(kcal >= 0 ? "Leaves \(Format.number(kcal)) kcal for \(which)." : "Goes \(Format.number(-kcal)) kcal over the goal for \(which).")
+                sentences.append(kcal >= 0 ? "Leaves \(units.energyText(kcal)) \(units.energyName) for \(which)."
+                    : "Goes \(units.energyText(-kcal)) \(units.energyName) over the goal for \(which).")
             }
             if let protein {
                 sentences.append(protein > 0 ? "\(Format.number(protein)) g protein still to go." : "Meets the protein goal.")

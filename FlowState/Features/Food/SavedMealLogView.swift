@@ -27,7 +27,8 @@ struct SavedMealLogView: View {
                     let item = meal.items[index]
                     if let food = foods.first(where: { $0.id == item.foodID }) {
                         RowView(item: RowItem(food.name, sub: FoodModel.amount(item.amount, food.unit),
-                                              value: food.nutrients(amount: item.amount).energy.map { Format.number($0) } ?? "—", unit: "kcal"))
+                                              value: food.nutrients(amount: item.amount).energy.map { data.preferences.units.energyText($0) } ?? "—",
+                                              unit: data.preferences.units.energyName))
                     } else {
                         RowView(item: RowItem("A deleted food", sub: "No longer in My foods; logging this meal fails until it's removed"))
                     }

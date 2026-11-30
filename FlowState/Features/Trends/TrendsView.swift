@@ -33,7 +33,7 @@ struct TrendsView: View {
                 let today = Day(.now)
                 let records = data.trends(on: today, days: TrendsModel.days)
                 model = TrendsModel.make(history: sync.history, readings: records.readings, eaten: records.eaten,
-                                         profile: sync.profile, today: today, unit: data.preferences.massUnit)
+                                         profile: sync.profile, today: today, unit: data.preferences.massUnit, units: data.preferences.units)
             }
         }
     }

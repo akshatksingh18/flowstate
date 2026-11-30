@@ -116,6 +116,13 @@ jobs:
           shot run-end -FlowStateTab train -FlowStatePage run -FlowStateScroll end
           shot split -FlowStateTab train -FlowStateTrain lifts -FlowStatePage split
           shot weigh-ins -FlowStateTab body -FlowStatePage weigh-ins
+          other=(-FlowStateUnits mi-kJ)
+          shot settings-units -FlowStateTab settings -FlowStateScroll 320 "${other[@]}"
+          for tab in today food; do shot "$tab-middle-units" -FlowStateTab "$tab" -FlowStateScroll 640 "${other[@]}"; done
+          shot food-units -FlowStateTab food "${other[@]}"
+          shot today-end-units -FlowStateTab today -FlowStateScroll end "${other[@]}"
+          shot train-end-units -FlowStateTab train -FlowStateScroll end "${other[@]}"
+          shot run-end-units -FlowStateTab train -FlowStatePage run -FlowStateScroll end "${other[@]}"
           ls -l "$out"
 
       - name: Upload the screenshots

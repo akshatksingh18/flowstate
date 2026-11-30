@@ -30,9 +30,9 @@ struct TrainView: View {
             }
             .dockPage()
             .navigationTitle(page.rawValue)
-            .navigationDestination(for: WorkoutRef.self) { ref in WorkoutDetailView(sync: sync, ref: ref) }
+            .navigationDestination(for: WorkoutRef.self) { ref in WorkoutDetailView(sync: sync, data: data, ref: ref) }
             .demoPage("run") {
-                if let ref = DemoData.newestRun(sync.history) { WorkoutDetailView(sync: sync, ref: ref) }
+                if let ref = DemoData.newestRun(sync.history) { WorkoutDetailView(sync: sync, data: data, ref: ref) }
             }
             .demoPage("split") { SplitEditorView(data: data) }
         }

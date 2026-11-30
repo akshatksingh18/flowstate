@@ -73,9 +73,11 @@ struct BodyGoalView: View {
             }
 
             Section {
-                RowView(item: RowItem("Daily food goal", sub: "Set on the Food page", value: records.foodGoal.map { Format.number($0) } ?? "—", unit: "kcal"))
+                RowView(item: RowItem("Daily food goal", sub: "Set on the Food page", value: records.foodGoal.map { data.preferences.units.energyText($0) } ?? "—",
+                                      unit: data.preferences.units.energyName))
                 RowView(item: RowItem("Maintenance estimate", sub: records.maintenance == nil ? "Not enough data yet" : "Today, an estimate",
-                                      value: records.maintenance.map { Format.number($0) } ?? "—", unit: "kcal"))
+                                      value: records.maintenance.map { data.preferences.units.energyText($0) } ?? "—",
+                                      unit: data.preferences.units.energyName))
             } header: {
                 Text("Calories")
             } footer: {

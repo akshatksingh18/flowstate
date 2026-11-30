@@ -49,11 +49,11 @@ enum Format {
         return String(format: "%d:%02d", total / 60, total % 60)
     }
 
-    /// Minutes and seconds per km: "5:31".
-    static func pace(seconds: Double, metres: Double) -> String? {
+    /// Minutes and seconds per the distance unit: "5:31".
+    static func pace(seconds: Double, metres: Double, units: Units = Units()) -> String? {
         guard metres > 0, seconds > 0 else { return nil }
-        let perKilometre = Int((seconds / (metres / 1000)).rounded())
-        return String(format: "%d:%02d", perKilometre / 60, perKilometre % 60)
+        let perUnit = Int((seconds / (metres / units.distance.metres)).rounded())
+        return String(format: "%d:%02d", perUnit / 60, perUnit % 60)
     }
 
     /// "Nov 29".
@@ -91,4 +91,31 @@ enum Format {
         default: "Workout"
         }
     }
+}
+
+/// Stored metres and kcal as the chosen units read: the number alone, with the unit's name beside.
+extension Units {
+    var distanceName: String { distance.rawValue }
+    var energyName: String { energy.rawValue }
+
+    /// "2,300" from kcal.
+    func energyText(_ kilocalories: Double, locale: Locale = .current) -> String {
+        Format.number(energy.value(fromKilocalories: kilocalories), locale: locale)
+    }
+
+    /// "+750" from kcal.
+    func signedEnergy(_ kilocalories: Double, locale: Locale = .current) -> String {
+        Format.signed(energy.value(fromKilocalories: kilocalories), locale: locale)
+    }
+
+    /// "5.02" from metres.
+    func distanceText(_ metres: Double, digits: Int, locale: Locale = .current) -> String {
+        Format.number(metres / distance.metres, digits: digits, locale: locale)
+    }
+
+    /// Body weight's rough energy: 7,700 kcal per kg.
+    var energyPerKilogram: String { energy == .kcal ? "7,700 kcal per kg" : "32,200 kJ per kg" }
+
+    /// Protein, carbs and fat's energy per gram.
+    var energyPerGram: String { energy == .kcal ? "4, 4 and 9 kcal per gram" : "16.7, 16.7 and 37.7 kJ per gram" }
 }

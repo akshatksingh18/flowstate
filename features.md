@@ -25,9 +25,8 @@ Accepted scope for the first daily-use build; what is built so far is the status
   ([architecture.md](architecture.md#trends)).
 - **Settings** (Akshat's request), opened from Today: the week's first day (Monday by default),
   used by the calorie bank, Strain's week and Body's week blocks, the bank's spread, goals, sleep
-  target, weight and tape units, the Health write switches, barcode lookup, encrypted backup and
-  restore, signing and diagnostics ([architecture.md](architecture.md#settings)). Distance and
-  energy units are out until asked for.
+  target, weight, tape, distance and energy units, the Health write switches, barcode lookup, encrypted
+  backup and restore, signing and diagnostics ([architecture.md](architecture.md#settings)).
 
 ## Added from the mockups
 

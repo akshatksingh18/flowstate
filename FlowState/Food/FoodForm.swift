@@ -9,10 +9,10 @@ enum FoodForm {
         case badNumber(String)
     }
 
-    /// The fields' order on the forms, with their labels and units.
-    static let nutrientFields: [(Nutrient, String, String)] = [
-        (.energy, "Calories", "kcal"), (.protein, "Protein", "g"), (.carbs, "Carbs", "g"), (.fat, "Fat", "g"),
-        (.fiber, "Fibre", "g"),
+    /// The fields' order on the forms, with their labels. Calories are typed in the energy unit,
+    /// the rest in grams.
+    static let nutrientFields: [(Nutrient, String)] = [
+        (.energy, "Calories"), (.protein, "Protein"), (.carbs, "Carbs"), (.fat, "Fat"), (.fiber, "Fibre"),
     ]
 
     /// A typed number: blank is nil; the locale's decimal mark or a point both work; negative or
@@ -39,24 +39,38 @@ enum FoodForm {
         return value.formatted(.number.precision(.fractionLength(0...1)).grouping(.never).locale(locale))
     }
 
-    /// Typed fields to nutrients; a blank field stays unknown, never zero.
-    static func nutrients(_ fields: [Nutrient: String], locale: Locale = .current) -> Nutrients {
+    /// Typed fields to nutrients; a blank field stays unknown, never zero. Calories left as
+    /// `prefill` put them keep their exact value, so saving a form never rounds it.
+    static func nutrients(
+        _ fields: [Nutrient: String], units: Units = Units(), prefill: Nutrients? = nil, locale: Locale = .current
+    ) -> Nutrients {
         var result = Nutrients()
         for nutrient in Nutrient.allCases {
             result[nutrient] = fields[nutrient].flatMap { number($0, locale: locale) }
         }
+        if let energy = prefill?.energy, fields[.energy] == energyText(energy, units, locale: locale) {
+            result.energy = energy
+        } else {
+            result.energy = result.energy.map(units.energy.kilocalories)
+        }
         return result
     }
 
-    static func fields(_ nutrients: Nutrients, locale: Locale = .current) -> [Nutrient: String] {
-        Dictionary(uniqueKeysWithValues: Nutrient.allCases.map { ($0, text(nutrients[$0], locale: locale)) })
+    static func fields(_ nutrients: Nutrients, units: Units = Units(), locale: Locale = .current) -> [Nutrient: String] {
+        var result = Dictionary(uniqueKeysWithValues: Nutrient.allCases.map { ($0, text(nutrients[$0], locale: locale)) })
+        result[.energy] = energyText(nutrients.energy, units, locale: locale)
+        return result
+    }
+
+    private static func energyText(_ kilocalories: Double?, _ units: Units, locale: Locale) -> String {
+        text(kilocalories.map(units.energy.value(fromKilocalories:)), locale: locale)
     }
 
     /// The new-food form's checks: a name, calories, and every filled field a number.
     static func problems(name: String, fields: [Nutrient: String], others: [(label: String, text: String)] = [], locale: Locale = .current) -> [Problem] {
         var problems: [Problem] = []
         if name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { problems.append(.noName) }
-        for (nutrient, label, _) in nutrientFields where !isValid(fields[nutrient] ?? "", locale: locale) {
+        for (nutrient, label) in nutrientFields where !isValid(fields[nutrient] ?? "", locale: locale) {
             problems.append(.badNumber(label))
         }
         if number(fields[.energy] ?? "", locale: locale) == nil, isValid(fields[.energy] ?? "", locale: locale) {

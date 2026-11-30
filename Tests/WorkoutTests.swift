@@ -41,6 +41,24 @@ final class WorkoutTests: XCTestCase {
         XCTAssertEqual(WorkoutDetailModel.fastestNote(splits), "Longer bar: faster. Fastest km: 3rd.")
     }
 
+    func testMileSplitsAndLabels() {
+        let record = WorkoutRecord(activity: WorkoutRecord.running, start: start, end: start.addingTimeInterval(1_700),
+                                   activeEnergy: 380, fromWatch: true, distance: 5_000)
+        let detail = WorkoutDetail(distance: series([360, 360, 340, 320, 320]))
+        let units = Units(distance: .mi, energy: .kJ)
+        let model = WorkoutDetailModel.make(record: record, day: today, today: today, detail: detail, anchors: nil, units: units,
+                                            calendar: calendar)
+        XCTAssertEqual(model.stats.map(\.label), ["Distance", "Time", "Pace /mi", "kJ (Apple)"])
+        XCTAssertEqual(model.stats.map(\.value), ["\(Format.number(3.11, digits: 2)) mi", "28:20", "9:07", Format.number(1_590)])
+        XCTAssertEqual(model.splits.count, 4)
+        XCTAssertEqual(model.splits[0].metres, 1_609.344)
+        XCTAssertEqual(model.splits[0].pace, 360, accuracy: 1e-6)
+        XCTAssertEqual(WorkoutDetailModel.fastestNote(model.splits, units: units), "Longer bar: faster. Fastest mi: 3rd.")
+
+        let line = WorkoutLine.lines([record], strain: nil, units: units, calendar: calendar).first
+        XCTAssertEqual(line?.sub, "\(Format.number(3.11, digits: 2)) mi · 28:20 · 9:07 /mi")
+    }
+
     func testTinyRemainderIsDropped() {
         XCTAssertEqual(WorkoutProgress.splits(series([300, 300], tail: 30)).count, 2)
         XCTAssertTrue(WorkoutProgress.splits([]).isEmpty)

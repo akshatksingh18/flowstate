@@ -2,7 +2,13 @@ import SwiftUI
 
 /// One workout: route, stats, splits, heart-rate zones and its fastest 5 km.
 struct WorkoutDetailView: View {
+    private struct Reload: Equatable {
+        let revision: Int
+        let units: Units
+    }
+
     let sync: HealthSync
+    let data: ScreenData
     let ref: WorkoutRef
 
     @State private var model: WorkoutDetailModel?
@@ -20,10 +26,13 @@ struct WorkoutDetailView: View {
         .dockPage()
         .navigationTitle(model?.title ?? "Workout")
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: sync.revision) { await load() }
+        .task(id: Reload(revision: sync.revision, units: units)) { await load() }
     }
 
+    private var units: Units { data.preferences.units }
+
     private func load() async {
+        let units = self.units
         guard let record = sync.history.first(where: { $0.day == ref.day })?.workouts.first(where: ref.matches) else {
             error = "This workout is no longer in Apple Health."
             return
@@ -32,10 +41,11 @@ struct WorkoutDetailView: View {
         let anchors = Strain.anchors(ref.day, history: history, profile: sync.profile).value
         do {
             let detail = try await DemoMode.isOn ? DemoData.detail(record) : WorkoutDetailReader.detail(record)
-            model = WorkoutDetailModel.make(record: record, day: ref.day, today: Day(.now), detail: detail, anchors: anchors)
+            model = WorkoutDetailModel.make(record: record, day: ref.day, today: Day(.now), detail: detail, anchors: anchors, units: units)
             error = nil
         } catch {
-            model = WorkoutDetailModel.make(record: record, day: ref.day, today: Day(.now), detail: WorkoutDetail(), anchors: anchors)
+            model = WorkoutDetailModel.make(record: record, day: ref.day, today: Day(.now), detail: WorkoutDetail(), anchors: anchors,
+                                            units: units)
             self.error = "The workout's samples couldn't be read from Health: \(error.localizedDescription)"
         }
     }
@@ -79,12 +89,13 @@ struct WorkoutDetailView: View {
         let paces = model.splits.map(\.pace)
         let slowest = paces.max() ?? 1
         let fastest = paces.min() ?? 0
-        return Panel("Splits", footer: WorkoutDetailModel.fastestNote(model.splits), flush: true) {
+        return Panel("Splits", footer: WorkoutDetailModel.fastestNote(model.splits, units: units), flush: true) {
             ForEach(model.splits.indices, id: \.self) { index in
                 let split = model.splits[index]
-                let label = split.metres >= 1_000 ? "\(index + 1)" : Format.number(split.metres / 1_000, digits: 2)
+                let label = split.metres >= units.distance.metres ? "\(index + 1)" : units.distanceText(split.metres, digits: 2)
                 let share = slowest > fastest ? 0.25 + 0.75 * (slowest - split.pace) / (slowest - fastest) : 1
-                RowView(item: RowItem("km \(label)", value: Format.elapsed(split.pace), unit: "/km",
+                RowView(item: RowItem("\(units.distanceName) \(label)", value: Format.elapsed(units.pace(perKilometre: split.pace)),
+                                      unit: "/\(units.distanceName)",
                                       viz: AnyView(MeterBar(fraction: share, color: Theme.strain, width: 130))))
                 if index < model.splits.count - 1 { Rectangle().fill(Theme.line).frame(height: 1) }
             }

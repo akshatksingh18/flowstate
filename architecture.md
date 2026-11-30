@@ -100,7 +100,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Photo re-encoding and metadata stripping | `Body/ProgressPhotoEncoder.swift` |
 | Splits, best efforts, heart-rate zones, pace at the same heart rate | `Workouts/WorkoutModels.swift`, `WorkoutProgress.swift` |
 | One workout's distance, heart-rate and route samples, read when its page opens | `Health/WorkoutDetailReader.swift` |
-| Owned data the screens read (preferences, a day's food diary and the week's bank, the weight, body tracking with the food log's prediction, Trends' inputs); the week's first day, sleep target, bank spread, units, the Health write switches; export and restore from Settings | `App/ScreenData.swift`, `Store/Preferences.swift` |
+| Owned data the screens read (preferences, a day's food diary and the week's bank, the weight, body tracking with the food log's prediction, Trends' inputs); the week's first day, sleep target, bank spread, units, the Health write switches; export and restore from Settings | `App/ScreenData.swift`, `Store/Preferences.swift`, `Store/Units.swift` |
 | Colours, type, panels, rings, meters, charts, number and time wording | `Features/Design/` (`Theme`, `Tone`, `Panel`, `Ring`, `Charts`, `Format`) |
 | Tabs and the floating dock | `Features/Root/` |
 | A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Today, with `StreaksModel` and `FuelLine`, Recovery, Strain, Sleep with `SleepTimeline`, Food, Body, Trends; Train holds the Workouts/Lifts switch, `TrainView`, and Workouts with its detail page) |
@@ -239,7 +239,7 @@ labelled on screen.
 
 - Workouts are Apple's (the Workout app's records in Health); the page reads each one's samples
   when it opens and stores nothing. Strain per workout comes from the Strain score.
-- Splits come from the cumulative distance samples, interpolated at each km; a last part under
+- Splits come from the cumulative distance samples, interpolated at each km or mile; a last part under
   50 m is dropped. Best efforts are the fastest stretch of the distance over any start.
 - Heart-rate zones are shares of heart-rate reserve (Karvonen) on the Strain anchors: Z1 below
   60%, then 70, 80 and 90%. Each sample counts until the next, at most 30 s.
@@ -325,16 +325,16 @@ Accepted from the flow mockups' first options, around the accepted Body page.
 The accepted phase 3 Trends page, without its pairs card (out of scope, features.md).
 
 - One metric at a time from chips (Recovery, HRV, Sleeping HR, Sleep, Strain, Steps, Weight,
-  Calories) over 7 days, 30 days or 3 months: its line with the average, low, high and latest,
-  then every other metric over the same range with its average, a sparkline and its latest.
+  Calories) over 7 days, 30 days or 3 months: its line with average, low, high and latest, then
+  every other metric over that range with its average, a sparkline and latest.
 - Missing days are left out, never zero. Strain, steps and calories build through the day, so
   they count finished days and end yesterday; the nightly metrics and weight include today.
-  Weight is the 7-day mean on each weighed day, in the Body page's unit; calories are the
-  days with food logged.
+  Weight is the 7-day mean on each weighed day; calories are the days with food logged.
 
 ## Settings
 
 The mocked page, opened from Today's gear (`-FlowStateTab settings` in demo mode); features.md
-lists its rows. Units change only display and entry: weight as weighed, kg or lb; tape in inches
-or cm, stored in inches. Distance and energy units are left out (km and kcal only). The signing
-row is green, amber at 2 days left and red at 1.
+lists its rows. Units change only display and entry: weight as weighed, kg or lb; tape in or cm
+(stored in inches); km or mi (metres); kcal or kJ (kcal). Calories left alone in a form keep their
+exact value. The 5 km best and 100 km month keep their names in miles; climb stays in metres. The
+signing row is green, amber at 2 days left and red at 1.

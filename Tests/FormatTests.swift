@@ -39,6 +39,22 @@ final class FormatTests: XCTestCase {
         XCTAssertNil(Format.pace(seconds: 600, metres: 0))
     }
 
+    func testDistancePaceAndEnergyInEachUnit() {
+        let metric = Units(), other = Units(distance: .mi, energy: .kJ)
+        XCTAssertEqual(Format.pace(seconds: 1_655, metres: 5_000, units: other), "8:53")
+        XCTAssertEqual(metric.distanceText(5_020, digits: 2, locale: posix), "5.02")
+        XCTAssertEqual(other.distanceText(5_020, digits: 2, locale: posix), "3.12")
+        XCTAssertEqual(metric.energyText(850, locale: posix), "850")
+        XCTAssertEqual(other.energyText(100, locale: posix), "418")
+        XCTAssertEqual(metric.signedEnergy(-750, locale: posix), "\u{2212}750")
+        XCTAssertEqual(other.signedEnergy(100, locale: posix), "+418")
+        XCTAssertEqual([metric.distanceName, metric.energyName, other.distanceName, other.energyName], ["km", "kcal", "mi", "kJ"])
+        XCTAssertEqual(metric.energyPerKilogram, "7,700 kcal per kg")
+        XCTAssertEqual(other.energyPerKilogram, "32,200 kJ per kg")
+        XCTAssertEqual(metric.energyPerGram, "4, 4 and 9 kcal per gram")
+        XCTAssertEqual(other.energyPerGram, "16.7, 16.7 and 37.7 kJ per gram")
+    }
+
     func testActivityNames() {
         XCTAssertEqual(Format.activity(37), "Run")
         XCTAssertEqual(Format.activity(50), "Strength")

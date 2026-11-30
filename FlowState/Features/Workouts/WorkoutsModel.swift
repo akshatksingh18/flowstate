@@ -41,7 +41,8 @@ struct WorkoutsModel: Equatable {
     let effortRuns: [WorkoutRecord]
 
     static func make(
-        history inputs: [DailyInputs], profile: Profile, today: Day, weekday: Int, calendar: Calendar = .current
+        history inputs: [DailyInputs], profile: Profile, today: Day, weekday: Int, units: Units = Units(),
+        calendar: Calendar = .current
     ) -> WorkoutsModel {
         let history = ScoreHistory(inputs, calendar: calendar)
         let weekStart = today.weekStart(weekday: weekday, calendar: calendar)
@@ -55,7 +56,7 @@ struct WorkoutsModel: Equatable {
             if !isThisWeek && earlier.count >= earlierLimit { continue }
             let items = inputs.workouts.reversed().map { record in
                 item(record, day: inputs.day, today: today, isThisWeek: isThisWeek,
-                     strain: strain?.workouts.first { $0.record == record }?.strain, calendar: calendar)
+                     strain: strain?.workouts.first { $0.record == record }?.strain, units: units, calendar: calendar)
             }
             if isThisWeek { thisWeek += items } else { earlier += items.prefix(earlierLimit - earlier.count) }
         }
@@ -70,11 +71,12 @@ struct WorkoutsModel: Equatable {
         )
     }
 
-    static func item(_ record: WorkoutRecord, day: Day, today: Day, isThisWeek: Bool, strain: Double?, calendar: Calendar) -> Item {
+    static func item(_ record: WorkoutRecord, day: Day, today: Day, isThisWeek: Bool, strain: Double?, units: Units,
+                     calendar: Calendar) -> Item {
         let when = day == today ? "today" : isThisWeek ? Format.weekday(day, wide: true, calendar: calendar) : Format.shortDate(day, calendar: calendar)
         let seconds = record.end.timeIntervalSince(record.start)
         var parts: [String] = []
-        if let metres = record.distance, metres > 0 { parts.append("\(Format.number(metres / 1_000, digits: 2)) km") }
+        if let metres = record.distance, metres > 0 { parts.append("\(units.distanceText(metres, digits: 2)) \(units.distanceName)") }
         parts.append(Format.elapsed(seconds))
         return Item(ref: WorkoutRef(day: day, record: record), label: "\(Format.activity(record.activity)) · \(when)",
                     sub: parts.joined(separator: " · "), strain: strain)

@@ -97,7 +97,7 @@ struct FoodModel: Equatable {
 
     static let macroNames: [(String, Nutrient)] = [("Protein", .protein), ("Carbs", .carbs), ("Fat", .fat), ("Fibre", .fiber)]
 
-    static func make(_ diary: FoodDiary, today: Day, calendar: Calendar = .current) -> FoodModel {
+    static func make(_ diary: FoodDiary, today: Day, units: Units = Units(), calendar: Calendar = .current) -> FoodModel {
         let totals = NutrientTotals(diary.entries.map(\.nutrients))
         let eaten = totals.total.energy ?? 0
         let goal = diary.goal?.energy
@@ -108,12 +108,12 @@ struct FoodModel: Equatable {
             macros: macroNames.map { name, nutrient in
                 Macro(name: name, eaten: totals.total[nutrient] ?? 0, goal: diary.goal?[nutrient])
             },
-            summary: summary(totals, goal: goal),
+            summary: summary(totals, goal: goal, units: units),
             meals: MealSlot.allCases.map { meal($0, diary.entries) },
-            bank: diary.day == today ? diary.bank.map { bank($0, spread: diary.spread, calendar: calendar) } : nil,
-            dinner: diary.day == today ? dinner(diary, totals: totals) : nil,
-            maintenance: maintenance(diary, isToday: diary.day == today, calendar: calendar),
-            maintenanceNote: maintenanceNote(diary)
+            bank: diary.day == today ? diary.bank.map { bank($0, spread: diary.spread, units: units, calendar: calendar) } : nil,
+            dinner: diary.day == today ? dinner(diary, totals: totals, units: units) : nil,
+            maintenance: maintenance(diary, isToday: diary.day == today, units: units, calendar: calendar),
+            maintenanceNote: maintenanceNote(diary, units: units)
         )
     }
 
@@ -124,10 +124,11 @@ struct FoodModel: Equatable {
         return "\(Format.weekday(day, calendar: calendar)), \(date)"
     }
 
-    static func summary(_ totals: NutrientTotals, goal: Double?) -> String {
-        let eaten = Format.number(totals.total.energy ?? 0)
-        var text = goal.map { "\(eaten) eaten of your \(Format.number($0)) kcal goal. Logged food is written to Apple Health." }
-            ?? "\(eaten) kcal eaten. No calorie goal set."
+    static func summary(_ totals: NutrientTotals, goal: Double?, units: Units = Units()) -> String {
+        let eaten = units.energyText(totals.total.energy ?? 0)
+        let name = units.energyName
+        var text = goal.map { "\(eaten) eaten of your \(units.energyText($0)) \(name) goal. Logged food is written to Apple Health." }
+            ?? "\(eaten) \(name) eaten. No calorie goal set."
         if let missing = totals.missing[.energy] {
             text += missing == 1 ? " 1 item has no calories, so the total runs low." : " \(missing) items have no calories, so the total runs low."
         }
@@ -165,7 +166,7 @@ struct FoodModel: Equatable {
                     lineEntries: lineEntries)
     }
 
-    static func bank(_ bank: CalorieBank, spread: CalorieBank.Spread, calendar: Calendar) -> Bank {
+    static func bank(_ bank: CalorieBank, spread: CalorieBank.Spread, units: Units = Units(), calendar: Calendar) -> Bank {
         let todayGoal = bank.today?.goal ?? 0
         let end = bank.weekStart.adding(days: 6, calendar: calendar)
         let range = "\(Format.weekday(bank.weekStart, calendar: calendar)) \(bank.weekStart.day) – \(Format.weekday(end, calendar: calendar)) \(end.day)"
@@ -177,17 +178,18 @@ struct FoodModel: Equatable {
                        isToday: line?.isToday == true)
         }
 
-        let sameGoal = bank.budget == 7 * todayGoal && bank.days.allSatisfy { $0.goal == todayGoal }
+        let sameGoal = abs(bank.budget - 7 * todayGoal) < 0.5 && bank.days.allSatisfy { $0.goal == todayGoal }
         var rows = [
-            Row(label: "Week budget", sub: sameGoal ? "7 days × your \(Format.number(todayGoal)) goal" : "Each day's goal, summed",
-                value: Format.number(bank.budget)),
-            Row(label: "Eaten so far", sub: "Logged days, and today so far", value: Format.number(bank.eaten)),
+            Row(label: "Week budget", sub: sameGoal ? "7 days × your \(units.energyText(todayGoal)) goal" : "Each day's goal, summed",
+                value: units.energyText(bank.budget)),
+            Row(label: "Eaten so far", sub: "Logged days, and today so far", value: units.energyText(bank.eaten)),
         ]
         let finished = bank.finished
         if let first = finished.first, let last = finished.last {
             let span = first == last ? Format.weekday(first.day, calendar: calendar)
                 : "\(Format.weekday(first.day, calendar: calendar))–\(Format.weekday(last.day, calendar: calendar))"
-            rows.append(Row(label: "Banked, \(span)", sub: bankedNote(finished, calendar: calendar), value: Format.signed(bank.banked)))
+            rows.append(Row(label: "Banked, \(span)", sub: bankedNote(finished, units: units, calendar: calendar),
+                            value: units.signedEnergy(bank.banked)))
         } else {
             rows.append(Row(label: "Nothing banked yet", sub: "A finished day with food logged banks its goal minus what was eaten", value: "0"))
         }
@@ -195,12 +197,12 @@ struct FoodModel: Equatable {
         let floored = bank.todayAllowance > todayGoal + share + 0.5
         let how = spread == .even ? "spread over the days left (\(bank.daysLeft))" : "the whole bank"
         rows.append(Row(label: "Today, to stay on the week",
-                        sub: floored ? "Held at your BMR" : "Goal \(Format.number(todayGoal)) + \(how)",
-                        value: Format.number(bank.todayAllowance), emphasised: true))
+                        sub: floored ? "Held at your BMR" : "Goal \(units.energyText(todayGoal)) + \(how)",
+                        value: units.energyText(bank.todayAllowance), emphasised: true))
         if let gap = bank.maintenanceGap, let kilograms = bank.gapKilograms {
             rows.append(Row(label: gap <= 0 ? "Under the maintenance estimate" : "Over the maintenance estimate",
-                            sub: "Finished days, about \(Format.number(abs(kilograms), digits: 1)) kg at 7,700 kcal per kg · estimate",
-                            value: Format.number(abs(gap))))
+                            sub: "Finished days, about \(Format.number(abs(kilograms), digits: 1)) kg at \(units.energyPerKilogram) · estimate",
+                            value: units.energyText(abs(gap))))
         }
         let footnote = spread == .even
             ? "Your daily goal never changes; this shows what the week has left. Days left share the bank evenly, never below your BMR. A day with nothing logged neither banks nor spends."
@@ -210,13 +212,13 @@ struct FoodModel: Equatable {
     }
 
     /// "Under goal on 5 days, 310 over on Thu".
-    static func bankedNote(_ finished: [CalorieBank.DayLine], calendar: Calendar) -> String {
+    static func bankedNote(_ finished: [CalorieBank.DayLine], units: Units = Units(), calendar: Calendar) -> String {
         let over = finished.filter { ($0.eaten ?? 0) > $0.goal }
         let under = finished.count - over.count
         var parts: [String] = []
         if under > 0 { parts.append(under == 1 ? "Under goal on 1 day" : "Under goal on \(under) days") }
         if over.count == 1, let day = over.first, let eaten = day.eaten {
-            parts.append("\(Format.number(eaten - day.goal)) over on \(Format.weekday(day.day, calendar: calendar))")
+            parts.append("\(units.energyText(eaten - day.goal)) over on \(Format.weekday(day.day, calendar: calendar))")
         } else if over.count > 1 {
             parts.append("over on \(over.count) days")
         }
@@ -225,7 +227,7 @@ struct FoodModel: Equatable {
     }
 
     /// Saved meals that close today's protein gap and fit the calories left, while dinner is empty.
-    static func dinner(_ diary: FoodDiary, totals: NutrientTotals) -> Dinner? {
+    static func dinner(_ diary: FoodDiary, totals: NutrientTotals, units: Units = Units()) -> Dinner? {
         guard !diary.entries.contains(where: { $0.slot == .dinner }),
               let proteinGoal = diary.goal?.protein, let energyGoal = diary.goal?.energy else { return nil }
         let protein = proteinGoal - (totals.total.protein ?? 0)
@@ -237,38 +239,41 @@ struct FoodModel: Equatable {
             .prefix(2)
             .map { meal in
                 Row(label: meal.name, sub: "Saved meal · \(Format.number(meal.nutrients.protein ?? 0)) g protein",
-                    value: Format.number(meal.nutrients.energy ?? 0))
+                    value: units.energyText(meal.nutrients.energy ?? 0))
             }
         return options.isEmpty ? nil : Dinner(protein: protein, kcal: kcal, options: Array(options))
     }
 
-    static func maintenance(_ diary: FoodDiary, isToday: Bool, calendar: Calendar) -> [Row] {
+    static func maintenance(_ diary: FoodDiary, isToday: Bool, units: Units = Units(), calendar: Calendar) -> [Row] {
         guard case .ready(let estimate) = diary.maintenance else { return [] }
         var body: [String] = []
         if let kilograms = diary.kilograms { body.append("\(Format.number(kilograms, digits: 1)) kg 7-day mean") }
         if let height = diary.profile.heightCentimeters { body.append("\(Format.number(height)) cm") }
         if let age = diary.profile.age(on: diary.day) { body.append("\(age)") }
         var rows = [
-            Row(label: "Resting (BMR)", sub: body.joined(separator: " · "), value: Format.number(estimate.bmr)),
-            Row(label: "Walking", sub: estimate.walkingKilometres.map { "\(Format.number($0, digits: 1)) km outside runs" } ?? "No distance in Health",
-                value: Format.number(estimate.walking)),
-            Row(label: "Running", sub: estimate.runKilometres > 0 ? "\(Format.number(estimate.runKilometres, digits: 1)) km run, with its climb" : "No runs",
-                value: Format.number(estimate.running)),
-            Row(label: "Digestion", sub: isToday ? "From food logged so far" : "From the food logged", value: Format.number(estimate.digestion)),
-            Row(label: "Estimate", sub: diary.goal?.energy.map { "Labelled as an estimate; your goal stays \(Format.number($0))" } ?? "Labelled as an estimate",
-                value: Format.number(estimate.total), emphasised: true),
+            Row(label: "Resting (BMR)", sub: body.joined(separator: " · "), value: units.energyText(estimate.bmr)),
+            Row(label: "Walking", sub: estimate.walkingKilometres.map {
+                "\(units.distanceText($0 * 1_000, digits: 1)) \(units.distanceName) outside runs"
+            } ?? "No distance in Health",
+                value: units.energyText(estimate.walking)),
+            Row(label: "Running", sub: estimate.runKilometres > 0
+                ? "\(units.distanceText(estimate.runKilometres * 1_000, digits: 1)) \(units.distanceName) run, with its climb" : "No runs",
+                value: units.energyText(estimate.running)),
+            Row(label: "Digestion", sub: isToday ? "From food logged so far" : "From the food logged", value: units.energyText(estimate.digestion)),
+            Row(label: "Estimate", sub: diary.goal?.energy.map { "Labelled as an estimate; your goal stays \(units.energyText($0))" } ?? "Labelled as an estimate",
+                value: units.energyText(estimate.total), emphasised: true),
         ]
         if let apple = estimate.appleEnergy {
-            rows.append(Row(label: "Apple active + resting", sub: "Shown beside, never added", value: Format.number(apple)))
+            rows.append(Row(label: "Apple active + resting", sub: "Shown beside, never added", value: units.energyText(apple)))
         }
         return rows
     }
 
-    static func maintenanceNote(_ diary: FoodDiary) -> String? {
+    static func maintenanceNote(_ diary: FoodDiary, units: Units = Units()) -> String? {
         switch diary.maintenance {
         case .ready(let estimate):
             return estimate.otherWorkoutEnergy.map {
-                "Lifting and other workouts aren't counted: Apple's \(Format.number($0)) kcal for them is shown beside, never added."
+                "Lifting and other workouts aren't counted: Apple's \(units.energyText($0)) \(units.energyName) for them is shown beside, never added."
             }
         case .waiting(let waiting):
             return "The maintenance estimate is waiting. \(waiting.text)."

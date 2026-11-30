@@ -44,7 +44,7 @@ struct BodyView: View {
                 let loaded = data.body(on: today, profile: sync.profile, history: sync.history)
                 records = loaded
                 model = BodyModel.make(loaded, today: today, weekday: data.preferences.weekday, unit: data.preferences.massUnit,
-                                       length: data.preferences.length)
+                                       length: data.preferences.length, units: data.preferences.units)
             }
             .navigationDestination(isPresented: $comparing) {
                 PhotoCompareView(photos: records?.photos ?? [], readings: records?.readings ?? [], unit: data.preferences.massUnit)

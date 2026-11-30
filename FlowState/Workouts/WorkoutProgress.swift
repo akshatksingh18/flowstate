@@ -5,7 +5,7 @@ enum WorkoutProgress {
     // MARK: Splits and best efforts
 
     struct Split: Equatable {
-        /// m in this split: 1,000 except a shorter last one.
+        /// m in this split: the split length, except a shorter last one.
         let metres: Double
         let seconds: Double
         /// s per km.

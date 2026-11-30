@@ -56,7 +56,7 @@ struct TrendsModel: Equatable {
     let series: [Metric: [DayValue]]
 
     static func make(history inputs: [DailyInputs], readings: [WeightReading], eaten: [Day: Double], profile: Profile,
-                     today: Day, unit preferred: MassUnit? = nil, calendar: Calendar = .current) -> TrendsModel {
+                     today: Day, unit preferred: MassUnit? = nil, units shown: Units = Units(), calendar: Calendar = .current) -> TrendsModel {
         let history = ScoreHistory(inputs, calendar: calendar)
         let unit = BodyProgress.displayUnit(readings, preferred: preferred)
         let first = today.adding(days: -(days - 1), calendar: calendar)
@@ -76,10 +76,10 @@ struct TrendsModel: Equatable {
         let means = Dictionary(BodyProgress.meanLine(readings, from: first, calendar: calendar).map { ($0.day, $0.kilograms) },
                                uniquingKeysWith: { _, last in last })
         series[.weight] = values(.weight) { means[$0].map { unit.value(fromKilograms: $0) } }
-        series[.calories] = values(.calories) { eaten[$0] }
+        series[.calories] = values(.calories) { eaten[$0].map(shown.energy.value(fromKilocalories:)) }
 
         let units: [Metric: String] = [.recovery: "", .hrv: "ms", .sleepingHeartRate: "bpm", .sleep: "", .strain: "", .steps: "",
-                                       .weight: unit.rawValue, .calories: "kcal"]
+                                       .weight: unit.rawValue, .calories: shown.energyName]
         return TrendsModel(today: today, units: units, series: series)
     }
 

@@ -32,6 +32,12 @@ enum DemoMode {
         isOn ? UserDefaults.standard.string(forKey: "FlowStatePage")?.lowercased() : nil
     }
 
+    /// The preferences the demo opens with: the defaults, or miles and kJ with `-FlowStateUnits mi-kJ`.
+    static var preferences: Preferences {
+        guard UserDefaults.standard.string(forKey: "FlowStateUnits")?.lowercased() == "mi-kj" else { return Preferences() }
+        return Preferences(distanceUnit: .mi, energyUnit: .kJ)
+    }
+
     enum Scroll: Equatable { case end, points(Double) }
 
     /// How far `-FlowStateScroll` asks pages to scroll: "end", or points from the top.
@@ -67,6 +73,7 @@ enum DemoData {
     static func makeContainer(today: Day = Day(.now), now: Date = .now, calendar: Calendar = .current) throws -> ModelContainer {
         let container = try Persistence.makeContainer(inMemory: true)
         try seed(container.mainContext, today: today, now: now, calendar: calendar)
+        try DemoMode.preferences.save(container.mainContext)
         return container
     }
 

@@ -31,7 +31,7 @@ struct FuelLineView: View {
         }
         .frame(height: 44 + CGFloat(line.below.count) * 16)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel((line.above + line.below).map { "\($0.label) kcal" }.joined(separator: ", "))
+        .accessibilityLabel((line.above + line.below).map { "\($0.label) \(line.unit)" }.joined(separator: ", "))
     }
 
     private static func color(_ kind: FuelLine.Kind) -> Color {

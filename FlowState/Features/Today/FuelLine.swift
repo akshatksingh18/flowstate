@@ -19,39 +19,42 @@ struct FuelLine: Equatable {
     /// kcal at the line's right end.
     let scale: Double
     let note: String
+    /// The unit the labels and note read in; the marks' values stay kcal.
+    let unit: String
 
     /// nil without a goal or an estimate to set the food against.
-    static func make(_ food: FoodToday) -> FuelLine? {
+    static func make(_ food: FoodToday, units: Units = Units()) -> FuelLine? {
         let eaten = food.eaten.energy ?? 0
         let goal = food.goal?.energy
         guard goal != nil || food.maintenance != nil else { return nil }
         func mark(_ kind: Kind, _ name: String, _ value: Double?) -> Mark? {
-            value.map { Mark(kind: kind, value: $0, label: "\(name) \(Format.number($0))") }
+            value.map { Mark(kind: kind, value: $0, label: "\(name) \(units.energyText($0))") }
         }
         let above = [mark(.eaten, "Eaten", eaten), mark(.goal, "Goal", goal)].compactMap { $0 }.sorted { $0.value < $1.value }
         let below = [mark(.estimate, "Estimate", food.maintenance), mark(.apple, "Apple", food.appleEnergy)].compactMap { $0 }
         let highest = (above + below).map(\.value).max() ?? 0
         return FuelLine(eaten: eaten, above: above, below: below, scale: max(1, highest * 1.03),
-                        note: note(eaten: eaten, goal: goal, estimate: food.maintenance))
+                        note: note(eaten: eaten, goal: goal, estimate: food.maintenance, units: units), unit: units.energyName)
     }
 
     /// "Up to 859 kcal more keeps you on goal, 182 under the maintenance estimate so far."
-    static func note(eaten: Double, goal: Double?, estimate: Double?) -> String {
+    static func note(eaten: Double, goal: Double?, estimate: Double?, units: Units = Units()) -> String {
         guard let goal else {
             guard let estimate else { return "" }
-            return "\(Format.number(eaten)) kcal eaten, \(gap(eaten, estimate))."
+            return "\(units.energyText(eaten)) \(units.energyName) eaten, \(gap(eaten, estimate, units))."
         }
         let left = goal - eaten
-        let lead = left >= 0 ? "Up to \(Format.number(left)) kcal more keeps you on goal" : "\(Format.number(-left)) kcal over goal"
+        let lead = left >= 0 ? "Up to \(units.energyText(left)) \(units.energyName) more keeps you on goal"
+            : "\(units.energyText(-left)) \(units.energyName) over goal"
         guard let estimate else { return "\(lead)." }
-        return "\(lead), \(gap(max(goal, eaten), estimate))."
+        return "\(lead), \(gap(max(goal, eaten), estimate, units))."
     }
 
     /// Today's estimate counts the walking and food so far, so the wording says so.
-    private static func gap(_ value: Double, _ estimate: Double) -> String {
+    private static func gap(_ value: Double, _ estimate: Double, _ units: Units) -> String {
         let gap = (estimate - value).rounded()
         if gap == 0 { return "level with the maintenance estimate so far" }
-        return "\(Format.number(abs(gap))) \(gap > 0 ? "under" : "over") the maintenance estimate so far"
+        return "\(units.energyText(abs(gap))) \(gap > 0 ? "under" : "over") the maintenance estimate so far"
     }
 
     /// Left edges for one or two labels centred on their marks, kept inside `total` and `gap` apart.

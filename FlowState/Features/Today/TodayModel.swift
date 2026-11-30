@@ -15,12 +15,12 @@ struct FoodToday: Equatable {
     static let empty = FoodToday(eaten: Nutrients(), entryCount: 0, goal: nil, maintenance: nil, bank: nil)
 
     /// "This week: +750 banked · 1,609 left for today" over "14,491 of 16,100"; nil without a bank.
-    static func bankLine(_ food: FoodToday) -> (text: String, sub: String)? {
+    static func bankLine(_ food: FoodToday, units: Units = Units()) -> (text: String, sub: String)? {
         guard let bank = food.bank else { return nil }
         let left = bank.todayAllowance - (food.eaten.energy ?? 0)
-        let today = left >= 0 ? "\(Format.number(left)) left for today" : "\(Format.number(-left)) over for today"
-        return ("This week: \(Format.signed(bank.banked)) banked · \(today)",
-                "\(Format.number(bank.eaten)) of \(Format.number(bank.budget))")
+        let today = left >= 0 ? "\(units.energyText(left)) left for today" : "\(units.energyText(-left)) over for today"
+        return ("This week: \(units.signedEnergy(bank.banked)) banked · \(today)",
+                "\(units.energyText(bank.eaten)) of \(units.energyText(bank.budget))")
     }
 }
 
@@ -53,7 +53,7 @@ struct TodayModel: Equatable {
 
     static func make(
         history inputs: [DailyInputs], profile: Profile, today: Day, sleepTarget: TimeInterval,
-        food: FoodToday, calendar: Calendar = .current
+        food: FoodToday, units: Units = Units(), calendar: Calendar = .current
     ) -> TodayModel {
         let history = ScoreHistory(inputs, calendar: calendar)
         let recovery = Recovery.compute(today, history: history)
@@ -68,8 +68,8 @@ struct TodayModel: Equatable {
             day: today,
             scores: scores,
             learning: learning(recovery: recovery, strain: strain, sleep: sleep, history: history, today: today),
-            watch: watch(history: history, today: today, recovery: recovery.value, calendar: calendar),
-            workouts: WorkoutLine.lines(history[today]?.workouts ?? [], strain: strain.value, calendar: calendar),
+            watch: watch(history: history, today: today, recovery: recovery.value, units: units, calendar: calendar),
+            workouts: WorkoutLine.lines(history[today]?.workouts ?? [], strain: strain.value, units: units, calendar: calendar),
             food: food
         )
     }
@@ -100,7 +100,7 @@ struct TodayModel: Equatable {
     }
 
     /// The latest Watch values, each with its last 7 days.
-    static func watch(history: ScoreHistory, today: Day, recovery: Recovery?, calendar: Calendar) -> [WatchTile] {
+    static func watch(history: ScoreHistory, today: Day, recovery: Recovery?, units: Units, calendar: Calendar) -> [WatchTile] {
         let week = (0..<7).reversed().map { history[today.adding(days: -$0, calendar: calendar)] }
         let day = history[today]
         var tiles: [WatchTile] = []
@@ -137,7 +137,7 @@ struct TodayModel: Equatable {
             ))
         }
         if let steps = day?.steps {
-            let distance = day?.walkingRunningDistance.map { "\(Format.number($0 / 1000, digits: 1)) km walked and run" } ?? "Today"
+            let distance = day?.walkingRunningDistance.map { "\(units.distanceText($0, digits: 1)) \(units.distanceName) walked and run" } ?? "Today"
             tiles.append(WatchTile(
                 label: "Steps", sub: distance, value: Format.number(steps), unit: "",
                 trend: week.compactMap { $0?.steps }, tone: .accent

@@ -130,6 +130,9 @@ final class StreaksTests: XCTestCase {
         XCTAssertEqual(longest.label, "Longest run")
         XCTAssertEqual(longest.sub, "km · Nov 9")
         XCTAssertTrue(longest.reached)
+        let miles = try XCTUnwrap(StreaksModel.longestRun(inputs, units: Units(distance: .mi), calendar: calendar, locale: locale))
+        XCTAssertEqual(miles.value, "5.2")
+        XCTAssertEqual(miles.sub, "mi · Nov 9")
         XCTAssertNil(StreaksModel.longestRun([walk(11, 22, metres: 12_000)], calendar: calendar, locale: locale))
     }
 
@@ -183,6 +186,11 @@ final class StreaksTests: XCTestCase {
         XCTAssertEqual(month.value, "13")
         XCTAssertEqual(month.sub, "13 of 100 km")
         XCTAssertEqual(month.fraction, 0.134, accuracy: 1e-9)
+        let miles = try XCTUnwrap(StreaksModel.monthDistance(inputs, today: today, units: Units(distance: .mi), locale: locale))
+        XCTAssertEqual(miles.label, "100 km month")
+        XCTAssertEqual(miles.value, "8")
+        XCTAssertEqual(miles.sub, "8 of 62.1 mi")
+        XCTAssertEqual(miles.fraction, 0.134, accuracy: 1e-9)
         XCTAssertNil(StreaksModel.monthDistance([run(11, 21, metres: nil)], today: today, locale: locale))
     }
 

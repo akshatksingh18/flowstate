@@ -20,21 +20,23 @@ struct WorkoutDetailModel: Equatable {
 
     static func make(
         record: WorkoutRecord, day: Day, today: Day, detail: WorkoutDetail, anchors: Strain.Anchors?,
-        calendar: Calendar = .current
+        units: Units = Units(), calendar: Calendar = .current
     ) -> WorkoutDetailModel {
         let when = day == today ? "today" : Format.shortDate(day, calendar: calendar)
         let seconds = record.end.timeIntervalSince(record.start)
         let metres = record.distance ?? detail.distance.last?.metres
         var stats: [Stat] = []
-        if let metres, metres > 0 { stats.append(Stat(value: "\(Format.number(metres / 1_000, digits: 2)) km", label: "Distance")) }
+        if let metres, metres > 0 { stats.append(Stat(value: "\(units.distanceText(metres, digits: 2)) \(units.distanceName)", label: "Distance")) }
         stats.append(Stat(value: Format.elapsed(seconds), label: "Time"))
-        if let metres, let pace = Format.pace(seconds: seconds, metres: metres) { stats.append(Stat(value: pace, label: "Pace /km")) }
+        if let metres, let pace = Format.pace(seconds: seconds, metres: metres, units: units) {
+            stats.append(Stat(value: pace, label: "Pace /\(units.distanceName)"))
+        }
         if let average = WorkoutProgress.averageHeartRate(detail.heartRate, end: record.end) {
             stats.append(Stat(value: Format.number(average), label: "Avg bpm"))
         }
         if let maximum = record.maxHeartRate { stats.append(Stat(value: Format.number(maximum), label: "Max bpm")) }
         if let climb = record.elevationGain { stats.append(Stat(value: "\(Format.number(climb)) m", label: "Climb")) }
-        if let energy = record.activeEnergy { stats.append(Stat(value: Format.number(energy), label: "kcal (Apple)")) }
+        if let energy = record.activeEnergy { stats.append(Stat(value: units.energyText(energy), label: "\(units.energyName) (Apple)")) }
 
         let zones = anchors.map { WorkoutProgress.zones(detail.heartRate, end: record.end, anchors: $0) } ?? []
         let footnote = anchors.map {
@@ -43,7 +45,7 @@ struct WorkoutDetailModel: Equatable {
         return WorkoutDetailModel(
             title: "\(Format.activity(record.activity)) · \(when) \(Format.clock(record.start, calendar: calendar))",
             stats: stats,
-            splits: WorkoutProgress.splits(detail.distance),
+            splits: WorkoutProgress.splits(detail.distance, every: units.distance.metres),
             zones: zones.reduce(0, +) > 0 ? zones : [],
             zoneFootnote: footnote,
             route: detail.route,
@@ -52,9 +54,9 @@ struct WorkoutDetailModel: Equatable {
     }
 
     /// "Fastest km: 5th." for the splits footer; nil with fewer than two full splits.
-    static func fastestNote(_ splits: [WorkoutProgress.Split]) -> String? {
-        let full = splits.enumerated().filter { $0.element.metres >= 1_000 }
+    static func fastestNote(_ splits: [WorkoutProgress.Split], units: Units = Units()) -> String? {
+        let full = splits.enumerated().filter { $0.element.metres >= units.distance.metres }
         guard full.count >= 2, let fastest = full.min(by: { $0.element.pace < $1.element.pace }) else { return nil }
-        return "Longer bar: faster. Fastest km: \(Format.ordinal(fastest.offset + 1))."
+        return "Longer bar: faster. Fastest \(units.distanceName): \(Format.ordinal(fastest.offset + 1))."
     }
 }

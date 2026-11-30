@@ -24,14 +24,14 @@ enum SettingsModel {
     }
 
     /// The calorie goal's number and its macro line, from today's goal.
-    static func goal(_ targets: Nutrients?, locale: Locale = .current) -> (value: String, unit: String?, sub: String) {
+    static func goal(_ targets: Nutrients?, units: Units = Units(), locale: Locale = .current) -> (value: String, unit: String?, sub: String) {
         guard let targets else { return ("Not set", nil, "Calories and macros, from today on") }
         let macros: [(String, Double?)] = [("Protein", targets.protein), ("carbs", targets.carbs), ("fat", targets.fat),
                                            ("fibre", targets.fiber)]
         let known = macros.compactMap { name, value in value.map { "\(name) \(Format.number($0, locale: locale))" } }
         let sub = known.isEmpty ? "No macro targets" : known.joined(separator: " · ") + " g"
         guard let energy = targets.energy else { return ("No calories", nil, sub) }
-        return (Format.number(energy, locale: locale), "kcal", sub)
+        return (units.energyText(energy, locale: locale), units.energyName, sub)
     }
 
     static func weightUnit(_ unit: MassUnit?) -> String {

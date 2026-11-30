@@ -61,7 +61,7 @@ struct BodyModel: Equatable {
     let scaleNote: String
 
     static func make(_ records: ScreenData.BodyRecords, today: Day, weekday: Int, unit preferred: MassUnit? = nil,
-                     length: Preferences.LengthUnit = .inch, calendar: Calendar = .current,
+                     length: Preferences.LengthUnit = .inch, units: Units = Units(), calendar: Calendar = .current,
                      locale: Locale = .current) -> BodyModel {
         let readings = records.readings
         let unit = BodyProgress.displayUnit(readings, preferred: preferred)
@@ -125,12 +125,12 @@ struct BodyModel: Equatable {
         if let check = records.scale {
             let perWeek = { (kilograms: Double) in "\(Format.signed(shown(kilograms), digits: 1, locale: locale)) \(unit.rawValue)/week" }
             scale = [
-                Row(label: "Food logged, daily mean", value: "\(Format.number(check.eaten, locale: locale)) kcal"),
-                Row(label: "Maintenance estimate, daily mean", value: "\(Format.number(check.maintenance, locale: locale)) kcal"),
+                Row(label: "Food logged, daily mean", value: "\(units.energyText(check.eaten, locale: locale)) \(units.energyName)"),
+                Row(label: "Maintenance estimate, daily mean", value: "\(units.energyText(check.maintenance, locale: locale)) \(units.energyName)"),
                 Row(label: "Predicted from the gap", value: perWeek(check.predictedPerWeek)),
                 Row(label: "Scale, 4-week trend", value: trend.map { perWeek($0.perWeek) } ?? "—"),
             ]
-            scaleNote = "\(check.days) days with food logged in the last 4 weeks, at roughly 7,700 kcal per kg. "
+            scaleNote = "\(check.days) days with food logged in the last 4 weeks, at roughly \(units.energyPerKilogram). "
                 + "A gap means the log misses food or the estimate runs low; it never changes your goal."
         }
 

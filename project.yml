@@ -27,8 +27,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.akshat.personal.flowstate
         PRODUCT_NAME: FlowState
-        MARKETING_VERSION: "0.12.2"
-        CURRENT_PROJECT_VERSION: "15"
+        MARKETING_VERSION: "0.13.0"
+        CURRENT_PROJECT_VERSION: "16"
         GENERATE_INFOPLIST_FILE: "YES"
         INFOPLIST_KEY_CFBundleDisplayName: FlowState
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.healthcare-fitness

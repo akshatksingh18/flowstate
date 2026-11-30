@@ -42,6 +42,30 @@ final class FoodFormTests: XCTestCase {
         XCTAssertEqual(FoodForm.fields(nutrients, locale: us)[.protein], "")
     }
 
+    func testCaloriesAreTypedInTheEnergyUnit() throws {
+        let kilojoules = Units(energy: .kJ)
+        let typed = FoodForm.nutrients([.energy: "418.4", .protein: "10"], units: kilojoules, locale: us)
+        XCTAssertEqual(try XCTUnwrap(typed.energy), 100, accuracy: 1e-9)
+        XCTAssertEqual(typed.protein, 10)
+        XCTAssertNil(FoodForm.nutrients([.energy: ""], units: kilojoules, locale: us).energy)
+        XCTAssertEqual(FoodForm.fields(Nutrients(energy: 100, protein: 10), units: kilojoules, locale: us)[.energy], "418.4")
+        XCTAssertEqual(FoodForm.fields(Nutrients(energy: 100, protein: 10), units: kilojoules, locale: us)[.protein], "10")
+        XCTAssertEqual(FoodForm.fields(Nutrients(), units: kilojoules, locale: us)[.energy], "")
+    }
+
+    func testCaloriesLeftAloneKeepTheirExactValue() throws {
+        let kilojoules = Units(energy: .kJ)
+        let goal = Nutrients(energy: 2_301, protein: 150)
+        var fields = FoodForm.fields(goal, units: kilojoules, locale: us)
+        XCTAssertEqual(FoodForm.nutrients(fields, units: kilojoules, prefill: goal, locale: us), goal)
+
+        fields[.energy] = "8368"
+        XCTAssertEqual(try XCTUnwrap(FoodForm.nutrients(fields, units: kilojoules, prefill: goal, locale: us).energy), 2_000,
+                       accuracy: 1e-9)
+        fields[.energy] = ""
+        XCTAssertNil(FoodForm.nutrients(fields, units: kilojoules, prefill: goal, locale: us).energy)
+    }
+
     func testNewFoodNeedsANameCaloriesAndNumbers() {
         XCTAssertEqual(FoodForm.problems(name: " ", fields: [:], locale: us), [.noName, .noCalories])
         XCTAssertEqual(FoodForm.problems(name: "Oats", fields: [.energy: "lots"], locale: us), [.badNumber("Calories")])

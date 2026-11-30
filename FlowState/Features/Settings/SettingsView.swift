@@ -100,7 +100,7 @@ struct SettingsView: View {
     private var weekAndGoals: some View {
         let preferences = data.preferences
         let spread = SettingsModel.spread(preferences.spread)
-        let goalText = SettingsModel.goal(goal)
+        let goalText = SettingsModel.goal(goal, units: preferences.units)
         let spreads: [(Preferences.BankSpread, String)] = [(.even, "Spread evenly"), (.whole, "Whole bank")]
         return Panel("Week and goals", flush: true) {
             ChoiceRow(label: "Week starts on", sub: "Calorie bank, Strain this week, Body week blocks",
@@ -133,9 +133,17 @@ struct SettingsView: View {
                       options: weights,
                       selection: preferences.massUnit?.rawValue) { unit in data.setPreferences { $0.weightUnit = unit } }
             Hairline()
+            ChoiceRow(label: "Distance and pace", sub: "Runs, walks, splits and records", value: preferences.units.distanceName,
+                      options: Preferences.DistanceUnit.allCases.map { ($0, $0.rawValue) },
+                      selection: preferences.units.distance) { unit in data.setPreferences { $0.distanceUnit = unit } }
+            Hairline()
             ChoiceRow(label: "Measurements", sub: "Tape sites on Body", value: preferences.length.rawValue,
                       options: Preferences.LengthUnit.allCases.map { ($0, $0.rawValue) },
                       selection: preferences.length) { unit in data.setPreferences { $0.lengthUnit = unit } }
+            Hairline()
+            ChoiceRow(label: "Energy", sub: "Food, goals and burn", value: preferences.units.energyName,
+                      options: Preferences.EnergyUnit.allCases.map { ($0, $0.rawValue) },
+                      selection: preferences.units.energy) { unit in data.setPreferences { $0.energyUnit = unit } }
         }
     }
 

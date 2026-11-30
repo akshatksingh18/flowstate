@@ -21,8 +21,8 @@ struct TodayView: View {
                         food(model.food)
                         if !model.workouts.isEmpty { workouts(model) }
                         if let streaks { streakPanel(streaks) }
-                        if let line = FuelLine.make(model.food) {
-                            Panel("Eaten, goal and burn", trailing: "kcal", footer: line.note) { FuelLineView(line: line) }
+                        if let line = FuelLine.make(model.food, units: units) {
+                            Panel("Eaten, goal and burn", trailing: line.unit, footer: line.note) { FuelLineView(line: line) }
                         }
                         if let streaks, !streaks.milestones.isEmpty { milestonePanel(streaks.milestones) }
                     } else {
@@ -66,16 +66,19 @@ struct TodayView: View {
         }
     }
 
+    private var units: Units { data.preferences.units }
+
     private func reload() {
         let today = Day(.now)
         model = TodayModel.make(
             history: sync.history, profile: sync.profile, today: today,
-            sleepTarget: data.preferences.sleepTarget, food: data.food(on: today, profile: sync.profile, history: sync.history)
+            sleepTarget: data.preferences.sleepTarget, food: data.food(on: today, profile: sync.profile, history: sync.history),
+            units: units
         )
         let lifts = data.lifts()
         streaks = StreaksModel.make(
             history: sync.history, foodDays: data.foodDays(), finishedLifts: lifts.finished, splitCount: lifts.splits.count,
-            today: today, weekday: data.preferences.weekday
+            today: today, weekday: data.preferences.weekday, units: units
         )
     }
 
@@ -125,7 +128,7 @@ struct TodayView: View {
     private func food(_ food: FoodToday) -> some View {
         let goal = food.goal?.energy
         let eaten = food.eaten.energy ?? 0
-        let footer = food.maintenance.map { "Maintenance estimate \(Format.number($0)) kcal, labelled as an estimate on Food." }
+        let footer = food.maintenance.map { "Maintenance estimate \(units.energyText($0)) \(units.energyName), labelled as an estimate on Food." }
         return Panel("Food today", footer: footer) {
             if food.entryCount == 0 && goal == nil {
                 Text("Nothing logged yet. Food you log shows here and on the Food tab.")
@@ -135,21 +138,21 @@ struct TodayView: View {
                 HStack(spacing: 14) {
                     let left = goal.map { $0 - eaten }
                     ScoreRing(fraction: goal.map { $0 > 0 ? eaten / $0 : 0 } ?? 0, color: Theme.accent, size: 66,
-                              text: left.map { Format.number(max(0, $0)) } ?? Format.number(eaten))
+                              text: units.energyText(left.map { max(0, $0) } ?? eaten))
                     VStack(alignment: .leading, spacing: 4) {
                         if let left {
-                            Text(left >= 0 ? "\(Format.number(left)) kcal left" : "\(Format.number(-left)) kcal over")
+                            Text("\(units.energyText(abs(left))) \(units.energyName) \(left >= 0 ? "left" : "over")")
                                 .font(.system(size: 15, weight: .semibold))
-                            Text("\(Format.number(eaten)) eaten of \(Format.number(goal ?? 0)) goal")
+                            Text("\(units.energyText(eaten)) eaten of \(units.energyText(goal ?? 0)) goal")
                                 .font(.system(size: 12.5)).foregroundStyle(Theme.text2)
                         } else {
-                            Text("\(Format.number(eaten)) kcal eaten").font(.system(size: 15, weight: .semibold))
+                            Text("\(units.energyText(eaten)) \(units.energyName) eaten").font(.system(size: 15, weight: .semibold))
                             Text("No calorie goal set").font(.system(size: 12.5)).foregroundStyle(Theme.text2)
                         }
                         macros(food)
                     }
                 }
-                if let line = FoodToday.bankLine(food) {
+                if let line = FoodToday.bankLine(food, units: units) {
                     Rectangle().fill(Theme.line).frame(height: 1)
                     HStack(alignment: .firstTextBaseline) {
                         Text(line.text).font(.system(size: 13))

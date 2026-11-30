@@ -14,7 +14,7 @@ final class TrendsTests: XCTestCase {
                              revision: 1, healthRevision: nil)
     }
 
-    private func make() -> TrendsModel {
+    private func make(units: Units = Units()) -> TrendsModel {
         let history = [
             storedDay(day(10, 1), steps: 5000),
             storedDay(day(11, 26), steps: 8000),
@@ -23,7 +23,7 @@ final class TrendsTests: XCTestCase {
             storedDay(day(11, 29), rmssd: 60, series: 2, steps: 4000),
         ]
         return TrendsModel.make(history: history, readings: [reading(80, 22, unit: .lb), reading(79, 28, unit: .lb)],
-                                eaten: [day(11, 27): 2100, day(11, 29): 900], profile: Profile(), today: today, calendar: calendar)
+                                eaten: [day(11, 27): 2100, day(11, 29): 900], profile: Profile(), today: today, units: units, calendar: calendar)
     }
 
     func testMissingDaysAreLeftOutAndTotalsEndYesterday() {
@@ -61,6 +61,14 @@ final class TrendsTests: XCTestCase {
         XCTAssertEqual(weight.map(\.day), [day(11, 22), day(11, 28)])
         XCTAssertEqual(weight[1].value, 79.5 * MassUnit.poundsPerKilogram, accuracy: 1e-9)
         XCTAssertEqual(model.summary(.weight, .week, calendar: calendar, locale: us).latest, "175.3")
+    }
+
+    func testCaloriesReadInTheEnergyUnit() {
+        XCTAssertEqual(make().units[.calories], "kcal")
+        XCTAssertEqual(make().series[.calories]?.map(\.value), [2_100])
+        let kilojoules = make(units: Units(energy: .kJ))
+        XCTAssertEqual(kilojoules.units[.calories], "kJ")
+        XCTAssertEqual(kilojoules.series[.calories]?.first?.value ?? 0, 8_786.4, accuracy: 1e-6)
     }
 
     func testWording() {

@@ -18,7 +18,7 @@ struct GoalEditorView: View {
         self.current = current
         self.maintenance = maintenance
         self.onDone = onDone
-        _fields = State(initialValue: FoodForm.fields(current ?? Nutrients()))
+        _fields = State(initialValue: FoodForm.fields(current ?? Nutrients(), units: data.preferences.units))
     }
 
     var body: some View {
@@ -32,7 +32,7 @@ struct GoalEditorView: View {
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                             .font(Theme.number(15, weight: .regular))
-                        Text(field.2).foregroundStyle(Theme.text2).frame(width: 34, alignment: .leading)
+                        Text(field.0 == .energy ? units.energyName : "g").foregroundStyle(Theme.text2).frame(width: 34, alignment: .leading)
                     }
                 }
             } header: {
@@ -51,7 +51,7 @@ struct GoalEditorView: View {
 
             Section("For reference") {
                 RowView(item: RowItem("Maintenance estimate", sub: maintenance == nil ? "Not enough data yet" : "Today, an estimate",
-                                      value: maintenance.map { Format.number($0) } ?? "—", unit: "kcal"))
+                                      value: maintenance.map { units.energyText($0) } ?? "—", unit: units.energyName))
             }
             .listRowBackground(Theme.surface)
 
@@ -74,21 +74,24 @@ struct GoalEditorView: View {
         }
     }
 
-    private var targets: Nutrients { FoodForm.nutrients(fields) }
+    private var units: Units { data.preferences.units }
+
+    private var targets: Nutrients { FoodForm.nutrients(fields, units: units, prefill: current) }
 
     private var invalid: [String] {
         FoodForm.nutrientFields.filter { !FoodForm.isValid(fields[$0.0] ?? "") }.map { $0.1 }
     }
 
-    /// The macros' kcal against the calorie target; a blank target is skipped.
+    /// The macros' energy against the calorie target; a blank target is skipped.
     private var footer: String {
         if tried, !invalid.isEmpty { return "\(invalid.joined(separator: ", ")): not a number." }
         guard let macros = FoodForm.macroEnergy(targets) else {
-            return "Leave a target blank to skip it. Protein, carbs and fat count 4, 4 and 9 kcal per gram."
+            return "Leave a target blank to skip it. Protein, carbs and fat count \(units.energyPerGram)."
         }
-        guard let kcal = targets.energy else { return "Protein, carbs and fat add up to \(Format.number(macros)) kcal." }
+        let total = "Protein, carbs and fat add up to \(units.energyText(macros)) \(units.energyName)"
+        guard let kcal = targets.energy else { return "\(total)." }
         let gap = kcal - macros
-        let rest = abs(gap) < 1 ? "exactly your calories" : gap > 0 ? "\(Format.number(gap)) kcal under your calories" : "\(Format.number(-gap)) kcal over your calories"
-        return "Protein, carbs and fat add up to \(Format.number(macros)) kcal, \(rest)."
+        let rest = abs(gap) < 1 ? "exactly your calories" : "\(units.energyText(abs(gap))) \(units.energyName) \(gap > 0 ? "under" : "over") your calories"
+        return "\(total), \(rest)."
     }
 }
