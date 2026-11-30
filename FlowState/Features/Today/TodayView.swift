@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Today: the three scores, what they still need, the Watch's latest values, food, workouts,
-/// streaks and goals, and records and milestones.
+/// streaks and goals, the calorie line, and records and milestones.
 struct TodayView: View {
     let sync: HealthSync
     let data: ScreenData
@@ -12,36 +12,28 @@ struct TodayView: View {
 
     var body: some View {
         NavigationStack {
-            // The reader holds only the scroll view: with navigationDestination inside it, Settings never opened.
-            ScrollViewReader { proxy in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 22) {
-                        if let model {
-                            scores(model)
-                            if !model.learning.isEmpty { learning(model) }
-                            watch(model)
-                            food(model.food)
-                            if !model.workouts.isEmpty { workouts(model) }
-                            if let streaks {
-                                streakPanel(streaks)
-                                if !streaks.milestones.isEmpty { milestonePanel(streaks.milestones) }
-                            }
-                        } else {
-                            ProgressView().frame(maxWidth: .infinity).padding(.top, 80)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    if let model {
+                        scores(model)
+                        if !model.learning.isEmpty { learning(model) }
+                        watch(model)
+                        food(model.food)
+                        if !model.workouts.isEmpty { workouts(model) }
+                        if let streaks { streakPanel(streaks) }
+                        if let line = FuelLine.make(model.food) {
+                            Panel("Eaten, goal and burn", trailing: "kcal", footer: line.note) { FuelLineView(line: line) }
                         }
-                        if let error = data.error {
-                            Text(error).font(.caption).foregroundStyle(Theme.red)
-                        }
-                        if DemoMode.scrollsToEnd { Color.clear.frame(height: 1).id(DemoMode.end) }
+                        if let streaks, !streaks.milestones.isEmpty { milestonePanel(streaks.milestones) }
+                    } else {
+                        ProgressView().frame(maxWidth: .infinity).padding(.top, 80)
                     }
-                    .padding(.horizontal, Theme.gutter)
-                    .padding(.bottom, 24)
+                    if let error = data.error {
+                        Text(error).font(.caption).foregroundStyle(Theme.red)
+                    }
                 }
-                .task {
-                    guard DemoMode.scrollsToEnd else { return }
-                    try? await Task.sleep(for: .seconds(1))
-                    await DemoMode.scrollToEnd(proxy)
-                }
+                .padding(.horizontal, Theme.gutter)
+                .padding(.bottom, 24)
             }
             .dockPage()
             .navigationTitle("Today")
@@ -59,6 +51,9 @@ struct TodayView: View {
                 case .sleep: SleepView(sync: sync, data: data)
                 }
             }
+            .demoPage("recovery") { RecoveryView(sync: sync) }
+            .demoPage("strain") { StrainView(sync: sync, data: data) }
+            .demoPage("sleep") { SleepView(sync: sync, data: data) }
             .refreshable { await sync.sync(reason: "pulled to refresh") }
             .task(id: [sync.revision, data.revision]) { reload() }
             .task {

@@ -128,4 +128,42 @@ final class FoodModelTests: XCTestCase {
         XCTAssertEqual(line.sub, "\(Format.number(14_491)) of \(Format.number(16_100))")
         XCTAssertNil(FoodToday.bankLine(.empty))
     }
+
+    func testFuelLineMarksAndNote() throws {
+        let food = FoodToday(eaten: Nutrients(energy: 1_441), entryCount: 3, goal: Nutrients(energy: 2_300), maintenance: 2_482,
+                             bank: nil, appleEnergy: 2_615)
+        let line = try XCTUnwrap(FuelLine.make(food))
+        XCTAssertEqual(line.above.map(\.kind), [.eaten, .goal])
+        XCTAssertEqual(line.below.map(\.kind), [.estimate, .apple])
+        XCTAssertEqual(line.scale, 2_615 * 1.03, accuracy: 0.001)
+        XCTAssertEqual(line.note, "Up to \(Format.number(859)) kcal more keeps you on goal, 182 under the maintenance estimate so far.")
+
+        let over = try XCTUnwrap(FuelLine.make(FoodToday(eaten: Nutrients(energy: 2_600), entryCount: 4, goal: Nutrients(energy: 2_300),
+                                                         maintenance: 2_482, bank: nil)))
+        XCTAssertEqual(over.above.map(\.kind), [.goal, .eaten])
+        XCTAssertEqual(over.below.map(\.kind), [.estimate])
+        XCTAssertEqual(over.note, "300 kcal over goal, 118 over the maintenance estimate so far.")
+    }
+
+    func testFuelLineWithPartsMissing() throws {
+        XCTAssertNil(FuelLine.make(.empty))
+        XCTAssertEqual(FuelLine.note(eaten: 400, goal: 500, estimate: nil), "Up to 100 kcal more keeps you on goal.")
+        XCTAssertEqual(FuelLine.note(eaten: 400, goal: nil, estimate: 500), "400 kcal eaten, 100 under the maintenance estimate so far.")
+        XCTAssertEqual(FuelLine.note(eaten: 0, goal: 500, estimate: 500),
+                       "Up to 500 kcal more keeps you on goal, level with the maintenance estimate so far.")
+        let goalOnly = try XCTUnwrap(FuelLine.make(FoodToday(eaten: Nutrients(), entryCount: 0, goal: Nutrients(energy: 500),
+                                                             maintenance: nil, bank: nil)))
+        XCTAssertEqual(goalOnly.eaten, 0)
+        XCTAssertTrue(goalOnly.below.isEmpty)
+    }
+
+    func testFuelLineLabelsStayInsideAndApart() {
+        XCTAssertEqual(FuelLine.positions([50], widths: [20], total: 100), [40])
+        XCTAssertEqual(FuelLine.positions([0], widths: [20], total: 100), [0])
+        XCTAssertEqual(FuelLine.positions([100], widths: [20], total: 100), [80])
+        XCTAssertEqual(FuelLine.positions([20, 70], widths: [20, 20], total: 100), [10, 60])
+        // Overlapping: the left one moves first, the right one takes what's left.
+        XCTAssertEqual(FuelLine.positions([88, 95], widths: [20, 20], total: 100), [52, 80])
+        XCTAssertEqual(FuelLine.positions([2, 8], widths: [20, 20], total: 100), [0, 28])
+    }
 }

@@ -9,6 +9,8 @@ struct FoodToday: Equatable {
     let maintenance: Double?
     /// The week's calorie bank as of today; nil without a goal.
     let bank: CalorieBank?
+    /// kcal, Apple's active plus basal energy so far, shown beside the estimate; nil unless both are known.
+    var appleEnergy: Double?
 
     static let empty = FoodToday(eaten: Nutrients(), entryCount: 0, goal: nil, maintenance: nil, bank: nil)
 

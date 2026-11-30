@@ -14,6 +14,8 @@ final class DemoDataTests: XCTestCase {
         XCTAssertFalse(DemoMode.isOn)
         XCTAssertNil(DemoMode.tab)
         XCTAssertFalse(DemoMode.opensLifts)
+        XCTAssertNil(DemoMode.page)
+        XCTAssertNil(DemoMode.scroll)
     }
 
     func testSeedScoresEveryDayAndStopsAtNow() throws {
@@ -27,9 +29,30 @@ final class DemoDataTests: XCTestCase {
         let todays = try XCTUnwrap(days.first)
         XCTAssertEqual(todays.day, today)
         XCTAssertTrue(todays.wakingHeartRate.allSatisfy { $0.minute < 15 * 60 })
-        // A run would make Workouts read its route from Health, which a demo launch never does.
-        XCTAssertFalse(days.flatMap(\.workouts).contains(where: \.isRun))
-        XCTAssertFalse(days.flatMap(\.workouts).isEmpty)
+        let workouts = days.flatMap(\.workouts)
+        XCTAssertTrue(workouts.contains(where: \.isRun))
+        XCTAssertTrue(workouts.contains { !$0.isRun })
+    }
+
+    /// A demo launch never reads Health, so its runs bring their own samples.
+    func testRunSamplesFillTheWorkoutPage() throws {
+        let container = try DemoData.makeContainer(today: today, now: now, calendar: calendar)
+        let days = try SummaryStore(context: container.mainContext).recent(limit: ScoreHistory.span)
+        let ref = try XCTUnwrap(DemoData.newestRun(days))
+        XCTAssertEqual(ref.day, today.adding(days: -4, calendar: calendar))
+        let record = try XCTUnwrap(days.first { $0.day == ref.day }?.workouts.first(where: ref.matches))
+        let detail = DemoData.detail(record)
+        XCTAssertEqual(try XCTUnwrap(detail.distance.last?.metres), try XCTUnwrap(record.distance), accuracy: 0.01)
+        XCTAssertTrue(zip(detail.distance, detail.distance.dropFirst()).allSatisfy { $0.metres < $1.metres })
+        XCTAssertNotNil(WorkoutProgress.bestEffort(detail.distance, metres: WorkoutsModel.effortMetres))
+        XCTAssertFalse(detail.route.isEmpty)
+
+        let model = WorkoutsModel.make(history: days, profile: DemoMode.profile, today: today, weekday: 2, calendar: calendar)
+        XCTAssertNotNil(model.paceTrend)
+        XCTAssertNotNil(model.bests.longestRun)
+        let lift = try XCTUnwrap(days.flatMap(\.workouts).first { !$0.isRun })
+        XCTAssertTrue(DemoData.detail(lift).distance.isEmpty)
+        XCTAssertNil(DemoData.newestRun([]))
     }
 
     func testSeedFillsFoodBodyAndLifts() throws {
@@ -39,6 +62,7 @@ final class DemoDataTests: XCTestCase {
         XCTAssertEqual(try food.entries(on: today).count, 4)
         XCTAssertEqual(try food.entries(on: today.adding(days: -1, calendar: calendar)).count, 8)
         XCTAssertEqual(try food.goal(on: today)?.targets.energy, 2_300)
+        XCTAssertEqual(try food.meals().map(\.name).sorted(), ["Chicken bowl", "Salmon and rice"])
 
         let body = BodyLog(context: context, calendar: calendar)
         XCTAssertEqual(try body.readings().count, 45)

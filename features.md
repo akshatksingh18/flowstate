@@ -5,7 +5,7 @@ Accepted scope for the first daily-use build; what is built so far is the status
 
 ## At launch
 
-- **Today:** Recovery, Strain and Sleep at a glance, with heart rate, HRV, resting HR and steps
+- **Today:** Recovery, Strain and Sleep at a glance, with heart rate, HRV, sleeping HR and steps
   from the Watch, plus food remaining for the day.
 - **Recovery:** our own daily score from overnight HRV, resting heart rate, sleep, wrist
   temperature and respiratory rate against personal baselines. Each input and its effect is shown.

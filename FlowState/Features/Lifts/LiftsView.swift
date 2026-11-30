@@ -37,7 +37,7 @@ struct LiftsView<Header: View>: View {
                         if let error = data.error {
                             Section { Text(error).font(.caption).foregroundStyle(Theme.red) }
                         }
-                        if DemoMode.scrollsToEnd {
+                        if DemoMode.scroll == .end {
                             Color.clear.frame(height: 1).listRowBackground(Color.clear).id(DemoMode.end)
                         }
                     }
@@ -51,7 +51,7 @@ struct LiftsView<Header: View>: View {
                              : "Its sets leave the lift log and its records. The workout saved to Apple Health stays there; delete it in the Health app.")
                     }
                     .task {
-                        guard DemoMode.scrollsToEnd else { return }
+                        guard DemoMode.scroll == .end else { return }
                         try? await Task.sleep(for: .seconds(1))
                         await DemoMode.scrollToEnd(proxy)
                     }

@@ -34,7 +34,8 @@ final class ScreenData {
         let diary = diary(on: day, profile: profile, history: history)
         let totals = NutrientTotals(diary.entries.map(\.nutrients))
         return FoodToday(eaten: totals.total, entryCount: totals.entryCount, goal: diary.goal,
-                         maintenance: diary.maintenance?.value?.total, bank: diary.bank)
+                         maintenance: diary.maintenance?.value?.total, bank: diary.bank,
+                         appleEnergy: diary.maintenance?.value?.appleEnergy)
     }
 
     /// The days with food logged, for Today's food streak.

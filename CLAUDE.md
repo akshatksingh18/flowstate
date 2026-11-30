@@ -13,7 +13,8 @@ Recovery, Strain, Sleep, the dock); 0.6.0 (build 6) Workouts on the Train tab; 0
 the Food page and weekly calorie bank; 0.8.0 (build 8) the add-food flows and the lift log;
 0.9.0 (build 9) Body and Progress, and Trends; 0.10.0 (build 10) Settings, which opens
 from Today's gear and holds the backup export and restore; 0.11.0 (build 11) Today's streaks,
-records and milestones; 0.11.1 (build 12) page ends that scroll clear of the dock. Build 1 is installed
+records and milestones; 0.11.1 (build 12) page ends that scroll clear of the dock; 0.12.0 (build 13) Today's
+calorie line. Build 1 is installed
 (Impactor, HealthKit granted). The phase 1 gate waits on the Watch (todo.md).
 
 ## Files
@@ -42,7 +43,7 @@ records and milestones; 0.11.1 (build 12) page ends that scroll clear of the doc
 - `Tests/` — unit tests, run on the simulator in CI.
 - `scripts/check-app.py` — bundle and IPA check (identity, usage strings, exact entitlements, no
   profile or extensions); runs in CI.
-- `.github/workflows/ios.yml` — workflow lint, then macOS: generate, test, demo-mode tab
+- `.github/workflows/ios.yml` — workflow lint, then macOS: generate, test, demo-mode
   screenshots, build, ad-hoc sign, package and upload the IPA and screenshots.
 
 ## Code rules

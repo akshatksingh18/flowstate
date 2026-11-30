@@ -15,7 +15,7 @@ Sideloadly signing gets no HealthKit.
   `.github/workflows/ios.yml` runs on every push except docs-only ones, on pull requests and on
   demand. It lints the workflow, then on `macos-26` with Xcode 26.6 and XcodeGen 2.46.0 (both
   pinned in the workflow) generates the project, runs the unit tests on a simulator, screenshots
-  every tab, Settings, Train's Lifts page and the ends of Today and Lifts from that simulator build in demo mode (`flowstate-screenshots-<run>`, kept 14 days;
+  every tab (top and end), Settings, Lifts, the score pages, a run, the split and weigh-ins from that simulator build in demo mode (`flowstate-screenshots-<run>`, kept 14 days;
   synthetic data only, see `App/DemoData.swift`), builds the device app, ad-hoc signs it with `Support/FlowState.entitlements`, checks the bundle and IPA
   with `scripts/check-app.py` and uploads `flowstate-ipa-<run>` (IPA, `SHA256SUMS`,
   `build-info.txt`; kept 14 days).

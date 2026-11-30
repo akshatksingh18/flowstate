@@ -27,8 +27,8 @@ Accepted by Akshat from the phase 3 mockups (the "Accepted" look in
 - **Colour mesh background:** soft emerald and periwinkle washes, Akshat's pick and the one
   exception to the no-gradient rule; everything else is flat.
 - **Today, stacked:** Recovery, Strain and Sleep rings first, then Watch tiles, food, workouts,
-  streak bars (food days, bedtime within 30 min of the usual onset, lift sessions against the
-  split) and milestone rings (longest run, lift record, nights tracked, 100 km run-and-walk
+  streak bars (food days, bedtime within 30 min of usual, lift sessions against the split), the
+  calorie line and milestone rings (longest run, lift record, nights tracked, 100 km run-and-walk
   month, green week, runs this month). Scores are rings everywhere.
 - **Type:** SF Pro for text; SF Mono with tabular figures for numbers and page titles.
 - **Floating dock tab bar:** Today · Train (a Workouts/Lifts switch) · Food · Body · Trends.
@@ -74,7 +74,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | To change | Go to (`FlowState/`) |
 |---|---|
 | Launch, the one container (built before any scene: background delivery can launch the app), foreground refresh | `App/FlowStateApp.swift` |
-| Debug-only demo launch for CI screenshots: synthetic in-memory store, no HealthKit | `App/DemoData.swift` |
+| Debug-only demo launch for CI screenshots: synthetic data, no HealthKit | `App/DemoData.swift`, `Features/Root/DemoPage.swift` |
 | Which Health types are read, written or observed | `Health/HealthCatalog.swift` |
 | One day's raw Health values | `Health/HealthReader.swift` |
 | Observers, anchors, which days recompute | `Health/HealthSync.swift`, `SyncState.swift` |
@@ -103,12 +103,12 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Owned data the screens read (preferences, a day's food diary and the week's bank, the weight, body tracking with the food log's prediction, Trends' weigh-ins and food energy); the week's first day, sleep target, bank spread, units, the Health write switches; export and restore from Settings | `App/ScreenData.swift`, `Store/Preferences.swift` |
 | Colours, type, panels, rings, meters, charts, number and time wording | `Features/Design/` (`Theme`, `Tone`, `Panel`, `Ring`, `Charts`, `Format`) |
 | Tabs and the floating dock | `Features/Root/` |
-| A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Today, with `StreaksModel`, Recovery, Strain, Sleep, Food, Body, Trends; Train holds the Workouts/Lifts switch, `TrainView`, and Workouts with its detail page) |
+| A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Today, with `StreaksModel` and `FuelLine`, Recovery, Strain, Sleep, Food, Body, Trends; Train holds the Workouts/Lifts switch, `TrainView`, and Workouts with its detail page) |
 | The add-food sheets: search, amount, new food, goal, saved meal, a meal's items, the barcode camera | `Features/Food/` (`FoodAddView`, `FoodAmountView`, `FoodEditorView`, `GoalEditorView`, `SavedMealLogView`, `FoodEntriesView`, `BarcodeScanView`) |
 | The lift screens: between sessions, the session, adding an exercise, the split, the finish summary; their wording; the rest alert | `Features/Lifts/` (`LiftsView`, `LiftSessionView`, `AddExerciseView`, `SplitEditorView`, `SplitWorkoutView`, `LiftSummaryView`, `LiftText`, `RestAlerts`) |
 | The Body sheets and pages: weigh-in, the weigh-in list, tape, the body goal, the progress camera and its capture session, comparing photos, photo thumbnails | `Features/Body/` (`WeighInView`, `WeighInsView`, `MeasurementsView`, `BodyGoalView`, `ProgressCameraView`, `PhotoCamera`, `PhotoCompareView`, `PhotoThumbnail`) |
-| Settings, opened from Today's gear: its wording and the page | `Features/Settings/` (`SettingsModel`, `SettingsView`) |
-| The diagnostic screen, opened from Settings | `Probe/` |
+| Settings: its wording and the page | `Features/Settings/` (`SettingsModel`, `SettingsView`) |
+| The diagnostic screen | `Probe/` |
 
 ## Sync and storage
 

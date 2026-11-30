@@ -5,8 +5,8 @@ import SwiftUI
 /// A launch mode for simulator screenshots in CI. Launched with `-FlowStateDemo YES`, a Debug
 /// build opens an in-memory store seeded with synthetic days, food, weigh-ins, tape sessions and
 /// lifts, and never touches HealthKit; `-FlowStateTab trends` picks the first tab,
-/// `-FlowStateTrain lifts` the Train page and `-FlowStateScroll end` scrolls Today and Lifts to
-/// their end. Release builds ignore them all, so the installed app has no demo path.
+/// `-FlowStateTrain lifts` the Train page, `-FlowStatePage run` a pushed page and
+/// `-FlowStateScroll end` (or points) how far down. Release builds ignore them all, so the installed app has no demo path.
 enum DemoMode {
     static var isOn: Bool {
         #if DEBUG
@@ -27,13 +27,20 @@ enum DemoMode {
         isOn && UserDefaults.standard.string(forKey: "FlowStateTrain")?.lowercased() == "lifts"
     }
 
-    /// Whether `-FlowStateScroll end` asks Today and Lifts to scroll to their end.
-    static var scrollsToEnd: Bool {
-        isOn && UserDefaults.standard.string(forKey: "FlowStateScroll")?.lowercased() == "end"
+    /// The page named by `-FlowStatePage`: recovery, strain, sleep, run, split or weigh-ins.
+    static var page: String? {
+        isOn ? UserDefaults.standard.string(forKey: "FlowStatePage")?.lowercased() : nil
     }
 
-    /// The marker those pages put after their last item. A scroll can't pass a page's true end, so
-    /// the shot shows whether the end clears the dock.
+    enum Scroll: Equatable { case end, points(Double) }
+
+    /// How far `-FlowStateScroll` asks pages to scroll: "end", or points from the top.
+    static var scroll: Scroll? {
+        guard isOn, let value = UserDefaults.standard.string(forKey: "FlowStateScroll")?.lowercased() else { return nil }
+        return value == "end" ? .end : Double(value).map(Scroll.points)
+    }
+
+    /// The marker Lifts puts after its last row: a list scrolls to a row, not a position.
     static let end = "demo-end"
 
     /// Scrolls to the marker, and again once anything that loaded late has drawn.
@@ -77,6 +84,10 @@ enum DemoData {
             let saved = Food(name: item.name, unit: item.unit, nutrientsPerBase: item.nutrients, createdAt: now)
             try food.save(saved)
             return saved
+        }
+        for (name, items) in [("Salmon and rice", [(5, 180.0), (3, 180.0)]), ("Chicken bowl", [(2, 220.0), (3, 150.0)])] {
+            try food.save(SavedMeal(id: UUID(), name: name, slot: .dinner,
+                                    items: items.map { SavedMeal.Item(foodID: foods[$0.0].id, amount: $0.1) }, createdAt: now))
         }
         for back in 0..<21 {
             let day = today.adding(days: -back, calendar: calendar)
@@ -140,7 +151,7 @@ enum DemoData {
     }
 
     /// One synthetic day: a night ending that morning, HRV and heart rates on slow waves, steps,
-    /// energy, waking heart rate by the minute and a workout every other day. Today stops at `now`.
+    /// energy, waking heart rate by the minute and a run or strength workout every other day. Today stops at `now`.
     static func inputs(_ day: Day, back: Int, now: Date, calendar: Calendar) -> DailyInputs {
         let start = day.start(calendar: calendar)
         let wave = sin(Double(back) * 0.7)
@@ -158,13 +169,18 @@ enum DemoData {
         let trains = back % 2 == 0
         let workoutStart = start.addingTimeInterval(17.5 * 3_600)
         let workoutMinutes = 40 + 15 * (back % 3)
-        let workout = WorkoutRecord(activity: back % 4 == 0 ? 13 : 50, start: workoutStart,
+        let isRun = back % 4 == 0
+        // Slower in the past, so the pace trend falls.
+        let runMetres = Double(workoutMinutes) * 60 / (345 + 0.5 * Double(back) + 6 * wave) * 1_000
+        let workout = WorkoutRecord(activity: isRun ? WorkoutRecord.running : strength, start: workoutStart,
                                     end: workoutStart.addingTimeInterval(Double(workoutMinutes) * 60),
-                                    activeEnergy: Double(workoutMinutes) * 8.5, fromWatch: true, maxHeartRate: 162 + 6 * wave)
+                                    activeEnergy: Double(workoutMinutes) * 8.5, fromWatch: true,
+                                    distance: isRun ? runMetres : nil, elevationGain: isRun ? 32 + 14 * slow : nil,
+                                    maxHeartRate: 162 + 6 * wave)
         let workoutRange = 1_050..<(1_050 + workoutMinutes)
         let lastMinute = Int(elapsed / 60)
         let waking = stride(from: 7 * 60, to: min(23 * 60, lastMinute), by: 1).map { minute in
-            let bpm = trains && workoutRange.contains(minute) ? 138 + 14 * sin(Double(minute) / 6)
+            let bpm = trains && workoutRange.contains(minute) ? workoutBPM(Double(minute))
                 : 72 + 9 * sin(Double(minute) / 37) + 6 * wave
             return HeartRateMinute(minute: minute, bpm: bpm)
         }
@@ -175,11 +191,45 @@ enum DemoData {
             day: day, sleep: night, napCount: 0, napSeconds: 0,
             overnightRMSSD: 46 + 7 * slow - 5 * wave, rmssdSeriesCount: 34, overnightSDNN: nil, restingHeartRate: 55 + 2 * wave,
             sleepingHeartRate: 51 + 3 * wave - 2 * slow, respiratoryRate: 14.6 + 0.4 * wave, wristTemperature: 35.4 + 0.15 * wave,
-            oxygenSaturation: 0.97, steps: steps.rounded(), walkingRunningDistance: steps * 0.74,
+            oxygenSaturation: 0.97, steps: steps.rounded(),
+            walkingRunningDistance: steps * 0.74 + (hasWorkout && isRun ? runMetres : 0),
             activeEnergy: (430 + 120 * wave + (hasWorkout ? Double(workoutMinutes) * 8.5 : 0)) * min(1, fraction),
             basalEnergy: 1_760 * min(1, elapsed / 86_400), exerciseMinutes: hasWorkout ? Double(workoutMinutes) : 12,
             heartRateSampleCount: waking.count, meanHeartRate: nil, maxHeartRate: hasWorkout ? 162 + 6 * wave : nil,
             wakingHeartRate: waking, workouts: hasWorkout ? [workout] : []
+        )
+    }
+
+    /// `HKWorkoutActivityType.traditionalStrengthTraining`.
+    private static let strength: UInt = 50
+
+    private static func workoutBPM(_ minute: Double) -> Double { 138 + 14 * sin(minute / 6) }
+
+    static func newestRun(_ history: [DailyInputs]) -> WorkoutRef? {
+        history.filter { $0.workouts.contains(where: \.isRun) }.max { $0.day < $1.day }.flatMap { day in
+            day.workouts.last(where: \.isRun).map { WorkoutRef(day: day.day, record: $0) }
+        }
+    }
+
+    /// The samples Health would hold for a synthetic workout: heart rate and, for a run, distance
+    /// with a varying pace and a loop out at sea on the equator.
+    static func detail(_ record: WorkoutRecord) -> WorkoutDetail {
+        let seconds = record.end.timeIntervalSince(record.start)
+        let steps = Int(seconds / 10)
+        guard steps > 0 else { return WorkoutDetail() }
+        let shares = (0...steps).map { Double($0) / Double(steps) }
+        func time(_ share: Double) -> Date { record.start.addingTimeInterval(share * seconds) }
+        // A workout starts at 17:30, minute 1,050, as in the day's own heart rate.
+        let heartRate = shares.map { HeartRateSample(time: time($0), bpm: workoutBPM(1_050 + $0 * seconds / 60)) }
+        guard let metres = record.distance else { return WorkoutDetail(heartRate: heartRate) }
+        return WorkoutDetail(
+            distance: shares.map { DistancePoint(time: time($0), metres: metres * ($0 + 0.008 * sin($0 * 6 * .pi))) },
+            heartRate: heartRate,
+            route: shares.map { share in
+                let turn = share * 2 * .pi
+                let radius = 0.011 * (1 + 0.18 * sin(3 * turn) + 0.08 * cos(5 * turn))
+                return RoutePoint(latitude: radius * sin(turn), longitude: -20 + 1.5 * radius * cos(turn), time: time(share))
+            }
         )
     }
 

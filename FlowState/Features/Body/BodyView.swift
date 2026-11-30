@@ -49,6 +49,7 @@ struct BodyView: View {
             .navigationDestination(isPresented: $comparing) {
                 PhotoCompareView(photos: records?.photos ?? [], readings: records?.readings ?? [], unit: data.preferences.massUnit)
             }
+            .demoPage("weigh-ins") { WeighInsView(data: data) }
             .sheet(item: $sheet) { which in
                 switch which {
                 case .weigh:

@@ -31,7 +31,7 @@ struct WorkoutDetailView: View {
         let history = ScoreHistory(sync.history)
         let anchors = Strain.anchors(ref.day, history: history, profile: sync.profile).value
         do {
-            let detail = try await WorkoutDetailReader.detail(record)
+            let detail = try await DemoMode.isOn ? DemoData.detail(record) : WorkoutDetailReader.detail(record)
             model = WorkoutDetailModel.make(record: record, day: ref.day, today: Day(.now), detail: detail, anchors: anchors)
             error = nil
         } catch {

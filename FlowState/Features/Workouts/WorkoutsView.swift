@@ -22,7 +22,9 @@ struct WorkoutsView: View {
             let model = WorkoutsModel.make(history: sync.history, profile: sync.profile, today: Day(.now), weekday: data.preferences.weekday)
             self.model = model
             do {
-                effort = WorkoutsModel.effort(try await WorkoutDetailReader.distances(model.effortRuns))
+                let series = try await DemoMode.isOn ? model.effortRuns.map { ($0, DemoData.detail($0).distance) }
+                    : WorkoutDetailReader.distances(model.effortRuns)
+                effort = WorkoutsModel.effort(series)
                 effortError = nil
             } catch {
                 effortError = "Run distances couldn't be read from Health: \(error.localizedDescription)"
