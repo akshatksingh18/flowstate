@@ -72,8 +72,9 @@ accepted mockup ideas.
   week's first day (Monday by default) and sleep target read from stored preferences (commit
   `ae01d22`, run `46277846218`, 131 tests green, artifact `flowstate-ipa-14`).
 - [ ] With the Watch: the four screens read right on the phone (rings, charts, waiting states).
-- [ ] Today's streaks, records and milestones in 0.11.0 ([architecture.md](architecture.md#design)):
-  CI run and tests pending.
+- [x] Today's streaks, records and milestones in 0.11.0 ([architecture.md](architecture.md#design))
+  (commit `c43ded2`, run `46346254700`, 230 tests green, artifact `flowstate-ipa-25`). The
+  panels sit below the fold, so no CI screenshot shows them yet.
 - [x] Workouts in 0.6.0 (Train tab): this week's and earlier workouts with strain, each one's
   route line, stats, km splits, heart-rate zones and fastest 5 km; bests (5 km, longest run,
   runs this month) and pace at the same heart rate ([architecture.md](architecture.md#workouts))
@@ -96,10 +97,9 @@ accepted mockup ideas.
 - [x] Trends in 0.9.0, the accepted phase 3 page ([architecture.md](architecture.md#trends))
   (commit `6e3331a`, run `46296162786`, 193 tests green, artifact `flowstate-ipa-20`).
 
-- [ ] Settings in 0.10.0 ([architecture.md](architecture.md#settings)): built and tested
-  (commit `91b2ede`, run `46343475193`, 215 tests green, artifact `flowstate-ipa-24`); the
-  settings screenshot came out blank (launch screen), so demo mode now pushes Settings after
-  launch; a readable `settings.png` is pending.
+- [x] Settings in 0.10.0 ([architecture.md](architecture.md#settings)) (commit `91b2ede`, run
+  `46343475193`, 215 tests green). Demo mode pushes it a second after launch, since a push set
+  at launch left the shot on the launch screen; `settings.png` checked in run `46346254700`.
 - [ ] On the phone: export a backup to Files and restore it into the app; the Health switches
   stop and resume writes.
 
