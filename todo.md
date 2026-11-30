@@ -18,9 +18,14 @@ Developer membership; the question is which free signer enables it on the App ID
 - [x] Impactor route signs it with HealthKit: the profile grants HealthKit and background
   delivery, the permission sheet appears, both write types are allowed, body weight and steps
   read, and heart-rate background delivery registers ([setup.md](setup.md#probe-test)).
+- [x] Build 16 on the phone (Nov 30, 2026): profile grants HealthKit and background delivery, all
+  seven write types are allowed, delivery registers for 14 types, a sync runs, and the test weight
+  writes, reads back and deletes.
+- [ ] Why build 16's First launch reads Nov 30 ([setup.md](setup.md#signing-and-install)): Akshat
+  to say whether FlowState was deleted first, or whether two FlowState icons exist.
 - [ ] Rest of the gate: Watch heart rate, HRV, resting HR, sleep and workouts read (all showed
-  No data on first run); the test weight writes, reads back and deletes; background wakes rise;
-  the app keeps its data through one Impactor re-sign before Dec 5, 2026.
+  No data on first run); background wakes rise (0 so far); the app keeps its data through one
+  Impactor re-sign before Dec 7, 2026.
 - [ ] If the gate still fails: the paid Apple Developer Program (one-year profiles), bought by
   Akshat.
 
@@ -38,7 +43,7 @@ Developer membership; the question is which free signer enables it on the App ID
   (commit `dcd6b62`, run `46216532080`, 86 tests green, artifact `flowstate-ipa-4`).
 - [x] Encrypted export/restore engine, tested; Settings exports to and restores from Files
   (0.10.0).
-- [ ] Install the newest IPA with Impactor and allow the new Health types ([setup.md](setup.md#probe-test)).
+- [x] Build 16 installed with Impactor and the new Health types allowed.
 - [ ] With the Watch: real nights fill the daily inputs; sleep totals match Apple's Health app
   and overnight RMSSD is plausible next to Apple's SDNN.
 - [x] Simulator screenshots in CI: every tab and Train's Lifts page in demo mode

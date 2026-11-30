@@ -1,7 +1,7 @@
 # Setup
 
-0.13.0 (build 16) is the candidate to install. Signed by Impactor, build 1 is installed with
-HealthKit granted; Sideloadly signing gets no HealthKit.
+0.13.0 (build 16), signed by Impactor, is installed with HealthKit granted; Sideloadly signing
+gets no HealthKit.
 
 ## Identity
 
@@ -32,7 +32,7 @@ HealthKit granted; Sideloadly signing gets no HealthKit.
   entitlements file, Mode Install, Signing Apple ID, Auto Refresh off. It reads the binary's
   entitlements and enables each matching capability on the App ID unless the capability is on
   its free-account blocklist; HealthKit is not on it. On the phone its profile grants HealthKit
-  and background delivery (build 1, first install Nov 28, 2026). With a free
+  and background delivery. With a free
   account it may revoke an existing certificate to make its own, which would stop the
   Sideloadly-signed AkshatOS and WHOOP until they are re-signed. Refresh is from the computer,
   every seven days. Pilot copy: v2.7.3 `Impactor-windows-arm64-portable.exe` from the
@@ -47,17 +47,16 @@ HealthKit granted; Sideloadly signing gets no HealthKit.
   slot until WHOOP is retired (phase 5).
 - Capabilities: HealthKit (read and write, background delivery). No App Groups, extensions,
   push notifications or iCloud.
-- Candidate IPAs go to `../final-ipas/flowstate/testing/` (its README owns promotion). Current:
-  0.13.0 build 16 from `7ac7bb9`, run `46430730685`, SHA-256
-  `0a4aa4933bf68facfb32425006befb1e8f6f971146fce4338b52a6154a5b7a82`; not installed yet.
-  Installed: 0.1.0 build 1 from `53c4fb1`, run `46210445699`, SHA-256
-  `bd3ac1f50f104b598509b47ea42f4ad2837c6c92224825fd71de72a9ad8c9db9`, with Impactor (HealthKit
-  granted; profile expires Dec 5, 2026).
+- Candidate IPAs go to `../final-ipas/flowstate/testing/` (its README owns promotion). Installed
+  with Impactor on Nov 30, 2026 (profile expires Dec 7, 2026): 0.13.0 build 16 from `7ac7bb9`, run `46430730685`, SHA-256
+  `0a4aa4933bf68facfb32425006befb1e8f6f971146fce4338b52a6154a5b7a82`. Its First launch reads
+  Nov 30, though build 1 (installed Nov 28) kept the same key and bundle ID: FlowState was deleted first,
+  installed beside build 1 or replaced without its data (todo.md phase 1).
 
 ## Probe test
 
-1. In Impactor, install the newest IPA over the installed FlowState with the same Apple ID; the
-   app keeps its data.
+1. In Impactor, install the newest IPA over the installed FlowState with the same Apple ID, never
+   deleting it first. That the app keeps its data is unproven: export a backup beforehand.
 2. Open FlowState, then Today's gear and Diagnostics. Under Signing, HealthKit and background delivery are granted and Build shows
    the new version.
 3. Tap Request Health access and allow everything: newer builds ask for more types than build 1.
