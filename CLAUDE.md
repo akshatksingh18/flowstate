@@ -33,6 +33,8 @@ granted). The phase 1 gate waits on the Watch (todo.md).
   `architecture.md`.
 - `research/enhancements.md` — read before proposing or planning a new feature: ranked ideas with
   evidence, signing limits and what not to build. Not accepted scope.
+- `research/ui.md` — read before proposing or mocking a screen change: measured gaps, how other apps
+  do it, ranked fixes. Not accepted scope.
 - `mockups/phase3.html` — open in a browser to compare the phase 3 page mockups (synthetic data,
   switchable options); read before designing screens.
 - `README.md` — public overview.
