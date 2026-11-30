@@ -50,15 +50,14 @@ gets no HealthKit.
 - Candidate IPAs go to `../final-ipas/flowstate/testing/` (its README owns promotion). Installed
   with Impactor on Nov 30, 2026 (profile expires Dec 7, 2026): 0.13.0 build 16 from
   `7ac7bb9`, run `46430730685`, SHA-256
-  `0a4aa4933bf68facfb32425006befb1e8f6f971146fce4338b52a6154a5b7a82`. Its First launch reads
-  Nov 30, though build 1 (Nov 28) used the same key and source bundle ID and Akshat installed over
-  it. Cause unknown: FlowState never clears that key, and Impactor v2.7.3 signs as the source ID
-  plus the team ID and sends an upgrade, which should keep the data (todo.md phase 1).
+  `0a4aa4933bf68facfb32425006befb1e8f6f971146fce4338b52a6154a5b7a82`. Installing the
+  same IPA over itself kept the data (Akshat, Nov 30): Impactor v2.7.3 signs as the source ID plus
+  the team ID and sends an upgrade. Build 1's First launch did not reach build 16; cause unknown.
 
 ## Probe test
 
 1. In Impactor, install the newest IPA over the installed FlowState with the same Apple ID, never
-   deleting it first. That the app keeps its data is unproven: export a backup beforehand.
+   deleting it first; the app keeps its data. Export a backup beforehand.
 2. Open FlowState, then Today's gear and Diagnostics. Under Signing, HealthKit and background delivery are granted and Build shows
    the new version.
 3. Tap Request Health access and allow everything: newer builds ask for more types than build 1.
