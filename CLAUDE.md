@@ -31,6 +31,8 @@ granted). The phase 1 gate waits on the Watch (todo.md).
 - `research/healthkit-data.md` — read before score or data work: what the Watch records through
   HealthKit, how often, and the checks still open. Temporary; fold its conclusions into
   `architecture.md`.
+- `research/enhancements.md` — read before proposing or planning a new feature: ranked ideas with
+  evidence, signing limits and what not to build. Not accepted scope.
 - `mockups/phase3.html` — open in a browser to compare the phase 3 page mockups (synthetic data,
   switchable options); read before designing screens.
 - `README.md` — public overview.
