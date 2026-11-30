@@ -9,6 +9,7 @@ struct TodayView: View {
     @State private var model: TodayModel?
     @State private var streaks: StreaksModel?
     @State private var showsSettings = false
+    @State private var scroll = ScrollPosition(edge: .top)
 
     var body: some View {
         NavigationStack {
@@ -34,6 +35,7 @@ struct TodayView: View {
                 .padding(.horizontal, Theme.gutter)
                 .padding(.bottom, 24)
             }
+            .scrollPosition($scroll)
             .flowPage()
             .navigationTitle("Today")
             .toolbar {
@@ -53,11 +55,11 @@ struct TodayView: View {
             .refreshable { await sync.sync(reason: "pulled to refresh") }
             .task(id: [sync.revision, data.revision]) { reload() }
             .task {
-                // Demo mode's Settings shot pushes the page as a tap would, once Today has drawn;
-                // a push already set at launch left the simulator on the launch screen.
-                guard DemoMode.opensSettings else { return }
+                // Demo mode's Settings and end-of-page shots act as a tap or a scroll would, once
+                // Today has drawn; a push already set at launch left the simulator on the launch screen.
+                guard DemoMode.opensSettings || DemoMode.scrollsToEnd else { return }
                 try? await Task.sleep(for: .seconds(1))
-                showsSettings = true
+                if DemoMode.opensSettings { showsSettings = true } else { scroll.scrollTo(edge: .bottom) }
             }
         }
     }

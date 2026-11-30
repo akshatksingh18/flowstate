@@ -3,8 +3,8 @@ import SwiftData
 
 /// A launch mode for simulator screenshots in CI. Launched with `-FlowStateDemo YES`, a Debug
 /// build opens an in-memory store seeded with synthetic days, food, weigh-ins, tape sessions and
-/// lifts, and never touches HealthKit; `-FlowStateTab trends` picks the first tab and
-/// `-FlowStateTrain lifts` the Train page. Release builds ignore them all, so the installed app
+/// lifts, and never touches HealthKit; `-FlowStateTab trends` picks the first tab,
+/// `-FlowStateTrain lifts` the Train page and `-FlowStateScroll end` scrolls Today to its end. Release builds ignore them all, so the installed app
 /// has no demo path.
 enum DemoMode {
     static var isOn: Bool {
@@ -24,6 +24,11 @@ enum DemoMode {
     /// Whether `-FlowStateTrain lifts` asks Train to open on Lifts.
     static var opensLifts: Bool {
         isOn && UserDefaults.standard.string(forKey: "FlowStateTrain")?.lowercased() == "lifts"
+    }
+
+    /// Whether `-FlowStateScroll end` asks Today to scroll to its last panel.
+    static var scrollsToEnd: Bool {
+        isOn && UserDefaults.standard.string(forKey: "FlowStateScroll")?.lowercased() == "end"
     }
 
     /// Whether `-FlowStateTab settings` asks Today to open Settings.
