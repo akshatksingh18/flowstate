@@ -97,10 +97,11 @@ jobs:
             shift
             xcrun simctl terminate "$DEVICE_ID" "$bundle_id" || true
             SIMCTL_CHILD_TZ="$zone" xcrun simctl launch "$DEVICE_ID" "$bundle_id" -FlowStateDemo YES "$@"
-            sleep 8
+            # A pushed page gets time for a retried push.
+            case "$*" in *FlowStatePage*) sleep 14 ;; *) sleep 8 ;; esac
             xcrun simctl io "$DEVICE_ID" screenshot "$out/$name.png"
           }
-          for tab in today train food body trends settings; do shot "$tab" -FlowStateTab "$tab"; done
+          for tab in today train food body trends; do shot "$tab" -FlowStateTab "$tab"; done
           # The app's own errors and faults from these launches (demo data only), to explain a blank shot.
           xcrun simctl spawn "$DEVICE_ID" log show --last 3m --style compact \
             --predicate 'process == "FlowState" AND messageType >= 16' | tail -40 || true
@@ -108,6 +109,7 @@ jobs:
           for tab in today food body; do shot "$tab-middle" -FlowStateTab "$tab" -FlowStateScroll 640; done
           shot train-lifts -FlowStateTab train -FlowStateTrain lifts
           shot lifts-end -FlowStateTab train -FlowStateTrain lifts -FlowStateScroll end
+          shot settings -FlowStateTab today -FlowStatePage settings
           for page in recovery strain sleep; do
             shot "$page" -FlowStateTab today -FlowStatePage "$page"
             shot "$page-end" -FlowStateTab today -FlowStatePage "$page" -FlowStateScroll end
@@ -117,7 +119,7 @@ jobs:
           shot split -FlowStateTab train -FlowStateTrain lifts -FlowStatePage split
           shot weigh-ins -FlowStateTab body -FlowStatePage weigh-ins
           other=(-FlowStateUnits mi-kJ)
-          shot settings-units -FlowStateTab settings -FlowStateScroll 320 "${other[@]}"
+          shot settings-units -FlowStateTab today -FlowStatePage settings -FlowStateScroll 320 "${other[@]}"
           for tab in today food; do shot "$tab-middle-units" -FlowStateTab "$tab" -FlowStateScroll 640 "${other[@]}"; done
           shot food-units -FlowStateTab food "${other[@]}"
           shot today-end-units -FlowStateTab today -FlowStateScroll end "${other[@]}"

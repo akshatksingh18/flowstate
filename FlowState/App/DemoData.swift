@@ -16,7 +16,7 @@ enum DemoMode {
         #endif
     }
 
-    /// The tab named by `-FlowStateTab`, in any case; "settings" opens Today with Settings pushed.
+    /// The tab named by `-FlowStateTab`, in any case.
     static var tab: AppTab? {
         guard isOn, let name = UserDefaults.standard.string(forKey: "FlowStateTab")?.lowercased() else { return nil }
         return AppTab.allCases.first { $0.rawValue.lowercased() == name }
@@ -27,7 +27,7 @@ enum DemoMode {
         isOn && UserDefaults.standard.string(forKey: "FlowStateTrain")?.lowercased() == "lifts"
     }
 
-    /// The page named by `-FlowStatePage`: recovery, strain, sleep, run, split or weigh-ins.
+    /// The page named by `-FlowStatePage`: settings, recovery, strain, sleep, run, split or weigh-ins.
     static var page: String? {
         isOn ? UserDefaults.standard.string(forKey: "FlowStatePage")?.lowercased() : nil
     }
@@ -54,11 +54,6 @@ enum DemoMode {
         proxy.scrollTo(end, anchor: .bottom)
         try? await Task.sleep(for: .seconds(1))
         proxy.scrollTo(end, anchor: .bottom)
-    }
-
-    /// Whether `-FlowStateTab settings` asks Today to open Settings.
-    static var opensSettings: Bool {
-        isOn && UserDefaults.standard.string(forKey: "FlowStateTab")?.lowercased() == "settings"
     }
 
     static let profile = Profile(birthday: Day(year: 1994, month: 6, day: 12), sex: .male, heightCentimeters: 178)

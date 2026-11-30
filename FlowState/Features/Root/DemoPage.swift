@@ -27,15 +27,20 @@ private struct DemoPush<Page: View>: ViewModifier {
         content
             .navigationDestination(isPresented: $isPushed) { page().onAppear { hasAppeared = true } }
             .task {
-                // A push made while the stack is still settling after launch can be lost, so it is
-                // made again until the page shows.
-                for _ in 0..<3 where !hasAppeared {
+                // A push already set at launch left the simulator on the launch screen, and one made
+                // while the stack is still settling can be lost, so it is made again until the page
+                // shows. Each push gets 3 seconds: taking one back on a slow simulator loses it too.
+                if hasAppeared { return }
+                for _ in 0..<3 {
                     isPushed = false
                     try? await Task.sleep(for: .seconds(1))
                     if Task.isCancelled { return }
                     isPushed = true
-                    try? await Task.sleep(for: .seconds(1))
-                    if Task.isCancelled { return }
+                    for _ in 0..<12 where !hasAppeared {
+                        try? await Task.sleep(for: .milliseconds(250))
+                        if Task.isCancelled { return }
+                    }
+                    if hasAppeared { return }
                 }
             }
     }

@@ -51,18 +51,12 @@ struct TodayView: View {
                 case .sleep: SleepView(sync: sync, data: data)
                 }
             }
+            .demoPage("settings") { SettingsView(sync: sync, data: data) }
             .demoPage("recovery") { RecoveryView(sync: sync) }
             .demoPage("strain") { StrainView(sync: sync, data: data) }
             .demoPage("sleep") { SleepView(sync: sync, data: data) }
             .refreshable { await sync.sync(reason: "pulled to refresh") }
             .task(id: [sync.revision, data.revision]) { reload() }
-            .task {
-                // Demo mode's Settings shot pushes as a tap would, once Today has drawn; a push already
-                // set at launch left the simulator on the launch screen.
-                guard DemoMode.opensSettings else { return }
-                try? await Task.sleep(for: .seconds(1))
-                showsSettings = true
-            }
         }
     }
 
