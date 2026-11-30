@@ -62,10 +62,11 @@ struct DailyBarChart: View {
         }
         .chartYScale(domain: 0...(maximum ?? max(1, bars.map(\.value).max() ?? 1)))
         .chartXAxis {
-            AxisMarks(values: bars.enumerated().filter { $0.offset % max(1, labelEvery) == 0 || $0.offset == bars.count - 1 }.map(\.element.id)) { value in
-                AxisValueLabel {
+            AxisMarks(values: sparseIndices(bars.count, every: labelEvery).map { bars[$0].id }) { value in
+                // Fixed size, or the first and last labels are cut to the room beside their bar.
+                AxisValueLabel(collisionResolution: .disabled) {
                     if let id = value.as(String.self), let bar = bars.first(where: { $0.id == id }) {
-                        Text(bar.label).font(.system(size: 10)).foregroundStyle(Theme.text2)
+                        Text(bar.label).font(.system(size: 10)).foregroundStyle(Theme.text2).fixedSize()
                     }
                 }
             }
@@ -88,13 +89,15 @@ struct ProportionBar: View {
     let parts: [Part]
 
     var body: some View {
-        let total = max(1, parts.reduce(0) { $0 + $1.value })
+        // Empty parts stay in the legend but draw nothing.
+        let drawn = parts.filter { $0.value > 0 }
+        let total = max(1, drawn.reduce(0) { $0 + $1.value })
         VStack(alignment: .leading, spacing: 10) {
             GeometryReader { geometry in
                 HStack(spacing: 2) {
-                    ForEach(parts) { part in
+                    ForEach(drawn) { part in
                         RoundedRectangle(cornerRadius: 3).fill(part.color)
-                            .frame(width: max(2, (geometry.size.width - CGFloat(parts.count - 1) * 2) * part.value / total))
+                            .frame(width: max(2, (geometry.size.width - CGFloat(drawn.count - 1) * 2) * part.value / total))
                     }
                 }
             }
@@ -121,8 +124,15 @@ struct FlowLegend: View {
     }
 }
 
+/// Every `every`th index and the last, leaving out one too close to the last to fit its label.
+func sparseIndices(_ count: Int, every: Int) -> [Int] {
+    guard count > 0 else { return [] }
+    let step = max(1, every)
+    return stride(from: 0, to: count - 1, by: step).filter { count - 1 - $0 >= (step + 1) / 2 } + [count - 1]
+}
+
 func dayAxis() -> some AxisContent {
-    AxisMarks(values: .stride(by: .day, count: 7)) { _ in
+    AxisMarks(preset: .aligned, values: .stride(by: .day, count: 7)) { _ in
         AxisGridLine().foregroundStyle(Theme.line)
         AxisValueLabel(format: .dateTime.month(.abbreviated).day()).foregroundStyle(Theme.text2)
     }

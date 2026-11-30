@@ -65,7 +65,7 @@ struct WorkoutDetailView: View {
                 ProportionBar(parts: model.zones.indices.map { index in
                     ProportionBar.Part(name: "Z\(index + 1)", value: model.zones[index] / total,
                                        color: Theme.strain.opacity(0.3 + 0.175 * Double(index)),
-                                       detail: "\(Format.number(model.zones[index] / 60, digits: model.zones[index] < 600 ? 1 : 0)) min")
+                                       detail: "\(Format.number(model.zones[index] / 60, digits: (1..<600).contains(model.zones[index]) ? 1 : 0)) min")
                 })
             }
         }

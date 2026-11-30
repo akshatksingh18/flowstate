@@ -194,8 +194,12 @@ struct BodyView: View {
             RuleMark(y: .value("Zero", 0)).foregroundStyle(Theme.line)
         }
         .chartXAxis {
-            AxisMarks(values: model.weeks.enumerated().filter { $0.offset % 3 == 0 || $0.offset == model.weeks.count - 1 }.map(\.element.label)) { _ in
-                AxisValueLabel().foregroundStyle(Theme.text2)
+            AxisMarks(values: sparseIndices(model.weeks.count, every: 3).map { model.weeks[$0].label }) { value in
+                AxisValueLabel(collisionResolution: .disabled) {
+                    if let label = value.as(String.self) {
+                        Text(label).font(.system(size: 10)).foregroundStyle(Theme.text2).fixedSize()
+                    }
+                }
             }
         }
         .chartYAxis { valueAxis() }
@@ -229,6 +233,7 @@ struct BodyView: View {
             if model.photoSets.isEmpty {
                 Text("Front, side and back, with last time's photo faint on top to line up the next.")
                     .font(.system(size: 14)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 12)
             }
             ForEach(model.photoSets, id: \.day) { set in
                 Text(set.label).font(.caption).foregroundStyle(Theme.text2).padding(.bottom, 6)

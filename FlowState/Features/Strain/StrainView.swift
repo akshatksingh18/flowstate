@@ -85,7 +85,10 @@ struct StrainView: View {
     }
 
     private func heartRateChart(_ model: StrainModel) -> some View {
-        Chart {
+        let first = model.heartRate.first?.minute ?? 0
+        let last = model.heartRate.last?.minute ?? 1440
+        let shown = model.heartRate.map(\.bpm) + (model.quietHeartRate.map { [$0] } ?? [])
+        return Chart {
             ForEach(model.workoutSpans.indices, id: \.self) { index in
                 let span = model.workoutSpans[index]
                 RectangleMark(xStart: .value("Start", span.lowerBound), xEnd: .value("End", span.upperBound))
@@ -102,10 +105,10 @@ struct StrainView: View {
                     .foregroundStyle(Theme.strain)
             }
         }
-        .chartXScale(domain: (model.heartRate.first?.minute ?? 0)...(model.heartRate.last?.minute ?? 1440))
-        .chartYScale(domain: .automatic(includesZero: false))
+        .chartXScale(domain: first...last)
+        .chartYScale(domain: ((shown.min() ?? 60) - 10)...((shown.max() ?? 120) + 10))
         .chartXAxis {
-            AxisMarks(values: Array(stride(from: 0, through: 1440, by: 240))) { value in
+            AxisMarks(preset: .aligned, values: stride(from: 0, through: 1440, by: 240).filter { (first...last).contains($0) }) { value in
                 AxisGridLine().foregroundStyle(Theme.line)
                 AxisValueLabel {
                     if let minute = value.as(Int.self) {

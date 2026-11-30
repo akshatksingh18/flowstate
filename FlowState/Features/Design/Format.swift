@@ -13,7 +13,7 @@ enum Format {
     /// "+33m", "−12m", "+1h 05m".
     static func signedDuration(_ seconds: Double) -> String {
         let minutes = Int((abs(seconds) / 60).rounded())
-        let sign = seconds < 0 && minutes > 0 ? minus : "+"
+        let sign = minutes == 0 ? "" : seconds < 0 ? minus : "+"
         return minutes >= 60 ? sign + hoursMinutes(Double(minutes) * 60) : "\(sign)\(minutes)m"
     }
 

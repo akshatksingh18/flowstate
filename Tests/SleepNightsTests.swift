@@ -29,7 +29,40 @@ final class SleepNightsTests: XCTestCase {
         XCTAssertEqual(night.awakeSeconds, 600)
         XCTAssertEqual(night.interruptions, 1)
         XCTAssertEqual(night.stageSeconds, ["core": 14_400, "deep": 7_200, "rem": 6_600])
+        XCTAssertEqual(night.phases?.map(\.stage), [.core, .deep, .awake, .rem])
+        XCTAssertEqual(night.phases?.first?.start, night.start)
+        XCTAssertEqual(night.phases?.last?.end, night.end)
         XCTAssertTrue(night.fromWatch)
+    }
+
+    /// Days stored before phases were kept still decode.
+    func testNightStoredWithoutPhasesDecodes() throws {
+        let night = try XCTUnwrap(SleepNights.group(watchNight, calendar: calendar).main[saturday])
+        XCTAssertEqual(try JSONDecoder().decode(SleepNight.self, from: JSONEncoder().encode(night)), night)
+        var old = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(night)) as? [String: Any])
+        XCTAssertNotNil(old.removeValue(forKey: "phases"))
+        let decoded = try JSONDecoder().decode(SleepNight.self, from: JSONSerialization.data(withJSONObject: old))
+        XCTAssertNil(decoded.phases)
+        XCTAssertEqual(decoded.stageSeconds, night.stageSeconds)
+        XCTAssertNil(SleepTimeline.make(decoded, calendar: calendar))
+    }
+
+    func testTimelinePlacesStagesAndClockTimes() throws {
+        let night = try XCTUnwrap(SleepNights.group(watchNight, calendar: calendar).main[saturday])
+        let timeline = try XCTUnwrap(SleepTimeline.make(night, calendar: calendar))
+        XCTAssertEqual(timeline.spans.map(\.lane), [2, 3, 0, 1])
+        XCTAssertEqual(timeline.spans.first, .init(lane: 2, from: 0, to: 0.5))
+        XCTAssertEqual(try XCTUnwrap(timeline.spans.last).to, 1, accuracy: 1e-9)
+        // 00:00 and 06:00 would touch the end labels.
+        XCTAssertEqual(timeline.ticks.map(\.label), ["23:00", "02:00", "04:00", "07:00"])
+        XCTAssertEqual(timeline.ticks[1].position, 0.375, accuracy: 1e-9)
+    }
+
+    func testTimelineNeedsStages() throws {
+        XCTAssertNil(SleepTimeline.make(nil, calendar: calendar))
+        let plain = [segment(at(27, 23), at(28, 3), .unspecified), segment(at(28, 3), at(28, 3, 10), .awake),
+                     segment(at(28, 3, 10), at(28, 7), .unspecified)]
+        XCTAssertNil(SleepTimeline.make(SleepNights.group(plain, calendar: calendar).main[saturday], calendar: calendar))
     }
 
     func testWatchSamplesWinOverOtherSources() throws {

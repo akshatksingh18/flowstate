@@ -10,7 +10,15 @@ final class FormatTests: XCTestCase {
         XCTAssertEqual(Format.signedDuration(33 * 60), "+33m")
         XCTAssertEqual(Format.signedDuration(-12 * 60), "\u{2212}12m")
         XCTAssertEqual(Format.signedDuration(65 * 60), "+1h 05m")
-        XCTAssertEqual(Format.signedDuration(0), "+0m")
+        XCTAssertEqual(Format.signedDuration(0), "0m")
+    }
+
+    func testSparseAxisLabelsKeepTheEndsClear() {
+        XCTAssertEqual(sparseIndices(0, every: 7), [])
+        XCTAssertEqual(sparseIndices(1, every: 7), [0])
+        XCTAssertEqual(sparseIndices(7, every: 1), [0, 1, 2, 3, 4, 5, 6])
+        XCTAssertEqual(sparseIndices(30, every: 7), [0, 7, 14, 21, 29])
+        XCTAssertEqual(sparseIndices(12, every: 3), [0, 3, 6, 9, 11])
     }
 
     func testNumbers() {

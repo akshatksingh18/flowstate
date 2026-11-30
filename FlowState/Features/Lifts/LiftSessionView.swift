@@ -38,9 +38,9 @@ struct LiftSessionView<Header: View>: View {
                 headerRow(lasts)
             } footer: {
                 if Date.now.timeIntervalSince(workout.lastActivity) > LiftWorkout.inactivityLimit {
-                    Text("Nothing logged for over an hour. Finish the session if you're done.")
+                    Text("Nothing logged for over an hour. Finish the session if you're done.").foregroundStyle(Theme.text2)
                 } else {
-                    Text("Tap the ring while resting for −15 s, +15 s or skip.")
+                    Text("Tap the ring while resting for −15 s, +15 s or skip.").foregroundStyle(Theme.text2)
                 }
             }
             ForEach(workout.exercises) { exercise in
@@ -184,7 +184,7 @@ struct LiftSessionView<Header: View>: View {
             }
             .textCase(nil)
         } footer: {
-            Text(footer(exercise, last: last))
+            Text(footer(exercise, last: last)).foregroundStyle(Theme.text2)
         }
     }
 

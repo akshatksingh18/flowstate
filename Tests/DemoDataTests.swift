@@ -26,6 +26,11 @@ final class DemoDataTests: XCTestCase {
         XCTAssertNotNil(Recovery.compute(today, history: history).value)
         XCTAssertNotNil(Strain.compute(today.adding(days: -1, calendar: calendar), history: history, profile: DemoMode.profile).value)
 
+        for night in days.compactMap(\.sleep) {
+            let phases = try XCTUnwrap(night.phases)
+            XCTAssertEqual(try XCTUnwrap(phases.last).end.timeIntervalSince(night.end), 0, accuracy: 1)
+            XCTAssertEqual(phases.filter { $0.stage == .awake }.count, night.interruptions)
+        }
         let todays = try XCTUnwrap(days.first)
         XCTAssertEqual(todays.day, today)
         XCTAssertTrue(todays.wakingHeartRate.allSatisfy { $0.minute < 15 * 60 })

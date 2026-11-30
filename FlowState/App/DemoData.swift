@@ -150,6 +150,28 @@ enum DemoData {
         }
     }
 
+    /// Five sleep cycles that add up to the night's stage totals: deep sleep early, REM late, and a
+    /// waking after each of the first `awakenings` cycles.
+    private static func phases(from start: Date, asleep: Double, awake: Double, awakenings: Int) -> [SleepNight.Phase] {
+        let deep = [5.0, 4, 3, 1, 1], rem = [1.0, 2, 3, 4, 5]
+        var time = start
+        var phases: [SleepNight.Phase] = []
+        func add(_ stage: SleepSegment.Stage, _ seconds: Double) {
+            let end = time.addingTimeInterval(seconds)
+            phases.append(.init(start: time, end: end, stage: stage))
+            time = end
+        }
+        for cycle in deep.indices {
+            let core = asleep * 0.61 / Double(deep.count)
+            add(.core, core * 0.6)
+            add(.deep, asleep * 0.16 * deep[cycle] / deep.reduce(0, +))
+            add(.core, core * 0.4)
+            add(.rem, asleep * 0.23 * rem[cycle] / rem.reduce(0, +))
+            if cycle < min(awakenings, deep.count - 1) { add(.awake, awake / Double(min(awakenings, deep.count - 1))) }
+        }
+        return phases
+    }
+
     /// One synthetic day: a night ending that morning, HRV and heart rates on slow waves, steps,
     /// energy, waking heart rate by the minute and a run or strength workout every other day. Today stops at `now`.
     static func inputs(_ day: Day, back: Int, now: Date, calendar: Calendar) -> DailyInputs {
@@ -162,7 +184,8 @@ enum DemoData {
         let night = SleepNight(start: bedtime, end: bedtime.addingTimeInterval(asleep + awake), asleepSeconds: asleep, awakeSeconds: awake,
                                stageSeconds: [SleepSegment.Stage.deep.rawValue: asleep * 0.16, SleepSegment.Stage.rem.rawValue: asleep * 0.23,
                                               SleepSegment.Stage.core.rawValue: asleep * 0.61, SleepSegment.Stage.awake.rawValue: awake],
-                               interruptions: 2 + back % 3, fromWatch: true)
+                               interruptions: 2 + back % 3, fromWatch: true,
+                               phases: phases(from: bedtime, asleep: asleep, awake: awake, awakenings: 2 + back % 3))
 
         let elapsed = min(now.timeIntervalSince(start), 86_400)
         let fraction = max(0, elapsed - 7 * 3_600) / (16 * 3_600)

@@ -67,7 +67,7 @@ struct BodyGoalView: View {
                 Section {
                     LabeledContent("Starts", value: "Today")
                 } footer: {
-                    Text("Weeks within \(Format.number(unit.value(fromKilograms: BodyProgress.maintainTolerance), digits: 2)) \(unit.rawValue) count as on target. Earlier days keep their phase.")
+                    Text("Weeks within \(Format.number(unit.value(fromKilograms: BodyProgress.maintainTolerance), digits: 2)) \(unit.rawValue) count as on target. Earlier days keep their phase.").foregroundStyle(Theme.text2)
                 }
                 .listRowBackground(Theme.surface)
             }
@@ -79,7 +79,7 @@ struct BodyGoalView: View {
             } header: {
                 Text("Calories")
             } footer: {
-                Text("The phase never changes the food goal by itself.")
+                Text("The phase never changes the food goal by itself.").foregroundStyle(Theme.text2)
             }
             .listRowBackground(Theme.surface)
 

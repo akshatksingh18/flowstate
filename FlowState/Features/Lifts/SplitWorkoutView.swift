@@ -24,6 +24,7 @@ struct SplitWorkoutView: View {
                         NavigationLink(value: LiftRoute.exercise(split: split.id, exercise: exercise.id)) {
                             RowView(item: RowItem(exercise.name, sub: LiftText.detail(exercise)))
                         }
+                        .listRowInsets(RowView.listInsets)
                     }
                     .onMove { from, to in
                         var changed = split
@@ -39,7 +40,7 @@ struct SplitWorkoutView: View {
                 } header: {
                     Text("Exercises")
                 } footer: {
-                    Text("About \(LiftPlan.minutes(split)) min. Hold and drag to reorder; swipe to remove. A session in progress from this workout follows the changes.")
+                    Text("About \(LiftPlan.minutes(split)) min. Hold and drag to reorder; swipe to remove. A session in progress from this workout follows the changes.").foregroundStyle(Theme.text2)
                 }
             } else {
                 Text("This workout is no longer in the split.").foregroundStyle(Theme.text2)
@@ -111,7 +112,7 @@ struct SplitExerciseView: View {
                     .pickerStyle(.segmented)
                     TextField("Setup, such as cable, rope", text: draft.equipmentNote)
                 } footer: {
-                    Text("\(LiftText.modeHint(draft.wrappedValue.loadMode)). Changing the name, load type, setup or unit starts a new history for it.")
+                    Text("\(LiftText.modeHint(draft.wrappedValue.loadMode)). Changing the name, load type, setup or unit starts a new history for it.").foregroundStyle(Theme.text2)
                 }
                 Section {
                     Stepper("\(LiftText.count(draft.wrappedValue.sets, "set", "sets"))", value: Binding(
@@ -125,7 +126,7 @@ struct SplitExerciseView: View {
                         }
                     }
                 } footer: {
-                    Text("The rest ring counts this down after each set and alerts you when it ends.")
+                    Text("The rest ring counts this down after each set and alerts you when it ends.").foregroundStyle(Theme.text2)
                 }
             } else {
                 Text("This exercise is no longer in the workout.").foregroundStyle(Theme.text2)

@@ -52,7 +52,7 @@ struct SavedMealLogView: View {
                 }
                 Button("Delete saved meal", role: .destructive) { confirmDelete = true }.frame(maxWidth: .infinity)
             } footer: {
-                Text("Logged meals already in the diary stay as they are.")
+                Text("Logged meals already in the diary stay as they are.").foregroundStyle(Theme.text2)
             }
             .listRowBackground(Theme.surface)
 

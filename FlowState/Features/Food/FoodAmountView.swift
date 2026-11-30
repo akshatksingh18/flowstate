@@ -82,7 +82,7 @@ struct FoodAmountView: View {
             } header: {
                 Text("This adds")
             } footer: {
-                if let leaves { Text(leaves) }
+                if let leaves { Text(leaves).foregroundStyle(Theme.text2) }
             }
             .listRowBackground(Theme.surface)
 

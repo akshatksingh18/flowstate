@@ -94,6 +94,10 @@ struct RowsPanel: View {
 }
 
 struct RowView: View {
+    /// A list row's own vertical inset would add to the padding below. A button or link around a
+    /// row in a list sets this itself.
+    static let listInsets = EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16)
+
     let item: RowItem
 
     var body: some View {
@@ -119,6 +123,7 @@ struct RowView: View {
         .padding(.vertical, 11)
         .frame(minHeight: 44)
         .accessibilityElement(children: .combine)
+        .listRowInsets(Self.listInsets)
     }
 }
 

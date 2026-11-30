@@ -21,6 +21,7 @@ struct WeighInsView: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .listRowInsets(RowView.listInsets)
                         .swipeActions {
                             Button(role: .destructive) { data.deleteWeight(row.reading.id) } label: { Label("Delete", systemImage: "trash") }
                         }
@@ -29,11 +30,11 @@ struct WeighInsView: View {
                     HStack {
                         Text(section.title)
                         Spacer()
-                        Text(section.mean)
+                        Text(section.mean).font(.caption).foregroundStyle(Theme.text2)
                     }
                 } footer: {
                     if index == sections.count - 1 {
-                        Text("Tap one to correct it, swipe to delete; Apple Health follows.")
+                        Text("Tap one to correct it, swipe to delete; Apple Health follows.").foregroundStyle(Theme.text2)
                     }
                 }
                 .listRowBackground(Theme.surface)

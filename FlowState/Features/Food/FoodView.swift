@@ -140,6 +140,7 @@ struct FoodView: View {
                     Text(Format.number(dinner.protein)).font(Theme.number(26, weight: .bold))
                     Text("g protein · \(Format.number(dinner.kcal)) kcal left").font(.system(size: 13)).foregroundStyle(Theme.text2)
                 }
+                .padding(.bottom, 8)
                 ForEach(dinner.options.indices, id: \.self) { index in
                     let option = dinner.options[index]
                     Rectangle().fill(Theme.line).frame(height: 1)
@@ -169,7 +170,7 @@ struct FoodView: View {
     private func addButton(_ title: String, _ symbol: String, _ start: FoodAddView.Start) -> some View {
         Button { adding = start } label: {
             VStack(spacing: 6) {
-                Image(systemName: symbol).font(.system(size: 18))
+                Image(systemName: symbol).font(.system(size: 18)).frame(height: 22)
                 Text(title).font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
             }
             .frame(maxWidth: .infinity)

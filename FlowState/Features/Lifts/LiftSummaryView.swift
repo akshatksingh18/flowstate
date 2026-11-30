@@ -54,7 +54,7 @@ struct LiftSummaryView: View {
                     }
                     .tint(Theme.accent)
                 } footer: {
-                    Text("Off by default and remembered for next time. Only the start and end are saved; Apple's own readings stay the source for energy and heart rate.")
+                    Text("Off by default and remembered for next time. Only the start and end are saved; Apple's own readings stay the source for energy and heart rate.").foregroundStyle(Theme.text2)
                 }
                 Section {
                     Button { done() } label: {

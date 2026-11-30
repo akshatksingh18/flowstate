@@ -92,7 +92,7 @@ struct FoodAddView: View {
                     }
                 } footer: {
                     if OpenFoodFacts.hasAnswered() {
-                        Text("Only the barcode number is sent. \(OpenFoodFacts.attribution)")
+                        Text("Only the barcode number is sent. \(OpenFoodFacts.attribution)").foregroundStyle(Theme.text2)
                     }
                 }
                 .listRowBackground(Theme.surface)
@@ -162,6 +162,7 @@ struct FoodAddView: View {
     private func row(_ item: RowItem, action: @escaping () -> Void) -> some View {
         Button(action: action) { RowView(item: item).contentShape(Rectangle()) }
             .buttonStyle(.plain)
+            .listRowInsets(RowView.listInsets)
             .listRowBackground(Theme.surface)
     }
 

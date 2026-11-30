@@ -45,7 +45,7 @@ struct GoalEditorView: View {
             Section {
                 LabeledContent("Starts", value: "Today")
             } footer: {
-                Text("Past days keep the goal they had.")
+                Text("Past days keep the goal they had.").foregroundStyle(Theme.text2)
             }
             .listRowBackground(Theme.surface)
 

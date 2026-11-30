@@ -41,10 +41,17 @@ struct SleepView: View {
 
         if !model.stages.isEmpty {
             Panel("Stages", footer: "Shown, not scored: wrist staging is an estimate.") {
-                ProportionBar(parts: model.stages.map { stage in
-                    ProportionBar.Part(name: stage.name, value: stage.seconds, color: color(stage),
-                                       detail: Format.hoursMinutes(stage.seconds))
-                })
+                if let timeline = model.timeline {
+                    VStack(alignment: .leading, spacing: 12) {
+                        SleepTimelineView(timeline: timeline, color: color)
+                        FlowLegend(items: model.stages.reversed().map { (color($0.name), "\($0.name) \(Format.hoursMinutes($0.seconds))") })
+                    }
+                } else {
+                    ProportionBar(parts: model.stages.map { stage in
+                        ProportionBar.Part(name: stage.name, value: stage.seconds, color: color(stage.name),
+                                           detail: Format.hoursMinutes(stage.seconds))
+                    })
+                }
             }
         }
 
@@ -63,8 +70,8 @@ struct SleepView: View {
         }
     }
 
-    private func color(_ stage: SleepModel.Stage) -> Color {
-        switch stage.name {
+    private func color(_ stage: String) -> Color {
+        switch stage {
         case "Deep": Theme.sleep
         case "Core": Theme.sleep.opacity(0.75)
         case "REM": Theme.sleep.opacity(0.5)

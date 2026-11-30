@@ -26,6 +26,15 @@ struct SleepNight: Equatable, Codable {
     /// Awake segments between the first and last asleep segment.
     let interruptions: Int
     let fromWatch: Bool
+    /// The session's segments in time order, for the Sleep page's timeline only; nil on days stored
+    /// before it was kept.
+    var phases: [Phase]?
+
+    struct Phase: Equatable, Codable {
+        let start: Date
+        let end: Date
+        let stage: SleepSegment.Stage
+    }
 
     var window: DateInterval { DateInterval(start: start, end: end) }
 }
@@ -101,7 +110,8 @@ enum SleepNights {
             awakeSeconds: unionSeconds(awake.map(\.interval)),
             stageSeconds: stageSeconds,
             interruptions: awake.count,
-            fromWatch: fromWatch
+            fromWatch: fromWatch,
+            phases: (asleep + awake).sorted { $0.start < $1.start }.map { .init(start: $0.start, end: $0.end, stage: $0.stage) }
         )
     }
 

@@ -36,7 +36,7 @@ struct Dock: View {
                     selection = tab
                 } label: {
                     VStack(spacing: 3) {
-                        Image(systemName: tab.symbol).font(.system(size: 18, weight: .medium))
+                        Image(systemName: tab.symbol).font(.system(size: 18, weight: .medium)).frame(height: 22)
                         Text(tab.rawValue).font(.system(size: 10.5, weight: .medium))
                     }
                     .foregroundStyle(selected ? Theme.accent : Theme.text2)

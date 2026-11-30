@@ -56,7 +56,7 @@ struct FoodEditorView: View {
                         }
                     }
                 } footer: {
-                    Text(banner.detail)
+                    Text(banner.detail).foregroundStyle(Theme.text2)
                 }
                 .listRowBackground(Theme.surface)
             }
@@ -87,7 +87,7 @@ struct FoodEditorView: View {
             } header: {
                 Text("Per \(FoodModel.amount(unit.baseAmount, unit))")
             } footer: {
-                Text("Leave a value blank when the label doesn't give it: blank stays unknown, never zero.")
+                Text("Leave a value blank when the label doesn't give it: blank stays unknown, never zero.").foregroundStyle(Theme.text2)
             }
             .listRowBackground(Theme.surface)
 
@@ -104,7 +104,7 @@ struct FoodEditorView: View {
             } header: {
                 Text("Serving")
             } footer: {
-                Text("Optional. The serving is offered first on the amount screen.")
+                Text("Optional. The serving is offered first on the amount screen.").foregroundStyle(Theme.text2)
             }
             .listRowBackground(Theme.surface)
 

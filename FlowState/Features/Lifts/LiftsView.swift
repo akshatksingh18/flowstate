@@ -97,7 +97,7 @@ struct LiftsView<Header: View>: View {
             } header: {
                 Text("Next session")
             } footer: {
-                Text("The workout after the last one you did in your split.")
+                Text("The workout after the last one you did in your split.").foregroundStyle(Theme.text2)
             }
             Section {
                 Menu {
@@ -166,7 +166,7 @@ struct LiftsView<Header: View>: View {
             } header: {
                 Text("Recent")
             } footer: {
-                Text("Swipe a session to delete it.")
+                Text("Swipe a session to delete it.").foregroundStyle(Theme.text2)
             }
         }
     }

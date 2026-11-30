@@ -18,6 +18,7 @@ struct SplitEditorView: View {
                         RowView(item: RowItem(split.name, sub: LiftText.count(split.exercises.count, "exercise", "exercises")
                             + " · about \(LiftPlan.minutes(split)) min"))
                     }
+                    .listRowInsets(RowView.listInsets)
                 }
                 .onMove { from, to in
                     var moved = splits
@@ -37,7 +38,7 @@ struct SplitEditorView: View {
             } header: {
                 Text("Workouts")
             } footer: {
-                Text("The order sets which workout comes next. Hold and drag to reorder; swipe to delete.")
+                Text("The order sets which workout comes next. Hold and drag to reorder; swipe to delete.").foregroundStyle(Theme.text2)
             }
             if let error = data.error {
                 Section { Text(error).font(.caption).foregroundStyle(Theme.red) }

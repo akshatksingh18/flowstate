@@ -34,6 +34,8 @@ struct SleepModel: Equatable {
     let explanation: String
     let parts: [Part]
     let stages: [Stage]
+    /// The stages through the night; nil when the stored night has totals only.
+    let timeline: SleepTimeline?
     /// Tonight's need: for the night that ends tomorrow.
     let need: SleepScore.Need
     let needRange: ClosedRange<Double>
@@ -84,6 +86,7 @@ struct SleepModel: Equatable {
             explanation: explanation,
             parts: parts,
             stages: stages(night),
+            timeline: SleepTimeline.make(night, calendar: calendar),
             need: SleepScore.need(tomorrow, history: history, profile: profile, target: target),
             needRange: SleepScore.needRange(age: profile.age(on: tomorrow)),
             bedtimes: bedtimes,
@@ -122,7 +125,7 @@ struct SleepModel: Equatable {
     /// Stage totals, awake last; empty when the night has no stages.
     static func stages(_ night: SleepNight?) -> [Stage] {
         guard let night else { return [] }
-        let names = [("Core", "core"), ("Deep", "deep"), ("REM", "rem"), ("Unspecified", "unspecified")]
+        let names = [("Deep", "deep"), ("Core", "core"), ("REM", "rem"), ("Unspecified", "unspecified")]
         let asleep = names.compactMap { name, key -> Stage? in
             guard let seconds = night.stageSeconds[key], seconds > 0 else { return nil }
             return Stage(name: name, seconds: seconds, isAwake: false)

@@ -17,6 +17,7 @@ struct FoodEntriesView: View {
                                               : "\(entry.group) · \(FoodModel.amount(entry.amount, entry.unit))",
                                           value: entry.nutrients.energy.map { Format.number($0) } ?? "—", unit: "kcal"))
                 }
+                .listRowInsets(RowView.listInsets)
                 .listRowBackground(Theme.surface)
             }
         }

@@ -78,6 +78,8 @@ accepted mockup ideas.
 - [x] Page ends clear of the dock in 0.11.1 (`dockPage` on every tab and the pages pushed from them;
   `today-end.png` and `lifts-end.png` checked) (commit `583640e`, run `46356491719`, 230 tests green,
   artifact `flowstate-ipa-30`). Don't install `c46eef1` or `8b51481`: Settings didn't open there.
+- [x] Today's calorie line in 0.12.0, with demo shots of every page (commit `44be37a`, run
+  `46405499925`, 234 tests green, artifact `flowstate-ipa-31`).
 - [x] Workouts in 0.6.0 (Train tab): this week's and earlier workouts with strain, each one's
   route line, stats, km splits, heart-rate zones and fastest 5 km; bests (5 km, longest run,
   runs this month) and pace at the same heart rate ([architecture.md](architecture.md#workouts))
