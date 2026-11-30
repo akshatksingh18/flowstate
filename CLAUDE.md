@@ -14,7 +14,8 @@ the Food page and weekly calorie bank; 0.8.0 (build 8) the add-food flows and th
 0.9.0 (build 9) Body and Progress, and Trends; 0.10.0 (build 10) Settings, which opens
 from Today's gear and holds the backup export and restore; 0.11.0 (build 11) Today's streaks,
 records and milestones; 0.11.1 (build 12) page ends that scroll clear of the dock; 0.12.0 (build 13) Today's
-calorie line; 0.12.1 (build 14) Sleep's stage timeline. Build 1 is installed
+calorie line; 0.12.1 (build 14) Sleep's stage timeline; 0.12.2
+(build 15) room for the last date on charts. Build 1 is installed
 (Impactor, HealthKit granted). The phase 1 gate waits on the Watch (todo.md).
 
 ## Files

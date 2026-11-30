@@ -80,6 +80,8 @@ accepted mockup ideas.
   artifact `flowstate-ipa-30`). Don't install `c46eef1` or `8b51481`: Settings didn't open there.
 - [x] Today's calorie line in 0.12.0, with demo shots of every page (commit `44be37a`, run
   `46405499925`, 234 tests green, artifact `flowstate-ipa-31`).
+- [x] Sleep's stage timeline in 0.12.1, with the layout faults those shots showed fixed (commit
+  `e0adc7e`, run `46409543101`, 238 tests green, artifact `flowstate-ipa-32`).
 - [x] Workouts in 0.6.0 (Train tab): this week's and earlier workouts with strain, each one's
   route line, stats, km splits, heart-rate zones and fastest 5 km; bests (5 km, longest run,
   runs this month) and pace at the same heart rate ([architecture.md](architecture.md#workouts))

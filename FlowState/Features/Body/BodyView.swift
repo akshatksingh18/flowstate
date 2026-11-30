@@ -176,8 +176,9 @@ struct BodyView: View {
             }
         }
         .chartYScale(domain: .automatic(includesZero: false))
+        .chartXScale(range: .plotDimension(endPadding: lastLabelRoom))
         .chartXAxis {
-            AxisMarks(values: .stride(by: .day, count: 28)) { _ in
+            AxisMarks(preset: .aligned, values: .stride(by: .day, count: 28)) { _ in
                 AxisGridLine().foregroundStyle(Theme.line)
                 AxisValueLabel(format: .dateTime.month(.abbreviated).day()).foregroundStyle(Theme.text2)
             }

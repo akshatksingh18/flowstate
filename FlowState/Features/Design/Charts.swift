@@ -34,6 +34,7 @@ struct NightlyLineChart: View {
             }
         }
         .chartYScale(domain: .automatic(includesZero: false))
+        .chartXScale(range: .plotDimension(endPadding: lastLabelRoom))
         .chartXAxis { dayAxis() }
         .chartYAxis { valueAxis() }
         .frame(height: 150)
@@ -61,6 +62,7 @@ struct DailyBarChart: View {
                 .foregroundStyle(bar.color)
         }
         .chartYScale(domain: 0...(maximum ?? max(1, bars.map(\.value).max() ?? 1)))
+        .chartXScale(range: .plotDimension(endPadding: labelEvery > 1 ? lastLabelRoom : 0))
         .chartXAxis {
             AxisMarks(values: sparseIndices(bars.count, every: labelEvery).map { bars[$0].id }) { value in
                 // Fixed size, or the first and last labels are cut to the room beside their bar.
@@ -130,6 +132,9 @@ func sparseIndices(_ count: Int, every: Int) -> [Int] {
     let step = max(1, every)
     return stride(from: 0, to: count - 1, by: step).filter { count - 1 - $0 >= (step + 1) / 2 } + [count - 1]
 }
+
+/// Plot width kept free after the last day, so a date label centred under it stays in the panel.
+let lastLabelRoom: CGFloat = 12
 
 func dayAxis() -> some AxisContent {
     AxisMarks(preset: .aligned, values: .stride(by: .day, count: 7)) { _ in

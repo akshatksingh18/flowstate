@@ -24,7 +24,7 @@ struct SleepTimeline: Equatable {
     static let lanes = [Lane(name: "Awake", stage: .awake), Lane(name: "REM", stage: .rem),
                         Lane(name: "Core", stage: .core), Lane(name: "Deep", stage: .deep)]
     /// A clock label keeps this far from the start and end labels.
-    static let edgeClearance = 0.16
+    static let edgeClearance = 0.2
 
     let spans: [Span]
     /// The start, round hours in between, then the end.

@@ -104,6 +104,7 @@ struct WorkoutsView: View {
                     .foregroundStyle(Theme.strain)
             }
             .chartYScale(domain: .automatic(includesZero: false, reversed: true))
+            .chartXScale(range: .plotDimension(endPadding: lastLabelRoom))
             .chartXAxis { dayAxis() }
             .chartYAxis {
                 AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { value in

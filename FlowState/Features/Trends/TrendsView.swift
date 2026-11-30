@@ -115,6 +115,7 @@ struct TrendsView: View {
             }
         }
         .chartYScale(domain: domain)
+        .chartXScale(range: .plotDimension(endPadding: lastLabelRoom))
         .chartXAxis { axis }
         .chartYAxis { valueAxis() }
         .frame(height: 170)
