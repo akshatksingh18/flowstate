@@ -38,7 +38,7 @@ Developer membership; the question is which free signer enables it on the App ID
   (commit `dcd6b62`, run `46216532080`, 86 tests green, artifact `flowstate-ipa-4`).
 - [x] Encrypted export/restore engine, tested; Settings exports to and restores from Files
   (0.10.0).
-- [ ] Install 0.2.0 with Impactor and allow the new Health types ([setup.md](setup.md#probe-test)).
+- [ ] Install the newest IPA with Impactor and allow the new Health types ([setup.md](setup.md#probe-test)).
 - [ ] With the Watch: real nights fill the daily inputs; sleep totals match Apple's Health app
   and overnight RMSSD is plausible next to Apple's SDNN.
 - [x] Simulator screenshots in CI: every tab and Train's Lifts page in demo mode

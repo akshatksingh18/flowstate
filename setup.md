@@ -1,13 +1,13 @@
 # Setup
 
-0.4.0 (build 4) builds in CI. Signed by Impactor, build 1 is installed with HealthKit granted;
-Sideloadly signing gets no HealthKit.
+0.13.0 (build 16) is the candidate to install. Signed by Impactor, build 1 is installed with
+HealthKit granted; Sideloadly signing gets no HealthKit.
 
 ## Identity
 
 - Display name `FlowState`. Source bundle ID `com.akshat.personal.flowstate`. The signer may add a
   team suffix at signing. Record the final signed ID only in local, untracked notes.
-- Version `0.4.0` (build `4`). Every new IPA gets a new build number.
+- Version and build: `project.yml`. Every new IPA gets a new build number.
 
 ## Toolchain
 
@@ -48,20 +48,22 @@ Sideloadly signing gets no HealthKit.
 - Capabilities: HealthKit (read and write, background delivery). No App Groups, extensions,
   push notifications or iCloud.
 - Candidate IPAs go to `../final-ipas/flowstate/testing/` (its README owns promotion). Current:
-  0.1.0 build 1 from `53c4fb1`, run `46210445699`, SHA-256
-  `bd3ac1f50f104b598509b47ea42f4ad2837c6c92224825fd71de72a9ad8c9db9`; installed with Impactor
-  (HealthKit granted; profile expires Dec 5, 2026).
+  0.13.0 build 16 from `7ac7bb9`, run `46430730685`, SHA-256
+  `0a4aa4933bf68facfb32425006befb1e8f6f971146fce4338b52a6154a5b7a82`; not installed yet.
+  Installed: 0.1.0 build 1 from `53c4fb1`, run `46210445699`, SHA-256
+  `bd3ac1f50f104b598509b47ea42f4ad2837c6c92224825fd71de72a9ad8c9db9`, with Impactor (HealthKit
+  granted; profile expires Dec 5, 2026).
 
 ## Probe test
 
 1. In Impactor, install the newest IPA over the installed FlowState with the same Apple ID; the
    app keeps its data.
-2. Open FlowState. Under Signing, HealthKit and background delivery are granted and Build shows
+2. Open FlowState, then Today's gear and Diagnostics. Under Signing, HealthKit and background delivery are granted and Build shows
    the new version.
 3. Tap Request Health access and allow everything: newer builds ask for more types than build 1.
-4. Under Sync, Background delivery reads Registered for 13 types and Status shows synced days;
+4. Under Sync, Background delivery reads Registered for 14 types and Status shows synced days;
    Daily inputs lists the stored days (steps and energy only until the Watch is worn); Health
-   write-back shows Wrote 0, removed 0 until food or weight screens exist.
+   write-back shows Wrote 0, removed 0 until food or a weigh-in is logged.
 5. Tap the write test: it saves a 70 kg weight, reads it back and deletes it.
 6. Re-sign it from Impactor before the seven days run out. Afterwards, First launch keeps its
    date and the Background wakes count has risen.
