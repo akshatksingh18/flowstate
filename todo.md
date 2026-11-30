@@ -84,6 +84,9 @@ accepted mockup ideas.
   `e0adc7e`, run `46409543101`, 238 tests green, artifact `flowstate-ipa-32`).
 - [x] Room for the last date on charts in 0.12.2, and a demo page push that retries (commit
   `9e8fde4`, run `46416142556`, 238 tests green, artifact `flowstate-ipa-34`, all 26 shots right).
+- [x] Distance (km or mi) and energy (kcal or kJ) units in 0.13.0, and demo page pushes that survive
+  a slow simulator (commit `7ac7bb9`, run `46430730685`, 246 tests green, artifact
+  `flowstate-ipa-36`, all 33 shots right).
 - [x] Workouts in 0.6.0 (Train tab): this week's and earlier workouts with strain, each one's
   route line, stats, km splits, heart-rate zones and fastest 5 km; bests (5 km, longest run,
   runs this month) and pace at the same heart rate ([architecture.md](architecture.md#workouts))
