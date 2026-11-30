@@ -8,7 +8,7 @@ struct TodayView: View {
 
     @State private var model: TodayModel?
     @State private var streaks: StreaksModel?
-    @State private var showsSettings = DemoMode.opensSettings
+    @State private var showsSettings = false
 
     var body: some View {
         NavigationStack {
@@ -52,6 +52,13 @@ struct TodayView: View {
             }
             .refreshable { await sync.sync(reason: "pulled to refresh") }
             .task(id: [sync.revision, data.revision]) { reload() }
+            .task {
+                // Demo mode's Settings shot pushes the page as a tap would, once Today has drawn;
+                // a push already set at launch left the simulator on the launch screen.
+                guard DemoMode.opensSettings else { return }
+                try? await Task.sleep(for: .seconds(1))
+                showsSettings = true
+            }
         }
     }
 

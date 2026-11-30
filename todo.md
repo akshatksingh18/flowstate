@@ -96,8 +96,10 @@ accepted mockup ideas.
 - [x] Trends in 0.9.0, the accepted phase 3 page ([architecture.md](architecture.md#trends))
   (commit `6e3331a`, run `46296162786`, 193 tests green, artifact `flowstate-ipa-20`).
 
-- [ ] Settings in 0.10.0 ([architecture.md](architecture.md#settings)): CI run, tests and the
-  settings screenshot pending.
+- [ ] Settings in 0.10.0 ([architecture.md](architecture.md#settings)): built and tested
+  (commit `91b2ede`, run `46343475193`, 215 tests green, artifact `flowstate-ipa-24`); the
+  settings screenshot came out blank (launch screen), so demo mode now pushes Settings after
+  launch; a readable `settings.png` is pending.
 - [ ] On the phone: export a backup to Files and restore it into the app; the Health switches
   stop and resume writes.
 

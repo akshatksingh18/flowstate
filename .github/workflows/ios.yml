@@ -95,6 +95,8 @@ jobs:
             sleep 8
             xcrun simctl io "$DEVICE_ID" screenshot "$out/$tab.png"
           done
+          # The app's own errors and faults from these launches (demo data only), to explain a blank shot.
+          xcrun simctl spawn "$DEVICE_ID" log show --last 3m --style compact             --predicate 'process == "FlowState" AND messageType >= 16' | tail -40 || true
           xcrun simctl terminate "$DEVICE_ID" "$bundle_id" || true
           xcrun simctl launch "$DEVICE_ID" "$bundle_id" -FlowStateDemo YES -FlowStateTab train -FlowStateTrain lifts
           sleep 8
