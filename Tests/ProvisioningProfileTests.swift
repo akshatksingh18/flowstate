@@ -1,3 +1,4 @@
+import HealthKit
 import XCTest
 @testable import FlowState
 
@@ -75,5 +76,16 @@ final class ProbeLogTests: XCTestCase {
         ProbeLog.recordBackgroundWake(now: last, defaults: defaults)
         XCTAssertEqual(ProbeLog.wakeCount(defaults: defaults), 2)
         XCTAssertEqual(ProbeLog.lastWake(defaults: defaults), last)
+    }
+}
+
+final class HealthAccessTextTests: XCTestCase {
+    func testUnaskedTypesReadAsNotRequested() {
+        XCTAssertEqual(HealthProbe.accessText([("Fat", .notDetermined), ("Workouts", .notDetermined)]), "Not requested yet")
+    }
+
+    func testAnyAnswerListsEveryTypeByName() {
+        let text = HealthProbe.accessText([("Workouts", .sharingDenied), ("Fat", .sharingAuthorized), ("Fiber", .notDetermined)])
+        XCTAssertTrue(text.hasPrefix("Answered. Write: Fat allowed, Fiber not asked, Workouts denied."), text)
     }
 }

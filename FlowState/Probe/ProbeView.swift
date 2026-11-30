@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The diagnostic screen: what signing granted, what Apple Health returned and what the sync
-/// stored. Not product UI; the real screens wait for the phase 3 mockups.
+/// stored. Opened from Settings; not product UI.
 struct ProbeView: View {
     let probe: HealthProbe
     let sync: HealthSync
@@ -18,7 +18,7 @@ struct ProbeView: View {
                 syncing
                 daily
             }
-            .navigationTitle("FlowState probe")
+            .navigationTitle("Diagnostics")
             .refreshable {
                 await sync.sync(reason: "pulled to refresh")
                 await probe.refresh()

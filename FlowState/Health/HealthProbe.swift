@@ -36,11 +36,6 @@ final class HealthProbe {
         }
         do {
             try await store.requestAuthorization(toShare: HealthCatalog.shareTypes, read: HealthCatalog.readTypes)
-            let write = HealthCatalog.shareTypes
-                .map { "\(Self.name(of: $0)) \(Self.describe(store.authorizationStatus(for: $0)))" }
-                .sorted()
-                .joined(separator: ", ")
-            authorization = "Answered. Write: \(write). iOS never reports read access; it shows as data below."
             await HealthSync.shared.enableBackgroundDelivery()
             await HealthSync.shared.sync(reason: "access granted")
             await refresh()
@@ -55,6 +50,8 @@ final class HealthProbe {
         guard isAvailable else { return }
         isBusy = true
         defer { isBusy = false }
+        // Health keeps the answers between launches, so they are read again, not remembered.
+        authorization = Self.accessText(HealthCatalog.shareTypes.map { (Self.name(of: $0), store.authorizationStatus(for: $0)) })
         let bpm = HKUnit.count().unitDivided(by: .minute())
         rows = [
             await latest(.heartRate, title: "Heart rate", unit: bpm, format: "%.0f bpm"),
@@ -203,7 +200,14 @@ final class HealthProbe {
         }
     }
 
-    private static func describe(_ status: HKAuthorizationStatus) -> String {
+    /// The write answers, or "Not requested yet" while every type is unasked.
+    nonisolated static func accessText(_ statuses: [(name: String, status: HKAuthorizationStatus)]) -> String {
+        guard statuses.contains(where: { $0.status != .notDetermined }) else { return "Not requested yet" }
+        let write = statuses.map { "\($0.name) \(describe($0.status))" }.sorted().joined(separator: ", ")
+        return "Answered. Write: \(write). iOS never reports read access; it shows as data below."
+    }
+
+    nonisolated private static func describe(_ status: HKAuthorizationStatus) -> String {
         switch status {
         case .sharingAuthorized: "allowed"
         case .sharingDenied: "denied"

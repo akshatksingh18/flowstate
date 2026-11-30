@@ -57,7 +57,7 @@ gets no HealthKit.
 ## Probe test
 
 1. In Impactor, install the newest IPA over the installed FlowState with the same Apple ID, never
-   deleting it first; the app keeps its data. Export a backup beforehand.
+   deleting it first; a re-install of the same IPA keeps the data. Export a backup beforehand.
 2. Open FlowState, then Today's gear and Diagnostics. Under Signing, HealthKit and background delivery are granted and Build shows
    the new version.
 3. Tap Request Health access and allow everything: newer builds ask for more types than build 1.
