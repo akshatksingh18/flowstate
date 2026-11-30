@@ -75,8 +75,9 @@ accepted mockup ideas.
 - [x] Today's streaks, records and milestones in 0.11.0 ([architecture.md](architecture.md#design))
   (commit `c43ded2`, run `46346254700`, 230 tests green, artifact `flowstate-ipa-25`).
   The `today-end.png` shot shows both panels.
-- [ ] Page ends clear of the dock in 0.11.1 (`dockPage`): the dock hid the last 64 pt of every tab's
-  page and the pages pushed from them. Built; check `today-end.png` and `lifts-end.png` in CI.
+- [x] Page ends clear of the dock in 0.11.1 (`dockPage` on every tab and the pages pushed from them;
+  `today-end.png` and `lifts-end.png` checked) (commit `583640e`, run `46356491719`, 230 tests green,
+  artifact `flowstate-ipa-30`). Don't install `c46eef1` or `8b51481`: Settings didn't open there.
 - [x] Workouts in 0.6.0 (Train tab): this week's and earlier workouts with strain, each one's
   route line, stats, km splits, heart-rate zones and fastest 5 km; bests (5 km, longest run,
   runs this month) and pace at the same heart rate ([architecture.md](architecture.md#workouts))
