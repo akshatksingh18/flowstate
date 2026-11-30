@@ -26,7 +26,7 @@ struct TrainView: View {
                     LiftsView(sync: sync, data: data)
                 }
             }
-            .safeAreaBar(edge: .top, spacing: 0) {
+            .safeAreaInset(edge: .top, spacing: 0) {
                 picker
                     .padding(.horizontal, Theme.gutter)
                     .padding(.vertical, 8)
@@ -46,5 +46,7 @@ struct TrainView: View {
             ForEach(Page.allCases, id: \.self) { Text($0.rawValue) }
         }
         .pickerStyle(.segmented)
+        // Opaque, so rows scrolling under it don't show through.
+        .background(Capsule().fill(Theme.surfaceHigh))
     }
 }

@@ -96,7 +96,7 @@ accepted mockup ideas.
 - [x] Friendlier pages in 0.14.0 (build 18): food logged into each meal, plain wording and empty
   pages, lift session fixes, vibrations (commit `d1b4323`, run `46527539542`, 253 tests green,
   artifact `flowstate-ipa-38`, all 42 shots reviewed).
-- [ ] 0.14.0 (builds 19 and 20): Connect Apple Health on Today, simpler waiting words, every tab tap
+- [ ] 0.14.0 (builds 19 to 21): Connect Apple Health on Today, simpler waiting words, every tab tap
   opens that tab's main page, plainer Trends, zone and Strain words, a Workouts/Lifts switch that
   text no longer runs under. Waits on CI and its screenshots.
 - [ ] Mockups for the lift session and food entry ([ui.md](research/ui.md) items 2 and 3).
