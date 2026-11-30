@@ -97,6 +97,15 @@ struct TrendsModel: Equatable {
                        latestDay: latest.flatMap { $0.day == today ? nil : Format.shortDate($0.day, calendar: calendar, locale: locale) })
     }
 
+    /// The chart's value range: the values with 15% headroom each side (at least 0.5), never
+    /// below zero for values that never are, so the area fill reaches the chart's floor.
+    static func domain(_ values: [Double]) -> ClosedRange<Double> {
+        guard let low = values.min(), let high = values.max() else { return 0...1 }
+        let pad = max((high - low) * 0.15, 0.5)
+        let floor = low >= 0 ? max(0, low - pad) : low - pad
+        return floor...(high + pad)
+    }
+
     // MARK: Wording
 
     static func family(_ metric: Metric) -> Family {

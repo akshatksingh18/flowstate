@@ -73,4 +73,13 @@ final class TrendsTests: XCTestCase {
         XCTAssertEqual(TrendsModel.family(.calories), .accent)
         XCTAssertEqual(TrendsModel.Metric.allCases.filter(\.isDailyTotal), [.strain, .steps, .calories])
     }
+
+    func testDomainPadsAndStaysAtOrAboveZero() {
+        let cases: [(values: [Double], low: Double, high: Double)] = [([35, 57], 31.7, 60.3), ([0.2, 0.4], 0, 0.9), ([-1, 1], -1.5, 1.5), ([], 0, 1)]
+        for (values, low, high) in cases {
+            let domain = TrendsModel.domain(values)
+            XCTAssertEqual(domain.lowerBound, low, accuracy: 1e-9)
+            XCTAssertEqual(domain.upperBound, high, accuracy: 1e-9)
+        }
+    }
 }

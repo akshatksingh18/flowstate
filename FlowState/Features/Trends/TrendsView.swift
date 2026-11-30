@@ -99,9 +99,9 @@ struct TrendsView: View {
     private func chart(_ summary: TrendsModel.Summary) -> some View {
         let calendar = Calendar.current
         let color = Self.color(summary.metric)
-        let low = summary.values.map(\.value).min() ?? 0
+        let domain = TrendsModel.domain(summary.values.map(\.value))
         return Chart(summary.values, id: \.day) { point in
-            AreaMark(x: .value("Day", point.day.start(calendar: calendar)), yStart: .value("Base", low), yEnd: .value("Value", point.value))
+            AreaMark(x: .value("Day", point.day.start(calendar: calendar)), yStart: .value("Base", domain.lowerBound), yEnd: .value("Value", point.value))
                 .interpolationMethod(.monotone)
                 .foregroundStyle(color.opacity(0.12))
             LineMark(x: .value("Day", point.day.start(calendar: calendar)), y: .value("Value", point.value))
@@ -114,18 +114,18 @@ struct TrendsView: View {
                     .foregroundStyle(color)
             }
         }
-        .chartYScale(domain: .automatic(includesZero: false))
+        .chartYScale(domain: domain)
         .chartXAxis { axis }
         .chartYAxis { valueAxis() }
         .frame(height: 170)
     }
 
-    /// Weekdays over 7 days, weekly dates over 30, months over 3 months.
+    /// Weekdays over 7 days, weekly dates over 30, months over 3 months; edge labels stay inside.
     private var axis: some AxisContent {
         let (component, count): (Calendar.Component, Int) = range == .quarter ? (.month, 1) : (.day, range == .week ? 1 : 7)
         let style: Date.FormatStyle = range == .week ? .dateTime.weekday(.abbreviated)
             : range == .month ? .dateTime.month(.abbreviated).day() : .dateTime.month(.abbreviated)
-        return AxisMarks(values: .stride(by: component, count: count)) { _ in
+        return AxisMarks(preset: .aligned, values: .stride(by: component, count: count)) { _ in
             AxisGridLine().foregroundStyle(Theme.line)
             AxisValueLabel(format: style).foregroundStyle(Theme.text2)
         }
