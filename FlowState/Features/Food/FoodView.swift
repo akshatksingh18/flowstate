@@ -41,7 +41,7 @@ struct FoodView: View {
                 .padding(.horizontal, Theme.gutter)
                 .padding(.bottom, 24)
             }
-            .flowPage()
+            .dockPage()
             .navigationTitle("Food")
             .refreshable { await sync.sync(reason: "pulled to refresh") }
             .toolbar {

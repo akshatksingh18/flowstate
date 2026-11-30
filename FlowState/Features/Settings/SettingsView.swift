@@ -41,7 +41,7 @@ struct SettingsView: View {
             .padding(.horizontal, Theme.gutter)
             .padding(.bottom, 24)
         }
-        .flowPage()
+        .dockPage()
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: data.revision) { goal = data.goal(on: Day(.now)) }

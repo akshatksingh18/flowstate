@@ -105,6 +105,10 @@ jobs:
           xcrun simctl launch "$DEVICE_ID" "$bundle_id" -FlowStateDemo YES -FlowStateTab today -FlowStateScroll end
           sleep 8
           xcrun simctl io "$DEVICE_ID" screenshot "$out/today-end.png"
+          xcrun simctl terminate "$DEVICE_ID" "$bundle_id" || true
+          xcrun simctl launch "$DEVICE_ID" "$bundle_id" -FlowStateDemo YES -FlowStateTab train -FlowStateTrain lifts -FlowStateScroll end
+          sleep 8
+          xcrun simctl io "$DEVICE_ID" screenshot "$out/lifts-end.png"
           ls -l "$out"
 
       - name: Upload the screenshots

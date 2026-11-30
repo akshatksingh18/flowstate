@@ -33,7 +33,7 @@ struct BodyView: View {
                 .padding(.horizontal, Theme.gutter)
                 .padding(.bottom, 24)
             }
-            .flowPage()
+            .dockPage()
             .navigationTitle("Body")
             .refreshable { await sync.sync(reason: "pulled to refresh") }
             .toolbar {

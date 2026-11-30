@@ -31,12 +31,12 @@ struct TodayView: View {
                         if let error = data.error {
                             Text(error).font(.caption).foregroundStyle(Theme.red)
                         }
-                        if DemoMode.scrollsToEnd { Color.clear.frame(height: 1).id(Self.end) }
+                        if DemoMode.scrollsToEnd { Color.clear.frame(height: 1).id(DemoMode.end) }
                     }
                     .padding(.horizontal, Theme.gutter)
                     .padding(.bottom, 24)
                 }
-                .flowPage()
+                .dockPage()
                 .navigationTitle("Today")
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -62,18 +62,12 @@ struct TodayView: View {
                     if DemoMode.opensSettings {
                         showsSettings = true
                     } else {
-                        // A marker after the last panel: a scroll can't pass the page's true end, so the
-                        // shot shows whether the end clears the dock.
-                        proxy.scrollTo(Self.end, anchor: .bottom)
-                        try? await Task.sleep(for: .seconds(1))
-                        proxy.scrollTo(Self.end, anchor: .bottom)
+                        await DemoMode.scrollToEnd(proxy)
                     }
                 }
             }
         }
     }
-
-    private static let end = "today-end"
 
     private func reload() {
         let today = Day(.now)
@@ -200,7 +194,7 @@ struct TodayView: View {
 
     private func milestonePanel(_ milestones: [StreaksModel.Milestone]) -> some View {
         Panel("Records and milestones", footer: "Full ring: reached. Grey ring: progress towards the next one.") {
-            // At most six rings, so a plain grid: a lazy one grows as its cells draw.
+            // At most six rings, so a plain grid.
             Grid(horizontalSpacing: 8, verticalSpacing: 14) {
                 ForEach(Array(stride(from: 0, to: milestones.count, by: 3)), id: \.self) { start in
                     GridRow(alignment: .top) {

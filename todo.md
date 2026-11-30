@@ -73,9 +73,10 @@ accepted mockup ideas.
   `ae01d22`, run `46277846218`, 131 tests green, artifact `flowstate-ipa-14`).
 - [ ] With the Watch: the four screens read right on the phone (rings, charts, waiting states).
 - [x] Today's streaks, records and milestones in 0.11.0 ([architecture.md](architecture.md#design))
-  (commit `c43ded2`, run `46346254700`, 230 tests green, artifact `flowstate-ipa-25`). The
-  `today-end.png` shot (`-FlowStateScroll end`, run `46349163820`) shows both panels; it also
-  showed the milestone footnote under the dock, so the grid is a plain `Grid` now (recheck pending).
+  (commit `c43ded2`, run `46346254700`, 230 tests green, artifact `flowstate-ipa-25`).
+  The `today-end.png` shot shows both panels.
+- [ ] Page ends clear of the dock in 0.11.1 (`dockPage`): the dock hid the last 64 pt of every tab's
+  page and the pages pushed from them. Built; check `today-end.png` and `lifts-end.png` in CI.
 - [x] Workouts in 0.6.0 (Train tab): this week's and earlier workouts with strain, each one's
   route line, stats, km splits, heart-rate zones and fastest 5 km; bests (5 km, longest run,
   runs this month) and pace at the same heart rate ([architecture.md](architecture.md#workouts))

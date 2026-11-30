@@ -14,7 +14,7 @@ struct RecoveryView: View {
             .padding(.horizontal, Theme.gutter)
             .padding(.bottom, 24)
         }
-        .flowPage()
+        .dockPage()
         .navigationTitle("Recovery")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: sync.revision) {

@@ -26,7 +26,7 @@ struct TrendsView: View {
                 .padding(.horizontal, Theme.gutter)
                 .padding(.bottom, 24)
             }
-            .flowPage()
+            .dockPage()
             .navigationTitle("Trends")
             .refreshable { await sync.sync(reason: "pulled to refresh") }
             .task(id: Reload(revision: sync.revision, writes: data.revision)) {

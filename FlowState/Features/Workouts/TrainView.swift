@@ -28,7 +28,7 @@ struct TrainView: View {
                     LiftsView(sync: sync, data: data) { picker }
                 }
             }
-            .flowPage()
+            .dockPage()
             .navigationTitle(page.rawValue)
             .navigationDestination(for: WorkoutRef.self) { ref in WorkoutDetailView(sync: sync, ref: ref) }
         }

@@ -42,7 +42,7 @@ struct WeighInsView: View {
                 Text(error).font(.caption).foregroundStyle(Theme.red).listRowBackground(Color.clear)
             }
         }
-        .flowPage()
+        .dockPage()
         .navigationTitle("Weigh-ins")
         .navigationBarTitleDisplayMode(.inline)
         .overlay {

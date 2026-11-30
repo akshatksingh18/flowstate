@@ -44,7 +44,7 @@ struct SplitEditorView: View {
             }
         }
         .listStyle(.insetGrouped)
-        .flowPage()
+        .dockPage()
         .navigationTitle("Split")
         .toolbar { EditButton() }
         .task(id: data.revision) { splits = data.lifts().splits }

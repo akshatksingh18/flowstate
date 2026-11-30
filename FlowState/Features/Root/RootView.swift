@@ -17,7 +17,7 @@ struct RootView: View {
                     .accessibilityHidden(page != tab)
             }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { Dock(selection: $tab) }
+        .overlay(alignment: .bottom) { Dock(selection: $tab) }
         .preferredColorScheme(.dark)
     }
 

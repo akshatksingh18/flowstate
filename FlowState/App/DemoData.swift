@@ -1,11 +1,12 @@
 import Foundation
 import SwiftData
+import SwiftUI
 
 /// A launch mode for simulator screenshots in CI. Launched with `-FlowStateDemo YES`, a Debug
 /// build opens an in-memory store seeded with synthetic days, food, weigh-ins, tape sessions and
 /// lifts, and never touches HealthKit; `-FlowStateTab trends` picks the first tab,
-/// `-FlowStateTrain lifts` the Train page and `-FlowStateScroll end` scrolls Today to its end. Release builds ignore them all, so the installed app
-/// has no demo path.
+/// `-FlowStateTrain lifts` the Train page and `-FlowStateScroll end` scrolls Today and Lifts to
+/// their end. Release builds ignore them all, so the installed app has no demo path.
 enum DemoMode {
     static var isOn: Bool {
         #if DEBUG
@@ -26,9 +27,20 @@ enum DemoMode {
         isOn && UserDefaults.standard.string(forKey: "FlowStateTrain")?.lowercased() == "lifts"
     }
 
-    /// Whether `-FlowStateScroll end` asks Today to scroll to its last panel.
+    /// Whether `-FlowStateScroll end` asks Today and Lifts to scroll to their end.
     static var scrollsToEnd: Bool {
         isOn && UserDefaults.standard.string(forKey: "FlowStateScroll")?.lowercased() == "end"
+    }
+
+    /// The marker those pages put after their last item. A scroll can't pass a page's true end, so
+    /// the shot shows whether the end clears the dock.
+    static let end = "demo-end"
+
+    /// Scrolls to the marker, and again once anything that loaded late has drawn.
+    @MainActor static func scrollToEnd(_ proxy: ScrollViewProxy) async {
+        proxy.scrollTo(end, anchor: .bottom)
+        try? await Task.sleep(for: .seconds(1))
+        proxy.scrollTo(end, anchor: .bottom)
     }
 
     /// Whether `-FlowStateTab settings` asks Today to open Settings.

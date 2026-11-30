@@ -37,7 +37,7 @@ struct PhotoCompareView: View {
             .padding(.horizontal, Theme.gutter)
             .padding(.bottom, 24)
         }
-        .flowPage()
+        .dockPage()
         .navigationTitle("Compare")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: pickDefaults)

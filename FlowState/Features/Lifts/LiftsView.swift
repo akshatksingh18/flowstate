@@ -24,27 +24,37 @@ struct LiftsView<Header: View>: View {
             if loaded, let active = lifts.active {
                 LiftSessionView(data: data, workout: active, lifts: lifts, header: header) { summary = $0 }
             } else {
-                List {
-                    Section { header() }
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets())
-                    if loaded {
-                        between
-                    } else {
-                        ProgressView().frame(maxWidth: .infinity).listRowBackground(Color.clear)
+                ScrollViewReader { proxy in
+                    List {
+                        Section { header() }
+                            .listRowBackground(Color.clear)
+                            .listRowInsets(EdgeInsets())
+                        if loaded {
+                            between
+                        } else {
+                            ProgressView().frame(maxWidth: .infinity).listRowBackground(Color.clear)
+                        }
+                        if let error = data.error {
+                            Section { Text(error).font(.caption).foregroundStyle(Theme.red) }
+                        }
+                        if DemoMode.scrollsToEnd {
+                            Color.clear.frame(height: 1).listRowBackground(Color.clear).id(DemoMode.end)
+                        }
                     }
-                    if let error = data.error {
-                        Section { Text(error).font(.caption).foregroundStyle(Theme.red) }
+                    .confirmationDialog(deleting.map { "Delete \(name($0))?" } ?? "", isPresented: Binding(
+                        get: { deleting != nil }, set: { if !$0 { deleting = nil } }
+                    ), titleVisibility: .visible, presenting: deleting) { workout in
+                        Button("Delete session", role: .destructive) { data.deleteLift(workout.id) }
+                    } message: { workout in
+                        Text(workout.healthWorkoutID == nil
+                             ? "Its sets leave the lift log and its records."
+                             : "Its sets leave the lift log and its records. The workout saved to Apple Health stays there; delete it in the Health app.")
                     }
-                }
-                .confirmationDialog(deleting.map { "Delete \(name($0))?" } ?? "", isPresented: Binding(
-                    get: { deleting != nil }, set: { if !$0 { deleting = nil } }
-                ), titleVisibility: .visible, presenting: deleting) { workout in
-                    Button("Delete session", role: .destructive) { data.deleteLift(workout.id) }
-                } message: { workout in
-                    Text(workout.healthWorkoutID == nil
-                         ? "Its sets leave the lift log and its records."
-                         : "Its sets leave the lift log and its records. The workout saved to Apple Health stays there; delete it in the Health app.")
+                    .task {
+                        guard DemoMode.scrollsToEnd else { return }
+                        try? await Task.sleep(for: .seconds(1))
+                        await DemoMode.scrollToEnd(proxy)
+                    }
                 }
             }
         }

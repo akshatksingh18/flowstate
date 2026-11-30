@@ -16,7 +16,7 @@ struct StrainView: View {
             .padding(.horizontal, Theme.gutter)
             .padding(.bottom, 24)
         }
-        .flowPage()
+        .dockPage()
         .navigationTitle("Strain")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: sync.revision) {

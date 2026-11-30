@@ -23,6 +23,9 @@ enum AppTab: String, CaseIterable, Identifiable {
 
 /// The floating tab dock at the bottom of every page.
 struct Dock: View {
+    /// The room it takes above the home indicator; `dockPage` keeps a page's end clear of it.
+    static let height: CGFloat = 64
+
     @Binding var selection: AppTab
 
     var body: some View {
@@ -54,5 +57,6 @@ struct Dock: View {
         )
         .padding(.horizontal, Theme.gutter)
         .padding(.bottom, 4)
+        .frame(height: Self.height)
     }
 }
