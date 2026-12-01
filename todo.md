@@ -71,7 +71,7 @@ The food, lift and body engines exist (0.3.0); each feature adds its designed sc
 accepted mockup ideas.
 
 - [x] Recovery, Strain, Sleep and maintenance formulas accepted, source-checked and coded with
-  tests in 0.4.0 ([architecture.md](architecture.md#scores)); the probe shows them per day
+  tests in 0.4.0 ([scores.md](scores.md)); the probe shows them per day
   (commit `6a51d9f`, run `46265967795`, 118 tests green, artifact `flowstate-ipa-5`).
 - [ ] With the Watch: the scores' waiting states clear on schedule (14 nights, 7 quiet days)
   and the 10 min heart-rate cover holds on Akshat's Watch.
@@ -117,6 +117,10 @@ accepted mockup ideas.
 - [x] 0.18.1 (build 28): text follows the phone's text size, rows stack at large sizes
   ([design.md](design.md)) (run `46613502586`, 313 tests green, artifact `flowstate-ipa-48`, shots
   reviewed at the normal and a large size).
+- [ ] 0.19.0 (build 29): reminders, reps left with warm-ups and rep ranges, sets per muscle and
+  strength, learned calories, the cut check ([scores.md](scores.md),
+  [lifts](architecture.md#lifts)): CI green and shots reviewed.
+- [ ] On the phone: a reminder's notification at 9:00, and its permission question.
 - [x] Workouts in 0.6.0 (Train tab): this week's and earlier workouts with strain, each one's
   route line, stats, km splits, heart-rate zones and fastest 5 km; bests (5 km, longest run,
   runs this month) and pace at the same heart rate ([architecture.md](architecture.md#workouts))

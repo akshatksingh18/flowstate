@@ -104,7 +104,7 @@ struct LiftSummaryView: View {
         preview.exercises.compactMap { exercise in
             guard let last = LiftProgress.history(of: exercise, in: finished, excluding: workout.id).first,
                   let versus = LiftProgress.versusLast(exercise, last.exercise),
-                  let today = LiftProgress.bestSet(exercise.sets) else { return nil }
+                  let today = LiftProgress.bestSet(exercise.working) else { return nil }
             return Comparison(exercise: exercise, today: today, last: last.best, verdict: LiftPlan.verdictLabel(versus))
         }
     }

@@ -73,7 +73,8 @@ struct FoodView: View {
             }
             .sheet(isPresented: $editingGoal) {
                 NavigationStack {
-                    GoalEditorView(data: data, current: diary?.goal, maintenance: diary?.maintenance?.value?.total) { editingGoal = false }
+                    GoalEditorView(data: data, current: diary?.goal, maintenance: diary?.maintenance?.value?.total,
+                                   learned: diary?.learned?.daily) { editingGoal = false }
                 }
             }
             .sheet(item: $editing) { sheet in
@@ -154,13 +155,7 @@ struct FoodView: View {
             }
         }
 
-        if !model.maintenance.isEmpty {
-            RowsPanel("Calories you burn", trailing: units.energyName, items: model.maintenance.map {
-                RowItem($0.label, sub: $0.sub, value: $0.value, emphasised: $0.emphasised)
-            })
-        } else if let note = model.maintenanceNote {
-            Text(note).font(.caption).foregroundStyle(Theme.text2).padding(.horizontal, 16)
-        }
+        CaloriesBurnedPanel(model: model, units: units)
 
         HowLink(how: .food(spread: diary?.spread ?? .even))
     }

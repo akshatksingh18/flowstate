@@ -8,15 +8,18 @@ struct GoalEditorView: View {
     let current: Nutrients?
     /// Today's maintenance estimate, kcal.
     let maintenance: Double?
+    /// The learned calories, kcal, shown instead of the estimate.
+    let learned: Double?
     let onDone: () -> Void
 
     @State private var fields: [Nutrient: String]
     @State private var tried = false
 
-    init(data: ScreenData, current: Nutrients?, maintenance: Double?, onDone: @escaping () -> Void) {
+    init(data: ScreenData, current: Nutrients?, maintenance: Double?, learned: Double? = nil, onDone: @escaping () -> Void) {
         self.data = data
         self.current = current
         self.maintenance = maintenance
+        self.learned = learned
         self.onDone = onDone
         _fields = State(initialValue: FoodForm.fields(current ?? Nutrients(), units: data.preferences.units))
     }
@@ -51,8 +54,7 @@ struct GoalEditorView: View {
             .listRowBackground(Theme.surface)
 
             Section("For reference") {
-                RowView(item: RowItem("Calories you burn", sub: maintenance == nil ? "Not enough data yet" : "Today, an estimate",
-                                      value: maintenance.map { units.energyText($0) } ?? "—", unit: units.energyName))
+                RowView(item: .caloriesBurned(learned: learned, estimate: maintenance, units: units))
             }
             .listRowBackground(Theme.surface)
 

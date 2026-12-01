@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Today, or an earlier day: one sentence, the three scores, what is next or done, food, the week
+/// Today, or an earlier day: one sentence, a reminder when there is one, the three scores, what is next or done, food, the week
 /// and the Watch's values.
 struct TodayView: View {
     private enum Page: Hashable { case settings, week }
@@ -18,6 +18,8 @@ struct TodayView: View {
     @State private var addingFood = false
     @State private var connecting = false
     @State private var starting = false
+    @State private var reminder: Reminder? = ReminderAlerts.current()
+    @State private var reminding = DemoMode.page == "reminder-sheet"
 
     private var day: Day { chosenDay ?? Day(.now) }
     private var units: Units { data.preferences.units }
@@ -64,6 +66,13 @@ struct TodayView: View {
                 FoodAddView(data: data, day: day, start: .search,
                             left: FoodForm.left(goal: model?.food.goal, eaten: model?.food.eaten ?? Nutrients()))
             }
+            .sheet(isPresented: $reminding) {
+                if let reminder {
+                    ReminderView(reminder: reminder, data: data) { reminding = false }
+                        .presentationDetents([.medium, .large])
+                }
+            }
+            .onChange(of: reminding) { if !reminding { reminder = ReminderAlerts.current() } }
             .demoPage("settings") { SettingsView(sync: sync, data: data) }
             .demoPage("week") { WeekView(sync: sync, data: data) }
             .demoPage("recovery") { RecoveryView(sync: sync, data: data, day: $chosenDay.orToday) }
@@ -79,6 +88,7 @@ struct TodayView: View {
     }
 
     private func reload() {
+        if !reminding { reminder = ReminderAlerts.current() }
         let lifts = data.lifts()
         model = TodayModel.make(
             history: sync.history, profile: sync.profile, day: day, now: DemoMode.now, sleepTarget: data.preferences.sleepTarget,
@@ -92,6 +102,9 @@ struct TodayView: View {
     private func content(_ model: TodayModel) -> some View {
         if model.isToday && (HealthProbe.shared.isUnasked || DemoMode.isEmpty) { connectHealth }
         sentence(model.sentence)
+        if model.isToday, let reminder {
+            NoteRow(title: reminder.title, sub: reminder.sub) { reminding = true }
+        }
         scores(model)
         if !model.learning.isEmpty { learning(model) }
         if model.leadsWithNext, let next = model.next { nextPanel(next) }

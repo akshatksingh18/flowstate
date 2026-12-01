@@ -32,7 +32,7 @@ final class HowItWorksTests: XCTestCase {
 
     func testEveryPageSaysSomething() {
         let pages = [HowItWorks.recovery(locale: us), .strain, .sleep(range: 7...9, locale: us), .food(spread: .even), .body(units: Units()),
-                     .workouts(units: Units()), .trends]
+                     .workouts(units: Units()), .trends, .cutCheck]
         XCTAssertEqual(Set(pages.map(\.title)).count, pages.count)
         for page in pages {
             XCTAssertFalse(page.parts.isEmpty, page.title)

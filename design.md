@@ -24,7 +24,8 @@ The accepted look and how the shared screens behave. Each feature's own rules ar
 
 ## Today
 
-In order: the day control, one sentence, the three rings, what is next, Food, what is done, the week
+In order: the day control, one sentence, a yellow note when a [reminder](architecture.md#sync-and-storage)
+is due, the three rings, what is next, Food, what is done, the week
 and the Watch's values.
 
 - **The sentence** comes from fixed rules, never AI. It names the Recovery band and what is next;
@@ -72,7 +73,8 @@ rows, a word and a bar each, cool to warm (`Theme.zones`): Easy, Steady, Brisk, 
 
 The headline is the 7-day average, then one sentence on where it is heading against the goal, then
 the day the goal weight is reached, only while the trend leads there (an estimate), else the goal.
-Two or more measurements that did not change fold into one row.
+Two or more measurements that did not change fold into one row. A cut that loses too fast, or is low on
+protein or fibre, gets one yellow note under the heading; a tap explains it.
 
 ## How this works
 

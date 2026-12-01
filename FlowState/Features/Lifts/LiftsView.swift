@@ -7,8 +7,8 @@ enum LiftRoute: Hashable {
     case exercise(split: UUID, exercise: UUID)
 }
 
-/// Train's Lifts page. Between sessions: the next workout of the split, the week and recent
-/// sessions. During one: the session itself (`LiftSessionView`).
+/// Train's Lifts page. Between sessions: the next workout of the split, sets per muscle, strength,
+/// the week and recent sessions. During one: the session itself (`LiftSessionView`).
 struct LiftsView: View {
     let sync: HealthSync
     let data: ScreenData
@@ -48,9 +48,13 @@ struct LiftsView: View {
                              : "Its sets leave the lift log and its records. The workout saved to Apple Health stays there; delete it in the Health app.")
                     }
                     .task {
-                        guard DemoMode.scroll == .end else { return }
+                        guard let scroll = DemoMode.scroll else { return }
                         try? await Task.sleep(for: .seconds(1))
-                        await DemoMode.scrollToEnd(proxy)
+                        if scroll == .end {
+                            await DemoMode.scrollToEnd(proxy)
+                        } else {
+                            proxy.scrollTo(Muscle.shoulders, anchor: .center)
+                        }
                     }
                 }
             }
@@ -122,8 +126,19 @@ struct LiftsView: View {
             }
             .listRowBackground(Theme.surface)
         }
+        strength(now: now)
         week(now: now)
         recent(now: now)
+    }
+
+    /// Sets per muscle and the strength trends, each once there is something to show.
+    @ViewBuilder
+    private func strength(now: Date) -> some View {
+        let book = MuscleBook(splits: lifts.splits, finished: lifts.finished)
+        let week = MuscleWeek.compute(lifts.finished, book: book, now: now, weekday: data.preferences.weekday, calendar: .current)
+        if !week.rows.isEmpty { MuscleSection(week: week) }
+        let trends = StrengthTrend.compute(lifts.finished, now: now)
+        if !trends.isEmpty { StrengthSection(trends: trends) }
     }
 
     private func nextLine(_ split: LiftSplit, now: Date) -> String {

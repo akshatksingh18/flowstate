@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// An exercise's earlier sessions, newest first: every set, the best one marked.
+/// An exercise's earlier sessions, newest first: every set, warm-ups as W, the best one marked.
 struct LiftHistoryView: View {
     let exercise: LiftExercise
     let sessions: [LiftProgress.Session]
@@ -20,8 +20,11 @@ struct LiftHistoryView: View {
                         ForEach(session.exercise.sets.indices, id: \.self) { number in
                             let set = session.exercise.sets[number]
                             HStack(spacing: 12) {
-                                Text("\(number + 1)").foregroundStyle(Theme.text2).frame(minWidth: 24, alignment: .leading)
+                                Text(LiftText.number(set, in: session.exercise)).foregroundStyle(Theme.text2).frame(minWidth: 24, alignment: .leading)
                                 Text(LiftText.set(set, mode: exercise.loadMode))
+                                if let left = set.repsLeft {
+                                    Text(LiftText.left(left)).font(.caption).foregroundStyle(Theme.text2)
+                                }
                                 Spacer(minLength: 8)
                                 if set.id == session.best.id {
                                     Text("Best set").font(.caption).foregroundStyle(Theme.accent)

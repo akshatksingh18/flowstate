@@ -24,7 +24,8 @@ struct HowLink: View {
     }
 }
 
-private struct HowSheet: View {
+/// One explanation, as a sheet.
+struct HowSheet: View {
     let how: HowItWorks
 
     @Environment(\.dismiss) private var dismiss

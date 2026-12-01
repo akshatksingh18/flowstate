@@ -85,11 +85,7 @@ enum BodyProgress {
         guard span >= 14 else { return nil }
         let xs = points.map { Double(offset(from: start, to: $0.day, calendar: calendar)) }
         let ys = points.map(\.kilograms)
-        let meanX = xs.reduce(0, +) / Double(xs.count), meanY = ys.reduce(0, +) / Double(ys.count)
-        let spread = xs.map { ($0 - meanX) * ($0 - meanX) }.reduce(0, +)
-        guard spread > 0 else { return nil }
-        let slope = zip(xs, ys).map { ($0 - meanX) * ($1 - meanY) }.reduce(0, +) / spread
-        return Trend(perWeek: slope * 7, span: span)
+        return Statistics.line(xs, ys).map { Trend(perWeek: $0.slope * 7, span: span) }
     }
 
     /// Whether a week's change meets the phase: at least the rate in its direction, or within

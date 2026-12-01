@@ -129,8 +129,15 @@ struct SplitExerciseView: View {
                             Text(seconds == 0 ? "None" : LiftText.rest(seconds)).tag(seconds)
                         }
                     }
+                    RepRangePicker(range: draft.repRange)
                 } footer: {
-                    Text("The rest ring counts this down after each set and alerts you when it ends.").foregroundStyle(Theme.text2)
+                    Text("The rest counts down after each set and alerts you when it ends. When every set reaches the top of the reps, the session says to add weight.").foregroundStyle(Theme.text2)
+                }
+                .listRowBackground(Theme.surface)
+                Section {
+                    MuscleFields(name: draft.wrappedValue.name, muscles: draft.muscles)
+                } footer: {
+                    Text("Counts its sets per muscle, earlier sessions included. A helper counts as half a set.").foregroundStyle(Theme.text2)
                 }
                 .listRowBackground(Theme.surface)
             } else {
@@ -166,7 +173,8 @@ struct SplitExerciseView: View {
               let index = split.exercises.firstIndex(where: { $0.id == exerciseID }) else { return false }
         split.exercises[index] = LiftSplit.Exercise(id: draft.id, name: draft.name, loadMode: draft.loadMode, unit: draft.unit,
                                                     equipmentNote: draft.equipmentNote, targetSets: draft.targetSets,
-                                                    restSeconds: draft.restSeconds)
+                                                    restSeconds: draft.restSeconds, repRange: draft.repRange,
+                                                    muscles: draft.muscles)
         guard data.save(split) else { return false }
         saved = draft
         return true

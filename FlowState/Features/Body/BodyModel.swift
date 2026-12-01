@@ -47,6 +47,11 @@ struct BodyModel: Equatable {
         let value: String
     }
 
+    struct Note: Equatable {
+        let title: String
+        let sub: String
+    }
+
     static let chartDays = 84
 
     let unit: MassUnit
@@ -63,6 +68,8 @@ struct BodyModel: Equatable {
     let sites: [Site]
     let photoSets: [PhotoSet]
     let scale: [Row]
+    /// What is off about a cut; nil when nothing is.
+    let cut: Note?
 
     /// Sites that didn't move, folded into one row when there are two or more.
     var unchanged: [Site] {
@@ -154,13 +161,32 @@ struct BodyModel: Equatable {
             ]
         }
 
+        let cut = CutCheck.find(phase: phase, trend: trend,
+                                kilograms: BodyProgress.sevenDayMean(readings, endingOn: today, calendar: calendar)?.kilograms,
+                                food: records.food, today: today, calendar: calendar)
+
         return BodyModel(unit: unit, length: length, hero: hero, dots: dots, mean: meanLine, target: target, weeks: weeks,
                          weeksFooter: weeksFooter(phase, unit, locale: locale),
                          tapeDay: sessions.first.map { Format.shortDate($0.day, calendar: calendar, locale: locale) },
-                         sites: sites, photoSets: Array(photoSets), scale: scale)
+                         sites: sites, photoSets: Array(photoSets), scale: scale, cut: cut.map { cutNote($0, locale: locale) })
     }
 
     // MARK: Wording
+
+    static func cutNote(_ check: CutCheck, locale: Locale = .current) -> Note {
+        switch check {
+        case .tooFast(let percent):
+            let limit = Format.number(CutCheck.weeklyPercent, digits: 1, locale: locale)
+            return Note(title: "Losing faster than \(limit)% a week",
+                        sub: "\(Format.number(percent, digits: 1, locale: locale))% a week. Slower cuts kept more muscle in studies.")
+        case .lowProtein(let grams, let wanted):
+            return Note(title: "Protein averages \(Format.number(grams, locale: locale)) g a day",
+                        sub: "About \(Format.number(wanted, locale: locale)) g suits your weight. It helps keep muscle on a cut.")
+        case .lowFibre(let grams):
+            return Note(title: "Fibre averages \(Format.number(grams, locale: locale)) g a day",
+                        sub: "\(Format.number(CutCheck.fibre, locale: locale)) g or more suits most people.")
+        }
+    }
 
     /// "78.4", one decimal, in `unit`.
     static func weight(_ kilograms: Double, _ unit: MassUnit, locale: Locale = .current) -> String {

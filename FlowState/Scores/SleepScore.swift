@@ -2,7 +2,7 @@ import Foundation
 
 /// Sleep, 0–100, for the main sleep that ended on a day: duration against the night's need (50),
 /// bedtime consistency (30) and time awake after falling asleep (20), Apple's split. Stages are
-/// not scored. Rules and sources: architecture.md, Scores.
+/// not scored. Rules and sources: scores.md.
 struct SleepScore: Equatable {
     static let version = 1
     static let defaultTarget: TimeInterval = 8 * 3600

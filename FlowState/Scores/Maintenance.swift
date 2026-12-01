@@ -1,7 +1,7 @@
 import Foundation
 
 /// The day's maintenance calories, a formula estimate labelled as one: BMR + walking + running +
-/// digestion. It never moves the calorie goal. Rules and sources: architecture.md, Scores.
+/// digestion. It never moves the calorie goal. Rules and sources: scores.md.
 struct Maintenance: Equatable {
     static let version = 1
     /// kcal per kg per km walked: ACSM's net walking cost.

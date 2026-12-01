@@ -4,10 +4,10 @@ import Foundation
 /// load meaning, setup and unit (`LiftExercise.isComparable`).
 ///
 /// The per-set measure is an estimated one-rep load on this setup (Epley: load × (1 + reps/30)).
-/// It puts a heavier set and a longer set on one scale and is only compared with itself:
-/// plates per side exclude the bar and added weight excludes bodyweight, so it is never shown
-/// as a one-rep max. Above 10 reps the estimate is weak, so those sets compare reps at load;
-/// bodyweight-only sets compare reps.
+/// It puts a heavier set and a longer set on one scale and is only compared with itself: plates
+/// per side exclude the bar and added weight excludes bodyweight, so only `StrengthTrend`, which
+/// adds the bar, calls it a one-rep max. Above 10 reps the estimate is weak, so those sets compare
+/// reps at load; bodyweight-only sets compare reps. Warm-ups never count.
 enum LiftProgress {
     /// One-rep estimates degrade above about 10 reps (Reynolds et al. 2006; Mayhew et al. 2008).
     static let maxEstimatedReps = 10
@@ -52,9 +52,9 @@ enum LiftProgress {
     static func history(of exercise: LiftExercise, in workouts: [LiftWorkout], excluding workoutID: UUID? = nil) -> [Session] {
         workouts.filter { !$0.isActive && $0.id != workoutID }.flatMap { workout in
             workout.exercises.compactMap { past -> Session? in
-                guard past.isComparable(with: exercise), let best = bestSet(past.sets) else { return nil }
+                guard past.isComparable(with: exercise), let best = bestSet(past.working) else { return nil }
                 return Session(date: workout.startedAt, exercise: past, best: best, score: setScore(best),
-                               totalReps: past.sets.reduce(0) { $0 + $1.reps })
+                               totalReps: past.working.reduce(0) { $0 + $1.reps })
             }
         }
         .sorted { $0.date > $1.date }
@@ -145,30 +145,34 @@ enum LiftProgress {
 
     /// Nil before today's first set or when last time had none.
     static func versusLast(_ today: LiftExercise, _ last: LiftExercise) -> VersusLast? {
-        let count = min(today.sets.count, last.sets.count)
+        let now = today.working
+        let then = last.working
+        let count = min(now.count, then.count)
         guard count > 0 else { return nil }
-        let verdicts = (0..<count).map { compare(today.sets[$0], with: last.sets[$0]) }
+        let verdicts = (0..<count).map { compare(now[$0], with: then[$0]) }
         let reps = { (sets: [LiftSet]) in sets.prefix(count).reduce(0) { $0 + $1.reps } }
         return VersusLast(
             compared: count,
             better: verdicts.filter { $0 == .better }.count,
             worse: verdicts.filter { $0 == .worse }.count,
             incomparable: verdicts.filter { $0 == .incomparable }.count,
-            repChange: reps(today.sets) - reps(last.sets),
-            extraSets: max(0, today.sets.count - last.sets.count)
+            repChange: reps(now) - reps(then),
+            extraSets: max(0, now.count - then.count)
         )
     }
 
     /// The same-position set from last time that the next set has to beat, if there is one.
     static func nextToBeat(_ today: LiftExercise, _ last: LiftExercise) -> LiftSet? {
-        last.sets.indices.contains(today.sets.count) ? last.sets[today.sets.count] : nil
+        let sets = last.working
+        let next = today.working.count
+        return sets.indices.contains(next) ? sets[next] : nil
     }
 
     /// The heaviest set ever at each rep count on this setup, fewest reps first.
     static func repRecords(_ history: [Session]) -> [(reps: Int, load: Double, date: Date)] {
         var best: [Int: (load: Double, date: Date)] = [:]
         for session in history {
-            for set in session.exercise.sets where set.load > (best[set.reps]?.load ?? -1) {
+            for set in session.exercise.working where set.load > (best[set.reps]?.load ?? -1) {
                 best[set.reps] = (set.load, session.date)
             }
         }
@@ -187,11 +191,11 @@ enum LiftProgress {
     static func records(in workout: LiftWorkout, earlier workouts: [LiftWorkout]) -> [Record] {
         let past = workouts.filter { $0.id != workout.id && !$0.isActive && $0.startedAt < workout.startedAt }
         return workout.exercises.flatMap { exercise -> [Record] in
-            let pastSets = past.flatMap(\.exercises).filter { $0.isComparable(with: exercise) }.flatMap(\.sets)
+            let pastSets = past.flatMap(\.exercises).filter { $0.isComparable(with: exercise) }.flatMap(\.working)
             guard !pastSets.isEmpty else { return [] }
             var moreReps: LiftSet?
             var moreLoad: LiftSet?
-            for set in exercise.sets {
+            for set in exercise.working {
                 if let most = pastSets.filter({ $0.load == set.load }).map(\.reps).max(), set.reps > most,
                    set.reps > (moreReps?.reps ?? 0) {
                     moreReps = set

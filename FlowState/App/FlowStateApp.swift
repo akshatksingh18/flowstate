@@ -24,6 +24,7 @@ struct FlowStateApp: App {
                 await sync.sync(reason: "app opened")
                 await HealthWriteBack.shared.flush()
                 await probe.refresh()
+                await ReminderAlerts.schedule()
             }
         }
     }

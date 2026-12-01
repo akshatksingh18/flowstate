@@ -81,13 +81,92 @@ enum LiftText {
         }
     }
 
-    /// "Plates per side · 3 sets · rest 2:30", with the setup when there is one.
+    /// "Plates per side · 3 sets of 8–10 · rest 2:30", with the setup when there is one.
     static func detail(_ exercise: LiftSplit.Exercise) -> String {
         var parts = [mode(exercise.loadMode)]
         if !exercise.equipmentNote.isEmpty { parts.append(exercise.equipmentNote) }
-        parts.append(exercise.sets == 1 ? "1 set" : "\(exercise.sets) sets")
+        let sets = exercise.sets == 1 ? "1 set" : "\(exercise.sets) sets"
+        parts.append(exercise.repRange.map { "\(sets) of \($0.low)–\($0.high)" } ?? sets)
         parts.append("rest \(rest(exercise.rest))")
         return parts.joined(separator: " · ")
+    }
+
+    /// "W" for a warm-up, else the set's place among those that count.
+    static func number(_ set: LiftSet, in exercise: LiftExercise) -> String {
+        guard !set.isWarmUp, let index = exercise.working.firstIndex(where: { $0.id == set.id }) else { return "W" }
+        return "\(index + 1)"
+    }
+
+    /// "Aim: 8 to 10 reps. When every set reaches 10, go up to 90 lb."
+    static func aim(_ range: RepRange, _ aim: RepRange.Aim, unit: LoadUnit, locale: Locale = .current) -> String {
+        let reps = "Aim: \(range.low) to \(range.high) reps."
+        switch aim {
+        case .reach(nil):
+            return reps
+        case .reach(let next?):
+            return "\(reps) When every set reaches \(range.high), go up to \(load(next, locale: locale)) \(unit.rawValue)."
+        case .goUp(let next, let today):
+            let weight = "\(load(next, locale: locale)) \(unit.rawValue)"
+            return today ? "Every set reached \(range.high): go up to \(weight) next time."
+                : "\(reps) Every set reached \(range.high) last time, so go up to \(weight)."
+        }
+    }
+
+    /// "2 left", "none left", "4 or more left".
+    static func left(_ reps: Int) -> String {
+        switch reps {
+        case ...0: "none left"
+        case LiftSet.mostRepsLeft...: "\(LiftSet.mostRepsLeft) or more left"
+        default: "\(reps) left"
+        }
+    }
+
+    static func muscle(_ muscle: Muscle) -> String {
+        muscle.rawValue.capitalizedFirst
+    }
+
+    /// "Chest, helped by shoulders and triceps".
+    static func muscles(_ work: MuscleWork) -> String {
+        let main = list(work.main.map(\.rawValue))
+        let helping = list(work.helping.map(\.rawValue))
+        if main.isEmpty { return helping.isEmpty ? "None" : "Helps \(helping)" }
+        return (helping.isEmpty ? main : "\(main), helped by \(helping)").capitalizedFirst
+    }
+
+    /// "chest", "chest and back", "chest, back and abs".
+    static func list(_ words: [String]) -> String {
+        guard let last = words.last, words.count > 1 else { return words.first ?? "" }
+        return "\(words.dropLast().joined(separator: ", ")) and \(last)"
+    }
+
+    /// "9 / ~8", sets this week beside a usual week's; "9" with no usual.
+    static func muscleSets(_ row: MuscleWeek.Row, locale: Locale = .current) -> String {
+        let sets = half(row.sets, locale: locale)
+        return row.usual.map { "\(sets) / ~\(half($0, locale: locale))" } ?? sets
+    }
+
+    /// "6.5", "6".
+    static func half(_ value: Double, locale: Locale = .current) -> String {
+        value.formatted(.number.precision(.fractionLength(0...1)).locale(locale))
+    }
+
+    /// What stands under the muscle bars.
+    static func muscleNote(_ week: MuscleWeek) -> String {
+        var parts: [String] = []
+        if week.rows.contains(where: { $0.usual != nil }) { parts.append("The white mark is your usual week, not a target.") }
+        parts.append("A helper muscle counts as half a set.")
+        if !week.missing.isEmpty { parts.append("None yet this week for \(list(week.missing.map(\.rawValue))).") }
+        if !week.unknown.isEmpty {
+            parts.append("Not counted: \(list(week.unknown)). Choose the muscles where you edit the exercise in your split.")
+        }
+        return parts.joined(separator: " ")
+    }
+
+    /// "+3% · 1-rep max about", "+5% · best set lately", "Within 2%, no clear change".
+    static func strength(_ trend: StrengthTrend) -> String {
+        guard trend.isClear else { return "Within \(Int(StrengthTrend.noise))%, no clear change" }
+        let percent = "\(trend.change < 0 ? "−" : "+")\(Int(abs(trend.change).rounded()))%"
+        return "\(percent) · \(trend.oneRepMax == nil ? "best set lately" : "1-rep max about")"
     }
 
     /// Whole minutes of a session, at least 1.

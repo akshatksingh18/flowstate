@@ -2,7 +2,7 @@ import Foundation
 
 /// Recovery, 0–100, for the main sleep that ended on a day: how far the night's HRV, sleeping heart
 /// rate, sleep, respiratory rate and wrist temperature sit from your own prior nights. 50 is a usual
-/// night. Rules and sources: architecture.md, Scores.
+/// night. Rules and sources: scores.md.
 struct Recovery: Equatable {
     static let version = 1
     static let baselineNights = 60

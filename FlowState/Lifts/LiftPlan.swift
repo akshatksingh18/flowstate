@@ -70,10 +70,16 @@ enum LiftPlan {
         source(exercise, in: split)?.rest ?? LiftSplit.defaultRest
     }
 
-    /// Sets planned for an exercise, never fewer than already logged.
+    /// The reps an exercise aims for: its split exercise's, else its own.
+    static func repRange(_ exercise: LiftExercise, in split: LiftSplit?) -> RepRange? {
+        guard let source = source(exercise, in: split) else { return exercise.repRange }
+        return source.repRange
+    }
+
+    /// Sets planned for an exercise, warm-ups aside, never fewer than already logged.
     static func plannedSets(_ exercise: LiftExercise, in split: LiftSplit?, last: LiftExercise?) -> Int {
-        let planned = source(exercise, in: split)?.sets ?? last?.sets.count ?? LiftSplit.defaultSets
-        return max(planned, exercise.sets.count)
+        let planned = source(exercise, in: split)?.sets ?? last?.working.count ?? LiftSplit.defaultSets
+        return max(planned, exercise.working.count)
     }
 
     static func plannedSets(_ workout: LiftWorkout, in split: LiftSplit?, last: (LiftExercise) -> LiftExercise?) -> Int {
@@ -81,12 +87,23 @@ enum LiftPlan {
     }
 
     /// What the next set's fields show greyed: the set before it today, else the same set last
-    /// time, else last time's last set.
-    static func suggestion(_ exercise: LiftExercise, last: LiftExercise?) -> (load: Double, reps: Int)? {
-        if let previous = exercise.sets.last { return (previous.load, previous.reps) }
-        guard let last, !last.sets.isEmpty else { return nil }
-        let set = last.sets.indices.contains(exercise.sets.count) ? last.sets[exercise.sets.count] : last.sets[last.sets.count - 1]
-        return (set.load, set.reps)
+    /// time, else last time's last set. A warm-up offers last time's same one, else the one before it.
+    static func suggestion(_ exercise: LiftExercise, last: LiftExercise?, warmUp: Bool = false) -> (load: Double, reps: Int)? {
+        if warmUp {
+            let next = exercise.warmUps.count
+            let past = last?.warmUps ?? []
+            let set = past.indices.contains(next) ? past[next] : exercise.warmUps.last
+            return set.map { ($0.load, $0.reps) }
+        }
+        return (exercise.working.last ?? last?.working.first).map { ($0.load, $0.reps) }
+    }
+
+    /// The same set of last time: warm-ups against warm-ups, the rest against the rest.
+    static func lastTime(_ set: LiftSet, of exercise: LiftExercise, last: LiftExercise?) -> LiftSet? {
+        let mine = set.isWarmUp ? exercise.warmUps : exercise.working
+        let past = (set.isWarmUp ? last?.warmUps : last?.working) ?? []
+        guard let index = mine.firstIndex(where: { $0.id == set.id }), past.indices.contains(index) else { return nil }
+        return past[index]
     }
 
     /// Seconds of rest left at `now`; zero once it has run out.
@@ -127,18 +144,30 @@ enum LiftPlan {
     /// Exercises done before, one per name, load meaning, setup and unit, newest first; for
     /// the add-exercise search.
     static func doneBefore(_ workouts: [LiftWorkout], splits: [LiftSplit]) -> [LiftSplit.Exercise] {
-        var seen: Set<String> = []
+        var places: [String: Int] = [:]
         var result: [LiftSplit.Exercise] = []
-        func add(_ name: String, _ mode: LoadMode, _ unit: LoadUnit, _ note: String) {
-            let key = [LiftName.key(name), mode.rawValue, unit.rawValue, LiftName.key(note)].joined(separator: "|")
-            guard !name.isEmpty, seen.insert(key).inserted else { return }
-            result.append(LiftSplit.Exercise(name: name, loadMode: mode, unit: unit, equipmentNote: note))
+        /// Adds a new one, or fills the rep range and muscles the first left open.
+        func add(_ exercise: LiftSplit.Exercise) {
+            let key = [LiftName.key(exercise.name), exercise.loadMode.rawValue, exercise.unit.rawValue, LiftName.key(exercise.equipmentNote)]
+                .joined(separator: "|")
+            guard !exercise.name.isEmpty else { return }
+            if let place = places[key] {
+                result[place].repRange = result[place].repRange ?? exercise.repRange
+                result[place].muscles = result[place].muscles ?? exercise.muscles
+            } else {
+                places[key] = result.count
+                result.append(exercise)
+            }
         }
         for workout in workouts.sorted(by: { $0.startedAt > $1.startedAt }) {
-            for exercise in workout.exercises { add(exercise.name, exercise.loadMode, exercise.unit, exercise.equipmentNote) }
+            for exercise in workout.exercises {
+                add(LiftSplit.Exercise(name: exercise.name, loadMode: exercise.loadMode, unit: exercise.unit,
+                                       equipmentNote: exercise.equipmentNote, repRange: exercise.repRange, muscles: exercise.muscles))
+            }
         }
-        for split in splits {
-            for exercise in split.exercises { add(exercise.name, exercise.loadMode, exercise.unit, exercise.equipmentNote) }
+        for exercise in splits.flatMap(\.exercises) {
+            add(LiftSplit.Exercise(name: exercise.name, loadMode: exercise.loadMode, unit: exercise.unit,
+                                   equipmentNote: exercise.equipmentNote, repRange: exercise.repRange, muscles: exercise.muscles))
         }
         return result
     }

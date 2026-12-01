@@ -27,12 +27,22 @@ struct LiftSet: Codable, Equatable, Identifiable {
     var load: Double
     /// When the set was logged, not a measured start or duration.
     var completedAt: Date
+    /// How many more reps were possible, as answered after the set; `mostRepsLeft` is that many or more.
+    var repsLeft: Int?
+    var warmUp: Bool?
 
-    init(id: UUID = UUID(), reps: Int, load: Double, completedAt: Date) {
+    static let mostRepsLeft = 4
+
+    /// A warm-up is kept but never counted, compared or a record.
+    var isWarmUp: Bool { warmUp == true }
+
+    init(id: UUID = UUID(), reps: Int, load: Double, completedAt: Date, repsLeft: Int? = nil, warmUp: Bool = false) {
         self.id = id
         self.reps = reps
         self.load = load
         self.completedAt = completedAt
+        self.repsLeft = repsLeft
+        self.warmUp = warmUp ? true : nil
     }
 }
 
@@ -46,9 +56,17 @@ struct LiftExercise: Codable, Equatable, Identifiable {
     var sets: [LiftSet]
     /// The split exercise this came from, if any.
     var splitExerciseID: UUID?
+    /// What it works as chosen; nil follows the name.
+    var muscles: MuscleWork?
+    /// The reps aimed for; nil for no aim. A linked split exercise's own comes first.
+    var repRange: RepRange?
+
+    /// Every set but the warm-ups: the ones that count.
+    var working: [LiftSet] { sets.filter { !$0.isWarmUp } }
+    var warmUps: [LiftSet] { sets.filter(\.isWarmUp) }
 
     init(id: UUID = UUID(), name: String, loadMode: LoadMode, unit: LoadUnit = .lb, equipmentNote: String = "",
-         sets: [LiftSet] = [], splitExerciseID: UUID? = nil) {
+         sets: [LiftSet] = [], splitExerciseID: UUID? = nil, muscles: MuscleWork? = nil, repRange: RepRange? = nil) {
         self.id = id
         self.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         self.loadMode = loadMode
@@ -56,6 +74,8 @@ struct LiftExercise: Codable, Equatable, Identifiable {
         self.equipmentNote = equipmentNote.trimmingCharacters(in: .whitespacesAndNewlines)
         self.sets = sets
         self.splitExerciseID = splitExerciseID
+        self.muscles = muscles
+        self.repRange = repRange
     }
 
     /// Sessions compare only with the same name, load meaning, setup and unit.
@@ -89,9 +109,13 @@ struct LiftSplit: StoredValue {
         var targetSets: Int?
         /// Rest after each set, seconds; nil is `LiftSplit.defaultRest`.
         var restSeconds: Int?
+        /// The reps aimed for in each set; nil for no aim.
+        var repRange: RepRange?
+        /// What it works as chosen; nil follows the name.
+        var muscles: MuscleWork?
 
         init(id: UUID = UUID(), name: String, loadMode: LoadMode, unit: LoadUnit = .lb, equipmentNote: String = "",
-             targetSets: Int? = nil, restSeconds: Int? = nil) {
+             targetSets: Int? = nil, restSeconds: Int? = nil, repRange: RepRange? = nil, muscles: MuscleWork? = nil) {
             self.id = id
             self.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
             self.loadMode = loadMode
@@ -99,6 +123,8 @@ struct LiftSplit: StoredValue {
             self.equipmentNote = equipmentNote.trimmingCharacters(in: .whitespacesAndNewlines)
             self.targetSets = targetSets
             self.restSeconds = restSeconds
+            self.repRange = repRange
+            self.muscles = muscles
         }
 
         var sets: Int { targetSets ?? LiftSplit.defaultSets }
@@ -148,7 +174,18 @@ struct LiftWorkout: StoredValue {
 
     var date: Date { startedAt }
     var isActive: Bool { endedAt == nil }
-    var setCount: Int { exercises.reduce(0) { $0 + $1.sets.count } }
+    /// Warm-ups aren't counted.
+    var setCount: Int { exercises.reduce(0) { $0 + $1.working.count } }
+    /// Whether anything was logged, warm-ups included.
+    var isEmpty: Bool { exercises.allSatisfy(\.sets.isEmpty) }
+
+    /// The newest set that counts, and its place among its exercise's.
+    var newestSet: (exercise: LiftExercise, number: Int, set: LiftSet)? {
+        let sets: [(exercise: LiftExercise, number: Int, set: LiftSet)] = exercises.flatMap { exercise in
+            exercise.working.enumerated().map { (exercise: exercise, number: $0.offset + 1, set: $0.element) }
+        }
+        return sets.max { $0.set.completedAt < $1.set.completedAt }
+    }
 
     /// When the latest set was logged, or when the workout started.
     var lastActivity: Date {
@@ -177,9 +214,10 @@ struct LiftWorkout: StoredValue {
 
     @discardableResult
     mutating func addExercise(_ name: String, loadMode: LoadMode, unit: LoadUnit = .lb, equipmentNote: String = "",
-                              splitExerciseID: UUID? = nil) throws -> UUID {
+                              splitExerciseID: UUID? = nil, muscles: MuscleWork? = nil, repRange: RepRange? = nil) throws -> UUID {
         try requireActive()
-        let exercise = LiftExercise(name: name, loadMode: loadMode, unit: unit, equipmentNote: equipmentNote, splitExerciseID: splitExerciseID)
+        let exercise = LiftExercise(name: name, loadMode: loadMode, unit: unit, equipmentNote: equipmentNote,
+                                    splitExerciseID: splitExerciseID, muscles: muscles, repRange: repRange)
         guard !exercise.name.isEmpty else { throw Failure.emptyName }
         exercises.append(exercise)
         return exercise.id
@@ -188,7 +226,7 @@ struct LiftWorkout: StoredValue {
     /// Logs a set. An exercise's first set moves it up to sit after those already done, so the
     /// third exercise done sits third.
     @discardableResult
-    mutating func addSet(to exerciseID: UUID, reps: Int, load: Double, at date: Date) throws -> LiftSet {
+    mutating func addSet(to exerciseID: UUID, reps: Int, load: Double, at date: Date, warmUp: Bool = false) throws -> LiftSet {
         try requireActive()
         try Self.validate(reps: reps, load: load)
         var index = try indexOf(exerciseID)
@@ -198,7 +236,7 @@ struct LiftWorkout: StoredValue {
             index = min(done, exercises.count)
             exercises.insert(exercise, at: index)
         }
-        let set = LiftSet(reps: reps, load: load, completedAt: date)
+        let set = LiftSet(reps: reps, load: load, completedAt: date, warmUp: warmUp)
         exercises[index].sets.append(set)
         return set
     }
@@ -232,13 +270,21 @@ struct LiftWorkout: StoredValue {
 
     // MARK: Any workout
 
-    /// Corrects a set's reps and load; it keeps its logged time.
-    mutating func updateSet(_ setID: UUID, in exerciseID: UUID, reps: Int, load: Double) throws {
+    /// Corrects a set's reps and load, and whether it was a warm-up; it keeps its logged time.
+    mutating func updateSet(_ setID: UUID, in exerciseID: UUID, reps: Int, load: Double, warmUp: Bool? = nil) throws {
         try Self.validate(reps: reps, load: load)
-        let index = try indexOf(exerciseID)
-        guard let setIndex = exercises[index].sets.firstIndex(where: { $0.id == setID }) else { throw Failure.setNotFound }
-        exercises[index].sets[setIndex].reps = reps
-        exercises[index].sets[setIndex].load = load
+        try change(setID, in: exerciseID) { set in
+            set.reps = reps
+            set.load = load
+            guard let warmUp else { return }
+            set.warmUp = warmUp ? true : nil
+            if warmUp { set.repsLeft = nil }
+        }
+    }
+
+    /// Answers how many more reps a set had in it; nil takes the answer back.
+    mutating func setRepsLeft(_ left: Int?, of setID: UUID, in exerciseID: UUID) throws {
+        try change(setID, in: exerciseID) { $0.repsLeft = left.map { min(max($0, 0), LiftSet.mostRepsLeft) } }
     }
 
     /// Removes a set. In a finished workout an exercise left with no sets leaves the log.
@@ -277,6 +323,8 @@ struct LiftWorkout: StoredValue {
                     exercise.loadMode = source.loadMode
                     exercise.unit = source.unit
                     exercise.equipmentNote = source.equipmentNote
+                    exercise.muscles = source.muscles
+                    exercise.repRange = source.repRange
                 }
                 return exercise
             }
@@ -288,7 +336,8 @@ struct LiftWorkout: StoredValue {
         let linked = Set(exercises.compactMap(\.splitExerciseID))
         for source in split.exercises where !linked.contains(source.id) && !skipped.contains(source.id) {
             exercises.append(LiftExercise(name: source.name, loadMode: source.loadMode, unit: source.unit,
-                                          equipmentNote: source.equipmentNote, splitExerciseID: source.id))
+                                          equipmentNote: source.equipmentNote, splitExerciseID: source.id,
+                                          muscles: source.muscles, repRange: source.repRange))
         }
 
         let order = Dictionary(uniqueKeysWithValues: split.exercises.enumerated().map { ($0.element.id, $0.offset) })
@@ -307,6 +356,12 @@ struct LiftWorkout: StoredValue {
     static func validate(reps: Int, load: Double) throws {
         guard reps > 0 else { throw Failure.invalidReps }
         guard load.isFinite, load >= 0 else { throw Failure.invalidLoad }
+    }
+
+    private mutating func change(_ setID: UUID, in exerciseID: UUID, _ edit: (inout LiftSet) -> Void) throws {
+        let index = try indexOf(exerciseID)
+        guard let setIndex = exercises[index].sets.firstIndex(where: { $0.id == setID }) else { throw Failure.setNotFound }
+        edit(&exercises[index].sets[setIndex])
     }
 
     private func requireActive() throws {

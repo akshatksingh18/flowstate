@@ -23,13 +23,15 @@ words; build 22 a lighter first Health sync that resumes, and Apple's merged old
 session's number bar, plates and rest strip; 0.16.0 (build 25) Today in one sentence with any day
 open, charts with your usual range, colour roles and Apple's tab bar; 0.17.0 (build 26) Workouts by
 week, numbered zones, where weight is heading, and How this works on each page; 0.18.0 and 0.18.1 (builds 27 and 28) text that follows the
-phone's text size. Build 16 is installed (Impactor, HealthKit
+phone's text size; 0.19.0 (build 29) backup and install reminders, reps left, warm-ups and rep ranges, sets per
+muscle and strength, learned calories, and a check on a cut. Build 16 is installed (Impactor, HealthKit
 granted). The phase 1 gate waits on the Watch (todo.md).
 
 ## Files
 
-- `architecture.md` — read before any design or code choice: the accepted decisions and why,
-  including the score and maintenance formulas with their sources.
+- `architecture.md` — read before any design or code choice: the accepted decisions and why.
+- `scores.md` — read before changing a score, calories burned or the cut check: the accepted
+  formulas with their sources.
 - `design.md` — read before changing a screen: the accepted look, Today, day control, charts,
   Workouts, Body, explanations, Trends and Settings.
 - `features.md` — read before adding or changing a feature: accepted scope at launch and what
@@ -44,8 +46,6 @@ granted). The phase 1 gate waits on the Watch (todo.md).
   evidence, signing limits and what not to build. Not accepted scope.
 - `research/ui.md` — read before proposing or mocking a screen change: how other apps
   do it, what guides new screens. Not accepted scope.
-- `mockups/next-features.html` — options for reminders, reps left, sets per muscle, learned calories and
-  the cut check; delete once the picks are built.
 - `mockups/phase3.html` — open in a browser to compare the phase 3 page mockups (synthetic data,
   switchable options); read before designing screens.
 - `README.md` — public overview.

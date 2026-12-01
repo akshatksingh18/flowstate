@@ -1,11 +1,10 @@
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// Settings, opened from Today's gear: the week and goals, units, what goes to Apple Health,
 /// the barcode lookup, vibration, the encrypted backup, and this install's signing and diagnostics.
 struct SettingsView: View {
     private enum Sheet: String, Identifiable {
-        case goal, exportPassword, restorePassword, diagnostics
+        case goal, restorePassword, diagnostics
         var id: String { rawValue }
     }
 
@@ -18,7 +17,6 @@ struct SettingsView: View {
     @State private var barcodeLookup = OpenFoodFacts.isAllowed()
     @State private var goal: Nutrients?
     @State private var sheet: Sheet?
-    @State private var exportFile: BackupDocument?
     @State private var exporting = false
     @State private var importing = false
     @State private var restoreFile: Data?
@@ -56,25 +54,15 @@ struct SettingsView: View {
                     switch sheet {
                     case .goal:
                         GoalEditorView(data: data, current: goal, maintenance: nil) { self.sheet = nil }
-                    case .exportPassword:
-                        ExportPasswordView(working: working, error: data.error, onCancel: { self.sheet = nil }, onExport: export)
                     case .restorePassword, .diagnostics:
                         RestorePasswordView(working: working, error: data.error, onCancel: cancelRestore, onRestore: restore)
                     }
                 }
             }
         }
-        .fileExporter(isPresented: $exporting, document: exportFile, contentType: .data,
-                      defaultFilename: Backup.fileName()) { result in
-            exportFile = nil
-            switch result {
-            case .success:
-                Backup.recordExport()
-                lastExport = Backup.lastExport()
-                notice = "Backup saved. Keep the password somewhere safe; without it the file can't be opened."
-            case let .failure(error):
-                data.report("The backup wasn't saved: \(error.localizedDescription)")
-            }
+        .backupExport(isPresented: $exporting, data: data) {
+            lastExport = Backup.lastExport()
+            notice = "Backup saved. Keep the password somewhere safe; without it the file can't be opened."
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
             switch result {
@@ -186,7 +174,7 @@ struct SettingsView: View {
         Panel("Backup", footer: "Encrypted with your password. FlowState can't recover a forgotten one.", flush: true) {
             LinkRow(item: RowItem("Export encrypted backup", sub: SettingsModel.exportSub(lastExport: lastExport))) {
                 notice = nil
-                sheet = .exportPassword
+                exporting = true
             }
             Hairline()
             LinkRow(item: RowItem("Restore from a backup", sub: "Replaces everything on this iPhone")) {
@@ -213,22 +201,6 @@ struct SettingsView: View {
 
     // MARK: Backup
 
-    private func export(_ password: String) {
-        working = true
-        Task {
-            // Lets the sheet show its spinner before the key derivation holds the main thread.
-            try? await Task.sleep(for: .milliseconds(80))
-            let file = data.exportBackup(passphrase: password)
-            working = false
-            sheet = nil
-            guard let file else { return }
-            exportFile = BackupDocument(data: file)
-            // The exporter opens once the sheet has gone.
-            try? await Task.sleep(for: .milliseconds(450))
-            exporting = true
-        }
-    }
-
     private func restore(_ password: String) {
         guard let file = restoreFile else { return }
         working = true
@@ -247,24 +219,6 @@ struct SettingsView: View {
     private func cancelRestore() {
         restoreFile = nil
         sheet = nil
-    }
-}
-
-/// The backup file handed to Files.
-struct BackupDocument: FileDocument {
-    static let readableContentTypes: [UTType] = [.data]
-    let data: Data
-
-    init(data: Data) {
-        self.data = data
-    }
-
-    init(configuration: ReadConfiguration) throws {
-        data = configuration.file.regularFileContents ?? Data()
-    }
-
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: data)
     }
 }
 
@@ -327,46 +281,6 @@ private struct ToggleRow: View {
             RowView(item: RowItem(label, sub: sub))
         }
         .tint(Theme.accent)
-    }
-}
-
-/// The export password, typed twice.
-private struct ExportPasswordView: View {
-    let working: Bool
-    let error: String?
-    let onCancel: () -> Void
-    let onExport: (String) -> Void
-
-    @State private var password = ""
-    @State private var confirm = ""
-
-    var body: some View {
-        let problem = SettingsModel.passwordProblem(password, confirm: confirm)
-        Form {
-            Section {
-                SecureField("Password", text: $password).textContentType(.newPassword)
-                SecureField("Again", text: $confirm).textContentType(.newPassword)
-            } footer: {
-                Text(password.isEmpty ? "Everything FlowState owns, encrypted. You'll choose where in Files to save it." : problem ?? "Ready.")
-                    .foregroundStyle(problem == nil || password.isEmpty ? Theme.text2 : Theme.red)
-            }
-            .listRowBackground(Theme.surface)
-            if working {
-                HStack { ProgressView(); Text("Encrypting…").foregroundStyle(Theme.text2) }.listRowBackground(Color.clear)
-            }
-            if let error {
-                Text(error).font(.caption).foregroundStyle(Theme.red).listRowBackground(Color.clear)
-            }
-        }
-        .flowPage()
-        .navigationTitle("Export backup")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onCancel).disabled(working) }
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Export") { onExport(password) }.disabled(problem != nil || working)
-            }
-        }
     }
 }
 

@@ -2,7 +2,7 @@ import Foundation
 
 /// FlowState's Strain, 0–21: the day's heart-rate load above your quiet waking level, on a log
 /// scale. An index, not a measured cost, and not WHOOP's number. Rules and sources:
-/// architecture.md, Scores.
+/// scores.md.
 struct Strain: Equatable {
     static let version = 1
     static let restingNights = 60

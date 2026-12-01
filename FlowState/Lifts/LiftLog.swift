@@ -47,7 +47,7 @@ struct LiftLog {
     func finish(_ workout: LiftWorkout, at date: Date = .now) throws {
         var workout = workout
         try workout.finish(at: date)
-        if workout.setCount == 0 {
+        if workout.isEmpty {
             try workouts.delete(workout.id)
         } else {
             try workouts.save(workout)

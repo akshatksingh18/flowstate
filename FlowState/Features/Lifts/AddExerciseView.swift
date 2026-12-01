@@ -16,6 +16,8 @@ struct AddExerciseView: View {
     @State private var mode: LoadMode = .platesPerSide
     @State private var unit: LoadUnit = .kg
     @State private var setup = ""
+    @State private var range: RepRange? = .usual
+    @State private var muscles: MuscleWork?
     @State private var primed = false
 
     var body: some View {
@@ -50,6 +52,8 @@ struct AddExerciseView: View {
                     }
                     .pickerStyle(.segmented)
                     TextField("Setup, such as cable, rope", text: $setup)
+                    RepRangePicker(range: $range)
+                    MuscleFields(name: name, muscles: $muscles)
                 } header: {
                     Text("New exercise")
                 } footer: {
@@ -63,7 +67,8 @@ struct AddExerciseView: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(action) {
-                        add(LiftSplit.Exercise(name: name, loadMode: mode, unit: unit, equipmentNote: setup))
+                        add(LiftSplit.Exercise(name: name, loadMode: mode, unit: unit, equipmentNote: setup,
+                                               repRange: range, muscles: muscles))
                     }
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
@@ -99,7 +104,8 @@ struct AddExerciseView: View {
 
     private func add(_ exercise: LiftSplit.Exercise) {
         let fresh = LiftSplit.Exercise(name: exercise.name, loadMode: exercise.loadMode, unit: exercise.unit,
-                                       equipmentNote: exercise.equipmentNote)
+                                       equipmentNote: exercise.equipmentNote, repRange: exercise.repRange,
+                                       muscles: exercise.muscles)
         if onAdd(fresh) { dismiss() }
     }
 }

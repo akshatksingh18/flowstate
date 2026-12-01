@@ -68,7 +68,8 @@ extension HowItWorks {
         let saved = spread == .even ? "shared over the days left" : "all of it ready to use today"
         return HowItWorks(title: "How Food works", parts: [
             Part(title: "This week's calories", text: "Eat under your goal and the rest is saved for later in the week, \(saved). Your daily goal stays the same, and days with nothing logged don't count."),
-            Part(title: "Calories you burn", text: "An estimate: your body at rest from your weight, height, age and sex, then walking, running with its climb, and digesting what you logged. Lifting and other workouts aren't in it. It never changes your goal."),
+            Part(title: "Calories you burn", text: "What you ate on average, plus or minus what your weight trend gained or lost, over the last \(LearnedMaintenance.windowDays) days. It shows after \(LearnedMaintenance.minimumDays) days with most of them logged, and counts in your log's own calories. The likely range holds about four times in five. It never changes your goal."),
+            Part(title: "By formula", text: "An estimate: your body at rest from your weight, height, age and sex, then walking, running with its climb, and digesting what you logged. Lifting and other workouts aren't in it."),
             Part(title: "Protein left for dinner", text: "Saved meals that get you close to your protein goal and fit the calories left. It shows until you log dinner."),
         ])
     }
@@ -79,6 +80,15 @@ extension HowItWorks {
             Part(title: "Where you're heading", text: "Your last 4 weeks, from weigh-ins on at least four days across two weeks. The date carries that on in a straight line, so it is an estimate. It is left out while your weight is steady or moving away from your goal."),
             Part(title: "Goal weight", text: "The one you typed under Goal, else where your weekly rate leads by its end date."),
             Part(title: "Food log and scale", text: "What you ate against what you burned, at roughly \(units.energyPerKilogram), over days of the last 4 weeks with food logged. If the two don't match, some food may not be logged or the estimate may be off. Your food goal stays the same."),
+        ])
+    }
+
+    static var cutCheck: HowItWorks {
+        let limit = Format.number(CutCheck.weeklyPercent, digits: 1), protein = Format.number(CutCheck.proteinPerKilogram, digits: 1)
+        return HowItWorks(title: "How this check works", parts: [
+            Part(title: "How fast you lose", text: "Your 4-week trend against your weight. It speaks up above \(limit)% a week. In a study of athletes on a cut, 0.7% a week gained lean mass and 1.4% did not. The groups were small, so your goal is yours to set."),
+            Part(title: "Protein and fibre", text: "It also speaks up when protein averages under \(protein) g per kg of your weight, or fibre under \(Format.number(CutCheck.fibre)) g, over your last \(CutCheck.loggedDays) logged days. Days with a value missing, or that look half logged, are left out."),
+            Part(title: "When it shows", text: "Only during a cut, from its third week, one line at a time. Nothing here changes your goals."),
         ])
     }
 

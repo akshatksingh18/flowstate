@@ -86,7 +86,9 @@ final class ScreenData {
             }
             return FoodDiary(day: day, entries: entries, goal: try log.goal(on: day)?.targets, maintenance: maintenance,
                              kilograms: kilograms, profile: profile, bank: bank,
-                             spread: preferences.spread == .whole ? .whole : .even, meals: meals)
+                             spread: preferences.spread == .whole ? .whole : .even, meals: meals,
+                             learned: try learned(before: day, log, readings: readings, calendar: calendar),
+                             mass: BodyProgress.displayUnit(readings, preferred: preferences.massUnit))
         } catch {
             self.error = "Food couldn't be read: \(error.localizedDescription)"
             return .empty(day)
@@ -278,6 +280,9 @@ final class ScreenData {
         var scale: BodyProgress.ScaleCheck?
         var foodGoal: Double?
         var maintenance: Double?
+        /// The food of the four weeks before today, by day.
+        var food: [Day: NutrientTotals] = [:]
+        var learned: LearnedMaintenance?
 
         static let empty = BodyRecords(readings: [], measurements: [], photos: [], phases: [], scale: nil, foodGoal: nil, maintenance: nil)
     }
@@ -300,7 +305,9 @@ final class ScreenData {
             let today = self.maintenance(day, try food.entries(on: day), readings: readings, inputs: byDay, profile: profile, calendar: calendar)
             return BodyRecords(readings: readings, measurements: try body.measurements(), photos: try body.photos(), phases: try body.phases(),
                                scale: BodyProgress.scaleCheck(eaten: eaten, maintenance: estimates),
-                               foodGoal: try food.goal(on: day)?.targets.energy, maintenance: today.0.value?.total)
+                               foodGoal: try food.goal(on: day)?.targets.energy, maintenance: today.0.value?.total,
+                               food: FoodDays.totals(past),
+                               learned: try learned(before: day, food, readings: readings, calendar: calendar))
         } ?? .empty
     }
 
@@ -433,6 +440,12 @@ final class ScreenData {
         let kilograms = BodyProgress.sevenDayMean(readings, endingOn: day, calendar: calendar)?.kilograms
         let digestion = entries.compactMap(\.nutrients.digestionEnergy).reduce(0, +)
         return (Maintenance.estimate(day, inputs: inputs[day], kilograms: kilograms, profile: profile, digestion: digestion), kilograms)
+    }
+
+    /// The calories burned as learned from the four weeks before `day`.
+    private func learned(before day: Day, _ log: FoodLog, readings: [WeightReading], calendar: Calendar) throws -> LearnedMaintenance? {
+        let past = try log.entries(endingOn: day.adding(days: -1, calendar: calendar), days: LearnedMaintenance.windowDays)
+        return LearnedMaintenance.learn(before: day, food: FoodDays.totals(past), readings: readings, calendar: calendar)
     }
 
     private func read<T>(_ what: String, _ body: (ModelContext) throws -> T) -> T? {

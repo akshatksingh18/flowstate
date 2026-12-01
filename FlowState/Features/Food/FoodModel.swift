@@ -20,6 +20,10 @@ struct FoodDiary: Equatable {
     let bank: CalorieBank?
     let spread: CalorieBank.Spread
     let meals: [MealOption]
+    /// The calories burned as learned from the four weeks before; nil until there is enough.
+    var learned: LearnedMaintenance?
+    /// The unit a weekly weight change reads in.
+    var mass: MassUnit = .kg
 
     static func empty(_ day: Day) -> FoodDiary {
         FoodDiary(day: day, entries: [], goal: nil, maintenance: nil, kilograms: nil, profile: Profile(), bank: nil,
@@ -77,6 +81,15 @@ struct FoodModel: Equatable {
         let rows: [Row]
     }
 
+    /// The learned calories in words.
+    struct Learned: Equatable {
+        let value: String
+        let source: String
+        let range: String
+        /// Where the goal leads; nil without one.
+        let goal: String?
+    }
+
     struct Dinner: Equatable {
         let protein: Double
         let kcal: Double
@@ -92,6 +105,9 @@ struct FoodModel: Equatable {
     let dinner: Dinner?
     let maintenance: [Row]
     let maintenanceNote: String?
+    let learned: Learned?
+    /// The folded formula's name: "Today by formula".
+    let formulaTitle: String
 
     static let macroNames: [(String, Nutrient)] = [("Protein", .protein), ("Carbs", .carbs), ("Fat", .fat), ("Fibre", .fiber)]
 
@@ -110,7 +126,9 @@ struct FoodModel: Equatable {
             bank: diary.day == today ? diary.bank.map { bank($0, spread: diary.spread, units: units, calendar: calendar) } : nil,
             dinner: diary.day == today ? dinner(diary, totals: totals, units: units) : nil,
             maintenance: maintenance(diary, isToday: diary.day == today, units: units, calendar: calendar),
-            maintenanceNote: maintenanceNote(diary)
+            maintenanceNote: maintenanceNote(diary),
+            learned: diary.learned.map { learned($0, goal: goal, mass: diary.mass, units: units) },
+            formulaTitle: diary.day == today ? "Today by formula" : "That day by formula"
         )
     }
 
@@ -306,6 +324,21 @@ struct FoodModel: Equatable {
             rows.append(Row(label: "Lifting and other workouts", sub: "Apple's figure; not added in", value: units.energyText(other)))
         }
         return rows
+    }
+
+    /// The learned number to the nearest 10, its likely range, and the weekly change the goal leads to.
+    static func learned(_ learned: LearnedMaintenance, goal: Double?, mass: MassUnit, units: Units = Units(), locale: Locale = .current) -> Learned {
+        func text(_ kilocalories: Double) -> String {
+            Format.number((units.energy.value(fromKilocalories: kilocalories) / 10).rounded() * 10, locale: locale)
+        }
+        let expected = goal.map { (goal: Double) -> String in
+            let perWeek = mass.value(fromKilograms: learned.perWeek(eating: goal))
+            let start = "At your goal of \(units.energyText(goal, locale: locale))"
+            if abs(perWeek) < 0.05 { return "\(start) expect your weight to hold steady." }
+            return "\(start) expect about \(Format.signed(perWeek, digits: 1, locale: locale)) \(mass.rawValue) a week."
+        }
+        return Learned(value: text(learned.daily), source: "Learned from your food log and weight, last \(learned.days) days",
+                       range: "Likely between \(text(learned.daily - learned.margin)) and \(text(learned.daily + learned.margin)).", goal: expected)
     }
 
     /// Why the calories burned aren't shown; nil when they are.

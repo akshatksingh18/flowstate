@@ -11,11 +11,8 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 
 | # | Item | Why | Effort | Needs |
 |---|---|---|---|---|
-| 2 | Backup reminder, signing-expiry alert | the store is one phone; the profile lasts 7 days | S | Now |
-| 3 | Maintenance learned from food and weight | cuts the formula's error by half or more | M | Now; 3–4 weeks of logging |
-| 4 | Lift upgrades | effort and sets per muscle are missing | M–L | Now |
-| 5 | Faster food entry | 3 only works if logging stays easy | M–L | Now |
-| 6 | Cut guardrails: loss rate, protein, fiber | small to build, well evidenced | S | Now |
+| 4 | Drop-set and superset marks, shorter rests for small lifts | shorter sessions | S–M | Now |
+| 5 | Faster food entry | learned calories only work if logging stays easy | M–L | Now |
 | 7 | Fitness page: VO2max, heart-rate recovery | read permission already asked, never shown | M | Watch |
 | 8 | Sleep regularity index | predicts mortality better than duration | S–M | Watch |
 | 9 | Intensity minutes against the WHO target | one number that says enough or not | S | Watch |
@@ -29,42 +26,10 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 
 ## Now: no Watch needed
 
-**2. Safety.** Export is manual with no reminder. One local notification when the last backup is
-over 14 days old, one the day before the signing profile expires.
+**4. Lifts.**
 
-**3. Learned maintenance.** Maintenance is formula-only. Intake minus the energy in the weight
-trend gives a second estimate, shown beside the formula with a range; the goal never moves by
-itself. Body already runs the same sum forwards.
-
-- MacroFactor's own data (748 users): median error 135 kcal/day after 3–4 weeks against 335 for a
-  formula; by day 100, 110 against ~300
-  ([source](https://macrofactor.com/algorithm-accuracy/), not independent).
-- Independent: weight alone estimates intake change within 132 kcal/day for most people, group mean
-  within 40, n=140 ([10.3945/ajcn.115.111070](https://doi.org/10.3945/ajcn.115.111070)).
-- Logged intake usually runs low across 59 studies
-  ([10.3389/fendo.2019.00850](https://doi.org/10.3389/fendo.2019.00850)). A steady bias matters
-  less, because the estimate is in the user's own logging units; skipped days do matter, so it
-  needs a minimum logged share.
-- Watch energy is no substitute: 27.96% mean error in a 56-study meta-analysis, and large and
-  inconsistent across 82 studies
-  ([10.1038/s41746-025-02238-1](https://doi.org/10.1038/s41746-025-02238-1)).
-
-**4. Lifts.** A set is reps and load today, and the suggestion repeats the last set.
-
-- Reps in reserve per set (optional): matters for growth, not strength
-  ([10.1007/s40279-024-02069-2](https://doi.org/10.1007/s40279-024-02069-2)); 1–3 in reserve does
-  about as well as failure ([10.3390/muscles5030061](https://doi.org/10.3390/muscles5030061)).
-- Weekly sets per muscle, an indirect set counted as half: the best-fitting count in 67 studies and
-  2,058 people, with diminishing returns; frequency helps strength only
-  ([10.1007/s40279-025-02344-w](https://doi.org/10.1007/s40279-025-02344-w)).
-- Estimated 1RM trend, labelled, from sets of 10 reps or fewer; tables from 952 tests in 7,289
-  people ([10.1007/s40279-023-01937-7](https://doi.org/10.1007/s40279-023-01937-7)). A real 1RM
-  test varies 4.2% ([10.1186/s40798-020-00260-z](https://doi.org/10.1186/s40798-020-00260-z)), so
-  smaller changes are noise.
-- Double progression: add reps to the top of a range, then load.
-- Warm-up, drop and superset marks. Supersets keep volume and adaptations in shorter sessions
-  ([10.1007/s40279-025-02176-8](https://doi.org/10.1007/s40279-025-02176-8)); warm-ups must not
-  count as sets.
+- Drop and superset marks. Supersets keep volume and adaptations in shorter sessions
+  ([10.1007/s40279-025-02176-8](https://doi.org/10.1007/s40279-025-02176-8)).
 - Rest: no growth gain past 90 s
   ([10.3389/fspor.2024.1429789](https://doi.org/10.3389/fspor.2024.1429789)), so small lifts can
   default below 150 s.
@@ -76,19 +41,6 @@ itself. Body already runs the same sum forwards.
   ([FoodData Central](https://fdc.nal.usda.gov/download-datasets)). The download needs approval.
 - Nutrition-label scan with Vision's `RecognizeDocumentsRequest`, on the phone; each number is
   confirmed before saving.
-- Copy a meal or yesterday, and the usual foods for this time of day.
-
-**6. Guardrails.** Context, never blocks.
-
-- Loss rate: athletes losing 0.7% of body weight a week gained lean mass (+2.1%); those aiming for
-  1.4% did not (−0.2%) ([10.1123/ijsnem.21.2.97](https://doi.org/10.1123/ijsnem.21.2.97)). Deficits
-  over ~500 kcal/day stop lean gains ([10.1111/sms.14075](https://doi.org/10.1111/sms.14075)).
-- Protein: gains level off at 1.62 g/kg
-  ([10.1136/bjsports-2017-097608](https://doi.org/10.1136/bjsports-2017-097608)); lean lifters in a
-  cut likely need 2.3–3.1 g per kg of fat-free mass, six small studies
-  ([10.1123/ijsnem.2013-0054](https://doi.org/10.1123/ijsnem.2013-0054)).
-- Fiber 25–29 g/day ([10.1016/S0140-6736(18)31809-9](https://doi.org/10.1016/S0140-6736%2818%2931809-9));
-  the nutrient is already stored.
 
 ## With the Watch
 
@@ -167,14 +119,16 @@ Sensitive Notifications or Journaling Suggestions.
 | [Bevel](https://apps.apple.com/app/id6456176249) | $99.99/yr | Energy Bank, Stress, Biological Age, muscle load, journal, photo food |
 | [Athlytic](https://apps.apple.com/app/id1543571755) | $29.99/yr | target exertion, journal effects, 24 widgets |
 | [Gentler Streak](https://apps.apple.com/app/id1576857102) | $39.99/yr | sick or break status, recaps, Live Activity |
-| [Hevy](https://apps.apple.com/app/id1458862350) | $23.99/yr | RPE, supersets, set types, Live Activity |
-| [MacroFactor](https://macrofactor.com/) | not checked | learned expenditure, label scan, Live Activity |
+| [Hevy](https://apps.apple.com/app/id1458862350) | $23.99/yr | supersets, drop sets, Live Activity |
+| [MacroFactor](https://macrofactor.com/) | not checked | label scan, Live Activity |
 | [WHOOP](https://www.whoop.com/us/en/thelocker/2026-whats-new/) | not checked | text journal, per-exercise volume, Healthspan |
 
-Items 3, 4, 5, 12 and 16 match what these apps charge for.
+Items 4, 5, 12 and 16 match what these apps charge for.
 
 ## Not recommended
 
+- **Watch energy as maintenance:** 27.96% mean error in a 56-study meta-analysis
+  ([10.1038/s41746-025-02238-1](https://doi.org/10.1038/s41746-025-02238-1)).
 - **Biological age, energy bank, stress score:** no formula validated from these inputs was found;
   they break Honest numbers.
 - **Acute:chronic workload ratio:** no supporting evidence

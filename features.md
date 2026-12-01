@@ -46,7 +46,13 @@ screen.
   daily goal never moves. Beside it, the finished days' gap to the maintenance estimate,
   labelled, with a rough kg ([architecture.md](architecture.md#food)). Today's food card shows
   the bank and what is left.
-- **Lifts:** the next planned session (last done, exercises, length).
+- **Lifts:** the next planned session (last done, exercises, length); reps left, warm-ups and rep
+  ranges; sets per muscle this week and strength over 8 weeks ([architecture.md](architecture.md#lifts)).
+- **Food:** the calories you burn learned from food and weight, the formula folded under it.
+- **Body:** one line when a cut loses too fast or is low on protein or fibre
+  ([scores.md](scores.md)).
+- **Today:** reminders for an old backup and the install's end
+  ([architecture.md](architecture.md#sync-and-storage)).
 - **Body:** the scale's 7-day trend against the trend the food log and maintenance estimate
   predict.
 

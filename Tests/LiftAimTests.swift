@@ -1,0 +1,153 @@
+import XCTest
+@testable import FlowState
+
+/// Rep ranges, reps left and warm-ups.
+final class LiftAimTests: XCTestCase {
+    private let start = TestCalendar.date(2026, 11, 28, 18)
+    private let us = Locale(identifier: "en_US")
+    private let range = RepRange(low: 8, high: 10)
+
+    private func set(_ load: Double, _ reps: Int, warmUp: Bool = false) -> LiftSet {
+        LiftSet(reps: reps, load: load, completedAt: start, warmUp: warmUp)
+    }
+
+    private func bench(_ sets: [LiftSet]) -> LiftExercise {
+        LiftExercise(name: "Bench press", loadMode: .platesPerSide, sets: sets)
+    }
+
+    private func workout(_ sets: [LiftSet], daysAgo: Double) -> LiftWorkout {
+        let date = start.addingTimeInterval(-daysAgo * 86_400)
+        return LiftWorkout(startedAt: date, endedAt: date.addingTimeInterval(3_600), exercises: [bench(sets)])
+    }
+
+    // MARK: Rep range
+
+    func testAimGoesUpOnlyWhenEveryPlannedSetReachedTheTop() {
+        let done = Array(repeating: set(85, 10), count: 3)
+        XCTAssertEqual(range.aim(today: [], last: [], planned: 3, unit: .lb), .reach(next: nil))
+        XCTAssertEqual(range.aim(today: [], last: done, planned: 3, unit: .lb), .goUp(next: 90, today: false))
+        XCTAssertEqual(range.aim(today: done, last: [], planned: 3, unit: .lb), .goUp(next: 90, today: true))
+        XCTAssertEqual(range.aim(today: Array(done.prefix(2)), last: done, planned: 3, unit: .lb), .reach(next: 90))
+        XCTAssertEqual(range.aim(today: [set(85, 10), set(85, 9), set(85, 10)], last: [], planned: 3, unit: .lb), .reach(next: 90))
+        // A lighter set isn't the same load.
+        XCTAssertEqual(range.aim(today: [set(85, 10), set(85, 10), set(80, 10)], last: [], planned: 3, unit: .lb), .reach(next: 90))
+        XCTAssertEqual(range.aim(today: [set(60, 10)], last: [], planned: 1, unit: .kg), .goUp(next: 62.5, today: true))
+    }
+
+    func testChoicesKeepACustomRangeInOrder() {
+        XCTAssertEqual(RepRange.choices(including: nil), RepRange.choices)
+        XCTAssertEqual(RepRange.choices(including: range), RepRange.choices)
+        let custom = RepRange(low: 4, high: 6)
+        let offered = RepRange.choices(including: custom)
+        XCTAssertEqual(offered.count, RepRange.choices.count + 1)
+        XCTAssertEqual(offered[1], custom)
+    }
+
+    func testAimWording() {
+        XCTAssertEqual(LiftText.aim(range, .reach(next: nil), unit: .lb, locale: us), "Aim: 8 to 10 reps.")
+        XCTAssertEqual(LiftText.aim(range, .reach(next: 90), unit: .lb, locale: us),
+                       "Aim: 8 to 10 reps. When every set reaches 10, go up to 90 lb.")
+        XCTAssertEqual(LiftText.aim(range, .goUp(next: 62.5, today: true), unit: .kg, locale: us),
+                       "Every set reached 10: go up to 62.5 kg next time.")
+        XCTAssertEqual(LiftText.aim(range, .goUp(next: 90, today: false), unit: .lb, locale: us),
+                       "Aim: 8 to 10 reps. Every set reached 10 last time, so go up to 90 lb.")
+        let plan = LiftSplit.Exercise(name: "Bench press", loadMode: .platesPerSide, repRange: range)
+        XCTAssertEqual(LiftText.detail(plan), "Plates per side · 3 sets of 8–10 · rest 2:30")
+    }
+
+    func testRangeComesFromTheSplitExerciseFirst() {
+        let source = LiftSplit.Exercise(name: "Bench press", loadMode: .platesPerSide)
+        let split = LiftSplit(name: "Push", exercises: [source], createdAt: start)
+        var linked = bench([])
+        linked.repRange = range
+        XCTAssertEqual(LiftPlan.repRange(linked, in: nil), range)
+        linked.splitExerciseID = source.id
+        XCTAssertNil(LiftPlan.repRange(linked, in: split))
+    }
+
+    func testSyncCarriesTheRangeAndMusclesToUnstartedExercises() {
+        let work = MuscleWork(main: [.triceps])
+        var split = LiftSplit(name: "Push", exercises: [LiftSplit.Exercise(name: "Press", loadMode: .total, repRange: range, muscles: work)],
+                              createdAt: start)
+        var session = LiftWorkout(startedAt: start)
+        session.sync(with: split)
+        XCTAssertEqual(session.exercises.map(\.repRange), [range])
+        XCTAssertEqual(session.exercises.map(\.muscles), [work])
+        split.exercises[0].repRange = nil
+        session.sync(with: split)
+        XCTAssertNil(session.exercises[0].repRange)
+    }
+
+    func testDoneBeforeFillsWhatTheNewestLeftOpen() {
+        var past = workout([set(85, 8)], daysAgo: 3)
+        past.exercises[0].repRange = range
+        let found = LiftPlan.doneBefore([past, workout([set(85, 8)], daysAgo: 1)], splits: [])
+        XCTAssertEqual(found.map(\.repRange), [range])
+    }
+
+    // MARK: Reps left
+
+    func testRepsLeftIsKeptWithinItsAnswers() throws {
+        var session = LiftWorkout(startedAt: start, exercises: [bench([])])
+        let id = session.exercises[0].id
+        let logged = try session.addSet(to: id, reps: 8, load: 85, at: start)
+        XCTAssertEqual(session.newestSet?.number, 1)
+        try session.setRepsLeft(9, of: logged.id, in: id)
+        XCTAssertEqual(session.newestSet?.set.repsLeft, LiftSet.mostRepsLeft)
+        try session.setRepsLeft(nil, of: logged.id, in: id)
+        XCTAssertNil(session.newestSet?.set.repsLeft)
+        XCTAssertEqual([0, 1, 4].map { LiftText.left($0) }, ["none left", "1 left", "4 or more left"])
+    }
+
+    func testASetSavedBeforeTheseFieldsStillReads() throws {
+        let json = "{\"id\":\"\(UUID().uuidString)\",\"reps\":5,\"load\":100,\"completedAt\":0}"
+        let old = try JSONDecoder().decode(LiftSet.self, from: Data(json.utf8))
+        XCTAssertFalse(old.isWarmUp)
+        XCTAssertNil(old.repsLeft)
+    }
+
+    // MARK: Warm-ups
+
+    func testWarmUpsCountForNothing() {
+        let warmed = workout([set(45, 10, warmUp: true), set(85, 8), set(85, 7)], daysAgo: 0)
+        XCTAssertEqual(warmed.setCount, 2)
+        let past = workout([set(200, 10, warmUp: true), set(80, 8)], daysAgo: 7)
+        let history = LiftProgress.history(of: bench([]), in: [past])
+        XCTAssertEqual(history.first?.best.load, 80)
+        XCTAssertEqual(history.first?.totalReps, 8)
+        XCTAssertEqual(LiftProgress.versusLast(warmed.exercises[0], past.exercises[0])?.compared, 1)
+        XCTAssertEqual(LiftProgress.nextToBeat(bench([set(45, 10, warmUp: true)]), past.exercises[0])?.load, 80)
+        XCTAssertEqual(LiftProgress.repRecords(history).map { $0.load }, [80])
+        XCTAssertEqual(LiftPlan.plannedSets(bench([]), in: nil, last: past.exercises[0]), 1)
+    }
+
+    func testNumbersSkipWarmUps() {
+        let exercise = bench([set(45, 10, warmUp: true), set(85, 8), set(65, 5, warmUp: true), set(85, 8)])
+        XCTAssertEqual(exercise.sets.map { LiftText.number($0, in: exercise) }, ["W", "1", "W", "2"])
+    }
+
+    func testSuggestionAndLastTimeMatchLikeWithLike() {
+        let last = bench([set(45, 10, warmUp: true), set(85, 8)])
+        let warm = LiftPlan.suggestion(bench([]), last: last, warmUp: true)
+        XCTAssertEqual(warm?.load, 45)
+        XCTAssertEqual(LiftPlan.suggestion(bench([]), last: last)?.load, 85)
+        XCTAssertNil(LiftPlan.suggestion(bench([]), last: bench([set(85, 8)]), warmUp: true))
+        let today = bench([set(50, 10, warmUp: true), set(90, 6)])
+        XCTAssertEqual(LiftPlan.lastTime(today.sets[0], of: today, last: last)?.load, 45)
+        XCTAssertEqual(LiftPlan.lastTime(today.sets[1], of: today, last: last)?.load, 85)
+    }
+
+    func testASetCanBecomeAWarmUpAndLosesItsAnswer() throws {
+        var session = LiftWorkout(startedAt: start, exercises: [bench([])])
+        let id = session.exercises[0].id
+        let logged = try session.addSet(to: id, reps: 8, load: 85, at: start)
+        try session.setRepsLeft(2, of: logged.id, in: id)
+        try session.updateSet(logged.id, in: id, reps: 8, load: 85, warmUp: true)
+        XCTAssertEqual(session.setCount, 0)
+        XCTAssertNil(session.exercises[0].sets[0].repsLeft)
+        XCTAssertNil(session.newestSet)
+        XCTAssertFalse(session.isEmpty)
+        try session.updateSet(logged.id, in: id, reps: 8, load: 85, warmUp: false)
+        XCTAssertEqual(session.setCount, 1)
+    }
+}

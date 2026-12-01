@@ -66,36 +66,43 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Sleep nights, RMSSD, waking heart-rate minutes, the daily digest | `Scores/SleepNights.swift`, `HeartRateVariability.swift`, `HeartRateMinutes.swift`, `DailyInputs.swift` |
 | Baselines, the score history, age/sex/height | `Scores/Baseline.swift`, `Statistics.swift`, `ScoreHistory.swift`, `ScoreOutcome.swift`, `Profile.swift` |
 | Recovery, Strain, Sleep, maintenance calories | `Scores/Recovery.swift`, `Strain.swift`, `SleepScore.swift`, `Maintenance.swift` (digestion: `Food/Nutrients.swift`) |
+| Calories burned learned from food and weight | `Scores/LearnedMaintenance.swift` |
 | Schema versions and migrations | `Store/Schema.swift` |
 | Saving and loading owned values; a new owned kind | `Store/RecordStore.swift` (a new kind is a `StoredValue` struct, no schema change) |
 | Stored daily digests | `Store/SummaryStore.swift` |
 | Export and restore, encryption | `Store/Backup.swift`, `BackupCrypto.swift` |
+| What is reminded of and when: an old backup, the install's end | `Store/Reminder.swift` |
 | Foods, diary entries, saved meals, goals, nutrient totals | `Food/FoodModels.swift`, `Nutrients.swift`, `FoodLog.swift` |
 | Food form numbers, blank-means-unknown nutrients, the macro check; the add-food list | `Food/FoodForm.swift`, `FoodPicker.swift` |
 | Barcode lookup and its plausibility gates | `Food/OpenFoodFacts.swift` |
 | The weekly calorie bank | `Food/CalorieBank.swift` |
+| A stretch of days' totals, and which look whole | `Food/FoodDays.swift` |
 | Splits, workouts, sets | `Lifts/LiftModels.swift`, `LiftLog.swift` |
 | Best set, trend, records; a barbell's plates | `Lifts/LiftProgress.swift`, `LiftPlates.swift` |
+| Rep ranges and when to go up | `Lifts/RepRange.swift` |
+| Muscles, which an exercise works, the week's sets for each; the 8-week strength line | `Lifts/Muscle.swift`, `MuscleWeek.swift`, `StrengthTrend.swift` |
 | The split's rotation, session length, planned sets and rest, the next set's suggestion, the week's count | `Lifts/LiftPlan.swift` |
 | Saving a lift session to Health as a strength workout | `Health/LiftHealthWriter.swift` |
 | Weight, measurements, photos, goal phases | `Body/BodyModels.swift`, `BodyLog.swift` |
 | Seven-day mean, week blocks, change, phase in force; the 4-week trend, the goal's target line, the scale against the food log, the weigh-in list, photo sets | `Body/BodyProgress.swift` |
+| The one thing said about a cut | `Body/CutCheck.swift` |
 | Photo re-encoding and metadata stripping | `Body/ProgressPhotoEncoder.swift` |
 | Splits, best efforts, zones, pace at the same heart rate | `Workouts/WorkoutModels.swift`, `WorkoutProgress.swift` |
 | One workout's distance, heart-rate and route samples, read when its page opens | `Health/WorkoutDetailReader.swift` |
 | Owned data the screens read (preferences, food diary and bank, weight, body tracking, Trends' inputs); the week's first day, sleep target, bank spread, units, the Health write switches; export and restore from Settings | `App/ScreenData.swift`, `Store/Preferences.swift`, `Store/Units.swift` |
 | Colours, type, panels, rings, meters, charts, number and time wording, vibrations | `Features/Design/` (`Theme`, `Tone`, `Panel`, `Ring`, `Charts`, `Format`, `Haptics`) |
-| What each page's explanation says, and the line and sheet that show it | `Features/Design/` (`HowItWorks`, `HowLink`) |
+| What each page's explanation says, and the line and sheet that show it; a note that opens something | `Features/Design/` (`HowItWorks`, `HowLink`; `NoteRow`) |
 | Text that follows the phone's text size, and rows that stack at large sizes | `Features/Design/TextSize.swift` |
 | The day control and its month; the usual range and the chart that shows it | `Features/Design/` (`DayControl`, `MonthGrid`; `UsualRange`, `UsualChart`) |
 | Tabs, the lift session above the tab bar, which page a tab tap shows | `Features/Root/` (`RootView`, `AppTab`, `SessionAccessory`, `TabPages`) |
 | A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Recovery, Strain, Sleep with `SleepTimeline`, Food, Body, Trends; Train holds the Workouts/Lifts switch, `TrainView`, and Workouts with its detail page and `RecentWorkouts`, the last seven days) |
 | Today: its sentence, what is next and done, food in one line, the week line and page | `Features/Today/` (`TodaySentence`, `TodayNext`, `FoodHeadline`, `FuelLine`, `WeekLine`, `WeekView`, `StreaksModel`) |
-| The add-food sheets, the goal, copying a meal, the barcode camera | `Features/Food/` |
-| The lift screens, their wording (`LiftText`) and the rest alert (`RestAlerts`) | `Features/Lifts/` |
+| The add-food sheets, the goal, copying a meal, the barcode camera, the calories burned (`CaloriesBurnedPanel`) | `Features/Food/` |
+| The lift screens, their wording (`LiftText`) and the rest alert (`RestAlerts`); the session's bottom strip (`RestStrip`), an exercise's rep range and muscles (`ExerciseAimFields`), the muscle and strength lists (`StrengthSections`) | `Features/Lifts/` |
 | Where weight is heading, in words | `Features/Body/BodyHeading.swift` |
 | The Body sheets and pages: weigh-in, the weigh-in list, tape, the body goal, the progress camera and its capture session, comparing photos, photo thumbnails | `Features/Body/` (`WeighInView`, `WeighInsView`, `MeasurementsView`, `BodyGoalView`, `ProgressCameraView`, `PhotoCamera`, `PhotoCompareView`, `PhotoThumbnail`) |
-| Settings: its wording and the page | `Features/Settings/` (`SettingsModel`, `SettingsView`) |
+| Settings: its wording and the page; the export shared with the reminder | `Features/Settings/` (`SettingsModel`, `SettingsView`, `BackupExport`) |
+| A reminder's sheet and notifications | `Features/Settings/` (`ReminderView`, `ReminderAlerts`) |
 | Asking for Health access (Today, diagnostics) | `Health/HealthProbe.swift` |
 | The diagnostic screen | `Probe/` |
 
@@ -142,87 +149,14 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
   values; format 1 files still restore. Settings exports to Files (password typed twice, 8+
   characters) and restores after a replace-everything warning; the last export's date lives
   outside the store.
+- **Reminders:** a backup over 14 days old (or none since the first launch), and the install ending
+  today or tomorrow, which comes first. Each is a row on Today, put off until tomorrow by "Remind me
+  tomorrow", and one local notification at 9:00 (the 15th day; the day before the install ends), set
+  again whenever the app opens. Permission is asked when the row is first opened.
 
 ## Scores
 
-Accepted formulas, coded in `Scores/`. Each WHOOP rule was checked against published sources
-first; "FlowState's own" marks a rule with no published source, kept for the reason given and
-labelled on screen.
-
-**Shared rules**
-
-- Scores read only stored `DailyInputs` (v2 adds walking/running distance and per-minute waking
-  heart rate) and the Health profile (date of birth, biological sex, latest height). Each
-  carries a `version` and returns a value or what it waits for ("HRV nights: 9 of 14").
-- A baseline uses prior days only: median and MAD × 1.4826, falling back to mean and sample SD
-  when MAD is 0. Missing inputs drop out; nothing is filled in.
-
-**Recovery (0–100)**, from the main sleep that ended on the day.
-
-- Inputs and weights (FlowState's own; a [2025 review](https://doi.org/10.1515/teb-2025-0001)
-  found no composite wearable score validated): ln RMSSD 0.35, sleeping HR 0.25 (lower is
-  better), minutes asleep 0.20 (adds at most +1 z, since sleep and HRV overlap), respiratory
-  rate 0.12 and wrist temperature 0.08, which count only when they rise, as in illness studies
-  ([challenge cohort](https://pmc.ncbi.nlm.nih.gov/articles/PMC8482058)).
-- Robust z per input against up to 60 prior nights, usable from 14 (HRV practice uses 40–60
-  days: [AIS guide](https://www.ais.gov.au/__data/assets/pdf_file/0013/1130260/HRV-BPG_FINAL.pdf),
-  [Plews 2013](https://doi.org/10.1007/s40279-013-0071-8)). z = Σ w·z / Σ w over inputs present;
-  score = 100 / (1 + e^−z), display only, so 50 is a usual night.
-- Bands: yellow is within ±0.5 z (scores 38–62), green above, red below; WHOOP's 67/34 have no
-  source, and smaller changes sit inside the smallest worthwhile change
-  ([Buchheit 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC3936188)).
-- Gates: HRV from at least 2 heartbeat series in the main sleep, 14 HRV nights, at least 2
-  inputs and weight 0.5. The screen ranks each input's contribution beside the 7-night
-  geometric mean RMSSD.
-
-**Strain (0–21)**, FlowState's index, not WHOOP's number.
-
-- Waking heart-rate minutes: each Watch sample outside sleep and naps covers the time to the
-  next, at most 10 min (or its own length); a minute counts once 30 s are covered.
-- x = (HR − RHR) / (HRmax − RHR), clamped 0–1. RHR is the median sleeping HR of the prior 60
-  nights (14 minimum); HRmax is the higher of 208 − 0.7·age
-  ([Tanaka 2001](https://doi.org/10.1016/S0735-1097(00)01054-8)) and the highest workout HR over
-  today and the prior 180 days.
-- Banister load f(x) = x·k·e^(b·x), men k 0.64, b 1.92, women 0.86, 1.67
-  ([Morton 1990](https://doi.org/10.1152/jappl.1990.69.3.1171)); its weighting retests poorly
-  ([review](https://export.arxiv.org/pdf/2503.14841)), hence "index".
-- Net load = Σ max(0, f(x) − f(q)), q the median of the prior 30 days' median waking x (7 days
-  with 60 minutes needed), capped at 0.40: the flex-HR idea that light activity barely moves
-  heart rate ([Ceesay 1989](https://www.cambridge.org/core/product/identifier/S0007114589000267/type/journal_article)); the cap is our own.
-- Strain = 21·ln(1 + 14u) / ln 15, u = min(1, net / 400): FlowState's display calibration, which
-  puts WHOOP's anchors (60 min walk, 45 min run, 90 min hard) near 3, 9 and 17. A workout's
-  strain uses the same map on its own minutes; net loads add, strains don't. A day needs 60
-  measured waking minutes, and the screen shows the count.
-
-**Sleep (0–100)**, Apple's 50/30/20 split ([Apple](https://support.apple.com/guide/watch/apded441a669)).
-
-- Duration 50 × asleep ÷ need. Need = target (8 h default,
-  [Watson 2015](https://doi.org/10.5665/sleep.4716)) + ¼ × debt over the prior 7 nights − the
-  previous day's naps; repaying slowly matches recovery-sleep studies
-  ([Kitamura 2016](https://doi.org/10.1038/srep35812)). Clamped to the National Sleep
-  Foundation's "may be appropriate" hours: 6–11 under 26, 6–10 to 64, 5–9 from 65, 6–10 when age
-  is unknown ([Hirshkowitz 2015](https://pubmed.ncbi.nlm.nih.gov/29073412/),
-  [NSF](https://www.eurekalert.org/news-releases/554948)).
-- Consistency 30: full within 15 min of the median onset of the prior 13 nights, none from 150
-  min; needs 5 nights, until then the score is the other parts out of 70.
-- Interruptions 20: full at 10 min awake or less, none from 70 min. Stages are shown, not
-  scored. Needs a Watch main sleep.
-
-**Maintenance (kcal/day)**, a labelled formula estimate; the calorie goal never moves.
-
-- BMR (Mifflin–St Jeor, closest to measured in adults:
-  [Frankenfield 2005](https://pubmed.ncbi.nlm.nih.gov/15883556/)) from the seven-day mean
-  weigh-in and the Health profile, + walking 0.5 kcal/kg/km of distance outside runs (ACSM; leans
-  low: [2020](https://pubmed.ncbi.nlm.nih.gov/32555022/)), + running kg × (0.001 × m run +
-  0.0045 × m climbed), about 1 kcal/kg/km
-  ([Margaria 1963](https://doi.org/10.1152/jappl.1963.18.2.367)), + digestion: 20% of protein
-  and 5% of carb energy, or 5% of the energy when a macro is unknown
-  ([Westerterp 2004](https://doi.org/10.1186/1743-7075-1-5)).
-- Deviation: HealthKit doesn't split walking inside a run, so a run's whole distance counts at
-  the running rate.
-- Lifting and other workouts' Apple energy, and Apple's active + basal energy, are shown beside
-  it, never added: non-walking activity moves total energy as much as steps do
-  ([Ohkawara 2011](https://pmc.ncbi.nlm.nih.gov/articles/PMC3245484)).
+The formulas, their sources and the learned and cut rules are in [scores.md](scores.md).
 
 ## Workouts
 
@@ -277,11 +211,25 @@ Accepted from the flow mockups, around the accepted session page.
   plates and logs the set. The screen stays on; changes apply to the stored session. An
   exercise's ••• shows its history.
 - **Rest:** a bottom strip counts down the split's rest (2:30 unless set) after each set, with −15 s,
-  +15 s and Skip; an alert marks its end.
+  +15 s and Skip; an alert marks its end. It asks how many more reps the set had in it (0 to 4+),
+  optional: 1–3 left does about as well as failure
+  ([2026](https://doi.org/10.3390/muscles5030061), [2024](https://doi.org/10.1007/s40279-024-02069-2)).
+- **Warm-ups:** a tap on the next set's number makes it a warm-up. They are kept and compared with
+  last time's, start no rest, and count in no total, record or estimate.
+- **Rep range:** an exercise may aim for one. Every planned set at its top, on the heaviest load, says
+  to go up one step next time.
 - **Adding an exercise:** one form, past exercises above it; loads compare only within the same
   name, load type and setup.
 - **The split:** workouts in rotation order, each a page of exercises (drag, swipe to remove)
   with their sets and rest.
+- **Sets per muscle:** this week's working sets beside a usual week (the mean of the lifted weeks in
+  the last 8, from 2). A main muscle counts one, a helper half, the best-fitting count in 67 studies
+  ([2025](https://doi.org/10.1007/s40279-025-02344-w)); no target is set. The muscles are guessed from
+  the name, changed where the exercise is edited, and hold for every past session.
+- **Strength:** the line through each session's best estimate (Epley, sets of 10 reps or fewer:
+  [2023](https://doi.org/10.1007/s40279-023-01937-7)) over 8 weeks, from 4 sessions over 3 weeks, the
+  five most done. A 1-rep max shows only where the whole load is known. Under 2% is no clear change, as
+  a real test varies 4.2% ([2020](https://doi.org/10.1186/s40798-020-00260-z)).
 - **Finishing:** the summary shows records and each exercise's best set against last time, and
   the Save to Apple Health switch (off by default, remembered).
 

@@ -26,6 +26,7 @@ struct BodyView: View {
     @State private var deletingPhoto: ProgressPhoto?
     /// Whether the measurements that didn't move are listed.
     @State private var showsUnchanged = false
+    @State private var explainsCut = DemoMode.page == "cut-how"
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -73,6 +74,7 @@ struct BodyView: View {
                     }
                 }
             }
+            .sheet(isPresented: $explainsCut) { HowSheet(how: .cutCheck) }
             .confirmationDialog("Delete this photo?", isPresented: Binding(get: { deletingPhoto != nil }, set: { if !$0 { deletingPhoto = nil } }),
                                 titleVisibility: .visible) {
                 Button("Delete", role: .destructive) {
@@ -88,6 +90,8 @@ struct BodyView: View {
     @ViewBuilder
     private func content(_ model: BodyModel, _ records: ScreenData.BodyRecords) -> some View {
         hero(model)
+
+        if let cut = model.cut { NoteRow(title: cut.title, sub: cut.sub) { explainsCut = true } }
 
         Panel("Weight, 12 weeks", trailing: "7-day average",
               footer: model.target.isEmpty ? nil : "Dashed: your goal.") {

@@ -1,0 +1,52 @@
+import SwiftUI
+
+/// The reps an exercise aims for, in the add and edit forms.
+struct RepRangePicker: View {
+    @Binding var range: RepRange?
+
+    var body: some View {
+        Picker("Reps per set", selection: $range) {
+            Text("No aim").tag(RepRange?.none)
+            ForEach(RepRange.choices(including: range), id: \.self) { choice in
+                Text("\(choice.low) to \(choice.high)").tag(RepRange?.some(choice))
+            }
+        }
+    }
+}
+
+/// What an exercise works: the guess from its name, or the choice made here, one muscle a line.
+struct MuscleFields: View {
+    let name: String
+    @Binding var muscles: MuscleWork?
+
+    private var current: MuscleWork? { muscles ?? MuscleWork.guess(name) }
+
+    var body: some View {
+        DisclosureGroup {
+            ForEach(Muscle.allCases) { muscle in
+                Picker(LiftText.muscle(muscle), selection: role(of: muscle)) {
+                    Text("Not worked").tag(MuscleWork.Role.none)
+                    Text("Helps").tag(MuscleWork.Role.helps)
+                    Text("Main").tag(MuscleWork.Role.main)
+                }
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Muscles")
+                Text(summary).font(Theme.font(12.5)).foregroundStyle(Theme.text2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var summary: String {
+        guard let current else { return "Not chosen, so its sets aren't counted per muscle" }
+        let text = LiftText.muscles(current)
+        return muscles == nil ? "\(text) (from the name)" : text
+    }
+
+    private func role(of muscle: Muscle) -> Binding<MuscleWork.Role> {
+        Binding(get: { current?.role(muscle) ?? .none },
+                set: { muscles = (current ?? MuscleWork(main: [])).with(muscle, $0) })
+    }
+}

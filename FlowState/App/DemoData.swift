@@ -37,7 +37,9 @@ enum DemoMode {
     /// past (Today two days back), recovery, strain, sleep, run, split, weigh-ins,
     /// how (a tab page's explanation),
     /// add-breakfast (the food sheet), add-two (with two foods just added), session (a lift session
-    /// under way) or session-typing (with its load field open).
+    /// under way) or session-typing (with its load field open), formula (Food's burn formula open),
+    /// cut (weight falling too fast) or cut-how (with what that means), reminder (Today's note) or
+    /// reminder-sheet (what it opens).
     static var page: String? {
         isOn ? UserDefaults.standard.string(forKey: "FlowStatePage")?.lowercased() : nil
     }
@@ -89,14 +91,15 @@ enum DemoData {
         return container
     }
 
-    /// A session under way, its first exercise two sets in.
+    /// A session under way: its first exercise warmed up and two sets in.
     static func startSession(_ context: ModelContext, now: Date) throws {
         let lifts = LiftLog(context: context)
         var workout = try lifts.start(split: lifts.splits().first, at: now.addingTimeInterval(-9 * 60))
         guard let first = workout.exercises.first else { return }
-        for minutes in [6.0, 2.0] {
-            try workout.addSet(to: first.id, reps: 8, load: 85, at: now.addingTimeInterval(-minutes * 60))
-        }
+        try workout.addSet(to: first.id, reps: 10, load: 45, at: now.addingTimeInterval(-8 * 60), warmUp: true)
+        let set = try workout.addSet(to: first.id, reps: 8, load: 85, at: now.addingTimeInterval(-6 * 60))
+        try workout.setRepsLeft(2, of: set.id, in: first.id)
+        try workout.addSet(to: first.id, reps: 8, load: 85, at: now.addingTimeInterval(-2 * 60))
         try lifts.save(workout)
     }
 
@@ -119,7 +122,7 @@ enum DemoData {
             try food.save(SavedMeal(id: UUID(), name: name, slot: .dinner,
                                     items: items.map { SavedMeal.Item(foodID: foods[$0.0].id, amount: $0.1) }, createdAt: now))
         }
-        for back in 0..<21 {
+        for back in 0..<35 {
             let day = today.adding(days: -back, calendar: calendar)
             let meals: [(Int, Double, MealSlot, Int)] = [(0, 80, .breakfast, 8), (1, 200, .breakfast, 8), (2, 180, .lunch, 13),
                                                           (3, 150, .lunch, 13), (5, 160, .dinner, 19), (3, 120, .dinner, 19),
@@ -134,9 +137,10 @@ enum DemoData {
         }
 
         let body = BodyLog(context: context, calendar: calendar)
+        let fall = DemoMode.page?.hasPrefix("cut") == true ? 0.12 : 0.033
         for back in stride(from: 89, through: 0, by: -2) {
             let day = today.adding(days: -back, calendar: calendar)
-            let kilograms = 78.2 + Double(back) * 0.033 + 0.35 * sin(Double(back) * 1.3)
+            let kilograms = 78.2 + Double(back) * fall + 0.35 * sin(Double(back) * 1.3)
             try body.logWeight((kilograms * 10).rounded() / 10, .kg, at: day.start(calendar: calendar).addingTimeInterval(7 * 3_600))
         }
         try body.setPhase(.cut, from: today.adding(days: -84, calendar: calendar), targetKilograms: 77, ratePerWeek: -0.25,
@@ -153,7 +157,7 @@ enum DemoData {
         // creeping up over eight weeks.
         let lifts = LiftLog(context: context)
         let push = LiftSplit(name: "Push", exercises: [
-            .init(name: "Bench press", loadMode: .platesPerSide), .init(name: "Overhead press", loadMode: .total),
+            .init(name: "Bench press", loadMode: .platesPerSide, repRange: RepRange(low: 8, high: 10)), .init(name: "Overhead press", loadMode: .total),
             .init(name: "Incline dumbbell press", loadMode: .perHand), .init(name: "Triceps pushdown", loadMode: .stack),
         ], createdAt: now)
         let pull = LiftSplit(name: "Pull", exercises: [
