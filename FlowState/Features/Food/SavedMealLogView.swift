@@ -52,7 +52,7 @@ struct SavedMealLogView: View {
                         onDone()
                     }
                 } label: {
-                    Text(FoodModel.addTitle(slot)).font(.system(size: 16, weight: .semibold)).frame(maxWidth: .infinity)
+                    Text(FoodModel.addTitle(slot)).font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity)
                 }
                 Button("Delete saved meal", role: .destructive) { confirmDelete = true }.frame(maxWidth: .infinity)
             } footer: {

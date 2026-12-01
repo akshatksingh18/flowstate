@@ -1,9 +1,9 @@
 # UI research
 
-How FlowState's screens could improve, ranked, with the evidence. Nothing here is accepted scope:
+How FlowState's screens should read, with the evidence. Nothing here is accepted scope:
 Akshat picks, then mockups, then code. New features live in [enhancements.md](enhancements.md).
-Checked Nov 2026 against the demo screenshots and the code of 0.13.1; items 1, 6 (0.14.0), 2, 3 (0.15.0), 4, 5, 7 to 9 (0.16.0) and 11 to 13
-(0.17.0) were picked and built and are out of this file, as are the measures they closed.
+Checked Nov 2026 against the demo screenshots and the code of 0.13.1. All 13 ranked items were picked
+and built (0.14.0 to 0.18.0) and are out of this file; what stays is the evidence that guides new screens.
 
 Evidence: **A** controlled study or Apple guideline, **B** documented behaviour of another app,
 **C** user complaints or a vendor's own claim. Effort: **S** under a day, **M** one build, **L**
@@ -62,26 +62,6 @@ Why people drop health apps, 209 users: lost motivation 31.6%, missing features 
 [2022 survey](https://pmc.ncbi.nlm.nih.gov/articles/PMC8872344/)). Simplicity alone won't keep
 anyone; speed of logging and useful feedback must come with it.
 
-## Measured gaps
-
-| Measure | Now | Target |
-|---|---|---|
-| Text that follows the phone's text size | 0 of 101 fixed sizes | all reading text |
-
-## Recommended order
-
-| # | Item | Why | Effort | Mockup |
-|---|---|---|---|---|
-| 10 | Text size and VoiceOver | 1 in 3 users of a step app use larger text | L | layout only |
-
-## 10. Text size and VoiceOver
-
-A third of Pedometer++ users run larger text and nearly half as many run smaller; in Widgetsmith 12%
-run larger (B: [developer's own data](https://www.david-smith.org/blog/2023/03/03/design-notes-29/)).
-Apple asks for 200% enlargement. Move `Theme` to text styles, stack side-by-side rows at large
-sizes, give charts an audio description. Akshat can skip most of this for personal use; it matters
-for the public foundation.
-
 ## Not recommended
 
 - Copying WHOOP's or Bevel's look; a mascot; badges, confetti or social features.
@@ -99,5 +79,5 @@ workouts and Body were judged on demo data; check them again with real Watch dat
 
 ## Suggested path
 
-Item 10 (text size) is the one left. Check the built screens again with real Watch data. A workout's
+Check the built screens again with real Watch data. A workout's
 map stays a drawn line: a real one means Apple map tiles, a network request, so ask first.

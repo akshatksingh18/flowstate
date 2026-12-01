@@ -20,7 +20,7 @@ struct FuelLineView: View {
 
             func draw(_ marks: [FuelLine.Mark], y: CGFloat) {
                 let texts = marks.map { mark in
-                    context.resolve(Text(mark.label).font(Theme.number(11, weight: .regular)).foregroundStyle(Self.color(mark.kind)))
+                    context.resolve(Text(mark.label).font(Theme.fixedNumber(11, weight: .regular)).foregroundStyle(Self.color(mark.kind)))
                 }
                 let widths = texts.map { Double($0.measure(in: size).width) }
                 let edges = FuelLine.positions(marks.map { Double(x($0.value)) }, widths: widths, total: Double(size.width))

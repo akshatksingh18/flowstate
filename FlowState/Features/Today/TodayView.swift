@@ -106,7 +106,7 @@ struct TodayView: View {
     private var connectHealth: some View {
         Panel("Start here", footer: "Next, Apple asks what FlowState may read and save. Your health data stays on this phone.") {
             Text("FlowState gets your heart rate, sleep and workouts from Apple Health.")
-                .font(.system(size: 15))
+                .font(Theme.font(15))
                 .fixedSize(horizontal: false, vertical: true)
             Button {
                 connecting = true
@@ -115,7 +115,7 @@ struct TodayView: View {
                     connecting = false
                 }
             } label: {
-                Label("Connect Apple Health", systemImage: "heart").font(.system(size: 15, weight: .semibold))
+                Label("Connect Apple Health", systemImage: "heart").font(Theme.font(15, weight: .semibold))
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .background(Capsule().fill(Theme.accent.opacity(0.14)))
                     .contentShape(Capsule())
@@ -129,11 +129,11 @@ struct TodayView: View {
 
     private func sentence(_ sentence: TodaySentence) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(sentence.title).font(.system(size: 21, weight: .semibold))
+            Text(sentence.title).font(Theme.font(21, weight: .semibold))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             if let detail = sentence.detail {
-                Text(detail).font(.system(size: 15)).foregroundStyle(Theme.text2)
+                Text(detail).font(Theme.font(15)).foregroundStyle(Theme.text2)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -148,8 +148,8 @@ struct TodayView: View {
                         VStack(spacing: 6) {
                             ScoreRing(fraction: score.fraction, color: Theme.color(score.tone), size: 90, text: score.text, sub: score.unit,
                                       name: score.kind.rawValue)
-                            Text(score.kind.rawValue).font(.system(size: 14, weight: .semibold))
-                            Text(score.sub).font(.system(size: 11.5)).foregroundStyle(Theme.text2)
+                            Text(score.kind.rawValue).font(Theme.font(14, weight: .semibold))
+                            Text(score.sub).font(Theme.font(11.5)).foregroundStyle(Theme.text2)
                                 .multilineTextAlignment(.center).lineLimit(2)
                         }
                         .frame(maxWidth: .infinity)
@@ -159,6 +159,7 @@ struct TodayView: View {
                     .accessibilityHint("Opens \(score.kind.rawValue)")
                 }
             }
+            .dynamicTypeSize(...TextSize.largestInTables)
         }
     }
 
@@ -172,12 +173,12 @@ struct TodayView: View {
 
     private func nextPanel(_ next: TodayNext) -> some View {
         Panel("Next") {
-            Text(next.split.name).font(.system(size: 20, weight: .semibold))
-            Text(next.detail).font(.system(size: 13.5)).foregroundStyle(Theme.text2)
+            Text(next.split.name).font(Theme.font(20, weight: .semibold))
+            Text(next.detail).font(Theme.font(13.5)).foregroundStyle(Theme.text2)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 2)
             Button { start(next.split) } label: {
-                Text("Start session").font(.system(size: 16, weight: .semibold))
+                Text("Start session").font(Theme.font(16, weight: .semibold))
                     .frame(maxWidth: .infinity, minHeight: 48)
                     .background(Capsule().fill(Theme.accent))
                     .contentShape(Capsule())
@@ -207,23 +208,23 @@ struct TodayView: View {
                         : Text(part.text).foregroundStyle(Theme.text2)
                     return Text("\(text)\(piece)")
                 }
-                .font(.system(size: 17))
+                .font(Theme.font(17))
                 .fixedSize(horizontal: false, vertical: true)
                 if food.goal?.energy == nil && model.isToday {
-                    Text("Set a daily goal on the Food tab.").font(.system(size: 12.5)).foregroundStyle(Theme.text2).padding(.top, 2)
+                    Text("Set a daily goal on the Food tab.").font(Theme.font(12.5)).foregroundStyle(Theme.text2).padding(.top, 2)
                 }
             } else {
                 Text(model.isToday ? "Nothing logged yet today. Log what you eat and your calories and protein add up here."
                      : "No food logged this day.")
-                    .font(.system(size: 14)).foregroundStyle(Theme.text2)
+                    .font(Theme.font(14)).foregroundStyle(Theme.text2)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let line { FuelLineView(line: line).padding(.top, 12) }
             if model.isToday, let bank = FoodToday.bankLine(food, units: units) {
-                Text(bank).font(.system(size: 13)).foregroundStyle(Theme.text2).padding(.top, 8)
+                Text(bank).font(Theme.font(13)).foregroundStyle(Theme.text2).padding(.top, 8)
             }
             Button { addingFood = true } label: {
-                Label("Log food", systemImage: "plus").font(.system(size: 15, weight: .semibold))
+                Label("Log food", systemImage: "plus").font(Theme.font(15, weight: .semibold))
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .background(Capsule().fill(Theme.accent.opacity(0.14)))
                     .contentShape(Capsule())
@@ -245,7 +246,7 @@ struct TodayView: View {
             Panel(flush: true) {
                 RowView(item: RowItem(
                     "This week", sub: text,
-                    viz: AnyView(Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text2))
+                    viz: AnyView(Image(systemName: "chevron.right").font(Theme.font(13, weight: .semibold)).foregroundStyle(Theme.text2))
                 ))
                 .contentShape(Rectangle())
             }
@@ -264,7 +265,7 @@ struct TodayView: View {
         } else if model.isToday {
             Panel("From your Watch") {
                 Text("Nothing from your Watch today yet. Wear it and your readings show up here.")
-                    .font(.system(size: 14)).foregroundStyle(Theme.text2)
+                    .font(Theme.font(14)).foregroundStyle(Theme.text2)
             }
         }
     }

@@ -86,6 +86,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Owned data the screens read (preferences, food diary and bank, weight, body tracking, Trends' inputs); the week's first day, sleep target, bank spread, units, the Health write switches; export and restore from Settings | `App/ScreenData.swift`, `Store/Preferences.swift`, `Store/Units.swift` |
 | Colours, type, panels, rings, meters, charts, number and time wording, vibrations | `Features/Design/` (`Theme`, `Tone`, `Panel`, `Ring`, `Charts`, `Format`, `Haptics`) |
 | What each page's explanation says, and the line and sheet that show it | `Features/Design/` (`HowItWorks`, `HowLink`) |
+| Text that follows the phone's text size, and rows that stack at large sizes | `Features/Design/TextSize.swift` |
 | The day control and its month; the usual range and the chart that shows it | `Features/Design/` (`DayControl`, `MonthGrid`; `UsualRange`, `UsualChart`) |
 | Tabs, the lift session above the tab bar, which page a tab tap shows | `Features/Root/` (`RootView`, `AppTab`, `SessionAccessory`, `TabPages`) |
 | A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Recovery, Strain, Sleep with `SleepTimeline`, Food, Body, Trends; Train holds the Workouts/Lifts switch, `TrainView`, and Workouts with its detail page and `RecentWorkouts`, the last seven days) |

@@ -82,7 +82,7 @@ struct TrendsView: View {
         let summary = model.summary(metric, range)
         Panel(metric.rawValue, footer: model.footer(summary)) {
             if summary.values.isEmpty {
-                Text(model.empty(metric, range)).font(.system(size: 14)).foregroundStyle(Theme.text2)
+                Text(model.empty(metric, range)).font(Theme.font(14)).foregroundStyle(Theme.text2)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 headline(model, summary)
@@ -109,7 +109,7 @@ struct TrendsView: View {
         let others = group.metrics.filter { $0 != metric }
         Panel("Also \(group.rawValue.lowercased())", flush: !others.isEmpty) {
             if others.isEmpty {
-                Text("Nothing else here yet.").font(.system(size: 14)).foregroundStyle(Theme.text2)
+                Text("Nothing else here yet.").font(Theme.font(14)).foregroundStyle(Theme.text2)
             }
             ForEach(others.indices, id: \.self) { index in
                 if index > 0 { Rectangle().fill(Theme.line).frame(height: 1) }
@@ -143,7 +143,7 @@ struct TrendsView: View {
                         pick(item.metrics.first ?? .hrv)
                     } label: {
                         Text(item.rawValue)
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(Theme.font(14, weight: .semibold))
                             .padding(.horizontal, 16)
                             .frame(minHeight: 44)
                             .background(Capsule().fill(item == group ? Theme.accent.opacity(0.22) : Theme.surfaceHigh))

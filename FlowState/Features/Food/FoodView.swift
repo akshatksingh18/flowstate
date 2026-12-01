@@ -26,6 +26,7 @@ struct FoodView: View {
     let data: ScreenData
     @Binding var path: NavigationPath
 
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.tabStarts) private var starts
     /// Nil is today.
     @State private var chosenDay: Day?
@@ -142,7 +143,7 @@ struct FoodView: View {
             Panel("Protein left for dinner") {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(Format.number(dinner.protein)).font(Theme.number(26, weight: .bold))
-                    Text("g protein · \(units.energyText(dinner.kcal)) \(units.energyName) left").font(.system(size: 13)).foregroundStyle(Theme.text2)
+                    Text("g protein · \(units.energyText(dinner.kcal)) \(units.energyName) left").font(Theme.font(13)).foregroundStyle(Theme.text2)
                 }
                 .padding(.bottom, 8)
                 ForEach(dinner.options.indices, id: \.self) { index in
@@ -165,7 +166,7 @@ struct FoodView: View {
     }
 
     private var addButtons: some View {
-        HStack(spacing: 8) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: typeSize.isAccessibilitySize ? 2 : 4), spacing: 8) {
             addButton("Scan", "barcode.viewfinder", .scan)
             addButton("Search", "magnifyingglass", .search)
             addButton("My foods", "fork.knife", .myFoods)
@@ -176,8 +177,8 @@ struct FoodView: View {
     private func addButton(_ title: String, _ symbol: String, _ start: FoodAddView.Start) -> some View {
         Button { adding = Adding(start: start) } label: {
             VStack(spacing: 6) {
-                Image(systemName: symbol).font(.system(size: 18)).frame(height: 22)
-                Text(title).font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                Image(systemName: symbol).font(Theme.font(18)).frame(minHeight: 22)
+                Text(title).font(Theme.font(12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
@@ -193,15 +194,18 @@ struct FoodView: View {
     private func mealPanel(_ meal: FoodModel.Meal) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 0) {
-                Text(meal.title).font(.system(size: 17, weight: .semibold)).accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 8)
-                if meal.kcal > 0 {
-                    Text("\(units.energyText(meal.kcal)) \(units.energyName)").font(.caption).foregroundStyle(Theme.text2)
-                        .padding(.trailing, 6)
+                SideBySide(spacing: 0) {
+                    Text(meal.title).font(Theme.font(17, weight: .semibold)).accessibilityAddTraits(.isHeader)
+                    SideGap()
+                    if meal.kcal > 0 {
+                        Text("\(units.energyText(meal.kcal)) \(units.energyName)").font(.caption).foregroundStyle(Theme.text2)
+                            .padding(.trailing, 6)
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 if !meal.lines.isEmpty || past[meal.slot]?.isEmpty == false { mealMenu(meal) }
                 Button { add(to: meal) } label: {
-                    Image(systemName: "plus.circle.fill").font(.system(size: 24)).symbolRenderingMode(.hierarchical)
+                    Image(systemName: "plus.circle.fill").font(Theme.font(24)).symbolRenderingMode(.hierarchical)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
@@ -213,7 +217,7 @@ struct FoodView: View {
             Panel(flush: true) {
                 if meal.lines.isEmpty {
                     Button { add(to: meal) } label: {
-                        Text(FoodModel.addLabel(meal.slot)).font(.system(size: 15)).foregroundStyle(Theme.text2)
+                        Text(FoodModel.addLabel(meal.slot)).font(Theme.font(15)).foregroundStyle(Theme.text2)
                             .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
                             .contentShape(Rectangle())
                     }
@@ -267,7 +271,7 @@ struct FoodView: View {
                 }
             }
         } label: {
-            Image(systemName: "ellipsis").font(.system(size: 16, weight: .semibold))
+            Image(systemName: "ellipsis").font(Theme.font(16, weight: .semibold))
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
@@ -277,7 +281,7 @@ struct FoodView: View {
 
     private func top(_ model: FoodModel) -> some View {
         let left = model.goal.map { $0 - model.eaten }
-        return HStack(spacing: 16) {
+        return SideBySide(spacing: 16, from: .xxLarge) {
             ScoreRing(fraction: model.goal.map { $0 > 0 ? model.eaten / $0 : 0 } ?? 0, color: Theme.food, size: 104,
                       text: units.energyText(left.map { abs($0) } ?? model.eaten),
                       sub: "\(units.energyName) \(left.map { $0 >= 0 ? "left" : "over" } ?? "eaten")")
@@ -286,7 +290,7 @@ struct FoodView: View {
                     let macro = model.macros[index]
                     GridRow {
                         VStack(alignment: .leading, spacing: 0) {
-                            Text(macro.name).font(.system(size: 13))
+                            Text(macro.name).font(Theme.font(13))
                             Text("\(Format.number(macro.eaten))\(macro.goal.map { " / \(Format.number($0))" } ?? "") g")
                                 .font(Theme.number(11.5, weight: .regular)).foregroundStyle(Theme.text2)
                         }
@@ -299,12 +303,12 @@ struct FoodView: View {
 
     private func bank(_ bank: FoodModel.Bank) -> some View {
         Panel("This week's calories", trailing: bank.range) {
-            HStack(alignment: .firstTextBaseline) {
+            SideBySide(alignment: .firstTextBaseline) {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(units.energyText(bank.weekLeft)).font(Theme.number(26, weight: .bold))
-                    Text("\(units.energyName) left this week").font(.system(size: 13)).foregroundStyle(Theme.text2)
+                    Text("\(units.energyName) left this week").font(Theme.font(13)).foregroundStyle(Theme.text2)
                 }
-                Spacer()
+                SideGap()
                 Text(FoodModel.bankText(bank.banked, units: units)).font(.caption).foregroundStyle(Theme.text2)
             }
             weekChart(bank).padding(.vertical, 10)

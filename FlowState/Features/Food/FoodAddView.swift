@@ -166,7 +166,7 @@ struct FoodAddView: View {
                     .accessibilityLabel("Clear the search")
                 }
                 Button { scanning = true } label: {
-                    Image(systemName: "barcode.viewfinder").font(.system(size: 20)).foregroundStyle(Theme.accent)
+                    Image(systemName: "barcode.viewfinder").font(Theme.font(20)).foregroundStyle(Theme.accent)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
@@ -292,9 +292,9 @@ struct FoodAddView: View {
     private func addMark(_ times: Int) -> some View {
         switch times {
         case 0:
-            Image(systemName: "plus.circle.fill").font(.system(size: 26)).symbolRenderingMode(.hierarchical).foregroundStyle(Theme.accent)
+            Image(systemName: "plus.circle.fill").font(Theme.font(26)).symbolRenderingMode(.hierarchical).foregroundStyle(Theme.accent)
         case 1:
-            Image(systemName: "checkmark.circle.fill").font(.system(size: 26)).foregroundStyle(Theme.accent)
+            Image(systemName: "checkmark.circle.fill").font(Theme.font(26)).foregroundStyle(Theme.accent)
         default:
             Text("×\(times)").font(Theme.number(15, weight: .bold)).foregroundStyle(Theme.page)
                 .frame(minWidth: 28, minHeight: 28)
@@ -307,10 +307,10 @@ struct FoodAddView: View {
     private var addedBar: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(FoodModel.addedLine(added, units: data.preferences.units)).font(.system(size: 15, weight: .semibold))
+                Text(FoodModel.addedLine(added, units: data.preferences.units)).font(Theme.font(15, weight: .semibold))
                 if let line = FoodModel.leftLine(kcal: left.kcal, protein: left.protein, added: added.nutrients, isToday: day == Day(.now),
                                                  units: data.preferences.units) {
-                    Text(line).font(.system(size: 13)).foregroundStyle(Theme.text2)
+                    Text(line).font(Theme.font(13)).foregroundStyle(Theme.text2)
                 }
             }
             .accessibilityElement(children: .combine)

@@ -11,6 +11,7 @@ struct WorkoutDetailView: View {
     let data: ScreenData
     let ref: WorkoutRef
 
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var model: WorkoutDetailModel?
     @State private var error: String?
 
@@ -55,11 +56,11 @@ struct WorkoutDetailView: View {
         Panel {
             VStack(alignment: .leading, spacing: 14) {
                 if model.route.count >= 2 { RouteView(points: model.route).frame(height: 160) }
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .leading), count: 3), alignment: .leading, spacing: 12) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .leading), count: typeSize.isAccessibilitySize ? 2 : 3), alignment: .leading, spacing: 12) {
                     ForEach(model.stats.indices, id: \.self) { index in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(model.stats[index].value).font(Theme.number(17))
-                            Text(model.stats[index].label).font(.system(size: 11.5)).foregroundStyle(Theme.text2)
+                            Text(model.stats[index].label).font(Theme.font(11.5)).foregroundStyle(Theme.text2)
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -82,23 +83,10 @@ struct WorkoutDetailView: View {
         Panel("Heart-rate zones", trailing: WorkoutDetailModel.mostTime(zones)) {
             VStack(spacing: 12) {
                 ForEach(zones, id: \.number) { zone in
-                    let color = Theme.zones[(zone.number - 1) % Theme.zones.count]
-                    HStack(spacing: 10) {
-                        Text("\(zone.number)").font(Theme.number(13, weight: .bold)).foregroundStyle(.black)
-                            .frame(width: 24, height: 24)
-                            .background(Circle().fill(color))
-                        Text(zone.name).font(.system(size: 14)).frame(width: 58, alignment: .leading)
-                        GeometryReader { geometry in
-                            MeterBar(fraction: zone.share, color: color, width: geometry.size.width, height: 10)
-                        }
-                        .frame(height: 10)
-                        Text(zone.time).font(Theme.number(13)).foregroundStyle(zone.seconds > 0 ? Theme.text : Theme.text2)
-                            .frame(width: 66, alignment: .trailing)
-                    }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Zone \(zone.number), \(zone.name), \(zone.time)")
+                    ZoneRow(zone: zone)
                 }
             }
+            .dynamicTypeSize(...TextSize.largestInTables)
         }
     }
 
@@ -117,6 +105,32 @@ struct WorkoutDetailView: View {
                 if index < model.splits.count - 1 { Rectangle().fill(Theme.line).frame(height: 1) }
             }
         }
+    }
+}
+
+/// One zone: its number on its colour, its word, its share and its time.
+private struct ZoneRow: View {
+    let zone: WorkoutDetailModel.Zone
+
+    @ScaledMetric(relativeTo: .subheadline) private var nameWidth: CGFloat = 58
+    @ScaledMetric(relativeTo: .footnote) private var timeWidth: CGFloat = 66
+
+    var body: some View {
+        let color = Theme.zones[(zone.number - 1) % Theme.zones.count]
+        HStack(spacing: 10) {
+            Text("\(zone.number)").font(Theme.fixedNumber(13, weight: .bold)).foregroundStyle(.black)
+                .frame(width: 24, height: 24)
+                .background(Circle().fill(color))
+            Text(zone.name).font(Theme.font(14)).frame(width: nameWidth, alignment: .leading)
+            GeometryReader { geometry in
+                MeterBar(fraction: zone.share, color: color, width: geometry.size.width, height: 10)
+            }
+            .frame(height: 10)
+            Text(zone.time).font(Theme.number(13)).foregroundStyle(zone.seconds > 0 ? Theme.text : Theme.text2)
+                .frame(width: timeWidth, alignment: .trailing)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Zone \(zone.number), \(zone.name), \(zone.time)")
     }
 }
 

@@ -14,6 +14,9 @@ The accepted look and how the shared screens behave. Each feature's own rules ar
 - **Colour mesh background:** soft emerald and periwinkle washes, Akshat's pick and the one
   exception to the no-gradient rule; everything else is flat.
 - **Type:** SF Pro for text; SF Mono with tabular figures for numbers and page titles.
+- **Text size:** text follows the phone's setting up to about twice the standard size (`TextSize`).
+  Rows stack at accessibility sizes; tables and rows of rings stop growing earlier. Rings, chart labels and
+  page titles keep their size.
 - **Tab bar:** Apple's, always expanded: Today · Train (a Workouts/Lifts switch) · Food · Body ·
   Trends. A tap always shows a tab's main page. A running lift session sits above it with its rest
   or minutes, except on its own page; that needs iOS 26.1 (`isEnabled`), before it the session is

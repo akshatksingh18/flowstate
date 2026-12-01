@@ -19,11 +19,11 @@ struct Panel<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if title != nil || trailing != nil {
-                HStack(alignment: .firstTextBaseline) {
+                SideBySide(alignment: .firstTextBaseline) {
                     if let title {
-                        Text(title).font(.system(size: 17, weight: .semibold)).accessibilityAddTraits(.isHeader)
+                        Text(title).font(Theme.font(17, weight: .semibold)).accessibilityAddTraits(.isHeader)
                     }
-                    Spacer(minLength: 8)
+                    SideGap()
                     if let trailing { Text(trailing).font(.caption).foregroundStyle(Theme.text2) }
                 }
                 .padding(.horizontal, 4)
@@ -105,11 +105,11 @@ struct RowView: View {
     let item: RowItem
 
     var body: some View {
-        HStack(spacing: 12) {
+        SideBySide(spacing: 12) {
             VStack(alignment: .leading, spacing: 1) {
-                Text(item.label).font(.system(size: 15, weight: item.emphasised ? .semibold : .regular))
+                Text(item.label).font(Theme.font(15, weight: item.emphasised ? .semibold : .regular))
                 if let sub = item.sub {
-                    Text(sub).font(.system(size: 12.5)).foregroundStyle(Theme.text2)
+                    Text(sub).font(Theme.font(12.5)).foregroundStyle(Theme.text2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -118,7 +118,7 @@ struct RowView: View {
             if item.value != nil || item.unit != nil {
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
                     if let value = item.value { Text(value).font(Theme.number(15)).foregroundStyle(item.color ?? Theme.text) }
-                    if let unit = item.unit { Text(unit).font(.system(size: 12)).foregroundStyle(Theme.text2) }
+                    if let unit = item.unit { Text(unit).font(Theme.font(12)).foregroundStyle(Theme.text2) }
                 }
                 .lineLimit(1)
                 .fixedSize()
@@ -149,12 +149,12 @@ struct HeroPanel: View {
             VStack(spacing: 10) {
                 ScoreRing(fraction: fraction, color: Theme.color(tone), size: 150, text: text, sub: unit, name: name)
                 if let tag {
-                    Text(tag).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.color(tone))
+                    Text(tag).font(Theme.font(13, weight: .semibold)).foregroundStyle(Theme.color(tone))
                         .padding(.horizontal, 10).padding(.vertical, 4)
                         .background(Capsule().fill(Theme.color(tone).opacity(0.14)))
                 }
-                Text(title).font(.system(size: 17, weight: .semibold)).multilineTextAlignment(.center)
-                Text(sub).font(.system(size: 13.5)).foregroundStyle(Theme.text2).multilineTextAlignment(.center)
+                Text(title).font(Theme.font(17, weight: .semibold)).multilineTextAlignment(.center)
+                Text(sub).font(Theme.font(13.5)).foregroundStyle(Theme.text2).multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity)

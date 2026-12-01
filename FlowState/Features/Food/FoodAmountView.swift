@@ -62,8 +62,8 @@ struct FoodAmountView: View {
                                 focused = false
                             } label: {
                                 VStack(spacing: 1) {
-                                    Text(pick.label).font(.system(size: 12, weight: .semibold))
-                                    Text(FoodModel.amount(pick.amount, unit)).font(.system(size: 11)).foregroundStyle(Theme.text2)
+                                    Text(pick.label).font(Theme.font(12, weight: .semibold))
+                                    Text(FoodModel.amount(pick.amount, unit)).font(Theme.font(11)).foregroundStyle(Theme.text2)
                                 }
                                 .frame(maxWidth: .infinity)
                             }
@@ -99,7 +99,7 @@ struct FoodAmountView: View {
 
             Section {
                 Button(action: save) {
-                    Text(isEditing ? "Save" : FoodModel.addTitle(slot)).font(.system(size: 16, weight: .semibold)).frame(maxWidth: .infinity)
+                    Text(isEditing ? "Save" : FoodModel.addTitle(slot)).font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity)
                 }
                 .disabled(amount == nil)
                 if isEditing {

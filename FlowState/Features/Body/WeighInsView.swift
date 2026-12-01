@@ -56,7 +56,7 @@ struct WeighInsView: View {
         }
         .sheet(item: $correcting) { reading in
             WeighInView(data: data, last: nil, correcting: reading) { correcting = nil }
-                .presentationDetents([.medium])
+                .presentationDetents([.medium, .large])
         }
     }
 }

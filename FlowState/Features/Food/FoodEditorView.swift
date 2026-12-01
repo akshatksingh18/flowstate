@@ -47,10 +47,10 @@ struct FoodEditorView: View {
             if let banner {
                 Section {
                     HStack {
-                        Text(banner.title).font(.system(size: 15, weight: .semibold))
+                        Text(banner.title).font(Theme.font(15, weight: .semibold))
                         Spacer()
                         if banner.check {
-                            Text("check").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.page)
+                            Text("check").font(Theme.font(12, weight: .semibold)).foregroundStyle(Theme.page)
                                 .padding(.horizontal, 8).padding(.vertical, 3)
                                 .background(Capsule().fill(Theme.yellow))
                         }
@@ -82,7 +82,7 @@ struct FoodEditorView: View {
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                             .font(Theme.number(15, weight: .regular))
-                        Text(field.0 == .energy ? units.energyName : "g").foregroundStyle(Theme.text2).frame(width: 34, alignment: .leading)
+                        Text(field.0 == .energy ? units.energyName : "g").foregroundStyle(Theme.text2).frame(minWidth: 34, alignment: .leading)
                     }
                 }
             } header: {
@@ -100,7 +100,7 @@ struct FoodEditorView: View {
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.trailing)
                     Text(unit == .piece ? "pieces" : unit == .gram ? "g" : "ml").foregroundStyle(Theme.text2)
-                        .frame(width: 44, alignment: .leading)
+                        .frame(minWidth: 44, alignment: .leading)
                 }
                 TextField("Label, like \u{201C}2 biscuits\u{201D}", text: $servingLabel)
             } header: {
@@ -118,7 +118,7 @@ struct FoodEditorView: View {
 
             Section {
                 Button(action: save) {
-                    Text("Save food").font(.system(size: 16, weight: .semibold)).frame(maxWidth: .infinity)
+                    Text("Save food").font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity)
                 }
             } footer: {
                 if tried, !problems.isEmpty {

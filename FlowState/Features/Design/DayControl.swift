@@ -17,8 +17,8 @@ struct DayControl: View {
             Spacer(minLength: 4)
             Button { choosing = true } label: {
                 HStack(spacing: 6) {
-                    Text(Format.dayTitle(day, today: today)).font(.system(size: 15, weight: .semibold))
-                    Image(systemName: "chevron.down").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.text2)
+                    Text(Format.dayTitle(day, today: today)).font(Theme.font(15, weight: .semibold))
+                    Image(systemName: "chevron.down").font(Theme.font(11, weight: .semibold)).foregroundStyle(Theme.text2)
                 }
                 .frame(minWidth: 120, minHeight: 44)
                 .contentShape(Rectangle())
@@ -71,7 +71,7 @@ private struct MonthView: View {
                 HStack {
                     month("chevron.left", name: "Previous month") { shown = grid.first.adding(days: -1) }
                     Spacer()
-                    Text(grid.title).font(.system(size: 17, weight: .semibold)).accessibilityAddTraits(.isHeader)
+                    Text(grid.title).font(Theme.font(17, weight: .semibold)).accessibilityAddTraits(.isHeader)
                     Spacer()
                     month("chevron.right", name: "Next month") { shown = grid.last.adding(days: 1) }
                         .disabled(grid.last >= today)
@@ -80,7 +80,7 @@ private struct MonthView: View {
                 Grid(horizontalSpacing: 0, verticalSpacing: 2) {
                     GridRow {
                         ForEach(grid.letters.indices, id: \.self) { index in
-                            Text(grid.letters[index]).font(.system(size: 12)).foregroundStyle(Theme.text2)
+                            Text(grid.letters[index]).font(Theme.font(12)).foregroundStyle(Theme.text2)
                                 .frame(maxWidth: .infinity)
                         }
                     }
@@ -93,6 +93,7 @@ private struct MonthView: View {
                         }
                     }
                 }
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 Text("A dot is that day's Recovery. No dot: no data.").font(.caption).foregroundStyle(Theme.text2)
                 Spacer(minLength: 0)
             }

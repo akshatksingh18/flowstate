@@ -67,7 +67,7 @@ struct PhotoCompareView: View {
                 }
             }
             .aspectRatio(3 / 4, contentMode: .fit)
-            Text(caption(day)).font(.system(size: 12.5)).foregroundStyle(Theme.text2).lineLimit(1).minimumScaleFactor(0.8)
+            Text(caption(day)).font(Theme.font(12.5)).foregroundStyle(Theme.text2).lineLimit(1).minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity)
     }
@@ -82,7 +82,7 @@ struct PhotoCompareView: View {
 
     private func datePicker(_ title: String, _ selection: Binding<Day?>) -> some View {
         HStack {
-            Text(title).font(.system(size: 15))
+            Text(title).font(Theme.font(15))
             Spacer()
             Picker(title, selection: selection) {
                 ForEach(days, id: \.self) { Text(Format.shortDate($0)).tag(Optional($0)) }

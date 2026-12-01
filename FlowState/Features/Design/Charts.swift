@@ -80,7 +80,7 @@ struct FlowLegend: View {
             ForEach(items.indices, id: \.self) { index in
                 HStack(spacing: 6) {
                     Circle().fill(items[index].0).frame(width: 8, height: 8)
-                    Text(items[index].1).font(.system(size: 12.5)).foregroundStyle(Theme.text2)
+                    Text(items[index].1).font(Theme.font(12.5)).foregroundStyle(Theme.text2)
                 }
             }
         }

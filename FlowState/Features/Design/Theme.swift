@@ -31,8 +31,18 @@ enum Theme {
     static let corner: CGFloat = 26
     static let gutter: CGFloat = 16
 
-    /// Numbers and titles: the monospaced system face with tabular digits.
+    /// Reading text: `size` points at the standard text size, following the phone's.
+    static func font(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
+        TextSize.font(size, weight: weight, design: .default)
+    }
+
+    /// Numbers and titles: the monospaced system face with tabular digits, following the phone's size.
     static func number(_ size: CGFloat, weight: Font.Weight = .semibold) -> Font {
+        TextSize.font(size, weight: weight, design: .monospaced).monospacedDigit()
+    }
+
+    /// A number inside a fixed shape or drawn at a fixed place.
+    static func fixedNumber(_ size: CGFloat, weight: Font.Weight = .semibold) -> Font {
         .system(size: size, weight: weight, design: .monospaced).monospacedDigit()
     }
 

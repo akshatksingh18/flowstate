@@ -46,7 +46,7 @@ struct WorkoutsView: View {
         if model.weeks.isEmpty {
             Panel("Workouts") {
                 Text("No workouts yet. Runs, walks and other sessions recorded with Apple's Workout app appear here next time you open FlowState.")
-                    .font(.system(size: 14)).foregroundStyle(Theme.text2)
+                    .font(Theme.font(14)).foregroundStyle(Theme.text2)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -64,7 +64,7 @@ struct WorkoutsView: View {
                 HStack(spacing: 0) {
                     ForEach(recent.days, id: \.day) { mark in
                         VStack(spacing: 5) {
-                            Text(mark.label).font(.system(size: 11)).foregroundStyle(Theme.text2)
+                            Text(mark.label).font(Theme.font(11)).foregroundStyle(Theme.text2)
                             WorkoutSymbol(activity: mark.activity)
                         }
                         .frame(maxWidth: .infinity)
@@ -72,9 +72,10 @@ struct WorkoutsView: View {
                         .accessibilityLabel("\(mark.label), \(mark.activity.map { Format.activity($0) } ?? "no workout")")
                     }
                 }
+                .dynamicTypeSize(...TextSize.largestInTables)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(recent.headline).font(.system(size: 17, weight: .semibold))
-                    if let detail = recent.detail { Text(detail).font(.system(size: 13.5)).foregroundStyle(Theme.text2) }
+                    Text(recent.headline).font(Theme.font(17, weight: .semibold))
+                    if let detail = recent.detail { Text(detail).font(Theme.font(13.5)).foregroundStyle(Theme.text2) }
                 }
             }
         }
@@ -89,7 +90,7 @@ struct WorkoutsView: View {
                         WorkoutSymbol(activity: item.ref.activity)
                         RowView(item: RowItem(item.name, sub: item.sub, value: item.strain.map { Format.number($0, digits: 1) } ?? "—",
                                               unit: "strain"))
-                        Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.text2)
+                        Image(systemName: "chevron.right").font(Theme.font(12, weight: .semibold)).foregroundStyle(Theme.text2)
                     }
                     .contentShape(Rectangle())
                 }

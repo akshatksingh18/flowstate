@@ -92,7 +92,7 @@ struct BodyView: View {
         Panel("Weight, 12 weeks", trailing: "7-day average",
               footer: model.target.isEmpty ? nil : "Dashed: your goal.") {
             if model.dots.isEmpty {
-                Text("No weigh-ins in the last 12 weeks. Log your weight and the line starts here.").font(.system(size: 14)).foregroundStyle(Theme.text2)
+                Text("No weigh-ins in the last 12 weeks. Log your weight and the line starts here.").font(Theme.font(14)).foregroundStyle(Theme.text2)
             } else {
                 weightChart(model)
             }
@@ -100,10 +100,10 @@ struct BodyView: View {
                 Rectangle().fill(Theme.line).frame(height: 1).padding(.top, 12)
                 NavigationLink(value: Page.weighIns) {
                     HStack {
-                        Text("All weigh-ins").font(.system(size: 15))
+                        Text("All weigh-ins").font(Theme.font(15))
                         Spacer()
                         Text("\(records.readings.count)").font(Theme.number(14, weight: .regular)).foregroundStyle(Theme.text2)
-                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text2)
+                        Image(systemName: "chevron.right").font(Theme.font(13, weight: .semibold)).foregroundStyle(Theme.text2)
                     }
                     .padding(.top, 12)
                     .frame(minHeight: 44)
@@ -122,7 +122,7 @@ struct BodyView: View {
 
         Panel("Does your food log match the scale?", flush: !model.scale.isEmpty) {
             if model.scale.isEmpty {
-                Text("Log food on seven days and this compares what you ate with what the scale says.").font(.system(size: 14)).foregroundStyle(Theme.text2)
+                Text("Log food on seven days and this compares what you ate with what the scale says.").font(Theme.font(14)).foregroundStyle(Theme.text2)
             }
             ForEach(model.scale.indices, id: \.self) { index in
                 if index > 0 { Rectangle().fill(Theme.line).frame(height: 1) }
@@ -140,22 +140,22 @@ struct BodyView: View {
                     if let hero = model.hero {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
                             Text(hero.value).font(Theme.number(52, weight: .bold))
-                            Text(model.unit.rawValue).font(.system(size: 17)).foregroundStyle(Theme.text2)
+                            Text(model.unit.rawValue).font(Theme.font(17)).foregroundStyle(Theme.text2)
                         }
                         Text(hero.caption).font(.caption).foregroundStyle(Theme.text2)
-                        Text(hero.trend).font(.system(size: 15, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
-                        Text(hero.detail).font(.system(size: 13.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
+                        Text(hero.trend).font(Theme.font(15, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
+                        Text(hero.detail).font(Theme.font(13.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
                     } else {
-                        Text("No weigh-ins yet").font(.system(size: 20, weight: .semibold))
+                        Text("No weigh-ins yet").font(Theme.font(20, weight: .semibold))
                         Text("Weigh yourself in the morning, any day you like. FlowState follows your average, not single days.")
-                            .font(.system(size: 13.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
+                            .font(Theme.font(13.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Spacer(minLength: 8)
             }
             Button { sheet = .weigh } label: {
                 Label(model.hero == nil ? "Log your first weigh-in" : "Log weight", systemImage: "plus")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(Theme.font(16, weight: .semibold))
                     .frame(maxWidth: .infinity, minHeight: 50)
                     .background(Capsule().fill(Theme.accent))
                     .contentShape(Capsule())
@@ -229,7 +229,7 @@ struct BodyView: View {
                     HStack(spacing: 12) {
                         RowView(item: RowItem("No change: \(model.unchanged.count)", sub: model.unchangedNames))
                         Image(systemName: showsUnchanged ? "chevron.up" : "chevron.down")
-                            .font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text2)
+                            .font(Theme.font(13, weight: .semibold)).foregroundStyle(Theme.text2)
                     }
                     .contentShape(Rectangle())
                 }
@@ -241,7 +241,7 @@ struct BodyView: View {
                 }
             }
             Button { sheet = .tape } label: {
-                Label("Add measurements", systemImage: "ruler").font(.system(size: 15, weight: .semibold))
+                Label("Add measurements", systemImage: "ruler").font(Theme.font(15, weight: .semibold))
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .contentShape(Rectangle())
             }
@@ -263,7 +263,7 @@ struct BodyView: View {
                   : "Only FlowState keeps them; they never go to your photo library. Hold a photo to delete it.") {
             if model.photoSets.isEmpty {
                 Text("Take front, side and back. Next time, your last photo shows faintly so you can line up the same way.")
-                    .font(.system(size: 14)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
+                    .font(Theme.font(14)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, 12)
             }
             ForEach(model.photoSets, id: \.day) { set in
@@ -273,7 +273,7 @@ struct BodyView: View {
                         PhotoThumbnail(photo: photo)
                             .aspectRatio(3 / 4, contentMode: .fit)
                             .overlay(alignment: .bottomLeading) {
-                                Text(photo.pose.name).font(.system(size: 11, weight: .semibold))
+                                Text(photo.pose.name).font(Theme.font(11, weight: .semibold))
                                     .padding(.horizontal, 6).padding(.vertical, 3)
                                     .background(Capsule().fill(.black.opacity(0.55)))
                                     .padding(6)
@@ -294,7 +294,7 @@ struct BodyView: View {
 
     private func photoButton(_ title: String, _ symbol: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(title, systemImage: symbol).font(.system(size: 14, weight: .semibold))
+            Label(title, systemImage: symbol).font(Theme.font(14, weight: .semibold))
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(Capsule().fill(Theme.surfaceHigh))
                 .contentShape(Capsule())

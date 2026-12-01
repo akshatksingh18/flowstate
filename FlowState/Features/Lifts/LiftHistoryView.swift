@@ -20,7 +20,7 @@ struct LiftHistoryView: View {
                         ForEach(session.exercise.sets.indices, id: \.self) { number in
                             let set = session.exercise.sets[number]
                             HStack(spacing: 12) {
-                                Text("\(number + 1)").foregroundStyle(Theme.text2).frame(width: 24, alignment: .leading)
+                                Text("\(number + 1)").foregroundStyle(Theme.text2).frame(minWidth: 24, alignment: .leading)
                                 Text(LiftText.set(set, mode: exercise.loadMode))
                                 Spacer(minLength: 8)
                                 if set.id == session.best.id {

@@ -61,16 +61,17 @@ struct StrainView: View {
                 let top = max(load.thisWeek, load.usual)
                 Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 8) {
                     GridRow {
-                        Text("This week").font(.system(size: 13))
+                        Text("This week").font(Theme.font(13))
                         MeterBar(fraction: load.thisWeek / top, color: Theme.strain, width: 150, height: 8)
                         Text("\(Format.number(load.ratio * 100))%").font(Theme.number(13))
                     }
                     GridRow {
-                        Text("Usual week").font(.system(size: 13))
+                        Text("Usual week").font(Theme.font(13))
                         MeterBar(fraction: load.usual / top, color: Theme.text2, width: 150, height: 8)
-                        Text("\(load.weeks)-week average").font(.system(size: 12)).foregroundStyle(Theme.text2)
+                        Text("\(load.weeks)-week average").font(Theme.font(12)).foregroundStyle(Theme.text2)
                     }
                 }
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
             }
         }
 

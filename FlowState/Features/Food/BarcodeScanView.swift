@@ -17,7 +17,7 @@ struct BarcodeScanView: View {
             ZStack {
                 Theme.page.ignoresSafeArea()
                 if let unavailable {
-                    Text(unavailable).font(.system(size: 15)).foregroundStyle(Theme.text2).multilineTextAlignment(.center).padding(32)
+                    Text(unavailable).font(Theme.font(15)).foregroundStyle(Theme.text2).multilineTextAlignment(.center).padding(32)
                 } else {
                     CameraScanner(onCode: onCode, onFailure: { failure = $0 }).ignoresSafeArea()
                 }
@@ -26,7 +26,7 @@ struct BarcodeScanView: View {
                 VStack(spacing: 10) {
                     if let failure { Text(failure).font(.caption).foregroundStyle(Theme.red) }
                     Button(action: onType) {
-                        Text("Type it in instead").font(.system(size: 16, weight: .semibold)).frame(maxWidth: .infinity).padding(.vertical, 6)
+                        Text("Type it in instead").font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity).padding(.vertical, 6)
                     }
                     .buttonStyle(.borderedProminent)
                 }

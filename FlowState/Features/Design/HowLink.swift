@@ -10,9 +10,9 @@ struct HowLink: View {
         Panel(flush: true) {
             Button { isOpen = true } label: {
                 HStack {
-                    Text("How this works").font(.system(size: 15))
+                    Text("How this works").font(Theme.font(15))
                     Spacer()
-                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text2)
+                    Image(systemName: "chevron.right").font(Theme.font(13, weight: .semibold)).foregroundStyle(Theme.text2)
                 }
                 .frame(minHeight: 48)
                 .contentShape(Rectangle())
@@ -52,12 +52,12 @@ private struct HowSheet: View {
     private func part(_ part: HowItWorks.Part) -> some View {
         Panel(part.title) {
             VStack(alignment: .leading, spacing: 12) {
-                Text(part.text).font(.system(size: 15)).fixedSize(horizontal: false, vertical: true)
+                Text(part.text).font(Theme.font(15)).fixedSize(horizontal: false, vertical: true)
                 ForEach(part.rows.indices, id: \.self) { index in
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Text(part.rows[index].label).font(.system(size: 14))
-                        Spacer(minLength: 8)
-                        Text(part.rows[index].value).font(.system(size: 14)).foregroundStyle(Theme.text2)
+                    SideBySide(alignment: .firstTextBaseline, spacing: 12) {
+                        Text(part.rows[index].label).font(Theme.font(14))
+                        SideGap()
+                        Text(part.rows[index].value).font(Theme.font(14)).foregroundStyle(Theme.text2)
                             .multilineTextAlignment(.trailing)
                     }
                     .accessibilityElement(children: .combine)

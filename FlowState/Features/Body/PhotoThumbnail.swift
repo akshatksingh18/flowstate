@@ -15,7 +15,7 @@ struct PhotoThumbnail: View {
                 if let image {
                     Image(decorative: image, scale: 1).resizable().scaledToFill()
                 } else {
-                    Image(systemName: "person.fill").font(.system(size: 22)).foregroundStyle(Theme.text2)
+                    Image(systemName: "person.fill").font(Theme.font(22)).foregroundStyle(Theme.text2)
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: 10))

@@ -136,6 +136,18 @@ jobs:
           shot today-end-units -FlowStateTab today -FlowStateScroll end "${other[@]}"
           shot train-end-units -FlowStateTab train -FlowStateScroll end "${other[@]}"
           shot run-end-units -FlowStateTab train -FlowStatePage run -FlowStateScroll end "${other[@]}"
+          # Larger text: the phone's setting at its second accessibility size.
+          xcrun simctl ui "$DEVICE_ID" content_size accessibility-large
+          for tab in today train food body trends; do
+            shot "$tab-large" -FlowStateTab "$tab"
+            shot "$tab-large-end" -FlowStateTab "$tab" -FlowStateScroll end
+          done
+          shot lifts-large -FlowStateTab train -FlowStateTrain lifts
+          shot session-large -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session
+          for page in recovery sleep settings; do shot "$page-large" -FlowStateTab today -FlowStatePage "$page"; done
+          shot run-large-end -FlowStateTab train -FlowStatePage run -FlowStateScroll end
+          shot add-large -FlowStateTab food -FlowStatePage add-breakfast
+          xcrun simctl ui "$DEVICE_ID" content_size large
           ls -l "$out"
 
       - name: Upload the screenshots

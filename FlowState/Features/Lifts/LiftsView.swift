@@ -22,6 +22,7 @@ struct LiftsView: View {
         Group {
             if loaded, let active = lifts.active {
                 LiftSessionView(data: data, workout: active, lifts: lifts) { summary = $0 }
+                    .dynamicTypeSize(...TextSize.largestInTables)
             } else {
                 ScrollViewReader { proxy in
                     List {
@@ -80,13 +81,13 @@ struct LiftsView: View {
         if let next = LiftPlan.next(lifts.splits, finished: lifts.finished) {
             Section {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(next.name).font(.system(size: 20, weight: .semibold))
-                    Text(nextLine(next, now: now)).font(.system(size: 13.5)).foregroundStyle(Theme.text2)
-                    if let recovery = recoveryLine { recovery.font(.system(size: 13.5)).foregroundStyle(Theme.text2) }
+                    Text(next.name).font(Theme.font(20, weight: .semibold))
+                    Text(nextLine(next, now: now)).font(Theme.font(13.5)).foregroundStyle(Theme.text2)
+                    if let recovery = recoveryLine { recovery.font(Theme.font(13.5)).foregroundStyle(Theme.text2) }
                 }
                 .padding(.vertical, 4)
                 Button { start(next) } label: {
-                    Text("Start").font(.system(size: 16, weight: .semibold)).frame(maxWidth: .infinity)
+                    Text("Start").font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(Theme.accent)
@@ -112,7 +113,7 @@ struct LiftsView: View {
         } else {
             Section {
                 Text("Ready to lift? Start an empty session and add exercises as you go. Or make a split, your repeating list of workouts, and FlowState picks the next one for you.")
-                    .font(.system(size: 14)).foregroundStyle(Theme.text2)
+                    .font(Theme.font(14)).foregroundStyle(Theme.text2)
                     .fixedSize(horizontal: false, vertical: true)
                 Button { start(nil) } label: { Label("Start an empty session", systemImage: "play") }
                 NavigationLink(value: LiftRoute.split) { Label("Make a split", systemImage: "list.bullet") }

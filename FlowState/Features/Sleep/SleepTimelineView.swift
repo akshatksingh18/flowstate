@@ -27,7 +27,7 @@ struct SleepTimelineView: View {
             }
             for tick in timeline.ticks {
                 let anchor: UnitPoint = tick.position <= 0 ? .bottomLeading : tick.position >= 1 ? .bottomTrailing : .bottom
-                context.draw(Text(tick.label).font(Theme.number(10, weight: .regular)).foregroundStyle(Theme.text2),
+                context.draw(Text(tick.label).font(Theme.fixedNumber(10, weight: .regular)).foregroundStyle(Theme.text2),
                              at: CGPoint(x: x(tick.position), y: size.height), anchor: anchor)
             }
         }

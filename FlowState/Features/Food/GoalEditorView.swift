@@ -33,7 +33,7 @@ struct GoalEditorView: View {
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                             .font(Theme.number(15, weight: .regular))
-                        Text(field.0 == .energy ? units.energyName : "g").foregroundStyle(Theme.text2).frame(width: 34, alignment: .leading)
+                        Text(field.0 == .energy ? units.energyName : "g").foregroundStyle(Theme.text2).frame(minWidth: 34, alignment: .leading)
                     }
                 }
             } header: {

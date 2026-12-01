@@ -26,7 +26,7 @@ struct ScoreRing: View {
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.5), value: isFilled)
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.5), value: share)
             VStack(spacing: 0) {
-                Text(text).font(Theme.number(size * 0.27, weight: .bold)).lineLimit(1).minimumScaleFactor(0.5)
+                Text(text).font(Theme.fixedNumber(size * 0.27, weight: .bold)).lineLimit(1).minimumScaleFactor(0.5)
                 if let sub, !sub.isEmpty {
                     Text(sub).font(.system(size: max(11, size * 0.1))).foregroundStyle(Theme.text2).lineLimit(1).minimumScaleFactor(0.8)
                 }

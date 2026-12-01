@@ -52,6 +52,7 @@ struct WeekView: View {
                     }
                 }
             }
+            .dynamicTypeSize(...TextSize.largestInTables)
         }
     }
 
@@ -59,8 +60,8 @@ struct WeekView: View {
         VStack(spacing: 5) {
             ScoreRing(fraction: milestone.fraction, color: milestone.reached ? Theme.accent : Theme.text2, size: 58,
                       text: milestone.value)
-            Text(milestone.label).font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
-            Text(milestone.sub).font(.system(size: 11)).foregroundStyle(Theme.text2).lineLimit(1).minimumScaleFactor(0.8)
+            Text(milestone.label).font(Theme.font(12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+            Text(milestone.sub).font(Theme.font(11)).foregroundStyle(Theme.text2).lineLimit(1).minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)

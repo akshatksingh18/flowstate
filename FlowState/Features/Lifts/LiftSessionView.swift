@@ -29,6 +29,7 @@ struct LiftSessionView: View {
     @AppStorage(RestAlerts.endsKey) private var restEnds: Double = 0
     @AppStorage(RestAlerts.lengthKey) private var restLength: Int = 0
     @FocusState private var focus: Field?
+    @ScaledMetric(relativeTo: .subheadline) private var textScale: CGFloat = 1
     @State private var loadText: [UUID: String] = [:]
     @State private var repsText: [UUID: String] = [:]
     @State private var extraSets: [UUID: Int] = [:]
@@ -137,9 +138,9 @@ struct LiftSessionView: View {
             VStack(alignment: .leading, spacing: 6) {
                 TimelineView(.everyMinute) { context in
                     Text("\(name) · \(LiftText.minutes(from: workout.startedAt, to: context.date)) min")
-                        .font(.system(size: 17, weight: .semibold)).lineLimit(1)
+                        .font(Theme.font(17, weight: .semibold)).lineLimit(1)
                 }
-                Text("\(done) of \(planned) sets").font(.system(size: 13)).foregroundStyle(Theme.text2)
+                Text("\(done) of \(planned) sets").font(Theme.font(13)).foregroundStyle(Theme.text2)
                 MeterBar(fraction: Double(done) / Double(max(planned, 1)), color: Theme.accent, width: 160)
             }
             Spacer(minLength: 0)
@@ -165,6 +166,7 @@ struct LiftSessionView: View {
         }
         .padding(.horizontal, Theme.gutter)
         .padding(.vertical, 6)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
     private func restStrip(_ left: TimeInterval) -> some View {
@@ -211,7 +213,7 @@ struct LiftSessionView: View {
         let what = isLoad ? exercise.unit.rawValue : "rep"
         return VStack(alignment: .leading, spacing: 8) {
             if let load = values.load, let plates = LiftText.plates(load: load, mode: exercise.loadMode, unit: exercise.unit) {
-                Text(plates).font(.system(size: 13)).foregroundStyle(Theme.text2)
+                Text(plates).font(Theme.font(13)).foregroundStyle(Theme.text2)
             }
             HStack(spacing: 6) {
                 barButton("−\(step)") { change(exercise, values, isLoad: isLoad, up: false) }
@@ -220,7 +222,7 @@ struct LiftSessionView: View {
                     .accessibilityLabel("\(step) \(what) more")
                 barButton(isLoad ? "Reps" : "Load") { focus = isLoad ? .reps(exercise.id) : .load(exercise.id) }
                 Button { log(exercise, last: last, suggestion: suggestion) } label: {
-                    Text("Log set \(exercise.sets.count + 1)").font(.system(size: 15, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                    Text("Log set \(exercise.sets.count + 1)").font(Theme.font(15, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
                         .foregroundStyle(Theme.page)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .background(Capsule().fill(Theme.accent))
@@ -228,7 +230,7 @@ struct LiftSessionView: View {
                 }
                 .buttonStyle(.plain)
                 Button { focus = nil } label: {
-                    Image(systemName: "keyboard.chevron.compact.down").font(.system(size: 17)).foregroundStyle(Theme.text2)
+                    Image(systemName: "keyboard.chevron.compact.down").font(Theme.font(17)).foregroundStyle(Theme.text2)
                         .frame(width: 40, height: 44)
                         .contentShape(Rectangle())
                 }
@@ -242,7 +244,7 @@ struct LiftSessionView: View {
 
     private func barButton(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(.system(size: 15, weight: .semibold)).lineLimit(1)
+            Text(title).font(Theme.font(15, weight: .semibold)).lineLimit(1)
                 .padding(.horizontal, 10)
                 .frame(minWidth: 48, minHeight: 44)
                 .background(Capsule().fill(Theme.track))
@@ -313,13 +315,13 @@ struct LiftSessionView: View {
             Button {
                 extraSets[exercise.id, default: 0] += 1
             } label: {
-                Label("Add set", systemImage: "plus").font(.system(size: 14))
+                Label("Add set", systemImage: "plus").font(Theme.font(14))
             }
             .buttonStyle(.borderless)
             .listRowBackground(Theme.surface)
         } header: {
             HStack(alignment: .firstTextBaseline) {
-                Text(exercise.name).font(.system(size: 17, weight: .semibold)).foregroundStyle(Theme.text)
+                Text(exercise.name).font(Theme.font(17, weight: .semibold)).foregroundStyle(Theme.text)
                 Spacer(minLength: 8)
                 Text(LiftText.mode(exercise.loadMode).lowercased()).font(.caption)
                 Menu {
@@ -349,12 +351,18 @@ struct LiftSessionView: View {
         return parts.joined(separator: " ")
     }
 
+    /// Column widths, growing at half the text's pace so last time keeps its room.
+    private var column: (number: CGFloat, load: CGFloat, reps: CGFloat) {
+        let scale = (1 + textScale) / 2
+        return (number: 30 * scale, load: 68 * scale, reps: 48 * scale)
+    }
+
     private func columns(unit: LoadUnit) -> some View {
         HStack(spacing: 8) {
-            Text("Set").frame(width: 30, alignment: .leading)
+            Text("Set").frame(width: column.number, alignment: .leading)
             Text("Last time").frame(maxWidth: .infinity, alignment: .leading)
-            Text(unit.rawValue).frame(width: 68, alignment: .leading)
-            Text("Reps").frame(width: 48, alignment: .leading)
+            Text(unit.rawValue).frame(width: column.load, alignment: .leading)
+            Text("Reps").frame(width: column.reps, alignment: .leading)
             Text("").frame(width: 44)
         }
         .font(.caption)
@@ -374,11 +382,11 @@ struct LiftSessionView: View {
             editing = SetEdit(exercise: exercise, set: set)
         } label: {
             HStack(spacing: 8) {
-                Text("\(index + 1)").frame(width: 30, alignment: .leading)
-                Text(lastText(last, index: index, mode: exercise.loadMode)).foregroundStyle(Theme.text2)
+                Text("\(index + 1)").frame(width: column.number, alignment: .leading)
+                Text(lastText(last, index: index, mode: exercise.loadMode)).foregroundStyle(Theme.text2).lineLimit(1).minimumScaleFactor(0.6)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Text(LiftText.load(set.load)).frame(width: 68, alignment: .leading)
-                Text("\(set.reps)").frame(width: 48, alignment: .leading)
+                Text(LiftText.load(set.load)).frame(width: column.load, alignment: .leading)
+                Text("\(set.reps)").frame(width: column.reps, alignment: .leading)
                 Image(systemName: "checkmark").foregroundStyle(Theme.accent).frame(width: 44)
             }
             .font(Theme.number(15, weight: .regular))
@@ -396,21 +404,21 @@ struct LiftSessionView: View {
         let id = exercise.id
         let index = exercise.sets.count
         return HStack(spacing: 8) {
-            Text("\(index + 1)").frame(width: 30, alignment: .leading)
-            Text(lastText(last, index: index, mode: exercise.loadMode)).font(Theme.number(15, weight: .regular)).foregroundStyle(Theme.text2)
+            Text("\(index + 1)").frame(width: column.number, alignment: .leading)
+            Text(lastText(last, index: index, mode: exercise.loadMode)).font(Theme.number(15, weight: .regular)).foregroundStyle(Theme.text2).lineLimit(1).minimumScaleFactor(0.6)
                 .frame(maxWidth: .infinity, alignment: .leading)
             TextField("Load", text: Binding(get: { loadText[id] ?? "" }, set: { loadText[id] = $0 }),
                       prompt: Text(suggestion.map { LiftText.load($0.load) } ?? exercise.unit.rawValue))
                 .keyboardType(.decimalPad)
                 .focused($focus, equals: .load(id))
-                .frame(width: 68)
+                .frame(width: column.load)
             TextField("Reps", text: Binding(get: { repsText[id] ?? "" }, set: { repsText[id] = $0 }),
                       prompt: Text(suggestion.map { "\($0.reps)" } ?? "reps"))
                 .keyboardType(.numberPad)
                 .focused($focus, equals: .reps(id))
-                .frame(width: 48)
+                .frame(width: column.reps)
             Button { log(exercise, last: last, suggestion: suggestion) } label: {
-                Image(systemName: "checkmark.circle").font(.system(size: 30)).foregroundStyle(Theme.accent)
+                Image(systemName: "checkmark.circle").font(Theme.font(30)).foregroundStyle(Theme.accent)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
@@ -424,10 +432,10 @@ struct LiftSessionView: View {
 
     private func laterRow(index: Int, last: LiftExercise?, mode: LoadMode) -> some View {
         HStack(spacing: 8) {
-            Text("\(index + 1)").frame(width: 30, alignment: .leading)
+            Text("\(index + 1)").frame(width: column.number, alignment: .leading)
             Text(lastText(last, index: index, mode: mode)).frame(maxWidth: .infinity, alignment: .leading)
-            Text("").frame(width: 68)
-            Text("").frame(width: 48)
+            Text("").frame(width: column.load)
+            Text("").frame(width: column.reps)
             Text("").frame(width: 44)
         }
         .font(Theme.number(15, weight: .regular))

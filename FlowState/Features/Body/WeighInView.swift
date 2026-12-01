@@ -28,8 +28,8 @@ struct WeighInView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(correcting == nil ? "Weigh-in" : "Correct weigh-in").font(.system(size: 17, weight: .semibold))
-                Text(note).font(.system(size: 13)).foregroundStyle(Theme.text2)
+                Text(correcting == nil ? "Weigh-in" : "Correct weigh-in").font(Theme.font(17, weight: .semibold))
+                Text(note).font(Theme.font(13)).foregroundStyle(Theme.text2)
             }
 
             HStack(alignment: .firstTextBaseline, spacing: 10) {
@@ -39,6 +39,7 @@ struct WeighInView: View {
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                     .accessibilityLabel("Weight")
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 Picker("Unit", selection: Binding(get: { unit }, set: changeUnit)) {
                     ForEach(MassUnit.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                 }
@@ -47,7 +48,7 @@ struct WeighInView: View {
             }
 
             HStack {
-                Text("Fine-tune").font(.system(size: 15))
+                Text("Fine-tune").font(Theme.font(15))
                 Spacer()
                 Button { nudge(-0.1) } label: { Image(systemName: "minus").frame(width: 44, height: 44).contentShape(Rectangle()) }
                     .accessibilityLabel("Less 0.1")
@@ -60,7 +61,7 @@ struct WeighInView: View {
 
             if correcting == nil {
                 DatePicker("Time", selection: $time, in: ...Date.now, displayedComponents: [.date, .hourAndMinute])
-                    .font(.system(size: 15))
+                    .font(Theme.font(15))
             }
 
             if let problem {
@@ -71,7 +72,7 @@ struct WeighInView: View {
 
             Button(action: save) {
                 Text(correcting == nil ? "Save" : "Save change")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(Theme.font(16, weight: .semibold))
                     .frame(maxWidth: .infinity, minHeight: 50)
                     .background(Capsule().fill(Theme.accent))
                     .foregroundStyle(.black)

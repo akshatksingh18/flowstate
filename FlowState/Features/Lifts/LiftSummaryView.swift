@@ -24,9 +24,9 @@ struct LiftSummaryView: View {
             List {
                 Section {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(workout.splitName ?? "Session").font(.system(size: 22, weight: .bold))
+                        Text(workout.splitName ?? "Session").font(Theme.font(22, weight: .bold))
                         Text("\(minutes) min · \(LiftText.count(preview.setCount, "set", "sets")) · \(LiftText.count(preview.exercises.count, "exercise", "exercises"))")
-                            .font(.system(size: 14)).foregroundStyle(Theme.text2)
+                            .font(Theme.font(14)).foregroundStyle(Theme.text2)
                     }
                     .padding(.vertical, 4)
                 }
@@ -49,7 +49,7 @@ struct LiftSummaryView: View {
                     Toggle(isOn: $saveToHealth) {
                         VStack(alignment: .leading, spacing: 1) {
                             Text("Save to Apple Health")
-                            Text("As a strength workout, \(minutes) min").font(.system(size: 12.5)).foregroundStyle(Theme.text2)
+                            Text("As a strength workout, \(minutes) min").font(Theme.font(12.5)).foregroundStyle(Theme.text2)
                         }
                     }
                     .tint(Theme.accent)
@@ -58,7 +58,7 @@ struct LiftSummaryView: View {
                 }
                 Section {
                     Button { done() } label: {
-                        Text("Done").font(.system(size: 16, weight: .semibold)).frame(maxWidth: .infinity)
+                        Text("Done").font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(Theme.accent)
@@ -118,13 +118,13 @@ struct LiftSummaryView: View {
         }
         return HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 1) {
-                Text(comparison.exercise.name).font(.system(size: 15))
+                Text(comparison.exercise.name).font(Theme.font(15))
                 Text("Best set \(LiftText.set(comparison.today, mode: mode)) vs \(LiftText.set(comparison.last, mode: mode))")
-                    .font(.system(size: 12.5)).foregroundStyle(Theme.text2)
+                    .font(Theme.font(12.5)).foregroundStyle(Theme.text2)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Text(comparison.verdict)
-                .font(.system(size: 12, weight: .semibold))
+                .font(Theme.font(12, weight: .semibold))
                 .foregroundStyle(colour)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)

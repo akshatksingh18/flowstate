@@ -21,7 +21,7 @@ struct SessionAccessory: View {
                 Spacer(minLength: 8)
                 Text("Open").foregroundStyle(Theme.accent)
             }
-            .font(.system(size: 15, weight: .semibold))
+            .font(Theme.font(15, weight: .semibold))
             .padding(.horizontal, 18)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())

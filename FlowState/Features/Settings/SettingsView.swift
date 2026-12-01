@@ -283,7 +283,7 @@ private struct LinkRow: View {
         Button(action: action) {
             HStack(spacing: 10) {
                 RowView(item: item)
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text2)
+                Image(systemName: "chevron.right").font(Theme.font(13, weight: .semibold)).foregroundStyle(Theme.text2)
             }
             .contentShape(Rectangle())
         }
@@ -308,7 +308,7 @@ private struct ChoiceRow<Value: Hashable>: View {
         } label: {
             HStack(spacing: 10) {
                 RowView(item: RowItem(label, sub: sub, value: value))
-                Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.text2)
+                Image(systemName: "chevron.up.chevron.down").font(Theme.font(12, weight: .semibold)).foregroundStyle(Theme.text2)
             }
             .foregroundStyle(Theme.text)
             .contentShape(Rectangle())

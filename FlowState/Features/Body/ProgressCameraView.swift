@@ -67,13 +67,13 @@ struct ProgressCameraView: View {
                 Text("No camera is available.").foregroundStyle(Theme.text2)
             }
             if let countdown {
-                Text("\(countdown)").font(Theme.number(72, weight: .bold)).shadow(radius: 6)
+                Text("\(countdown)").font(Theme.fixedNumber(72, weight: .bold)).shadow(radius: 6)
             }
         }
         .aspectRatio(3 / 4, contentMode: .fit)
         .clipShape(RoundedRectangle(cornerRadius: 14))
         .overlay(alignment: .bottom) {
-            Text(hint).font(.system(size: 13, weight: .semibold))
+            Text(hint).font(Theme.font(13, weight: .semibold))
                 .padding(.horizontal, 10).padding(.vertical, 5)
                 .background(Capsule().fill(.black.opacity(0.6)))
                 .padding(10)
@@ -94,7 +94,7 @@ struct ProgressCameraView: View {
                     pose = item
                 } label: {
                     Text(taken.contains(item) ? "\(item.name) ✓" : item.name)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(Theme.font(13, weight: .semibold))
                         .frame(maxWidth: .infinity, minHeight: 36)
                         .background(Capsule().fill(item == pose ? Theme.accent.opacity(0.22) : Theme.surfaceHigh))
                         .foregroundStyle(item == pose ? Theme.accent : Theme.text)
@@ -119,7 +119,7 @@ struct ProgressCameraView: View {
             HStack(spacing: 20) {
                 Button { timer.toggle() } label: {
                     Label(timer ? "\(Self.timerSeconds) s" : "Timer", systemImage: "timer")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(Theme.font(13, weight: .semibold))
                         .foregroundStyle(timer ? Theme.accent : Theme.text)
                         .frame(width: 80, height: 44)
                 }
@@ -130,7 +130,7 @@ struct ProgressCameraView: View {
                 .accessibilityLabel("Take the \(pose.rawValue) photo")
                 .disabled(camera.status != .ready || countdown != nil || working)
                 Button { camera.flip() } label: {
-                    Image(systemName: "arrow.triangle.2.circlepath.camera").font(.system(size: 20)).foregroundStyle(Theme.text)
+                    Image(systemName: "arrow.triangle.2.circlepath.camera").font(Theme.font(20)).foregroundStyle(Theme.text)
                         .frame(width: 80, height: 44)
                 }
                 .accessibilityLabel("Switch camera")
@@ -142,7 +142,7 @@ struct ProgressCameraView: View {
 
     private func wide(_ title: String, solid: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(.system(size: 16, weight: .semibold))
+            Text(title).font(Theme.font(16, weight: .semibold))
                 .frame(maxWidth: .infinity, minHeight: 50)
                 .background(Capsule().fill(solid ? Theme.accent : Theme.surfaceHigh))
                 .foregroundStyle(solid ? Color.black : Theme.text)

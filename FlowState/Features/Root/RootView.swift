@@ -38,6 +38,7 @@ struct RootView: View {
         .sessionAccessory(session, isShown: !showsSession, open: openLifts)
         .task(id: data.revision) { session = data.lifts().active }
         .preferredColorScheme(.dark)
+        .dynamicTypeSize(...TextSize.largest)
     }
 
     private func openLifts() {
