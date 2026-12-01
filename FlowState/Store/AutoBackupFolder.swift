@@ -29,7 +29,7 @@ enum AutoBackupFolder {
     /// Writes one file, deletes the automatic ones past the newest five, and returns a fresh bookmark.
     static func write(_ data: Data, name: String, bookmark: Data) throws -> Data {
         var stale = false
-        let folder = try URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &stale)
+        guard let folder = try? URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &stale) else { throw Failure.gone }
         let scoped = folder.startAccessingSecurityScopedResource()
         defer { if scoped { folder.stopAccessingSecurityScopedResource() } }
         var isFolder: ObjCBool = false

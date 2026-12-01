@@ -53,8 +53,13 @@ struct UsualMeal: Equatable {
             guard let id = entry.foodID, byID[id] != nil else { continue }
             amounts[id, default: [:]][entry.day, default: 0] += entry.amount
         }
-        let ranked = amounts.compactMap { id, days in byID[id].map { (food: $0, days: days) } }
-            .sorted { a, b in a.days.count == b.days.count ? a.food.name < b.food.name : a.days.count > b.days.count }
+        var ranked: [(food: Food, days: [Day: Double])] = []
+        for (id, days) in amounts {
+            if let food = byID[id] { ranked.append((food: food, days: days)) }
+        }
+        ranked.sort { a, b in
+            a.days.count == b.days.count ? a.food.name < b.food.name : a.days.count > b.days.count
+        }
         guard var together = ranked.first.map({ Set($0.days.keys) }), together.count >= days else { return nil }
         var items: [Item] = []
         for (food, own) in ranked {

@@ -114,7 +114,7 @@ final class AutoBackupTests: XCTestCase {
 
         try FileManager.default.removeItem(at: folder)
         await backup.run(container, always: true, now: now)
-        XCTAssertNotNil(backup.state?.failure)
+        XCTAssertEqual(backup.state?.failure, AutoBackupFolder.Failure.gone.errorDescription)
 
         let moved = await backup.move(to: try AutoBackupFolder.choose(try makeFolder()), container, now: now)
         XCTAssertNil(moved)
