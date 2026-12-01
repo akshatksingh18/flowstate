@@ -121,8 +121,9 @@ accepted mockup ideas.
   strength, learned calories, the cut check ([scores.md](scores.md), [lifts](architecture.md#lifts))
   (commit `5a18158`, run `46645648517`, 347 tests green, artifact `flowstate-ipa-51`, shots reviewed
   at the normal and a large size).
-- [ ] 0.20.0 (build 32): the usual meal, morning weight, copied day, dinner +, next set block, automatic
-  backup, icon long press, Siri and Shortcuts ([design.md](design.md#one-tap)); CI and shots.
+- [x] 0.20.0 (build 32): the usual meal, morning weight, copied day, dinner +, next set block, automatic
+  backup, icon long press, Siri and Shortcuts ([design.md](design.md#one-tap)); `404b846`, run `46687449473` green, 368 tests,
+  `flowstate-ipa-55`, shots reviewed at both text sizes.
 - [ ] On the phone: automatic backup's folder still works after a relaunch and a re-install; the icon's
   long press; each Siri phrase, and the usual meal from the Action button, under free signing.
 - [ ] On the phone: a reminder's notification at 9:00, and its permission question.
