@@ -17,6 +17,15 @@ final class HeartRateMinutesTests: XCTestCase {
         XCTAssertEqual(Set(minutes.suffix(10).map(\.bpm)), [80])
     }
 
+    func testALongSampleCoversItsOwnLength() {
+        let merged = TimedValue(start: at(8, 0), end: at(8, 25), value: 140)
+        XCTAssertEqual(HeartRateMinutes.build([merged], day: day, excluding: []).map(\.minute), Array(480..<505))
+        let next = sample(at(8, 20), 150)
+        let minutes = HeartRateMinutes.build([merged, next], day: day, excluding: [])
+        XCTAssertEqual(minutes.first { $0.minute == 499 }?.bpm, 140)
+        XCTAssertEqual(minutes.first { $0.minute == 500 }?.bpm, 150)
+    }
+
     func testCloseSamplesAreTimeWeighted() throws {
         let samples = [sample(at(8, 0), 60), sample(at(8, 0, 30), 90), sample(at(8, 1), 100)]
         let first = try XCTUnwrap(HeartRateMinutes.build(samples, day: day, excluding: []).first)

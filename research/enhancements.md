@@ -11,7 +11,6 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 
 | # | Item | Why | Effort | Needs |
 |---|---|---|---|---|
-| 1 | Health read load check | a first sync on a new Watch may read ~600k samples | S–M | Now; real proof with the Watch |
 | 2 | Backup reminder, signing-expiry alert | the store is one phone; the profile lasts 7 days | S | Now |
 | 3 | Maintenance learned from food and weight | cuts the formula's error by half or more | M | Now; 3–4 weeks of logging |
 | 4 | Lift upgrades | effort and sets per muscle are missing | M–L | Now |
@@ -29,11 +28,6 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 | 16 | Widgets, Live Activity rest timer, Shortcuts | daily convenience | M–L | signing probe |
 
 ## Now: no Watch needed
-
-**1. Health read load.** `HealthReader.rawDay` loads every heart-rate sample in a 36 h window and
-queries each heartbeat series on its own. At one sample every 5 s that is 17,280 a day, ~600k over
-the 35-day first sync, and every changed day is read again. Test with synthetic volume; move heart
-rate to per-minute statistics or a streamed reduction, and limit series to the main sleep.
 
 **2. Safety.** Export is manual with no reminder. One local notification when the last backup is
 over 14 days old, one the day before the signing profile expires.

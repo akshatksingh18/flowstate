@@ -10,20 +10,19 @@ How FlowState is built and why. Accepted decisions are marked; open ones live in
 - **No own Watch app at launch** (accepted). Sideloaders don't rewrite a Watch companion's
   bundle-ID link (WHOOP had to strip its own), and Apple's Workout app already records runs.
 - **Fresh repository** (accepted). WHOOP stays untouched as the fallback; a fork would delete
-  almost all of it (Flutter, the band's Bluetooth stack).
+  almost all of it.
 - **XcodeGen in CI** (accepted): `project.yml` is the project; no `.xcodeproj` is committed.
 - **iOS 26.0 minimum** (accepted), since CI builds with Xcode 26.6. RMSSD is computed from the
   Watch's beat-to-beat series rather than waiting for an Apple RMSSD type.
 
 ## Design
 
-Accepted by Akshat from the phase 3 mockups (the "Accepted" look in
-[mockups/phase3.html](mockups/phase3.html), which holds the exact values).
+The accepted look; [mockups/phase3.html](mockups/phase3.html) holds its values.
 
 - **Jewel black palette:** pure black ground for the OLED screen, near-black panels, near-white
   text. One colour per family: Recovery emerald, Strain coral, Sleep periwinkle. The Recovery
   score itself is green, yellow or red by band. Every text colour clears 4.5:1 on its panel.
-- **Panels:** WHOOP's idea: 26 pt continuous corners, a hairline edge and a faint top light.
+- **Panels:** 26 pt continuous corners, a hairline edge and a faint top light.
 - **Colour mesh background:** soft emerald and periwinkle washes, Akshat's pick and the one
   exception to the no-gradient rule; everything else is flat.
 - **Today, stacked:** Recovery, Strain and Sleep rings first, then Watch tiles, food, workouts,
@@ -51,11 +50,11 @@ Accepted by Akshat from the phase 3 mockups (the "Accepted" look in
 
 - **Scores are our own** (accepted). Apple's Readiness, Sleep Score, Training Load and Vitals
   aren't exposed to apps
-  ([research](research/healthkit-data.md#what-apple-keeps-to-itself)). Ours are computed from the raw
+  ([research](research/healthkit-data.md#what-apple-keeps-to-itself)). Ours come from the raw
   data, each with its inputs visible.
 - **Starts empty** (accepted). No WHOOP history, food or body data is imported.
 - **Recompute, don't copy:** every score stores its algorithm version, so a formula change
-  recomputes history from Health rather than editing old rows (the WHOOP `kAlgoVersion` lesson).
+  recomputes history from Health rather than editing old rows.
 
 ## Lessons carried from WHOOP
 
@@ -77,7 +76,8 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Debug-only demo launch for CI screenshots (no HealthKit) | `App/DemoData.swift`, `Features/Root/DemoPage.swift` |
 | Which Health types are read, written or observed | `Health/HealthCatalog.swift` |
 | One day's raw Health values | `Health/HealthReader.swift` |
-| Observers, anchors, which days recompute | `Health/HealthSync.swift`, `SyncState.swift` |
+| Observers, anchors, which days recompute | `Health/HealthSync.swift`, `SyncState.swift`, `HealthChanges.swift`, `Scores/AffectedDays.swift` |
+| Samples as plain values, Apple's merged samples | `Health/HealthSamples.swift` |
 | What an owned value writes to Health, tombstones | `Health/HealthWritable.swift` |
 | How and when writes reach Health | `Health/HealthWriteBack.swift` |
 | Sleep nights, RMSSD, waking heart-rate minutes, the daily digest | `Scores/SleepNights.swift`, `HeartRateVariability.swift`, `HeartRateMinutes.swift`, `DailyInputs.swift` |
@@ -123,9 +123,8 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
   edit replaces the value's samples, a deletion leaves a tombstone until Health confirms the
   removal. Only FlowState's own samples are ever deleted. A lift session reaches Health only as
   a strength workout (start and end, via `HKWorkoutBuilder`); its sets stay in the app, and
-  deleting the session leaves that workout in Health. Settings can turn the food and weight writes
-  off (on by default): Health keeps what it holds, deletions still follow, and turning one back
-  on catches up.
+  deleting the session leaves that workout in Health. Settings can turn food and weight writes
+  off: Health keeps what it holds, deletions still follow, and turning one back on catches up.
 - **Barcode lookup** (Open Food Facts): off until Akshat allows it, asked at the first scan
   ("Not now" opens the new-food form and asks again next scan); once answered, a switch at the
   foot of the add-food list or in Settings changes it. It sends only a check-digit-valid
@@ -135,12 +134,13 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 - **Progress photos** are taken with FlowState's own camera and re-encoded (longest side
   2048 px), which strips location and camera metadata; they never reach the photo library.
 - **Sync:** every observed type has an observer query with background delivery (immediate for
-  sleep, workouts, heartbeat series, HRV, resting HR, respiration, wrist temperature and SpO2;
-  hourly for heart rate, steps, distance, energy and exercise). A sync asks anchored queries
-  what changed since a fixed start (35 days before the first sync), reads the Health profile,
-  recomputes each affected day, and only then saves the anchors. A deletion recomputes the last
-  14 days. Opening the app or unlocking the phone always syncs today and yesterday; a locked
-  phone waits.
+  sparse types, hourly for frequent ones). A sync asks anchored queries
+  what changed since a fixed start (35 days before the first sync), keeps the changed days, then
+  moves the anchors; days recompute newest first and an interrupted sync carries on. A deletion recomputes the last 14 days; a restore or a new Health
+  answer reads all again. Opening the app or unlocking the phone always syncs today and
+  yesterday; a locked phone waits.
+- **Merged samples:** Health [condenses](https://developer.apple.com/documentation/healthkit/accessing-condensed-workout-samples)
+  workouts a few months old; heart rate and distance read each entry.
 - **A day** is the calendar day; it reads from noon the day before. Its main sleep is the longest
   session ending that day (asleep samples over 2 h apart split sessions), from Watch samples
   when the session has any, overlaps counted once; the rest are naps. Overnight values come only
@@ -150,10 +150,10 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 - **Backup file** (`FlowState-<date>.fsbackup`): `FSBK`, format byte, PBKDF2-HMAC-SHA256
   iterations (600,000) and a 16-byte salt, then AES-256-GCM with the header authenticated. A
   restore decrypts and decodes everything before replacing all rows in one transaction. Sync
-  anchors are not backed up: after a restore the next sync recomputes. Format 2 carries the owned
+  anchors stay out. Format 2 carries the owned
   values; format 1 files still restore. Settings exports to Files (password typed twice, 8+
-  characters) and restores a picked file after a replace-everything warning; the last export's
-  date lives outside the store, so a restore never rewinds it.
+  characters) and restores after a replace-everything warning; the last export's date lives
+  outside the store.
 
 ## Scores
 
@@ -184,13 +184,13 @@ labelled on screen.
   source, and smaller changes sit inside the smallest worthwhile change
   ([Buchheit 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC3936188)).
 - Gates: HRV from at least 2 heartbeat series in the main sleep, 14 HRV nights, at least 2
-  inputs and weight 0.5. The screen ranks each input's contribution and shows the 7-night
-  geometric mean RMSSD beside the score.
+  inputs and weight 0.5. The screen ranks each input's contribution beside the 7-night
+  geometric mean RMSSD.
 
 **Strain (0–21)**, FlowState's index, not WHOOP's number.
 
 - Waking heart-rate minutes: each Watch sample outside sleep and naps covers the time to the
-  next, at most 10 min; a minute counts once 30 s are covered.
+  next, at most 10 min (or its own length); a minute counts once 30 s are covered.
 - x = (HR − RHR) / (HRmax − RHR), clamped 0–1. RHR is the median sleeping HR of the prior 60
   nights (14 minimum); HRmax is the higher of 208 − 0.7·age
   ([Tanaka 2001](https://doi.org/10.1016/S0735-1097(00)01054-8)) and the highest workout HR over
@@ -200,7 +200,7 @@ labelled on screen.
   ([review](https://export.arxiv.org/pdf/2503.14841)), hence "index".
 - Net load = Σ max(0, f(x) − f(q)), q the median of the prior 30 days' median waking x (7 days
   with 60 minutes needed), capped at 0.40: the flex-HR idea that light activity barely moves
-  heart rate ([Ceesay 1989](https://www.cambridge.org/core/product/identifier/S0007114589000267/type/journal_article)); the cap is FlowState's own.
+  heart rate ([Ceesay 1989](https://www.cambridge.org/core/product/identifier/S0007114589000267/type/journal_article)); the cap is our own.
 - Strain = 21·ln(1 + 14u) / ln 15, u = min(1, net / 400): FlowState's display calibration, which
   puts WHOOP's anchors (60 min walk, 45 min run, 90 min hard) near 3, 9 and 17. A workout's
   strain uses the same map on its own minutes; net loads add, strains don't. A day needs 60
@@ -243,7 +243,7 @@ labelled on screen.
 - Splits: cumulative distance samples interpolated at each km or mile; a last part under
   50 m is dropped. Best efforts are the fastest stretch of the distance over any start.
 - Heart-rate zones are shares of heart-rate reserve (Karvonen) on the Strain anchors: Z1 below
-  60%, then 70, 80 and 90%. Each sample counts until the next, at most 30 s.
+  60%, then 70, 80 and 90%. Each sample counts until the next, at most 30 s (or its own length).
 - **Pace at the same heart rate**, a labelled estimate: each run's pace scaled to a reference
   heart rate (the median run heart rate, nearest 5 bpm) as pace × (HR − rest) / (ref − rest),
   weekly means over 8 weeks, shown from 2 weeks. On flat ground running VO2 above rest grows

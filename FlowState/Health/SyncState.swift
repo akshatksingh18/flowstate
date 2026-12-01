@@ -1,8 +1,8 @@
 import HealthKit
 
-/// Per-type HealthKit anchors and the sync start date, kept in UserDefaults. They describe this
-/// phone's Health database, so they are not part of a backup: after a restore the next sync
-/// starts fresh and recomputes.
+/// Per-type HealthKit anchors, the days still to recompute and the sync start date, kept in
+/// UserDefaults. They describe this phone's Health database, so they are not part of a backup:
+/// a restore forgets the anchors and the next sync recomputes.
 struct SyncState {
     /// How far back the first sync reads. Later syncs only follow the anchors.
     static let initialLookbackDays = 35
@@ -15,6 +15,7 @@ struct SyncState {
 
     private static let epochKey = "sync.epoch"
     private static let lastSyncKey = "sync.last"
+    private static let pendingKey = "sync.pending"
     private static func anchorKey(_ type: HKSampleType) -> String { "sync.anchor.\(type.identifier)" }
 
     /// Fixed at the first sync so the anchored queries keep one stable predicate.
@@ -33,6 +34,17 @@ struct SyncState {
     func setAnchor(_ anchor: HKQueryAnchor, for type: HKSampleType) {
         guard let data = try? NSKeyedArchiver.archivedData(withRootObject: anchor, requiringSecureCoding: true) else { return }
         defaults.set(data, forKey: Self.anchorKey(type))
+    }
+
+    /// The next sync reads every type again from the start date.
+    func forgetAnchors() {
+        for entry in HealthCatalog.observed { defaults.removeObject(forKey: Self.anchorKey(entry.type)) }
+    }
+
+    /// Days a sync found changed and has not saved yet, so an interrupted one carries on.
+    var pendingDays: Set<Day> {
+        get { Set((defaults.stringArray(forKey: Self.pendingKey) ?? []).compactMap { Day(key: $0) }) }
+        nonmutating set { defaults.set(newValue.map(\.key).sorted(), forKey: Self.pendingKey) }
     }
 
     var lastSync: Date? { defaults.object(forKey: Self.lastSyncKey) as? Date }

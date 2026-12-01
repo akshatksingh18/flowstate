@@ -25,8 +25,9 @@ struct HeartRateMinute: Equatable, Codable {
 }
 
 /// Turns sparse heart-rate samples into per-minute values for Strain. Each sample covers the time
-/// until the next one, at most 10 minutes, so resting readings minutes apart count for the time
-/// they plausibly cover and workout readings seconds apart count in full.
+/// until the next one, at most 10 minutes or its own length when that is longer, so resting
+/// readings minutes apart count for the time they plausibly cover and workout readings seconds
+/// apart count in full.
 enum HeartRateMinutes {
     static let maximumCover: TimeInterval = 600
     /// A minute counts once samples cover at least half of it.
@@ -41,7 +42,7 @@ enum HeartRateMinutes {
         var weighted = [Double](repeating: 0, count: count)
         for (index, sample) in sorted.enumerated() {
             let next = index + 1 < sorted.count ? sorted[index + 1].start : day.end
-            let end = min(next, sample.start.addingTimeInterval(maximumCover), day.end)
+            let end = min(next, max(sample.start.addingTimeInterval(maximumCover), sample.end), day.end)
             for piece in subtract(excluded, from: DateInterval(start: sample.start, end: max(sample.start, end))) {
                 var time = piece.start
                 while time < piece.end {

@@ -79,6 +79,21 @@ final class DailyInputsTests: XCTestCase {
         XCTAssertFalse(DailyInputs(RawDay(day: saturday), calendar: calendar).hasData)
     }
 
+    /// A sample every five seconds for the whole read window, the most a Watch workout records.
+    func testADenseDayIsQuickAndComplete() {
+        let window = saturday.readWindow(calendar: calendar)
+        var raw = RawDay(day: saturday, sleep: [SleepSegment(start: at(27, 23), end: at(28, 7), stage: .core, fromWatch: true)])
+        raw.heartRate = stride(from: 0, to: window.duration, by: 5).map { value(window.start.addingTimeInterval($0), 60) }
+        XCTAssertEqual(raw.heartRate.count, 25_920)
+        let clock = ContinuousClock()
+        var inputs: DailyInputs?
+        let time = clock.measure { inputs = DailyInputs(raw, calendar: calendar) }
+        XCTAssertLessThan(time, .seconds(5))
+        XCTAssertEqual(inputs?.heartRateSampleCount, 17_280)
+        XCTAssertEqual(inputs?.sleepingHeartRate, 60)
+        XCTAssertEqual(inputs?.wakingHeartRate.count, 17 * 60)
+    }
+
     func testRoundTripsThroughJSON() throws {
         let inputs = DailyInputs(fullDay, calendar: calendar)
         let decoded = try JSONDecoder().decode(DailyInputs.self, from: JSONEncoder().encode(inputs))

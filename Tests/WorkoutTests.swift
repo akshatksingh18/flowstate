@@ -85,6 +85,16 @@ final class WorkoutTests: XCTestCase {
         XCTAssertNil(WorkoutProgress.averageHeartRate([], end: end))
     }
 
+    func testAMergedHeartRateSampleCountsItsWholeStretch() {
+        let anchors = Strain.Anchors(restingHeartRate: 50, maximumHeartRate: 190, sex: .male)
+        let samples = [
+            HeartRateSample(time: start, bpm: 141, end: start.addingTimeInterval(300)),
+            HeartRateSample(time: start.addingTimeInterval(400), bpm: 183),
+        ]
+        let zones = WorkoutProgress.zones(samples, end: start.addingTimeInterval(500), anchors: anchors)
+        XCTAssertEqual(zones, [0, 300, 0, 0, 30])
+    }
+
     func testPaceScalesWithHeartRateAboveRest() throws {
         let effort = WorkoutProgress.RunEffort(day: today, pace: 330, heartRate: 160)
         // 110 bpm above rest at 330 s/km; at 150 bpm (100 above rest) the speed is 100/110 as high.

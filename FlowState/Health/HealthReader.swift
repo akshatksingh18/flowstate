@@ -4,6 +4,13 @@ import HealthKit
 /// access simply come back empty; iOS never says which reads were refused.
 enum HealthReader {
     private static let bpm = HKUnit.count().unitDivided(by: .minute())
+    /// Heart rate is read this many seconds at a time: a workout records a sample every few seconds.
+    private static let heartRateSlice: TimeInterval = 6 * 3600
+
+    /// The day's inputs, read and computed off the main thread.
+    static func inputs(_ day: Day, store: HKHealthStore = HealthCatalog.store) async throws -> DailyInputs {
+        DailyInputs(try await rawDay(day, store: store))
+    }
 
     static func rawDay(_ day: Day, store: HKHealthStore = HealthCatalog.store, calendar: Calendar = .current) async throws -> RawDay {
         let window = day.readWindow(calendar: calendar)
@@ -13,9 +20,12 @@ enum HealthReader {
         )
         var raw = RawDay(day: day)
         raw.sleep = try await sleep(window, store)
-        raw.heartRate = try await values(.heartRate, bpm, window, store)
+        raw.heartRate = try await heartRate(window, store)
         raw.sdnn = try await values(.heartRateVariabilitySDNN, .secondUnit(with: .milli), window, store)
-        raw.beatSeries = try await beatSeries(window, store)
+        // Each series takes its own query, and only the main sleep's are used.
+        if let night = SleepNights.group(raw.sleep, calendar: calendar).main[day] {
+            raw.beatSeries = try await beatSeries(night.window, store)
+        }
         raw.restingHeartRate = try await values(.restingHeartRate, bpm, dayInterval, store)
         raw.respiratoryRate = try await values(.respiratoryRate, bpm, window, store)
         raw.wristTemperature = try await values(.appleSleepingWristTemperature, .degreeCelsius(), window, store)
@@ -66,6 +76,22 @@ enum HealthReader {
         return try await descriptor.result(for: store).map {
             TimedValue(start: $0.startDate, end: $0.endDate, value: $0.quantity.doubleValue(for: unit))
         }
+    }
+
+    private static func heartRate(_ interval: DateInterval, _ store: HKHealthStore) async throws -> [TimedValue] {
+        var values: [TimedValue] = []
+        for slice in HealthSamples.slices(interval, length: heartRateSlice) {
+            let descriptor = HKSampleQueryDescriptor(
+                predicates: [.quantitySample(type: HKQuantityType(.heartRate), predicate: overlapping(slice))],
+                sortDescriptors: [SortDescriptor(\.startDate)]
+            )
+            // A sample reaching into two slices belongs to the one it starts in.
+            let samples = try await descriptor.result(for: store).filter {
+                $0.startDate < slice.end && ($0.startDate >= slice.start || slice.start == interval.start)
+            }
+            values += try await HealthSamples.values(samples, bpm, store)
+        }
+        return values
     }
 
     /// Day total from a statistics query, which deduplicates overlapping iPhone and Watch samples.

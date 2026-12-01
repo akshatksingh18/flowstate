@@ -17,6 +17,8 @@ struct DistancePoint: Equatable {
 struct HeartRateSample: Equatable {
     let time: Date
     let bpm: Double
+    /// When it stands for a stretch of time, the stretch's end.
+    var end: Date?
 }
 
 struct RoutePoint: Equatable {

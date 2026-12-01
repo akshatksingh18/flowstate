@@ -240,7 +240,7 @@ struct SettingsView: View {
             restoreFile = nil
             sheet = nil
             notice = SettingsModel.restored(summary)
-            await sync.sync(reason: "restored a backup")
+            await sync.sync(reason: "restored a backup", rereading: true)
         }
     }
 

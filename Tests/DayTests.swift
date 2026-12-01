@@ -47,4 +47,34 @@ final class DayTests: XCTestCase {
             Day(year: 2026, month: 11, day: 28), Day(year: 2026, month: 11, day: 29),
         ])
     }
+
+    /// The quarter-hour shortcut gives the same days as asking the calendar for every sample.
+    func testManySamplesAffectTheSameDaysAsOneByOne() throws {
+        for zone in ["UTC", "Asia/Kathmandu", "America/New_York", "Australia/Lord_Howe"] {
+            var calendar = TestCalendar.utc
+            calendar.timeZone = try XCTUnwrap(TimeZone(identifier: zone))
+            // Both 2026 clock changes fall inside the two stretches.
+            for start in [TestCalendar.date(2026, 10, 2), TestCalendar.date(2026, 10, 30)] {
+                var affected = AffectedDays(calendar: calendar)
+                var expected: Set<Day> = []
+                for index in 0..<1_500 {
+                    let begin = start.addingTimeInterval(Double(index) * 173)
+                    let end = begin.addingTimeInterval(index.isMultiple(of: 50) ? 5_400 : 0)
+                    affected.insert(start: begin, end: end)
+                    expected.formUnion(Day.affected(by: DateInterval(start: begin, end: end), calendar: calendar))
+                }
+                XCTAssertEqual(affected.days, expected, zone)
+            }
+        }
+    }
+
+    func testReadWindowSlicesCoverItOnce() {
+        let window = Day(year: 2026, month: 11, day: 28).readWindow(calendar: calendar)
+        let slices = HealthSamples.slices(window, length: 6 * 3600)
+        XCTAssertEqual(slices.count, 6)
+        XCTAssertEqual(slices.first?.start, window.start)
+        XCTAssertEqual(slices.last?.end, window.end)
+        for (previous, next) in zip(slices, slices.dropFirst()) { XCTAssertEqual(previous.end, next.start) }
+        XCTAssertEqual(HealthSamples.slices(window, length: 30 * 3600).map(\.duration), [30 * 3600, 6 * 3600])
+    }
 }

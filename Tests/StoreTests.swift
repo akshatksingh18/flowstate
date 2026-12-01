@@ -1,3 +1,4 @@
+import HealthKit
 import SwiftData
 import XCTest
 @testable import FlowState
@@ -92,6 +93,33 @@ final class StoreTests: XCTestCase {
         XCTAssertNil(state.lastSync)
         state.markSynced(epoch)
         XCTAssertEqual(state.lastSync, epoch)
+    }
+
+    func testAnInterruptedSyncKeepsItsDays() throws {
+        let suite = "flowstate.tests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let state = SyncState(defaults: defaults)
+        let first = Day(year: 2026, month: 11, day: 27), second = Day(year: 2026, month: 11, day: 28)
+        XCTAssertTrue(state.pendingDays.isEmpty)
+        state.pendingDays = [first, second]
+        state.pendingDays.remove(second)
+        XCTAssertEqual(SyncState(defaults: defaults).pendingDays, [first])
+    }
+
+    func testForgettingAnchorsKeepsTheStartDate() throws {
+        let suite = "flowstate.tests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let state = SyncState(defaults: defaults)
+        let calendar = TestCalendar.utc
+        let epoch = state.epoch(now: TestCalendar.date(2026, 11, 28, 9), calendar: calendar)
+        let type = try XCTUnwrap(HealthCatalog.observed.first?.type)
+        state.setAnchor(HKQueryAnchor(fromValue: 7), for: type)
+        XCTAssertNotNil(state.anchor(for: type))
+        state.forgetAnchors()
+        XCTAssertNil(state.anchor(for: type))
+        XCTAssertEqual(state.epoch(now: TestCalendar.date(2027, 1, 1), calendar: calendar), epoch)
     }
 
     @MainActor

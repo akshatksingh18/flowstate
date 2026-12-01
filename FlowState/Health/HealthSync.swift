@@ -5,9 +5,10 @@ import UIKit
 
 /// Keeps the daily summaries current with Apple Health. Every observed type has an observer query
 /// with background delivery, so new Watch data wakes the app; each sync asks the anchored queries
-/// what changed, recomputes the affected days and saves them. Opening the app always syncs too,
-/// because background wakes are an opportunity, not a promise. While the phone is locked, Health
-/// data is unreadable, so a sync waits for the next unlock.
+/// what changed, recomputes the affected days off the main thread and saves them newest first, so a
+/// long first sync shows today early and carries on where it stopped. Opening the app always syncs
+/// too, because background wakes are an opportunity, not a promise. While the phone is locked,
+/// Health data is unreadable, so a sync waits for the next unlock.
 @MainActor
 @Observable
 final class HealthSync {
@@ -22,11 +23,14 @@ final class HealthSync {
     /// Rises every time `history` reloads, so screens recompute only then.
     private(set) var revision = 0
 
+    /// Screens refresh after today and yesterday, then this often while a long sync runs.
+    private static let daysPerReload = 7
     private let store = HealthCatalog.store
     private let state = SyncState()
     private var container: ModelContainer?
     private var observersStarted = false
     private var rerunRequested = false
+    private var rereadRequested = false
     private var isDemo = false
 
     var lastSync: Date? { state.lastSync }
@@ -86,9 +90,11 @@ final class HealthSync {
     }
 
     /// Syncs now, or once more after the sync already running, so overlapping wakes never run
-    /// two syncs at the same time.
-    func sync(reason: String) async {
+    /// two syncs at the same time. `rereading` reads every type again from the start date: after
+    /// a restore, or once Health answers changed, when anchors would skip days.
+    func sync(reason: String, rereading: Bool = false) async {
         guard let container, !isDemo else { return }
+        if rereading { rereadRequested = true }
         if isSyncing {
             rerunRequested = true
             return
@@ -102,6 +108,10 @@ final class HealthSync {
     }
 
     private func runOnce(reason: String, context: ModelContext) async {
+        if rereadRequested {
+            state.forgetAnchors()
+            rereadRequested = false
+        }
         guard UIApplication.shared.isProtectedDataAvailable else {
             status = "Waiting for the phone to unlock"
             return
@@ -110,32 +120,25 @@ final class HealthSync {
         let today = Day(.now)
         let epoch = state.epoch()
         let firstDay = Day(epoch)
-        var dirty: Set<Day> = [today, today.adding(days: -1)]
-        var anchors: [(HKSampleType, HKQueryAnchor)] = []
         do {
-            dirty.formUnion(try summaries.outdatedDays())
-            let since = HKQuery.predicateForSamples(withStart: epoch, end: nil)
             for entry in HealthCatalog.observed {
-                let result = try await HKAnchoredObjectQueryDescriptor(
-                    predicates: [.sample(type: entry.type, predicate: since)],
-                    anchor: state.anchor(for: entry.type)
-                ).result(for: store)
-                for sample in result.addedSamples {
-                    dirty.formUnion(Day.affected(by: DateInterval(start: sample.startDate, end: max(sample.startDate, sample.endDate))))
-                }
+                let change = try await HealthChanges.read(entry.type, since: epoch, anchor: state.anchor(for: entry.type), store: store)
                 // A deletion carries no date, so the recent fortnight is recomputed.
-                if !result.deletedObjects.isEmpty {
-                    dirty.formUnion((0..<14).map { today.adding(days: -$0) })
-                }
-                anchors.append((entry.type, result.newAnchor))
-            }
-            let days = dirty.filter { $0 >= firstDay && $0 <= today }.sorted(by: >)
-            for day in days {
-                try summaries.save(DailyInputs(try await HealthReader.rawDay(day, store: store)))
+                let fortnight = change.hasDeletions ? (0..<14).map { today.adding(days: -$0) } : []
+                // The days are kept before the anchor moves, so an interrupted sync loses none.
+                state.pendingDays = state.pendingDays.union(change.days).union(fortnight)
+                if let anchor = change.anchor { state.setAnchor(anchor, for: entry.type) }
             }
             profile = try await HealthReader.profile(store: store)
-            // Anchors move only after every affected day is saved, so an interrupted sync repeats.
-            for (type, anchor) in anchors { state.setAnchor(anchor, for: type) }
+            let dirty = state.pendingDays.union(try summaries.outdatedDays()).union([today, today.adding(days: -1)])
+            let days = dirty.filter { $0 >= firstDay && $0 <= today }.sorted(by: >)
+            state.pendingDays = Set(days)
+            for (index, day) in days.enumerated() {
+                status = "Reading day \(index + 1) of \(days.count)"
+                try summaries.save(try await HealthReader.inputs(day, store: store))
+                state.pendingDays.remove(day)
+                if days.count > 2, index % Self.daysPerReload == 1 { loadHistory() }
+            }
             state.markSynced()
             status = "Synced \(days.count) day\(days.count == 1 ? "" : "s") (\(reason))"
             loadHistory()

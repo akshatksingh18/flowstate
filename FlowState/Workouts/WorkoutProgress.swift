@@ -62,14 +62,16 @@ enum WorkoutProgress {
 
     // MARK: Heart rate
 
-    /// A sample counts for the time until the next one, up to this many seconds.
+    /// A sample counts for the time until the next one, up to this many seconds or its own length
+    /// when that is longer.
     static let longestSampleGap = 30.0
 
     /// Each sample with the seconds it stands for.
     static func weighted(_ samples: [HeartRateSample], end: Date) -> [(bpm: Double, seconds: Double)] {
         samples.enumerated().map { index, sample in
             let next = index + 1 < samples.count ? samples[index + 1].time : end
-            return (sample.bpm, min(longestSampleGap, max(0, next.timeIntervalSince(sample.time))))
+            let cover = max(longestSampleGap, sample.end?.timeIntervalSince(sample.time) ?? 0)
+            return (sample.bpm, min(cover, max(0, next.timeIntervalSince(sample.time))))
         }
     }
 

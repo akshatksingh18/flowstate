@@ -54,16 +54,17 @@ enum WorkoutDetailReader {
     private static func distance(_ workout: HKWorkout, _ store: HKHealthStore) async throws -> [DistancePoint] {
         var total = 0.0
         var points = [DistancePoint(time: workout.startDate, metres: 0)]
-        for sample in try await samples(.distanceWalkingRunning, workout, store) {
-            total += sample.quantity.doubleValue(for: .meter())
-            points.append(DistancePoint(time: min(sample.endDate, workout.endDate), metres: total))
+        let parts = try await HealthSamples.values(samples(.distanceWalkingRunning, workout, store), .meter(), store)
+        for part in parts {
+            total += part.value
+            points.append(DistancePoint(time: min(part.end, workout.endDate), metres: total))
         }
         return points.count > 1 ? points : []
     }
 
     private static func heartRate(_ workout: HKWorkout, _ store: HKHealthStore) async throws -> [HeartRateSample] {
-        try await samples(.heartRate, workout, store).map {
-            HeartRateSample(time: $0.startDate, bpm: $0.quantity.doubleValue(for: bpm))
+        try await HealthSamples.values(samples(.heartRate, workout, store), bpm, store).map {
+            HeartRateSample(time: $0.start, bpm: $0.value, end: $0.end)
         }
     }
 

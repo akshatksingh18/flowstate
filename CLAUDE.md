@@ -19,7 +19,7 @@ calorie line; 0.12.1 (build 14) Sleep's stage timeline; 0.12.2
 Diagnostics keeps the Health answers after a relaunch; 0.14.0 (build 18) food logged into each
 meal, plainer wording, friendlier empty pages, vibrations; build 19 Connect Apple Health on Today,
 simpler waiting words, tabs that open their main page; builds 20 and 21 plainer Trends, zone and Strain
-words. Build 16 is installed (Impactor, HealthKit
+words; build 22 a lighter first Health sync that resumes, and Apple's merged old workouts read right. Build 16 is installed (Impactor, HealthKit
 granted). The phase 1 gate waits on the Watch (todo.md).
 
 ## Files
