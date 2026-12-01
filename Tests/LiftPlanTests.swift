@@ -132,6 +132,48 @@ final class LiftPlanTests: XCTestCase {
         XCTAssertEqual(LiftPlan.verdictLabel(versus(3)), "same")
     }
 
+    // MARK: Steps and plates
+
+    func testStepsFollowTheUnitAndStopAtTheBottom() {
+        XCTAssertEqual(LiftPlan.stepped(load: 85, unit: .lb, up: true), 90)
+        XCTAssertEqual(LiftPlan.stepped(load: 60, unit: .kg, up: false), 57.5)
+        XCTAssertEqual(LiftPlan.stepped(load: 2.5, unit: .lb, up: false), 0)
+        XCTAssertEqual(LiftPlan.stepped(reps: 8, up: false), 7)
+        XCTAssertEqual(LiftPlan.stepped(reps: 1, up: false), 1)
+        XCTAssertEqual(LiftPlan.stepped(reps: 0, up: true), 1)
+    }
+
+    func testPlatesMakeOneSide() {
+        func stack(_ size: Double, _ count: Int = 1) -> LiftPlates.Stack { LiftPlates.Stack(size: size, count: count) }
+        let plain = LiftPlates.plates(102.5, unit: .lb)
+        XCTAssertEqual(plain.stacks, [stack(45, 2), stack(10), stack(2.5)])
+        XCTAssertEqual(plain.left, 0)
+        let kilos = LiftPlates.plates(26.25, unit: .kg)
+        XCTAssertEqual(kilos.stacks, [stack(25), stack(1.25)])
+        XCTAssertEqual(LiftPlates.plates(46, unit: .lb).left, 1)
+
+        XCTAssertEqual(LiftPlates.side(load: 85, mode: .platesPerSide, unit: .lb), 85)
+        XCTAssertEqual(LiftPlates.side(load: 135, mode: .total, unit: .lb), 45)
+        XCTAssertNil(LiftPlates.side(load: 40, mode: .total, unit: .lb))
+        for mode in [LoadMode.perHand, .stack, .addedWeight, .weightLoaded] {
+            XCTAssertNil(LiftPlates.side(load: 50, mode: mode, unit: .lb))
+        }
+    }
+
+    func testPlatesWording() {
+        func text(_ load: Double, _ mode: LoadMode, _ unit: LoadUnit = .lb) -> String? {
+            LiftText.plates(load: load, mode: mode, unit: unit, locale: us)
+        }
+        XCTAssertEqual(text(85, .platesPerSide), "Each side: 45 + 35 + 5")
+        XCTAssertEqual(text(92.5, .platesPerSide), "Each side: 2 × 45 + 2.5")
+        XCTAssertEqual(text(46, .platesPerSide), "Each side: 45, and 1 lb that no plate makes")
+        XCTAssertEqual(text(1, .platesPerSide), "Each side: 1 lb that no plate makes")
+        XCTAssertEqual(text(0, .platesPerSide), "Just the bar")
+        XCTAssertEqual(text(60, .total, .kg), "Each side: 20 (20 kg bar)")
+        XCTAssertEqual(text(45, .total), "Just the bar, 45 lb")
+        XCTAssertNil(text(50, .perHand))
+    }
+
     // MARK: Wording
 
     func testLiftWording() {

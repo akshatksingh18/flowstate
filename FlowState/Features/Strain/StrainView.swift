@@ -119,5 +119,7 @@ struct StrainView: View {
         }
         .chartYAxis { valueAxis() }
         .frame(height: 160)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Heart rate, \(Format.number(model.heartRate.map(\.bpm).min() ?? 0)) to \(Format.number(model.heartRate.map(\.bpm).max() ?? 0)) bpm")
     }
 }

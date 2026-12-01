@@ -9,6 +9,24 @@ enum LiftPlan {
     /// How far the rest timer's buttons move it.
     static let restStep: TimeInterval = 15
 
+    /// How far the session's + and − move a load: the smallest usual jump.
+    static func loadStep(_ unit: LoadUnit) -> Double {
+        switch unit {
+        case .lb: 5
+        case .kg: 2.5
+        }
+    }
+
+    /// The load one step up or down, never below zero.
+    static func stepped(load: Double, unit: LoadUnit, up: Bool) -> Double {
+        max(0, load + (up ? loadStep(unit) : -loadStep(unit)))
+    }
+
+    /// One rep more or fewer, never below one.
+    static func stepped(reps: Int, up: Bool) -> Int {
+        max(1, reps + (up ? 1 : -1))
+    }
+
     /// The split's workouts in rotation order: by position, then by creation.
     static func ordered(_ splits: [LiftSplit]) -> [LiftSplit] {
         splits.sorted { a, b in

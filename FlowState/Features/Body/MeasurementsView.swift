@@ -34,6 +34,7 @@ struct MeasurementsView: View {
                         Text(site.name)
                         TextField(previous(site).map { Self.shown($0.value, length) } ?? "—",
                                   text: Binding(get: { fields[site] ?? "" }, set: { fields[site] = $0 }))
+                            .accessibilityLabel(site.name)
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                             .font(Theme.number(15, weight: .regular))

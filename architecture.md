@@ -88,11 +88,11 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Stored daily digests | `Store/SummaryStore.swift` |
 | Export and restore, encryption | `Store/Backup.swift`, `BackupCrypto.swift` |
 | Foods, diary entries, saved meals, goals, nutrient totals | `Food/FoodModels.swift`, `Nutrients.swift`, `FoodLog.swift` |
-| Food form numbers, blank-means-unknown nutrients, the macro check; what the add-food search offers | `Food/FoodForm.swift`, `FoodPicker.swift` |
+| Food form numbers, blank-means-unknown nutrients, the macro check; the add-food list | `Food/FoodForm.swift`, `FoodPicker.swift` |
 | Barcode lookup and its plausibility gates | `Food/OpenFoodFacts.swift` |
 | The weekly calorie bank | `Food/CalorieBank.swift` |
 | Splits, workouts, sets | `Lifts/LiftModels.swift`, `LiftLog.swift` |
-| Best set, trend, records, comparisons | `Lifts/LiftProgress.swift` |
+| Best set, trend, records; a barbell's plates | `Lifts/LiftProgress.swift`, `LiftPlates.swift` |
 | The split's rotation, session length, planned sets and rest, the next set's suggestion, the week's count | `Lifts/LiftPlan.swift` |
 | Saving a lift session to Health as a strength workout | `Health/LiftHealthWriter.swift` |
 | Weight, measurements, photos, goal phases | `Body/BodyModels.swift`, `BodyLog.swift` |
@@ -104,7 +104,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Colours, type, panels, rings, meters, charts, number and time wording, vibrations | `Features/Design/` (`Theme`, `Tone`, `Panel`, `Ring`, `Charts`, `Format`, `Haptics`) |
 | Tabs, the dock, which page a tab tap shows | `Features/Root/` (`RootView`, `Dock`, `TabPages`) |
 | A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Today, with `StreaksModel` and `FuelLine`, Recovery, Strain, Sleep with `SleepTimeline`, Food, Body, Trends; Train holds the Workouts/Lifts switch, `TrainView`, and Workouts with its detail page) |
-| The add-food sheets: search, amount, new food, goal, saved meal, a meal's items, the barcode camera | `Features/Food/` |
+| The add-food sheets, the goal, copying a meal, the barcode camera | `Features/Food/` |
 | The lift screens, their wording (`LiftText`) and the rest alert (`RestAlerts`) | `Features/Lifts/` |
 | The Body sheets and pages: weigh-in, the weigh-in list, tape, the body goal, the progress camera and its capture session, comparing photos, photo thumbnails | `Features/Body/` (`WeighInView`, `WeighInsView`, `MeasurementsView`, `BodyGoalView`, `ProgressCameraView`, `PhotoCamera`, `PhotoCompareView`, `PhotoThumbnail`) |
 | Settings: its wording and the page | `Features/Settings/` (`SettingsModel`, `SettingsView`) |
@@ -269,12 +269,12 @@ labelled on screen.
   ([Hall 2008](https://pubmed.ncbi.nlm.nih.gov/17848938/)), so it is shown as rough only.
 - Protein left for dinner appears on today while dinner is empty: the saved meals that fit the
   calories left, nearest the protein gap, at most two.
-- **Adding food**: the Food page's four buttons and Today's Log food open
-  one searchable list (Scan barcode, New food; recent, My foods, saved meals). Each meal's + and an
-  empty meal open it for that meal, and the food goes there; opened elsewhere, the meal follows the
-  time of day. A food opens its amount: quick picks, what it adds and leaves of the goal, and the
-  meal. A new food needs a name and calories; blanks stay unknown, not zero. A meal's ••• saves,
-  edits or deletes it. A new goal starts today, its 4/4/9 macro energy checked against its calories.
+- **Adding food**: the Food page's buttons and Today's Log food open one list (Recent, My foods,
+  Saved meals; search covers all). It stays open: + logs the amount shown; a bar totals the visit,
+  with Undo. Foods in that meal on 2 of the last 14 days come first. A meal's + opens it for that
+  meal, elsewhere the time of day picks. A name opens its amount. New foods need a name and
+  calories; blanks stay unknown, not zero. A meal's ••• copies an earlier day's, saves, edits or
+  deletes it. A new goal starts today, its 4/4/9 macro energy checked against its calories.
 
 ## Lifts
 
@@ -285,10 +285,11 @@ Accepted from the flow mockups, around the accepted session page.
   sessions and sets against last week's same days; recent sessions.
 - **The session:** one table per exercise (set, last time, load, reps, ✓). Grey fields repeat
   the set before, else the same set last time; ✓ logs, a tap corrects a logged set, a swipe
-  deletes. The screen stays on and an entry problem shows under its exercise. Changes apply to the
-  stored session, so a screen a reload behind can't drop a set.
-- **Rest:** a ring counts down the split's rest (2:30 unless set) after each logged set, with
-  −15 s, +15 s and skip; its stored end survives a relaunch and a local notification marks it.
+  deletes. A bar over the keyboard steps the number (5 lb, 2.5 kg, 1 rep), names a barbell's
+  plates and logs the set. The screen stays on; changes apply to the stored session. An
+  exercise's ••• shows its history.
+- **Rest:** a bottom strip counts down the split's rest (2:30 unless set) after each set, with −15 s,
+  +15 s and Skip; a notification marks its end.
 - **Adding an exercise:** one form, past exercises above it; loads compare only within the same
   name, load type and setup.
 - **The split:** workouts in rotation order, each a page of exercises (drag, swipe to remove)

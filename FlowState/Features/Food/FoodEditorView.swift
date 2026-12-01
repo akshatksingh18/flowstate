@@ -78,6 +78,7 @@ struct FoodEditorView: View {
                     HStack {
                         Text(field.0 == .energy ? "\(field.1) (required)" : field.1)
                         TextField("—", text: binding(field.0))
+                            .accessibilityLabel(field.1)
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                             .font(Theme.number(15, weight: .regular))
@@ -95,6 +96,7 @@ struct FoodEditorView: View {
                 HStack {
                     Text("Amount")
                     TextField("—", text: $servingAmount)
+                        .accessibilityLabel("Serving amount")
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.trailing)
                     Text(unit == .piece ? "pieces" : unit == .gram ? "g" : "ml").foregroundStyle(Theme.text2)

@@ -40,6 +40,8 @@ extension EnvironmentValues {
     @Entry var tabIsCurrent = true
     /// Changes when the tab is tapped while its main page is showing.
     @Entry var tabStarts = 0
+    /// Whether the keyboard is up; the dock steps aside for it.
+    @Entry var keyboardShown = false
 }
 
 extension View {

@@ -91,6 +91,21 @@ struct FoodLog {
         }
     }
 
+    /// Logs the same foods again, at the same amounts, into a meal of `day`. The copied nutrients are
+    /// the ones logged before, so a food changed or deleted since copies as it was eaten.
+    @discardableResult
+    func copy(_ entries: [FoodEntry], to slot: MealSlot, on day: Day, now: Date = .now) throws -> [FoodEntry] {
+        try entries.map { old in
+            let entry = FoodEntry(
+                id: UUID(), day: day, slot: slot, group: old.group, foodID: old.foodID, name: old.name,
+                amount: old.amount, unit: old.unit, nutrients: old.nutrients,
+                eatenAt: eatenAt(day, now: now), loggedAt: now, revision: 1, healthRevision: nil
+            )
+            try entriesStore.save(entry)
+            return entry
+        }
+    }
+
     /// Saves an edited entry, keeping its day and time consistent, and marks it for Health.
     func update(_ entry: FoodEntry) throws {
         guard entry.amount.isFinite, entry.amount > 0 else { throw Failure.invalidAmount }

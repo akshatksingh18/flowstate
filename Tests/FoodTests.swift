@@ -79,6 +79,27 @@ final class FoodTests: XCTestCase {
     }
 
     @MainActor
+    func testCopiedMealIsNewEntriesWithTheLoggedNutrients() throws {
+        let container = try Persistence.makeContainer(inMemory: true)
+        let log = FoodLog(context: container.mainContext, calendar: TestCalendar.utc)
+        let yesterday = day.adding(days: -1, calendar: TestCalendar.utc)
+        var old = try log.log(oats, amount: 50, slot: .breakfast, on: yesterday, group: "Bowl", now: TestCalendar.date(2026, 11, 27, 8))
+        old.healthRevision = old.revision
+        try RecordStore<FoodEntry>(context: container.mainContext).save(old)
+
+        let now = TestCalendar.date(2026, 11, 28, 9)
+        let copied = try XCTUnwrap(log.copy(log.entries(on: yesterday), to: .snack, on: day, now: now).first)
+        XCTAssertNotEqual(copied.id, old.id)
+        XCTAssertEqual(copied.slot, .snack)
+        XCTAssertEqual(copied.group, "Bowl")
+        XCTAssertEqual(copied.nutrients, old.nutrients)
+        XCTAssertEqual(copied.eatenAt, now)
+        XCTAssertTrue(copied.needsHealthWrite)
+        XCTAssertEqual(try log.entries(on: yesterday).map(\.id), [old.id])
+        XCTAssertEqual(try log.entries(on: day).map(\.id), [copied.id])
+    }
+
+    @MainActor
     func testGoalInForceIsTheLatestStartedOnOrBeforeTheDay() throws {
         let container = try Persistence.makeContainer(inMemory: true)
         let log = FoodLog(context: container.mainContext, calendar: TestCalendar.utc)

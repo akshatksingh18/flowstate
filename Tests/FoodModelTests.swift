@@ -79,9 +79,40 @@ final class FoodModelTests: XCTestCase {
 
     func testEachMealSaysWhereFoodGoes() {
         XCTAssertEqual(FoodModel.addTitle(.breakfast), "Add to breakfast")
-        XCTAssertEqual(FoodModel.addTitle(nil), "Add food")
         XCTAssertEqual(FoodModel.addLabel(.lunch), "Add lunch")
         XCTAssertEqual(FoodModel.addLabel(.snack), "Add a snack")
+        XCTAssertEqual(FoodModel.usualTitle(.lunch), "Usually at lunch")
+        XCTAssertEqual(FoodModel.usualTitle(.snack), "Usually as a snack")
+    }
+
+    func testCopyNamesTheDayItComesFrom() {
+        let calendar = TestCalendar.utc
+        let us = Locale(identifier: "en_US")
+        let today = Day(year: 2026, month: 11, day: 28)
+        XCTAssertEqual(FoodModel.copyTitle(.breakfast, from: today.adding(days: -1, calendar: calendar), today: today, calendar: calendar, locale: us),
+                       "Copy yesterday's breakfast")
+        XCTAssertEqual(FoodModel.copyTitle(.lunch, from: today.adding(days: -2, calendar: calendar), today: today, calendar: calendar, locale: us),
+                       "Copy Thursday's lunch")
+    }
+
+    func testAddedBarSaysWhatWasAddedAndWhatIsLeft() {
+        func entry(_ nutrients: Nutrients) -> FoodEntry {
+            FoodEntry(id: UUID(), day: Day(year: 2026, month: 11, day: 28), slot: .lunch, group: "", foodID: nil, name: "Food", amount: 1,
+                      unit: .gram, nutrients: nutrients, eatenAt: TestCalendar.date(2026, 11, 28, 12),
+                      loggedAt: TestCalendar.date(2026, 11, 28, 12), revision: 1, healthRevision: nil)
+        }
+        let added = FoodPicker.added([entry(Nutrients(energy: 300, protein: 10)), entry(Nutrients(energy: 79, protein: 3))], before: [])
+        XCTAssertEqual(FoodModel.addedLine(added), "2 added · 379 kcal · 13 g protein")
+        XCTAssertEqual(FoodModel.addedLine(FoodPicker.added([entry(Nutrients())], before: [])), "1 added")
+
+        func left(_ kcal: Double?, _ protein: Double?, isToday: Bool = true) -> String? {
+            FoodModel.leftLine(kcal: kcal, protein: protein, added: added.nutrients, isToday: isToday)
+        }
+        XCTAssertEqual(left(879, 53), "500 kcal and 40 g protein left today")
+        XCTAssertEqual(left(879, 13), "500 kcal left today")
+        XCTAssertEqual(left(nil, 53), "40 g protein left today")
+        XCTAssertEqual(left(300, 53, isToday: false), "79 kcal over the goal that day")
+        XCTAssertNil(left(nil, nil))
     }
 
     func testBankTextSaysSavedOrOver() {

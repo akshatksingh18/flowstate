@@ -120,5 +120,7 @@ struct SleepView: View {
             }
         }
         .frame(height: 80)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Bedtimes of recent nights")
     }
 }

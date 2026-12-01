@@ -34,7 +34,8 @@ enum DemoMode {
     }
 
     /// The page named by `-FlowStatePage`: settings, recovery, strain, sleep, run, split, weigh-ins,
-    /// add-breakfast (the food sheet) or session (a lift session under way).
+    /// add-breakfast (the food sheet), add-two (with two foods just added), session (a lift session
+    /// under way) or session-typing (with its load field open).
     static var page: String? {
         isOn ? UserDefaults.standard.string(forKey: "FlowStatePage")?.lowercased() : nil
     }
@@ -75,7 +76,7 @@ enum DemoData {
     static func makeContainer(today: Day = Day(.now), now: Date = .now, calendar: Calendar = .current) throws -> ModelContainer {
         let container = try Persistence.makeContainer(inMemory: true)
         if !DemoMode.isEmpty { try seed(container.mainContext, today: today, now: now, calendar: calendar) }
-        if DemoMode.page == "session" { try startSession(container.mainContext, now: now) }
+        if DemoMode.page?.hasPrefix("session") == true { try startSession(container.mainContext, now: now) }
         try DemoMode.preferences.save(container.mainContext)
         return container
     }

@@ -124,9 +124,40 @@ struct FoodModel: Equatable {
         return "\(Format.weekday(day, calendar: calendar)), \(date)"
     }
 
-    /// "Add to breakfast"; "Add food" when the meal isn't chosen yet.
-    static func addTitle(_ slot: MealSlot?) -> String {
-        slot.map { "Add to \($0.title.lowercased())" } ?? "Add food"
+    /// "Add to breakfast".
+    static func addTitle(_ slot: MealSlot) -> String {
+        "Add to \(slot.title.lowercased())"
+    }
+
+    /// The heading over a meal's usual foods.
+    static func usualTitle(_ slot: MealSlot) -> String {
+        slot == .snack ? "Usually as a snack" : "Usually at \(slot.title.lowercased())"
+    }
+
+    /// "Copy yesterday's breakfast", or the weekday's while looking at another day.
+    static func copyTitle(_ slot: MealSlot, from day: Day, today: Day, calendar: Calendar = .current, locale: Locale = .current) -> String {
+        let which = day == today.adding(days: -1, calendar: calendar) ? "yesterday"
+            : Format.weekday(day, wide: true, calendar: calendar, locale: locale)
+        return "Copy \(which)'s \(slot.title.lowercased())"
+    }
+
+    /// "2 added · 379 kcal · 13 g protein".
+    static func addedLine(_ added: FoodPicker.Added, units: Units = Units()) -> String {
+        var parts = ["\(added.count) added"]
+        if let energy = added.nutrients.energy { parts.append("\(units.energyText(energy)) \(units.energyName)") }
+        if let protein = added.nutrients.protein { parts.append("\(Format.number(protein)) g protein") }
+        return parts.joined(separator: " · ")
+    }
+
+    /// "1,204 kcal and 40 g protein left today", once what was added is taken off; nil without a goal.
+    static func leftLine(kcal: Double?, protein: Double?, added: Nutrients, isToday: Bool, units: Units = Units()) -> String? {
+        let when = isToday ? "today" : "that day"
+        let kcal = kcal.map { $0 - (added.energy ?? 0) }
+        let protein = protein.map { $0 - (added.protein ?? 0) }
+        let grams = protein.flatMap { $0 > 0 ? "\(Format.number($0)) g protein" : nil }
+        guard let kcal else { return grams.map { "\($0) left \(when)" } }
+        guard kcal >= 0 else { return "\(units.energyText(-kcal)) \(units.energyName) over the goal \(when)" }
+        return ["\(units.energyText(kcal)) \(units.energyName)", grams].compactMap { $0 }.joined(separator: " and ") + " left \(when)"
     }
 
     /// The empty meal's button: "Add breakfast", "Add a snack".

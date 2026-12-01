@@ -119,7 +119,9 @@ jobs:
           shot split -FlowStateTab train -FlowStateTrain lifts -FlowStatePage split
           shot weigh-ins -FlowStateTab body -FlowStatePage weigh-ins
           shot add-breakfast -FlowStateTab food -FlowStatePage add-breakfast
+          shot add-two -FlowStateTab food -FlowStatePage add-two
           shot session -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session
+          shot session-typing -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session-typing
           for tab in today train food body trends; do shot "$tab-empty" -FlowStateTab "$tab" -FlowStateEmpty YES; done
           shot lifts-empty -FlowStateTab train -FlowStateTrain lifts -FlowStateEmpty YES
           shot body-empty-end -FlowStateTab body -FlowStateEmpty YES -FlowStateScroll end

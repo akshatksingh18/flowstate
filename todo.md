@@ -102,7 +102,9 @@ accepted mockup ideas.
   opens that tab's main page, plainer Trends, zone and Strain words, a Workouts/Lifts switch that
   text no longer runs under (commit `d8887b8`, run `46537733224`, 257 tests green, artifact
   `flowstate-ipa-41`, shots reviewed). Tab taps are unit-tested; on the phone they wait on its install.
-- [ ] Mockups for the lift session and food entry ([ui.md](research/ui.md) items 2 and 3).
+- [ ] 0.15.0 (builds 23 and 24): VoiceOver names for number fields and charts; add-food list that
+  stays open with usual foods first, copying an earlier meal, the lift session's number bar, plates,
+  rest strip and history. Waits on a green run and its shots, then a session on the phone.
 - [x] Workouts in 0.6.0 (Train tab): this week's and earlier workouts with strain, each one's
   route line, stats, km splits, heart-rate zones and fastest 5 km; bests (5 km, longest run,
   runs this month) and pace at the same heart rate ([architecture.md](architecture.md#workouts))

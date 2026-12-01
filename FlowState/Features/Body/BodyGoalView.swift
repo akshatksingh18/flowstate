@@ -44,6 +44,7 @@ struct BodyGoalView: View {
                     HStack {
                         Text("Rate")
                         TextField("—", text: $rate)
+                            .accessibilityLabel("Rate, \(unit.rawValue) per week")
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                             .font(Theme.number(15, weight: .regular))

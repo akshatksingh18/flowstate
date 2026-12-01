@@ -1,12 +1,15 @@
 import Foundation
 
-/// What the add-food search offers: foods eaten recently, My foods and saved meals, filtered by
-/// the search text, plus the quick amounts and the meal for the time of day. Pure.
+/// What the add-food list offers: foods usual for the meal, foods eaten recently, My foods and saved
+/// meals, filtered by the search text; the quick amounts, the meal for the time of day, what one
+/// visit to the list added, and earlier days' meals to copy. Pure.
 enum FoodPicker {
     struct Recent: Equatable {
         let food: Food
         /// The amount last logged, in the food's unit.
         let amount: Double
+        /// Logged into the meal on `usualDays` days or more.
+        var usual = false
     }
 
     struct Meal: Equatable {
@@ -25,28 +28,95 @@ enum FoodPicker {
         static let empty = Choices(recent: [], foods: [], meals: [], lastAmounts: [:])
     }
 
-    static func choices(entries: [FoodEntry], foods: [Food], meals: [SavedMeal]) -> Choices {
+    static func choices(entries: [FoodEntry], foods: [Food], meals: [SavedMeal], slot: MealSlot? = nil) -> Choices {
         var last: [UUID: Double] = [:]
         for entry in entries.sorted(by: { $0.loggedAt < $1.loggedAt }) {
             if let id = entry.foodID { last[id] = entry.amount }
         }
-        return Choices(recent: recent(entries, foods: foods), foods: foods, meals: self.meals(meals, foods: foods), lastAmounts: last)
+        return Choices(recent: recent(entries, foods: foods, slot: slot), foods: foods, meals: self.meals(meals, foods: foods), lastAmounts: last)
     }
 
     static let recentLimit = 8
     static let recentDays = 14
+    /// The days a food needs in a meal, of the recent ones, to count as usual there.
+    static let usualDays = 2
 
-    /// Foods still in My foods, newest entry first, one line per food.
-    static func recent(_ entries: [FoodEntry], foods: [Food], limit: Int = recentLimit) -> [Recent] {
+    /// Foods still in My foods, one line per food: those usual for `slot` first, the most frequent
+    /// leading, then the newest entries.
+    static func recent(_ entries: [FoodEntry], foods: [Food], slot: MealSlot? = nil, limit: Int = recentLimit) -> [Recent] {
         let byID = Dictionary(foods.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var days: [UUID: Set<Day>] = [:]
+        for entry in entries where slot != nil && entry.slot == slot {
+            if let id = entry.foodID { days[id, default: []].insert(entry.day) }
+        }
         var seen: Set<UUID> = []
         var result: [Recent] = []
         for entry in entries.sorted(by: { $0.loggedAt > $1.loggedAt }) {
             guard let id = entry.foodID, let food = byID[id], seen.insert(id).inserted else { continue }
-            result.append(Recent(food: food, amount: entry.amount))
-            if result.count == limit { break }
+            result.append(Recent(food: food, amount: entry.amount, usual: (days[id]?.count ?? 0) >= usualDays))
         }
-        return result
+        let usual = result.enumerated().filter { $0.element.usual }.sorted { a, b in
+            let counts = (days[a.element.food.id]?.count ?? 0, days[b.element.food.id]?.count ?? 0)
+            return counts.0 == counts.1 ? a.offset < b.offset : counts.0 > counts.1
+        }
+        .map { $0.element }
+        return Array((usual + result.filter { !$0.usual }).prefix(limit))
+    }
+
+    /// The new list with the lines already on screen left in their order, so a row doesn't move as
+    /// it's tapped; foods new to the list come after them.
+    static func keepingOrder(_ new: [Recent], of shown: [Recent]) -> [Recent] {
+        let places = Dictionary(shown.enumerated().map { ($0.element.food.id, $0.offset) }, uniquingKeysWith: { first, _ in first })
+        let usual = Dictionary(shown.map { ($0.food.id, $0.usual) }, uniquingKeysWith: { first, _ in first })
+        let kept = new.filter { places[$0.food.id] != nil }
+            .sorted { (places[$0.food.id] ?? 0) < (places[$1.food.id] ?? 0) }
+            .map { Recent(food: $0.food, amount: $0.amount, usual: usual[$0.food.id] ?? $0.usual) }
+        return kept + new.filter { places[$0.food.id] == nil }.map { Recent(food: $0.food, amount: $0.amount) }
+    }
+
+    /// What one visit to the add-food list put in the day's diary.
+    struct Added: Equatable {
+        let entries: [FoodEntry]
+        let nutrients: Nutrients
+
+        var count: Int { entries.count }
+
+        /// What the last tap added: one food, or a saved meal's foods together.
+        var latest: [FoodEntry] {
+            guard let time = entries.map(\.loggedAt).max() else { return [] }
+            return entries.filter { $0.loggedAt == time }
+        }
+
+        /// Times the food was added by itself.
+        func times(_ food: Food) -> Int {
+            entries.filter { $0.foodID == food.id && $0.group.isEmpty }.count
+        }
+
+        /// Times the saved meal was added.
+        func times(_ meal: SavedMeal) -> Int {
+            Set(entries.filter { $0.group == meal.name }.map(\.loggedAt)).count
+        }
+
+        static let none = Added(entries: [], nutrients: Nutrients())
+    }
+
+    /// The day's entries that weren't there when the list opened.
+    static func added(_ entries: [FoodEntry], before: Set<UUID>) -> Added {
+        let new = entries.filter { !before.contains($0.id) }
+        return Added(entries: new, nutrients: NutrientTotals(new.map(\.nutrients)).total)
+    }
+
+    /// One earlier day's food in a meal.
+    struct PastMeal: Equatable {
+        let day: Day
+        let entries: [FoodEntry]
+    }
+
+    /// The days before `day` with food in the meal, newest first.
+    static func pastMeals(_ entries: [FoodEntry], slot: MealSlot, before day: Day) -> [PastMeal] {
+        Dictionary(grouping: entries.filter { $0.slot == slot && $0.day < day }, by: \.day)
+            .map { PastMeal(day: $0.key, entries: $0.value.sorted { $0.eatenAt < $1.eatenAt }) }
+            .sorted { $0.day > $1.day }
     }
 
     /// Case- and accent-insensitive; every word of the query must appear in the name or brand.

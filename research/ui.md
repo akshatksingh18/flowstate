@@ -2,8 +2,8 @@
 
 How FlowState's screens could improve, ranked, with the evidence. Nothing here is accepted scope:
 Akshat picks, then mockups, then code. New features live in [enhancements.md](enhancements.md).
-Checked Nov 2026 against the demo screenshots and the code of 0.13.1; items 1 and 6 were picked and
-built in 0.14.0 and are out of this file, as are the measures they closed.
+Checked Nov 2026 against the demo screenshots and the code of 0.13.1; items 1, 6 (0.14.0), 2 and 3 (0.15.0)
+were picked and built and are out of this file, as are the measures they closed.
 
 Evidence: **A** controlled study or Apple guideline, **B** documented behaviour of another app,
 **C** user complaints or a vendor's own claim. Effort: **S** under a day, **M** one build, **L**
@@ -66,10 +66,6 @@ anyone; speed of logging and useful feedback must come with it.
 
 | Measure | Now | Target |
 |---|---|---|
-| Set with a new load and reps | 3 taps plus digits, no Next key | 2 taps, steps or digits |
-| Add 15 s rest | 2 taps, behind the ring | 1 tap |
-| Recent food, from a meal's + | 3 taps | 2 |
-| Each further recent food | 3 more (the sheet closes) | 1 |
 | Read one day's value on a chart | not possible | drag |
 | Yesterday's Recovery, Strain or Sleep | not possible | 1 swipe or tap |
 | Text that follows the phone's text size | 0 of 101 fixed sizes | all reading text |
@@ -78,8 +74,6 @@ anyone; speed of logging and useful feedback must come with it.
 
 | # | Item | Why | Effort | Mockup |
 |---|---|---|---|---|
-| 2 | Lift session entry | the screen used under most pressure | M | yes |
-| 3 | Food entry | daily use; effort is why people quit | M | yes |
 | 4 | Today: one sentence, then rings, less repeat | answers "so what" first | M | yes |
 | 5 | Charts you can touch, with your normal range | values and context are hidden now | M | yes |
 | 7 | Day navigation on the score pages | only today is visible | M | yes |
@@ -89,38 +83,6 @@ anyone; speed of logging and useful feedback must come with it.
 | 11 | Workout list and run detail | text-only rows, unreadable zones | M | yes |
 | 12 | Body: one weight headline | long page, flat sparklines | S–M | yes |
 | 13 | Method details behind "How this works" | footnotes under most panels | S | yes |
-
-## 2. Lift session
-
-| Now | How others do it | Proposed |
-|---|---|---|
-| System number pad, ✓ is far from it | Strong's Return goes to the next field; Hevy users ask for that ([C](https://www.strongermobileapp.com/compare/hevy)); MacroFactor built its own keypad ([B](https://macrofactor.com/new-food-logger/)) | A bar above the pad: − step, + step, Next, Log set |
-| No plate help | Hevy: Calculator above the keyboard ([B](https://www.hevyapp.com/features/workout-settings/)) | Plates per side in that bar, for barbell lifts |
-| Rest shows in a header that scrolls away; −15/+15 in a dialog | Hevy: ±15 s or skip in one tap, also on the lock screen ([B](https://www.hevyapp.com/features/live-activity/)) | Pinned rest strip: time, −15, +15, Skip |
-| "Last time" per set | Same; Hevy lets you choose last time overall or in this routine | Keep; add tap for that lift's history |
-| Split sets done, later sets flat | Hevy marks done sets and scrolls to the next | Done rows tinted, next row largest |
-
-The lock-screen part needs an extension and the signing probe in
-[enhancements.md](enhancements.md); the rest doesn't.
-
-## 3. Food entry
-
-- **Effort is the main reason people stop** (A: survey of 141 food journalers and 5,526 forum posts,
-  [CHI 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4755274)). In a 142-person trial, people who
-  lost 5% or more logged in 2.4 times a day against 1.6, with no difference in minutes (A:
-  [Harvey 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6647027/), association only). Many short
-  visits have to be cheap.
-- **How the fastest do it:** MacroFactor keeps a plate open, adds a food in its last-used amount with
-  one tap and stays in search ([B](https://macrofactor.com/new-food-logger/)); it counts 10 actions
-  for its test tasks, next best 11, others 13
-  ([C](https://macrofactor.com/fastest-food-logger-2025/), its own test). It also suggests what you
-  usually eat at that hour, and copies days or meals
-  ([B](https://help.macrofactorapp.com/en/articles/95-copy-and-paste)).
-- **Proposed:** a **+** on each recent row that logs the last amount and keeps the sheet open, with a
-  running total and Undo; tapping the row still opens the amount. Recents sorted by this time of
-  day. One main Add button with scan inside the search field; My foods and Saved meals become
-  filters. Copy a meal or a day from its ••• menu.
-- The day's bank and maintenance rows move below the diary's fold or to their own page.
 
 ## 4. Today
 
@@ -230,6 +192,5 @@ workouts and Body were judged on demo data; check them again with real Watch dat
 
 ## Suggested path
 
-1. Mockups for items 2 and 3, the daily-use screens.
-2. Mockups for items 4, 5, 7, 8 and 9 together, since they share one look.
-3. Items 10–13 after real Watch data.
+1. Mockups for items 4, 5, 7, 8 and 9 together, since they share one look.
+2. Items 10–13 after real Watch data.

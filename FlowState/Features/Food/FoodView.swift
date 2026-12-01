@@ -2,8 +2,8 @@ import Charts
 import SwiftUI
 
 /// The Food tab: one day's diary against the goal, the ways to add food, the week's calorie
-/// bank and the calories burned. Each meal's + adds food to it, its ••• saves, edits or deletes it,
-/// and tapping a logged line edits that line.
+/// bank and the calories burned. Each meal's + adds food to it, its ••• copies an earlier day's, saves,
+/// edits or deletes it, and tapping a logged line edits that line.
 struct FoodView: View {
     private struct Reload: Equatable {
         let day: Day
@@ -23,6 +23,11 @@ struct FoodView: View {
         var slot: MealSlot?
     }
 
+    private struct Copying: Identifiable {
+        let id = UUID()
+        let slot: MealSlot
+    }
+
     let sync: HealthSync
     let data: ScreenData
     @Binding var path: NavigationPath
@@ -31,12 +36,14 @@ struct FoodView: View {
     @State private var day = Day(.now)
     @State private var model: FoodModel?
     @State private var diary: FoodDiary?
-    @State private var adding: Adding? = DemoMode.page == "add-breakfast" ? Adding(start: .search, slot: .breakfast) : nil
+    @State private var adding: Adding? = ["add-breakfast", "add-two"].contains(DemoMode.page) ? Adding(start: .search, slot: .breakfast) : nil
     @State private var editingGoal = false
     @State private var editing: EntrySheet?
     @State private var savingMeal: FoodModel.Meal?
     @State private var mealName = ""
     @State private var deletingMeal: FoodModel.Meal?
+    @State private var past: [MealSlot: [FoodPicker.PastMeal]] = [:]
+    @State private var copying: Copying?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -60,9 +67,13 @@ struct FoodView: View {
                 let loaded = data.diary(on: day, profile: sync.profile, history: sync.history)
                 diary = loaded
                 model = FoodModel.make(loaded, today: Day(.now), units: units)
+                past = data.pastMeals(before: day)
             }
             .sheet(item: $adding) { adding in
                 FoodAddView(data: data, day: day, start: adding.start, slot: adding.slot, left: left)
+            }
+            .sheet(item: $copying) { copying in
+                CopyMealView(data: data, slot: copying.slot, day: day, past: past[copying.slot] ?? [])
             }
             .sheet(isPresented: $editingGoal) {
                 NavigationStack {
@@ -195,7 +206,8 @@ struct FoodView: View {
         .foregroundStyle(Theme.text)
     }
 
-    /// One meal: + adds food to it, ••• saves, edits or deletes it, each line opens its entries.
+    /// One meal: + adds food to it, ••• copies an earlier day's, saves, edits or deletes it, each line
+    /// opens its entries.
     private func mealPanel(_ meal: FoodModel.Meal) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 0) {
@@ -205,7 +217,7 @@ struct FoodView: View {
                     Text("\(units.energyText(meal.kcal)) \(units.energyName)").font(.caption).foregroundStyle(Theme.text2)
                         .padding(.trailing, 6)
                 }
-                if !meal.lines.isEmpty { mealMenu(meal) }
+                if !meal.lines.isEmpty || past[meal.slot]?.isEmpty == false { mealMenu(meal) }
                 Button { add(to: meal) } label: {
                     Image(systemName: "plus.circle.fill").font(.system(size: 24)).symbolRenderingMode(.hierarchical)
                         .frame(width: 44, height: 44)
@@ -244,17 +256,33 @@ struct FoodView: View {
         adding = Adding(start: .search, slot: meal.slot)
     }
 
+    private func copy(_ past: FoodPicker.PastMeal, to slot: MealSlot) {
+        if data.copy(past.entries, to: slot, on: day) { Haptics.saved() } else { Haptics.refused() }
+    }
+
     private func mealMenu(_ meal: FoodModel.Meal) -> some View {
         Menu {
-            Button {
-                mealName = meal.title
-                savingMeal = meal
-            } label: { Label("Save as a meal", systemImage: "bookmark") }
-            Button { editing = EntrySheet(title: meal.title, entries: meal.entries) } label: {
-                Label("Edit amounts", systemImage: "slider.horizontal.3")
+            if let last = past[meal.slot]?.first {
+                if last.day == day.adding(days: -1) {
+                    Button { copy(last, to: meal.slot) } label: {
+                        Label(FoodModel.copyTitle(meal.slot, from: last.day, today: Day(.now)), systemImage: "doc.on.doc")
+                    }
+                }
+                Button { copying = Copying(slot: meal.slot) } label: {
+                    Label("Copy from another day", systemImage: "calendar")
+                }
             }
-            Button(role: .destructive) { deletingMeal = meal } label: {
-                Label("Delete \(meal.title.lowercased())", systemImage: "trash")
+            if !meal.lines.isEmpty {
+                Button {
+                    mealName = meal.title
+                    savingMeal = meal
+                } label: { Label("Save as a meal", systemImage: "bookmark") }
+                Button { editing = EntrySheet(title: meal.title, entries: meal.entries) } label: {
+                    Label("Edit amounts", systemImage: "slider.horizontal.3")
+                }
+                Button(role: .destructive) { deletingMeal = meal } label: {
+                    Label("Delete \(meal.title.lowercased())", systemImage: "trash")
+                }
             }
         } label: {
             Image(systemName: "ellipsis").font(.system(size: 16, weight: .semibold))

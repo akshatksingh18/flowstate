@@ -60,6 +60,7 @@ struct DailyBarChart: View {
             BarMark(x: .value("Day", bar.id), y: .value("Value", bar.value), width: .ratio(0.7))
                 .cornerRadius(2)
                 .foregroundStyle(bar.color)
+                .accessibilityLabel(bar.label)
         }
         .chartYScale(domain: 0...(maximum ?? max(1, bars.map(\.value).max() ?? 1)))
         .chartXScale(range: .plotDimension(endPadding: labelEvery > 1 ? lastLabelRoom : 0))

@@ -1,10 +1,11 @@
 import SwiftUI
 import UIKit
 
-/// The session in progress, as accepted: a header with the rest ring, the session's time and set
-/// count, and Finish; then each exercise's set table. The next set's fields show the set before
-/// it (or last time's) in grey: ✓ logs it as shown, or type over a field first. Tapping a logged
-/// set corrects it. The screen stays on while the session is in view.
+/// The session in progress, as accepted: a header with its time, set count and Finish; then each
+/// exercise's set table, the next set largest. Its fields show the set before it (or last time's) in
+/// grey: ✓ logs it as shown, or tap a field to change it. While a field is open, a bar above the
+/// keyboard steps the number, names the plates and logs the set. The rest counts down in a strip at
+/// the bottom. Tapping a logged set corrects it. The screen stays on while the session is in view.
 struct LiftSessionView: View {
     let data: ScreenData
     let workout: LiftWorkout
@@ -31,12 +32,12 @@ struct LiftSessionView: View {
     @State private var loadText: [UUID: String] = [:]
     @State private var repsText: [UUID: String] = [:]
     @State private var extraSets: [UUID: Int] = [:]
-    @State private var adjustingRest = false
     @State private var adding = false
     @State private var removing: LiftExercise?
     @State private var discarding = false
     @State private var endingEmpty = false
     @State private var problem: Problem?
+    @State private var history: LiftExercise?
     @State private var editing: SetEdit?
     @State private var editLoad = ""
     @State private var editReps = ""
@@ -53,7 +54,7 @@ struct LiftSessionView: View {
                 if Date.now.timeIntervalSince(workout.lastActivity) > LiftWorkout.inactivityLimit {
                     Text("Nothing logged for over an hour. Finish the session if you're done.").foregroundStyle(Theme.text2)
                 } else {
-                    Text("Tap ✓ when a set is done. The ring counts your rest; tap it to change or skip it. Tap a logged set to correct it.")
+                    Text("Tap ✓ to log a set as shown, or a number to change it first. Tap a logged set to correct it.")
                         .foregroundStyle(Theme.text2)
                 }
             }
@@ -71,6 +72,8 @@ struct LiftSessionView: View {
             }
         }
         .scrollDismissesKeyboard(.immediately)
+        .safeAreaInset(edge: .bottom, spacing: 0) { bottomBars(lasts) }
+        .task { await showForDemo() }
         .onAppear { keepAwake(isCurrent) }
         .onChange(of: isCurrent) { _, current in keepAwake(current) }
         .onDisappear { keepAwake(false) }
@@ -84,17 +87,6 @@ struct LiftSessionView: View {
             Button("Cancel", role: .cancel) {}
         } message: { edit in
             Text("Load in \(edit.exercise.unit.rawValue), then reps.")
-        }
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Done") { focus = nil }
-            }
-        }
-        .confirmationDialog("Rest", isPresented: $adjustingRest, titleVisibility: .visible) {
-            Button("−15 s") { moveRest(by: -LiftPlan.restStep) }
-            Button("+15 s") { moveRest(by: LiftPlan.restStep) }
-            Button("Skip rest", role: .destructive) { endRest() }
         }
         .confirmationDialog(removing.map { "Remove \($0.name) from this session?" } ?? "", isPresented: Binding(
             get: { removing != nil }, set: { if !$0 { removing = nil } }
@@ -119,6 +111,9 @@ struct LiftSessionView: View {
         } message: {
             Text("A session with no sets isn't kept.")
         }
+        .sheet(item: $history) { exercise in
+            LiftHistoryView(exercise: exercise, sessions: LiftProgress.history(of: exercise, in: lifts.finished))
+        }
         .sheet(isPresented: $adding) {
             AddExerciseView(
                 doneBefore: LiftPlan.doneBefore(lifts.finished, splits: lifts.splits),
@@ -138,37 +133,152 @@ struct LiftSessionView: View {
     private func headerRow(_ lasts: [UUID: LiftExercise]) -> some View {
         let planned = workout.exercises.reduce(0) { $0 + self.planned($1, last: lasts[$1.id]) }
         let done = workout.setCount
-        return TimelineView(.periodic(from: .now, by: 1)) { context in
-            let now = context.date
-            let left = LiftPlan.restLeft(endsAt: restEndDate, now: now)
-            let resting = left > 0
-            HStack(spacing: 14) {
-                Button { if resting { adjustingRest = true } } label: {
-                    ScoreRing(fraction: resting && restLength > 0 ? left / Double(restLength) : 0, color: Theme.accent, size: 76,
-                              text: resting ? LiftText.rest(Int(left.rounded(.up))) : "—", sub: "rest")
+        return HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 6) {
+                TimelineView(.everyMinute) { context in
+                    Text("\(name) · \(LiftText.minutes(from: workout.startedAt, to: context.date)) min")
+                        .font(.system(size: 17, weight: .semibold)).lineLimit(1)
                 }
-                .buttonStyle(.plain)
-                .accessibilityHint(resting ? "Change or skip the rest" : "")
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("\(name) · \(LiftText.minutes(from: workout.startedAt, to: now)) min")
-                        .font(.system(size: 16, weight: .semibold)).lineLimit(1)
-                    Text(statusLine(left: left, done: done, planned: planned))
-                        .font(.system(size: 13)).foregroundStyle(Theme.text2)
-                    MeterBar(fraction: Double(done) / Double(max(planned, 1)), color: Theme.accent, width: 140)
-                }
-                Spacer(minLength: 0)
-                Button("Finish") { finish() }
-                    .buttonStyle(.bordered)
-                    .tint(Theme.accent)
+                Text("\(done) of \(planned) sets").font(.system(size: 13)).foregroundStyle(Theme.text2)
+                MeterBar(fraction: Double(done) / Double(max(planned, 1)), color: Theme.accent, width: 160)
             }
-            .padding(.vertical, 6)
+            Spacer(minLength: 0)
+            Button("Finish") { finish() }
+                .buttonStyle(.bordered)
+                .tint(Theme.accent)
+        }
+        .padding(.vertical, 6)
+    }
+
+    // MARK: Bottom bars
+
+    /// The rest strip and the typing bar, above the dock or the keyboard.
+    private func bottomBars(_ lasts: [UUID: LiftExercise]) -> some View {
+        VStack(spacing: 8) {
+            if restEndDate != nil {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    let left = LiftPlan.restLeft(endsAt: restEndDate, now: context.date)
+                    if left > 0 { restStrip(left) }
+                }
+            }
+            if let typing { typingBar(typing.exercise, isLoad: typing.isLoad, last: lasts[typing.exercise.id]) }
+        }
+        .padding(.horizontal, Theme.gutter)
+        .padding(.vertical, 6)
+    }
+
+    private func restStrip(_ left: TimeInterval) -> some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Rest").font(.caption).foregroundStyle(Theme.text2)
+                    Text(LiftText.rest(Int(left.rounded(.up)))).font(Theme.number(24, weight: .bold))
+                }
+                .accessibilityElement(children: .combine)
+                Spacer(minLength: 8)
+                barButton("−15 s") { moveRest(by: -LiftPlan.restStep) }
+                    .accessibilityLabel("Rest 15 seconds less")
+                barButton("+15 s") { moveRest(by: LiftPlan.restStep) }
+                    .accessibilityLabel("Rest 15 seconds more")
+                barButton("Skip") { endRest() }
+                    .accessibilityLabel("Skip the rest")
+            }
+            ProgressView(value: restLength > 0 ? min(1, left / Double(restLength)) : 0)
+                .tint(Theme.accent)
+                .accessibilityHidden(true)
+        }
+        .padding(12)
+        .background(PanelSurface())
+    }
+
+    /// What the field being typed in belongs to.
+    private var typing: (exercise: LiftExercise, isLoad: Bool)? {
+        switch focus {
+        case .load(let id): session(id).map { (exercise: $0, isLoad: true) }
+        case .reps(let id): session(id).map { (exercise: $0, isLoad: false) }
+        case nil: nil
         }
     }
 
-    private func statusLine(left: TimeInterval, done: Int, planned: Int) -> String {
-        let sets = "\(done) of \(planned) sets"
-        guard left > 0 else { return sets }
-        return "Rest \(LiftText.rest(Int(left.rounded(.up)))) of \(LiftText.rest(restLength)) · \(sets)"
+    private func session(_ exerciseID: UUID) -> LiftExercise? {
+        workout.exercises.first { $0.id == exerciseID }
+    }
+
+    private func typingBar(_ exercise: LiftExercise, isLoad: Bool, last: LiftExercise?) -> some View {
+        let suggestion = LiftPlan.suggestion(exercise, last: last)
+        let values = entered(exercise, suggestion: suggestion)
+        let step = isLoad ? LiftText.load(LiftPlan.loadStep(exercise.unit)) : "1"
+        let what = isLoad ? exercise.unit.rawValue : "rep"
+        return VStack(alignment: .leading, spacing: 8) {
+            if let load = values.load, let plates = LiftText.plates(load: load, mode: exercise.loadMode, unit: exercise.unit) {
+                Text(plates).font(.system(size: 13)).foregroundStyle(Theme.text2)
+            }
+            HStack(spacing: 6) {
+                barButton("−\(step)") { change(exercise, values, isLoad: isLoad, up: false) }
+                    .accessibilityLabel("\(step) \(what) less")
+                barButton("+\(step)") { change(exercise, values, isLoad: isLoad, up: true) }
+                    .accessibilityLabel("\(step) \(what) more")
+                barButton(isLoad ? "Reps" : "Load") { focus = isLoad ? .reps(exercise.id) : .load(exercise.id) }
+                Button { log(exercise, last: last, suggestion: suggestion) } label: {
+                    Text("Log set \(exercise.sets.count + 1)").font(.system(size: 15, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                        .foregroundStyle(Theme.page)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(Capsule().fill(Theme.accent))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                Button { focus = nil } label: {
+                    Image(systemName: "keyboard.chevron.compact.down").font(.system(size: 17)).foregroundStyle(Theme.text2)
+                        .frame(width: 40, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Hide the keyboard")
+            }
+        }
+        .padding(10)
+        .background(PanelSurface())
+    }
+
+    private func barButton(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).font(.system(size: 15, weight: .semibold)).lineLimit(1)
+                .padding(.horizontal, 10)
+                .frame(minWidth: 48, minHeight: 44)
+                .background(Capsule().fill(Theme.track))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(Theme.text)
+    }
+
+    /// What the next set would log: the typed numbers, else the ones shown in grey.
+    private func entered(_ exercise: LiftExercise, suggestion: (load: Double, reps: Int)?) -> (load: Double?, reps: Int?) {
+        let load = (loadText[exercise.id] ?? "").trimmingCharacters(in: .whitespaces)
+        let reps = (repsText[exercise.id] ?? "").trimmingCharacters(in: .whitespaces)
+        return (load.isEmpty ? suggestion?.load : FoodForm.number(load), reps.isEmpty ? suggestion?.reps : Int(reps))
+    }
+
+    private func change(_ exercise: LiftExercise, _ values: (load: Double?, reps: Int?), isLoad: Bool, up: Bool) {
+        if isLoad {
+            loadText[exercise.id] = LiftText.load(LiftPlan.stepped(load: values.load ?? 0, unit: exercise.unit, up: up))
+        } else {
+            repsText[exercise.id] = "\(LiftPlan.stepped(reps: values.reps ?? 0, up: up))"
+        }
+        Haptics.tick()
+    }
+
+    /// A demo launch of the session shows the rest strip, or the open keyboard's bar.
+    private func showForDemo() async {
+        guard let page = DemoMode.page, let first = workout.exercises.first else { return }
+        if page == "session" {
+            restLength = 150
+            restEnds = Date.now.addingTimeInterval(95).timeIntervalSince1970
+        } else if page == "session-typing" {
+            restEnds = 0
+            try? await Task.sleep(for: .seconds(1))
+            focus = .load(first.id)
+        }
     }
 
     // MARK: Exercises
@@ -213,6 +323,7 @@ struct LiftSessionView: View {
                 Spacer(minLength: 8)
                 Text(LiftText.mode(exercise.loadMode).lowercased()).font(.caption)
                 Menu {
+                    Button { history = exercise } label: { Label("History", systemImage: "clock.arrow.circlepath") }
                     Button("Remove from this session", role: .destructive) {
                         if exercise.sets.isEmpty { remove(exercise) } else { removing = exercise }
                     }
@@ -242,7 +353,7 @@ struct LiftSessionView: View {
         HStack(spacing: 8) {
             Text("Set").frame(width: 30, alignment: .leading)
             Text("Last time").frame(maxWidth: .infinity, alignment: .leading)
-            Text(unit.rawValue).frame(width: 64, alignment: .leading)
+            Text(unit.rawValue).frame(width: 68, alignment: .leading)
             Text("Reps").frame(width: 48, alignment: .leading)
             Text("").frame(width: 44)
         }
@@ -266,11 +377,12 @@ struct LiftSessionView: View {
                 Text("\(index + 1)").frame(width: 30, alignment: .leading)
                 Text(lastText(last, index: index, mode: exercise.loadMode)).foregroundStyle(Theme.text2)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Text(LiftText.load(set.load)).frame(width: 64, alignment: .leading)
+                Text(LiftText.load(set.load)).frame(width: 68, alignment: .leading)
                 Text("\(set.reps)").frame(width: 48, alignment: .leading)
                 Image(systemName: "checkmark").foregroundStyle(Theme.accent).frame(width: 44)
             }
             .font(Theme.number(15, weight: .regular))
+            .opacity(0.75)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -285,35 +397,36 @@ struct LiftSessionView: View {
         let index = exercise.sets.count
         return HStack(spacing: 8) {
             Text("\(index + 1)").frame(width: 30, alignment: .leading)
-            Text(lastText(last, index: index, mode: exercise.loadMode)).foregroundStyle(Theme.text2)
+            Text(lastText(last, index: index, mode: exercise.loadMode)).font(Theme.number(15, weight: .regular)).foregroundStyle(Theme.text2)
                 .frame(maxWidth: .infinity, alignment: .leading)
             TextField("Load", text: Binding(get: { loadText[id] ?? "" }, set: { loadText[id] = $0 }),
                       prompt: Text(suggestion.map { LiftText.load($0.load) } ?? exercise.unit.rawValue))
                 .keyboardType(.decimalPad)
                 .focused($focus, equals: .load(id))
-                .frame(width: 64)
+                .frame(width: 68)
             TextField("Reps", text: Binding(get: { repsText[id] ?? "" }, set: { repsText[id] = $0 }),
                       prompt: Text(suggestion.map { "\($0.reps)" } ?? "reps"))
                 .keyboardType(.numberPad)
                 .focused($focus, equals: .reps(id))
                 .frame(width: 48)
             Button { log(exercise, last: last, suggestion: suggestion) } label: {
-                Image(systemName: "checkmark.circle").font(.system(size: 26)).foregroundStyle(Theme.accent)
+                Image(systemName: "checkmark.circle").font(.system(size: 30)).foregroundStyle(Theme.accent)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
             .accessibilityLabel("Log set \(index + 1)")
         }
-        .font(Theme.number(15, weight: .regular))
-        .listRowBackground(Theme.accent.opacity(0.08))
+        .font(Theme.number(20, weight: .semibold))
+        .frame(minHeight: 52)
+        .listRowBackground(Theme.accent.opacity(0.14))
     }
 
     private func laterRow(index: Int, last: LiftExercise?, mode: LoadMode) -> some View {
         HStack(spacing: 8) {
             Text("\(index + 1)").frame(width: 30, alignment: .leading)
             Text(lastText(last, index: index, mode: mode)).frame(maxWidth: .infinity, alignment: .leading)
-            Text("").frame(width: 64)
+            Text("").frame(width: 68)
             Text("").frame(width: 48)
             Text("").frame(width: 44)
         }
@@ -324,15 +437,12 @@ struct LiftSessionView: View {
     // MARK: Actions
 
     private func log(_ exercise: LiftExercise, last: LiftExercise?, suggestion: (load: Double, reps: Int)?) {
-        let loadEntry = (loadText[exercise.id] ?? "").trimmingCharacters(in: .whitespaces)
-        let repsEntry = (repsText[exercise.id] ?? "").trimmingCharacters(in: .whitespaces)
-        let load = loadEntry.isEmpty ? suggestion?.load : FoodForm.number(loadEntry)
-        let reps = repsEntry.isEmpty ? suggestion?.reps : Int(repsEntry)
-        guard let load else {
+        let values = entered(exercise, suggestion: suggestion)
+        guard let load = values.load else {
             refuse(exercise, "Type the weight you lifted; 0 if there was none.")
             return
         }
-        guard let reps, reps > 0 else {
+        guard let reps = values.reps, reps > 0 else {
             refuse(exercise, "Type how many reps you did.")
             return
         }

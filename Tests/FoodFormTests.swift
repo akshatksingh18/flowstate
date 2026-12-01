@@ -10,8 +10,9 @@ final class FoodFormTests: XCTestCase {
         Food(name: name, unit: unit, nutrientsPerBase: Nutrients(energy: 100), servingAmount: serving)
     }
 
-    private func entry(_ food: Food?, amount: Double, hour: Int, loggedHour: Int? = nil) -> FoodEntry {
-        FoodEntry(id: UUID(), day: day, slot: .lunch, group: "", foodID: food?.id, name: food?.name ?? "Gone", amount: amount,
+    private func entry(_ food: Food?, amount: Double, hour: Int, loggedHour: Int? = nil, day: Day? = nil, slot: MealSlot = .lunch,
+                       group: String = "") -> FoodEntry {
+        FoodEntry(id: UUID(), day: day ?? self.day, slot: slot, group: group, foodID: food?.id, name: food?.name ?? "Gone", amount: amount,
                   unit: .gram, nutrients: Nutrients(energy: amount), eatenAt: TestCalendar.date(2026, 11, 28, hour),
                   loggedAt: TestCalendar.date(2026, 11, 28, loggedHour ?? hour), revision: 1, healthRevision: nil)
     }
@@ -101,6 +102,63 @@ final class FoodFormTests: XCTestCase {
         XCTAssertEqual(recent.map(\.food.name), ["Oats", "Milk"])
         XCTAssertEqual(recent.first?.amount, 60)
         XCTAssertEqual(FoodPicker.recent(entries, foods: [oats, milk], limit: 1).count, 1)
+    }
+
+    func testUsualFoodsOfTheMealComeFirst() {
+        let oats = food("Oats"), milk = food("Milk"), rice = food("Rice"), tea = food("Tea")
+        let days = [1, 2, 3].map { Day(year: 2026, month: 11, day: 28 - $0) }
+        var entries = days.map { entry(oats, amount: 40, hour: 8, day: $0, slot: .breakfast) }
+        entries += days.prefix(2).map { entry(milk, amount: 200, hour: 9, day: $0, slot: .breakfast) }
+        // Twice on one day isn't a habit, and lunch doesn't count for breakfast.
+        entries += [entry(tea, amount: 1, hour: 10, slot: .breakfast), entry(tea, amount: 1, hour: 11, slot: .breakfast)]
+        entries += days.map { entry(rice, amount: 150, hour: 13, day: $0, slot: .lunch) }
+
+        let breakfast = FoodPicker.recent(entries, foods: [oats, milk, rice, tea], slot: .breakfast)
+        XCTAssertEqual(breakfast.map(\.food.name), ["Oats", "Milk", "Rice", "Tea"])
+        XCTAssertEqual(breakfast.map(\.usual), [true, true, false, false])
+        XCTAssertEqual(FoodPicker.recent(entries, foods: [oats, milk, rice, tea], slot: .lunch).first?.food.name, "Rice")
+        XCTAssertFalse(FoodPicker.recent(entries, foods: [oats, milk, rice, tea]).contains(where: \.usual))
+        XCTAssertEqual(FoodPicker.recent(entries, foods: [oats, milk, rice, tea], slot: .breakfast, limit: 1).map(\.food.name), ["Oats"])
+    }
+
+    func testRowsKeepTheirPlaceWhileFoodsAreAdded() {
+        let oats = food("Oats"), milk = food("Milk"), rice = food("Rice")
+        let shown = [FoodPicker.Recent(food: oats, amount: 40, usual: true), FoodPicker.Recent(food: milk, amount: 200)]
+        let new = [FoodPicker.Recent(food: rice, amount: 150), FoodPicker.Recent(food: milk, amount: 250, usual: true),
+                   FoodPicker.Recent(food: oats, amount: 40, usual: true)]
+        let kept = FoodPicker.keepingOrder(new, of: shown)
+        XCTAssertEqual(kept.map(\.food.name), ["Oats", "Milk", "Rice"])
+        XCTAssertEqual(kept.map(\.usual), [true, false, false])
+        XCTAssertEqual(kept[1].amount, 250)
+    }
+
+    func testAddedCountsThisVisitAndUndoesTheLastTap() {
+        let oats = food("Oats"), milk = food("Milk")
+        let bowl = SavedMeal(id: UUID(), name: "Bowl", slot: .lunch, items: [], createdAt: TestCalendar.date(2026, 11, 1, 12))
+        let earlier = entry(oats, amount: 40, hour: 8)
+        let entries = [earlier, entry(oats, amount: 40, hour: 9), entry(oats, amount: 60, hour: 10),
+                       entry(milk, amount: 200, hour: 11, group: "Bowl"), entry(oats, amount: 30, hour: 11, group: "Bowl")]
+        let added = FoodPicker.added(entries, before: [earlier.id])
+        XCTAssertEqual(added.count, 4)
+        XCTAssertEqual(added.nutrients.energy, 330)
+        XCTAssertEqual(added.times(oats), 2)
+        XCTAssertEqual(added.times(milk), 0)
+        XCTAssertEqual(added.times(bowl), 1)
+        XCTAssertEqual(added.latest.map(\.amount), [200, 30])
+        XCTAssertEqual(FoodPicker.added([earlier], before: [earlier.id]), .none)
+        XCTAssertTrue(FoodPicker.Added.none.latest.isEmpty)
+    }
+
+    func testPastMealsAreEarlierDaysNewestFirst() {
+        let oats = food("Oats"), milk = food("Milk")
+        let days = [1, 3].map { Day(year: 2026, month: 11, day: 28 - $0) }
+        let entries = [entry(oats, amount: 40, hour: 8, day: days[1], slot: .breakfast), entry(milk, amount: 200, hour: 9, day: days[0], slot: .breakfast),
+                       entry(oats, amount: 50, hour: 8, day: days[0], slot: .breakfast), entry(oats, amount: 60, hour: 8, slot: .breakfast),
+                       entry(milk, amount: 100, hour: 13, day: days[0], slot: .lunch)]
+        let past = FoodPicker.pastMeals(entries, slot: .breakfast, before: day)
+        XCTAssertEqual(past.map(\.day), days)
+        XCTAssertEqual(past.first?.entries.map(\.name), ["Oats", "Milk"])
+        XCTAssertTrue(FoodPicker.pastMeals(entries, slot: .dinner, before: day).isEmpty)
     }
 
     func testChoicesRememberTheNewestAmountLogged() {

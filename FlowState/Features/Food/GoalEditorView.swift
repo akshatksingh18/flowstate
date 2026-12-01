@@ -29,6 +29,7 @@ struct GoalEditorView: View {
                     HStack {
                         Text(field.1)
                         TextField("—", text: Binding(get: { fields[field.0] ?? "" }, set: { fields[field.0] = $0 }))
+                            .accessibilityLabel(field.1)
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                             .font(Theme.number(15, weight: .regular))

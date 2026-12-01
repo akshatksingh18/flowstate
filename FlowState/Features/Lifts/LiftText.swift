@@ -40,6 +40,22 @@ enum LiftText {
         self.set(load: set.load, reps: set.reps, mode: mode, locale: locale)
     }
 
+    /// "Each side: 45 + 10", with the bar named when the load counts it; nil when the load isn't a
+    /// barbell's.
+    static func plates(load: Double, mode: LoadMode, unit: LoadUnit, locale: Locale = .current) -> String? {
+        guard let side = LiftPlates.side(load: load, mode: mode, unit: unit) else { return nil }
+        let weight = "\(self.load(LiftPlates.bar(unit), locale: locale)) \(unit.rawValue)"
+        let bar = mode == .total ? " (\(weight) bar)" : ""
+        let (stacks, left) = LiftPlates.plates(side, unit: unit)
+        let over = left > 0 ? "\(self.load(left, locale: locale)) \(unit.rawValue) that no plate makes" : nil
+        guard !stacks.isEmpty else {
+            return over.map { "Each side: \($0)\(bar)" } ?? (mode == .total ? "Just the bar, \(weight)" : "Just the bar")
+        }
+        let plates = stacks.map { $0.count == 1 ? self.load($0.size, locale: locale) : "\($0.count) × \(self.load($0.size, locale: locale))" }
+            .joined(separator: " + ")
+        return "Each side: \(plates)\(over.map { ", and \($0)" } ?? "")\(bar)"
+    }
+
     /// "2:30".
     static func rest(_ seconds: Int) -> String {
         let total = max(0, seconds)

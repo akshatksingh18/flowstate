@@ -95,13 +95,29 @@ final class ScreenData {
 
     // MARK: Food writes
 
-    /// What the add-food list offers on `day`: recent foods, My foods and saved meals.
-    func foodChoices(on day: Day, calendar: Calendar = .current) -> FoodPicker.Choices {
+    /// What the add-food list offers on `day`: foods usual for `slot` and recent ones, My foods and
+    /// saved meals.
+    func foodChoices(on day: Day, slot: MealSlot, calendar: Calendar = .current) -> FoodPicker.Choices {
         read("Foods") { context in
             let log = FoodLog(context: context, calendar: calendar)
             return FoodPicker.choices(entries: try log.entries(endingOn: day, days: FoodPicker.recentDays), foods: try log.foods(),
-                                      meals: try log.meals())
+                                      meals: try log.meals(), slot: slot)
         } ?? .empty
+    }
+
+    func entries(on day: Day) -> [FoodEntry] {
+        read("The food log") { try FoodLog(context: $0).entries(on: day) } ?? []
+    }
+
+    /// Each meal's earlier days, of the recent ones, for copying into `day`.
+    func pastMeals(before day: Day, calendar: Calendar = .current) -> [MealSlot: [FoodPicker.PastMeal]] {
+        read("The food log") { context in
+            let entries = try FoodLog(context: context, calendar: calendar)
+                .entries(endingOn: day.adding(days: -1, calendar: calendar), days: FoodPicker.recentDays)
+            return Dictionary(uniqueKeysWithValues: MealSlot.allCases.map {
+                ($0, FoodPicker.pastMeals(entries, slot: $0, before: day))
+            })
+        } ?? [:]
     }
 
     func food(barcode: String) -> Food? {
@@ -120,6 +136,11 @@ final class ScreenData {
     @discardableResult
     func log(_ meal: SavedMeal, slot: MealSlot, on day: Day) -> Bool {
         write("Logging \(meal.name)") { _ = try FoodLog(context: $0).log(meal, slot: slot, on: day) }
+    }
+
+    @discardableResult
+    func copy(_ entries: [FoodEntry], to slot: MealSlot, on day: Day) -> Bool {
+        write("Copying the meal") { _ = try FoodLog(context: $0).copy(entries, to: slot, on: day) }
     }
 
     /// Saves to My foods; returns the food as stored, or nil when it failed.
