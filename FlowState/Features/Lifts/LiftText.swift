@@ -155,7 +155,7 @@ enum LiftText {
         var parts: [String] = []
         if week.rows.contains(where: { $0.usual != nil }) { parts.append("The white mark is your usual week, not a target.") }
         parts.append("A helper muscle counts as half a set.")
-        if !week.missing.isEmpty { parts.append("None yet this week for \(list(week.missing.map(\.rawValue))).") }
+        if !week.missing.isEmpty, week.missing.count < week.rows.count { parts.append("None yet this week for \(list(week.missing.map(\.rawValue))).") }
         if !week.unknown.isEmpty {
             parts.append("Not counted: \(list(week.unknown)). Choose the muscles where you edit the exercise in your split.")
         }

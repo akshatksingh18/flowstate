@@ -28,6 +28,14 @@ final class DemoDataTests: XCTestCase {
         XCTAssertFalse(active.exercises.isEmpty)
     }
 
+    func testFinishSessionIsDoneToday() throws {
+        let container = try DemoData.makeContainer(today: today, now: now, calendar: calendar)
+        try DemoData.finishSession(container.mainContext, now: now)
+        let newest = try XCTUnwrap(LiftLog(context: container.mainContext).finished().first)
+        XCTAssertEqual(Day(newest.startedAt, calendar: calendar), today)
+        XCTAssertEqual(newest.setCount, 12)
+    }
+
     func testSeedScoresEveryDayAndStopsAtNow() throws {
         let container = try DemoData.makeContainer(today: today, now: now, calendar: calendar)
         let days = try SummaryStore(context: container.mainContext).recent(limit: ScoreHistory.span)

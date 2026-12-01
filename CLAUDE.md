@@ -23,7 +23,7 @@ words; build 22 a lighter first Health sync that resumes, and Apple's merged old
 session's number bar, plates and rest strip; 0.16.0 (build 25) Today in one sentence with any day
 open, charts with your usual range, colour roles and Apple's tab bar; 0.17.0 (build 26) Workouts by
 week, numbered zones, where weight is heading, and How this works on each page; 0.18.0 and 0.18.1 (builds 27 and 28) text that follows the
-phone's text size; 0.19.0 (build 29) backup and install reminders, reps left, warm-ups and rep ranges, sets per
+phone's text size; 0.19.0 and 0.19.1 (builds 29 and 30) backup and install reminders, reps left, warm-ups and rep ranges, sets per
 muscle and strength, learned calories, and a check on a cut. Build 16 is installed (Impactor, HealthKit
 granted). The phase 1 gate waits on the Watch (todo.md).
 

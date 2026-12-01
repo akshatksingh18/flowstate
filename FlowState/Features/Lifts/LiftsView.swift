@@ -53,7 +53,7 @@ struct LiftsView: View {
                         if scroll == .end {
                             await DemoMode.scrollToEnd(proxy)
                         } else {
-                            proxy.scrollTo(Muscle.shoulders, anchor: .center)
+                            proxy.scrollTo(Muscle.triceps, anchor: .top)
                         }
                     }
                 }

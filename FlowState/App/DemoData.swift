@@ -39,7 +39,7 @@ enum DemoMode {
     /// add-breakfast (the food sheet), add-two (with two foods just added), session (a lift session
     /// under way) or session-typing (with its load field open), formula (Food's burn formula open),
     /// cut (weight falling too fast) or cut-how (with what that means), reminder (Today's note) or
-    /// reminder-sheet (what it opens).
+    /// reminder-sheet (what it opens), muscles (a lift session done today).
     static var page: String? {
         isOn ? UserDefaults.standard.string(forKey: "FlowStatePage")?.lowercased() : nil
     }
@@ -87,6 +87,7 @@ enum DemoData {
         let container = try Persistence.makeContainer(inMemory: true)
         if !DemoMode.isEmpty { try seed(container.mainContext, today: today, now: now, calendar: calendar) }
         if DemoMode.page?.hasPrefix("session") == true { try startSession(container.mainContext, now: now) }
+        if DemoMode.page == "muscles" { try finishSession(container.mainContext, now: now) }
         try DemoMode.preferences.save(container.mainContext)
         return container
     }
@@ -101,6 +102,25 @@ enum DemoData {
         try workout.setRepsLeft(2, of: set.id, in: first.id)
         try workout.addSet(to: first.id, reps: 8, load: 85, at: now.addingTimeInterval(-2 * 60))
         try lifts.save(workout)
+    }
+
+    private static let loads: [String: Double] = ["Bench press": 70, "Overhead press": 95, "Incline dumbbell press": 50, "Triceps pushdown": 60,
+                                                    "Deadlift": 115, "Pull-up": 15, "Barbell row": 60, "Dumbbell curl": 30]
+
+    /// The load of an exercise `back` days ago, creeping up over eight weeks.
+    private static func load(_ name: String, back: Int) -> Double {
+        ((loads[name] ?? 20) * (1 + Double(54 - back) * 0.004) / 2.5).rounded() * 2.5
+    }
+
+    /// Today's session, finished an hour ago, so this week has sets whatever its day.
+    static func finishSession(_ context: ModelContext, now: Date) throws {
+        let lifts = LiftLog(context: context)
+        let start = now.addingTimeInterval(-2 * 3_600)
+        var workout = try lifts.start(split: lifts.splits().first, at: start)
+        for exercise in workout.exercises {
+            for reps in [8, 8, 7] { try workout.addSet(to: exercise.id, reps: reps, load: load(exercise.name, back: 0), at: start) }
+        }
+        try lifts.finish(workout, at: start.addingTimeInterval(3_600))
     }
 
     static func seed(_ context: ModelContext, today: Day, now: Date, calendar: Calendar) throws {
@@ -166,18 +186,16 @@ enum DemoData {
         ], createdAt: now)
         try lifts.save(push)
         try lifts.save(pull)
-        let loads: [String: Double] = ["Bench press": 70, "Overhead press": 95, "Incline dumbbell press": 50, "Triceps pushdown": 60,
-                                       "Deadlift": 115, "Pull-up": 15, "Barbell row": 60, "Dumbbell curl": 30]
         for back in stride(from: 54, through: 2, by: -4) {
             let split = (back / 4).isMultiple(of: 2) ? pull : push
             let start = today.adding(days: -back, calendar: calendar).start(calendar: calendar).addingTimeInterval(17.5 * 3_600)
             var workout = LiftWorkout(split: split, startedAt: start)
             var time = start
             for exercise in workout.exercises {
-                let load = ((loads[exercise.name] ?? 20) * (1 + Double(54 - back) * 0.004) / 2.5).rounded() * 2.5
+                let lifted = load(exercise.name, back: back)
                 for reps in [8, 8, 7] {
                     time.addTimeInterval(150)
-                    try workout.addSet(to: exercise.id, reps: reps, load: load, at: time)
+                    try workout.addSet(to: exercise.id, reps: reps, load: lifted, at: time)
                 }
             }
             try lifts.finish(workout, at: time.addingTimeInterval(60))

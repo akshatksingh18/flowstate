@@ -109,7 +109,8 @@ jobs:
           for tab in today food body; do shot "$tab-middle" -FlowStateTab "$tab" -FlowStateScroll 640; done
           shot train-lifts -FlowStateTab train -FlowStateTrain lifts
           shot lifts-end -FlowStateTab train -FlowStateTrain lifts -FlowStateScroll end
-          shot lifts-middle -FlowStateTab train -FlowStateTrain lifts -FlowStateScroll 640
+          shot lifts-muscles -FlowStateTab train -FlowStateTrain lifts -FlowStatePage muscles
+          shot lifts-strength -FlowStateTab train -FlowStateTrain lifts -FlowStatePage muscles -FlowStateScroll 640
           shot today-morning -FlowStateTab today -FlowStateHour 8
           for page in past month week; do shot "today-$page" -FlowStateTab today -FlowStatePage "$page"; done
           shot food-session -FlowStateTab food -FlowStatePage session
@@ -151,7 +152,7 @@ jobs:
           for page in recovery sleep settings; do shot "$page-large" -FlowStateTab today -FlowStatePage "$page"; done
           for page in reminder reminder-sheet; do shot "today-$page-large" -FlowStateTab today -FlowStatePage "$page"; done
           shot body-cut-large -FlowStateTab body -FlowStatePage cut
-          shot lifts-large-end -FlowStateTab train -FlowStateTrain lifts -FlowStateScroll end
+          shot lifts-strength-large -FlowStateTab train -FlowStateTrain lifts -FlowStatePage muscles -FlowStateScroll 640
           shot run-large-end -FlowStateTab train -FlowStatePage run -FlowStateScroll end
           shot add-large -FlowStateTab food -FlowStatePage add-breakfast
           xcrun simctl ui "$DEVICE_ID" content_size large

@@ -87,6 +87,10 @@ final class MuscleTests: XCTestCase {
         XCTAssertTrue(note.contains("None yet this week for biceps."))
         XCTAssertTrue(note.contains("Not counted: Mystery."))
 
+        // A week with nothing yet doesn't list every muscle.
+        let fresh = MuscleWeek.compute([last, before], book: book, now: now, weekday: 2, calendar: TestCalendar.utc)
+        XCTAssertFalse(LiftText.muscleNote(fresh).contains("None yet"))
+
         // One earlier week isn't a usual.
         let young = MuscleWeek.compute([current, last], book: book, now: now, weekday: 2, calendar: TestCalendar.utc)
         XCTAssertEqual(young.rows.map(\.usual), [nil, nil, nil])
