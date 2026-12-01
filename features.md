@@ -21,21 +21,22 @@ Accepted scope for the first daily-use build; what is built so far is the status
 - **Body and Progress:** weight (written to Apple Health), measurements, progress photos from
   FlowState's own camera, a body goal with a rate and end date, and the Body page
   ([architecture.md](architecture.md#body)).
-- **Trends:** each metric over 7 days, 30 days and 3 months
-  ([architecture.md](architecture.md#trends)).
+- **Trends:** each metric over 7 days, 30 days, 3 months and a year, against your usual range
+  ([design.md](design.md#trends)).
 - **Settings** (Akshat's request), opened from Today: the week's first day (Monday by default),
   used by the calorie bank, Strain's week and Body's week blocks, the bank's spread, goals, sleep
   target, weight, tape, distance and energy units, the Health write switches, barcode lookup, encrypted
-  backup and restore, signing and diagnostics ([architecture.md](architecture.md#settings)).
+  backup and restore, signing and diagnostics ([design.md](design.md#settings)).
 
 ## Added from the mockups
 
-Accepted with the design ([architecture.md](architecture.md#design)); each is built with its
+Accepted with the design ([design.md](design.md#look)); each is built with its
 screen.
 
-- **Today:** eaten, goal and maintenance estimate (and Apple's burn) on one line; streaks and
-  goals as bars (food logged, bedtime, lift sessions this week); records and milestones as rings
-  (bests, distance and night goals).
+- **Today:** one sentence on how you are and what is next, for today or any earlier day; eaten, goal
+  and maintenance estimate (and Apple's burn) on one line; the week's streaks and goals as bars
+  (food logged, bedtime, lift sessions); records and milestones as rings (bests, distance and night
+  goals) ([design.md](design.md#today)).
 - **Strain:** this week's summed load against the 4-week weekly mean.
 - **Workouts:** easy-run pace at the same heart rate, weekly, as a fitness trend.
 - **Food:** protein left for dinner, with saved meals that fit.

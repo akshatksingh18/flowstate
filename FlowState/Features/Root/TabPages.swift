@@ -33,15 +33,21 @@ struct TabPages {
             self[tab] = NavigationPath()
         }
     }
+
+    /// Shows `tab`'s main page from anywhere.
+    mutating func open(_ tab: AppTab) {
+        if tab != current { tap(tab) }
+        self[tab] = NavigationPath()
+    }
 }
 
 extension EnvironmentValues {
-    /// Whether the page's tab is the one on screen; every tab stays alive behind it.
+    /// Whether the page's tab is the one on screen; the others stay alive behind it.
     @Entry var tabIsCurrent = true
     /// Changes when the tab is tapped while its main page is showing.
     @Entry var tabStarts = 0
-    /// Whether the keyboard is up; the dock steps aside for it.
-    @Entry var keyboardShown = false
+    /// Opens Train on Lifts.
+    @Entry var openLifts: () -> Void = {}
 }
 
 extension View {

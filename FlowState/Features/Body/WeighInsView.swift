@@ -44,7 +44,7 @@ struct WeighInsView: View {
             }
         }
         .listGutter()
-        .dockPage()
+        .tabPage()
         .navigationTitle("Weigh-ins")
         .navigationBarTitleDisplayMode(.inline)
         .overlay {

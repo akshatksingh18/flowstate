@@ -1,35 +1,34 @@
 import SwiftUI
 
-/// Today: the three scores, what they still need, the Watch's latest values, food, workouts,
-/// streaks and goals, the calorie line, and records and milestones.
+/// Today, or an earlier day: one sentence, the three scores, what is next or done, food, the week
+/// and the Watch's values.
 struct TodayView: View {
-    private enum Page: Hashable { case settings }
+    private enum Page: Hashable { case settings, week }
 
     let sync: HealthSync
     let data: ScreenData
     @Binding var path: NavigationPath
 
+    @Environment(\.tabStarts) private var starts
+    @Environment(\.openLifts) private var openLifts
+    @Environment(\.scenePhase) private var scenePhase
     @State private var model: TodayModel?
-    @State private var streaks: StreaksModel?
+    /// Nil while today is shown.
+    @State private var chosenDay: Day?
     @State private var addingFood = false
     @State private var connecting = false
+    @State private var starting = false
+
+    private var day: Day { chosenDay ?? Day(.now) }
+    private var units: Units { data.preferences.units }
 
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
+                    DayControl(day: $chosenDay.orToday, history: sync.history, weekday: data.preferences.weekday)
                     if let model {
-                        if HealthProbe.shared.isUnasked || DemoMode.isEmpty { connectHealth }
-                        scores(model)
-                        if !model.learning.isEmpty { learning(model) }
-                        watch(model)
-                        food(model.food)
-                        if !model.workouts.isEmpty { workouts(model) }
-                        if let streaks { streakPanel(streaks) }
-                        if let line = FuelLine.make(model.food, units: units) {
-                            Panel("Eaten and burned", trailing: line.unit, footer: line.note) { FuelLineView(line: line) }
-                        }
-                        if let streaks, !streaks.milestones.isEmpty { milestonePanel(streaks.milestones) }
+                        content(model)
                     } else {
                         ProgressView().frame(maxWidth: .infinity).padding(.top, 80)
                     }
@@ -40,7 +39,7 @@ struct TodayView: View {
                 .padding(.horizontal, Theme.gutter)
                 .padding(.bottom, 24)
             }
-            .dockPage()
+            .tabPage()
             .navigationTitle("Today")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -48,41 +47,59 @@ struct TodayView: View {
                         .accessibilityLabel("Settings")
                 }
             }
-            .navigationDestination(for: Page.self) { _ in SettingsView(sync: sync, data: data) }
+            .navigationDestination(for: Page.self) { page in
+                switch page {
+                case .settings: SettingsView(sync: sync, data: data)
+                case .week: WeekView(sync: sync, data: data)
+                }
+            }
             .navigationDestination(for: ScoreSummary.Kind.self) { kind in
                 switch kind {
-                case .recovery: RecoveryView(sync: sync)
-                case .strain: StrainView(sync: sync, data: data)
-                case .sleep: SleepView(sync: sync, data: data)
+                case .recovery: RecoveryView(sync: sync, data: data, day: $chosenDay.orToday)
+                case .strain: StrainView(sync: sync, data: data, day: $chosenDay.orToday)
+                case .sleep: SleepView(sync: sync, data: data, day: $chosenDay.orToday)
                 }
             }
             .sheet(isPresented: $addingFood) {
-                FoodAddView(data: data, day: Day(.now), start: .search,
+                FoodAddView(data: data, day: day, start: .search,
                             left: FoodForm.left(goal: model?.food.goal, eaten: model?.food.eaten ?? Nutrients()))
             }
             .demoPage("settings") { SettingsView(sync: sync, data: data) }
-            .demoPage("recovery") { RecoveryView(sync: sync) }
-            .demoPage("strain") { StrainView(sync: sync, data: data) }
-            .demoPage("sleep") { SleepView(sync: sync, data: data) }
+            .demoPage("week") { WeekView(sync: sync, data: data) }
+            .demoPage("recovery") { RecoveryView(sync: sync, data: data, day: $chosenDay.orToday) }
+            .demoPage("strain") { StrainView(sync: sync, data: data, day: $chosenDay.orToday) }
+            .demoPage("sleep") { SleepView(sync: sync, data: data, day: $chosenDay.orToday) }
             .refreshable { await sync.sync(reason: "pulled to refresh") }
-            .task(id: [sync.revision, data.revision]) { reload() }
+            .onChange(of: starts) { chosenDay = nil }
+            // The words turn from the plan to the day behind you, so they are made again on return.
+            .onChange(of: scenePhase) { if scenePhase == .active { reload() } }
+            .task(id: DayLoad(day: day, revision: sync.revision, writes: data.revision)) { reload() }
+            .onAppear { if DemoMode.page == "past" { chosenDay = Day(.now).adding(days: -2) } }
         }
     }
 
-    private var units: Units { data.preferences.units }
-
     private func reload() {
-        let today = Day(.now)
-        model = TodayModel.make(
-            history: sync.history, profile: sync.profile, today: today,
-            sleepTarget: data.preferences.sleepTarget, food: data.food(on: today, profile: sync.profile, history: sync.history),
-            units: units
-        )
         let lifts = data.lifts()
-        streaks = StreaksModel.make(
-            history: sync.history, foodDays: data.foodDays(), finishedLifts: lifts.finished, splitCount: lifts.splits.count,
-            today: today, weekday: data.preferences.weekday, units: units
+        model = TodayModel.make(
+            history: sync.history, profile: sync.profile, day: day, now: DemoMode.now, sleepTarget: data.preferences.sleepTarget,
+            food: data.food(on: day, profile: sync.profile, history: sync.history), foodDays: data.foodDays(),
+            splits: lifts.splits, finished: lifts.finished, isLifting: lifts.active != nil,
+            weekday: data.preferences.weekday, units: units
         )
+    }
+
+    @ViewBuilder
+    private func content(_ model: TodayModel) -> some View {
+        if model.isToday && (HealthProbe.shared.isUnasked || DemoMode.isEmpty) { connectHealth }
+        sentence(model.sentence)
+        scores(model)
+        if !model.learning.isEmpty { learning(model) }
+        if model.leadsWithNext, let next = model.next { nextPanel(next) }
+        food(model)
+        if !model.done.isEmpty { done(model) }
+        if !model.leadsWithNext, let next = model.next { nextPanel(next) }
+        if let week = model.week { weekRow(week) }
+        watch(model)
     }
 
     /// Offered until Health has been asked once; iOS then shows its own sheet.
@@ -110,8 +127,21 @@ struct TodayView: View {
         }
     }
 
+    private func sentence(_ sentence: TodaySentence) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(sentence.title).font(.system(size: 21, weight: .semibold))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            if let detail = sentence.detail {
+                Text(detail).font(.system(size: 15)).foregroundStyle(Theme.text2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     private func scores(_ model: TodayModel) -> some View {
-        Panel(footer: "How ready your body is, how hard it has worked and how well you slept. Tap one to see why.") {
+        Panel(footer: model.isToday ? "How ready your body is, how hard it has worked and how well you slept. Tap one to see why." : nil) {
             HStack(alignment: .top, spacing: 8) {
                 ForEach(model.scores, id: \.kind) { score in
                     NavigationLink(value: score.kind) {
@@ -140,57 +170,57 @@ struct TodayView: View {
         })
     }
 
-    @ViewBuilder
-    private func watch(_ model: TodayModel) -> some View {
-        if model.watch.isEmpty {
-            Panel("From your Watch") {
-                Text("Nothing from your Watch today yet. Wear it and your readings show up here.")
-                    .font(.system(size: 14)).foregroundStyle(Theme.text2)
+    private func nextPanel(_ next: TodayNext) -> some View {
+        Panel("Next") {
+            Text(next.split.name).font(.system(size: 20, weight: .semibold))
+            Text(next.detail).font(.system(size: 13.5)).foregroundStyle(Theme.text2)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 2)
+            Button { start(next.split) } label: {
+                Text("Start session").font(.system(size: 16, weight: .semibold))
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .background(Capsule().fill(Theme.accent))
+                    .contentShape(Capsule())
             }
-        } else {
-            RowsPanel("From your Watch", items: model.watch.map { tile in
-                RowItem(tile.label, sub: tile.sub, value: tile.value, unit: tile.unit.isEmpty ? nil : tile.unit,
-                        viz: tile.trend.count >= 2 ? AnyView(Sparkline(values: tile.trend, color: Theme.color(tile.tone))) : nil)
-            })
+            .buttonStyle(.plain)
+            .foregroundStyle(Color.black)
+            .disabled(starting)
+            .padding(.top, 14)
         }
     }
 
-    private func food(_ food: FoodToday) -> some View {
-        let goal = food.goal?.energy
-        let eaten = food.eaten.energy ?? 0
-        let footer = food.maintenance.map { "You've burned about \(units.energyText($0)) \(units.energyName) today (estimate)." }
-        return Panel("Food today", footer: footer) {
-            if food.entryCount == 0 && goal == nil {
-                Text("Nothing logged yet today. Log what you eat and your calories and protein add up here.")
-                    .font(.system(size: 14)).foregroundStyle(Theme.text2)
+    private func start(_ split: LiftSplit) {
+        starting = true
+        Task {
+            if await data.startSession(split) { openLifts() }
+            starting = false
+        }
+    }
+
+    private func food(_ model: TodayModel) -> some View {
+        let food = model.food
+        let line = food.entryCount > 0 || model.isToday ? FuelLine.make(food, isToday: model.isToday, units: units) : nil
+        return Panel("Food", footer: line?.note.isEmpty == false ? line?.note : nil) {
+            if let headline = model.foodHeadline {
+                headline.parts.reduce(Text("")) { text, part in
+                    let piece = part.isStrong ? Text(part.text).fontWeight(.bold).foregroundStyle(Theme.text)
+                        : Text(part.text).foregroundStyle(Theme.text2)
+                    return Text("\(text)\(piece)")
+                }
+                .font(.system(size: 17))
+                .fixedSize(horizontal: false, vertical: true)
+                if food.goal?.energy == nil && model.isToday {
+                    Text("Set a daily goal on the Food tab.").font(.system(size: 12.5)).foregroundStyle(Theme.text2).padding(.top, 2)
+                }
             } else {
-                VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 14) {
-                    let left = goal.map { $0 - eaten }
-                    ScoreRing(fraction: goal.map { $0 > 0 ? eaten / $0 : 0 } ?? 0, color: Theme.accent, size: 66,
-                              text: units.energyText(left.map { max(0, $0) } ?? eaten))
-                    VStack(alignment: .leading, spacing: 4) {
-                        if let left {
-                            Text("\(units.energyText(abs(left))) \(units.energyName) \(left >= 0 ? "left" : "over")")
-                                .font(.system(size: 15, weight: .semibold))
-                            Text("\(units.energyText(eaten)) eaten of \(units.energyText(goal ?? 0)) goal")
-                                .font(.system(size: 12.5)).foregroundStyle(Theme.text2)
-                        } else {
-                            Text("\(units.energyText(eaten)) \(units.energyName) eaten").font(.system(size: 15, weight: .semibold))
-                            Text("Set a daily goal on the Food tab").font(.system(size: 12.5)).foregroundStyle(Theme.text2)
-                        }
-                        macros(food)
-                    }
-                }
-                if let line = FoodToday.bankLine(food, units: units) {
-                    Rectangle().fill(Theme.line).frame(height: 1)
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(line.text).font(.system(size: 13))
-                        Spacer(minLength: 8)
-                        Text(line.sub).font(.system(size: 12)).foregroundStyle(Theme.text2)
-                    }
-                }
-                }
+                Text(model.isToday ? "Nothing logged yet today. Log what you eat and your calories and protein add up here."
+                     : "No food logged this day.")
+                    .font(.system(size: 14)).foregroundStyle(Theme.text2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let line { FuelLineView(line: line).padding(.top, 12) }
+            if model.isToday, let bank = FoodToday.bankLine(food, units: units) {
+                Text(bank).font(.system(size: 13)).foregroundStyle(Theme.text2).padding(.top, 8)
             }
             Button { addingFood = true } label: {
                 Label("Log food", systemImage: "plus").font(.system(size: 15, weight: .semibold))
@@ -204,63 +234,38 @@ struct TodayView: View {
         }
     }
 
-    private func macros(_ food: FoodToday) -> some View {
-        let rows: [(String, Double?, Double?)] = [
-            ("Protein", food.eaten.protein, food.goal?.protein),
-            ("Carbs", food.eaten.carbs, food.goal?.carbs),
-            ("Fat", food.eaten.fat, food.goal?.fat),
-        ]
-        return Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 5) {
-            ForEach(rows.indices, id: \.self) { index in
-                let (name, eaten, goal) = rows[index]
-                GridRow {
-                    Text(name).font(.system(size: 12.5))
-                    MeterBar(fraction: goal.map { $0 > 0 ? (eaten ?? 0) / $0 : 0 } ?? 0, color: Theme.accent, width: 100, height: 5)
-                    Text("\(Format.number(eaten ?? 0))\(goal.map { "/\(Format.number($0))" } ?? "") g")
-                        .font(Theme.number(12, weight: .regular)).foregroundStyle(Theme.text2)
-                }
-            }
-        }
-        .padding(.top, 4)
-    }
-
-    private func streakPanel(_ streaks: StreaksModel) -> some View {
-        RowsPanel("Streaks and goals", items: streaks.streaks.map { streak in
-            RowItem(streak.label, sub: streak.sub, value: streak.value,
-                    viz: AnyView(MeterBar(fraction: streak.fraction, color: Theme.accent)))
+    private func done(_ model: TodayModel) -> some View {
+        RowsPanel(model.isToday ? "Done today" : "Done", items: model.done.map { row in
+            RowItem(row.label, sub: row.sub, value: row.value, unit: row.unit)
         })
     }
 
-    private func milestonePanel(_ milestones: [StreaksModel.Milestone]) -> some View {
-        Panel("Records and milestones", footer: "A green ring is reached; a grey one shows how close you are.") {
-            // At most six rings, so a plain grid.
-            Grid(horizontalSpacing: 8, verticalSpacing: 14) {
-                ForEach(Array(stride(from: 0, to: milestones.count, by: 3)), id: \.self) { start in
-                    GridRow(alignment: .top) {
-                        ForEach(start..<min(start + 3, milestones.count), id: \.self) { index in
-                            milestoneCell(milestones[index])
-                        }
-                    }
-                }
+    private func weekRow(_ text: String) -> some View {
+        NavigationLink(value: Page.week) {
+            Panel(flush: true) {
+                RowView(item: RowItem(
+                    "This week", sub: text,
+                    viz: AnyView(Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text2))
+                ))
+                .contentShape(Rectangle())
             }
         }
+        .buttonStyle(.plain)
+        .accessibilityHint("Opens your streaks and records")
     }
 
-    private func milestoneCell(_ milestone: StreaksModel.Milestone) -> some View {
-        VStack(spacing: 5) {
-            ScoreRing(fraction: milestone.fraction, color: milestone.reached ? Theme.accent : Theme.text2, size: 58,
-                      text: milestone.value)
-            Text(milestone.label).font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
-            Text(milestone.sub).font(.system(size: 11)).foregroundStyle(Theme.text2).lineLimit(1).minimumScaleFactor(0.8)
+    @ViewBuilder
+    private func watch(_ model: TodayModel) -> some View {
+        if !model.watch.isEmpty {
+            RowsPanel("From your Watch", items: model.watch.map { tile in
+                RowItem(tile.label, sub: tile.sub, value: tile.value, unit: tile.unit.isEmpty ? nil : tile.unit, color: Theme.color(tile.tone),
+                        viz: tile.trend.count >= 2 ? AnyView(Sparkline(values: tile.trend, color: Theme.color(tile.tone))) : nil)
+            })
+        } else if model.isToday {
+            Panel("From your Watch") {
+                Text("Nothing from your Watch today yet. Wear it and your readings show up here.")
+                    .font(.system(size: 14)).foregroundStyle(Theme.text2)
+            }
         }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
-    }
-
-    private func workouts(_ model: TodayModel) -> some View {
-        RowsPanel("Workouts today", trailing: "strain", items: model.workouts.map { line in
-            RowItem(line.label, sub: line.sub, value: line.strain.map { Format.number($0, digits: 1) } ?? "—",
-                    viz: AnyView(MeterBar(fraction: (line.strain ?? 0) / 21, color: Theme.strain, width: 50)))
-        })
     }
 }

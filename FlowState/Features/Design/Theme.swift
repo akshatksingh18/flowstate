@@ -12,10 +12,16 @@ enum Theme {
     static let line = Color.white.opacity(0.09)
     static let track = Color(hex: 0x25272B)
     static let edge = Color.white.opacity(0.07)
+    /// Controls: buttons, links and selection.
     static let accent = Color(hex: 0x2EE59D)
+    /// One colour per data family, the same on every page.
     static let recovery = Color(hex: 0x2EE59D)
     static let strain = Color(hex: 0xFF6B3D)
     static let sleep = Color(hex: 0x7B93FF)
+    static let food = Color(hex: 0x4CC9F0)
+    static let heart = Color(hex: 0xFF7AB6)
+    static let body = Color(hex: 0xD9B88F)
+    /// Recovery's bands, always beside a word and a symbol.
     static let green = Color(hex: 0x2EE59D)
     static let yellow = Color(hex: 0xFFC23D)
     static let red = Color(hex: 0xFF5C5C)
@@ -36,7 +42,9 @@ enum Theme {
         case .recovery: recovery
         case .strain: strain
         case .sleep: sleep
-        case .accent: accent
+        case .food: food
+        case .heart: heart
+        case .body: body
         case .muted: text2
         }
     }
@@ -112,23 +120,13 @@ extension View {
             .foregroundStyle(Theme.text)
     }
 
-    /// A page shown above the dock, so its content scrolls clear of it. Each page sets this itself:
-    /// an inset around a `NavigationStack` doesn't reach the pages inside. Sheets use `flowPage`.
-    func dockPage() -> some View {
-        modifier(DockPage())
+    /// A tab's main page, or one pushed on it. Sheets use `flowPage`.
+    func tabPage() -> some View {
+        demoScroll().scrollsToStart().flowPage()
     }
 
     /// A list whose rows line up with the panels on other pages.
     func listGutter() -> some View {
         contentMargins(.horizontal, Theme.gutter, for: .scrollContent)
-    }
-}
-
-/// Leaves room for the dock, except while the keyboard covers its place.
-private struct DockPage: ViewModifier {
-    @Environment(\.keyboardShown) private var keyboardShown
-
-    func body(content: Content) -> some View {
-        content.safeAreaPadding(.bottom, keyboardShown ? 0 : Dock.height).demoScroll().scrollsToStart().flowPage()
     }
 }

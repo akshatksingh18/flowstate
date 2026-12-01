@@ -47,33 +47,34 @@ struct StrainModel: Equatable {
     let workouts: [WorkoutLine]
     let anchors: [Reading]
     let week: [WeekDay]
+    /// Only for today: a past week has no "so far".
     let weekLoad: WeekLoad?
 
     static func make(
-        history inputs: [DailyInputs], profile: Profile, today: Day, weekday: Int, calendar: Calendar = .current
+        history inputs: [DailyInputs], profile: Profile, day: Day, isToday: Bool = true, weekday: Int, calendar: Calendar = .current
     ) -> StrainModel {
         let history = ScoreHistory(inputs, calendar: calendar)
-        let outcome = Strain.compute(today, history: history, profile: profile)
-        let anchorOutcome = Strain.anchors(today, history: history, profile: profile)
-        let quiet = anchorOutcome.value.map { Strain.quietIntensity(today, history: history, anchors: $0) }
-        let minutes = history[today]?.wakingHeartRate ?? []
-        let dayStart = today.start(calendar: calendar)
-        let records = history[today]?.workouts ?? []
+        let outcome = Strain.compute(day, history: history, profile: profile)
+        let anchorOutcome = Strain.anchors(day, history: history, profile: profile)
+        let quiet = anchorOutcome.value.map { Strain.quietIntensity(day, history: history, anchors: $0) }
+        let minutes = history[day]?.wakingHeartRate ?? []
+        let dayStart = day.start(calendar: calendar)
+        let records = history[day]?.workouts ?? []
 
         let headline: String
         let explanation: String
         switch outcome {
         case .ready(let strain):
             headline = "From \(strain.measuredMinutes) measured minutes, \(strain.workoutMinutes) in workouts"
-            explanation = "How hard your heart has worked today, from 0 to 21."
+            explanation = "How hard your heart \(isToday ? "has worked today" : "worked"), from 0 to 21."
         case .waiting(.calibrating(let what, _, let need)):
             headline = "Strain starts after \(need) \(Waiting.inSentence(what))"
             explanation = what == "Days with your Watch"
                 ? "FlowState first learns your usual heart rate while awake, from days with at least \(Strain.minimumMinutes) measured minutes."
                 : "FlowState first learns your resting and highest heart rate."
         case .waiting(let reason):
-            headline = "No Strain for today"
-            explanation = reason.text + "."
+            headline = isToday ? "No Strain for today" : "No Strain for this day"
+            explanation = isToday ? reason.text + "." : "Your Watch has too little heart rate for it."
         }
 
         let quietBPM: Double? = {
@@ -82,7 +83,7 @@ struct StrainModel: Equatable {
         }()
 
         return StrainModel(
-            day: today,
+            day: day,
             outcome: outcome,
             summary: ScoreSummary.strain(outcome),
             headline: headline,
@@ -95,9 +96,9 @@ struct StrainModel: Equatable {
             },
             quietHeartRate: quietBPM,
             workouts: WorkoutLine.lines(records, strain: outcome.value, calendar: calendar, detailed: true),
-            anchors: anchorRows(anchorOutcome, quiet: quiet, quietBPM: quietBPM, history: history, today: today, profile: profile),
-            week: week(history: history, profile: profile, today: today, weekday: weekday, calendar: calendar),
-            weekLoad: weekLoad(history: history, profile: profile, today: today, weekday: weekday, calendar: calendar)
+            anchors: anchorRows(anchorOutcome, quiet: quiet, quietBPM: quietBPM, history: history, today: day, profile: profile),
+            week: week(history: history, profile: profile, today: day, isToday: isToday, weekday: weekday, calendar: calendar),
+            weekLoad: !isToday ? nil : weekLoad(history: history, profile: profile, today: day, weekday: weekday, calendar: calendar)
         )
     }
 
@@ -145,14 +146,16 @@ struct StrainModel: Equatable {
         return rows
     }
 
-    /// Each day of the week that holds `today`, from `weekday` (1 Sunday ... 7 Saturday).
-    static func week(history: ScoreHistory, profile: Profile, today: Day, weekday: Int, calendar: Calendar) -> [WeekDay] {
+    /// Each day of the week that holds `today`, from `weekday` (1 Sunday ... 7 Saturday), scored up to it.
+    static func week(
+        history: ScoreHistory, profile: Profile, today: Day, isToday: Bool = true, weekday: Int, calendar: Calendar
+    ) -> [WeekDay] {
         let start = today.weekStart(weekday: weekday, calendar: calendar)
         return (0..<7).map { offset in
             let day = start.adding(days: offset, calendar: calendar)
             let strain = day <= today ? Strain.compute(day, history: history, profile: profile).value?.strain : nil
-            return WeekDay(day: day, label: day == today ? "Today" : Format.weekday(day, calendar: calendar),
-                           strain: strain, isToday: day == today)
+            return WeekDay(day: day, label: isToday && day == today ? "Today" : Format.weekday(day, calendar: calendar),
+                           strain: strain, isToday: isToday && day == today)
         }
     }
 

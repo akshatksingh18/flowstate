@@ -23,7 +23,7 @@ final class TrendsTests: XCTestCase {
             storedDay(day(11, 29), rmssd: 60, series: 2, steps: 4000),
         ]
         return TrendsModel.make(history: history, readings: [reading(80, 22, unit: .lb), reading(79, 28, unit: .lb)],
-                                eaten: [day(11, 27): 2100, day(11, 29): 900], profile: Profile(), today: today, units: units, calendar: calendar)
+                                eaten: [day(11, 27): Nutrients(energy: 2100, protein: 120), day(11, 29): Nutrients(energy: 900)], profile: Profile(), today: today, units: units, calendar: calendar)
     }
 
     func testMissingDaysAreLeftOutAndTotalsEndYesterday() {
@@ -34,23 +34,22 @@ final class TrendsTests: XCTestCase {
         XCTAssertEqual(model.series[.sleep]?.map(\.value), [7.5])
         XCTAssertEqual(model.series[.steps]?.map(\.day), [day(10, 1), day(11, 26), day(11, 28)])
         XCTAssertEqual(model.series[.calories]?.map(\.day), [day(11, 27)])
+        XCTAssertEqual(model.series[.protein]?.map(\.value), [120])
         XCTAssertEqual(model.series[.recovery], [])
     }
 
     func testSummaryCoversTheRange() {
         let model = make()
         let hrv = model.summary(.hrv, .week, calendar: calendar, locale: us)
-        XCTAssertEqual([hrv.average, hrv.low, hrv.high, hrv.latest], ["55", "50", "60", "60"])
-        XCTAssertNil(hrv.latestDay)
+        XCTAssertEqual([hrv.average, hrv.low, hrv.high], ["55", "50", "60"])
+        XCTAssertNil(hrv.outside)
 
         let steps = model.summary(.steps, .week, calendar: calendar, locale: us)
-        XCTAssertEqual(steps.latest, "9,000")
-        XCTAssertEqual(steps.latestDay, "Nov 28")
         XCTAssertEqual(steps.average, "8,500")
         XCTAssertEqual(model.summary(.steps, .month, calendar: calendar, locale: us).values.count, 2)
         XCTAssertEqual(model.summary(.steps, .quarter, calendar: calendar, locale: us).values.count, 3)
 
-        XCTAssertEqual(model.summary(.sleep, .week, calendar: calendar, locale: us).latest, "7h 30m")
+        XCTAssertEqual(model.summary(.sleep, .week, calendar: calendar, locale: us).average, "7h 30m")
         XCTAssertNil(model.summary(.recovery, .month, calendar: calendar, locale: us).average)
     }
 
@@ -60,7 +59,7 @@ final class TrendsTests: XCTestCase {
         let weight = try XCTUnwrap(model.series[.weight])
         XCTAssertEqual(weight.map(\.day), [day(11, 22), day(11, 28)])
         XCTAssertEqual(weight[1].value, 79.5 * MassUnit.poundsPerKilogram, accuracy: 1e-9)
-        XCTAssertEqual(model.summary(.weight, .week, calendar: calendar, locale: us).latest, "175.3")
+        XCTAssertEqual(model.summary(.weight, .week, calendar: calendar, locale: us).average, "175.3")
     }
 
     func testCaloriesReadInTheEnergyUnit() {
@@ -78,16 +77,37 @@ final class TrendsTests: XCTestCase {
         XCTAssertEqual(make().empty(.weight, .week), "Nothing in the last 7 days. Try 3 months.")
         XCTAssertEqual(TrendsModel.text(.strain, 11.62, locale: us), "11.6")
         XCTAssertEqual(TrendsModel.text(.calories, 2140.4, locale: us), "2,140")
-        XCTAssertEqual(TrendsModel.family(.sleepingHeartRate), .recovery)
-        XCTAssertEqual(TrendsModel.family(.sleep), .sleep)
-        XCTAssertEqual(TrendsModel.family(.calories), .accent)
-        XCTAssertEqual(TrendsModel.Metric.allCases.filter(\.isDailyTotal), [.strain, .steps, .calories])
+        XCTAssertEqual(TrendsModel.tone(.sleepingHeartRate), .heart)
+        XCTAssertEqual(TrendsModel.tone(.sleep), .sleep)
+        XCTAssertEqual(TrendsModel.tone(.calories), .food)
+        XCTAssertEqual(TrendsModel.Metric.allCases.filter(\.isDailyTotal), [.steps, .strain, .calories, .protein])
+        XCTAssertEqual(Set(TrendsModel.Group.allCases.flatMap(\.metrics)), Set(TrendsModel.Metric.allCases))
+    }
+
+    func testAnOlderValuePointsToTheYear() {
+        let model = TrendsModel(today: today, days: 365, units: [:], series: [.weight: [DayValue(day: day(3, 1), value: 80)]])
+        XCTAssertEqual(model.empty(.weight, .quarter, calendar: calendar), "Nothing in the last 3 months. Try 1 year.")
+        XCTAssertEqual(model.summary(.weight, .year, calendar: calendar, locale: us).values.count, 1)
+    }
+
+    func testFooterCountsTheDaysOutsideYourUsual() {
+        let values = [(26, 50.0), (27, 40), (28, 49)].map { DayValue(day: day(11, $0.0), value: $0.1) }
+        let model = TrendsModel(today: today, units: [.hrv: "ms", .steps: ""], series: [.hrv: values, .steps: values],
+                                usual: [.hrv: UsualRange(low: 42, high: 55)])
+        XCTAssertEqual(model.footer(model.summary(.hrv, .week, calendar: calendar, locale: us)),
+                       "Average 46 ms over 3 days · 1 outside your usual.\nLowest 40, highest 50.")
+        XCTAssertEqual(model.footer(model.summary(.steps, .week, calendar: calendar, locale: us)),
+                       "Average 46 over 3 days.\nLowest 40, highest 50. Ends yesterday, the last full day.")
+        XCTAssertEqual(model.words(.hrv, 49, locale: us), "in your usual 42–55")
+        XCTAssertEqual(model.words(.hrv, 40, locale: us), "below your usual 42–55")
+        XCTAssertNil(model.words(.steps, 40, locale: us))
+        XCTAssertNil(model.footer(model.summary(.weight, .week, calendar: calendar, locale: us)))
     }
 
     func testDomainPadsAndStaysAtOrAboveZero() {
         let cases: [(values: [Double], low: Double, high: Double)] = [([35, 57], 31.7, 60.3), ([0.2, 0.4], 0, 0.9), ([-1, 1], -1.5, 1.5), ([], 0, 1)]
         for (values, low, high) in cases {
-            let domain = TrendsModel.domain(values)
+            let domain = UsualChart.domain(values)
             XCTAssertEqual(domain.lowerBound, low, accuracy: 1e-9)
             XCTAssertEqual(domain.upperBound, high, accuracy: 1e-9)
         }

@@ -56,6 +56,12 @@ enum LiftText {
         return "Each side: \(plates)\(over.map { ", and \($0)" } ?? "")\(bar)"
     }
 
+    /// The running session on the tab bar: "Push day · rest 1:24", or its minutes between rests.
+    static func running(_ session: LiftWorkout, restLeft: TimeInterval, now: Date) -> String {
+        let name = session.splitName ?? "Lift session"
+        return restLeft > 0 ? "\(name) · rest \(rest(Int(restLeft.rounded(.up))))" : "\(name) · \(minutes(from: session.startedAt, to: now)) min"
+    }
+
     /// "2:30".
     static func rest(_ seconds: Int) -> String {
         let total = max(0, seconds)

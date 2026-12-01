@@ -5,22 +5,25 @@ import SwiftUI
 struct SleepView: View {
     let sync: HealthSync
     let data: ScreenData
+    @Binding var day: Day
 
     @State private var model: SleepModel?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
+                DayControl(day: $day, history: sync.history, weekday: data.preferences.weekday)
                 if let model { content(model) } else { ProgressView().frame(maxWidth: .infinity).padding(.top, 80) }
             }
             .padding(.horizontal, Theme.gutter)
             .padding(.bottom, 24)
         }
-        .dockPage()
+        .tabPage()
         .navigationTitle("Sleep")
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: sync.revision) {
-            model = SleepModel.make(history: sync.history, profile: sync.profile, today: Day(.now), target: data.preferences.sleepTarget)
+        .task(id: DayLoad(day: day, revision: sync.revision)) {
+            model = SleepModel.make(history: sync.history, profile: sync.profile, day: day, isToday: day == Day(.now),
+                                    target: data.preferences.sleepTarget)
         }
     }
 
@@ -55,6 +58,14 @@ struct SleepView: View {
             }
         }
 
+        if day == Day(.now) { needPanel(model) }
+
+        if model.bedtimes.count >= 2 {
+            Panel("Bedtimes, \(SleepModel.bedtimeNights) nights", footer: bedtimeFooter(model)) { bedtimeChart(model) }
+        }
+    }
+
+    private func needPanel(_ model: SleepModel) -> some View {
         RowsPanel("Sleep you need tonight", items: [
             RowItem("Your target", value: Format.hoursMinutes(model.need.target)),
             RowItem("Sleep debt, \(SleepScore.debtNights) nights",
@@ -64,10 +75,6 @@ struct SleepView: View {
             RowItem("Aim for", sub: "Kept within \(Format.number(model.needRange.lowerBound))–\(Format.number(model.needRange.upperBound)) h for your age",
                     value: Format.hoursMinutes(model.need.need), emphasised: true),
         ])
-
-        if model.bedtimes.count >= 2 {
-            Panel("Bedtimes, \(SleepModel.bedtimeNights) nights", footer: bedtimeFooter(model)) { bedtimeChart(model) }
-        }
     }
 
     private func color(_ stage: String) -> Color {
@@ -84,7 +91,7 @@ struct SleepView: View {
         guard let usual = model.usualBedtime else {
             return "Regular bedtimes count after \(SleepScore.minimumConsistencyNights) nights."
         }
-        return "Your usual bedtime is \(Format.clock(minutesAfterNoon: usual)) (dashed). Falling asleep in the shaded band gets full points; the large dot is last night."
+        return "Your usual bedtime is \(Format.clock(minutesAfterNoon: usual)) (dashed). Falling asleep in the shaded band gets full points; the large dot is \(day == Day(.now) ? "last night" : "this night")."
     }
 
     private func bedtimeChart(_ model: SleepModel) -> some View {

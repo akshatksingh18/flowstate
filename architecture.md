@@ -15,23 +15,6 @@ How FlowState is built and why. Accepted decisions are marked; open ones live in
 - **iOS 26.0 minimum** (accepted), since CI builds with Xcode 26.6. RMSSD is computed from the
   Watch's beat-to-beat series rather than waiting for an Apple RMSSD type.
 
-## Design
-
-The accepted look; [mockups/phase3.html](mockups/phase3.html) holds its values.
-
-- **Jewel black palette:** pure black ground for the OLED screen, near-black panels, near-white
-  text. One colour per family: Recovery emerald, Strain coral, Sleep periwinkle. The Recovery
-  score itself is green, yellow or red by band. Every text colour clears 4.5:1 on its panel.
-- **Panels:** 26 pt continuous corners, a hairline edge and a faint top light.
-- **Colour mesh background:** soft emerald and periwinkle washes, Akshat's pick and the one
-  exception to the no-gradient rule; everything else is flat.
-- **Today, stacked:** Recovery, Strain and Sleep rings first, then Watch tiles, food, workouts,
-  streak bars (food days, bedtime within 30 min of usual, lift sessions against the split), the
-  calorie line and milestone rings (longest run, lift record, nights tracked, 100 km run-and-walk
-  month, green week, runs this month). Scores are rings everywhere.
-- **Type:** SF Pro for text; SF Mono with tabular figures for numbers and page titles.
-- **Floating dock tab bar:** Today · Train (a Workouts/Lifts switch) · Food · Body · Trends.
-
 ## Data ownership
 
 | Data | Owner | Notes |
@@ -102,8 +85,10 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | One workout's distance, heart-rate and route samples, read when its page opens | `Health/WorkoutDetailReader.swift` |
 | Owned data the screens read (preferences, food diary and bank, weight, body tracking, Trends' inputs); the week's first day, sleep target, bank spread, units, the Health write switches; export and restore from Settings | `App/ScreenData.swift`, `Store/Preferences.swift`, `Store/Units.swift` |
 | Colours, type, panels, rings, meters, charts, number and time wording, vibrations | `Features/Design/` (`Theme`, `Tone`, `Panel`, `Ring`, `Charts`, `Format`, `Haptics`) |
-| Tabs, the dock, which page a tab tap shows | `Features/Root/` (`RootView`, `Dock`, `TabPages`) |
-| A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Today, with `StreaksModel` and `FuelLine`, Recovery, Strain, Sleep with `SleepTimeline`, Food, Body, Trends; Train holds the Workouts/Lifts switch, `TrainView`, and Workouts with its detail page) |
+| The day control and its month; the usual range and the chart that shows it | `Features/Design/` (`DayControl`, `MonthGrid`; `UsualRange`, `UsualChart`) |
+| Tabs, the lift session above the tab bar, which page a tab tap shows | `Features/Root/` (`RootView`, `AppTab`, `SessionAccessory`, `TabPages`) |
+| A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Recovery, Strain, Sleep with `SleepTimeline`, Food, Body, Trends; Train holds the Workouts/Lifts switch, `TrainView`, and Workouts with its detail page) |
+| Today: its sentence, what is next and done, food in one line, the week line and page | `Features/Today/` (`TodaySentence`, `TodayNext`, `FoodHeadline`, `FuelLine`, `WeekLine`, `WeekView`, `StreaksModel`) |
 | The add-food sheets, the goal, copying a meal, the barcode camera | `Features/Food/` |
 | The lift screens, their wording (`LiftText`) and the rest alert (`RestAlerts`) | `Features/Lifts/` |
 | The Body sheets and pages: weigh-in, the weigh-in list, tape, the body goal, the progress camera and its capture session, comparing photos, photo thumbnails | `Features/Body/` (`WeighInView`, `WeighInsView`, `MeasurementsView`, `BodyGoalView`, `ProgressCameraView`, `PhotoCamera`, `PhotoCompareView`, `PhotoThumbnail`) |
@@ -323,22 +308,3 @@ Accepted from the flow mockups' first options, around the accepted Body page.
 - **Scale against the food log:** over the last four finished weeks, the days with food logged
   and a maintenance estimate (at least seven) predict a weekly change at 7,700 kcal per kg
   ([Food](#food) explains why it is rough), shown beside the scale's 4-week trend.
-
-## Trends
-
-The phase 3 page, without its pairs card (out of scope, features.md).
-
-- One metric at a time from chips (Recovery, HRV, Sleeping HR, Sleep, Strain, Steps, Weight,
-  Calories) over 7 days, 30 days or 3 months: its line with average, low, high and latest, then
-  every other metric over that range with its average, a sparkline and latest.
-- Missing days are left out, never zero. Strain, steps and calories build through the day, so
-  they count finished days and end yesterday; the nightly metrics and weight include today.
-  Weight is the 7-day mean on each weighed day; calories are the days with food logged.
-
-## Settings
-
-Opened from Today's gear (`-FlowStatePage settings` in demo mode); features.md
-lists its rows. Units change only display and entry: weight as weighed, kg or lb; tape in or cm
-(stored in inches); km or mi (metres); kcal or kJ (kcal). Calories left alone in a form keep their
-exact value. The 5 km best and 100 km month keep their names in miles; climb stays in metres. The
-signing row is green, amber at 2 days left and red at 1.

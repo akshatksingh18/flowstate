@@ -1,6 +1,6 @@
 import Foundation
 
-/// What the food diary holds for today, read by the app layer and passed in.
+/// What the food diary holds for a day, read by the app layer and passed in.
 struct FoodToday: Equatable {
     let eaten: Nutrients
     let entryCount: Int
@@ -14,17 +14,16 @@ struct FoodToday: Equatable {
 
     static let empty = FoodToday(eaten: Nutrients(), entryCount: 0, goal: nil, maintenance: nil, bank: nil)
 
-    /// "This week: +750 saved · 1,609 left for today" over "14,491 of 16,100"; nil without a bank.
-    static func bankLine(_ food: FoodToday, units: Units = Units()) -> (text: String, sub: String)? {
-        guard let bank = food.bank else { return nil }
-        let left = bank.todayAllowance - (food.eaten.energy ?? 0)
-        let today = left >= 0 ? "\(units.energyText(left)) left for today" : "\(units.energyText(-left)) over for today"
-        return ("This week: \(FoodModel.bankText(bank.banked, units: units)) · \(today)",
-                "\(units.energyText(bank.eaten)) of \(units.energyText(bank.budget))")
+    /// "+750 kcal saved this week"; nil without a bank.
+    static func bankLine(_ food: FoodToday, units: Units = Units()) -> String? {
+        food.bank.map { bank in
+            bank.banked < 0 ? "\(units.energyText(-bank.banked)) \(units.energyName) over this week"
+                : "\(units.signedEnergy(bank.banked)) \(units.energyName) saved this week"
+        }
     }
 }
 
-/// Everything the Today page shows, computed from the stored days without SwiftUI.
+/// Everything the Today page shows for a day, computed from the stored days without SwiftUI.
 struct TodayModel: Equatable {
     struct LearningItem: Equatable {
         let label: String
@@ -45,32 +44,71 @@ struct TodayModel: Equatable {
     }
 
     let day: Day
+    let isToday: Bool
+    let sentence: TodaySentence
     let scores: [ScoreSummary]
+    /// Empty on a past day.
     let learning: [LearningItem]
     let watch: [WatchTile]
-    let workouts: [WorkoutLine]
+    /// Nil on a past day.
+    let next: TodayNext?
+    /// Whether what is next comes before food: until training is done or evening begins.
+    let leadsWithNext: Bool
+    let done: [TodayDone]
     let food: FoodToday
+    let foodHeadline: FoodHeadline?
+    /// The week's line; nil on a past day.
+    let week: String?
 
     static func make(
-        history inputs: [DailyInputs], profile: Profile, today: Day, sleepTarget: TimeInterval,
-        food: FoodToday, units: Units = Units(), calendar: Calendar = .current
+        history inputs: [DailyInputs], profile: Profile, day: Day, now: Date, sleepTarget: TimeInterval,
+        food: FoodToday, foodDays: Set<Day> = [], splits: [LiftSplit] = [], finished: [LiftWorkout] = [], isLifting: Bool = false,
+        weekday: Int = 2, units: Units = Units(), calendar: Calendar = .current, locale: Locale = .current
     ) -> TodayModel {
         let history = ScoreHistory(inputs, calendar: calendar)
-        let recovery = Recovery.compute(today, history: history)
-        let strain = Strain.compute(today, history: history, profile: profile)
-        let sleep = SleepScore.compute(today, history: history, profile: profile, target: sleepTarget)
-        let scores = [
-            ScoreSummary.recovery(recovery),
-            ScoreSummary.strain(strain),
-            ScoreSummary.sleep(sleep, asleep: history[today]?.sleep?.asleepSeconds),
-        ]
+        let isToday = day == Day(now, calendar: calendar)
+        let recovery = Recovery.compute(day, history: history)
+        let strain = Strain.compute(day, history: history, profile: profile)
+        let sleep = SleepScore.compute(day, history: history, profile: profile, target: sleepTarget)
+        let stored = history[day]
+        let next = isToday ? TodayNext.make(splits: splits, finished: finished, isLifting: isLifting, now: now, weekday: weekday,
+                                            calendar: calendar, locale: locale) : nil
+        let done = TodayDone.make(day: day, finished: finished, workouts: stored?.workouts ?? [], strain: strain.value,
+                                  units: units, calendar: calendar, locale: locale)
+        let headline = FoodHeadline.make(food, isToday: isToday, units: units, locale: locale)
+
+        var facts = TodaySentence.Facts()
+        facts.recovery = recovery.value
+        if case .waiting(let reason) = recovery { facts.waiting = reason }
+        if let value = stored.flatMap(hrv) {
+            facts.hrv = usual(history: history, day: day, logarithmic: true, calendar: calendar) { hrv($0) }?.place(value)
+        }
+        facts.asleep = stored?.sleep?.asleepSeconds
+        facts.hasWatchData = stored?.hasData ?? false
+        facts.next = next?.split.name
+        facts.done = done.map(\.name)
+        facts.strain = strain.value?.strain
+        facts.food = headline?.text
+        let hour = calendar.component(.hour, from: now)
+
         return TodayModel(
-            day: today,
-            scores: scores,
-            learning: learning(recovery: recovery, strain: strain, sleep: sleep, history: history, today: today),
-            watch: watch(history: history, today: today, recovery: recovery.value, units: units, calendar: calendar),
-            workouts: WorkoutLine.lines(history[today]?.workouts ?? [], strain: strain.value, units: units, calendar: calendar),
-            food: food
+            day: day,
+            isToday: isToday,
+            sentence: isToday ? TodaySentence.today(facts, hour: hour) : TodaySentence.past(facts),
+            scores: [
+                ScoreSummary.recovery(recovery),
+                ScoreSummary.strain(strain),
+                ScoreSummary.sleep(sleep, asleep: stored?.sleep?.asleepSeconds),
+            ],
+            learning: isToday ? learning(recovery: recovery, strain: strain, sleep: sleep, history: history, today: day) : [],
+            watch: watch(history: history, day: day, isToday: isToday, units: units, calendar: calendar),
+            next: next,
+            leadsWithNext: hour < TodaySentence.eveningHour && done.isEmpty,
+            done: done,
+            food: food,
+            foodHeadline: headline,
+            week: isToday ? WeekLine.text(history: inputs, foodDays: foodDays, finishedLifts: finished, splitCount: splits.count,
+                                          now: now, weekday: weekday, calendar: calendar) : nil
         )
     }
 
@@ -99,48 +137,65 @@ struct TodayModel: Equatable {
         return items
     }
 
-    /// The latest Watch values, each with its last 7 days.
-    static func watch(history: ScoreHistory, today: Day, recovery: Recovery?, units: Units, calendar: Calendar) -> [WatchTile] {
-        let week = (0..<7).reversed().map { history[today.adding(days: -$0, calendar: calendar)] }
-        let day = history[today]
+    /// ms, with enough heartbeat series to count.
+    private static func hrv(_ day: DailyInputs) -> Double? {
+        Recovery.Input.hrv.value(day).map { exp($0) }
+    }
+
+    private static func usual(
+        history: ScoreHistory, day: Day, logarithmic: Bool = false, calendar: Calendar, _ value: (DailyInputs) -> Double?
+    ) -> UsualRange? {
+        let values = (1...UsualRange.days).reversed().compactMap { offset -> DayValue? in
+            let earlier = day.adding(days: -offset, calendar: calendar)
+            return history[earlier].flatMap(value).map { DayValue(day: earlier, value: $0) }
+        }
+        return UsualRange.make(values, before: day, logarithmic: logarithmic, calendar: calendar)
+    }
+
+    /// The Watch values of the day, each with its last 7 days and where you usually sit.
+    static func watch(history: ScoreHistory, day: Day, isToday: Bool, units: Units, calendar: Calendar) -> [WatchTile] {
+        let week = (0..<7).reversed().map { history[day.adding(days: -$0, calendar: calendar)] }
+        let stored = history[day]
         var tiles: [WatchTile] = []
 
-        if let minutes = day?.wakingHeartRate, let last = minutes.last {
-            let time = today.start(calendar: calendar).addingTimeInterval(Double(last.minute) * 60)
+        func usualText(_ range: UsualRange?, else text: String) -> String {
+            range.map { "Your usual \(Format.number($0.low))–\(Format.number($0.high))" } ?? text
+        }
+
+        if let minutes = stored?.wakingHeartRate, let last = minutes.last {
             let low = minutes.map(\.bpm).min() ?? last.bpm
-            let high = max(minutes.map(\.bpm).max() ?? last.bpm, day?.maxHeartRate ?? 0)
+            let high = max(minutes.map(\.bpm).max() ?? last.bpm, stored?.maxHeartRate ?? 0)
+            let span = "\(Format.number(low))–\(Format.number(high))"
+            let time = day.start(calendar: calendar).addingTimeInterval(Double(last.minute) * 60)
             let hourly = Dictionary(grouping: minutes) { $0.minute / 60 }
                 .sorted { $0.key < $1.key }
                 .compactMap { Statistics.mean($0.value.map(\.bpm)) }
             tiles.append(WatchTile(
                 label: "Heart rate",
-                sub: "\(Format.clock(time, calendar: calendar)) · today \(Format.number(low))–\(Format.number(high))",
-                value: Format.number(last.bpm), unit: "bpm", trend: hourly, tone: .strain
+                sub: isToday ? "\(Format.clock(time, calendar: calendar)) · today \(span)" : "Awake, lowest to highest",
+                value: isToday ? Format.number(last.bpm) : span, unit: "bpm", trend: hourly, tone: .heart
             ))
         }
-        let usual = { (input: Recovery.Input) in recovery?.contributions.first { $0.input == input }?.usual }
-        if let rmssd = day?.overnightRMSSD, (day?.rmssdSeriesCount ?? 0) >= Recovery.minimumSeries {
+        if let stored, let value = hrv(stored) {
             tiles.append(WatchTile(
                 label: "HRV",
-                sub: usual(.hrv).map { "Last night · usual \(Format.number($0)) ms" } ?? "Last night",
-                value: Format.number(rmssd), unit: "ms",
-                trend: week.compactMap { $0.flatMap { ($0.rmssdSeriesCount >= Recovery.minimumSeries) ? $0.overnightRMSSD : nil } },
-                tone: .recovery
+                sub: usualText(usual(history: history, day: day, logarithmic: true, calendar: calendar) { hrv($0) }, else: "While you slept"),
+                value: Format.number(value), unit: "ms", trend: week.compactMap { $0.flatMap { hrv($0) } }, tone: .heart
             ))
         }
-        if let sleeping = day?.sleepingHeartRate {
+        if let sleeping = stored?.sleepingHeartRate {
             tiles.append(WatchTile(
                 label: "Sleeping heart rate",
-                sub: usual(.sleepingHeartRate).map { "Last night · usual \(Format.number($0))" } ?? "Last night",
-                value: Format.number(sleeping), unit: "bpm",
-                trend: week.compactMap { $0?.sleepingHeartRate }, tone: .recovery
+                sub: usualText(usual(history: history, day: day, calendar: calendar) { $0.sleepingHeartRate }, else: "While you slept"),
+                value: Format.number(sleeping), unit: "bpm", trend: week.compactMap { $0?.sleepingHeartRate }, tone: .heart
             ))
         }
-        if let steps = day?.steps {
-            let distance = day?.walkingRunningDistance.map { "\(units.distanceText($0, digits: 1)) \(units.distanceName) walked and run" } ?? "Today"
+        if let steps = stored?.steps {
+            let distance = stored?.walkingRunningDistance.map { "\(units.distanceText($0, digits: 1)) \(units.distanceName) walked and run" }
+            let range = usual(history: history, day: day, calendar: calendar) { $0.steps }
             tiles.append(WatchTile(
-                label: "Steps", sub: distance, value: Format.number(steps), unit: "",
-                trend: week.compactMap { $0?.steps }, tone: .accent
+                label: "Steps", sub: usualText(range, else: distance ?? (isToday ? "Today" : "That day")),
+                value: Format.number(steps), unit: "", trend: week.compactMap { $0?.steps }, tone: .strain
             ))
         }
         return tiles

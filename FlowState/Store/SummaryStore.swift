@@ -28,12 +28,18 @@ struct SummaryStore {
     /// The newest days first. Rows written by an older inputs version are skipped until the next
     /// sync recomputes them.
     func recent(limit: Int) throws -> [DailyInputs] {
+        Self.decode(try recentRows(limit: limit))
+    }
+
+    /// The same days still encoded, so a long read can decode elsewhere.
+    func recentRows(limit: Int) throws -> [Data] {
         var descriptor = FetchDescriptor<DailySummaryRecord>(sortBy: [SortDescriptor(\.dayKey, order: .reverse)])
         descriptor.fetchLimit = limit
-        return try context.fetch(descriptor).compactMap { record in
-            guard record.inputsVersion == DailyInputs.version else { return nil }
-            return try? JSONDecoder().decode(DailyInputs.self, from: record.inputsData)
-        }
+        return try context.fetch(descriptor).filter { $0.inputsVersion == DailyInputs.version }.map(\.inputsData)
+    }
+
+    nonisolated static func decode(_ rows: [Data]) -> [DailyInputs] {
+        rows.compactMap { try? JSONDecoder().decode(DailyInputs.self, from: $0) }
     }
 
     /// Days whose stored row was computed by an older `DailyInputs.version`.

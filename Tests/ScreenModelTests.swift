@@ -20,7 +20,7 @@ final class ScreenModelTests: XCTestCase {
     }
 
     func testRecoveryWithoutHistoryIsNotAScore() {
-        let model = RecoveryModel.make(history: [], today: today, calendar: calendar)
+        let model = RecoveryModel.make(history: [], day: today, calendar: calendar)
         XCTAssertFalse(model.summary.isReady)
         XCTAssertTrue(model.drivers.isEmpty)
     }
@@ -46,7 +46,7 @@ final class ScreenModelTests: XCTestCase {
     func testSleepNeedIsForTonightAndCountsTodaysNap() {
         let start = TestCalendar.date(2026, 11, 27, 23, 30)
         let inputs = [storedDay(today, sleep: night(start: start, asleepHours: 7), napSeconds: 1_800)]
-        let model = SleepModel.make(history: inputs, profile: thirty, today: today, target: 8 * 3_600, calendar: calendar)
+        let model = SleepModel.make(history: inputs, profile: thirty, day: today, target: 8 * 3_600, calendar: calendar)
         XCTAssertEqual(model.need.naps, 1_800)
         XCTAssertEqual(model.need.target, 8 * 3_600)
         XCTAssertEqual(model.bedtimes.map(\.isLast), [true])

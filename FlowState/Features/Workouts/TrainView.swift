@@ -8,8 +8,7 @@ struct TrainView: View {
     let sync: HealthSync
     let data: ScreenData
     @Binding var path: NavigationPath
-
-    @State private var page: Page = DemoMode.opensLifts ? .lifts : .workouts
+    @Binding var page: Page
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -31,7 +30,7 @@ struct TrainView: View {
                     .padding(.horizontal, Theme.gutter)
                     .padding(.vertical, 8)
             }
-            .dockPage()
+            .tabPage()
             .navigationTitle(page.rawValue)
             .navigationDestination(for: WorkoutRef.self) { ref in WorkoutDetailView(sync: sync, data: data, ref: ref) }
             .demoPage("run") {

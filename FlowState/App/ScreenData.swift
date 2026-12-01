@@ -357,17 +357,17 @@ final class ScreenData {
 
     struct TrendRecords: Equatable {
         let readings: [WeightReading]
-        /// Food energy on each day with food logged.
-        let eaten: [Day: Double]
+        /// What was eaten on each day with food logged.
+        let eaten: [Day: Nutrients]
 
         static let empty = TrendRecords(readings: [], eaten: [:])
     }
 
-    /// Weigh-ins and the `days` of food energy ending `day`, for Trends.
+    /// Weigh-ins and the `days` of food ending `day`, for Trends.
     func trends(on day: Day, days: Int, calendar: Calendar = .current) -> TrendRecords {
         read("Trends") { context in
             let entries = try FoodLog(context: context, calendar: calendar).entries(endingOn: day, days: days)
-            let eaten = Dictionary(grouping: entries, by: \.day).mapValues { $0.compactMap(\.nutrients.energy).reduce(0, +) }
+            let eaten = Dictionary(grouping: entries, by: \.day).mapValues { NutrientTotals($0.map(\.nutrients)).total }
             return TrendRecords(readings: try BodyLog(context: context, calendar: calendar).readings(), eaten: eaten)
         } ?? .empty
     }

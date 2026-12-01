@@ -132,10 +132,10 @@ struct LiftsView: View {
             .joined(separator: " · ")
     }
 
-    /// "Recovery this morning: 65, above normal range", the score in its band's colour.
+    /// "Recovery this morning: 65, high", the score in its band's colour.
     private var recoveryLine: Text? {
         guard let recovery = Recovery.compute(Day(.now), history: ScoreHistory(sync.history)).value else { return nil }
-        let band = ScoreSummary.bandText(recovery.band, short: true).lowercased()
+        let band = ScoreSummary.bandWord(recovery.band).lowercased()
         let value = Text("\(Format.number(recovery.score)), \(band)").foregroundStyle(Theme.color(.band(recovery.band)))
         return Text("Recovery this morning: \(value)")
     }
@@ -186,10 +186,16 @@ struct LiftsView: View {
     }
 
     private func start(_ split: LiftSplit?) {
-        Task {
-            if let message = await RestAlerts.shared.requestPermission() { data.report(message) }
-            data.startLift(split)
-        }
+        Task { await data.startSession(split) }
+    }
+}
+
+extension ScreenData {
+    /// Starts a session, asking first for the rest alert's permission; false when it couldn't start.
+    @discardableResult
+    func startSession(_ split: LiftSplit?) async -> Bool {
+        if let message = await RestAlerts.shared.requestPermission() { report(message) }
+        return startLift(split)
     }
 }
 

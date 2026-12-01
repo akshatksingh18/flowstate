@@ -5,7 +5,7 @@ import SwiftUI
 /// A launch mode for simulator screenshots in CI. Launched with `-FlowStateDemo YES`, a Debug
 /// build opens an in-memory store seeded with synthetic days, food, weigh-ins, tape sessions and
 /// lifts, and never touches HealthKit; `-FlowStateTab trends` picks the first tab,
-/// `-FlowStateTrain lifts` the Train page, `-FlowStatePage run` a pushed page or sheet,
+/// `-FlowStateTrain lifts` the Train page, `-FlowStatePage run` a pushed page or sheet, `-FlowStateHour 8` Today's hour,
 /// `-FlowStateScroll end` (or points) how far down, and `-FlowStateEmpty YES` opens with no data,
 /// as on a first launch. Release builds ignore them all, so the installed app has no demo path.
 enum DemoMode {
@@ -33,11 +33,18 @@ enum DemoMode {
         isOn && UserDefaults.standard.bool(forKey: "FlowStateEmpty")
     }
 
-    /// The page named by `-FlowStatePage`: settings, recovery, strain, sleep, run, split, weigh-ins,
+    /// The page named by `-FlowStatePage`: settings, week (Today's streaks), month (the day picker),
+    /// past (Today two days back), recovery, strain, sleep, run, split, weigh-ins,
     /// add-breakfast (the food sheet), add-two (with two foods just added), session (a lift session
     /// under way) or session-typing (with its load field open).
     static var page: String? {
         isOn ? UserDefaults.standard.string(forKey: "FlowStatePage")?.lowercased() : nil
+    }
+
+    /// The moment Today's words are made for: now, or today at `-FlowStateHour`.
+    static var now: Date {
+        guard isOn, let value = UserDefaults.standard.string(forKey: "FlowStateHour"), let hour = Int(value) else { return .now }
+        return Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: .now) ?? .now
     }
 
     /// The preferences the demo opens with: the defaults, or miles and kJ with `-FlowStateUnits mi-kJ`.

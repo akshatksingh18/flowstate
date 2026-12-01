@@ -33,7 +33,7 @@ struct FlowStateApp: App {
 /// launch the app with no scene at all.
 @MainActor
 enum AppStore {
-    static let result = Result { try DemoMode.isOn ? DemoData.makeContainer() : Persistence.makeContainer() }
+    static let result = Result { try DemoMode.isOn ? DemoData.makeContainer(now: DemoMode.now) : Persistence.makeContainer() }
     static var container: ModelContainer? { try? result.get() }
     static var error: String? {
         if case .failure(let error) = result { return error.localizedDescription }

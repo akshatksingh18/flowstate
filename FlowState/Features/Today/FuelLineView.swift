@@ -11,7 +11,7 @@ struct FuelLineView: View {
             context.fill(Path(roundedRect: bar, cornerRadius: 6), with: .color(Theme.track))
             let filled = CGRect(x: 0, y: bar.minY, width: x(line.eaten), height: bar.height)
             if filled.width > 0 {
-                context.fill(Path(roundedRect: filled, cornerRadius: min(6, filled.width / 2)), with: .color(Theme.accent))
+                context.fill(Path(roundedRect: filled, cornerRadius: min(6, filled.width / 2)), with: .color(Theme.food))
             }
             for mark in line.above + line.below {
                 let tick = CGRect(x: min(size.width - 2, max(0, x(mark.value) - 1)), y: bar.minY - 6, width: 2, height: bar.height + 12)
@@ -36,7 +36,7 @@ struct FuelLineView: View {
 
     private static func color(_ kind: FuelLine.Kind) -> Color {
         switch kind {
-        case .eaten: Theme.accent
+        case .eaten: Theme.food
         case .goal: Theme.text
         case .estimate, .apple: Theme.text2
         }

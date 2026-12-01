@@ -152,7 +152,7 @@ struct LiftSessionView: View {
 
     // MARK: Bottom bars
 
-    /// The rest strip and the typing bar, above the dock or the keyboard.
+    /// The rest strip and the typing bar, above the tab bar or the keyboard.
     private func bottomBars(_ lasts: [UUID: LiftExercise]) -> some View {
         VStack(spacing: 8) {
             if restEndDate != nil {

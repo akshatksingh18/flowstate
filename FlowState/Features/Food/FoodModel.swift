@@ -84,7 +84,6 @@ struct FoodModel: Equatable {
         let options: [Row]
     }
 
-    let title: String
     let eaten: Double
     let goal: Double?
     let macros: [Macro]
@@ -102,7 +101,6 @@ struct FoodModel: Equatable {
         let eaten = totals.total.energy ?? 0
         let goal = diary.goal?.energy
         return FoodModel(
-            title: title(diary.day, today: today, calendar: calendar),
             eaten: eaten,
             goal: goal,
             macros: macroNames.map { name, nutrient in
@@ -115,13 +113,6 @@ struct FoodModel: Equatable {
             maintenance: maintenance(diary, isToday: diary.day == today, units: units, calendar: calendar),
             maintenanceNote: maintenanceNote(diary, units: units)
         )
-    }
-
-    static func title(_ day: Day, today: Day, calendar: Calendar) -> String {
-        let date = Format.shortDate(day, calendar: calendar)
-        if day == today { return "Today, \(date)" }
-        if day == today.adding(days: -1, calendar: calendar) { return "Yesterday, \(date)" }
-        return "\(Format.weekday(day, calendar: calendar)), \(date)"
     }
 
     /// "Add to breakfast".

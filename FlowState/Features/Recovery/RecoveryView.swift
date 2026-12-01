@@ -3,22 +3,27 @@ import SwiftUI
 /// Recovery: the score, what moved it, HRV and Recovery over 30 days, and how it is made.
 struct RecoveryView: View {
     let sync: HealthSync
+    let data: ScreenData
+    @Binding var day: Day
 
     @State private var model: RecoveryModel?
+    /// The night a finger rests on in the HRV chart.
+    @State private var selected: Day?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
+                DayControl(day: $day, history: sync.history, weekday: data.preferences.weekday)
                 if let model { content(model) } else { ProgressView().frame(maxWidth: .infinity).padding(.top, 80) }
             }
             .padding(.horizontal, Theme.gutter)
             .padding(.bottom, 24)
         }
-        .dockPage()
+        .tabPage()
         .navigationTitle("Recovery")
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: sync.revision) {
-            model = RecoveryModel.make(history: sync.history, today: Day(.now))
+        .task(id: DayLoad(day: day, revision: sync.revision)) {
+            model = RecoveryModel.make(history: sync.history, day: day, isToday: day == Day(.now))
         }
     }
 
@@ -26,26 +31,33 @@ struct RecoveryView: View {
     private func content(_ model: RecoveryModel) -> some View {
         let summary = model.summary
         HeroPanel(name: "Recovery", fraction: summary.fraction, tone: summary.tone, text: summary.text,
-                  unit: summary.isReady ? "of 100" : summary.unit, title: model.headline, sub: model.explanation)
+                  unit: summary.isReady ? "of 100" : summary.unit, tag: summary.isReady ? summary.sub : nil,
+                  title: model.headline, sub: model.explanation)
 
         if !model.drivers.isEmpty {
             RowsPanel("What moved it",
-                      footer: "Green bars raised today's score, red ones lowered it. Longer means it mattered more.",
+                      footer: "Green bars raised the score, red ones lowered it. Longer means it mattered more.",
                       items: model.drivers.map { driver in
                           RowItem(driver.label, sub: driver.sub, unit: driver.change,
                                   viz: AnyView(ShareBar(share: driver.share, color: driver.share >= 0 ? Theme.green : Theme.red)))
                       })
         } else if !model.lastNight.isEmpty {
-            RowsPanel("Last night", items: model.lastNight.map { RowItem($0.label, sub: $0.sub, value: $0.value, unit: $0.unit.isEmpty ? nil : $0.unit) })
+            RowsPanel(day == Day(.now) ? "Last night" : "That night", items: model.lastNight.map { RowItem($0.label, sub: $0.sub, value: $0.value, unit: $0.unit.isEmpty ? nil : $0.unit) })
         }
 
         if model.hrv.count >= 2 {
-            Panel(summary.isReady ? "HRV, 30 nights" : "HRV so far",
+            Panel(summary.isReady ? "HRV, \(RecoveryModel.chartDays) nights" : "HRV so far",
                   trailing: model.hrvMean.last.map { "7-night average \(Format.number($0.value)) ms" },
-                  footer: model.hrvRange == nil
-                      ? "The line is your 7-night average; each dot is a night. Heart-rate variability (HRV) tends to drop when you are tired or unwell."
-                      : "The band is your normal range, the line your 7-night average, each dot a night. Heart-rate variability (HRV) tends to drop when you are tired or unwell.") {
-                NightlyLineChart(values: model.hrv, mean: model.hrvMean, range: model.hrvRange, color: Theme.recovery, unit: "ms")
+                  footer: "Heart-rate variability (HRV) tends to drop when you are tired or unwell.") {
+                let shown = selected ?? model.hrv.last?.day ?? model.day
+                let value = model.hrv.first { $0.day == shown }?.value
+                let title = Format.dayTitle(shown, today: Day(.now))
+                ChartHeadline(label: selected == nil && shown != model.day ? "Latest, \(title)" : title,
+                              value: value.map { Format.number($0) }, unit: "ms",
+                              words: value.flatMap { value in model.hrvUsual.map { usualWords($0, value) } })
+                UsualChart(values: model.hrv, usual: model.hrvUsual, color: Theme.heart,
+                           first: model.day.adding(days: 1 - RecoveryModel.chartDays), last: model.day, selected: $selected, height: 150)
+                    .padding(.top, 10)
             }
         }
 
@@ -62,6 +74,10 @@ struct RecoveryView: View {
                   items: Recovery.Input.allCases.map { input in
                       RowItem(RecoveryModel.name(input), unit: weightText(input))
                   })
+    }
+
+    private func usualWords(_ usual: UsualRange, _ value: Double) -> String {
+        "\(UsualRange.words(usual.place(value))) \(Format.number(usual.low))–\(Format.number(usual.high))"
     }
 
     private func weightText(_ input: Recovery.Input) -> String {

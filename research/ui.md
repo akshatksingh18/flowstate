@@ -2,7 +2,7 @@
 
 How FlowState's screens could improve, ranked, with the evidence. Nothing here is accepted scope:
 Akshat picks, then mockups, then code. New features live in [enhancements.md](enhancements.md).
-Checked Nov 2026 against the demo screenshots and the code of 0.13.1; items 1, 6 (0.14.0), 2 and 3 (0.15.0)
+Checked Nov 2026 against the demo screenshots and the code of 0.13.1; items 1, 6 (0.14.0), 2, 3 (0.15.0), 4, 5 and 7 to 9 (0.16.0)
 were picked and built and are out of this file, as are the measures they closed.
 
 Evidence: **A** controlled study or Apple guideline, **B** documented behaviour of another app,
@@ -66,94 +66,16 @@ anyone; speed of logging and useful feedback must come with it.
 
 | Measure | Now | Target |
 |---|---|---|
-| Read one day's value on a chart | not possible | drag |
-| Yesterday's Recovery, Strain or Sleep | not possible | 1 swipe or tap |
 | Text that follows the phone's text size | 0 of 101 fixed sizes | all reading text |
 
 ## Recommended order
 
 | # | Item | Why | Effort | Mockup |
 |---|---|---|---|---|
-| 4 | Today: one sentence, then rings, less repeat | answers "so what" first | M | yes |
-| 5 | Charts you can touch, with your normal range | values and context are hidden now | M | yes |
-| 7 | Day navigation on the score pages | only today is visible | M | yes |
-| 8 | Colour roles | one green means seven things | S–M | yes |
-| 9 | System tab bar | mixed look, missing behaviours | M | yes |
 | 10 | Text size and VoiceOver | 1 in 3 users of a step app use larger text | L | layout only |
 | 11 | Workout list and run detail | text-only rows, unreadable zones | M | yes |
 | 12 | Body: one weight headline | long page, flat sparklines | S–M | yes |
 | 13 | Method details behind "How this works" | footnotes under most panels | S | yes |
-
-## 4. Today
-
-- **How others do it:** Oura cut five tabs to three and changes Today through the day
-  ([B](https://ouraring.com/blog/new-oura-app-experience)). Gentler Streak, a 2024 Apple Design
-  Award winner, turns stats into words first ([B](https://sketch.com/blog/gentler-streak)). Bevel's
-  3.3 made rings larger and messages more useful ([B](https://docs.bevel.health/release-notes)). A
-  WHOOP user disliked three rings replacing one, and could only reorder the cards below
-  ([C](https://www.community.whoop.com/t/is-it-possible-to-customise-homepage-to-show-old-dashboard/8893)).
-  Apple asks charts to state their main message in text (A:
-  [Charts](https://developer.apple.com/design/human-interface-guidelines/charts)).
-- **Proposed:** date, one plain sentence from existing rules ("Recovered. Push day planned; 640 kcal
-  and 52 g protein left."), rings, what is next, food left, then the rest. Merge "Eaten, goal and
-  burn" with "Food today", which repeat each other. Streaks collapse to one row. Morning shows sleep
-  and recovery, evening shows strain and food left. Let Akshat hide and reorder panels.
-- **Words must stay gentle and true.** Fake negative sleep feedback worsened daytime functioning in
-  63 people with insomnia (A: [sham feedback](https://ora.ox.ac.uk/objects/uuid:fa83bf8c-2e74-4a2d-bb64-3c6ed05a66e2);
-  figures from a secondary summary). So: no alarm wording, and a low score always says which input
-  caused it.
-- **Streaks:** across seven studies, showing a broken streak lowered later engagement, less when it
-  could be repaired (A: [J. Consumer Research 2023](https://udspace.udel.edu/items/42ce576b-8e1f-429a-8541-e29e48dbcfbb)).
-  Show the best and "4 of 7 this week" instead of a zero.
-
-## 5. Charts
-
-- **Touch:** drag shows day and value (`chartXSelection`). Avoid scroll plus selection on one chart;
-  developers report they conflict ([C](https://developer.apple.com/forums/thread/733263)).
-- **Normal band:** Apple's Vitals draws each metric against your typical range and counts days
-  outside it ([B](https://support.apple.com/120142)). Draw ours from the baselines the scores use.
-- **Headline in words** above each chart: "HRV 48, in your usual 42–55"; then average against the
-  previous period.
-- **Points on the line** for each measured day, with a gap where a day is missing. Same style and
-  colour per metric everywhere (A:
-  [Charting data](https://developer.apple.com/design/human-interface-guidelines/charting-data)).
-- **Trends:** group chips (Sleep, Heart, Activity, Food, Body) so none are cut off; add 1 year.
-- **Sleep stages:** four clearly different steps of lightness plus labels on the rows.
-
-## 7. Day navigation
-
-Athlytic keeps a calendar at the top right of Today
-([B](https://apps.apple.com/us/app/athlytic-ai-fitness-coach/id1543571755)); one reviewer thought it
-had been removed, so make it visible. Proposed: the date under the title opens a month grid; left
-and right step a day. Use one control for Today, scores and Food. Days without data say so.
-
-## 8. Colour
-
-- Apple: one colour should not mean different things (A:
-  [Color](https://developer.apple.com/design/human-interface-guidelines/color)). Emerald is now the
-  accent, Recovery, the good band, food, steps, HRV, weight and streaks.
-- Colour-blind simulation (deuteranopia, Machado 2009) of our palette: red and strain orange become
-  almost the same (1.06:1 luminance), green and yellow differ by 1.15:1. A band must never be colour
-  alone: add the word or a symbol (A:
-  [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)).
-- Proposed: emerald for controls and Recovery only; food, body and heart each get one hue; bands use
-  word plus colour.
-- Black stays: small OLED saving, no controlled study found that grey reads better. Check it on the
-  phone rather than change it on opinion.
-
-## 9. Navigation bar
-
-The dock is custom blur while toolbar buttons are system glass, so two styles mix.
-
-- **For the system bar:** standard behaviours and accessibility for free, and an accessory slot that
-  suits a running session or rest timer (A:
-  [Tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars)).
-- **Against:** Nielsen Norman Group finds glass bars cramped, hard to read over content and
-  unpredictable when they collapse ([expert review](https://www.nngroup.com/articles/liquid-glass/));
-  the accessory had bugs in 26.0–26.4, with `isEnabled` reliable from 26.2
-  ([forum](https://developer.apple.com/forums/thread/803428)).
-- **Recommendation:** system bar, always expanded, no search tab; accessory only while a session
-  runs. If the custom dock wins the mockup, make it opaque enough to read.
 
 ## 10. Text size and VoiceOver
 
@@ -192,6 +114,4 @@ workouts and Body were judged on demo data; check them again with real Watch dat
 
 ## Suggested path
 
-1. Items 4, 5, 7, 8 and 9 together, since they share one look: mocked in
-   [daily-look.html](../mockups/daily-look.html), waiting on Akshat's pick.
-2. Items 10–13 after real Watch data.
+1. Items 11 to 13 as mockups, then 10 (text size). Check them again with real Watch data.

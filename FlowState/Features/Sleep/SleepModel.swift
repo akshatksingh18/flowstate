@@ -36,7 +36,7 @@ struct SleepModel: Equatable {
     let stages: [Stage]
     /// The stages through the night; nil when the stored night has totals only.
     let timeline: SleepTimeline?
-    /// Tonight's need: for the night that ends tomorrow.
+    /// The need for the night that ends the next day; tonight's when the day is today.
     let need: SleepScore.Need
     let needRange: ClosedRange<Double>
     let bedtimes: [Bedtime]
@@ -44,13 +44,14 @@ struct SleepModel: Equatable {
     let usualBedtime: Double?
 
     static func make(
-        history inputs: [DailyInputs], profile: Profile, today: Day, target: TimeInterval, calendar: Calendar = .current
+        history inputs: [DailyInputs], profile: Profile, day: Day, isToday: Bool = true, target: TimeInterval,
+        calendar: Calendar = .current
     ) -> SleepModel {
         let history = ScoreHistory(inputs, calendar: calendar)
-        let outcome = SleepScore.compute(today, history: history, profile: profile, target: target)
-        let night = history[today]?.sleep
-        let tomorrow = today.adding(days: 1, calendar: calendar)
-        let prior = history.prior(SleepScore.consistencyNights, before: today).compactMap(\.sleep)
+        let outcome = SleepScore.compute(day, history: history, profile: profile, target: target)
+        let night = history[day]?.sleep
+        let tomorrow = day.adding(days: 1, calendar: calendar)
+        let prior = history.prior(SleepScore.consistencyNights, before: day).compactMap(\.sleep)
             .map { SleepScore.onsetMinutes($0.start, calendar: calendar) }
         let usual = prior.count >= SleepScore.minimumConsistencyNights ? Statistics.median(prior) : nil
 
@@ -67,19 +68,20 @@ struct SleepModel: Equatable {
                 : "How long, how regular and how unbroken your sleep was."
             parts = scoreParts(sleep, night: night, usual: usual, calendar: calendar)
         case .waiting(let reason):
-            headline = night == nil ? "No main sleep last night" : "Last night wasn't recorded by the Watch"
-            explanation = reason.text + "."
+            let title = night == nil ? "No main sleep last night" : "Last night wasn't recorded by the Watch"
+            headline = isToday ? title : "No Sleep score for this day"
+            explanation = isToday ? reason.text + "." : "Your Watch has no night of sleep for it."
         }
 
         let bedtimes = (0..<bedtimeNights).reversed().compactMap { offset -> Bedtime? in
-            let day = today.adding(days: -offset, calendar: calendar)
-            return history[day]?.sleep.map {
-                Bedtime(day: day, onset: SleepScore.onsetMinutes($0.start, calendar: calendar), isLast: offset == 0)
+            let earlier = day.adding(days: -offset, calendar: calendar)
+            return history[earlier]?.sleep.map {
+                Bedtime(day: earlier, onset: SleepScore.onsetMinutes($0.start, calendar: calendar), isLast: offset == 0)
             }
         }
 
         return SleepModel(
-            day: today,
+            day: day,
             outcome: outcome,
             summary: ScoreSummary.sleep(outcome, asleep: night?.asleepSeconds),
             headline: headline,

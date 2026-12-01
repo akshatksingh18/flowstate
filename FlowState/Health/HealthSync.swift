@@ -149,6 +149,13 @@ final class HealthSync {
         }
     }
 
+    /// Up to `days` stored days, newest first, decoded off the main thread: for a year of Trends.
+    func longHistory(_ days: Int) async -> [DailyInputs] {
+        guard let container else { return [] }
+        let rows = (try? SummaryStore(context: container.mainContext).recentRows(limit: days)) ?? []
+        return await Task.detached(priority: .userInitiated) { SummaryStore.decode(rows) }.value
+    }
+
     private func loadHistory() {
         guard let container else { return }
         history = (try? SummaryStore(context: container.mainContext).recent(limit: ScoreHistory.span)) ?? []

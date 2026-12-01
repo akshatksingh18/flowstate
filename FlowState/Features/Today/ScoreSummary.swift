@@ -39,7 +39,7 @@ struct ScoreSummary: Equatable {
         case .ready(let value): recovery = value
         }
         return ScoreSummary(kind: .recovery, isReady: true, fraction: recovery.score / 100,
-                            text: Format.number(recovery.score), unit: "", sub: bandText(recovery.band, short: true),
+                            text: Format.number(recovery.score), unit: "", sub: bandMark(recovery.band),
                             tone: .band(recovery.band))
     }
 
@@ -68,12 +68,29 @@ struct ScoreSummary: Equatable {
                             text: Format.number(sleep.score), unit: "", sub: sub, tone: .sleep)
     }
 
-    static func bandText(_ band: Recovery.Band, short: Bool = false) -> String {
-        let range = short ? "normal range" : "your normal range"
+    static func bandWord(_ band: Recovery.Band) -> String {
         switch band {
-        case .green: return "Above \(range)"
-        case .yellow: return "In \(range)"
-        case .red: return "Below \(range)"
+        case .green: "High"
+        case .yellow: "Medium"
+        case .red: "Low"
+        }
+    }
+
+    /// The band's symbol and word, so it reads without its colour.
+    static func bandMark(_ band: Recovery.Band) -> String {
+        switch band {
+        case .green: "▲ High"
+        case .yellow: "● Medium"
+        case .red: "▼ Low"
+        }
+    }
+
+    /// What the band means for the day.
+    static func bandTitle(_ band: Recovery.Band) -> String {
+        switch band {
+        case .green: "Well recovered"
+        case .yellow: "Partly recovered"
+        case .red: "Take it easy"
         }
     }
 }

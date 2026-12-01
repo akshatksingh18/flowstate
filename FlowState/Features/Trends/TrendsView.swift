@@ -1,12 +1,12 @@
-import Charts
 import SwiftUI
 
-/// The Trends tab: one metric over 7 days, 30 days or 3 months with its average, low, high and
-/// latest, and every other metric over the same range below.
+/// The Trends tab: a group, one of its metrics over 7 days to a year against what is usual for
+/// you, and the group's other metrics below.
 struct TrendsView: View {
     private struct Reload: Equatable {
         let revision: Int
         let writes: Int
+        let days: Int
     }
 
     let sync: HealthSync
@@ -14,8 +14,11 @@ struct TrendsView: View {
     @Binding var path: NavigationPath
 
     @State private var model: TrendsModel?
+    @State private var group: TrendsModel.Group = .heart
     @State private var metric: TrendsModel.Metric = .hrv
     @State private var range: TrendsModel.Range = .month
+    /// The day a finger rests on.
+    @State private var selected: Day?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -27,138 +30,137 @@ struct TrendsView: View {
                 .padding(.horizontal, Theme.gutter)
                 .padding(.bottom, 24)
             }
-            .dockPage()
+            .tabPage()
             .navigationTitle("Trends")
             .refreshable { await sync.sync(reason: "pulled to refresh") }
-            .task(id: Reload(revision: sync.revision, writes: data.revision)) {
-                let today = Day(.now)
-                let records = data.trends(on: today, days: TrendsModel.days)
-                model = TrendsModel.make(history: sync.history, readings: records.readings, eaten: records.eaten,
-                                         profile: sync.profile, today: today, unit: data.preferences.massUnit, units: data.preferences.units)
-            }
+            .task(id: Reload(revision: sync.revision, writes: data.revision, days: range.modelDays)) { await load() }
         }
+    }
+
+    /// The scores behind a metric take time over many days, so the model is made off the main thread.
+    private func load() async {
+        let today = Day(.now)
+        let days = range.modelDays
+        let records = data.trends(on: today, days: days)
+        var history = sync.history
+        if days > TrendsModel.Range.quarter.rawValue { history = await sync.longHistory(days + ScoreHistory.span) }
+        let inputs = history
+        let profile = sync.profile
+        let preferences = data.preferences
+        let sleepTarget = preferences.sleepTarget
+        let unit = preferences.massUnit
+        let units = preferences.units
+        let made = await Task.detached(priority: .userInitiated) {
+            TrendsModel.make(history: inputs, readings: records.readings, eaten: records.eaten, profile: profile, today: today,
+                             days: days, sleepTarget: sleepTarget, unit: unit, units: units)
+        }.value
+        if !Task.isCancelled { model = made }
     }
 
     @ViewBuilder
     private func content(_ model: TrendsModel) -> some View {
-        Text("Pick a number to see how it has changed.").font(.system(size: 14)).foregroundStyle(Theme.text2)
         chips
 
         Picker("Range", selection: $range) {
             ForEach(TrendsModel.Range.allCases, id: \.self) { Text($0.label).tag($0) }
         }
         .pickerStyle(.segmented)
+        .onChange(of: range) { selected = nil }
 
+        if model.days < range.modelDays {
+            Panel(metric.rawValue) { ProgressView().frame(maxWidth: .infinity, minHeight: 200) }
+        } else {
+            shown(model)
+        }
+
+        others(model)
+    }
+
+    @ViewBuilder
+    private func shown(_ model: TrendsModel) -> some View {
         let summary = model.summary(metric, range)
-        let unit = model.units[metric] ?? ""
-        Panel(metric.rawValue, trailing: unit.isEmpty ? nil : unit, footer: summary.values.isEmpty ? nil : TrendsModel.footer) {
+        Panel(metric.rawValue, footer: model.footer(summary)) {
             if summary.values.isEmpty {
                 Text(model.empty(metric, range)).font(.system(size: 14)).foregroundStyle(Theme.text2)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                chart(summary)
-                stats(summary)
+                headline(model, summary)
+                UsualChart(values: summary.values, usual: summary.usual, color: Self.color(metric),
+                           first: model.first(range), last: model.today, selected: $selected)
+                    .padding(.top, 10)
             }
         }
+    }
 
-        Panel("Everything else", flush: true) {
-            let others = TrendsModel.Metric.allCases.filter { $0 != metric }
+    private func headline(_ model: TrendsModel, _ summary: TrendsModel.Summary) -> some View {
+        let day = selected ?? summary.values.last?.day ?? model.today
+        let value = summary.values.first { $0.day == day }?.value
+        let title = Format.dayTitle(day, today: model.today)
+        return ChartHeadline(
+            label: selected == nil ? (day == model.today ? "Latest" : "Latest, \(title)") : title,
+            value: value.map { TrendsModel.text(metric, $0) }, unit: model.units[metric] ?? "",
+            words: value.flatMap { model.words(metric, $0) }
+        )
+    }
+
+    @ViewBuilder
+    private func others(_ model: TrendsModel) -> some View {
+        let others = group.metrics.filter { $0 != metric }
+        Panel("Also \(group.rawValue.lowercased())", flush: !others.isEmpty) {
+            if others.isEmpty {
+                Text("Nothing else here yet.").font(.system(size: 14)).foregroundStyle(Theme.text2)
+            }
             ForEach(others.indices, id: \.self) { index in
-                let other = model.summary(others[index], range)
                 if index > 0 { Rectangle().fill(Theme.line).frame(height: 1) }
-                Button { metric = others[index] } label: {
-                    RowView(item: RowItem(others[index].rawValue, sub: other.average.map { "Average \($0)" } ?? "Nothing yet",
-                                          value: other.latest ?? "—", unit: model.units[others[index]].flatMap { $0.isEmpty || other.latest == nil ? nil : $0 },
-                                          viz: other.values.count >= 2
-                                              ? AnyView(Sparkline(values: other.values.map(\.value), color: Self.color(others[index]), width: 60, height: 22))
-                                              : nil))
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
+                Button { pick(others[index]) } label: { row(model, others[index]).contentShape(Rectangle()) }
+                    .buttonStyle(.plain)
             }
         }
+    }
+
+    private func row(_ model: TrendsModel, _ other: TrendsModel.Metric) -> some View {
+        let latest = model.series[other]?.last
+        let usual = model.usual[other]
+        let unit = model.units[other] ?? ""
+        let words = latest.flatMap { latest in usual.map { UsualRange.words($0.place(latest.value)) } }
+        let viz = latest.flatMap { latest in
+            usual.map { AnyView(UsualTrack(usual: $0, value: latest.value, color: Self.color(other))) }
+        }
+        let sub: String? = latest == nil ? "Nothing yet" : words.map { $0.prefix(1).uppercased() + String($0.dropFirst()) }
+        return RowView(item: RowItem(
+            other.rawValue, sub: sub,
+            value: latest.map { TrendsModel.text(other, $0.value) } ?? "—", unit: latest == nil || unit.isEmpty ? nil : unit, viz: viz
+        ))
     }
 
     private var chips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(TrendsModel.Metric.allCases, id: \.self) { item in
-                    let color = Self.color(item)
-                    Button { metric = item } label: {
+                ForEach(TrendsModel.Group.allCases, id: \.self) { item in
+                    Button {
+                        group = item
+                        pick(item.metrics.first ?? .hrv)
+                    } label: {
                         Text(item.rawValue)
-                            .font(.system(size: 13, weight: .semibold))
-                            .padding(.horizontal, 14)
+                            .font(.system(size: 14, weight: .semibold))
+                            .padding(.horizontal, 16)
                             .frame(minHeight: 44)
-                            .background(Capsule().fill(item == metric ? color.opacity(0.22) : Theme.surfaceHigh))
-                            .foregroundStyle(item == metric ? color : Theme.text)
+                            .background(Capsule().fill(item == group ? Theme.accent.opacity(0.22) : Theme.surfaceHigh))
+                            .foregroundStyle(item == group ? Theme.accent : Theme.text)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityAddTraits(item == metric ? .isSelected : [])
+                    .accessibilityAddTraits(item == group ? .isSelected : [])
                 }
             }
         }
     }
 
-    private func chart(_ summary: TrendsModel.Summary) -> some View {
-        let calendar = Calendar.current
-        let color = Self.color(summary.metric)
-        let domain = TrendsModel.domain(summary.values.map(\.value))
-        return Chart(summary.values, id: \.day) { point in
-            AreaMark(x: .value("Day", point.day.start(calendar: calendar)), yStart: .value("Base", domain.lowerBound), yEnd: .value("Value", point.value))
-                .interpolationMethod(.monotone)
-                .foregroundStyle(color.opacity(0.12))
-            LineMark(x: .value("Day", point.day.start(calendar: calendar)), y: .value("Value", point.value))
-                .interpolationMethod(.monotone)
-                .lineStyle(StrokeStyle(lineWidth: 2))
-                .foregroundStyle(color)
-            if range != .quarter {
-                PointMark(x: .value("Day", point.day.start(calendar: calendar)), y: .value("Value", point.value))
-                    .symbolSize(14)
-                    .foregroundStyle(color)
-            }
-        }
-        .chartYScale(domain: domain)
-        .chartXScale(range: .plotDimension(endPadding: lastLabelRoom))
-        .chartXAxis { axis }
-        .chartYAxis { valueAxis() }
-        .frame(height: 170)
-    }
-
-    /// Weekdays over 7 days, weekly dates over 30, months over 3 months; edge labels stay inside.
-    private var axis: some AxisContent {
-        let (component, count): (Calendar.Component, Int) = range == .quarter ? (.month, 1) : (.day, range == .week ? 1 : 7)
-        let style: Date.FormatStyle = range == .week ? .dateTime.weekday(.abbreviated)
-            : range == .month ? .dateTime.month(.abbreviated).day() : .dateTime.month(.abbreviated)
-        return AxisMarks(preset: .aligned, values: .stride(by: component, count: count)) { _ in
-            AxisGridLine().foregroundStyle(Theme.line)
-            AxisValueLabel(format: style).foregroundStyle(Theme.text2)
-        }
-    }
-
-    private func stats(_ summary: TrendsModel.Summary) -> some View {
-        HStack(alignment: .top, spacing: 8) {
-            stat(summary.average, "Average")
-            stat(summary.low, "Low")
-            stat(summary.high, "High")
-            stat(summary.latest, summary.latestDay.map { "Latest, \($0)" } ?? "Latest")
-        }
-        .padding(.top, 14)
-    }
-
-    private func stat(_ value: String?, _ label: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(value ?? "—").font(Theme.number(17, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
-            Text(label).font(.system(size: 11.5)).foregroundStyle(Theme.text2).lineLimit(1).minimumScaleFactor(0.8)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+    private func pick(_ item: TrendsModel.Metric) {
+        metric = item
+        selected = nil
     }
 
     private static func color(_ metric: TrendsModel.Metric) -> Color {
-        switch TrendsModel.family(metric) {
-        case .recovery: Theme.recovery
-        case .strain: Theme.strain
-        case .sleep: Theme.sleep
-        case .accent: Theme.accent
-        }
+        Theme.color(TrendsModel.tone(metric))
     }
 }

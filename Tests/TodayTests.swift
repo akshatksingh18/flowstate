@@ -1,0 +1,221 @@
+import XCTest
+@testable import FlowState
+
+final class TodayTests: XCTestCase {
+    private let calendar = TestCalendar.utc
+    private let us = Locale(identifier: "en_US")
+    /// A Saturday.
+    private let today = Day(year: 2026, month: 11, day: 28)
+    private let now = TestCalendar.date(2026, 11, 28, 18)
+
+    private func recovery(_ band: Recovery.Band, _ shares: [(Recovery.Input, Double)] = []) -> Recovery {
+        Recovery(score: 50, z: 0, band: band,
+                 contributions: shares.map { .init(input: $0.0, value: 1, usual: 1, z: $0.1, share: $0.1) }, hrvSevenDayMean: nil)
+    }
+
+    private func split(_ name: String, _ position: Int) -> LiftSplit {
+        LiftSplit(name: name, exercises: [.init(name: "Bench press", loadMode: .platesPerSide)],
+                  createdAt: now.addingTimeInterval(-30 * 86_400), position: position)
+    }
+
+    private func session(_ split: LiftSplit?, at start: Date, minutes: Double = 60) -> LiftWorkout {
+        LiftWorkout(startedAt: start, endedAt: start.addingTimeInterval(minutes * 60),
+                    exercises: [LiftExercise(name: "Bench press", loadMode: .platesPerSide, unit: .kg,
+                                             sets: [LiftSet(reps: 8, load: 60, completedAt: start)])],
+                    splitID: split?.id, splitName: split?.name)
+    }
+
+    // MARK: Sentence
+
+    func testMorningSaysHowRecoveredAndWhatIsNext() {
+        var facts = TodaySentence.Facts()
+        facts.recovery = recovery(.green, [(.hrv, 0.4)])
+        facts.hrv = .inside
+        facts.asleep = 7.5 * 3_600
+        facts.next = "Push day"
+        let sentence = TodaySentence.today(facts, hour: 8)
+        XCTAssertEqual(sentence.title, "Well recovered. Push day is next.")
+        XCTAssertEqual(sentence.detail, "You slept 7h 30m, and your HRV is in your usual range.")
+    }
+
+    func testALowScoreNamesItsMainCauseAndOffersNoTraining() {
+        var facts = TodaySentence.Facts()
+        facts.recovery = recovery(.red, [(.hrv, -0.5), (.sleep, -0.2)])
+        facts.asleep = 6 * 3_600
+        facts.next = "Push day"
+        let sentence = TodaySentence.today(facts, hour: 8)
+        XCTAssertEqual(sentence.title, "Take it easy.")
+        XCTAssertEqual(sentence.detail, "Your HRV is below your usual, the main reason.")
+    }
+
+    func testAMediumScoreNamesOnlyALargeCause() {
+        var facts = TodaySentence.Facts()
+        facts.asleep = 7 * 3_600
+        facts.recovery = recovery(.yellow, [(.hrv, 0.3), (.sleep, -0.1)])
+        XCTAssertEqual(TodaySentence.today(facts, hour: 8).detail, "You slept 7h 00m.")
+        facts.recovery = recovery(.yellow, [(.sleep, -0.2)])
+        XCTAssertEqual(TodaySentence.today(facts, hour: 8).detail, "You slept less than usual, the main reason.")
+    }
+
+    func testEveryCauseReadsAsWords() {
+        for input in Recovery.Input.allCases {
+            XCTAssertTrue(TodaySentence.causeText(input, past: false).hasSuffix(", the main reason."), input.rawValue)
+        }
+        XCTAssertEqual(TodaySentence.causeText(.respiratoryRate, past: true), "Your breathing rate was above your usual, the main reason.")
+    }
+
+    func testEveningLooksBackOnTheDay() {
+        var facts = TodaySentence.Facts()
+        facts.recovery = recovery(.green)
+        facts.done = ["Push day"]
+        facts.strain = 11.2
+        facts.food = "640 kcal and 52 g protein left"
+        let sentence = TodaySentence.today(facts, hour: 20)
+        XCTAssertEqual(sentence.title, "Good training day. 640 kcal and 52 g protein left.")
+        XCTAssertEqual(sentence.detail?.hasPrefix("Push day is done. Strain 11"), true)
+        facts.recovery = recovery(.red, [(.sleepingHeartRate, -0.6)])
+        XCTAssertEqual(TodaySentence.today(facts, hour: 20).detail, "Your sleeping heart rate is above your usual, the main reason.")
+    }
+
+    func testWithoutAScoreItSaysWhatIsMissing() {
+        var facts = TodaySentence.Facts()
+        XCTAssertEqual(TodaySentence.today(facts, hour: 8), TodaySentence(title: "Nothing from your Watch yet today.", detail: nil))
+        facts.waiting = .calibrating("Nights with your Watch", have: 3, need: 14)
+        facts.hasWatchData = true
+        facts.asleep = 7 * 3_600
+        let sentence = TodaySentence.today(facts, hour: 8)
+        XCTAssertEqual(sentence.title, "You slept 7h 00m.")
+        XCTAssertEqual(sentence.detail, "Your first Recovery score comes after 14 nights with your Watch: 3 so far.")
+    }
+
+    func testAPastDayReadsAsPast() {
+        var facts = TodaySentence.Facts()
+        XCTAssertEqual(TodaySentence.past(facts).title, "No Watch data this day.")
+        facts.hasWatchData = true
+        XCTAssertEqual(TodaySentence.past(facts).title, "No night of sleep this day.")
+        facts.asleep = 7 * 3_600
+        facts.hrv = .above
+        facts.recovery = recovery(.green)
+        XCTAssertEqual(TodaySentence.past(facts),
+                       TodaySentence(title: "You were well recovered.", detail: "You slept 7h 00m, and your HRV was above your usual range."))
+        facts.recovery = recovery(.red, [(.hrv, -0.5)])
+        XCTAssertEqual(TodaySentence.past(facts),
+                       TodaySentence(title: "Recovery was low.", detail: "Your HRV was below your usual, the main reason."))
+    }
+
+    // MARK: Next and done
+
+    private func next(_ splits: [LiftSplit], _ finished: [LiftWorkout], isLifting: Bool = false) -> TodayNext? {
+        TodayNext.make(splits: splits, finished: finished, isLifting: isLifting, now: now, weekday: 2, calendar: calendar, locale: us)
+    }
+
+    func testNextIsTheSplitsWorkoutUntilTheWeekIsDone() throws {
+        let push = split("Push", 0), pull = split("Pull", 1)
+        XCTAssertEqual(next([push, pull], [])?.detail, "1 exercise · about 10 min · not done yet")
+        let wednesday = session(push, at: TestCalendar.date(2026, 11, 25, 17))
+        let offered = try XCTUnwrap(next([push, pull], [wednesday]))
+        XCTAssertEqual(offered.split.name, "Pull")
+        let thursday = session(pull, at: TestCalendar.date(2026, 11, 26, 17))
+        XCTAssertNil(next([push, pull], [wednesday, thursday]))
+        XCTAssertNil(next([], []))
+    }
+
+    func testNextWaitsDuringASessionAndAfterTodaysTraining() {
+        let push = split("Push", 0), pull = split("Pull", 1)
+        XCTAssertNil(next([push, pull], [], isLifting: true))
+        XCTAssertNil(next([push, pull], [session(push, at: TestCalendar.date(2026, 11, 28, 9))]))
+    }
+
+    func testAStrengthWorkoutOverALiftSessionIsOneRow() {
+        let push = split("Push", 0)
+        let lift = session(push, at: TestCalendar.date(2026, 11, 28, 9))
+        let strength = WorkoutRecord(activity: 50, start: TestCalendar.date(2026, 11, 28, 9, 5), end: TestCalendar.date(2026, 11, 28, 10, 5),
+                                     activeEnergy: 300, fromWatch: true)
+        let walk = WorkoutRecord(activity: WorkoutRecord.walking, start: TestCalendar.date(2026, 11, 28, 7), end: TestCalendar.date(2026, 11, 28, 7, 30),
+                                 activeEnergy: 90, fromWatch: true)
+        let rows = TodayDone.make(day: today, finished: [lift], workouts: [walk, strength], strain: nil, calendar: calendar, locale: us)
+        XCTAssertEqual(rows.map(\.name), [Format.activity(WorkoutRecord.walking), "Push"])
+        XCTAssertEqual(rows.last?.sub, "1 set · 60 min")
+        let later = WorkoutRecord(activity: 50, start: TestCalendar.date(2026, 11, 28, 15), end: TestCalendar.date(2026, 11, 28, 16),
+                                  activeEnergy: 300, fromWatch: true)
+        XCTAssertEqual(TodayDone.make(day: today, finished: [lift], workouts: [later], strain: nil, calendar: calendar, locale: us).count, 2)
+        XCTAssertTrue(TodayDone.make(day: today.adding(days: -1, calendar: calendar), finished: [lift], workouts: [], strain: nil,
+                                     calendar: calendar, locale: us).isEmpty)
+    }
+
+    // MARK: Food and week
+
+    private func food(_ eaten: Nutrients, entries: Int = 3, goal: Nutrients? = Nutrients(energy: 2_000, protein: 150)) -> FoodToday {
+        FoodToday(eaten: eaten, entryCount: entries, goal: goal, maintenance: nil, bank: nil)
+    }
+
+    private func headline(_ food: FoodToday, isToday: Bool = true) -> String? {
+        FoodHeadline.make(food, isToday: isToday, locale: us)?.text
+    }
+
+    func testFoodHeadlineCountsDownFromTheGoal() {
+        XCTAssertEqual(headline(food(Nutrients(energy: 1_360, protein: 98))), "640 kcal and 52 g protein left")
+        XCTAssertEqual(headline(food(Nutrients(energy: 1_360, protein: 160))), "640 kcal left, protein goal met")
+        XCTAssertEqual(headline(food(Nutrients(energy: 2_200, protein: 130))), "200 kcal over your goal, 20 g protein left")
+        XCTAssertEqual(headline(food(Nutrients(energy: 2_200, protein: 160))), "200 kcal over your goal")
+        XCTAssertEqual(headline(food(Nutrients(energy: 1_500), goal: Nutrients(energy: 2_000))), "500 kcal left")
+    }
+
+    func testFoodHeadlineWithoutAGoalOrOnAPastDaySaysWhatWasEaten() {
+        XCTAssertEqual(headline(food(Nutrients(energy: 900, protein: 60), goal: nil)), "900 kcal and 60 g protein eaten")
+        XCTAssertEqual(headline(food(Nutrients(energy: 900, protein: 60)), isToday: false), "900 kcal and 60 g protein eaten")
+        XCTAssertNil(headline(food(Nutrients(), entries: 0, goal: nil)))
+        XCTAssertNil(headline(food(Nutrients(), entries: 0), isToday: false))
+    }
+
+    func testWeekLineCountsThisWeekOnly() {
+        let push = split("Push", 0)
+        let foodDays: Set<Day> = [today, today.adding(days: -1, calendar: calendar), today.adding(days: -6, calendar: calendar)]
+        let lifts = [session(push, at: TestCalendar.date(2026, 11, 25, 17)), session(push, at: TestCalendar.date(2026, 11, 20, 17))]
+        XCTAssertEqual(WeekLine.text(history: [], foodDays: foodDays, finishedLifts: lifts, splitCount: 2, now: now, weekday: 2, calendar: calendar),
+                       "Food 2 of 7 days · lifts 1 of 2")
+        XCTAssertEqual(WeekLine.text(history: [], foodDays: [], finishedLifts: lifts, splitCount: 0, now: now, weekday: 2, calendar: calendar),
+                       "Food 0 of 7 days · lifts 1")
+    }
+
+    // MARK: Page
+
+    private func model(_ history: [DailyInputs], day: Day? = nil) -> TodayModel {
+        TodayModel.make(history: history, profile: Profile(birthday: nil, sex: nil), day: day ?? today, now: now, sleepTarget: 8 * 3_600,
+                        food: .empty, splits: [split("Push", 0)], calendar: calendar, locale: us)
+    }
+
+    func testWatchValuesSayWhereYouUsuallySit() throws {
+        let history = (0...20).map { back in
+            storedDay(today.adding(days: -back, calendar: calendar), sleepingHeartRate: 50 + Double(back % 5),
+                      waking: back == 0 ? [HeartRateMinute(minute: 600, bpm: 70)] : [], steps: 8_000 + Double(back % 4) * 500)
+        }
+        let tiles = model(history).watch
+        XCTAssertEqual(tiles.map(\.label), ["Heart rate", "Sleeping heart rate", "Steps"])
+        XCTAssertTrue(tiles[1].sub.hasPrefix("Your usual 5"), tiles[1].sub)
+        XCTAssertEqual(tiles[1].trend.count, 7)
+        // A short history has no usual yet.
+        XCTAssertEqual(model(Array(history.prefix(5))).watch[1].sub, "While you slept")
+    }
+
+    func testAPastDayLeavesOutWhatIsNextAndTheWeek() {
+        let past = model([], day: today.adding(days: -2, calendar: calendar))
+        XCTAssertFalse(past.isToday)
+        XCTAssertNil(past.next)
+        XCTAssertNil(past.week)
+        XCTAssertTrue(past.learning.isEmpty)
+        XCTAssertEqual(past.sentence.title, "No Watch data this day.")
+        let current = model([])
+        XCTAssertEqual(current.next?.split.name, "Push")
+        XCTAssertNotNil(current.week)
+    }
+
+    // MARK: Session on the tab bar
+
+    func testRunningSessionShowsItsRestThenItsMinutes() {
+        let running = LiftWorkout(startedAt: now.addingTimeInterval(-9 * 60), splitName: "Push day")
+        XCTAssertEqual(LiftText.running(running, restLeft: 83.4, now: now), "Push day · rest 1:24")
+        XCTAssertEqual(LiftText.running(running, restLeft: 0, now: now), "Push day · 9 min")
+        XCTAssertEqual(LiftText.running(LiftWorkout(startedAt: now), restLeft: 0, now: now), "Lift session · 1 min")
+    }
+}

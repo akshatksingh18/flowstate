@@ -35,17 +35,6 @@ final class FoodModelTests: XCTestCase {
         ))
     }
 
-    func testTitlesNameTodayAndYesterday() {
-        let date = Format.shortDate(sunday, calendar: calendar)
-        XCTAssertEqual(FoodModel.title(sunday, today: sunday, calendar: calendar), "Today, \(date)")
-        let saturday = sunday.adding(days: -1, calendar: calendar)
-        XCTAssertEqual(FoodModel.title(saturday, today: sunday, calendar: calendar),
-                       "Yesterday, \(Format.shortDate(saturday, calendar: calendar))")
-        let friday = sunday.adding(days: -2, calendar: calendar)
-        XCTAssertEqual(FoodModel.title(friday, today: sunday, calendar: calendar),
-                       "\(Format.weekday(friday, calendar: calendar)), \(Format.shortDate(friday, calendar: calendar))")
-    }
-
     func testSavedMealEntriesShareOneLine() {
         let entries = [
             entry("Chicken", .lunch, hour: 13, group: "Chicken bowl", Nutrients(energy: 300, protein: 40)),
@@ -168,8 +157,7 @@ final class FoodModelTests: XCTestCase {
         let food = FoodToday(eaten: Nutrients(energy: 1_441), entryCount: 3, goal: Nutrients(energy: 2_300), maintenance: nil,
                              bank: try mockupBank())
         let line = try XCTUnwrap(FoodToday.bankLine(food))
-        XCTAssertEqual(line.text, "This week: \(Format.signed(750)) saved · \(Format.number(1_609)) left for today")
-        XCTAssertEqual(line.sub, "\(Format.number(14_491)) of \(Format.number(16_100))")
+        XCTAssertEqual(line, "\(Format.signed(750)) kcal saved this week")
         XCTAssertNil(FoodToday.bankLine(.empty))
     }
 
@@ -187,13 +175,12 @@ final class FoodModelTests: XCTestCase {
         let food = FoodToday(eaten: Nutrients(energy: 1_441), entryCount: 3, goal: Nutrients(energy: 2_300), maintenance: 2_482,
                              bank: try mockupBank())
         let line = try XCTUnwrap(FoodToday.bankLine(food, units: units))
-        XCTAssertEqual(line.text, "This week: \(Format.signed(3_138)) saved · \(Format.number(6_732)) left for today")
-        XCTAssertEqual(line.sub, "\(Format.number(60_630)) of \(Format.number(67_362))")
+        XCTAssertEqual(line, "\(Format.signed(3_138)) kJ saved this week")
 
         let fuel = try XCTUnwrap(FuelLine.make(food, units: units))
         XCTAssertEqual(fuel.unit, "kJ")
         XCTAssertEqual(fuel.eaten, 1_441)
-        XCTAssertEqual(fuel.note, "You can eat \(Format.number(3_594)) kJ more and stay on goal. Your goal is 761 less than you've burned so far.")
+        XCTAssertEqual(fuel.note, "Your goal is 761 kJ less than you've burned so far.")
     }
 
     func testMaintenanceReadsInTheChosenUnits() {
@@ -214,21 +201,21 @@ final class FoodModelTests: XCTestCase {
         XCTAssertEqual(line.above.map(\.kind), [.eaten, .goal])
         XCTAssertEqual(line.below.map(\.kind), [.estimate, .apple])
         XCTAssertEqual(line.scale, 2_615 * 1.03, accuracy: 0.001)
-        XCTAssertEqual(line.note, "You can eat \(Format.number(859)) kcal more and stay on goal. Your goal is 182 less than you've burned so far.")
+        XCTAssertEqual(line.note, "Your goal is 182 kcal less than you've burned so far.")
 
         let over = try XCTUnwrap(FuelLine.make(FoodToday(eaten: Nutrients(energy: 2_600), entryCount: 4, goal: Nutrients(energy: 2_300),
                                                          maintenance: 2_482, bank: nil)))
         XCTAssertEqual(over.above.map(\.kind), [.goal, .eaten])
         XCTAssertEqual(over.below.map(\.kind), [.estimate])
-        XCTAssertEqual(over.note, "You're 300 kcal over your goal, 118 more than you've burned so far.")
+        XCTAssertEqual(over.note, "You've eaten 118 kcal more than you've burned so far.")
     }
 
     func testFuelLineWithPartsMissing() throws {
         XCTAssertNil(FuelLine.make(.empty))
-        XCTAssertEqual(FuelLine.note(eaten: 400, goal: 500, estimate: nil), "You can eat 100 kcal more and stay on goal.")
-        XCTAssertEqual(FuelLine.note(eaten: 400, goal: nil, estimate: 500), "You've eaten 400 kcal, 100 less than you've burned so far.")
-        XCTAssertEqual(FuelLine.note(eaten: 0, goal: 500, estimate: 500),
-                       "You can eat 500 kcal more and stay on goal. Your goal is what you've burned so far.")
+        XCTAssertEqual(FuelLine.note(eaten: 400, goal: 500, estimate: nil), "")
+        XCTAssertEqual(FuelLine.note(eaten: 400, goal: nil, estimate: 500), "You've eaten 100 kcal less than you've burned so far.")
+        XCTAssertEqual(FuelLine.note(eaten: 0, goal: 500, estimate: 500), "Your goal is what you've burned so far.")
+        XCTAssertEqual(FuelLine.note(eaten: 700, goal: nil, estimate: 500, isToday: false), "You ate 200 kcal more than you burned.")
         let goalOnly = try XCTUnwrap(FuelLine.make(FoodToday(eaten: Nutrients(), entryCount: 0, goal: Nutrients(energy: 500),
                                                              maintenance: nil, bank: nil)))
         XCTAssertEqual(goalOnly.eaten, 0)

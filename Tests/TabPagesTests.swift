@@ -25,6 +25,18 @@ final class TabPagesTests: XCTestCase {
         XCTAssertEqual(pages.starts(.today), 0)
     }
 
+    func testOpeningATabShowsItsMainPage() {
+        var pages = TabPages(current: .today)
+        pages[.train].append("run")
+        pages.open(.train)
+        XCTAssertEqual(pages.current, .train)
+        XCTAssertTrue(pages[.train].isEmpty)
+        pages[.train].append("split")
+        pages.open(.train)
+        XCTAssertTrue(pages[.train].isEmpty)
+        XCTAssertEqual(pages.starts(.train), 0)
+    }
+
     func testTappingTheMainPageStartsItAgain() {
         var pages = TabPages(current: .food)
         pages.tap(.food)

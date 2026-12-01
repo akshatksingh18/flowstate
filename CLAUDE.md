@@ -20,13 +20,16 @@ Diagnostics keeps the Health answers after a relaunch; 0.14.0 (build 18) food lo
 meal, plainer wording, friendlier empty pages, vibrations; build 19 Connect Apple Health on Today,
 simpler waiting words, tabs that open their main page; builds 20 and 21 plainer Trends, zone and Strain
 words; build 22 a lighter first Health sync that resumes, and Apple's merged old workouts read right; build 23 VoiceOver names for number fields and charts; 0.15.0 (build 24) one-tap food adding, copied meals, the lift
-session's number bar, plates and rest strip. Build 16 is installed (Impactor, HealthKit
+session's number bar, plates and rest strip; 0.16.0 (build 25) Today in one sentence with any day
+open, charts with your usual range, colour roles and Apple's tab bar. Build 16 is installed (Impactor, HealthKit
 granted). The phase 1 gate waits on the Watch (todo.md).
 
 ## Files
 
 - `architecture.md` — read before any design or code choice: the accepted decisions and why,
   including the score and maintenance formulas with their sources.
+- `design.md` — read before changing a screen: the accepted look, Today, day control, charts,
+  Trends and Settings.
 - `features.md` — read before adding or changing a feature: accepted scope at launch and what
   is out.
 - `todo.md` — read before planning work: ordered phases, their gates and open decisions.
@@ -41,8 +44,6 @@ granted). The phase 1 gate waits on the Watch (todo.md).
   do it, ranked fixes. Not accepted scope.
 - `mockups/phase3.html` — open in a browser to compare the phase 3 page mockups (synthetic data,
   switchable options); read before designing screens.
-- `mockups/daily-look.html` — Today, charts, day navigation, colour and tab bar options; delete once
-  the pick is built.
 - `README.md` — public overview.
 - `project.yml` — XcodeGen spec: targets, bundle ID, version, Info.plist keys. CI generates the
   Xcode project from it; never commit a generated `.xcodeproj`.

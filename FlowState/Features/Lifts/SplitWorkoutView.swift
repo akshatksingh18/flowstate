@@ -53,7 +53,7 @@ struct SplitWorkoutView: View {
         }
         .listStyle(.insetGrouped)
         .listGutter()
-        .dockPage()
+        .tabPage()
         .navigationTitle(split?.name ?? "Workout")
         .toolbar { EditButton() }
         .task(id: data.revision) {
@@ -140,7 +140,7 @@ struct SplitExerciseView: View {
                 Section { Text(error).font(.caption).foregroundStyle(Theme.red) }.listRowBackground(Color.clear)
             }
         }
-        .dockPage()
+        .tabPage()
         .navigationTitle(draft?.name ?? "Exercise")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

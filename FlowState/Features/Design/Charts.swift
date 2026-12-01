@@ -1,46 +1,6 @@
 import Charts
 import SwiftUI
 
-/// A line of nightly values over the shaded normal range, with each night as a dot.
-struct NightlyLineChart: View {
-    let values: [DayValue]
-    let mean: [DayValue]
-    let range: ClosedRange<Double>?
-    let color: Color
-    var unit = ""
-
-    var body: some View {
-        let calendar = Calendar.current
-        Chart {
-            if let range, let first = values.first?.day, let last = values.last?.day {
-                RectangleMark(
-                    xStart: .value("From", first.start(calendar: calendar)),
-                    xEnd: .value("To", last.start(calendar: calendar)),
-                    yStart: .value("Low", range.lowerBound),
-                    yEnd: .value("High", range.upperBound)
-                )
-                .foregroundStyle(color.opacity(0.15))
-            }
-            ForEach(values, id: \.day) { point in
-                PointMark(x: .value("Night", point.day.start(calendar: calendar)), y: .value("Value", point.value))
-                    .symbolSize(14)
-                    .foregroundStyle(Theme.text2.opacity(0.55))
-            }
-            ForEach(mean, id: \.day) { point in
-                LineMark(x: .value("Night", point.day.start(calendar: calendar)), y: .value("Mean", point.value))
-                    .interpolationMethod(.monotone)
-                    .lineStyle(StrokeStyle(lineWidth: 2))
-                    .foregroundStyle(color)
-            }
-        }
-        .chartYScale(domain: .automatic(includesZero: false))
-        .chartXScale(range: .plotDimension(endPadding: lastLabelRoom))
-        .chartXAxis { dayAxis() }
-        .chartYAxis { valueAxis() }
-        .frame(height: 150)
-    }
-}
-
 /// One bar a day, coloured per bar.
 struct DailyBarChart: View {
     struct Bar: Identifiable {

@@ -49,7 +49,7 @@ struct SplitEditorView: View {
         }
         .listStyle(.insetGrouped)
         .listGutter()
-        .dockPage()
+        .tabPage()
         .navigationTitle("Split")
         .toolbar { EditButton() }
         .task(id: data.revision) { splits = data.lifts().splits }

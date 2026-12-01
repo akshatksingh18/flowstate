@@ -5,12 +5,6 @@ import SwiftUI
 /// bank and the calories burned. Each meal's + adds food to it, its ••• copies an earlier day's, saves,
 /// edits or deletes it, and tapping a logged line edits that line.
 struct FoodView: View {
-    private struct Reload: Equatable {
-        let day: Day
-        let revision: Int
-        let writes: Int
-    }
-
     private struct EntrySheet: Identifiable {
         let id = UUID()
         let title: String
@@ -33,7 +27,8 @@ struct FoodView: View {
     @Binding var path: NavigationPath
 
     @Environment(\.tabStarts) private var starts
-    @State private var day = Day(.now)
+    /// Nil is today.
+    @State private var chosenDay: Day?
     @State private var model: FoodModel?
     @State private var diary: FoodDiary?
     @State private var adding: Adding? = ["add-breakfast", "add-two"].contains(DemoMode.page) ? Adding(start: .search, slot: .breakfast) : nil
@@ -49,21 +44,21 @@ struct FoodView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
-                    stepper
+                    DayControl(day: $chosenDay.orToday, history: sync.history, weekday: data.preferences.weekday)
                     if let model { content(model) } else { ProgressView().frame(maxWidth: .infinity).padding(.top, 80) }
                     if let error = data.error { Text(error).font(.caption).foregroundStyle(Theme.red) }
                 }
                 .padding(.horizontal, Theme.gutter)
                 .padding(.bottom, 24)
             }
-            .dockPage()
-            .onChange(of: starts) { day = Day(.now) }
+            .tabPage()
+            .onChange(of: starts) { chosenDay = nil }
             .navigationTitle("Food")
             .refreshable { await sync.sync(reason: "pulled to refresh") }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) { Button("Goal") { editingGoal = true } }
             }
-            .task(id: Reload(day: day, revision: sync.revision, writes: data.revision)) {
+            .task(id: DayLoad(day: day, revision: sync.revision, writes: data.revision)) {
                 let loaded = data.diary(on: day, profile: sync.profile, history: sync.history)
                 diary = loaded
                 model = FoodModel.make(loaded, today: Day(.now), units: units)
@@ -122,28 +117,13 @@ struct FoodView: View {
         }
     }
 
+    private var day: Day { chosenDay ?? Day(.now) }
+
     private var units: Units { data.preferences.units }
 
     /// The day's kcal and protein left against its goal.
     private var left: (kcal: Double?, protein: Double?) {
         FoodForm.left(goal: diary?.goal, eaten: NutrientTotals((diary?.entries ?? []).map(\.nutrients)).total)
-    }
-
-    private var stepper: some View {
-        let today = Day(.now)
-        return HStack {
-            Button { day = day.adding(days: -1) } label: { Image(systemName: "chevron.left").frame(width: 44, height: 44).contentShape(Rectangle()) }
-                .accessibilityLabel("Previous day")
-            Spacer()
-            Text(model?.title ?? FoodModel.title(day, today: today, calendar: .current))
-                .font(.system(size: 15, weight: .semibold))
-            Spacer()
-            Button { day = day.adding(days: 1) } label: { Image(systemName: "chevron.right").frame(width: 44, height: 44).contentShape(Rectangle()) }
-                .disabled(day >= today)
-                .accessibilityLabel("Next day")
-        }
-        .foregroundStyle(Theme.text)
-        .background(Capsule().fill(Theme.surfaceHigh))
     }
 
     @ViewBuilder
@@ -296,7 +276,7 @@ struct FoodView: View {
     private func top(_ model: FoodModel) -> some View {
         let left = model.goal.map { $0 - model.eaten }
         return HStack(spacing: 16) {
-            ScoreRing(fraction: model.goal.map { $0 > 0 ? model.eaten / $0 : 0 } ?? 0, color: Theme.accent, size: 104,
+            ScoreRing(fraction: model.goal.map { $0 > 0 ? model.eaten / $0 : 0 } ?? 0, color: Theme.food, size: 104,
                       text: units.energyText(left.map { abs($0) } ?? model.eaten),
                       sub: "\(units.energyName) \(left.map { $0 >= 0 ? "left" : "over" } ?? "eaten")")
             Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 8) {
@@ -308,7 +288,7 @@ struct FoodView: View {
                             Text("\(Format.number(macro.eaten))\(macro.goal.map { " / \(Format.number($0))" } ?? "") g")
                                 .font(Theme.number(11.5, weight: .regular)).foregroundStyle(Theme.text2)
                         }
-                        MeterBar(fraction: macro.goal.map { $0 > 0 ? macro.eaten / $0 : 0 } ?? 0, color: Theme.accent, width: 96, height: 6)
+                        MeterBar(fraction: macro.goal.map { $0 > 0 ? macro.eaten / $0 : 0 } ?? 0, color: Theme.food, width: 96, height: 6)
                     }
                 }
             }
@@ -343,11 +323,11 @@ struct FoodView: View {
                 if bar.isToday && bank.allowance > eaten {
                     BarMark(x: .value("Day", bar.label), yStart: .value("kcal", eaten), yEnd: .value("kcal", bank.allowance), width: .ratio(0.64))
                         .cornerRadius(3)
-                        .foregroundStyle(Theme.accent.opacity(0.18))
+                        .foregroundStyle(Theme.food.opacity(0.18))
                 }
                 BarMark(x: .value("Day", bar.label), yStart: .value("kcal", 0), yEnd: .value("kcal", eaten), width: .ratio(0.64))
                     .cornerRadius(3)
-                    .foregroundStyle((eaten > bank.goal ? Theme.yellow : Theme.accent).opacity(bar.isToday ? 0.55 : 1))
+                    .foregroundStyle((eaten > bank.goal ? Theme.yellow : Theme.food).opacity(bar.isToday ? 0.55 : 1))
             }
             RuleMark(y: .value("Goal", bank.goal))
                 .foregroundStyle(Theme.text2)

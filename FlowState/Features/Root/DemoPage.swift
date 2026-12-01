@@ -10,7 +10,7 @@ extension View {
     }
 
     /// `-FlowStateScroll end`, or a number of points, scrolls the page. A scroll can't pass a page's
-    /// true end, so the shot shows whether the end clears the dock.
+    /// true end, so the shot shows whether the end clears the tab bar.
     @ViewBuilder
     func demoScroll() -> some View {
         if let target = DemoMode.scroll { modifier(DemoScroll(target: target)) } else { self }

@@ -12,6 +12,7 @@ struct Recovery: Equatable {
     static let minimumWeight = 0.5
     /// Within ±0.5 z of usual is yellow, your normal range.
     static let bandZ = 0.5
+    static let noNight = Waiting.missing("a night with your Watch on")
 
     enum Input: String, CaseIterable {
         case hrv, sleepingHeartRate, sleep, respiratoryRate, wristTemperature
@@ -84,7 +85,7 @@ struct Recovery: Equatable {
 
     static func compute(_ day: Day, history: ScoreHistory) -> ScoreOutcome<Recovery> {
         guard let tonight = history[day], Input.hrv.value(tonight) != nil else {
-            return .waiting(.missing("a night with your Watch on"))
+            return .waiting(noNight)
         }
         let prior = history.prior(baselineNights, before: day)
         var parts: [(input: Input, value: Double, usual: Double, z: Double)] = []

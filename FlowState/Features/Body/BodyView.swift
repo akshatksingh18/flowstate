@@ -35,7 +35,7 @@ struct BodyView: View {
                 .padding(.horizontal, Theme.gutter)
                 .padding(.bottom, 24)
             }
-            .dockPage()
+            .tabPage()
             .navigationTitle("Body")
             .refreshable { await sync.sync(reason: "pulled to refresh") }
             .toolbar {
@@ -174,7 +174,7 @@ struct BodyView: View {
                 LineMark(x: .value("Day", point.day.start(calendar: calendar)), y: .value("Mean", point.value), series: .value("Line", "mean"))
                     .interpolationMethod(.monotone)
                     .lineStyle(StrokeStyle(lineWidth: 2))
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.body)
             }
             ForEach(model.target, id: \.day) { point in
                 LineMark(x: .value("Day", point.day.start(calendar: calendar)), y: .value("Goal", point.value), series: .value("Line", "goal"))
@@ -198,7 +198,7 @@ struct BodyView: View {
         Chart(model.weeks, id: \.start) { week in
             BarMark(x: .value("Week", week.label), y: .value("Change", week.change), width: .ratio(0.6))
                 .cornerRadius(2)
-                .foregroundStyle(week.onTarget ? Theme.accent : Theme.text2.opacity(0.6))
+                .foregroundStyle(week.onTarget ? Theme.body : Theme.text2.opacity(0.6))
             RuleMark(y: .value("Zero", 0)).foregroundStyle(Theme.line)
         }
         .chartXAxis {
@@ -222,7 +222,7 @@ struct BodyView: View {
             ForEach(model.sites.indices, id: \.self) { index in
                 let site = model.sites[index]
                 RowView(item: RowItem(site.site.name, sub: site.sub, value: site.value, unit: model.length.rawValue,
-                                      viz: site.trend.count >= 2 ? AnyView(Sparkline(values: site.trend, color: Theme.accent, width: 60, height: 22)) : nil))
+                                      viz: site.trend.count >= 2 ? AnyView(Sparkline(values: site.trend, color: Theme.body, width: 60, height: 22)) : nil))
                 Rectangle().fill(Theme.line).frame(height: 1)
             }
             Button { sheet = .tape } label: {

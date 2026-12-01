@@ -5,22 +5,25 @@ import SwiftUI
 struct StrainView: View {
     let sync: HealthSync
     let data: ScreenData
+    @Binding var day: Day
 
     @State private var model: StrainModel?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
+                DayControl(day: $day, history: sync.history, weekday: data.preferences.weekday)
                 if let model { content(model) } else { ProgressView().frame(maxWidth: .infinity).padding(.top, 80) }
             }
             .padding(.horizontal, Theme.gutter)
             .padding(.bottom, 24)
         }
-        .dockPage()
+        .tabPage()
         .navigationTitle("Strain")
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: sync.revision) {
-            model = StrainModel.make(history: sync.history, profile: sync.profile, today: Day(.now), weekday: data.preferences.weekday)
+        .task(id: DayLoad(day: day, revision: sync.revision)) {
+            model = StrainModel.make(history: sync.history, profile: sync.profile, day: day, isToday: day == Day(.now),
+                                     weekday: data.preferences.weekday)
         }
     }
 
@@ -31,7 +34,7 @@ struct StrainView: View {
                   unit: summary.unit, title: model.headline, sub: model.explanation)
 
         if model.heartRate.count >= 2 {
-            Panel("Heart rate today", footer: footer(model)) { heartRateChart(model) }
+            Panel(day == Day(.now) ? "Heart rate today" : "Heart rate that day", footer: footer(model)) { heartRateChart(model) }
         }
 
         if !model.workouts.isEmpty {
@@ -48,7 +51,7 @@ struct StrainView: View {
         })
 
         if model.week.contains(where: { $0.strain != nil }) {
-            Panel("This week") {
+            Panel(model.week.contains { $0.isToday } ? "This week" : "That week") {
                 DailyBarChart(bars: model.week.map { day in
                     DailyBarChart.Bar(id: day.day.key, label: day.label, value: day.strain ?? 0, color: Theme.strain)
                 }, maximum: 21)

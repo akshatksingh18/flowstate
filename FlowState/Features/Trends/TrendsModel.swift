@@ -1,38 +1,63 @@
 import Foundation
 
-/// Every metric over the last three months, computed without SwiftUI; a range picks the days
-/// shown. Missing days are left out, never zero. Totals that build through the day (Strain,
-/// steps, calories) end yesterday, so a half-finished day never pulls the average down.
+/// Every metric over the last `days`, computed without SwiftUI; a range picks the days shown.
+/// Missing days are left out, never zero. Totals that build through the day (Strain, steps, food)
+/// end yesterday, so a half-finished day never pulls the average down.
 struct TrendsModel: Equatable {
     enum Metric: String, CaseIterable {
         case recovery = "Recovery"
         case hrv = "HRV"
-        case sleepingHeartRate = "Sleeping HR"
-        case sleep = "Sleep"
-        case strain = "Strain"
+        case sleepingHeartRate = "Sleeping heart rate"
+        case breathing = "Breathing rate"
+        case sleep = "Time asleep"
+        case sleepScore = "Sleep score"
         case steps = "Steps"
+        case strain = "Strain"
+        case calories = "Calories eaten"
+        case protein = "Protein"
         case weight = "Weight"
-        case calories = "Calories"
 
         /// Whether the day's value builds until midnight, so today isn't finished.
-        var isDailyTotal: Bool { self == .strain || self == .steps || self == .calories }
+        var isDailyTotal: Bool { self == .strain || self == .steps || self == .calories || self == .protein }
+
+        /// Weight moves on purpose, so it has no usual range.
+        var hasUsual: Bool { self != .weight }
     }
 
-    /// The colour family a metric is drawn in.
-    enum Family: Equatable {
-        case recovery, strain, sleep, accent
+    /// What the page picks from first.
+    enum Group: String, CaseIterable {
+        case heart = "Heart"
+        case sleep = "Sleep"
+        case activity = "Activity"
+        case food = "Food"
+        case body = "Body"
+
+        /// The first is the one a tap on the group shows.
+        var metrics: [Metric] {
+            switch self {
+            case .heart: [.hrv, .recovery, .sleepingHeartRate, .breathing]
+            case .sleep: [.sleep, .sleepScore]
+            case .activity: [.steps, .strain]
+            case .food: [.calories, .protein]
+            case .body: [.weight]
+            }
+        }
     }
 
     enum Range: Int, CaseIterable {
-        case week = 7, month = 30, quarter = 90
+        case week = 7, month = 30, quarter = 90, year = 365
 
         var label: String {
             switch self {
             case .week: "7 days"
             case .month: "30 days"
             case .quarter: "3 months"
+            case .year: "1 year"
             }
         }
+
+        /// How many days of values the model must hold to show it.
+        var modelDays: Int { max(rawValue, Range.quarter.rawValue) }
     }
 
     struct Summary: Equatable {
@@ -42,21 +67,26 @@ struct TrendsModel: Equatable {
         let average: String?
         let low: String?
         let high: String?
-        let latest: String?
-        /// "Nov 28" when the latest value isn't today's.
-        let latestDay: String?
+        let usual: UsualRange?
+        /// Values outside your usual range; nil without one.
+        let outside: Int?
     }
 
-    static let days = 90
-
     let today: Day
+    /// How many days the series cover.
+    var days = Range.quarter.rawValue
     /// The unit each metric reads in, after its number ("" when it has none).
     let units: [Metric: String]
     /// Every metric's values over `days`, oldest first.
     let series: [Metric: [DayValue]]
+    /// Each metric's usual range as of today.
+    var usual: [Metric: UsualRange] = [:]
 
-    static func make(history inputs: [DailyInputs], readings: [WeightReading], eaten: [Day: Double], profile: Profile,
-                     today: Day, unit preferred: MassUnit? = nil, units shown: Units = Units(), calendar: Calendar = .current) -> TrendsModel {
+    static func make(
+        history inputs: [DailyInputs], readings: [WeightReading], eaten: [Day: Nutrients], profile: Profile, today: Day,
+        days: Int = Range.quarter.rawValue, sleepTarget: TimeInterval = SleepScore.defaultTarget, unit preferred: MassUnit? = nil,
+        units shown: Units = Units(), calendar: Calendar = .current
+    ) -> TrendsModel {
         let history = ScoreHistory(inputs, calendar: calendar)
         let unit = BodyProgress.displayUnit(readings, preferred: preferred)
         let first = today.adding(days: -(days - 1), calendar: calendar)
@@ -70,50 +100,56 @@ struct TrendsModel: Equatable {
         series[.recovery] = values(.recovery) { Recovery.compute($0, history: history).value?.score }
         series[.hrv] = values(.hrv) { history[$0].flatMap(Recovery.Input.hrv.value).map { exp($0) } }
         series[.sleepingHeartRate] = values(.sleepingHeartRate) { history[$0]?.sleepingHeartRate }
+        series[.breathing] = values(.breathing) { history[$0]?.respiratoryRate }
         series[.sleep] = values(.sleep) { history[$0]?.sleep.map { $0.asleepSeconds / 3600 } }
+        series[.sleepScore] = values(.sleepScore) {
+            SleepScore.compute($0, history: history, profile: profile, target: sleepTarget).value?.score
+        }
         series[.strain] = values(.strain) { Strain.compute($0, history: history, profile: profile).value?.strain }
         series[.steps] = values(.steps) { history[$0]?.steps }
         let means = Dictionary(BodyProgress.meanLine(readings, from: first, calendar: calendar).map { ($0.day, $0.kilograms) },
                                uniquingKeysWith: { _, last in last })
         series[.weight] = values(.weight) { means[$0].map { unit.value(fromKilograms: $0) } }
-        series[.calories] = values(.calories) { eaten[$0].map(shown.energy.value(fromKilocalories:)) }
+        series[.calories] = values(.calories) { eaten[$0]?.energy.map(shown.energy.value(fromKilocalories:)) }
+        series[.protein] = values(.protein) { eaten[$0]?.protein }
 
-        let units: [Metric: String] = [.recovery: "", .hrv: "ms", .sleepingHeartRate: "bpm", .sleep: "", .strain: "", .steps: "",
-                                       .weight: unit.rawValue, .calories: shown.energyName]
-        return TrendsModel(today: today, units: units, series: series)
+        var usual: [Metric: UsualRange] = [:]
+        for metric in Metric.allCases where metric.hasUsual {
+            usual[metric] = UsualRange.make(series[metric] ?? [], before: today, logarithmic: metric == .hrv, calendar: calendar)
+        }
+        let units: [Metric: String] = [
+            .recovery: "", .hrv: "ms", .sleepingHeartRate: "bpm", .breathing: "/min", .sleep: "", .sleepScore: "", .steps: "",
+            .strain: "", .weight: unit.rawValue, .calories: shown.energyName, .protein: "g",
+        ]
+        return TrendsModel(today: today, days: days, units: units, series: series, usual: usual)
     }
 
-    /// One metric over the range: its values and the average, low, high and latest.
+    func first(_ range: Range, calendar: Calendar = .current) -> Day {
+        today.adding(days: -(range.rawValue - 1), calendar: calendar)
+    }
+
+    /// One metric over the range: its values and the average, low and high.
     func summary(_ metric: Metric, _ range: Range, calendar: Calendar = .current, locale: Locale = .current) -> Summary {
-        let first = today.adding(days: -(range.rawValue - 1), calendar: calendar)
-        let shown = (series[metric] ?? []).filter { $0.day >= first }
+        let start = first(range, calendar: calendar)
+        let shown = (series[metric] ?? []).filter { $0.day >= start }
         let numbers = shown.map(\.value)
         let text = { (value: Double) in Self.text(metric, value, locale: locale) }
-        let latest = shown.last
+        let own = self.usual[metric]
         return Summary(metric: metric, values: shown,
-                       average: Statistics.mean(numbers).map(text),
-                       low: numbers.min().map(text), high: numbers.max().map(text),
-                       latest: latest.map { text($0.value) },
-                       latestDay: latest.flatMap { $0.day == today ? nil : Format.shortDate($0.day, calendar: calendar, locale: locale) })
-    }
-
-    /// The chart's value range: the values with 15% headroom each side (at least 0.5), never
-    /// below zero for values that never are, so the area fill reaches the chart's floor.
-    static func domain(_ values: [Double]) -> ClosedRange<Double> {
-        guard let low = values.min(), let high = values.max() else { return 0...1 }
-        let pad = max((high - low) * 0.15, 0.5)
-        let floor = low >= 0 ? max(0, low - pad) : low - pad
-        return floor...(high + pad)
+                       average: Statistics.mean(numbers).map(text), low: numbers.min().map(text), high: numbers.max().map(text),
+                       usual: own, outside: own.map { range in numbers.filter { range.place($0) != .inside }.count })
     }
 
     // MARK: Wording
 
-    static func family(_ metric: Metric) -> Family {
+    static func tone(_ metric: Metric) -> Tone {
         switch metric {
-        case .recovery, .hrv, .sleepingHeartRate: .recovery
-        case .sleep: .sleep
-        case .strain: .strain
-        case .steps, .weight, .calories: .accent
+        case .recovery: .recovery
+        case .hrv, .sleepingHeartRate, .breathing: .heart
+        case .sleep, .sleepScore: .sleep
+        case .strain, .steps: .strain
+        case .calories, .protein: .food
+        case .weight: .body
         }
     }
 
@@ -121,25 +157,47 @@ struct TrendsModel: Equatable {
     static func text(_ metric: Metric, _ value: Double, locale: Locale = .current) -> String {
         switch metric {
         case .sleep: Format.hoursMinutes(value * 3600)
-        case .strain, .weight: Format.number(value, digits: 1, locale: locale)
+        case .strain, .weight, .breathing: Format.number(value, digits: 1, locale: locale)
         default: Format.number(value, locale: locale)
         }
     }
 
-    static let footer = "Days with no data are left out, not counted as zero. Strain, steps and calories end yesterday, the last full day."
+    /// "in your usual 42–55"; nil without a usual range.
+    func words(_ metric: Metric, _ value: Double, locale: Locale = .current) -> String? {
+        guard let usual = self.usual[metric] else { return nil }
+        let range = "\(Self.text(metric, usual.low, locale: locale))–\(Self.text(metric, usual.high, locale: locale))"
+        return "\(UsualRange.words(usual.place(value))) \(range)"
+    }
+
+    /// "Average 48 ms over 28 days · 6 outside your usual", then the lowest and highest.
+    func footer(_ summary: Summary) -> String? {
+        guard let average = summary.average, let low = summary.low, let high = summary.high else { return nil }
+        let unit = units[summary.metric] ?? ""
+        let count = summary.values.count
+        var line = "Average \(average)\(unit.isEmpty ? "" : " \(unit)") over \(count) day\(count == 1 ? "" : "s")"
+        if let outside = summary.outside { line += " · \(outside) outside your usual" }
+        line += ".\nLowest \(low), highest \(high)."
+        if summary.metric.isDailyTotal { line += " Ends yesterday, the last full day." }
+        return line
+    }
 
     /// What shows when the range has no value: a longer range that has one, or how to get the first.
-    func empty(_ metric: Metric, _ range: Range) -> String {
-        guard series[metric, default: []].isEmpty else {
-            return "Nothing in the last \(range.label). Try \(Range.quarter.label)."
-        }
-        return switch metric {
+    func empty(_ metric: Metric, _ range: Range, calendar: Calendar = .current) -> String {
+        let values = series[metric, default: []]
+        guard let newest = values.last?.day else { return Self.first(metric) }
+        let longer = newest >= first(.quarter, calendar: calendar) ? Range.quarter : .year
+        return "Nothing in the last \(range.label). Try \(longer.label)."
+    }
+
+    /// How to get a metric's first value.
+    static func first(_ metric: Metric) -> String {
+        switch metric {
         case .recovery: "Wear your Watch to bed: your first Recovery score comes after \(Recovery.minimumNights) nights."
-        case .hrv, .sleepingHeartRate, .sleep: "Wear your Watch to bed and it shows up here."
+        case .hrv, .sleepingHeartRate, .breathing, .sleep, .sleepScore: "Wear your Watch to bed and it shows up here."
         case .strain: "Wear your Watch day and night and it shows up here."
         case .steps: "Wear your Watch or carry your phone and your steps show up here tomorrow."
         case .weight: "Log your weight on Body and it shows up here."
-        case .calories: "Log what you eat on Food and it shows up here tomorrow."
+        case .calories, .protein: "Log what you eat on Food and it shows up here tomorrow."
         }
     }
 }

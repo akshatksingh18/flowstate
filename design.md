@@ -1,0 +1,68 @@
+# FlowState design
+
+The accepted look and how the shared screens behave. Each feature's own rules are in
+[architecture.md](architecture.md); [mockups/phase3.html](mockups/phase3.html) holds the values.
+
+## Look
+
+- **Jewel black palette:** pure black ground for the OLED screen, near-black panels, near-white
+  text. Every text colour clears 4.5:1 on its panel.
+- **Colour roles:** emerald is controls and Recovery only; Strain and steps coral, Sleep periwinkle,
+  and food, heart and body one hue each (`Theme`). A Recovery band is always its word and symbol
+  with its colour (▲ High, ● Medium, ▼ Low), since colour-blind eyes can't part them.
+- **Panels:** 26 pt continuous corners, a hairline edge and a faint top light.
+- **Colour mesh background:** soft emerald and periwinkle washes, Akshat's pick and the one
+  exception to the no-gradient rule; everything else is flat.
+- **Type:** SF Pro for text; SF Mono with tabular figures for numbers and page titles.
+- **Tab bar:** Apple's, always expanded: Today · Train (a Workouts/Lifts switch) · Food · Body ·
+  Trends. A tap always shows a tab's main page. A running lift session sits above it with its rest
+  or minutes, except on its own page; that needs iOS 26.1 (`isEnabled`), before it the session is
+  only on Train.
+
+## Today
+
+In order: the day control, one sentence, the three rings, what is next, Food, what is done, the week
+and the Watch's values.
+
+- **The sentence** comes from fixed rules, never AI. It names the Recovery band and what is next;
+  a low score names its largest negative input, a medium one only when that input took at least
+  0.15 off the composite. From 17:00 it looks back: training done, then food left.
+- **Next** is the split's next workout until it was trained today or the week's sessions are done;
+  Start session opens it on Train. It leads until training is done or evening begins.
+- **Done** lists finished lifts and Health workouts. A strength workout covering at least half of a
+  lift session is that session, not a second row.
+- **Food** is one panel: what is left of the goal, eaten against burned on one line, the week's bank.
+- **The week** row opens streaks (food days, bedtime within 30 min of usual, lift sessions against
+  the split) and milestone rings (longest run, lift record, nights tracked, 100 km run-and-walk
+  month, green week, runs this month).
+- **Your usual** under a Watch value is the usual range below.
+
+## Days
+
+One control on Today, the three score pages and Food: a step back, the day's name, a step forward.
+The name opens a month with each day's Recovery band. A past day reads as past and leaves out what
+is next, waiting scores and the week.
+
+## Charts
+
+- **The usual range** is the median of the 60 days before, one robust spread either side (about two
+  days in three), from 14 days; HRV on its log scale. It is drawn as a band.
+- A headline says in words where the latest value sits; dragging reads any day; a missing day is a gap
+  in the line.
+
+## Trends
+
+- One metric at a time from chips, grouped (Heart: HRV, Recovery, sleeping heart rate, breathing
+  rate; Sleep: time asleep, score; Activity: steps, Strain; Food: calories, protein; Body: weight)
+  over 7 days, 30 days, 3 months or a year, with its group's other metrics below.
+- Missing days are left out, never zero. Strain, steps, calories and protein build through the day,
+  so they count finished days and end yesterday; the nightly metrics and weight include today.
+  Weight is the 7-day mean on each weighed day; food metrics are the days with food logged.
+
+## Settings
+
+Opened from Today's gear (`-FlowStatePage settings` in demo mode); features.md
+lists its rows. Units change only display and entry: weight as weighed, kg or lb; tape in or cm
+(stored in inches); km or mi (metres); kcal or kJ (kcal). Calories left alone in a form keep their
+exact value. The 5 km best and 100 km month keep their names in miles; climb stays in metres. The
+signing row is green, amber at 2 days left and red at 1.

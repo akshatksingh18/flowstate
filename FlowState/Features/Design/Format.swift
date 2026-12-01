@@ -68,6 +68,13 @@ enum Format {
         return day.start(calendar: calendar).formatted(style)
     }
 
+    /// "Today", "Yesterday", or "Sat, Nov 28".
+    static func dayTitle(_ day: Day, today: Day, calendar: Calendar = .current, locale: Locale = .current) -> String {
+        if day == today { return "Today" }
+        if day == today.adding(days: -1, calendar: calendar) { return "Yesterday" }
+        return "\(weekday(day, calendar: calendar, locale: locale)), \(shortDate(day, calendar: calendar, locale: locale))"
+    }
+
     /// "1st", "2nd", "3rd", "11th".
     static func ordinal(_ value: Int) -> String {
         let teen = (11...13).contains(value % 100)

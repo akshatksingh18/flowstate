@@ -109,6 +109,9 @@ jobs:
           for tab in today food body; do shot "$tab-middle" -FlowStateTab "$tab" -FlowStateScroll 640; done
           shot train-lifts -FlowStateTab train -FlowStateTrain lifts
           shot lifts-end -FlowStateTab train -FlowStateTrain lifts -FlowStateScroll end
+          shot today-morning -FlowStateTab today -FlowStateHour 8
+          for page in past month week; do shot "today-$page" -FlowStateTab today -FlowStatePage "$page"; done
+          shot food-session -FlowStateTab food -FlowStatePage session
           shot settings -FlowStateTab today -FlowStatePage settings
           for page in recovery strain sleep; do
             shot "$page" -FlowStateTab today -FlowStatePage "$page"

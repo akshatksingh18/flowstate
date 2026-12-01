@@ -60,7 +60,7 @@ Developer membership; the question is which free signer enables it on the App ID
   Default: the "Accepted" look; Jewel night, Jewel black, Forest night and Earth day (WHOOP
   light) sit beside it for comparison.
 - [x] Design accepted: the "Accepted" look in the mockups (the default), recorded in
-  [architecture.md](architecture.md#design); seven idea cards and the weekly calorie bank
+  [design.md](design.md#look); seven idea cards and the weekly calorie bank
   joined the scope ([features.md](features.md#added-from-the-mockups)).
 - [x] Settings page mocked (week start, calorie bank spread, goals, sleep target, units, Health
   writes, barcode lookup, backup, signing, diagnostics) and accepted.
@@ -80,7 +80,7 @@ accepted mockup ideas.
   week's first day (Monday by default) and sleep target read from stored preferences (commit
   `ae01d22`, run `46277846218`, 131 tests green, artifact `flowstate-ipa-14`).
 - [ ] With the Watch: the four screens read right on the phone (rings, charts, waiting states).
-- [x] Today's streaks, records and milestones in 0.11.0 ([architecture.md](architecture.md#design))
+- [x] Today's streaks, records and milestones in 0.11.0 ([design.md](design.md#look))
   (commit `c43ded2`, run `46346254700`, 230 tests green, artifact `flowstate-ipa-25`).
   The `today-end.png` shot shows both panels.
 - [x] Page ends clear of the dock in 0.11.1 (`dockPage` on every tab and the pages pushed from them;
@@ -102,9 +102,14 @@ accepted mockup ideas.
   opens that tab's main page, plainer Trends, zone and Strain words, a Workouts/Lifts switch that
   text no longer runs under (commit `d8887b8`, run `46537733224`, 257 tests green, artifact
   `flowstate-ipa-41`, shots reviewed). Tab taps are unit-tested; on the phone they wait on its install.
-- [ ] 0.15.0 (builds 23 and 24): VoiceOver names for number fields and charts; add-food list that
+- [x] 0.15.0 (builds 22 to 24): VoiceOver names for number fields and charts; add-food list that
   stays open with usual foods first, copying an earlier meal, the lift session's number bar, plates,
-  rest strip and history. Waits on a green run and its shots, then a session on the phone.
+  rest strip and history (commit `47060a4`, run `46566779217`, 274 tests green, artifact
+  `flowstate-ipa-43`, shots reviewed).
+- [ ] On the phone: a lift session logged with the number bar, and a meal copied.
+- [ ] 0.16.0 (build 25): Today in one sentence, next, done and any earlier day; one day control;
+  charts with the usual range; Trends groups and a year; colour roles; Apple's tab bar with the
+  running session ([design.md](design.md)). Waits on a green run and its shots.
 - [x] Workouts in 0.6.0 (Train tab): this week's and earlier workouts with strain, each one's
   route line, stats, km splits, heart-rate zones and fastest 5 km; bests (5 km, longest run,
   runs this month) and pace at the same heart rate ([architecture.md](architecture.md#workouts))
@@ -124,10 +129,10 @@ accepted mockup ideas.
   artifact `flowstate-ipa-19`).
 - [ ] On the phone: the camera's outline lines up, the timer, a photo saved without metadata and
   absent from the photo library, a weigh-in and its correction reaching Health.
-- [x] Trends in 0.9.0, the accepted phase 3 page ([architecture.md](architecture.md#trends))
+- [x] Trends in 0.9.0, the accepted phase 3 page ([design.md](design.md#trends))
   (commit `6e3331a`, run `46296162786`, 193 tests green, artifact `flowstate-ipa-20`).
 
-- [x] Settings in 0.10.0 ([architecture.md](architecture.md#settings)) (commit `91b2ede`, run
+- [x] Settings in 0.10.0 ([design.md](design.md#settings)) (commit `91b2ede`, run
   `46343475193`, 215 tests green). Demo mode pushes it a second after launch, since a push set
   at launch left the shot on the launch screen; `settings.png` checked in run `46346254700`.
 - [ ] On the phone: export a backup to Files and restore it into the app; the Health switches

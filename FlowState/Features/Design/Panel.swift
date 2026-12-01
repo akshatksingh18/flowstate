@@ -57,14 +57,18 @@ struct RowItem {
     var value: String?
     var unit: String?
     var emphasised: Bool
+    /// The value's colour; the page's text colour when nil.
+    var color: Color?
     var viz: AnyView?
 
-    init(_ label: String, sub: String? = nil, value: String? = nil, unit: String? = nil, emphasised: Bool = false, viz: AnyView? = nil) {
+    init(_ label: String, sub: String? = nil, value: String? = nil, unit: String? = nil, emphasised: Bool = false,
+         color: Color? = nil, viz: AnyView? = nil) {
         self.label = label
         self.sub = sub
         self.value = value
         self.unit = unit
         self.emphasised = emphasised
+        self.color = color
         self.viz = viz
     }
 }
@@ -113,7 +117,7 @@ struct RowView: View {
             if let viz = item.viz { viz }
             if item.value != nil || item.unit != nil {
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    if let value = item.value { Text(value).font(Theme.number(15)) }
+                    if let value = item.value { Text(value).font(Theme.number(15)).foregroundStyle(item.color ?? Theme.text) }
                     if let unit = item.unit { Text(unit).font(.system(size: 12)).foregroundStyle(Theme.text2) }
                 }
                 .lineLimit(1)
@@ -135,6 +139,8 @@ struct HeroPanel: View {
     let tone: Tone
     let text: String
     let unit: String?
+    /// The score's band, as a symbol and a word.
+    var tag: String?
     let title: String
     let sub: String
 
@@ -142,6 +148,11 @@ struct HeroPanel: View {
         Panel {
             VStack(spacing: 10) {
                 ScoreRing(fraction: fraction, color: Theme.color(tone), size: 150, text: text, sub: unit, name: name)
+                if let tag {
+                    Text(tag).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.color(tone))
+                        .padding(.horizontal, 10).padding(.vertical, 4)
+                        .background(Capsule().fill(Theme.color(tone).opacity(0.14)))
+                }
                 Text(title).font(.system(size: 17, weight: .semibold)).multilineTextAlignment(.center)
                 Text(sub).font(.system(size: 13.5)).foregroundStyle(Theme.text2).multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)

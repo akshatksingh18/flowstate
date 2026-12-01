@@ -22,7 +22,7 @@ struct CopyMealView: View {
                                 Haptics.refused()
                             }
                         } label: {
-                            RowView(item: RowItem(FoodModel.title(meal.day, today: Day(.now), calendar: .current),
+                            RowView(item: RowItem(Format.dayTitle(meal.day, today: Day(.now)),
                                                   sub: meal.entries.map(\.name).joined(separator: ", "),
                                                   value: energy(meal), unit: data.preferences.units.energyName))
                                 .contentShape(Rectangle())
