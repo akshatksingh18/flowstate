@@ -114,4 +114,5 @@ workouts and Body were judged on demo data; check them again with real Watch dat
 
 ## Suggested path
 
-1. Items 11 to 13 as mockups, then 10 (text size). Check them again with real Watch data.
+1. Items 11 to 13, mocked in [workouts-body.html](../mockups/workouts-body.html), waiting on Akshat's
+   pick; then 10 (text size). Check them again with real Watch data.
