@@ -24,16 +24,29 @@ enum FoodPicker {
         var meals: [Meal]
         /// The newest logged amount of each food, from the recent entries.
         var lastAmounts: [UUID: Double]
+        /// What you call some foods.
+        var words: [FoodWord] = []
+        /// The foods that are dishes of yours.
+        var recipes: [Recipe] = []
+
+        func recipe(_ food: Food) -> Recipe? { recipes.first { $0.foodID == food.id } }
 
         static let empty = Choices(recent: [], foods: [], meals: [], lastAmounts: [:])
     }
 
-    static func choices(entries: [FoodEntry], foods: [Food], meals: [SavedMeal], slot: MealSlot? = nil) -> Choices {
+    /// A dish is offered by the portion, since the next pot's weighs something else than the last one's.
+    static func choices(entries: [FoodEntry], foods: [Food], meals: [SavedMeal], slot: MealSlot? = nil, words: [FoodWord] = [],
+                        recipes: [Recipe] = []) -> Choices {
+        let units = Dictionary(foods.map { ($0.id, $0.unit) }, uniquingKeysWith: { first, _ in first })
+        let dishes = Set(recipes.map(\.foodID))
         var last: [UUID: Double] = [:]
         for entry in entries.sorted(by: { $0.loggedAt < $1.loggedAt }) {
-            if let id = entry.foodID { last[id] = entry.amount }
+            if let id = entry.foodID, units[id] == entry.unit, !dishes.contains(id) { last[id] = entry.amount }
         }
-        return Choices(recent: recent(entries, foods: foods, slot: slot), foods: foods, meals: self.meals(meals, foods: foods), lastAmounts: last)
+        let recent = self.recent(entries, foods: foods, slot: slot).map { item in
+            dishes.contains(item.food.id) ? Recent(food: item.food, amount: defaultAmount(item.food, last: nil), usual: item.usual) : item
+        }
+        return Choices(recent: recent, foods: foods, meals: self.meals(meals, foods: foods), lastAmounts: last, words: words, recipes: recipes)
     }
 
     static let recentLimit = 8
@@ -53,7 +66,8 @@ enum FoodPicker {
         var result: [Recent] = []
         for entry in entries.sorted(by: { $0.loggedAt > $1.loggedAt }) {
             guard let id = entry.foodID, let food = byID[id], seen.insert(id).inserted else { continue }
-            result.append(Recent(food: food, amount: entry.amount, usual: (days[id]?.count ?? 0) >= usualDays))
+            let amount = entry.unit == food.unit ? entry.amount : defaultAmount(food, last: nil)
+            result.append(Recent(food: food, amount: amount, usual: (days[id]?.count ?? 0) >= usualDays))
         }
         let usual = result.enumerated().filter { $0.element.usual }.sorted { a, b in
             let counts = (days[a.element.food.id]?.count ?? 0, days[b.element.food.id]?.count ?? 0)
@@ -173,11 +187,12 @@ enum FoodPicker {
         }
     }
 
-    /// The saved meal's items from a slot's entries; entries whose food was deleted are left out.
+    /// The saved meal's items from a slot's entries; entries whose food was deleted, or is measured
+    /// another way now, are left out.
     static func mealItems(_ entries: [FoodEntry], foods: [Food]) -> [SavedMeal.Item] {
-        let known = Set(foods.map(\.id))
+        let units = Dictionary(foods.map { ($0.id, $0.unit) }, uniquingKeysWith: { first, _ in first })
         return entries.sorted { $0.eatenAt < $1.eatenAt }.compactMap { entry in
-            entry.foodID.flatMap { known.contains($0) ? SavedMeal.Item(foodID: $0, amount: entry.amount) : nil }
+            entry.foodID.flatMap { units[$0] == entry.unit ? SavedMeal.Item(foodID: $0, amount: entry.amount) : nil }
         }
     }
 }

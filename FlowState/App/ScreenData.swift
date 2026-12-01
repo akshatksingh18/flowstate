@@ -103,7 +103,7 @@ final class ScreenData {
         read("Foods") { context in
             let log = FoodLog(context: context, calendar: calendar)
             return FoodPicker.choices(entries: try log.entries(endingOn: day, days: FoodPicker.recentDays), foods: try log.foods(),
-                                      meals: try log.meals(), slot: slot)
+                                      meals: try log.meals(), slot: slot, words: try log.words(), recipes: try RecipeLog(context: context).recipes())
         } ?? .empty
     }
 

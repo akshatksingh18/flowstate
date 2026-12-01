@@ -37,8 +37,11 @@ struct FoodLog {
         try foodsStore.save(food)
     }
 
-    /// Removes the food from My foods; diary entries keep their copied name and nutrients.
+    /// Removes the food from My foods, with its recipe when it is a dish; diary entries keep their
+    /// copied name and nutrients.
     func deleteFood(_ id: UUID) throws {
+        let recipes = RecordStore<Recipe>(context: context)
+        for recipe in try recipes.all() where recipe.foodID == id { try recipes.delete(recipe.id) }
         try foodsStore.delete(id)
     }
 

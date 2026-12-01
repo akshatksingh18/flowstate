@@ -1,10 +1,15 @@
 import Foundation
 
-/// How a food is measured. Grams and millilitres are stated per 100; pieces per 1.
+/// How a food is measured. Grams and millilitres are stated per 100; pieces and a dish's portions per 1.
 enum FoodUnit: String, Codable, CaseIterable {
-    case gram, milliliter, piece
+    case gram, milliliter, piece, portion
 
-    var baseAmount: Double { self == .piece ? 1 : 100 }
+    var baseAmount: Double {
+        switch self {
+        case .gram, .milliliter: 100
+        case .piece, .portion: 1
+        }
+    }
 }
 
 enum FoodSource: String, Codable {

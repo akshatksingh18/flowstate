@@ -44,13 +44,13 @@ struct UsualMeal: Equatable {
     }
 
     /// The food eaten at `slot` on most days, with every other food eaten beside it on `days` days or
-    /// more, each at its middle amount. Foods no longer in My foods are left out.
+    /// more, each at its middle amount. Foods no longer in My foods, or measured another way now, are left out.
     static func make(_ entries: [FoodEntry], foods: [Food], slot: MealSlot, today: Day, calendar: Calendar = .current) -> UsualMeal? {
         let first = today.adding(days: -FoodPicker.recentDays, calendar: calendar)
         let byID = Dictionary(foods.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var amounts: [UUID: [Day: Double]] = [:]
         for entry in entries where entry.slot == slot && entry.day >= first && entry.day < today {
-            guard let id = entry.foodID, byID[id] != nil else { continue }
+            guard let id = entry.foodID, byID[id]?.unit == entry.unit else { continue }
             amounts[id, default: [:]][entry.day, default: 0] += entry.amount
         }
         var ranked: [(food: Food, days: [Day: Double])] = []

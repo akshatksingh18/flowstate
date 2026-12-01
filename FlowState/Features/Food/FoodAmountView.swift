@@ -148,6 +148,7 @@ struct FoodAmountView: View {
         case .gram: "g"
         case .milliliter: "ml"
         case .piece: "pieces"
+        case .portion: "portions"
         }
     }
 

@@ -219,6 +219,7 @@ struct FoodModel: Equatable {
         case .gram: return "\(number) g"
         case .milliliter: return "\(number) ml"
         case .piece: return value == 1 ? "1 piece" : "\(number) pieces"
+        case .portion: return value == 1 ? "1 portion" : "\(number) portions"
         }
     }
 
