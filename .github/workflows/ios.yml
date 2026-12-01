@@ -38,7 +38,7 @@ jobs:
     name: Build, test and package
     needs: lint
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - name: Check out source
         uses: actions/checkout@v6.0.2

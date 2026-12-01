@@ -6,7 +6,7 @@ struct MuscleSection: View {
 
     @Environment(\.dynamicTypeSize) private var textSize
     @ScaledMetric(relativeTo: .subheadline) private var nameWidth: CGFloat = 92
-    @ScaledMetric(relativeTo: .subheadline) private var valueWidth: CGFloat = 70
+    @ScaledMetric(relativeTo: .subheadline) private var digitWidth: CGFloat = 9.3
 
     var body: some View {
         Section {
@@ -23,6 +23,11 @@ struct MuscleSection: View {
             Text(LiftText.muscleNote(week)).foregroundStyle(Theme.text2)
         }
         .listRowBackground(Theme.surface)
+    }
+
+    /// Room for the longest value, so every bar is as long as the others.
+    private var valueWidth: CGFloat {
+        digitWidth * CGFloat(week.rows.map { LiftText.muscleSets($0).count }.max() ?? 0)
     }
 
     private func line(_ row: MuscleWeek.Row) -> some View {

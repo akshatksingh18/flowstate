@@ -117,7 +117,7 @@ accepted mockup ideas.
 - [x] 0.18.1 (build 28): text follows the phone's text size, rows stack at large sizes
   ([design.md](design.md)) (run `46613502586`, 313 tests green, artifact `flowstate-ipa-48`, shots
   reviewed at the normal and a large size).
-- [ ] 0.19.1 (build 30; 0.19.0 green in run `46631900044`, 346 tests): reminders, reps left with warm-ups and rep ranges, sets per muscle and
+- [ ] 0.19.1 (build 31; 0.19.0 green in run `46631900044`, 346 tests): reminders, reps left with warm-ups and rep ranges, sets per muscle and
   strength, learned calories, the cut check ([scores.md](scores.md),
   [lifts](architecture.md#lifts)): CI green and shots reviewed.
 - [ ] On the phone: a reminder's notification at 9:00, and its permission question.
