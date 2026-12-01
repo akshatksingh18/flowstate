@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlowState meals and recipes</title>
+<style>
+:root { --page:#000; --surface:#111214; --high:#18191C; --text:#F5F5F5; --text2:#A0A3A8; --line:rgba(255,255,255,.09);
+  --track:#25272B; --edge:rgba(255,255,255,.07); --accent:#2EE59D; --strain:#FF6B3D; --sleep:#7B93FF; --body:#D9B88F; --heart:#FF7AB6;
+  --z1:#6B788C; --z2:#57A9CC; --z3:#E8C24A; --z4:#FF8C42; --z5:#FF4D5E; }
+* { box-sizing:border-box; }
+body { margin:0; background:#0b0c0e; color:var(--text); font:15px/1.4 -apple-system, "SF Pro Text", "Segoe UI", system-ui, sans-serif; }
+header { position:sticky; top:0; z-index:9; background:#0b0c0eee; border-bottom:1px solid var(--line); padding:12px 16px; }
+h1 { font-size:18px; margin:0 0 2px; }
+header p { margin:0 0 10px; color:var(--text2); font-size:13px; max-width:76ch; }
+.sets { display:flex; flex-wrap:wrap; gap:8px 18px; }
+.set { display:flex; align-items:center; gap:6px; font-size:13px; flex-wrap:wrap; }
+.set > span { color:var(--text2); }
+.seg { display:flex; background:var(--track); border-radius:10px; padding:2px; }
+.seg button { border:0; background:none; color:var(--text); font:inherit; padding:6px 10px; border-radius:8px; cursor:pointer; }
+.seg button[aria-pressed=true] { background:#4a4d54; }
+main { display:flex; flex-wrap:wrap; gap:28px; padding:20px 16px 60px; justify-content:center; }
+figure { margin:0; width:min(375px, 100%); }
+figcaption { font-size:13px; color:var(--text2); margin-bottom:8px; min-height:78px; }
+figcaption b { color:var(--text); display:block; font-size:15px; }
+.phone { position:relative; height:790px; border-radius:44px; border:1px solid #333; overflow:hidden; background:
+  radial-gradient(120% 55% at 0 0, rgba(46,229,157,.40), transparent 62%),
+  radial-gradient(90% 45% at 100% 30%, rgba(123,147,255,.36), transparent 66%),
+  radial-gradient(100% 40% at 10% 70%, rgba(123,147,255,.22), transparent 70%),
+  radial-gradient(100% 40% at 100% 95%, rgba(46,229,157,.26), transparent 70%), #000; }
+.scroll { position:absolute; inset:0; overflow:auto; padding:56px 16px 110px; scrollbar-width:none; }
+.scroll::-webkit-scrollbar { display:none; }
+.mono { font-family:ui-monospace, "SF Mono", Consolas, monospace; font-variant-numeric:tabular-nums; font-weight:600; }
+h2 { font:700 30px ui-monospace, "SF Mono", Consolas, monospace; margin:0; display:flex; justify-content:space-between; align-items:center; }
+h2 small { font:600 15px -apple-system, "Segoe UI", sans-serif; background:var(--high); padding:9px 14px; border-radius:99px; }
+.panel { background:var(--surface); border:1px solid var(--edge); border-radius:26px; padding:16px; margin-top:18px; }
+.panel.flush { padding:4px 16px; }
+.ttl { display:flex; justify-content:space-between; align-items:baseline; font-size:15px; font-weight:600; margin:22px 4px -10px; }
+.ttl span { font-size:13px; color:var(--text2); font-weight:400; }
+.foot { font-size:12.5px; color:var(--text2); margin:8px 14px 0; }
+.row { display:flex; align-items:center; gap:12px; min-height:56px; border-top:1px solid var(--line); width:100%; background:none; border-left:0; border-right:0; border-bottom:0; color:inherit; font:inherit; text-align:left; padding:8px 0; }
+.row:first-child { border-top:0; }
+.row .l { flex:1; } .row .s { display:block; font-size:12.5px; color:var(--text2); }
+.row .u { font-size:12px; color:var(--text2); font-weight:400; }
+button.row { cursor:pointer; }
+.chev { color:var(--text2); font-size:15px; }
+.ico { width:36px; height:36px; border-radius:99px; background:rgba(255,107,61,.15); color:var(--strain); display:grid; place-items:center; flex:none; }
+.big { font-size:44px; line-height:1.1; } .big small { font-size:16px; color:var(--text2); font-weight:400; }
+.say { font-size:17px; font-weight:600; margin:6px 0 0; } .dim { color:var(--text2); font-size:13.5px; margin:4px 0 0; }
+.btn { display:flex; align-items:center; justify-content:center; min-height:48px; border-radius:99px; background:rgba(46,229,157,.14); color:var(--accent); font-weight:600; width:100%; border:0; font:600 15px inherit; font-family:inherit; margin-top:14px; }
+.btn.solid { background:var(--accent); color:#000; }
+.bar { height:6px; border-radius:9px; background:var(--track); overflow:hidden; } .bar i { display:block; height:100%; border-radius:9px; }
+.phone .seg { margin-top:12px; } .phone .seg button { flex:1; font-size:13px; min-height:36px; }
+.tabs { position:absolute; left:16px; right:16px; bottom:22px; display:flex; padding:6px; border-radius:99px; background:rgba(60,62,70,.55); backdrop-filter:blur(22px) saturate(1.6); border:1px solid rgba(255,255,255,.18); }
+.tabs div { flex:1; text-align:center; font-size:11px; color:var(--text2); padding:14px 0; border-radius:99px; }
+.tabs .on { background:rgba(255,255,255,.13); color:var(--accent); font-weight:600; }
+.shade { position:absolute; inset:0; background:#0009; z-index:3; }
+.sheet { position:absolute; inset:auto 0 0 0; max-height:82%; overflow:auto; background:#1a1b1f; border-radius:30px 30px 0 0; padding:18px 16px 34px; z-index:4; box-shadow:0 -20px 60px #000; }
+.sheet h3 { margin:0 0 4px; font-size:20px; display:flex; justify-content:space-between; align-items:center; }
+.sheet h3 button, .x { border:0; background:var(--track); color:var(--text); border-radius:99px; min-height:40px; padding:0 16px; font:600 14px inherit; font-family:inherit; cursor:pointer; }
+.sheet .panel { background:#232429; } .sheet p { color:var(--text2); font-size:14px; margin:8px 2px; }
+.link { border:0; background:none; color:var(--accent); font:600 15px inherit; font-family:inherit; padding:14px 4px; cursor:pointer; }
+.notes { max-width:900px; margin:0 auto; padding:0 16px 60px; color:var(--text2); font-size:14px; } .notes b { color:var(--text); }
+button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+svg { display:block; }
+.set5 { display:grid; gap:8px; align-items:center; min-height:46px; border-top:1px solid var(--line); font-size:15px; }
+.set5.h { font-size:12px; color:var(--text2); border:0; min-height:36px; } .set5 .q { color:var(--text2); }
+.set5.next { background:rgba(46,229,157,.14); margin:0 -16px; padding:0 16px; font-size:19px; }
+.tick { color:var(--accent); text-align:center; }
+.chips { display:flex; gap:6px; margin-top:10px; } .chips button { flex:1; min-height:46px; border:0; border-radius:14px; background:var(--track); color:var(--text); font:600 16px inherit; font-family:inherit; cursor:pointer; }
+.chips button[aria-pressed=true] { background:var(--accent); color:#000; } .chips small { display:block; font-size:10px; font-weight:400; opacity:.8; }
+.note { display:flex; gap:12px; align-items:center; background:rgba(232,194,74,.12); border:1px solid rgba(232,194,74,.35); border-radius:22px; padding:14px 16px; margin-top:18px; width:100%; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.note i { color:#E8C24A; font-style:normal; font-size:20px; } .note .s { display:block; font-size:12.5px; color:var(--text2); }
+.muscle { display:grid; grid-template-columns:86px 1fr 64px; gap:10px; align-items:center; min-height:44px; font-size:14px; } .muscle .bar { height:10px; position:relative; overflow:visible; }
+.muscle .bar u { position:absolute; top:-4px; width:2px; height:18px; background:#fff; } .muscle .mono { text-align:right; font-size:13px; }
+.push { position:absolute; left:12px; right:12px; top:52px; background:rgba(52,54,60,.96); border-radius:22px; padding:12px 14px; z-index:4; font-size:14px; box-shadow:0 14px 40px #000; } .push b { display:block; } .push span { color:#c9ccd1; }
+.rings { display:flex; justify-content:space-around; text-align:center; font-size:13px; } .rings b { display:grid; place-items:center; width:78px; height:78px; border-radius:99px; border:8px solid; font:600 20px ui-monospace, Consolas, monospace; margin:0 auto 8px; }
+.step { display:flex; align-items:center; gap:10px; }
+.step button, .pm { width:44px; height:44px; border:0; border-radius:99px; background:var(--track); color:var(--text); font:600 20px inherit; font-family:inherit; cursor:pointer; flex:none; }
+.plus { width:44px; height:44px; border:0; border-radius:99px; background:rgba(46,229,157,.2); color:var(--accent); font-size:24px; line-height:1; cursor:pointer; flex:none; display:grid; place-items:center; }
+.pill { border:0; border-radius:99px; background:var(--accent); color:#000; font:600 15px inherit; font-family:inherit; min-height:44px; padding:0 20px; cursor:pointer; }
+.toast { position:absolute; left:16px; right:16px; bottom:104px; z-index:3; background:#2b2d33; border-radius:20px; padding:6px 8px 6px 16px; display:flex; align-items:center; gap:10px; font-size:14px; box-shadow:0 12px 34px #000; }
+.toast span { flex:1; }
+.home { position:absolute; inset:0; background:linear-gradient(160deg,#2a3a57,#141a28 60%,#0c1018); }
+.grid { display:grid; grid-template-columns:repeat(4,1fr); gap:22px 18px; padding:70px 26px 0; }
+.grid i { display:block; aspect-ratio:1; border-radius:15px; background:rgba(255,255,255,.13); }
+.app { position:absolute; left:26px; top:350px; width:64px; height:64px; border-radius:16px; background:#0b0f0d; border:1px solid #2a3a33; display:grid; place-items:center; color:var(--accent); font:700 26px ui-monospace,Consolas,monospace; border-color:rgba(46,229,157,.6); }
+.menu { position:absolute; left:26px; top:428px; width:270px; background:rgba(44,46,52,.97); border-radius:22px; overflow:hidden; box-shadow:0 20px 60px #000; }
+.menu .row { padding:6px 16px; min-height:52px; }
+.card { position:absolute; left:14px; right:14px; top:120px; background:rgba(38,40,46,.97); border-radius:30px; padding:18px; box-shadow:0 20px 60px #000; }
+.you { position:absolute; left:40px; right:40px; top:62px; text-align:center; font-size:17px; font-weight:600; }
+figcaption { min-height:66px; } header { position:static; } .phone .mono { white-space:nowrap; }
+.taps { display:inline-block; background:rgba(46,229,157,.14); color:var(--accent); border-radius:99px; padding:1px 9px; font-weight:600; }
+button.file { width:100%; }
+
+</style>
+<style>
+.field { display:flex; align-items:center; gap:8px; background:var(--track); border-radius:18px; padding:4px 6px 4px 14px; margin-top:14px; }
+.field textarea { flex:1; min-width:0; border:0; background:none; color:var(--text); font:16px/1.35 inherit; font-family:inherit; resize:none; padding:10px 0; outline:0; }
+.field span { width:40px; height:44px; display:grid; place-items:center; color:var(--text2); }
+.sheet.tall { top:54px; max-height:none; padding-bottom:110px; } .sheet.tall .ttl { margin-top:16px; }
+.sheet .bottom { position:absolute; left:16px; right:16px; bottom:24px; }
+.phone .ask { background:rgba(232,194,74,.10); margin:0 -16px; padding:12px 16px; border-top:1px solid var(--line); }
+.ask b { font-weight:600; } .ask .chips { flex-wrap:wrap; } .ask .chips button { flex:none; padding:0 14px; font-size:14px; min-height:44px; }
+.tag { color:#E8C24A; } .amt { border:0; background:none; color:var(--text2); font:12.5px inherit; font-family:inherit; padding:0; text-align:left; }
+.sum { display:flex; justify-content:space-between; align-items:baseline; margin:14px 4px 0; }
+.sheetfix { position:absolute; left:0; right:0; bottom:0; padding:12px 16px 26px; background:linear-gradient(transparent,#1a1b1f 26%); z-index:5; }
+.sheetfix .btn { margin:0; }
+.three { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:12px; }
+.three button { min-height:48px; border:0; border-radius:14px; background:var(--track); color:var(--text); font:600 16px inherit; font-family:inherit; cursor:pointer; }
+.three button[aria-pressed=true] { background:var(--accent); color:#000; }
+.pot { height:8px; border-radius:9px; background:var(--track); overflow:hidden; margin-top:8px; } .pot i { display:block; height:100%; background:#4CC9F0; border-radius:9px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>FlowState: type a meal, and recipes</h1>
+  <p>Made-up foods. Switch an option and the pages follow. The buttons inside the phones work, and in the first phone you can type your own meal.</p>
+  <div class="sets" id="sets"></div>
+</header>
+<main id="main"></main>
+<div class="notes">
+  <p><b>Suggested: A everywhere.</b> Pick A, B or Now for each line.</p>
+  <p><b>Try these in the first phone:</b> “half a banana, 30 g almonds”, “1.5 scoops whey and 250 ml milk”, “usual chicken, rice”, “2 slices bread with peanut butter”.</p>
+  <p><b>How it reads a sentence.</b> Plain rules on the phone: split at commas, “and”, “with” or a new line; read the number and unit; match the rest to your own foods, saved meals and recipes. No AI and no network. Nothing is saved until you tap Log, and Undo takes it all back.</p>
+  <p><b>What it can't do.</b> It only knows foods you have saved. A cup or spoon of something counts only if you said once what it weighs. A wrong match is one tap to change.</p>
+  <p><b>Speaking it.</b> The keyboard's own microphone works in the field. Siri asks “What did you eat?” and reads the answer by the same rules.</p>
+  <p><b>Recipes.</b> A recipe becomes one of your foods, so + , search, the sentence field and usual meals all work with it. Cooking changes weight, so the calories come from the raw ingredients and are shared by what the cooked food weighs. Without a scale, say how many portions it makes.</p>
+  <p><b>Cooking it again.</b> The same ingredients come back; change what differed and weigh the new pot. Portions already logged never change.</p>
+  <p><b>The pot on Food.</b> Shows until its portions are logged, you tap Finished, or four days pass. If someone else ate some, set what's left.</p>
+</div>
+<script>
+const foods = [
+  ['Eggs', 'piece', 72, 6.3, 2, 1, 'egg'], ['Greek yogurt 2%', 'g', 73, 9.9, 213, 170, 'yogurt yoghurt'], ['Wholemeal bread', 'g', 247, 13, 80, 40, 'slice'],
+  ['Banana', 'piece', 105, 1.3, 1, 1, ''], ['Rolled oats', 'g', 379, 13.2, 80, 40, 'oatmeal'], ['Chicken breast, grilled', 'g', 165, 31, 193, 120, ''],
+  ['Basmati rice, cooked', 'g', 130, 2.7, 152, 150, ''], ['Salmon fillet', 'g', 208, 20, 140, 130, ''], ['Almonds', 'g', 579, 21, 29, 30, ''],
+  ['Olive oil', 'g', 884, 0, 10, 10, ''], ['Whey protein', 'g', 400, 80, 30, 30, 'scoop'], ['Milk 2%', 'ml', 50, 3.4, 200, 250, 'glass'],
+  ['Butter', 'g', 717, .9, 10, 10, ''], ['Peanut butter', 'g', 590, 25, 20, 16, 'spoon'], ['Coffee with milk', 'piece', 30, 1.6, 1, 1, 'coffee latte'],
+].map(([name, unit, kcal, p, last, serving, also]) => ({ name, unit, kcal, p, last, serving, also }));
+const per = (f) => f.unit === 'piece' ? 1 : 100;
+const energy = (f, a) => f.kcal * a / per(f), protein = (f, a) => f.p * a / per(f);
+const amount = (f, a) => f.unit === 'piece' ? `${+a.toFixed(2)} ${a === 1 ? 'piece' : 'pieces'}` : `${Math.round(a)} ${f.unit}`;
+const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c]);
+const N = (x) => Math.round(x).toLocaleString('en');
+const words = { a:1, an:1, one:1, two:2, three:3, four:4, five:5, six:6, half:.5, '½':.5, '¼':.25, quarter:.25 };
+const stem = (w) => w.replace(/(oes|s)$/, (m) => m === 'oes' ? 'o' : '');
+function parse(text, names) {
+  return text.split(/,|\n|\+|\band\b|\bwith\b|;/i).map((t) => t.trim()).filter(Boolean).map((raw) => {
+    let t = raw.toLowerCase().replace(/\b(half|quarter) an?\b/, '$1').replace(/\busual\b|\bof\b|\bsome\b|\bmy\b/g, ' ').replace(/\s+/g, ' ').trim(), n = null, unit = null;
+    const m = t.match(/^(\d+(?:[.,]\d+)?|½|¼|an?|one|two|three|four|five|six|half|quarter)\s*(an?\s+)?(kg|g|grams?|ml|l|slices?|scoops?|pieces?|glass(?:es)?|spoons?)?\s+(.*)$/) || t.match(/^(\d+(?:[.,]\d+)?)(kg|g|ml|l)()\s*(.*)$/);
+    if (m) {
+      n = words[m[1]] ?? parseFloat(m[1].replace(',', '.'));
+      unit = /^\d/.test(m[1]) && /^(kg|g|ml|l)$/.test(m[2] || '') ? m[2] : m[3]; t = m[4].trim();
+    }
+    t = t.trim();
+    const q = t.split(' ').map(stem).filter(Boolean);
+    let f = names[t] ? foods.find((x) => x.name === names[t]) : null;
+    if (!f && q.length) f = foods.filter((x) => { const hay = (x.name + ' ' + x.also).toLowerCase().split(/[ ,]+/).map(stem); return q.every((w) => hay.some((h) => h.startsWith(w))); })
+      .sort((a, b) => a.name.length - b.name.length)[0];
+    if (!f) return { raw, t, n };
+    let a = null, why = '';
+    if (n !== null) {
+      const u = (unit || '').replace(/s$/, '');
+      if (f.unit === 'piece') a = n; else if (/^g(ram)?$|^ml$/.test(u)) a = n; else if (u === 'kg' || u === 'l') a = n * 1000; else a = n * f.serving;
+    } else if (st.guess === 'A') { a = f.last; why = 'last time'; }
+    return { raw, t, n, f, a, why };
+  });
+}
+const opts = {
+  text: ['Typing a meal', { A:'A the search field reads it', B:'B its own page', N:'Now' }, 'A'],
+  guess: ['No amount typed', { A:"A last time's amount", B:'B asks' }, 'A'],
+  unk: ['Unknown word', { A:'A choose there, remembered', B:'B log the rest, ask later' }, 'A'],
+  siri: ['Siri', { A:'A takes a sentence', N:'Now' }, 'A'],
+  make: ['Recipe amount', { A:'A cooked weight or portions', B:'B portions only', N:'Now' }, 'A'],
+  pot: ['After cooking', { A:'A the pot stays on Food', B:'B only in the food list' }, 'A'],
+};
+const st = Object.fromEntries(Object.entries(opts).map(([k, o]) => [k, o[2]]));
+const fresh = () => ({ text:'2 eggs, 200 g yogurt, toast', names:{}, set:{}, skip:{}, logged:null, later:[], said:false, how:'weight', scale:1940, pan:820, portions:4, saved:false, ate:1, grams:false, got:0, left:4, done:false, toast:{} });
+let s = fresh();
+const ttl = (t, n = '') => `<div class="ttl">${t}<span>${n}</span></div>`;
+const kcal = (n) => `${N(n)} <span class="u">kcal</span>`;
+const row = (l, sub, v) => `<div class="row"><span class="l">${l}${sub ? `<span class="s">${sub}</span>` : ''}</span><span class="mono">${v}</span></div>`;
+const items = () => parse(s.text, s.names).map((x) => x.f && x.a === null && s.set[x.raw] ? { ...x, a:s.set[x.raw] } : x).filter((x) => !s.skip[x.raw]);
+const ready = (x) => x.f && x.a !== null;
+function matches() {
+  const list = items();
+  if (!s.text.trim()) return `<p class="dim" style="margin:14px 4px">Type what you ate, with commas between.</p>`;
+  const rows = list.map((x) => {
+    if (!x.f) {
+      if (st.unk === 'B') return `<div class="row"><span class="l">“${esc(x.raw)}”<span class="s tag">Not in your foods. Kept on Food to settle later.</span></span><span class="chev">›</span></div>`;
+      return `<div class="ask"><b>“${esc(x.t)}”</b> <span class="dim">Which food is this?</span><div class="chips"><button data-do="name:${esc(x.t)}|Wholemeal bread">Wholemeal bread</button><button data-do="skip:${esc(x.raw)}">Leave out</button><button style="color:var(--accent)">New food</button></div></div>`;
+    }
+    if (x.a === null) return `<div class="ask"><b>${x.f.name}</b> <span class="dim">How much?</span><div class="chips">${[x.f.serving, x.f.last].filter((v, i, l) => l.indexOf(v) === i).map((v) => `<button data-do="set:${esc(x.raw)}|${v}">${amount(x.f, v)}</button>`).join('')}<button>Other</button></div></div>`;
+    const sub = `${amount(x.f, x.a)}${x.why ? ' · same as last time' : ''}${s.names[x.t] ? ` · you typed “${esc(x.t)}”` : ''}`;
+    return `<div class="row"><span class="l">${x.f.name}<span class="s">${sub}</span></span><span class="mono">${kcal(energy(x.f, x.a))}</span><span class="chev">›</span></div>`;
+  }).join('');
+  return `<div class="panel flush" style="overflow:hidden">${rows}</div>`;
+}
+function logBar() {
+  const list = items(), ok = list.filter(ready), open = list.length - ok.length;
+  const k = ok.reduce((n, x) => n + energy(x.f, x.a), 0), p = ok.reduce((n, x) => n + protein(x.f, x.a), 0);
+  const wait = open && !(st.unk === 'B' && list.every((x) => !x.f || ready(x)));
+  if (!ok.length) return '';
+  return `<div class="sum"><span class="mono" style="font-size:20px">${kcal(k)}</span><span class="dim" style="margin:0">${N(p)} g protein · ${N(1325 - k)} kcal left after</span></div><div style="height:10px"></div><button class="btn solid" style="${wait ? 'background:var(--track);color:var(--text2)' : ''}" ${wait ? 'disabled' : 'data-do="log"'}>${wait ? 'Answer the question above' : `Log ${ok.length} ${ok.length === 1 ? 'food' : 'foods'}`}</button>`;
+}
+const sumFix = () => `<div class="sheetfix" id="bar">${logBar()}</div>`;
+function addPage() {
+  if (st.text === 'N') return `<div class="sheet tall"><h3>Add to breakfast <button>Done</button></h3><div class="field"><textarea rows="1" readonly>eggs</textarea><span>▥</span></div><div class="panel flush">${row('Eggs', '2 pieces', kcal(144) + ' <span style="color:var(--accent)">+</span>')}</div><p>As now: search one food, tap +, search the next.</p></div>`;
+  const own = st.text === 'B';
+  return `<div class="sheet tall"><h3>${own ? 'Type a meal' : 'Add to breakfast'} <button>${own ? 'Cancel' : 'Done'}</button></h3>${own ? '<p>One line. Commas between foods.</p>' : ''}<div class="field"><textarea id="t" rows="${own ? 3 : 2}" aria-label="What you ate">${esc(s.text)}</textarea><span aria-hidden="true">${own ? '🎙' : '▥'}</span></div><div id="m">${matches()}</div><p>${own ? '' : 'One word searches as before. A comma or an amount turns it into a meal.'}</p></div>${sumFix()}`;
+}
+function unknownPage() {
+  if (st.text === 'N') return `<h2>Food<small>Goal</small></h2><p class="dim" style="margin-top:20px">Nothing to settle.</p>`;
+  if (st.unk === 'A') {
+    const set = s.known;
+    const a = set ? `<div class="row"><span class="l">Kefir, plain<span class="s">200 ml · you typed “kefir”</span></span><span class="mono">${kcal(122)}</span><span class="chev">›</span></div>` : `<div class="ask"><b>“kefir”</b> <span class="dim">Not in your foods</span><div class="row" style="border:0;min-height:0;padding:10px 0 0"><span class="l dim" style="margin:0">Calories per 100 ml</span><span class="mono" style="background:var(--track);border-radius:12px;padding:10px 16px">61</span></div><div class="row" style="border:0;min-height:0;padding:8px 0 0"><span class="l dim" style="margin:0">Amount</span><span class="mono" style="background:var(--track);border-radius:12px;padding:10px 16px">200 ml</span></div><div class="chips"><button data-do="know" style="background:rgba(46,229,157,.2);color:var(--accent)">Save and use</button><button>Scan it</button><button>Leave out</button></div></div>`;
+    return `<div class="sheet tall"><h3>Add to breakfast <button>Done</button></h3><div class="field"><textarea rows="1" readonly>oats, banana, kefir</textarea><span>▥</span></div><div class="panel flush" style="overflow:hidden">${row('Rolled oats', '80 g · same as last time', kcal(303))}${row('Banana', '1 piece · same as last time', kcal(105))}${a}</div><p>${set ? 'Saved to My foods. “kefir” is known from now on.' : 'A new food needs a name and calories; the rest can wait.'}</p></div><div class="sheetfix"><button class="btn solid" style="${set ? '' : 'background:var(--track);color:var(--text2)'}">${set ? 'Log 3 foods, 530 kcal' : 'Answer the question above'}</button></div>`;
+  }
+  return `<h2>Food<small>Goal</small></h2><button class="note"><i>!</i><span><b>1 food to settle</b><span class="s">“kefir” at breakfast isn't counted yet</span></span><span class="chev" style="margin-left:auto">›</span></button><div class="panel"><div class="mono big">1,892 <small>kcal left</small></div><p class="dim" style="margin-top:0">408 eaten, kefir not counted</p></div><div class="ttl" style="margin-bottom:-6px">Breakfast<span>408 kcal</span></div><div class="panel flush">${row('Rolled oats', '80 g', kcal(303))}${row('Banana', '1 piece', kcal(105))}<div class="row"><span class="l">“kefir”<span class="s tag">Not counted yet</span></span><span class="chev">›</span></div></div>`;
+}
+function siriPage() {
+  if (st.siri === 'N') return `<div class="home"><div class="you">“Log food in FlowState”</div><div class="card"><p class="dim" style="margin:0">As now: Siri logs the usual meal, not a list.</p></div></div>`;
+  const done = s.said;
+  return `<div class="home"><div class="you">“Log food in FlowState”</div><div class="card"><div class="dim" style="margin:0">Siri asks “What did you eat?”</div><div class="say" style="font-size:15px">“Two eggs, 200 grams of yogurt and toast”</div></div><div class="card" style="top:235px"><div class="dim" style="margin:0">FlowState</div><div class="say">${done ? 'Breakfast logged' : 'Log breakfast?'}</div>${row('Eggs', '2 pieces', kcal(144))}${row('Greek yogurt 2%', '200 g', kcal(146))}${row('Wholemeal bread', '80 g · “toast”', kcal(198))}<div class="sum" style="margin:8px 0 0"><span class="mono" style="font-size:26px">${kcal(488)}</span><span class="dim" style="margin:0">837 kcal left after</span></div>${done ? '<button class="btn" data-do="unsay">Undo</button>' : '<button class="btn solid" data-do="say">Log</button><button class="btn" style="background:none;margin-top:4px">Cancel</button>'}</div><p class="dim" style="position:absolute;left:30px;right:30px;bottom:60px;text-align:center">A word it doesn't know opens the app on that question.</p></div>`;
+}
+const ing = [['Beef mince 5%', 500, 124, 21.4], ['Kidney beans, drained', 240, 110, 7.1], ['Chopped tomatoes', 400, 22, 1.2], ['Olive oil', 15, 884, 0]];
+const total = ing.reduce((t, [, g, k, p]) => ({ g:t.g + g, k:t.k + g * k / 100, p:t.p + g * p / 100 }), { g:0, k:0, p:0 });
+const cooked = () => s.scale - s.pan;
+const portion = () => ({ k:total.k / s.portions, p:total.p / s.portions, g:cooked() / s.portions });
+const stepper = (k, v) => `<span class="step" style="gap:6px"><button data-do="${k}-" aria-label="Less">−</button><span class="mono" style="min-width:74px;text-align:center">${v}</span><button data-do="${k}+" aria-label="More">+</button></span>`;
+function makePage() {
+  if (st.make === 'N') return `<div class="sheet tall"><h3>Saved meals <button>Done</button></h3><div class="panel flush">${row('Chicken bowl', 'Chicken breast, rice, oil', kcal(558))}${row('Salmon and rice', 'Salmon fillet, rice', kcal(608))}</div><p>As now: a saved meal repeats fixed amounts. A pot of chili has to be worked out by hand.</p></div>`;
+  const weigh = st.make === 'A', byW = weigh && s.how === 'weight', one = portion();
+  const how = weigh ? `<div class="seg"><button data-do="how:weight" aria-pressed="${byW}">Weigh it</button><button data-do="how:portions" aria-pressed="${!byW}">Just portions</button></div>` : '';
+  const scale = byW ? `<div class="row"><span class="l">On the scale<span class="s">Cooked, with the pot</span></span>${stepper('scale', N(s.scale) + ' g')}</div><div class="row"><span class="l">Empty pot<span class="s">Remembered</span></span>${stepper('pan', N(s.pan) + ' g')}</div>${row('Cooked food', '', N(cooked()) + ' g')}` : '';
+  const result = byW ? `<b class="mono" style="font-size:20px">${N(total.k / cooked() * 100)}</b> kcal and <b class="mono">${N(total.p / cooked() * 100)}</b> g protein per 100 g` : `<b class="mono" style="font-size:20px">${N(one.k)}</b> kcal and <b class="mono">${N(one.p)}</b> g protein a portion`;
+  return `<div class="sheet tall"><h3>New recipe <button>Cancel</button></h3><div class="field" style="padding:12px 14px">Chili</div>${ttl('Goes in', `${N(total.k)} kcal`)}<div class="panel flush">${ing.map(([n, g, k]) => `<div class="row" style="min-height:42px;padding:4px 0"><span class="l">${n} <span class="u">${g} g</span></span><span class="mono">${kcal(g * k / 100)}</span></div>`).join('')}<button class="row" style="color:var(--accent)">+ Add, or type them all</button></div>${ttl('Comes out')}<div class="panel">${how}${scale}<div class="row" ${byW ? '' : 'style="border:0"'}><span class="l">Portions${byW ? '<span class="s">About ' + N(one.g) + ' g each</span>' : ''}</span>${stepper('portions', s.portions)}</div></div><p style="color:var(--text)">${result}</p></div><div class="sheetfix"><button class="btn solid" data-do="save">${s.saved ? 'Saved ✓' : 'Save recipe'}</button></div>`;
+}
+function portionPage() {
+  if (st.make === 'N') return `<div class="sheet"><h3>Chicken bowl <button>Close</button></h3><p>As now: log a saved meal at its fixed amounts.</p></div>`;
+  const one = portion(), A = st.make === 'A' && s.how === 'weight', g = s.grams ? 300 : one.g * s.ate, share = s.grams && A ? 300 / cooked() : s.ate / s.portions;
+  const k = total.k * share, p = total.p * share;
+  const sw = A ? `<div class="seg"><button data-do="grams:0" aria-pressed="${!s.grams}">Portions</button><button data-do="grams:1" aria-pressed="${s.grams}">Grams</button></div>` : '';
+  const pick = s.grams && A ? `<div class="panel" style="margin-top:12px"><div class="mono big">300 <small>g</small></div></div>` : `<div class="three">${[.5, 1, 1.5, 2].map((v) => `<button data-do="ate:${v}" aria-pressed="${s.ate === v}">${({ .5:'½', 1:'1', 1.5:'1½', 2:'2' })[v]}</button>`).join('')}</div>`;
+  return `<div class="shade"></div><div class="sheet"><h3>Chili <button>Close</button></h3><p>Recipe · ${s.portions} portions${A ? ` · ${N(cooked())} g cooked` : ''}</p>${sw}${pick}<div class="sum" style="margin-top:18px"><span class="mono" style="font-size:34px">${kcal(k)}</span><span class="dim" style="margin:0">${N(p)} g protein${A ? ` · ${N(g)} g` : ''}</span></div><button class="btn solid" data-do="eat">Log to dinner</button><div style="display:flex;justify-content:space-between"><button class="link">Edit recipe</button><button class="link">Cook it again</button></div></div>`;
+}
+function foodPage() {
+  const k = s.got * portion().k, left = 1325 - k;
+  const A = st.pot === 'A' && st.make !== 'N', open = A && s.left > 0 && !s.done;
+  const pot = open ? `${ttl('In the fridge')}<div class="panel"><div style="display:flex;align-items:center;gap:12px"><span style="flex:1">Chili<span class="dim" style="display:block;margin:0;font-size:12.5px">${s.left} of ${s.portions} portions left · cooked today</span></span><span class="mono">${kcal(portion().k)}</span><button class="plus" data-do="one" aria-label="Log one portion of chili">+</button></div><div class="pot"><i style="width:${s.left / s.portions * 100}%"></i></div><div style="display:flex;justify-content:space-between;margin:4px 0 -10px"><button class="link" style="font-size:13.5px" data-do="less">Someone ate one</button><button class="link" style="font-size:13.5px" data-do="fin">Finished</button></div></div>` : '';
+  const din = s.got ? row('Chili', s.got === 1 ? '1 portion' : `${s.got} portions`, kcal(k)) : `<div class="row" style="color:var(--text2)">Add dinner</div>`;
+  const note = st.make === 'N' ? '<p class="foot">As now.</p>' : A ? '' : '<p class="foot">Chili sits in My foods, and in Recent once eaten.</p>';
+  return `<h2>Food<small>Goal</small></h2><div class="panel"><div class="mono big">${N(left)} <small>kcal left</small></div><p class="dim" style="margin-top:0">${N(2300 - left)} of 2,300 eaten</p></div>${pot}${note}${ttl('Lunch', '516 kcal')}<div class="panel flush">${row('Chicken breast, grilled', '193 g', kcal(318))}${row('Basmati rice, cooked', '152 g', kcal(198))}</div>${ttl('Dinner', k ? `${N(k)} kcal` : '')}<div class="panel flush">${din}</div>`;
+}
+const captions = {
+  add: ['Typing a whole meal', () => ({ A:'Three foods: <span class="taps">3 searches → 1 line</span> and one tap. The search field you already use.', B:'The same on a page of its own, from a new button on Food.', N:'As now: one search for each food.' })[st.text]],
+  unk: ['A food it has never seen', () => st.text === 'N' ? 'As now.' : ({ A:'Asked once, right there. Next time it knows the word.', B:'Logs the rest now. The day stays short until you settle it.' })[st.unk]],
+  siri: ['Saying it to Siri', () => st.siri === 'A' ? 'Two spoken lines and one tap, without opening the app.' : 'As now.'],
+  make: ['Making a recipe', () => ({ A:'Weigh the pot once for exact grams, or just say how many portions.', B:'Portions only. Less to fill in, but a big plate counts the same as a small one.', N:'As now: no recipes.' })[st.make]],
+  portion: ['Logging a portion', () => st.make === 'N' ? 'As now.' : 'From search, My foods or the pot: <span class="taps">2 taps</span> for one portion.'],
+  pot: ['The days after', () => st.make === 'N' ? 'As now.' : ({ A:'One + per portion until the pot is empty.', B:'Nothing new on Food; find it in the list.' })[st.pot]],
+};
+const page = { add:[addPage, 1], unk:[unknownPage, () => st.text !== 'N' && st.unk === 'A'], siri:[siriPage], make:[makePage, 1], portion:[portionPage, 1], pot:[foodPage] };
+function render() {
+  const keep = [...document.querySelectorAll('.scroll, .sheet')].map((x) => x.scrollTop);
+  document.getElementById('sets').innerHTML = Object.entries(opts).map(([k, [label, list]]) => `<div class="set"><span>${label}</span><div class="seg">${Object.entries(list).map(([v, n]) => `<button data-opt="${k}" data-v="${v}" aria-pressed="${st[k] === v}">${n}</button>`).join('')}</div></div>`).join('') + '<button class="x" data-do="reset">Start over</button>';
+  document.getElementById('main').innerHTML = Object.entries(page).map(([k, [fn]]) => {
+    const html = fn(), bare = k === 'siri' || html.includes('class="sheet');
+    const back = html.includes('class="sheet') ? '<div class="shade"></div>' : '';
+    const t = s.toast[k] ? `<div class="toast" style="z-index:8;${bare ? 'bottom:120px' : ''}"><span>${s.toast[k][0]}</span><button class="link" style="padding:10px" data-do="${s.toast[k][1]}">Undo</button></div>` : '';
+    const tabs = bare ? '' : `<div class="tabs">${['Today', 'Train', 'Food', 'Body', 'Trends'].map((n) => `<div class="${n === 'Food' ? 'on' : ''}">${n}</div>`).join('')}</div>`;
+    return `<figure><figcaption><b>${captions[k][0]}</b>${captions[k][1]()}</figcaption><div class="phone">${bare ? back + html : `<div class="scroll">${html}</div>`}${t}${tabs}</div></figure>`;
+  }).join('');
+  [...document.querySelectorAll('.scroll, .sheet')].forEach((x, i) => { x.scrollTop = keep[i] || 0; });
+}
+document.addEventListener('input', (e) => {
+  if (e.target.id !== 't') return;
+  s.text = e.target.value; s.skip = {}; s.set = {};
+  document.getElementById('m').innerHTML = matches();
+  document.getElementById('bar').innerHTML = logBar();
+});
+const acts = {
+  name: (v) => { const [a, b] = v.split('|'); s.names[a] = b; }, skip: (v) => { s.skip[v] = 1; },
+  set: (v) => { const [a, b] = v.split('|'); s.set[a] = +b; },
+  log: () => { const k = items().filter(ready).reduce((n, x) => n + energy(x.f, x.a), 0); s.before = s.text; s.text = ''; s.toast.add = [`Breakfast logged, ${N(k)} kcal`, 'unlog']; },
+  unlog: () => { s.text = s.before; delete s.toast.add; }, know: () => { s.known = 1; },
+  say: () => { s.said = true; }, unsay: () => { s.said = false; },
+  how: (v) => { s.how = v; s.grams = false; }, 'scale-': () => { s.scale -= 10; }, 'scale+': () => { s.scale += 10; }, 'pan-': () => { s.pan -= 10; }, 'pan+': () => { s.pan += 10; },
+  'portions-': () => { s.portions = Math.max(1, s.portions - 1); s.left = Math.max(0, s.portions - s.got); }, 'portions+': () => { s.portions++; s.left = s.portions - s.got; },
+  save: () => { s.saved = true; }, grams: (v) => { s.grams = v === '1'; }, ate: (v) => { s.ate = +v; },
+  eat: () => { s.toast.portion = ['Chili logged', 'uneat']; }, uneat: () => { delete s.toast.portion; },
+  one: () => { s.got++; s.left--; s.toast.pot = [`Chili logged, ${N(portion().k)} kcal`, 'unone']; }, unone: () => { s.got--; s.left++; delete s.toast.pot; },
+  less: () => { s.left--; delete s.toast.pot; }, fin: () => { s.done = true; delete s.toast.pot; }, reset: () => { s = fresh(); },
+};
+document.addEventListener('click', (e) => {
+  const o = e.target.closest('[data-opt]'), d = e.target.closest('[data-do]');
+  if (o) st[o.dataset.opt] = o.dataset.v;
+  else if (d) { const [k, ...v] = d.dataset.do.split(':'); acts[k](v.join(':')); }
+  else return;
+  render();
+});
+render();
+</script>
+</body>
+</html>
