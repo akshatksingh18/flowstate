@@ -82,7 +82,7 @@ final class ScreenData {
             let meals = try log.meals().map { meal in
                 FoodDiary.MealOption(name: meal.name, nutrients: NutrientTotals(meal.items.compactMap { item in
                     foods[item.foodID]?.nutrients(amount: item.amount)
-                }).total)
+                }).total, meal: meal)
             }
             return FoodDiary(day: day, entries: entries, goal: try log.goal(on: day)?.targets, maintenance: maintenance,
                              kilograms: kilograms, profile: profile, bank: bank,
@@ -329,7 +329,8 @@ final class ScreenData {
         }
     }
 
-    func deleteWeight(_ id: UUID) {
+    @discardableResult
+    func deleteWeight(_ id: UUID) -> Bool {
         write("Deleting the weigh-in") { try BodyLog(context: $0).deleteWeight(id) }
     }
 
@@ -448,7 +449,7 @@ final class ScreenData {
         return LearnedMaintenance.learn(before: day, food: FoodDays.totals(past), readings: readings, calendar: calendar)
     }
 
-    private func read<T>(_ what: String, _ body: (ModelContext) throws -> T) -> T? {
+    func read<T>(_ what: String, _ body: (ModelContext) throws -> T) -> T? {
         guard let container else { return nil }
         do {
             return try body(container.mainContext)
@@ -461,18 +462,23 @@ final class ScreenData {
     /// Runs one write; on success bumps `revision` and clears the last failure.
     @discardableResult
     private func write(_ what: String, _ body: (ModelContext) throws -> Void) -> Bool {
+        made(what, body) != nil
+    }
+
+    /// A write that returns what it saved, or nil when it failed.
+    func made<T>(_ what: String, _ body: (ModelContext) throws -> T) -> T? {
         guard let container else {
             error = "\(what) failed: the store isn't open."
-            return false
+            return nil
         }
         do {
-            try body(container.mainContext)
+            let value = try body(container.mainContext)
             revision += 1
             error = nil
-            return true
+            return value
         } catch {
             self.error = "\(what) failed: \(error.localizedDescription)"
-            return false
+            return nil
         }
     }
 }

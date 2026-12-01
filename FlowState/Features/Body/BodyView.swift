@@ -40,6 +40,11 @@ struct BodyView: View {
             }
             .tabPage()
             .navigationTitle("Body")
+            .onChange(of: LaunchRequest.shared.onScreen, initial: true) {
+                guard LaunchRequest.shared.onScreen == .weight else { return }
+                LaunchRequest.shared.onScreen = nil
+                sheet = .weigh
+            }
             .refreshable { await sync.sync(reason: "pulled to refresh") }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) { Button("Goal") { sheet = .goal } }
@@ -62,7 +67,7 @@ struct BodyView: View {
             .sheet(item: $sheet) { which in
                 switch which {
                 case .weigh:
-                    WeighInView(data: data, last: records?.readings.max { $0.measuredAt < $1.measuredAt }) { sheet = nil }
+                    WeighInView(data: data, last: (records?.readings ?? data.weighIns()).max { $0.measuredAt < $1.measuredAt }) { sheet = nil }
                         .presentationDetents([.medium, .large])
                 case .tape:
                     NavigationStack { MeasurementsView(data: data, sessions: records?.measurements ?? []) { sheet = nil } }

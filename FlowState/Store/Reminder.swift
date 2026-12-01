@@ -1,7 +1,7 @@
 import Foundation
 
-/// What Today reminds of: a backup that is too old, or the install about to end. Pure; the same
-/// rules say when the phone's one notification for each comes.
+/// What Today reminds of: a backup that is too old, an automatic one that stopped, or the install
+/// about to end. Pure; the same rules say when the phone's one notification for each comes.
 enum Reminder: Equatable {
     /// More days than this without a backup earn a reminder.
     static let backupDays = 14
@@ -10,10 +10,16 @@ enum Reminder: Equatable {
 
     /// `days` since the last backup; nil when there never was one.
     case backup(days: Int?)
+    /// The last automatic backup failed.
+    case backupStopped
     case installEnds(today: Bool)
+
+    enum Automatic: Equatable { case working, stopped }
 
     struct Facts: Equatable {
         var lastExport: Date?
+        /// Nil while automatic backup is off. Working, it asks for nothing: it is made when the app opens.
+        var automatic: Automatic?
         /// When the app was first opened, which the wait for a first backup counts from.
         var firstOpened: Date?
         /// When the install stops opening; nil for a build no profile signs.
@@ -29,6 +35,7 @@ enum Reminder: Equatable {
             let days = wholeDays(from: now, to: expiry, calendar)
             if days <= 1 { return .installEnds(today: days == 0) }
         }
+        if let automatic = facts.automatic { return automatic == .stopped ? .backupStopped : nil }
         guard let since = facts.lastExport ?? facts.firstOpened else { return nil }
         let days = wholeDays(from: since, to: now, calendar)
         guard days > backupDays else { return nil }
@@ -49,7 +56,7 @@ enum Reminder: Equatable {
     /// before the install ends.
     static func alerts(_ facts: Facts, now: Date, calendar: Calendar) -> [Alert] {
         var alerts: [Alert] = []
-        if let since = facts.lastExport ?? facts.firstOpened {
+        if facts.automatic != .working, let since = facts.lastExport ?? facts.firstOpened {
             let days = backupDays + 1
             let date = morning(Day(since, calendar: calendar).adding(days: days, calendar: calendar), calendar)
             alerts.append(Alert(reminder: .backup(days: facts.lastExport == nil ? nil : days), date: date))
@@ -76,6 +83,7 @@ enum Reminder: Equatable {
     var title: String {
         switch self {
         case .backup: "Back up your records"
+        case .backupStopped: "Automatic backup stopped"
         case .installEnds(let today): today ? "The install ends today" : "The install ends tomorrow"
         }
     }
@@ -84,6 +92,7 @@ enum Reminder: Equatable {
         switch self {
         case .backup(let days?): "Last backup \(days) days ago"
         case .backup(nil): "They are only on this phone, with no backup yet"
+        case .backupStopped: "Tap to see why and start it again"
         case .installEnds: "Refresh it with Impactor to keep the app opening"
         }
     }

@@ -25,7 +25,7 @@ The accepted look and how the shared screens behave. Each feature's own rules ar
 ## Today
 
 In order: the day control, one sentence, a yellow note when a [reminder](architecture.md#sync-and-storage)
-is due, the three rings, what is next, Food, what is done, the week
+is due, the morning's weight, the three rings, what is next, Food, what is done, the week
 and the Watch's values.
 
 - **The sentence** comes from fixed rules, never AI. It names the Recovery band and what is next;
@@ -40,6 +40,22 @@ and the Watch's values.
   the split) and milestone rings (longest run, lift record, nights tracked, 100 km run-and-walk
   month, green week, runs this month).
 - **Your usual** under a Watch value is the usual range below.
+
+## One tap
+
+Every one-tap save shows a short toast with Undo (`UndoToast`) and a vibration.
+
+- **Morning weight:** from 4:00 to noon, until weighed in, Today starts at the last weight with −0.1 and
+  +0.1; a tap on the number types it.
+- **Usual meal:** at breakfast, lunch and dinner times, until that meal has food, Today's Food panel offers
+  the foods eaten together on 3 of the last 14 days, each at its middle amount, with its calories.
+  Log food there opens on the usual foods, without the keyboard.
+- **Food:** a dinner idea has a +; an empty day can copy an earlier one, which is shown before it is copied.
+- **Next set:** a lift session's next set is a large block: load and reps, −1 and +1, one Log button.
+- **Icon's long press:** Log usual meal, Log weight, Start (or Continue) the next session, Scan food. iOS keeps
+  the items from the last time the app was open, so none names a day.
+- **Siri, Shortcuts, Action button:** log the usual meal (a card asks first, then offers Undo), log a weight
+  (Siri asks for it), how am I today (needs an unlocked phone), start my session. Settings lists the phrases.
 
 ## Days
 

@@ -25,6 +25,16 @@ final class ReminderTests: XCTestCase {
         XCTAssertEqual(current(Reminder.Facts(lastExport: old, expiry: TestCalendar.date(2026, 11, 29, 8))), .backup(days: 28))
     }
 
+    func testAnAutomaticBackupIsRemindedOfOnlyWhenItStops() {
+        let old = TestCalendar.date(2026, 11, 1)
+        XCTAssertNil(current(Reminder.Facts(lastExport: old, automatic: .working)))
+        XCTAssertEqual(current(Reminder.Facts(lastExport: now, automatic: .stopped)), .backupStopped)
+        XCTAssertTrue(Reminder.alerts(Reminder.Facts(lastExport: now, automatic: .working), now: now, calendar: calendar).isEmpty)
+        XCTAssertEqual(Reminder.alerts(Reminder.Facts(lastExport: now, automatic: .stopped), now: now, calendar: calendar).count, 1)
+        XCTAssertNil(current(Reminder.Facts(lastExport: now, automatic: .stopped, snoozedUntil: TestCalendar.date(2026, 11, 30))))
+        XCTAssertEqual(Reminder.backupStopped.title, "Automatic backup stopped")
+    }
+
     func testPuttingItOffLastsUntilTomorrow() throws {
         let tomorrow = Reminder.tomorrow(now, calendar: calendar)
         XCTAssertEqual(tomorrow, TestCalendar.date(2026, 11, 30))

@@ -113,6 +113,16 @@ jobs:
           shot lifts-strength -FlowStateTab train -FlowStateTrain lifts -FlowStatePage muscles -FlowStateScroll 640
           shot today-morning -FlowStateTab today -FlowStateHour 8
           for page in past month week; do shot "today-$page" -FlowStateTab today -FlowStatePage "$page"; done
+          shot today-early -FlowStateTab today -FlowStateHour 7
+          shot today-evening -FlowStateTab today -FlowStateHour 18 -FlowStateScroll 320
+          shot today-logged -FlowStateTab today -FlowStateHour 7 -FlowStatePage usual.breakfast
+          shot siri-card -FlowStateTab today -FlowStateHour 7 -FlowStatePage siri-card
+          shot body-weigh -FlowStateTab today -FlowStatePage weight
+          shot food-empty-day -FlowStateTab food -FlowStateHour 7
+          shot food-copy-day -FlowStateTab food -FlowStateHour 7 -FlowStatePage copy-day
+          for page in backup backup-password; do shot "$page" -FlowStateTab today -FlowStatePage "$page"; done
+          shot settings-backup -FlowStateTab today -FlowStatePage settings -FlowStateScroll 900
+          shot today-reminder-stopped -FlowStateTab today -FlowStatePage reminder-stopped
           shot food-session -FlowStateTab food -FlowStatePage session
           shot settings -FlowStateTab today -FlowStatePage settings
           for page in reminder reminder-sheet; do shot "today-$page" -FlowStateTab today -FlowStatePage "$page"; done
@@ -151,6 +161,9 @@ jobs:
           shot session-large -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session
           for page in recovery sleep settings; do shot "$page-large" -FlowStateTab today -FlowStatePage "$page"; done
           for page in reminder reminder-sheet; do shot "today-$page-large" -FlowStateTab today -FlowStatePage "$page"; done
+          shot today-early-large -FlowStateTab today -FlowStateHour 7 -FlowStateScroll 320
+          shot food-empty-day-large -FlowStateTab food -FlowStateHour 7 -FlowStateScroll 320
+          for page in backup backup-password siri-card; do shot "$page-large" -FlowStateTab today -FlowStateHour 7 -FlowStatePage "$page"; done
           shot body-cut-large -FlowStateTab body -FlowStatePage cut
           shot lifts-strength-large -FlowStateTab train -FlowStateTrain lifts -FlowStatePage muscles -FlowStateScroll 640
           shot run-large-end -FlowStateTab train -FlowStatePage run -FlowStateScroll end

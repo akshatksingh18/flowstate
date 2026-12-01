@@ -54,8 +54,21 @@ enum SettingsModel {
         daysLeft == nil ? "Simulator or unsigned build" : "Refresh with Impactor before it expires"
     }
 
-    /// "To Files, with a password · last: Nov 29".
-    static func exportSub(lastExport: Date?, calendar: Calendar = .current, locale: Locale = .current) -> String {
+    /// "Last one today at 8:41 · keeps 5 · 24 MB".
+    static func autoBackupSub(_ state: AutoBackupState?, now: Date = .now, calendar: Calendar = .current, locale: Locale = .current) -> String {
+        guard let state else { return "Off. Pick a folder once, then nothing to remember." }
+        if let failure = state.failure { return "Stopped. \(failure)" }
+        guard let last = state.last else { return "Starts the next time you open FlowState" }
+        let day = Format.dayTitle(Day(last, calendar: calendar), today: Day(now, calendar: calendar), calendar: calendar, locale: locale)
+        let name = ["Today", "Yesterday"].contains(day) ? day.lowercased() : day
+        var parts = ["Last one \(name) at \(Format.clock(last, calendar: calendar))", "keeps \(AutoBackupState.keeps)"]
+        if let bytes = state.bytes { parts.append(Int64(bytes).formatted(.byteCount(style: .file).locale(locale))) }
+        return parts.joined(separator: " · ")
+    }
+
+    /// "To Files, with a password · last: Nov 29", or a hand-made one beside the automatic ones.
+    static func exportSub(lastExport: Date?, automatic: Bool = false, calendar: Calendar = .current, locale: Locale = .current) -> String {
+        if automatic { return "Make one by hand, any time" }
         let last = lastExport.map { Format.shortDate(Day($0, calendar: calendar), calendar: calendar, locale: locale) } ?? "never"
         return "To Files, with a password · last: \(last)"
     }

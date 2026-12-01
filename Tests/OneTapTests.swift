@@ -1,0 +1,151 @@
+import SwiftData
+import XCTest
+@testable import FlowState
+
+/// The usual meal, the copied day, the morning weigh-in and what each tap saves.
+final class OneTapTests: XCTestCase {
+    private let calendar = TestCalendar.utc
+    private let today = Day(year: 2026, month: 11, day: 28)
+    private let oats = Food(name: "Oats", nutrientsPerBase: Nutrients(energy: 400, protein: 17))
+    private let yogurt = Food(name: "Yogurt", nutrientsPerBase: Nutrients(energy: 100, protein: 10))
+    private let cake = Food(name: "Cake", nutrientsPerBase: Nutrients(energy: 450, protein: 5))
+    private var foods: [Food] { [oats, yogurt, cake] }
+
+    private func entry(_ food: Food, _ back: Int, _ slot: MealSlot = .breakfast, amount: Double = 100) -> FoodEntry {
+        let day = today.adding(days: -back, calendar: calendar)
+        return FoodEntry(id: UUID(), day: day, slot: slot, group: "", foodID: food.id, name: food.name, amount: amount, unit: .gram,
+                         nutrients: food.nutrients(amount: amount), eatenAt: day.start(calendar: calendar).addingTimeInterval(8 * 3_600),
+                         loggedAt: .now, revision: 1, healthRevision: nil)
+    }
+
+    private var habit: [FoodEntry] {
+        (1...4).map { entry(oats, $0, amount: $0 == 4 ? 300 : 80) } + (1...3).map { entry(yogurt, $0, amount: 150) } + [entry(cake, 2)]
+    }
+
+    private func current(_ entries: [FoodEntry], hour: Int) -> UsualMeal? {
+        UsualMeal.current(entries, foods: foods, now: TestCalendar.date(2026, 11, 28, hour), calendar: calendar)
+    }
+
+    // MARK: Usual meal
+
+    func testTheFoodsEatenTogetherOnThreeDaysAreTheUsualMeal() throws {
+        let meal = try XCTUnwrap(current(habit, hour: 8))
+        XCTAssertEqual(meal.slot, .breakfast)
+        XCTAssertEqual(meal.items.map(\.food.name), ["Oats", "Yogurt"])
+        XCTAssertEqual(meal.items.map(\.amount), [80, 150])
+        XCTAssertEqual(meal.title, "Usual breakfast")
+        XCTAssertEqual(meal.names, "Oats, Yogurt")
+        XCTAssertEqual(meal.nutrients.energy ?? 0, 470, accuracy: 0.001)
+    }
+
+    func testNoUsualMealWithoutAHabitOrOnceLogged() {
+        XCTAssertNil(current([entry(oats, 1), entry(oats, 2)], hour: 8))
+        XCTAssertNil(current(habit + [entry(cake, 0)], hour: 8))
+        XCTAssertNil(current(habit, hour: 12))
+        XCTAssertNil(current(habit, hour: 23))
+        // Foods eaten on different days are not one meal.
+        let apart = (1...3).map { entry(oats, $0) } + (4...6).map { entry(yogurt, $0) }
+        XCTAssertEqual(current(apart, hour: 8)?.items.count, 1)
+        // A food deleted from My foods can't be logged.
+        XCTAssertNil(UsualMeal.current(habit, foods: [cake], now: TestCalendar.date(2026, 11, 28, 8), calendar: calendar))
+    }
+
+    func testTheNextUsualMealLooksADayAhead() {
+        func next(_ entries: [FoodEntry], hour: Int) -> MealSlot? {
+            UsualMeal.next(entries, foods: foods, now: TestCalendar.date(2026, 11, 28, hour), calendar: calendar)?.slot
+        }
+        let dinners = (1...3).map { entry(cake, $0, .dinner) }
+        XCTAssertEqual(next(habit + dinners, hour: 8), .breakfast)
+        XCTAssertEqual(next(habit + dinners, hour: 12), .dinner)
+        XCTAssertEqual(next(habit + dinners, hour: 22), .breakfast)
+        XCTAssertEqual(next(habit + dinners + [entry(oats, 0)], hour: 8), .dinner)
+        XCTAssertNil(next([], hour: 8))
+        XCTAssertNotNil(UsualMeal.unlogged(.dinner, dinners, foods: foods, now: TestCalendar.date(2026, 11, 28, 8), calendar: calendar))
+    }
+
+    // MARK: Copying a day
+
+    func testPastDaysAreNewestFirst() {
+        let days = FoodPicker.pastDays([entry(oats, 3), entry(cake, 1, .snack), entry(yogurt, 1), entry(oats, 0)], before: today)
+        XCTAssertEqual(days.map(\.day), [today.adding(days: -1, calendar: calendar), today.adding(days: -3, calendar: calendar)])
+        XCTAssertEqual(days.first?.entries.count, 2)
+        XCTAssertEqual(days.first?.nutrients.energy ?? 0, 550, accuracy: 0.001)
+        XCTAssertEqual(FoodModel.mealNames(days.first?.entries ?? []), "Breakfast, snack")
+    }
+
+    func testDayNames() {
+        let us = Locale(identifier: "en_US")
+        XCTAssertEqual(FoodModel.dayName(today.adding(days: -1, calendar: calendar), today: today, calendar: calendar, locale: us), "yesterday")
+        XCTAssertEqual(FoodModel.dayName(today.adding(days: -3, calendar: calendar), today: today, calendar: calendar, locale: us), "Wednesday")
+    }
+
+    func testToastSaysTheCalories() {
+        XCTAssertEqual(FoodModel.toast("Breakfast logged", Nutrients(energy: 731)), "Breakfast logged, 731 kcal")
+        XCTAssertEqual(FoodModel.toast("Breakfast logged", Nutrients()), "Breakfast logged")
+    }
+
+    func testADinnerIdeaKeepsItsMealForThePlus() {
+        let meal = SavedMeal(id: UUID(), name: "Salmon plate", slot: .dinner, items: [.init(foodID: oats.id, amount: 100)], createdAt: .now)
+        let diary = FoodDiary(day: today, entries: [entry(oats, 0)], goal: Nutrients(energy: 2_000, protein: 100), maintenance: nil,
+                              kilograms: nil, profile: Profile(), bank: nil, spread: .even,
+                              meals: [FoodDiary.MealOption(name: meal.name, nutrients: Nutrients(energy: 600, protein: 45), meal: meal)])
+        XCTAssertEqual(FoodModel.make(diary, today: today, calendar: calendar).dinner?.options.first?.meal, meal)
+    }
+
+    // MARK: Morning weight
+
+    private func reading(_ kilograms: Double, _ back: Int) -> WeightReading {
+        let day = today.adding(days: -back, calendar: calendar)
+        return WeightReading(id: UUID(), day: day, kilograms: kilograms, enteredUnit: .kg, measuredAt: day.start(calendar: calendar),
+                             revision: 1, healthRevision: nil)
+    }
+
+    func testMorningWeightStartsFromTheLastOne() throws {
+        func current(_ readings: [WeightReading], hour: Int) -> MorningWeight? {
+            MorningWeight.current(readings, preferred: nil, now: TestCalendar.date(2026, 11, 28, hour), calendar: calendar)
+        }
+        let weight = try XCTUnwrap(current([reading(79, 3), reading(78.44, 1)], hour: 7))
+        XCTAssertEqual(weight.start, 78.4)
+        XCTAssertEqual(weight.unit, .kg)
+        XCTAssertNil(current([reading(78, 1)], hour: 12))
+        XCTAssertNil(current([reading(78, 1)], hour: 3))
+        XCTAssertNil(current([reading(78, 0)], hour: 7))
+        XCTAssertNil(current([], hour: 7))
+        XCTAssertEqual(MorningWeight.stepped(78.4, by: -0.1), 78.3)
+        XCTAssertEqual(MorningWeight.stepped(0, by: -0.1), 0)
+    }
+
+    // MARK: Saving and taking back
+
+    @MainActor
+    func testEachTapSavesAndUndoes() throws {
+        let container = try Persistence.makeContainer(inMemory: true)
+        let log = FoodLog(context: container.mainContext)
+        for food in foods { try log.save(food) }
+        let now = Date.now, day = Day(now)
+        let data = ScreenData(container: container, storeError: nil)
+        let meal = UsualMeal(slot: .lunch, items: [.init(food: oats, amount: 80), .init(food: yogurt, amount: 150)])
+
+        let made = try XCTUnwrap(data.log(meal, on: day, now: now))
+        XCTAssertEqual(made.count, 2)
+        XCTAssertEqual(data.entries(on: day).map(\.slot), [.lunch, .lunch])
+
+        let tomorrow = day.adding(days: 1)
+        let past = try XCTUnwrap(data.pastDays(before: tomorrow).first)
+        XCTAssertEqual(past.day, day)
+        let copied = try XCTUnwrap(data.copy(past, to: tomorrow))
+        XCTAssertEqual(Set(data.entries(on: tomorrow).map(\.id)), Set(copied.map(\.id)))
+        XCTAssertTrue(data.delete(copied))
+        XCTAssertTrue(data.entries(on: tomorrow).isEmpty)
+
+        XCTAssertTrue(data.delete(made))
+        XCTAssertTrue(data.entries(on: day).isEmpty)
+
+        let weighed = try XCTUnwrap(data.weigh(78.2, .kg, at: now))
+        XCTAssertEqual(data.weighIns().map(\.id), [weighed.id])
+        XCTAssertTrue(data.deleteWeight(weighed.id))
+        XCTAssertTrue(data.weighIns().isEmpty)
+        XCTAssertNil(data.weigh(-1, .kg, at: now))
+        XCTAssertNotNil(data.error)
+    }
+}

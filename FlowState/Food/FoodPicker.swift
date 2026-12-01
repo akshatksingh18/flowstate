@@ -119,6 +119,21 @@ enum FoodPicker {
             .sorted { $0.day > $1.day }
     }
 
+    /// Everything logged on one earlier day.
+    struct PastDay: Equatable {
+        let day: Day
+        let entries: [FoodEntry]
+
+        var nutrients: Nutrients { NutrientTotals(entries.map(\.nutrients)).total }
+    }
+
+    /// The days before `day` with food, newest first.
+    static func pastDays(_ entries: [FoodEntry], before day: Day) -> [PastDay] {
+        Dictionary(grouping: entries.filter { $0.day < day }, by: \.day)
+            .map { PastDay(day: $0.key, entries: $0.value.sorted { $0.eatenAt < $1.eatenAt }) }
+            .sorted { $0.day > $1.day }
+    }
+
     /// Case- and accent-insensitive; every word of the query must appear in the name or brand.
     static func matches(_ query: String, _ texts: String...) -> Bool {
         let words = query.split(whereSeparator: \.isWhitespace)

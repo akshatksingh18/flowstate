@@ -48,7 +48,7 @@ How FlowState is built and why. Accepted decisions are marked; open ones live in
 
 ## Code map
 
-Dependencies point down: screens (`Features/`) → `Food/`, `Lifts/`, `Body/`, `Workouts/`, `Scores/` → `Health/`, `Store/` →
+Dependencies point down: screens (`Features/`) and `Shortcuts/` → `Food/`, `Lifts/`, `Body/`, `Workouts/`, `Scores/` → `Health/`, `Store/` →
 Foundation. In each domain, `*Models.swift` holds the values, `*Log.swift` the stored operations
 and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 `Tests/<Area>Tests.swift`.
@@ -71,9 +71,11 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Saving and loading owned values; a new owned kind | `Store/RecordStore.swift` (a new kind is a `StoredValue` struct, no schema change) |
 | Stored daily digests | `Store/SummaryStore.swift` |
 | Export and restore, encryption | `Store/Backup.swift`, `BackupCrypto.swift` |
-| What is reminded of and when: an old backup, the install's end | `Store/Reminder.swift` |
+| The automatic backup: when it is due and what it keeps, the folder it writes to, its password in the Keychain | `Store/` (`AutoBackupState`, `AutoBackupFolder`, `AutoBackup`, `Keychain`) |
+| What is reminded of and when: an old or stopped backup, the install's end | `Store/Reminder.swift` |
 | Foods, diary entries, saved meals, goals, nutrient totals | `Food/FoodModels.swift`, `Nutrients.swift`, `FoodLog.swift` |
 | Food form numbers, blank-means-unknown nutrients, the macro check; the add-food list | `Food/FoodForm.swift`, `FoodPicker.swift` |
+| The usual meal | `Food/UsualMeal.swift` |
 | Barcode lookup and its plausibility gates | `Food/OpenFoodFacts.swift` |
 | The weekly calorie bank | `Food/CalorieBank.swift` |
 | A stretch of days' totals, and which look whole | `Food/FoodDays.swift` |
@@ -86,22 +88,28 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Weight, measurements, photos, goal phases | `Body/BodyModels.swift`, `BodyLog.swift` |
 | Seven-day mean, week blocks, change, phase in force; the 4-week trend, the goal's target line, the scale against the food log, the weigh-in list, photo sets | `Body/BodyProgress.swift` |
 | The one thing said about a cut | `Body/CutCheck.swift` |
+| Whether Today asks for the morning's weight | `Body/MorningWeight.swift` |
 | Photo re-encoding and metadata stripping | `Body/ProgressPhotoEncoder.swift` |
 | Splits, best efforts, zones, pace at the same heart rate | `Workouts/WorkoutModels.swift`, `WorkoutProgress.swift` |
 | One workout's distance, heart-rate and route samples, read when its page opens | `Health/WorkoutDetailReader.swift` |
 | Owned data the screens read (preferences, food diary and bank, weight, body tracking, Trends' inputs); the week's first day, sleep target, bank spread, units, the Health write switches; export and restore from Settings | `App/ScreenData.swift`, `Store/Preferences.swift`, `Store/Units.swift` |
+| One-tap saves and their undo, Today's inputs | `App/ScreenDataTaps.swift` |
+| The icon's long press | `Shortcuts/` (`QuickAction` its items, `QuickActionItems` iOS's side, `LaunchRequest` what it opens) |
+| Siri and Shortcuts: what each does, what it says, its card | `Shortcuts/` (`LogUsualMealIntent`, `DailyIntents`, `FlowShortcuts`; `ShortcutWords`; `MealCard`) |
 | Colours, type, panels, rings, meters, charts, number and time wording, vibrations | `Features/Design/` (`Theme`, `Tone`, `Panel`, `Ring`, `Charts`, `Format`, `Haptics`) |
 | What each page's explanation says, and the line and sheet that show it; a note that opens something | `Features/Design/` (`HowItWorks`, `HowLink`; `NoteRow`) |
+| The toast with Undo, a row with +, a − or + button | `Features/Design/` (`UndoToast`, `AddRow`, `StepButton`) |
 | Text that follows the phone's text size, and rows that stack at large sizes | `Features/Design/TextSize.swift` |
 | The day control and its month; the usual range and the chart that shows it | `Features/Design/` (`DayControl`, `MonthGrid`; `UsualRange`, `UsualChart`) |
 | Tabs, the lift session above the tab bar, which page a tab tap shows | `Features/Root/` (`RootView`, `AppTab`, `SessionAccessory`, `TabPages`) |
 | A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Recovery, Strain, Sleep with `SleepTimeline`, Food, Body, Trends; Train holds the Workouts/Lifts switch, `TrainView`, and Workouts with its detail page and `RecentWorkouts`, the last seven days) |
-| Today: its sentence, what is next and done, food in one line, the week line and page | `Features/Today/` (`TodaySentence`, `TodayNext`, `FoodHeadline`, `FuelLine`, `WeekLine`, `WeekView`, `StreaksModel`) |
-| The add-food sheets, the goal, copying a meal, the barcode camera, the calories burned (`CaloriesBurnedPanel`) | `Features/Food/` |
-| The lift screens, their wording (`LiftText`) and the rest alert (`RestAlerts`); the session's bottom strip (`RestStrip`), an exercise's rep range and muscles (`ExerciseAimFields`), the muscle and strength lists (`StrengthSections`) | `Features/Lifts/` |
+| Today: its sentence, what is next and done, food in one line, the week line and page | `Features/Today/` (`TodaySentence`, `TodayNext`, `FoodHeadline`, `FuelLine`, `WeekLine`, `WeekView`, `StreaksModel`), the morning weight (`MorningWeightPanel`) |
+| The add-food sheets, the goal, copying a meal or a day (`CopyDayView`), the barcode camera, the calories burned (`CaloriesBurnedPanel`) | `Features/Food/` |
+| The lift screens, their wording (`LiftText`) and the rest alert (`RestAlerts`); the session's next set (`NextSetBlock`) and bottom strip (`RestStrip`), an exercise's rep range and muscles (`ExerciseAimFields`), the muscle and strength lists (`StrengthSections`) | `Features/Lifts/` |
 | Where weight is heading, in words | `Features/Body/BodyHeading.swift` |
 | The Body sheets and pages: weigh-in, the weigh-in list, tape, the body goal, the progress camera and its capture session, comparing photos, photo thumbnails | `Features/Body/` (`WeighInView`, `WeighInsView`, `MeasurementsView`, `BodyGoalView`, `ProgressCameraView`, `PhotoCamera`, `PhotoCompareView`, `PhotoThumbnail`) |
 | Settings: its wording and the page; the export shared with the reminder | `Features/Settings/` (`SettingsModel`, `SettingsView`, `BackupExport`) |
+| Automatic backup's setup | `Features/Settings/AutoBackupView.swift` |
 | A reminder's sheet and notifications | `Features/Settings/` (`ReminderView`, `ReminderAlerts`) |
 | Asking for Health access (Today, diagnostics) | `Health/HealthProbe.swift` |
 | The diagnostic screen | `Probe/` |
@@ -149,8 +157,14 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
   values; format 1 files still restore. Settings exports to Files (password typed twice, 8+
   characters) and restores after a replace-everything warning; the last export's date lives
   outside the store.
-- **Reminders:** a backup over 14 days old (or none since the first launch), and the install ending
-  today or tomorrow, which comes first. Each is a row on Today, put off until tomorrow by "Remind me
+- **Automatic backup** (off until turned on in Settings): a Files folder and a password once; the app then
+  writes the same encrypted file there when opened, at most daily and only after a change, and deletes its
+  own past the newest 5. The password stays in this phone's Keychain. A folder in iCloud Drive leaves the
+  phone, encrypted: Akshat's choice. A failure shows in Settings and on Today and is tried at every opening.
+- **Shortcuts** are App Intents inside the app, no extension; they read and write through `ScreenData` and
+  `HealthSync`, like a screen.
+- **Reminders:** a stopped automatic backup, else (without one) a backup over 14 days old or none since the
+  first launch; the install ending today or tomorrow comes first. Each is a row on Today, put off until tomorrow by "Remind me
   tomorrow", and one local notification at 9:00 (the 15th day; the day before the install ends), set
   again whenever the app opens. Permission is asked when the row is first opened.
 

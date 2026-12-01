@@ -1,10 +1,10 @@
 import SwiftUI
 
 /// Settings, opened from Today's gear: the week and goals, units, what goes to Apple Health,
-/// the barcode lookup, vibration, the encrypted backup, and this install's signing and diagnostics.
+/// the barcode lookup, vibration, the encrypted backup, shortcuts, and this install's signing and diagnostics.
 struct SettingsView: View {
     private enum Sheet: String, Identifiable {
-        case goal, restorePassword, diagnostics
+        case goal, autoBackup, restorePassword, diagnostics
         var id: String { rawValue }
     }
 
@@ -16,7 +16,7 @@ struct SettingsView: View {
     @Environment(\.openURL) private var openURL
     @State private var barcodeLookup = OpenFoodFacts.isAllowed()
     @State private var goal: Nutrients?
-    @State private var sheet: Sheet?
+    @State private var sheet: Sheet? = DemoMode.page?.hasPrefix("backup") == true ? .autoBackup : nil
     @State private var exporting = false
     @State private var importing = false
     @State private var restoreFile: Data?
@@ -34,6 +34,7 @@ struct SettingsView: View {
                 foodLookup
                 feel
                 backup
+                shortcuts
                 install
                 if let notice { Text(notice).font(.caption).foregroundStyle(Theme.text2) }
                 if let error = data.error { Text(error).font(.caption).foregroundStyle(Theme.red) }
@@ -49,12 +50,14 @@ struct SettingsView: View {
         .sheet(item: $sheet) { sheet in
             if sheet == .diagnostics {
                 ProbeView(probe: HealthProbe.shared, sync: sync, storeError: AppStore.error)
+            } else if sheet == .autoBackup {
+                AutoBackupView(data: data)
             } else {
                 NavigationStack {
                     switch sheet {
                     case .goal:
                         GoalEditorView(data: data, current: goal, maintenance: nil) { self.sheet = nil }
-                    case .restorePassword, .diagnostics:
+                    case .restorePassword, .autoBackup, .diagnostics:
                         RestorePasswordView(working: working, error: data.error, onCancel: cancelRestore, onRestore: restore)
                     }
                 }
@@ -172,7 +175,12 @@ struct SettingsView: View {
 
     private var backup: some View {
         Panel("Backup", footer: "Encrypted with your password. FlowState can't recover a forgotten one.", flush: true) {
-            LinkRow(item: RowItem("Export encrypted backup", sub: SettingsModel.exportSub(lastExport: lastExport))) {
+            LinkRow(item: RowItem("Automatic backup", sub: SettingsModel.autoBackupSub(automatic), value: automatic?.place)) {
+                notice = nil
+                sheet = .autoBackup
+            }
+            Hairline()
+            LinkRow(item: RowItem("Export encrypted backup", sub: SettingsModel.exportSub(lastExport: lastExport, automatic: automatic != nil))) {
                 notice = nil
                 exporting = true
             }
@@ -183,6 +191,18 @@ struct SettingsView: View {
             }
         }
     }
+
+    private var shortcuts: some View {
+        Panel("Shortcuts", footer: "For the Action button: iOS Settings, Action Button, Shortcut.", flush: true) {
+            ForEach(ShortcutWords.all, id: \.title) { shortcut in
+                RowView(item: RowItem(shortcut.title, sub: shortcut.phrase))
+                Hairline()
+            }
+            RowView(item: RowItem("Long press the app icon", sub: "Scan, weight, meal and session"))
+        }
+    }
+
+    private var automatic: AutoBackupState? { AutoBackup.shared.state }
 
     private var install: some View {
         let daysLeft = profile?.daysLeft(now: .now)

@@ -6,6 +6,8 @@ struct FoodDiary: Equatable {
     struct MealOption: Equatable {
         let name: String
         let nutrients: Nutrients
+        /// What its + logs.
+        var meal: SavedMeal?
     }
 
     let day: Day
@@ -91,9 +93,16 @@ struct FoodModel: Equatable {
     }
 
     struct Dinner: Equatable {
+        struct Option: Equatable {
+            let label: String
+            let sub: String
+            let value: String
+            let meal: SavedMeal?
+        }
+
         let protein: Double
         let kcal: Double
-        let options: [Row]
+        let options: [Option]
     }
 
     let eaten: Double
@@ -144,9 +153,24 @@ struct FoodModel: Equatable {
 
     /// "Copy yesterday's breakfast", or the weekday's while looking at another day.
     static func copyTitle(_ slot: MealSlot, from day: Day, today: Day, calendar: Calendar = .current, locale: Locale = .current) -> String {
-        let which = day == today.adding(days: -1, calendar: calendar) ? "yesterday"
+        "Copy \(dayName(day, today: today, calendar: calendar, locale: locale))'s \(slot.title.lowercased())"
+    }
+
+    /// "yesterday", or the weekday's name.
+    static func dayName(_ day: Day, today: Day, calendar: Calendar = .current, locale: Locale = .current) -> String {
+        day == today.adding(days: -1, calendar: calendar) ? "yesterday"
             : Format.weekday(day, wide: true, calendar: calendar, locale: locale)
-        return "Copy \(which)'s \(slot.title.lowercased())"
+    }
+
+    /// "Breakfast, lunch, snack": the meals with food, in order.
+    static func mealNames(_ entries: [FoodEntry]) -> String {
+        MealSlot.allCases.filter { slot in entries.contains { $0.slot == slot } }
+            .map { $0.title.lowercased() }.joined(separator: ", ").capitalizedFirst
+    }
+
+    /// "Breakfast logged, 731 kcal": a one-tap save, with its calories when they are known.
+    static func toast(_ what: String, _ nutrients: Nutrients, units: Units = Units()) -> String {
+        nutrients.energy.map { "\(what), \(units.energyText($0)) \(units.energyName)" } ?? what
     }
 
     /// "2 added · 379 kcal · 13 g protein".
@@ -292,8 +316,8 @@ struct FoodModel: Equatable {
             .sorted { abs(($0.nutrients.protein ?? 0) - protein) < abs(($1.nutrients.protein ?? 0) - protein) }
             .prefix(2)
             .map { meal in
-                Row(label: meal.name, sub: "Saved meal · \(Format.number(meal.nutrients.protein ?? 0)) g protein",
-                    value: units.energyText(meal.nutrients.energy ?? 0))
+                Dinner.Option(label: meal.name, sub: "Saved meal · \(Format.number(meal.nutrients.protein ?? 0)) g protein",
+                              value: units.energyText(meal.nutrients.energy ?? 0), meal: meal.meal)
             }
         return options.isEmpty ? nil : Dinner(protein: protein, kcal: kcal, options: Array(options))
     }

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The app's root: the five tabs on the system tab bar, and the running lift session above it.
-/// Settings and diagnostics open from Today's gear.
+/// Settings and diagnostics open from Today's gear. What the app was opened to do shows its tab first.
 struct RootView: View {
     let sync: HealthSync
     let data: ScreenData
@@ -37,8 +37,23 @@ struct RootView: View {
         .tabBarMinimizeBehavior(.never)
         .sessionAccessory(session, isShown: !showsSession, open: openLifts)
         .task(id: data.revision) { session = data.lifts().active }
+        .onChange(of: LaunchRequest.shared.asked, initial: true) { openAsked() }
         .preferredColorScheme(.dark)
         .dynamicTypeSize(...TextSize.largest)
+    }
+
+    private func openAsked() {
+        guard let action = LaunchRequest.shared.asked else { return }
+        LaunchRequest.shared.asked = nil
+        guard action == .session else {
+            pages.open(action.tab)
+            LaunchRequest.shared.onScreen = action
+            return
+        }
+        openLifts()
+        let lifts = data.lifts()
+        guard lifts.active == nil, let next = LiftPlan.next(lifts.splits, finished: lifts.finished) else { return }
+        Task { await data.startSession(next) }
     }
 
     private func openLifts() {

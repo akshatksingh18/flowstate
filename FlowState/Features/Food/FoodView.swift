@@ -3,7 +3,8 @@ import SwiftUI
 
 /// The Food tab: one day's diary against the goal, the ways to add food, the week's calorie
 /// bank and the calories burned. Each meal's + adds food to it, its ••• copies an earlier day's, saves,
-/// edits or deletes it, and tapping a logged line edits that line.
+/// edits or deletes it, and tapping a logged line edits that line. An empty day offers an earlier one
+/// to copy, and what one tap logged can be undone.
 struct FoodView: View {
     private struct EntrySheet: Identifiable {
         let id = UUID()
@@ -40,6 +41,10 @@ struct FoodView: View {
     @State private var deletingMeal: FoodModel.Meal?
     @State private var past: [MealSlot: [FoodPicker.PastMeal]] = [:]
     @State private var copying: Copying?
+    /// Earlier days to copy whole, offered while this one is empty.
+    @State private var pastDays: [FoodPicker.PastDay] = []
+    @State private var copyingDay = DemoMode.page == "copy-day"
+    @State private var toast: UndoToast?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -53,7 +58,14 @@ struct FoodView: View {
                 .padding(.bottom, 24)
             }
             .tabPage()
+            .undoToast($toast)
             .onChange(of: starts) { chosenDay = nil }
+            .onChange(of: LaunchRequest.shared.onScreen, initial: true) {
+                guard LaunchRequest.shared.onScreen == .scan else { return }
+                LaunchRequest.shared.onScreen = nil
+                chosenDay = nil
+                adding = Adding(start: .scan)
+            }
             .navigationTitle("Food")
             .refreshable { await sync.sync(reason: "pulled to refresh") }
             .toolbar {
@@ -64,12 +76,16 @@ struct FoodView: View {
                 diary = loaded
                 model = FoodModel.make(loaded, today: Day(.now), units: units)
                 past = data.pastMeals(before: day)
+                pastDays = loaded.entries.isEmpty ? data.pastDays(before: day) : []
             }
             .sheet(item: $adding) { adding in
                 FoodAddView(data: data, day: day, start: adding.start, slot: adding.slot, left: left)
             }
             .sheet(item: $copying) { copying in
                 CopyMealView(data: data, slot: copying.slot, day: day, past: past[copying.slot] ?? [])
+            }
+            .sheet(isPresented: $copyingDay) {
+                CopyDayView(data: data, past: pastDays, copy: copy)
             }
             .sheet(isPresented: $editingGoal) {
                 NavigationStack {
@@ -134,6 +150,8 @@ struct FoodView: View {
 
         addButtons
 
+        if !pastDays.isEmpty { copyDay }
+
         ForEach(model.meals.indices, id: \.self) { index in
             mealPanel(model.meals[index])
         }
@@ -150,7 +168,12 @@ struct FoodView: View {
                 ForEach(dinner.options.indices, id: \.self) { index in
                     let option = dinner.options[index]
                     Rectangle().fill(Theme.line).frame(height: 1)
-                    RowView(item: RowItem(option.label, sub: option.sub, value: option.value, unit: units.energyName))
+                    let item = RowItem(option.label, sub: option.sub, value: option.value, unit: units.energyName)
+                    if let meal = option.meal {
+                        AddRow(item: item, name: "Log \(option.label) to dinner") { logDinner(meal) }
+                    } else {
+                        RowView(item: item)
+                    }
                 }
             }
         }
@@ -239,6 +262,50 @@ struct FoodView: View {
 
     private func copy(_ past: FoodPicker.PastMeal, to slot: MealSlot) {
         if data.copy(past.entries, to: slot, on: day) { Haptics.saved() } else { Haptics.refused() }
+    }
+
+    /// Offered while the day is empty: the day before with one tap, or any recent day.
+    private var copyDay: some View {
+        let last = pastDays.first { $0.day == day.adding(days: -1) }
+        return VStack(alignment: .leading, spacing: 0) {
+            if let last {
+                let name = FoodModel.dayName(last.day, today: Day(.now))
+                Panel(flush: true) {
+                    AddRow(item: RowItem("Same as \(name)", sub: FoodModel.mealNames(last.entries),
+                                         value: last.nutrients.energy.map { units.energyText($0) }, unit: units.energyName),
+                           name: "Copy all of \(name)") { _ = copy(last) }
+                }
+            }
+            if last == nil || pastDays.count > 1 {
+                Button { copyingDay = true } label: {
+                    Text(last == nil ? "Copy an earlier day" : "Choose another day")
+                        .font(Theme.font(15, weight: .semibold)).foregroundStyle(Theme.accent)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, 16)
+            }
+        }
+    }
+
+    private func copy(_ past: FoodPicker.PastDay) -> Bool {
+        offerUndo(data.copy(past, to: day), "Copied \(FoodModel.dayName(past.day, today: Day(.now)))")
+    }
+
+    private func logDinner(_ meal: SavedMeal) {
+        _ = offerUndo(data.logSaved(meal, slot: .dinner, on: day), "\(meal.name) logged to dinner")
+    }
+
+    private func offerUndo(_ made: [FoodEntry]?, _ what: String) -> Bool {
+        guard let made else {
+            Haptics.refused()
+            return false
+        }
+        Haptics.saved()
+        let text = FoodModel.toast(what, NutrientTotals(made.map(\.nutrients)).total, units: units)
+        toast = UndoToast(text: text) { [data] in data.delete(made) }
+        return true
     }
 
     private func mealMenu(_ meal: FoodModel.Meal) -> some View {

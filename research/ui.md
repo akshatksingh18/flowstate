@@ -3,7 +3,7 @@
 How FlowState's screens should read, with the evidence. Nothing here is accepted scope:
 Akshat picks, then mockups, then code. New features live in [enhancements.md](enhancements.md).
 All 13 items of the first review are built (0.14.0 to 0.18.0). What stays is the evidence that guides
-new screens, and the open tap count below.
+new screens.
 
 Evidence: **A** controlled study or Apple guideline, **B** documented behaviour of another app,
 **C** user complaints or a vendor's own claim. Effort: **S** under a day, **M** one build, **L**
@@ -64,19 +64,7 @@ anyone; speed of logging and useful feedback must come with it.
 
 ## Fewer taps
 
-Counted in the code of 0.19.1, from Today with the app open. Typing a number counts as one.
-
-| Action | Now | Could be | How | Effort |
-|---|---|---|---|---|
-| Log the usual breakfast | 3 (Food, •••, Copy yesterday's); 6 for four foods through Log food | 1 | Today offers the usual meal for the time of day, with its calories; Undo after | S–M |
-| Copy a whole earlier day | 3 a meal, 12 for four | 2 | Copy a day, on Food | S |
-| Log an idea from Protein left for dinner | not possible, the rows don't react | 1 | + on each row | S |
-| Weigh in | 5 (Body, Log weight, field, number, Save) | 1–3 | a morning row on Today: last weight, − and +, Save; gone once weighed | S |
-| A set with one rep more or less | 3 (reps, number, Log) | 2 | − and + beside the reps, no keyboard | S |
-| Log food from Today | the keyboard covers the usual foods | 2 | open on the usual foods | S |
-| Scan a barcode | 4 (Log food, scanner, aim, amount) | 3 | long press on the app icon, Scan | S |
-| Start a session, log a planned set | 1 each | 1 | already shortest | – |
-| Back up | by hand, when reminded | 0 | automatic, [enhancements](enhancements.md) 17 | M |
+The one-tap list (0.20.0) rests on this; what it does is in [design.md](../design.md#one-tap).
 
 - Logging took 23.2 minutes a day in month 1 of a 24-week programme and 14.6 in month 6 (A,
   observational: [10.1002/oby.22382](https://doi.org/10.1002/oby.22382)).

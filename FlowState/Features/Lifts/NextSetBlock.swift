@@ -1,0 +1,80 @@
+import SwiftUI
+
+/// The set to do now: its number, last time's, the weight and reps with − and +, and Log set. Tapping
+/// a number types it, and tapping the set's own number makes it a warm-up.
+struct NextSetBlock<Field: Hashable>: View {
+    /// "Set 3", or "Warm-up".
+    let title: String
+    let isWarmUp: Bool
+    /// "82.5 × 7"; nil when last time had no such set.
+    let last: String?
+    let unit: LoadUnit
+    @Binding var load: String
+    @Binding var reps: String
+    /// What the empty fields show and Log set would log.
+    let suggestion: (load: Double, reps: Int)?
+    let focus: FocusState<Field?>.Binding
+    let loadField: Field
+    let repsField: Field
+    let toggleWarmUp: () -> Void
+    /// Steps the load (true) or the reps, up or down.
+    let step: (_ isLoad: Bool, _ up: Bool) -> Void
+    let log: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Button(action: toggleWarmUp) {
+                    Text(title).font(Theme.font(15, weight: .semibold)).foregroundStyle(isWarmUp ? Theme.yellow : Theme.text)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                .accessibilityHint(isWarmUp ? "Makes it a counted set" : "Makes it a warm-up")
+                Spacer(minLength: 0)
+                if let last {
+                    Text("Last time \(last)").font(Theme.font(14)).foregroundStyle(Theme.text2).lineLimit(1).minimumScaleFactor(0.7)
+                }
+            }
+            SideBySide(spacing: 8, from: .xxLarge) {
+                stepper(isLoad: true, text: $load, prompt: suggestion.map { LiftText.load($0.load) } ?? "0", unit: unit.rawValue,
+                        size: LiftText.load(LiftPlan.loadStep(unit)), field: loadField)
+                stepper(isLoad: false, text: $reps, prompt: suggestion.map { "\($0.reps)" } ?? "0", unit: "reps", size: "1", field: repsField)
+            }
+            Button(action: log) {
+                Text(isWarmUp ? "Log warm-up" : "Log set").font(Theme.font(16, weight: .semibold))
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .background(Capsule().fill(Theme.accent))
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.borderless)
+            .foregroundStyle(Color.black)
+            .accessibilityLabel(isWarmUp ? "Log warm-up" : "Log \(title.lowercased())")
+        }
+        .padding(.vertical, 8)
+    }
+
+    private func stepper(isLoad: Bool, text: Binding<String>, prompt: String, unit: String, size: String, field: Field) -> some View {
+        HStack(spacing: 0) {
+            StepButton(symbol: "minus", name: "\(size) \(unit) less") { step(isLoad, false) }
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                TextField(isLoad ? "Load" : "Reps", text: text, prompt: Text(prompt).foregroundStyle(Theme.text))
+                    .keyboardType(isLoad ? .decimalPad : .numberPad)
+                    .focused(focus, equals: field)
+                    .font(Theme.number(20, weight: .semibold))
+                    .multilineTextAlignment(.trailing)
+                    .fixedSize()
+                Text(unit).font(Theme.font(12)).foregroundStyle(Theme.text2)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+            .onTapGesture { focus.wrappedValue = field }
+            StepButton(symbol: "plus", name: "\(size) \(unit) more") { step(isLoad, true) }
+        }
+        .padding(3)
+        .background(Capsule().fill(Color.black.opacity(0.35)))
+        .frame(maxWidth: .infinity)
+    }
+}

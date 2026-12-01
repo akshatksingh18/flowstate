@@ -8,12 +8,13 @@ enum ReminderAlerts {
     private static let profile = ProvisioningProfile.installed()
 
     static var facts: Reminder.Facts {
-        Reminder.Facts(lastExport: Backup.lastExport(), firstOpened: ProbeLog.firstLaunch(), expiry: profile?.expiry,
-                       snoozedUntil: Reminder.snoozedUntil())
+        Reminder.Facts(lastExport: Backup.lastExport(), automatic: AutoBackup.shared.state.map { $0.failure == nil ? .working : .stopped },
+                       firstOpened: ProbeLog.firstLaunch(), expiry: profile?.expiry, snoozedUntil: Reminder.snoozedUntil())
     }
 
     /// Today's reminder; a demo launch shows one only when its page asks for it.
     static func current() -> Reminder? {
+        if DemoMode.page == "reminder-stopped" { return .backupStopped }
         if DemoMode.isOn { return DemoMode.page?.hasPrefix("reminder") == true ? .backup(days: 15) : nil }
         return Reminder.current(facts, now: .now, calendar: .current)
     }
@@ -51,7 +52,7 @@ enum ReminderAlerts {
 
     private static func name(_ reminder: Reminder) -> String {
         switch reminder {
-        case .backup: "backup"
+        case .backup, .backupStopped: "backup"
         case .installEnds: "install"
         }
     }

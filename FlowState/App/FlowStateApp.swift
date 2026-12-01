@@ -8,7 +8,7 @@ struct FlowStateApp: App {
     @Environment(\.scenePhase) private var scenePhase
     private let probe = HealthProbe.shared
     private let sync = HealthSync.shared
-    @State private var data = ScreenData(container: AppStore.container, storeError: AppStore.error)
+    private let data = ScreenData.shared
 
     init() {
         Theme.applyNavigationBar()
@@ -19,11 +19,14 @@ struct FlowStateApp: App {
             RootView(sync: sync, data: data)
         }
         .onChange(of: scenePhase) { _, phase in
-            guard phase == .active, !DemoMode.isOn else { return }
+            guard !DemoMode.isOn else { return }
+            if phase == .background { QuickActionItems.refresh(data) }
+            guard phase == .active else { return }
             Task {
                 await sync.sync(reason: "app opened")
                 await HealthWriteBack.shared.flush()
                 await probe.refresh()
+                await AutoBackup.shared.run(AppStore.container)
                 await ReminderAlerts.schedule()
             }
         }
@@ -40,6 +43,15 @@ enum AppStore {
         if case .failure(let error) = result { return error.localizedDescription }
         return nil
     }
+}
+
+extension ScreenData {
+    /// The screens' and the shortcuts' one copy.
+    static let shared = ScreenData(container: AppStore.container, storeError: AppStore.error)
+}
+
+extension AutoBackup {
+    static let shared = AutoBackup(state: DemoMode.isOn ? DemoMode.autoBackup : stored(in: .standard))
 }
 
 final class AppDelegate: NSObject, UIApplicationDelegate {
@@ -60,6 +72,15 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             HealthWriteBack.shared.start(container: container)
         }
         return true
+    }
+
+    /// A long-press item that launches the app arrives here; later ones go to the scene delegate.
+    func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession,
+                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        if let item = options.shortcutItem { QuickActionItems.open(item) }
+        let configuration = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
+        configuration.delegateClass = SceneDelegate.self
+        return configuration
     }
 }
 

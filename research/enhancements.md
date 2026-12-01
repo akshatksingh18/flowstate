@@ -23,8 +23,6 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 | 14 | Time in daylight; mood | readable from Health, cheap | S | Watch |
 | 15 | iOS 27: Apple's RMSSD and zones | may replace our own beat-to-beat work | M | iOS 27, Xcode 27 |
 | 16 | Widgets, Live Activity rest timer | daily convenience | M–L | signing probe |
-| 17 | Automatic backup to a folder | food, lifts and photos live on one phone with a 7-day install | M | Now |
-| 18 | Siri, Action button, icon long press | act without finding the screen | M | Now, phone test |
 | 19 | Type a meal as one sentence | several foods in one line, or spoken | M | Now |
 | 20 | Plan tomorrow's food, shopping list | the planning habit tied to weight loss | M–L | Now |
 | 21 | Recipes: cook once, log a portion | a pot has no barcode | M | Now |
@@ -34,7 +32,7 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 | 25 | Weights from a smart scale | no typing | S | a scale that writes to Health |
 | 26 | Keep-it-off mode | the months after a cut | S–M | after a cut |
 
-Recommended first: the one-tap list in [ui.md](ui.md#fewer-taps) with 17 and 18, then 19 and 21, then 20.
+Recommended first: 19 and 21, then 20.
 
 ## Now: no Watch needed
 
@@ -53,19 +51,6 @@ Recommended first: the one-tap list in [ui.md](ui.md#fewer-taps) with 17 and 18,
   ([FoodData Central](https://fdc.nal.usda.gov/download-datasets)). The download needs approval.
 - Nutrition-label scan with Vision's `RecognizeDocumentsRequest`, on the phone; each number is
   confirmed before saving.
-
-**17. Automatic backup.** The encrypted backup exists but is made by hand. Pick a Files folder once; the
-app then writes there when opened, at most daily, and keeps a few copies. The passphrase moves to the
-Keychain. Reports on whether an iOS folder bookmark survives are mixed
-([forum](https://developer.apple.com/forums/thread/797469)), so a lost folder falls back to today's
-reminder. A folder in iCloud Drive leaves the phone, encrypted: Akshat's choice.
-
-**18. Shortcuts.** App Intents sit inside the app, no extension, and work in Siri, Spotlight and Shortcuts as
-soon as it is installed ([Apple](https://developer.apple.com/documentation/appintents/app-shortcuts)):
-log weight, log the usual meal, start the next session, scan, how am I today. A phrase can't hold a
-number ([forum](https://developer.apple.com/forums/thread/770037)), so Siri asks "what weight?". The
-long press is [quick actions](https://developer.apple.com/documentation/uikit/add-home-screen-quick-actions).
-No entitlement is named for either; free signing is confirmed only by a hobby project.
 
 **19. Sentence entry.** "2 eggs, 200 g yogurt, toast" matched by plain code to the user's own foods; each match
 is shown before saving and an unknown name asks. The keyboard's microphone makes it voice. No model,

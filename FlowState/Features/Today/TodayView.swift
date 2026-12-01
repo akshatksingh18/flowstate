@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Today, or an earlier day: one sentence, a reminder when there is one, the three scores, what is next or done, food, the week
-/// and the Watch's values.
+/// Today, or an earlier day: one sentence, a reminder when there is one, the morning's weight, the three
+/// scores, what is next or done, food with the usual meal, the week and the Watch's values.
 struct TodayView: View {
     private enum Page: Hashable { case settings, week }
 
@@ -18,6 +18,9 @@ struct TodayView: View {
     @State private var addingFood = false
     @State private var connecting = false
     @State private var starting = false
+    @State private var weight: MorningWeight?
+    @State private var usual: UsualMeal?
+    @State private var toast: UndoToast?
     @State private var reminder: Reminder? = ReminderAlerts.current()
     @State private var reminding = DemoMode.page == "reminder-sheet"
 
@@ -41,7 +44,9 @@ struct TodayView: View {
                 .padding(.horizontal, Theme.gutter)
                 .padding(.bottom, 24)
             }
+            .scrollDismissesKeyboard(.immediately)
             .tabPage()
+            .undoToast($toast)
             .navigationTitle("Today")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -64,6 +69,7 @@ struct TodayView: View {
             }
             .sheet(isPresented: $addingFood) {
                 FoodAddView(data: data, day: day, start: .search,
+                            slot: chosenDay == nil ? FoodPicker.slot(at: .now) : nil,
                             left: FoodForm.left(goal: model?.food.goal, eaten: model?.food.eaten ?? Nutrients()))
             }
             .sheet(isPresented: $reminding) {
@@ -72,14 +78,25 @@ struct TodayView: View {
                         .presentationDetents([.medium, .large])
                 }
             }
+            .onChange(of: AutoBackup.shared.state?.failure) { reload() }
             .onChange(of: reminding) { if !reminding { reminder = ReminderAlerts.current() } }
             .demoPage("settings") { SettingsView(sync: sync, data: data) }
+            .demoPage("backup") { SettingsView(sync: sync, data: data) }
+            .demoPage("backup-password") { SettingsView(sync: sync, data: data) }
+            .demoPage("siri-card") {
+                if let usual {
+                    MealCard(title: "\(usual.title)?", names: usual.names, energy: usual.nutrients.energy.map { units.energyText($0) },
+                             energyName: units.energyName,
+                             note: ShortcutWords.leftAfter(usual.nutrients, left: data.left(on: day), units: units))
+                }
+            }
             .demoPage("week") { WeekView(sync: sync, data: data) }
             .demoPage("recovery") { RecoveryView(sync: sync, data: data, day: $chosenDay.orToday) }
             .demoPage("strain") { StrainView(sync: sync, data: data, day: $chosenDay.orToday) }
             .demoPage("sleep") { SleepView(sync: sync, data: data, day: $chosenDay.orToday) }
             .refreshable { await sync.sync(reason: "pulled to refresh") }
             .onChange(of: starts) { chosenDay = nil }
+            .onChange(of: LaunchRequest.shared.onScreen, initial: true) { logAsked() }
             // The words turn from the plan to the day behind you, so they are made again on return.
             .onChange(of: scenePhase) { if scenePhase == .active { reload() } }
             .task(id: DayLoad(day: day, revision: sync.revision, writes: data.revision)) { reload() }
@@ -89,13 +106,9 @@ struct TodayView: View {
 
     private func reload() {
         if !reminding { reminder = ReminderAlerts.current() }
-        let lifts = data.lifts()
-        model = TodayModel.make(
-            history: sync.history, profile: sync.profile, day: day, now: DemoMode.now, sleepTarget: data.preferences.sleepTarget,
-            food: data.food(on: day, profile: sync.profile, history: sync.history), foodDays: data.foodDays(),
-            splits: lifts.splits, finished: lifts.finished, isLifting: lifts.active != nil,
-            weekday: data.preferences.weekday, units: units
-        )
+        weight = MorningWeight.current(data.weighIns(), preferred: data.preferences.massUnit, now: DemoMode.now)
+        usual = data.usualMeal(now: DemoMode.now)
+        model = data.today(sync: sync, day: day, now: DemoMode.now)
     }
 
     @ViewBuilder
@@ -104,6 +117,9 @@ struct TodayView: View {
         sentence(model.sentence)
         if model.isToday, let reminder {
             NoteRow(title: reminder.title, sub: reminder.sub) { reminding = true }
+        }
+        if model.isToday, let weight {
+            MorningWeightPanel(weight: weight) { weighIn($0, weight.unit) }
         }
         scores(model)
         if !model.learning.isEmpty { learning(model) }
@@ -236,6 +252,13 @@ struct TodayView: View {
             if model.isToday, let bank = FoodToday.bankLine(food, units: units) {
                 Text(bank).font(Theme.font(13)).foregroundStyle(Theme.text2).padding(.top, 8)
             }
+            if model.isToday, let usual {
+                Rectangle().fill(Theme.line).frame(height: 1).padding(.top, 14)
+                AddRow(item: RowItem(usual.title, sub: usual.names, value: usual.nutrients.energy.map { units.energyText($0) },
+                                     unit: units.energyName),
+                       name: "Log your \(usual.title.lowercased())") { log(usual) }
+                    .padding(.bottom, -10)
+            }
             Button { addingFood = true } label: {
                 Label("Log food", systemImage: "plus").font(Theme.font(15, weight: .semibold))
                     .frame(maxWidth: .infinity, minHeight: 44)
@@ -245,6 +268,35 @@ struct TodayView: View {
             .buttonStyle(.plain)
             .foregroundStyle(Theme.accent)
             .padding(.top, 14)
+        }
+    }
+
+    /// The icon's "Log usual breakfast"; once that meal is logged, the food sheet instead.
+    private func logAsked() {
+        guard case .usualMeal(let slot) = LaunchRequest.shared.onScreen else { return }
+        LaunchRequest.shared.onScreen = nil
+        chosenDay = nil
+        if let meal = data.usualMeal(slot, now: DemoMode.now) { log(meal) } else { addingFood = true }
+    }
+
+    private func log(_ meal: UsualMeal) {
+        guard let made = data.log(meal, on: Day(DemoMode.now), now: DemoMode.now) else {
+            Haptics.refused()
+            return
+        }
+        Haptics.saved()
+        let text = FoodModel.toast("\(meal.slot.title) logged", NutrientTotals(made.map(\.nutrients)).total, units: units)
+        toast = UndoToast(text: text) { [data] in data.delete(made) }
+    }
+
+    private func weighIn(_ value: Double, _ unit: MassUnit) {
+        guard let reading = data.weigh(value, unit, at: DemoMode.now) else {
+            Haptics.refused()
+            return
+        }
+        Haptics.saved()
+        toast = UndoToast(text: "\(BodyModel.weight(reading.kilograms, unit)) \(unit.rawValue) saved") { [data] in
+            data.deleteWeight(reading.id)
         }
     }
 

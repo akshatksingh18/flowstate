@@ -39,9 +39,19 @@ enum DemoMode {
     /// add-breakfast (the food sheet), add-two (with two foods just added), session (a lift session
     /// under way) or session-typing (with its load field open), formula (Food's burn formula open),
     /// cut (weight falling too fast) or cut-how (with what that means), reminder (Today's note) or
-    /// reminder-sheet (what it opens), muscles (a lift session done today).
+    /// reminder-sheet (what it opens), muscles (a lift session done today), reminder-stopped (automatic backup's note), backup (its setup)
+    /// or backup-password (the second step), copy-day (an earlier day to copy),
+    /// siri-card (the usual meal's card), usual.breakfast, weight or scan (as the icon's long press opens them).
     static var page: String? {
         isOn ? UserDefaults.standard.string(forKey: "FlowStatePage")?.lowercased() : nil
+    }
+
+    /// Automatic backup as the page "settings" shows it: on, the last one at 8:41 today.
+    static var autoBackup: AutoBackupState? {
+        guard ["settings", "reminder-stopped"].contains(page) else { return nil }
+        let last = Calendar.current.date(bySettingHour: 8, minute: 41, second: 0, of: .now)
+        return AutoBackupState(place: "iCloud Drive", bookmark: Data(), last: last, bytes: 24_100_000, mark: nil,
+                               failure: page == "reminder-stopped" ? AutoBackupFolder.Failure.gone.localizedDescription : nil)
     }
 
     /// The moment Today's words are made for: now, or today at `-FlowStateHour`.
