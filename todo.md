@@ -111,9 +111,9 @@ accepted mockup ideas.
   charts with the usual range; Trends groups and a year; colour roles; Apple's tab bar with the
   running session ([design.md](design.md)) (commit `34d95a6`, run `46570572810`, 303 tests green, artifact
   `flowstate-ipa-45`, shots reviewed).
-- [ ] 0.17.0 (build 26): Workouts by week with the last seven days, numbered zones, Body's heading,
-  goal weight and folded measurements, How this works ([design.md](design.md#workouts)). Waits on a
-  green run and its shots.
+- [x] 0.17.0 (build 26): Workouts by week with the last seven days, numbered zones, Body's heading,
+  goal weight and folded measurements, How this works ([design.md](design.md#workouts)) (commit
+  `3fe6574`, run `46603315874`, 311 tests green, artifact `flowstate-ipa-46`, shots reviewed).
 - [ ] 0.18.0 (build 27): text follows the phone's text size, rows stack at large sizes
   ([design.md](design.md)). Waits on a green run and its shots.
 - [x] Workouts in 0.6.0 (Train tab): this week's and earlier workouts with strain, each one's
