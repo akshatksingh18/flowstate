@@ -142,7 +142,9 @@ struct AutoBackupView: View {
     private func main(_ title: String, ready: Bool, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title).font(Theme.font(16, weight: .semibold)).foregroundStyle(ready ? Color.black : Theme.text2)
+                .multilineTextAlignment(.center)
                 .padding(.horizontal, 16)
+                .padding(.vertical, 6)
                 .frame(maxWidth: .infinity, minHeight: 48)
                 .background(Capsule().fill(ready ? Theme.accent : Theme.track))
                 .contentShape(Capsule())
