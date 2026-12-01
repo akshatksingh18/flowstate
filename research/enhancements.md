@@ -22,7 +22,19 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 | 13 | Weekly review; sick or rest mode | ties the app together; a streak shouldn't punish rest | M | partly Now |
 | 14 | Time in daylight; mood | readable from Health, cheap | S | Watch |
 | 15 | iOS 27: Apple's RMSSD and zones | may replace our own beat-to-beat work | M | iOS 27, Xcode 27 |
-| 16 | Widgets, Live Activity rest timer, Shortcuts | daily convenience | M–L | signing probe |
+| 16 | Widgets, Live Activity rest timer | daily convenience | M–L | signing probe |
+| 17 | Automatic backup to a folder | food, lifts and photos live on one phone with a 7-day install | M | Now |
+| 18 | Siri, Action button, icon long press | act without finding the screen | M | Now, phone test |
+| 19 | Type a meal as one sentence | several foods in one line, or spoken | M | Now |
+| 20 | Plan tomorrow's food, shopping list | the planning habit tied to weight loss | M–L | Now |
+| 21 | Recipes: cook once, log a portion | a pot has no barcode | M | Now |
+| 22 | Short session | a busy day becomes 25 minutes, not a miss | S–M | Now |
+| 23 | Week plan, runs sent to the Watch | one answer to "what today?" | L | partly Watch |
+| 24 | Reminders that log | log from the notification itself | S–M | Now |
+| 25 | Weights from a smart scale | no typing | S | a scale that writes to Health |
+| 26 | Keep-it-off mode | the months after a cut | S–M | after a cut |
+
+Recommended first: the one-tap list in [ui.md](ui.md#fewer-taps) with 17 and 18, then 19 and 21, then 20.
 
 ## Now: no Watch needed
 
@@ -41,6 +53,50 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
   ([FoodData Central](https://fdc.nal.usda.gov/download-datasets)). The download needs approval.
 - Nutrition-label scan with Vision's `RecognizeDocumentsRequest`, on the phone; each number is
   confirmed before saving.
+
+**17. Automatic backup.** The encrypted backup exists but is made by hand. Pick a Files folder once; the
+app then writes there when opened, at most daily, and keeps a few copies. The passphrase moves to the
+Keychain. Reports on whether an iOS folder bookmark survives are mixed
+([forum](https://developer.apple.com/forums/thread/797469)), so a lost folder falls back to today's
+reminder. A folder in iCloud Drive leaves the phone, encrypted: Akshat's choice.
+
+**18. Shortcuts.** App Intents sit inside the app, no extension, and work in Siri, Spotlight and Shortcuts as
+soon as it is installed ([Apple](https://developer.apple.com/documentation/appintents/app-shortcuts)):
+log weight, log the usual meal, start the next session, scan, how am I today. A phrase can't hold a
+number ([forum](https://developer.apple.com/forums/thread/770037)), so Siri asks "what weight?". The
+long press is [quick actions](https://developer.apple.com/documentation/uikit/add-home-screen-quick-actions).
+No entitlement is named for either; free signing is confirmed only by a hobby project.
+
+**19. Sentence entry.** "2 eggs, 200 g yogurt, toast" matched by plain code to the user's own foods; each match
+is shown before saving and an unknown name asks. The keyboard's microphone makes it voice. No model,
+no network. Better with item 5's USDA list.
+
+**20. Plan tomorrow's food.** Planned entries stay apart from eaten ones until one tap; the day shows what is
+left. More meal planning went with more weight loss over 40 weeks, n=139, observational; average
+exercise planning did not ([10.1093/abm/kaaa021](https://doi.org/10.1093/abm/kaaa021)).
+
+**21. Recipes.** Ingredients plus a total cooked weight or portion count; log grams or portions. Saved meals
+only repeat fixed amounts.
+
+**22. Short session.** Pick 20, 30 or 40 minutes: first exercises, fewer sets, the rest not marked missed. A
+third of the volume kept strength and size for 16 weeks in younger adults
+([PubMed 21131862](https://pubmed.ncbi.nlm.nih.gov/21131862/)).
+
+**23. Week plan.** Days for lifts and runs; a missed day moves, without a word. WorkoutKit puts up to 15
+planned workouts in the Watch's Workout app with permission
+([WWDC23](https://developer.apple.com/videos/play/wwdc2023/10016/)); free signing untested. Plans of
+when and where had a small effect on activity, 0.31
+([10.1080/17437199.2011.560095](https://doi.org/10.1080/17437199.2011.560095)).
+
+**24. Reminders that log.** A notification button runs without opening the app, and one kind takes typed text
+([Apple](https://developer.apple.com/documentation/usernotifications/declaring-your-actionable-notification-types)).
+Off by default.
+
+**25. Smart scale.** `bodyMass` read permission is already granted, but other apps' weights are never
+imported. Skip our own samples; ask when a day has two.
+
+**26. Keep-it-off.** A calm zone around the result, a word at 1.4 kg above, act at 2.3 kg, as in a 314-person
+trial (search summary only). A UK trial of weighing support alone found no benefit, so promise nothing.
 
 ## With the Watch
 
@@ -84,7 +140,9 @@ REM ([10.1016/j.smrv.2024.102030](https://doi.org/10.1016/j.smrv.2024.102030)); 
 ([10.1038/s41467-025-58271-x](https://doi.org/10.1038/s41467-025-58271-x)). Bedtime-to-HRV pairs
 stay out.
 
-**13. Weekly review and rest mode.** One page a week: scores, training, food, weight, next week.
+**13. Weekly review and rest mode.** One page a week: scores, training, food, weight, next week. For
+reading, not weight loss: tailored feedback added none in a 502-person trial
+([10.2196/38243](https://doi.org/10.2196/38243)).
 Rest mode pauses streaks and labels the days, as Gentler Streak does.
 
 **14. Daylight, mood.** `timeInDaylight` and `HKStateOfMind`. Brightest days: hazard ratio down to
@@ -106,7 +164,9 @@ Sensitive Notifications or Journaling Suggestions.
   extension (one more of ten a week) and renames App Groups with the team ID. Other sideload
   projects disagree on free-account App Groups; a Live Activity needs none. Untested on the phone;
   `check-app.py` rejects extensions and would change.
-- **Shortcuts (App Intents):** inside the app, no extension. Likely fine, untested.
+- **Auto Refresh:** Impactor (beta) can re-sign from the computer by itself
+  ([FAQ](https://impactor.claration.dev/docs/troubleshooting/faq/)); off now. It would end the weekly
+  chore with no app code, if it leaves the other sideloaded apps' certificate alone.
 - **AlarmKit rest alert:** rings through silent and Focus, but a countdown expects an extension and
   a forum thread reports late alarms on iOS 26.
 - **Paid program, $99 a year:** one-year profiles, plus CloudKit, push and Time Sensitive. The fix
@@ -125,8 +185,17 @@ Sensitive Notifications or Journaling Suggestions.
 
 Items 4, 5, 12 and 16 match what these apps charge for.
 
+## What Apple adds
+
+iOS 27.3, due December 2026, redesigns Health on Apple Intelligence iPhones with Insights, a Health Age and
+new Vitals ([MacRumors](https://www.macrumors.com/2026/11/03/ios-27-3-health-app/)), and Fitness gains
+Gym Strength ([9to5Mac](https://9to5mac.com/2026/11/23/ios-27-3-adds-new-features-in-six-iphone-apps-details-here/)).
+No food diary is reported. Items 7, 11 and 15 wait to see what it covers.
+
 ## Not recommended
 
+- **Water count, movement reminders, SideStore:** the Watch already reminds to stand; SideStore adds
+  a second signing setup.
 - **Watch energy as maintenance:** 27.96% mean error in a 56-study meta-analysis
   ([10.1038/s41746-025-02238-1](https://doi.org/10.1038/s41746-025-02238-1)).
 - **Biological age, energy bank, stress score:** no formula validated from these inputs was found;
