@@ -393,6 +393,7 @@ struct FoodAddView: View {
                     SideGap()
                     if let after = MealSentenceModel.after(reading.total, left: leftNow.kcal, units: units) {
                         Text(after).font(Theme.font(13)).foregroundStyle(Theme.text2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
