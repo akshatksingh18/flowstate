@@ -24,7 +24,7 @@ final class DaysTests: XCTestCase {
     }
 
     func testMonthMarksOnlyDaysWithARecovery() {
-        let history = (0..<40).map { back in
+        let history = (0..<40).map { (back: Int) -> DailyInputs in
             let day = today.adding(days: -back, calendar: calendar)
             return storedDay(day, sleep: night(start: day.start(calendar: calendar), asleepHours: 7 + Double(back % 3) * 0.2),
                              rmssd: 40 + Double(back % 7), series: 10, sleepingHeartRate: 50 + Double(back % 4))

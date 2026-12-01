@@ -186,9 +186,10 @@ final class TodayTests: XCTestCase {
     }
 
     func testWatchValuesSayWhereYouUsuallySit() throws {
-        let history = (0...20).map { back in
-            storedDay(today.adding(days: -back, calendar: calendar), sleepingHeartRate: 50 + Double(back % 5),
-                      waking: back == 0 ? [HeartRateMinute(minute: 600, bpm: 70)] : [], steps: 8_000 + Double(back % 4) * 500)
+        let history = (0...20).map { (back: Int) -> DailyInputs in
+            let waking: [HeartRateMinute] = back == 0 ? [HeartRateMinute(minute: 600, bpm: 70)] : []
+            let heartRate = 50 + Double(back % 5), steps = 8_000 + Double(back % 4) * 500
+            return storedDay(today.adding(days: -back, calendar: calendar), sleepingHeartRate: heartRate, waking: waking, steps: steps)
         }
         let tiles = model(history).watch
         XCTAssertEqual(tiles.map(\.label), ["Heart rate", "Sleeping heart rate", "Steps"])
