@@ -34,7 +34,7 @@ gets no HealthKit.
   its free-account blocklist; HealthKit is not on it. On the phone its profile grants HealthKit
   and background delivery. With a free
   account it may revoke an existing certificate to make its own, which would stop the
-  Sideloadly-signed AkshatOS and WHOOP until they are re-signed. Refresh is from the computer,
+  Sideloadly-signed WHOOP until it is re-signed. Refresh is from the computer,
   every seven days. Pilot copy: v2.7.3 `Impactor-windows-arm64-portable.exe` from the
   `claration/impactor` GitHub release, SHA-256
   `ef4a1fdceece04b35a14b099c336bc24fb81489a3297fca38727b34a754fc4a7` (matches the release
@@ -42,9 +42,8 @@ gets no HealthKit.
   Devices), as Sideloadly does.
 - Fallback: the paid Apple Developer Program. HealthKit is then enabled on the App ID in the
   developer portal, and profiles last a year.
-- Free signing allows three apps. The phone has AkshatOS and WHOOP, so FlowState takes the free
-  third slot and WHOOP stays installed while FlowState is tested. The SideStore pilot then has no
-  slot until WHOOP is retired (phase 5).
+- Free signing allows three apps. FlowState takes one free slot and WHOOP stays installed while
+  FlowState is tested.
 - Capabilities: HealthKit (read and write, background delivery). No App Groups, extensions,
   push notifications or iCloud.
 - Candidate IPAs go to `../final-ipas/flowstate/testing/` (its README owns promotion). Installed
@@ -67,7 +66,7 @@ gets no HealthKit.
 5. Tap the write test: it saves a 70 kg weight, reads it back and deletes it.
 6. Re-sign it from Impactor before the seven days run out. Afterwards, First launch keeps its
    date and the Background wakes count has risen.
-7. Check AkshatOS and WHOOP still open; re-sign them in Sideloadly if a certificate was revoked.
+7. Check WHOOP still opens; re-sign it in Sideloadly if a certificate was revoked.
 
 If Signing shows HealthKit not granted, or the access request fails, the free route does not
 work; phase 1's fallback applies (todo.md).
