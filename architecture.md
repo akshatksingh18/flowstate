@@ -289,7 +289,7 @@ Accepted from the flow mockups, around the accepted session page.
   plates and logs the set. The screen stays on; changes apply to the stored session. An
   exercise's ••• shows its history.
 - **Rest:** a bottom strip counts down the split's rest (2:30 unless set) after each set, with −15 s,
-  +15 s and Skip; a notification marks its end.
+  +15 s and Skip; an alert marks its end.
 - **Adding an exercise:** one form, past exercises above it; loads compare only within the same
   name, load type and setup.
 - **The split:** workouts in rotation order, each a page of exercises (drag, swipe to remove)
