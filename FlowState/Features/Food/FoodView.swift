@@ -349,6 +349,7 @@ struct FoodView: View {
         }
         .chartYAxis(.hidden)
         .frame(height: 120)
+        .dynamicTypeSize(...TextSize.largestInCharts)
         .accessibilityLabel("Calories each day this week against the goal")
     }
 }

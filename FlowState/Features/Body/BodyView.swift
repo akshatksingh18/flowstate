@@ -196,6 +196,7 @@ struct BodyView: View {
         }
         .chartYAxis { valueAxis() }
         .frame(height: 170)
+        .dynamicTypeSize(...TextSize.largestInCharts)
     }
 
     private func weeklyChart(_ model: BodyModel) -> some View {
@@ -216,6 +217,7 @@ struct BodyView: View {
         }
         .chartYAxis { valueAxis() }
         .frame(height: 110)
+        .dynamicTypeSize(...TextSize.largestInCharts)
     }
 
     private func measurements(_ model: BodyModel) -> some View {

@@ -61,7 +61,7 @@ struct UsualChart: View {
         ))
         .sensoryFeedback(.selection, trigger: selected)
         .frame(height: height)
-        .dynamicTypeSize(...DynamicTypeSize.large)
+        .dynamicTypeSize(...TextSize.largestInCharts)
     }
 
     /// Every value on a short chart; on a long one only the days that stand alone.
@@ -113,8 +113,10 @@ struct ChartHeadline: View {
             Text(label).font(Theme.font(12.5)).foregroundStyle(Theme.text2)
             SideBySide(alignment: .firstTextBaseline, spacing: 5) {
                 if let value {
-                    Text(value).font(Theme.number(26, weight: .bold))
-                    if !unit.isEmpty { Text(unit).font(Theme.font(13)).foregroundStyle(Theme.text2) }
+                    HStack(alignment: .firstTextBaseline, spacing: 5) {
+                        Text(value).font(Theme.number(26, weight: .bold))
+                        if !unit.isEmpty { Text(unit).font(Theme.font(13)).foregroundStyle(Theme.text2) }
+                    }
                     if let words { Text(words).font(Theme.font(13)).foregroundStyle(Theme.text2).lineLimit(1).minimumScaleFactor(0.8) }
                 } else {
                     Text("No reading this day").font(Theme.font(15)).foregroundStyle(Theme.text2).frame(minHeight: 31)

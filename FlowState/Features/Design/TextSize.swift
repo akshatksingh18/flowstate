@@ -9,6 +9,8 @@ enum TextSize {
     ]
     /// The largest setting the pages lay out for, about twice the standard size.
     static let largest = DynamicTypeSize.accessibility2
+    /// Charts keep their labels at the standard size, so dates and values never run together.
+    static let largestInCharts = DynamicTypeSize.large
     /// The largest setting for tables and rows of rings, which can't stack.
     static let largestInTables = DynamicTypeSize.xxxLarge
 

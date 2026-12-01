@@ -383,7 +383,7 @@ struct LiftSessionView: View {
         } label: {
             HStack(spacing: 8) {
                 Text("\(index + 1)").frame(width: column.number, alignment: .leading)
-                Text(lastText(last, index: index, mode: exercise.loadMode)).foregroundStyle(Theme.text2).lineLimit(1).minimumScaleFactor(0.6)
+                Text(lastText(last, index: index, mode: exercise.loadMode)).foregroundStyle(Theme.text2).lineLimit(1).minimumScaleFactor(0.6).padding(.trailing, 6)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(LiftText.load(set.load)).frame(width: column.load, alignment: .leading)
                 Text("\(set.reps)").frame(width: column.reps, alignment: .leading)
@@ -405,7 +405,7 @@ struct LiftSessionView: View {
         let index = exercise.sets.count
         return HStack(spacing: 8) {
             Text("\(index + 1)").frame(width: column.number, alignment: .leading)
-            Text(lastText(last, index: index, mode: exercise.loadMode)).font(Theme.number(15, weight: .regular)).foregroundStyle(Theme.text2).lineLimit(1).minimumScaleFactor(0.6)
+            Text(lastText(last, index: index, mode: exercise.loadMode)).font(Theme.number(15, weight: .regular)).foregroundStyle(Theme.text2).lineLimit(1).minimumScaleFactor(0.6).padding(.trailing, 6)
                 .frame(maxWidth: .infinity, alignment: .leading)
             TextField("Load", text: Binding(get: { loadText[id] ?? "" }, set: { loadText[id] = $0 }),
                       prompt: Text(suggestion.map { LiftText.load($0.load) } ?? exercise.unit.rawValue))

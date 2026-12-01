@@ -114,8 +114,9 @@ accepted mockup ideas.
 - [x] 0.17.0 (build 26): Workouts by week with the last seven days, numbered zones, Body's heading,
   goal weight and folded measurements, How this works ([design.md](design.md#workouts)) (commit
   `3fe6574`, run `46603315874`, 311 tests green, artifact `flowstate-ipa-46`, shots reviewed).
-- [ ] 0.18.0 (build 27): text follows the phone's text size, rows stack at large sizes
-  ([design.md](design.md)). Waits on a green run and its shots.
+- [ ] 0.18.1 (build 28): text follows the phone's text size, rows stack at large sizes
+  ([design.md](design.md)). Build 27 (commit `42019c4`, run `46608006624`, 313 tests) is green; 28 fixes
+  its large-size chart dates, headline units and lift table gap. Waits on a green run and its shots.
 - [x] Workouts in 0.6.0 (Train tab): this week's and earlier workouts with strain, each one's
   route line, stats, km splits, heart-rate zones and fastest 5 km; bests (5 km, longest run,
   runs this month) and pace at the same heart rate ([architecture.md](architecture.md#workouts))

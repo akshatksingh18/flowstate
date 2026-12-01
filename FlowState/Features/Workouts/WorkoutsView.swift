@@ -154,6 +154,7 @@ struct WorkoutsView: View {
                 }
             }
             .frame(height: 130)
+            .dynamicTypeSize(...TextSize.largestInCharts)
         }
     }
 }

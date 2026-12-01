@@ -129,6 +129,7 @@ struct SleepView: View {
             }
         }
         .frame(height: 80)
+        .dynamicTypeSize(...TextSize.largestInCharts)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Bedtimes of recent nights")
     }

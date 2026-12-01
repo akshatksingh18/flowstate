@@ -36,6 +36,7 @@ struct DailyBarChart: View {
         }
         .chartYAxis { valueAxis() }
         .frame(height: 120)
+        .dynamicTypeSize(...TextSize.largestInCharts)
     }
 }
 
