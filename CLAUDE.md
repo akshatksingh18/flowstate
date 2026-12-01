@@ -43,6 +43,8 @@ granted). The phase 1 gate waits on the Watch (todo.md).
   evidence, signing limits and what not to build. Not accepted scope.
 - `research/ui.md` — read before proposing or mocking a screen change: measured gaps, how other apps
   do it, ranked fixes. Not accepted scope.
+- `mockups/next-features.html` — options for reminders, reps left, sets per muscle, learned calories and
+  the cut check; delete once the picks are built.
 - `mockups/phase3.html` — open in a browser to compare the phase 3 page mockups (synthetic data,
   switchable options); read before designing screens.
 - `README.md` — public overview.

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlowState next features</title>
+<style>
+:root { --page:#000; --surface:#111214; --high:#18191C; --text:#F5F5F5; --text2:#A0A3A8; --line:rgba(255,255,255,.09);
+  --track:#25272B; --edge:rgba(255,255,255,.07); --accent:#2EE59D; --strain:#FF6B3D; --sleep:#7B93FF; --body:#D9B88F; --heart:#FF7AB6;
+  --z1:#6B788C; --z2:#57A9CC; --z3:#E8C24A; --z4:#FF8C42; --z5:#FF4D5E; }
+* { box-sizing:border-box; }
+body { margin:0; background:#0b0c0e; color:var(--text); font:15px/1.4 -apple-system, "SF Pro Text", "Segoe UI", system-ui, sans-serif; }
+header { position:sticky; top:0; z-index:9; background:#0b0c0eee; border-bottom:1px solid var(--line); padding:12px 16px; }
+h1 { font-size:18px; margin:0 0 2px; }
+header p { margin:0 0 10px; color:var(--text2); font-size:13px; max-width:76ch; }
+.sets { display:flex; flex-wrap:wrap; gap:8px 18px; }
+.set { display:flex; align-items:center; gap:6px; font-size:13px; flex-wrap:wrap; }
+.set > span { color:var(--text2); }
+.seg { display:flex; background:var(--track); border-radius:10px; padding:2px; }
+.seg button { border:0; background:none; color:var(--text); font:inherit; padding:6px 10px; border-radius:8px; cursor:pointer; }
+.seg button[aria-pressed=true] { background:#4a4d54; }
+main { display:flex; flex-wrap:wrap; gap:28px; padding:20px 16px 60px; justify-content:center; }
+figure { margin:0; width:min(375px, 100%); }
+figcaption { font-size:13px; color:var(--text2); margin-bottom:8px; min-height:78px; }
+figcaption b { color:var(--text); display:block; font-size:15px; }
+.phone { position:relative; height:790px; border-radius:44px; border:1px solid #333; overflow:hidden; background:
+  radial-gradient(120% 55% at 0 0, rgba(46,229,157,.40), transparent 62%),
+  radial-gradient(90% 45% at 100% 30%, rgba(123,147,255,.36), transparent 66%),
+  radial-gradient(100% 40% at 10% 70%, rgba(123,147,255,.22), transparent 70%),
+  radial-gradient(100% 40% at 100% 95%, rgba(46,229,157,.26), transparent 70%), #000; }
+.scroll { position:absolute; inset:0; overflow:auto; padding:56px 16px 110px; scrollbar-width:none; }
+.scroll::-webkit-scrollbar { display:none; }
+.mono { font-family:ui-monospace, "SF Mono", Consolas, monospace; font-variant-numeric:tabular-nums; font-weight:600; }
+h2 { font:700 30px ui-monospace, "SF Mono", Consolas, monospace; margin:0; display:flex; justify-content:space-between; align-items:center; }
+h2 small { font:600 15px -apple-system, "Segoe UI", sans-serif; background:var(--high); padding:9px 14px; border-radius:99px; }
+.panel { background:var(--surface); border:1px solid var(--edge); border-radius:26px; padding:16px; margin-top:18px; }
+.panel.flush { padding:4px 16px; }
+.ttl { display:flex; justify-content:space-between; align-items:baseline; font-size:15px; font-weight:600; margin:22px 4px -10px; }
+.ttl span { font-size:13px; color:var(--text2); font-weight:400; }
+.foot { font-size:12.5px; color:var(--text2); margin:8px 14px 0; }
+.row { display:flex; align-items:center; gap:12px; min-height:56px; border-top:1px solid var(--line); width:100%; background:none; border-left:0; border-right:0; border-bottom:0; color:inherit; font:inherit; text-align:left; padding:8px 0; }
+.row:first-child { border-top:0; }
+.row .l { flex:1; } .row .s { display:block; font-size:12.5px; color:var(--text2); }
+.row .u { font-size:12px; color:var(--text2); font-weight:400; }
+button.row { cursor:pointer; }
+.chev { color:var(--text2); font-size:15px; }
+.ico { width:36px; height:36px; border-radius:99px; background:rgba(255,107,61,.15); color:var(--strain); display:grid; place-items:center; flex:none; }
+.big { font-size:44px; line-height:1.1; } .big small { font-size:16px; color:var(--text2); font-weight:400; }
+.say { font-size:17px; font-weight:600; margin:6px 0 0; } .dim { color:var(--text2); font-size:13.5px; margin:4px 0 0; }
+.btn { display:flex; align-items:center; justify-content:center; min-height:48px; border-radius:99px; background:rgba(46,229,157,.14); color:var(--accent); font-weight:600; width:100%; border:0; font:600 15px inherit; font-family:inherit; margin-top:14px; }
+.btn.solid { background:var(--accent); color:#000; }
+.bar { height:6px; border-radius:9px; background:var(--track); overflow:hidden; } .bar i { display:block; height:100%; border-radius:9px; }
+.phone .seg { margin-top:12px; } .phone .seg button { flex:1; font-size:13px; min-height:36px; }
+.tabs { position:absolute; left:16px; right:16px; bottom:22px; display:flex; padding:6px; border-radius:99px; background:rgba(60,62,70,.55); backdrop-filter:blur(22px) saturate(1.6); border:1px solid rgba(255,255,255,.18); }
+.tabs div { flex:1; text-align:center; font-size:11px; color:var(--text2); padding:14px 0; border-radius:99px; }
+.tabs .on { background:rgba(255,255,255,.13); color:var(--accent); font-weight:600; }
+.shade { position:absolute; inset:0; background:#0009; z-index:3; }
+.sheet { position:absolute; inset:auto 0 0 0; max-height:82%; overflow:auto; background:#1a1b1f; border-radius:30px 30px 0 0; padding:18px 16px 34px; z-index:4; box-shadow:0 -20px 60px #000; }
+.sheet h3 { margin:0 0 4px; font-size:20px; display:flex; justify-content:space-between; align-items:center; }
+.sheet h3 button, .x { border:0; background:var(--track); color:var(--text); border-radius:99px; min-height:40px; padding:0 16px; font:600 14px inherit; font-family:inherit; cursor:pointer; }
+.sheet .panel { background:#232429; } .sheet p { color:var(--text2); font-size:14px; margin:8px 2px; }
+.link { border:0; background:none; color:var(--accent); font:600 15px inherit; font-family:inherit; padding:14px 4px; cursor:pointer; }
+.notes { max-width:900px; margin:0 auto; padding:0 16px 60px; color:var(--text2); font-size:14px; } .notes b { color:var(--text); }
+button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+svg { display:block; }
+.set5 { display:grid; gap:8px; align-items:center; min-height:46px; border-top:1px solid var(--line); font-size:15px; }
+.set5.h { font-size:12px; color:var(--text2); border:0; min-height:36px; } .set5 .q { color:var(--text2); }
+.set5.next { background:rgba(46,229,157,.14); margin:0 -16px; padding:0 16px; font-size:19px; }
+.tick { color:var(--accent); text-align:center; }
+.chips { display:flex; gap:6px; margin-top:10px; } .chips button { flex:1; min-height:46px; border:0; border-radius:14px; background:var(--track); color:var(--text); font:600 16px inherit; font-family:inherit; cursor:pointer; }
+.chips button[aria-pressed=true] { background:var(--accent); color:#000; } .chips small { display:block; font-size:10px; font-weight:400; opacity:.8; }
+.note { display:flex; gap:12px; align-items:center; background:rgba(232,194,74,.12); border:1px solid rgba(232,194,74,.35); border-radius:22px; padding:14px 16px; margin-top:18px; width:100%; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.note i { color:#E8C24A; font-style:normal; font-size:20px; } .note .s { display:block; font-size:12.5px; color:var(--text2); }
+.muscle { display:grid; grid-template-columns:86px 1fr 64px; gap:10px; align-items:center; min-height:44px; font-size:14px; } .muscle .bar { height:10px; position:relative; overflow:visible; }
+.muscle .bar u { position:absolute; top:-4px; width:2px; height:18px; background:#fff; } .muscle .mono { text-align:right; font-size:13px; }
+.push { position:absolute; left:12px; right:12px; top:52px; background:rgba(52,54,60,.96); border-radius:22px; padding:12px 14px; z-index:4; font-size:14px; box-shadow:0 14px 40px #000; } .push b { display:block; } .push span { color:#c9ccd1; }
+.rings { display:flex; justify-content:space-around; text-align:center; font-size:13px; } .rings b { display:grid; place-items:center; width:78px; height:78px; border-radius:99px; border:8px solid; font:600 20px ui-monospace, Consolas, monospace; margin:0 auto 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>FlowState: the next small features</h1>
+  <p>Made-up data. Switch an option and the pages follow. "Now" is the app today. Numbered buttons and the yellow row can be tapped.</p>
+  <div class="sets" id="sets"></div>
+</header>
+<main id="main"></main>
+<div class="notes">
+  <p><b>Suggested: A everywhere.</b> Each one is separate: pick A, B or Now per line.</p>
+  <p><b>Reminders.</b> Your records live on one phone and the install lasts 7 days. The app asks for notifications once, when you first open this.</p>
+  <p><b>Reps left.</b> Optional: skip it and nothing changes. It ends a set one tap after logging, so it never slows the log. The aim line uses your own rep range per exercise: reach the top on every set, then add weight.</p>
+  <p><b>Sets per muscle.</b> You say which muscles an exercise works when you add it; FlowState guesses for common names. A helper muscle counts as half a set. Warm-up sets can be marked and are left out. The white mark is your usual week, not a target.</p>
+  <p><b>What you burn, learned.</b> From your food log and your weight over 28 days, with a range, beside the formula. Shown after 21 days with most days logged. It never changes your goal.</p>
+  <p><b>Cut check.</b> A cut that loses weight too fast, or runs low on protein, costs muscle. A says so only when it happens, and says nothing the rest of the time.</p>
+</div>
+<script>
+const opts = {
+  safe: ['Reminders', { A:'A row and notification', B:'B notification only', N:'Now' }, 'A'],
+  set: ['Reps left', { A:'A asked under rest', B:'B column in the table', N:'Now' }, 'A'],
+  mus: ['Sets per muscle', { A:'A bars against usual', B:'B plain numbers', N:'Now' }, 'A'],
+  burn: ['Calories you burn', { A:'A learned first', B:'B one more row', N:'Now' }, 'A'],
+  cut: ['Cut check', { A:'A only when off', B:'B always shown', N:'Now' }, 'A'],
+};
+const st = Object.fromEntries(Object.entries(opts).map(([k, o]) => [k, o[2]]));
+let left = null, open = null;
+const row = (l, s, v) => `<div class="row"><span class="l">${l}${s ? `<span class="s">${s}</span>` : ''}</span><span class="mono">${v}</span></div>`;
+const ttl = (t, n = '') => `<div class="ttl">${t}<span>${n}</span></div>`;
+const lead = (a, b) => `<div style="font-size:19px;font-weight:650;margin:18px 2px 2px">${a}</div><p class="dim" style="margin:0 2px">${b}</p>`;
+function today() {
+  const n = st.safe === 'A' ? `<button class="note" data-open="backup"><i aria-hidden="true">!</i><span style="flex:1">Back up your records<span class="s">Last backup 15 days ago</span></span><span class="chev">›</span></button>` : '';
+  return `<h2>Today</h2>${lead('Good training day. 1,325 kcal and 64 g protein left.', 'Run is done. Strain 9.7 so far.')}${n}<div class="panel rings"><div><b style="border-color:var(--accent)">64</b>Recovery</div><div><b style="border-color:var(--strain)">9.7</b>Strain</div><div><b style="border-color:var(--sleep)">85</b>Sleep</div></div>${ttl('Food')}<div class="panel"><div class="say" style="margin:0">1,325 kcal and 64 g protein left</div><div class="bar" style="margin:14px 0 8px"><i style="width:42%;background:#4FC3F7"></i></div><button class="btn">+ Log food</button></div>`;
+}
+function session() {
+  const B = st.set === 'B', A = st.set === 'A', cols = (t) => `style="grid-template-columns:24px 1fr 52px 40px ${B ? '40px ' : ''}40px"${t || ''}`;
+  const line = (i, last, w, r, l, done) => `<div class="set5${done ? '' : ' next'}" ${cols()}><span>${i}</span><span class="q mono" style="font-weight:400;font-size:14px">${last}</span><span class="mono">${w}</span><span class="mono">${r}</span>${B ? `<span class="mono">${l}</span>` : ''}<span class="tick">${done ? '✓' : '◎'}</span></div>`;
+  const sub = A ? ['2 left', '1 left'] : ['', ''];
+  const warm = st.set === 'N' ? '' : `<div class="set5" ${cols()}><span class="q">W</span><span class="q mono" style="font-weight:400;font-size:14px">45 × 10</span><span class="mono q">45</span><span class="mono q">10</span>${B ? '<span></span>' : ''}<span class="tick">✓</span></div>`;
+  const aim = st.set === 'N' ? 'Rest 2 min 30 s after each set. Set 3 last time: 82.5 × 7.' : 'Aim: 8 to 10 reps. When every set reaches 10, go up to 90 lb.';
+  const ask = A ? `<div class="panel" style="margin-top:12px;position:sticky;bottom:-22px;z-index:2;box-shadow:0 -10px 30px #000"><div style="display:flex;justify-content:space-between;align-items:center"><span><span class="dim">Rest</span><br><span class="mono" style="font-size:24px">1:04</span></span><button class="x">Skip</button></div><div class="dim" style="margin-top:12px">Set 2: how many more reps could you have done?</div><div class="chips" role="group" aria-label="Reps left">${['0', '1', '2', '3', '4+'].map((v) => `<button data-left="${v}" aria-pressed="${left === v}">${v}${v === '0' ? '<small>none</small>' : v === '4+' ? '<small>easy</small>' : '<small>more</small>'}</button>`).join('')}</div></div>`
+    : `<div class="panel" style="margin-top:12px"><span class="dim">Rest</span><br><span class="mono" style="font-size:24px">1:04</span></div>`;
+  return `<h2>Lifts</h2><div class="panel"><div class="say" style="margin:0">Push · 9 min</div><p class="dim">2 of 12 sets</p></div>${ttl('Bench press', 'plates per side')}<div class="panel" style="padding:4px 16px"><div class="set5 h" ${cols()}><span>Set</span><span>Last time</span><span>lb</span><span>Reps</span>${B ? '<span>Left</span>' : ''}<span></span></div>${warm}${line(1, '82.5 × 8', 85, 8, 2, true)}${line(2, '82.5 × 8', 85, 8, left || '–', true)}${line(3, '82.5 × 7', 85, 8, '–', false)}<button class="row" style="color:var(--accent);min-height:48px">+ Add set</button></div><p class="foot">${aim}${A && left ? ` Set 2: ${left} left.` : ''}</p>${ask}`;
+}
+const mus = [['Chest', 9, 8], ['Back', 7, 9], ['Shoulders', 6.5, 6], ['Triceps', 5.5, 6], ['Biceps', 4, 5], ['Quads', 0, 6], ['Hamstrings', 0, 4]];
+function lifts() {
+  const m = st.mus === 'A' ? `${ttl('Sets per muscle', 'this week')}<div class="panel">${mus.map(([n, v, u]) => `<div class="muscle"><span>${n}</span><span class="bar"><i style="width:${v / 12 * 100}%;background:var(--strain)"></i><u style="left:${u / 12 * 100}%"></u></span><span class="mono">${v} <span class="u">/ ~${u}</span></span></div>`).join('')}</div><p class="foot">The white mark is your usual week. No leg sets yet this week.</p>`
+    : st.mus === 'B' ? `${ttl('Sets per muscle', 'this week')}<div class="panel flush">${mus.map(([n, v, u]) => row(n, `${u} in a usual week`, v)).join('')}</div>` : '';
+  const trend = st.mus === 'N' ? '' : `${ttl('Strength', '8 weeks, estimates')}<div class="panel flush">${row('Bench press', '+3% · 1-rep max about', '272 <span class="u">lb</span>')}${row('Row', 'Within 2%, no clear change', '164 <span class="u">lb</span>')}${row('Shoulder press', '+5% · 1-rep max about', '118 <span class="u">lb</span>')}</div>`;
+  return `<h2>Lifts</h2><div class="seg"><button aria-pressed="false">Workouts</button><button aria-pressed="true">Lifts</button></div>${ttl('Next session')}<div class="panel"><div class="say" style="margin:0">Pull</div><p class="dim">Last done Saturday · 4 exercises · about 38 min</p><button class="btn solid">Start</button></div>${m}${trend}${ttl('This week')}<div class="panel flush">${row('Sessions', 'Plan: Push, Pull', '1/2')}${row('Sets', '12 by this time last week', '12')}</div>`;
+}
+function food() {
+  const parts = row('At rest', '78.4 kg, 7-day average', '1,741') + row('Walking', '4.7 km outside runs', '185') + row('Running', '7.0 km run, with its climb', '561') + row('Digesting food', 'From food logged so far', '98');
+  const total = row('<b>Total</b>', 'An estimate; your goal stays 2,300', '2,585') + row("Apple's figure", 'To compare; not added in', '2,212');
+  const learned = row('<b>Learned from you</b>', '24 logged days and 26 weigh-ins', '2,380');
+  const A = st.burn === 'A' ? `${ttl('Calories you burn', 'kcal a day')}<div class="panel"><div class="mono big">2,380 <small>kcal</small></div><p class="dim" style="margin-top:0">Learned from your food log and weight, last 28 days</p><div class="say">Likely between 2,250 and 2,510.</div><p class="dim">At your goal of 2,300 expect about −0.1 kg a week.</p><button class="row" style="margin-top:12px" data-open="formula"><span class="l">Today by formula<span class="s">At rest, walking, running, digestion</span></span><span class="mono">2,585</span><span class="chev">${open === 'formula' ? '⌃' : '⌄'}</span></button>${open === 'formula' ? parts + total : ''}</div>`
+    : `${ttl('Calories you burn', 'kcal')}<div class="panel flush">${parts}${total}${st.burn === 'B' ? learned : ''}</div>`;
+  return `<h2>Food<small>Goal</small></h2>${ttl('Protein left for dinner')}<div class="panel flush">${row('Chicken bowl', 'Saved meal · 72 g protein', '558')}${row('Salmon and rice', 'Saved meal · 41 g protein', '608')}</div>${A}`;
+}
+function bodyPage() {
+  const A = st.cut === 'A', B = st.cut === 'B';
+  const off = A ? `<button class="note" data-open="cut"><i aria-hidden="true">!</i><span style="flex:1">Losing faster than 0.7% a week<span class="s">0.9% a week. Slower cuts kept more muscle in studies.</span></span><span class="chev">›</span></button>` : '';
+  const list = B ? `${ttl('Cut check', 'last 14 days')}<div class="panel flush">${row('Loss a week', 'Up to 0.7% keeps muscle best', '0.9%')}${row('Protein', '1.6 g per kg or more', '1.8 <span class="u">g/kg</span>')}${row('Fibre', '25 g a day or more', '27 <span class="u">g</span>')}</div>` : '';
+  return `<h2>Body<small>Goal</small></h2><div class="panel"><div class="mono big">78.4 <small>kg</small></div><p class="dim" style="margin-top:0">Your weight, averaged over 7 days</p><div class="say">Down 0.7 kg a week. Faster than your goal.</div><p class="dim">At this rate you reach 77 kg around Dec 15 (estimate).</p><button class="btn solid">Log weight</button></div>${off}${list}${ttl('Measurements', 'since Nov 2')}<div class="panel flush">${row('Waist at navel', '−0.6 in since Nov 2', '33.8 <span class="u">in</span>')}${row('Hips', '−0.3 in since Nov 2', '39.4 <span class="u">in</span>')}</div>`;
+}
+const sheets = {
+  backup: ['Back up your records', 'Opens the same export as Settings: a file with your password, saved to Files.<br><br><button class="btn solid">Back up now</button><button class="link">Remind me tomorrow</button>'],
+  cut: ['How this check works', 'Your 4-week trend against your weight. In a study of athletes on a cut, 0.7% a week gained lean mass and 1.4% did not. Small studies; your goal is yours to set.<br><br>It also speaks up when protein averages under 1.6 g per kg or fibre under 25 g over 14 logged days.'],
+};
+const captions = {
+  safe: ['Today: reminders', { A:'A yellow row when a backup is over 14 days old or the install ends tomorrow, plus one notification.', B:'Only a notification; nothing on Today.', N:'As it is now: both sit in Settings, quietly.' }],
+  set: ['A lift session', { A:'After a set, one optional tap in the rest strip. Warm-up sets and an aim line.', B:'A fifth column you can fill per set.', N:'As it is now: reps and load.' }],
+  mus: ['Lifts', { A:'Each muscle against your own usual week, then strength trends.', B:'The same as plain numbers.', N:'As it is now: sessions and sets only.' }],
+  burn: ['Food: calories you burn', { A:'What your own log says first, with a range; the formula folds under it.', B:'One row under the formula.', N:'As it is now: the formula only.' }],
+  cut: ['Body: cut check', { A:'One line, only when something is off.', B:'Three rows, always there during a cut.', N:'As it is now: pace against your own goal only.' }],
+};
+function render() {
+  const keep = [...document.querySelectorAll('.scroll')].map((s) => s.scrollTop);
+  document.getElementById('sets').innerHTML = Object.entries(opts).map(([k, [label, list]]) => `<div class="set"><span>${label}</span><div class="seg">${Object.entries(list).map(([v, n]) => `<button data-opt="${k}" data-v="${v}" aria-pressed="${st[k] === v}">${n}</button>`).join('')}</div></div>`).join('');
+  const page = { safe:[today(), 'Today'], set:[session(), 'Train'], mus:[lifts(), 'Train'], burn:[food(), 'Food'], cut:[bodyPage(), 'Body'] };
+  const shown = { backup:'safe', cut:'cut' };
+  const push = st.safe === 'N' ? '' : `<div class="push"><b>FlowState · 9:00</b><span>The install ends tomorrow. Refresh it with Impactor to keep the app opening.</span></div>`;
+  document.getElementById('main').innerHTML = Object.entries(page).map(([k, [html, tab]]) => `<figure id="${k}"><figcaption><b>${captions[k][0]}</b>${captions[k][1][st[k]]}</figcaption><div class="phone"><div class="scroll"${k === 'safe' && push ? ' style="padding-top:140px"' : ''}>${html}</div>${k === 'safe' ? push : ''}<div class="tabs">${['Today', 'Train', 'Food', 'Body', 'Trends'].map((t) => `<div class="${t === tab ? 'on' : ''}">${t}</div>`).join('')}</div>${shown[open] === k ? `<div class="shade"></div><div class="sheet"><h3>${sheets[open][0]}<button data-close>Done</button></h3><p>${sheets[open][1]}</p></div>` : ''}</div></figure>`).join('');
+  document.querySelectorAll('.scroll').forEach((s, i) => { s.scrollTop = keep[i] || 0; });
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.opt) { st[d.opt] = d.v; open = null; }
+  else if (d.open) open = open === d.open ? null : d.open;
+  else if (d.left) left = left === d.left ? null : d.left;
+  else if ('close' in d) open = null;
+  else return;
+  render();
+});
+render();
+</script>
+</body>
+</html>
