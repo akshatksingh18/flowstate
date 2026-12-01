@@ -6,13 +6,16 @@ import UIKit
 /// (or last time's); the other exercises' next sets stay a row with ✓. While a number is open, a bar
 /// above the keyboard steps it, names the plates and logs the set. The rest counts down in a strip at
 /// the bottom, asking how many more reps the set had in it (`RestStrip`). Tapping the next set's
-/// number makes it a warm-up, marked W; tapping a logged set corrects it. The screen stays on while
-/// the session is in view.
+/// number makes it a warm-up, marked W; tapping a logged set corrects it. The page scrolls to the set
+/// to do now, and the screen stays on while the session is in view.
 struct LiftSessionView: View {
     let data: ScreenData
     let workout: LiftWorkout
     let lifts: ScreenData.Lifts
     let onFinish: (LiftWorkout) -> Void
+
+    /// The open block's place in the list.
+    private static let nextSetID = "next-set"
 
     private enum Field: Hashable { case load(UUID), reps(UUID) }
 
@@ -53,6 +56,13 @@ struct LiftSessionView: View {
     var body: some View {
         let lasts = lastTimes()
         let current = current(lasts)
+        ScrollViewReader { proxy in
+            session(lasts, current: current)
+                .task(id: workout.lastActivity) { await showNextSet(proxy) }
+        }
+    }
+
+    private func session(_ lasts: [UUID: LiftExercise], current: UUID?) -> some View {
         List {
             Section {
                 headerRow(lasts)
@@ -260,6 +270,13 @@ struct LiftSessionView: View {
         Haptics.tick()
     }
 
+    /// Once the rest strip is up, scrolls just enough to show the set to do now.
+    private func showNextSet(_ proxy: ScrollViewProxy) async {
+        try? await Task.sleep(for: .seconds(0.5))
+        guard !Task.isCancelled, focus == nil, isCurrent else { return }
+        withAnimation { proxy.scrollTo(Self.nextSetID) }
+    }
+
     /// A demo launch of the session shows the rest strip, or the open keyboard's bar.
     private func showForDemo() async {
         guard let page = DemoMode.page, let first = workout.exercises.first else { return }
@@ -429,7 +446,8 @@ struct LiftSessionView: View {
             step: { isLoad, up in change(exercise, entered(exercise, suggestion: suggestion), isLoad: isLoad, up: up) },
             log: { log(exercise, last: last, suggestion: suggestion) }
         )
-        .listRowBackground(Theme.accent.opacity(0.14))
+        .listRowBackground(Theme.surface.overlay(Theme.accent.opacity(0.14)))
+        .id(Self.nextSetID)
     }
 
     private func nextRow(_ exercise: LiftExercise, last: LiftExercise?, suggestion: (load: Double, reps: Int)?) -> some View {

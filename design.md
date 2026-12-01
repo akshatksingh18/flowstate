@@ -51,7 +51,8 @@ Every one-tap save shows a short toast with Undo (`UndoToast`) and a vibration.
   the foods eaten together on 3 of the last 14 days, each at its middle amount, with its calories.
   Log food there opens on the usual foods, without the keyboard.
 - **Food:** a dinner idea has a +; an empty day can copy an earlier one, which is shown before it is copied.
-- **Next set:** a lift session's next set is a large block: load and reps, −1 and +1, one Log button.
+- **Next set:** a lift session's next set is a large block: load and reps, −1 and +1, one Log button; the page
+  scrolls to it after each set.
 - **Icon's long press:** Log usual meal, Log weight, Start (or Continue) the next session, Scan food. iOS keeps
   the items from the last time the app was open, so none names a day.
 - **Siri, Shortcuts, Action button:** log the usual meal (a card asks first, then offers Undo), log a weight

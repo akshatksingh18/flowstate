@@ -88,9 +88,7 @@ struct AutoBackupView: View {
             Rectangle().fill(Theme.line).frame(height: 1)
             SecureField("Again", text: $again).textContentType(.newPassword).frame(minHeight: 48)
         }
-        main(starting ? "Backing up…" : "Turn on and back up now") { start(folder) }
-            .disabled(wrong != nil || starting)
-            .opacity(wrong != nil || starting ? 0.5 : 1)
+        main(starting ? "Backing up…" : "Turn on and back up now", ready: wrong == nil && !starting) { start(folder) }
     }
 
     private func start(_ folder: AutoBackupFolder.Choice) {
@@ -116,13 +114,12 @@ struct AutoBackupView: View {
               flush: true) {
             RowView(item: RowItem("Goes to", sub: SettingsModel.autoBackupSub(state), value: state.place))
         }
-        main(backup.isRunning ? "Backing up…" : "Back up now") {
+        main(backup.isRunning ? "Backing up…" : "Back up now", ready: !backup.isRunning) {
             Task {
                 await backup.run(AppStore.container, always: true)
                 if backup.state?.failure == nil { Haptics.saved() } else { Haptics.refused() }
             }
         }
-        .disabled(backup.isRunning)
         link("Choose another folder", color: Theme.accent) { picking = true }
         link("Turn off", color: Theme.red) { turningOff = true }
     }
@@ -142,14 +139,16 @@ struct AutoBackupView: View {
         Text(text).font(Theme.font(14)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
     }
 
-    private func main(_ title: String, _ action: @escaping () -> Void) -> some View {
+    private func main(_ title: String, ready: Bool, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(Theme.font(16, weight: .semibold)).foregroundStyle(Color.black)
+            Text(title).font(Theme.font(16, weight: .semibold)).foregroundStyle(ready ? Color.black : Theme.text2)
+                .padding(.horizontal, 16)
                 .frame(maxWidth: .infinity, minHeight: 48)
-                .background(Capsule().fill(Theme.accent))
+                .background(Capsule().fill(ready ? Theme.accent : Theme.track))
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+        .disabled(!ready)
     }
 
     private func link(_ title: String, color: Color, _ action: @escaping () -> Void) -> some View {

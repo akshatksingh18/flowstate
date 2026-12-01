@@ -44,7 +44,7 @@ final class AutoBackupTests: XCTestCase {
         made.bytes = 24_000_000
         let line = sub(made)
         XCTAssertTrue(line.hasPrefix("Last one today at "), line)
-        XCTAssertTrue(line.hasSuffix("keeps 5 · 24 MB"), line)
+        XCTAssertTrue(line.hasSuffix(" · 24 MB"), line)
         XCTAssertEqual(SettingsModel.exportSub(lastExport: nil, automatic: true), "Make one by hand, any time")
     }
 

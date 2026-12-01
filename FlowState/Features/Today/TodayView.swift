@@ -179,7 +179,7 @@ struct TodayView: View {
                                       name: score.kind.rawValue)
                             Text(score.kind.rawValue).font(Theme.font(14, weight: .semibold))
                             Text(score.sub).font(Theme.font(11.5)).foregroundStyle(Theme.text2)
-                                .multilineTextAlignment(.center).lineLimit(2)
+                                .multilineTextAlignment(.center).lineLimit(3)
                         }
                         .frame(maxWidth: .infinity)
                         .contentShape(Rectangle())
