@@ -25,7 +25,8 @@ open, charts with your usual range, colour roles and Apple's tab bar; 0.17.0 (bu
 week, numbered zones, where weight is heading, and How this works on each page; 0.18.0 and 0.18.1 (builds 27 and 28) text that follows the
 phone's text size; 0.19.0 and 0.19.1 (builds 29 to 31) backup and install reminders, reps left, warm-ups and rep ranges, sets per
 muscle and strength, learned calories, and a check on a cut; 0.20.0 (build 32) one-tap meals, weight and
-sets, automatic backup, the icon's long press and Siri. Build 16 is installed (Impactor, HealthKit
+sets, automatic backup, the icon's long press and Siri; 0.21.0 (build 33) meals typed or said as one
+sentence, recipes and the fridge. Build 16 is installed (Impactor, HealthKit
 granted). The phase 1 gate waits on the Watch (todo.md).
 
 ## Files
@@ -49,8 +50,6 @@ granted). The phase 1 gate waits on the Watch (todo.md).
   do it, what guides new screens. Not accepted scope.
 - `mockups/phase3.html` — open in a browser to compare the phase 3 page mockups (synthetic data,
   switchable options); read before designing screens.
-- `mockups/meals-recipes.html` — typing a meal as one sentence, and recipes, awaiting Akshat's pick;
-  delete once built.
 - `README.md` — public overview.
 - `project.yml` — XcodeGen spec: targets, bundle ID, version, Info.plist keys. CI generates the
   Xcode project from it; never commit a generated `.xcodeproj`.

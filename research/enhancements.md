@@ -23,16 +23,14 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 | 14 | Time in daylight; mood | readable from Health, cheap | S | Watch |
 | 15 | iOS 27: Apple's RMSSD and zones | may replace our own beat-to-beat work | M | iOS 27, Xcode 27 |
 | 16 | Widgets, Live Activity rest timer | daily convenience | M–L | signing probe |
-| 19 | Type a meal as one sentence | several foods in one line, or spoken | M | Now |
 | 20 | Plan tomorrow's food, shopping list | the planning habit tied to weight loss | M–L | Now |
-| 21 | Recipes: cook once, log a portion | a pot has no barcode | M | Now |
 | 22 | Short session | a busy day becomes 25 minutes, not a miss | S–M | Now |
 | 23 | Week plan, runs sent to the Watch | one answer to "what today?" | L | partly Watch |
 | 24 | Reminders that log | log from the notification itself | S–M | Now |
 | 25 | Weights from a smart scale | no typing | S | a scale that writes to Health |
 | 26 | Keep-it-off mode | the months after a cut | S–M | after a cut |
 
-Recommended first: 19 and 21, then 20.
+Recommended first: 20.
 
 ## Now: no Watch needed
 
@@ -44,7 +42,7 @@ Recommended first: 19 and 21, then 20.
   ([10.3389/fspor.2024.1429789](https://doi.org/10.3389/fspor.2024.1429789)), so small lifts can
   default below 150 s.
 
-**5. Food entry.** Barcode, My foods and saved meals exist; generic foods need typing.
+**5. Food entry.** Barcode, My foods, saved meals and typed meals exist; a generic food needs typing once.
 
 - Bundled USDA search: public domain (CC0), offline, no new request. Foundation Foods is ~6.5 MB of
   JSON; SR Legacy covers more but ended in 2018
@@ -52,16 +50,9 @@ Recommended first: 19 and 21, then 20.
 - Nutrition-label scan with Vision's `RecognizeDocumentsRequest`, on the phone; each number is
   confirmed before saving.
 
-**19. Sentence entry.** "2 eggs, 200 g yogurt, toast" matched by plain code to the user's own foods; each match
-is shown before saving and an unknown name asks. The keyboard's microphone makes it voice. No model,
-no network. Better with item 5's USDA list.
-
 **20. Plan tomorrow's food.** Planned entries stay apart from eaten ones until one tap; the day shows what is
 left. More meal planning went with more weight loss over 40 weeks, n=139, observational; average
 exercise planning did not ([10.1093/abm/kaaa021](https://doi.org/10.1093/abm/kaaa021)).
-
-**21. Recipes.** Ingredients plus a total cooked weight or portion count; log grams or portions. Saved meals
-only repeat fixed amounts.
 
 **22. Short session.** Pick 20, 30 or 40 minutes: first exercises, fewer sets, the rest not marked missed. A
 third of the volume kept strength and size for 16 weeks in younger adults

@@ -192,7 +192,8 @@ final class RecipeTests: XCTestCase {
 
     @MainActor
     func testWhatCannotBeSaved() throws {
-        let log = RecipeLog(context: try Persistence.makeContainer(inMemory: true).mainContext)
+        let container = try Persistence.makeContainer(inMemory: true)
+        let log = RecipeLog(context: container.mainContext)
         var unnamed = chili()
         unnamed.name = "  "
         XCTAssertThrowsError(try log.save(unnamed)) { XCTAssertEqual($0 as? FoodLog.Failure, .emptyName) }

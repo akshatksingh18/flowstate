@@ -76,6 +76,8 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Foods, diary entries, saved meals, goals, nutrient totals | `Food/FoodModels.swift`, `Nutrients.swift`, `FoodLog.swift` |
 | Food form numbers, blank-means-unknown nutrients, the macro check; the add-food list | `Food/FoodForm.swift`, `FoodPicker.swift` |
 | The usual meal | `Food/UsualMeal.swift` |
+| A meal as one sentence: its words and amounts, which foods they mean, your own words for a food | `Food/` (`MealWords`, `MealSentence`; `FoodWord`) |
+| A recipe, its pot and saving it | `Food/Recipe.swift`, `RecipeLog.swift` |
 | Barcode lookup and its plausibility gates | `Food/OpenFoodFacts.swift` |
 | The weekly calorie bank | `Food/CalorieBank.swift` |
 | A stretch of days' totals, and which look whole | `Food/FoodDays.swift` |
@@ -94,17 +96,19 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | One workout's distance, heart-rate and route samples, read when its page opens | `Health/WorkoutDetailReader.swift` |
 | Owned data the screens read (preferences, food diary and bank, weight, body tracking, Trends' inputs); the week's first day, sleep target, bank spread, units, the Health write switches; export and restore from Settings | `App/ScreenData.swift`, `Store/Preferences.swift`, `Store/Units.swift` |
 | One-tap saves and their undo, Today's inputs | `App/ScreenDataTaps.swift` |
+| Logging a sentence, recipes and the fridge's data | `App/ScreenDataMeals.swift`, `Food/SentenceLog.swift` |
 | The icon's long press | `Shortcuts/` (`QuickAction` its items, `QuickActionItems` iOS's side, `LaunchRequest` what it opens) |
-| Siri and Shortcuts: what each does, what it says, its card | `Shortcuts/` (`LogUsualMealIntent`, `DailyIntents`, `FlowShortcuts`; `ShortcutWords`; `MealCard`) |
+| Siri and Shortcuts: what each does, what it says, its card | `Shortcuts/` (`LogUsualMealIntent`, `LogFoodIntent`, `DailyIntents`, `FlowShortcuts`; `ShortcutWords`; `MealCard`) |
 | Colours, type, panels, rings, meters, charts, number and time wording, vibrations | `Features/Design/` (`Theme`, `Tone`, `Panel`, `Ring`, `Charts`, `Format`, `Haptics`) |
 | What each page's explanation says, and the line and sheet that show it; a note that opens something | `Features/Design/` (`HowItWorks`, `HowLink`; `NoteRow`) |
-| The toast with Undo, a row with +, a − or + button | `Features/Design/` (`UndoToast`, `AddRow`, `StepButton`) |
+| The toast with Undo, a row with +, a − or + button, chips that wrap | `Features/Design/` (`UndoToast`, `AddRow`, `StepButton`, `ChipRow`) |
 | Text that follows the phone's text size, and rows that stack at large sizes | `Features/Design/TextSize.swift` |
 | The day control and its month; the usual range and the chart that shows it | `Features/Design/` (`DayControl`, `MonthGrid`; `UsualRange`, `UsualChart`) |
 | Tabs, the lift session above the tab bar, which page a tab tap shows | `Features/Root/` (`RootView`, `AppTab`, `SessionAccessory`, `TabPages`) |
 | A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Recovery, Strain, Sleep with `SleepTimeline`, Food, Body, Trends; Train holds the Workouts/Lifts switch, `TrainView`, and Workouts with its detail page and `RecentWorkouts`, the last seven days) |
 | Today: its sentence, what is next and done, food in one line, the week line and page | `Features/Today/` (`TodaySentence`, `TodayNext`, `FoodHeadline`, `FuelLine`, `WeekLine`, `WeekView`, `StreaksModel`), the morning weight (`MorningWeightPanel`) |
-| The add-food sheets, the goal, copying a meal or a day (`CopyDayView`), the barcode camera, the calories burned (`CaloriesBurnedPanel`) | `Features/Food/` |
+| The add-food sheets, the goal, copying a meal or a day (`CopyDayView`), the barcode camera, the calories burned (`CaloriesBurnedPanel`), an amount with its picks (`AmountField`) | `Features/Food/` |
+| A typed meal's words, rows and one food's sheet; a recipe's words, editor, portions and pot, the fridge panel | `Features/Food/` (`MealSentenceModel`, `MealSentenceRows`, `MealItemView`; `RecipeModel`, `RecipeEditorView`, `RecipePortionView`, `RecipeSheet`, `FridgePanel`) |
 | The lift screens, their wording (`LiftText`) and the rest alert (`RestAlerts`); the session's next set (`NextSetBlock`) and bottom strip (`RestStrip`), an exercise's rep range and muscles (`ExerciseAimFields`), the muscle and strength lists (`StrengthSections`) | `Features/Lifts/` |
 | Where weight is heading, in words | `Features/Body/BodyHeading.swift` |
 | The Body sheets and pages: weigh-in, the weigh-in list, tape, the body goal, the progress camera and its capture session, comparing photos, photo thumbnails | `Features/Body/` (`WeighInView`, `WeighInsView`, `MeasurementsView`, `BodyGoalView`, `ProgressCameraView`, `PhotoCamera`, `PhotoCompareView`, `PhotoThumbnail`) |
@@ -211,6 +215,16 @@ The formulas, their sources and the learned and cut rules are in [scores.md](sco
   meal, elsewhere the time of day picks. A name opens its amount. New foods need a name and
   calories; blanks stay unknown, not zero. A meal's ••• copies an earlier day's, saves, edits or
   deletes it. A new goal starts today, its 4/4/9 macro energy checked against its calories.
+- **A meal as one sentence** ("2 eggs, 80 g oats, toast"): the search field, or Siri's Log food, reads it
+  with plain code against your own foods and saved meals, on the phone. An amount left out is last
+  time's, else one serving, and says so. A word that matches no food, or several, stays a question and
+  blocks logging; the food picked for it is remembered (`FoodWord`). "for breakfast" names the meal.
+- **Recipes**: ingredients keep their nutrients from when they were added; a nutrient missing from one
+  stays unknown for the dish. Weighed with the pot it is a food per 100 g, else per portion. Cooking
+  again keeps ingredients and the pot's weight. Portions logged before an edit keep their numbers.
+- **The fridge** on the Food page: each pot cooked in the last 4 days with portions left, counted from
+  what was logged since. + logs one, Someone ate one takes one off unlogged, Finished ends the pot; its
+  name opens the portions, the recipe and Cook it again.
 
 ## Lifts
 

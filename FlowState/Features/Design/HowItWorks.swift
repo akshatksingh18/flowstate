@@ -70,6 +70,8 @@ extension HowItWorks {
             Part(title: "This week's calories", text: "Eat under your goal and the rest is saved for later in the week, \(saved). Your daily goal stays the same, and days with nothing logged don't count."),
             Part(title: "Calories you burn", text: "What you ate on average, plus or minus what your weight trend gained or lost, over the last \(LearnedMaintenance.windowDays) days. It shows after \(LearnedMaintenance.minimumDays) days with most of them logged, and counts in your log's own calories. The likely range holds about four times in five. It never changes your goal."),
             Part(title: "By formula", text: "An estimate: your body at rest from your weight, height, age and sex, then walking, running with its climb, and digesting what you logged. Lifting and other workouts aren't in it."),
+            Part(title: "Typed meals", text: "Only your own foods and saved meals are used, and nothing leaves your phone. An amount you leave out is last time's, or one serving. A food you pick for a word is remembered."),
+            Part(title: "Recipes", text: "The ingredients' numbers, divided by the cooked weight or the portions. Water lost in cooking is counted only if you weigh the pot. If one ingredient has no value for a nutrient, the dish has none either."),
             Part(title: "Protein left for dinner", text: "Saved meals that get you close to your protein goal and fit the calories left. It shows until you log dinner."),
         ])
     }

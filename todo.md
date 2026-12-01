@@ -124,6 +124,9 @@ accepted mockup ideas.
 - [x] 0.20.0 (build 32): the usual meal, morning weight, copied day, dinner +, next set block, automatic
   backup, icon long press, Siri and Shortcuts ([design.md](design.md#one-tap)); `404b846`, run `46687449473` green, 368 tests,
   `flowstate-ipa-55`, shots reviewed at both text sizes.
+- [ ] 0.21.0 (build 33): meals as one sentence, recipes, the fridge, Siri's Log food
+  ([architecture.md](architecture.md#food)); CI and shots.
+- [ ] On the phone: dictating a meal, and Siri's Log food with a known and an unknown food.
 - [ ] On the phone: automatic backup's folder still works after a relaunch and a re-install; the icon's
   long press; each Siri phrase, and the usual meal from the Action button, under free signing.
 - [ ] On the phone: a reminder's notification at 9:00, and its permission question.
