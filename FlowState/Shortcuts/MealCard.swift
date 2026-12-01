@@ -54,7 +54,7 @@ struct MealCard: View {
                 Text(line.amount).font(Theme.font(12.5)).foregroundStyle(.secondary)
             }
             Spacer(minLength: 8)
-            Text(line.energy).font(Theme.number(14))
+            Text(line.energy).font(Theme.font(14)).monospacedDigit()
         }
         .accessibilityElement(children: .combine)
     }

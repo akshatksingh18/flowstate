@@ -8,6 +8,8 @@ struct MealSentenceRows: View {
     /// Opens a row to change its amount or food; nil when rows don't open.
     var open: ((MealSentence.Item) -> Void)?
     let pick: (MealSentence.Item, Food) -> Void
+    /// Picks from every food.
+    let choose: (MealSentence.Item) -> Void
     let newFood: (MealSentence.Item) -> Void
     var scan: ((MealSentence.Item) -> Void)?
     let leaveOut: (MealSentence.Item) -> Void
@@ -55,6 +57,7 @@ struct MealSentenceRows: View {
                 ForEach(item.options, id: \.id) { food in
                     chip(food.name) { pick(item, food) }
                 }
+                chip("My foods", isAction: true) { choose(item) }
                 chip("New food", isAction: true) { newFood(item) }
                 if let scan { chip("Scan", isAction: true) { scan(item) } }
                 chip("Leave out") { leaveOut(item) }

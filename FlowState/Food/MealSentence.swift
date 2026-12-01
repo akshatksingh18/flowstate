@@ -133,18 +133,25 @@ enum MealSentence {
         case meal(FoodPicker.Meal)
     }
 
-    /// The food you said the word means, else the shortest food or meal name that has every word.
+    /// The food you said the word means, else the food whose name has every word, else the saved meal.
+    /// The whole name comes first (a meal's too), then a food logged lately, then the shortest name.
     private static func match(_ words: [String], _ choices: FoodPicker.Choices) -> Match? {
         guard !words.isEmpty else { return nil }
         let key = key(words)
         if let known = choices.words.last(where: { $0.word == key }), let food = choices.foods.first(where: { $0.id == known.foodID }) {
             return .food(food)
         }
-        let foods = choices.foods.filter { matches(words, $0) }.map { (name: $0.name, match: Match.food($0)) }
-        let meals = choices.meals.filter { matches(words, $0.meal.name) }.map { (name: $0.meal.name, match: Match.meal($0)) }
-        return (foods + meals).min { a, b in
-            a.name.count == b.name.count ? a.name < b.name : a.name.count < b.name.count
-        }?.match
+        let foods = choices.foods.filter { matches(words, $0) }
+        if let whole = foods.first(where: { self.words($0.name) == words }) { return .food(whole) }
+        let meals = choices.meals.filter { matches(words, $0.meal.name) }
+        if let whole = meals.first(where: { self.words($0.meal.name) == words }) { return .meal(whole) }
+        let lately = foods.filter { choices.lastAmounts[$0.id] != nil }
+        if let food = shortest(lately.isEmpty ? foods : lately, name: \.name) { return .food(food) }
+        return shortest(meals, name: \.meal.name).map { .meal($0) }
+    }
+
+    private static func shortest<Value>(_ values: [Value], name: (Value) -> String) -> Value? {
+        values.min { name($0).count == name($1).count ? name($0) < name($1) : name($0).count < name($1).count }
     }
 
     static func matches(_ words: [String], _ food: Food) -> Bool {
@@ -158,15 +165,13 @@ enum MealSentence {
 
     static let optionLimit = 3
 
-    /// Foods sharing a word with what was typed, then the recent ones.
+    /// Foods sharing a word with what was typed.
     private static func options(_ words: [String], _ choices: FoodPicker.Choices) -> [Food] {
         let close = choices.foods.filter { food in
             let named = self.words(food.name)
             return words.contains { word in named.contains { $0.hasPrefix(word) || word.hasPrefix($0) } }
         }
-        var result: [Food] = []
-        for food in close + choices.recent.map(\.food) where !result.contains(where: { $0.id == food.id }) { result.append(food) }
-        return Array(result.prefix(optionLimit))
+        return Array(close.prefix(optionLimit))
     }
 
     // MARK: Amounts

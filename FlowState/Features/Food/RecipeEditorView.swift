@@ -31,6 +31,7 @@ struct RecipeEditorView: View {
     @State private var typed = ""
     @State private var answers: [String: MealSentence.Answer] = [:]
     @State private var naming: MealSentence.Item?
+    @State private var choosing: MealSentence.Item?
     @State private var choices = FoodPicker.Choices.empty
     @State private var isWeighed: Bool
     @State private var withPot: String
@@ -69,6 +70,10 @@ struct RecipeEditorView: View {
         .navigationTitle(recipe == nil ? "New recipe" : again ? "Cook it again" : "Edit recipe")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: data.revision) { load() }
+        .sheet(item: $choosing) { item in
+            MealItemView(item: item, choices: choices, units: units, setAmount: { _ in },
+                         setFood: { data.remember(item.key, as: $0) })
+        }
         .sheet(item: $naming) { item in
             NavigationStack {
                 FoodEditorView(data: data, draft: Food(name: MealSentenceModel.draftName(item), nutrientsPerBase: Nutrients()),
@@ -100,7 +105,7 @@ struct RecipeEditorView: View {
                 }
             if let reading {
                 MealSentenceRows(reading: reading, units: units, pick: { item, food in data.remember(item.key, as: food) },
-                                 newFood: { naming = $0 }, leaveOut: { leaveOut($0) })
+                                 choose: { choosing = $0 }, newFood: { naming = $0 }, leaveOut: { leaveOut($0) })
                 if reading.isReady {
                     Button(action: addTyped) {
                         Label("Add \(reading.items.count)", systemImage: "plus").frame(minHeight: 32)

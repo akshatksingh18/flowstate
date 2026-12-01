@@ -359,6 +359,7 @@ struct FoodAddView: View {
                 reading: reading, units: data.preferences.units,
                 open: { changing = $0 },
                 pick: { settle($0, as: $1) },
+                choose: { changing = $0 },
                 newFood: { item in
                     path.append(.newFood(Food(name: MealSentenceModel.draftName(item), nutrientsPerBase: Nutrients()), .manual))
                     answering = item
@@ -394,6 +395,7 @@ struct FoodAddView: View {
                         Text(after).font(Theme.font(13)).foregroundStyle(Theme.text2)
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
             }
             Button { logMeal(reading) } label: {

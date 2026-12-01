@@ -24,6 +24,8 @@ struct AmountField: View {
                 .font(Theme.number(22, weight: .bold))
             Text(unitName).foregroundStyle(Theme.text2)
         }
+        // The line under the row starts at its edge, not under the unit.
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
         if !picks.isEmpty {
             HStack(spacing: 8) {
                 ForEach(picks.indices, id: \.self) { index in pick(picks[index]) }
@@ -39,7 +41,9 @@ struct AmountField: View {
         } label: {
             VStack(spacing: 1) {
                 Text(pick.label).font(Theme.font(12, weight: .semibold))
-                if !pick.sub.isEmpty { Text(pick.sub).font(Theme.font(11)).foregroundStyle(Theme.text2) }
+                if !pick.sub.isEmpty {
+                    Text(pick.sub).font(Theme.font(11)).foregroundStyle(Theme.text2).lineLimit(1).minimumScaleFactor(0.6)
+                }
             }
             .frame(maxWidth: .infinity, minHeight: 32)
         }

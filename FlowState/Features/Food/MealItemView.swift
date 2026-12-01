@@ -53,7 +53,7 @@ struct MealItemView: View {
                         .buttonStyle(.plain)
                     }
                 } header: {
-                    Text("Another food")
+                    Text(food == nil ? "Which food is this?" : "Another food")
                 } footer: {
                     Text("“\(item.name)” means the food you pick from then on.").foregroundStyle(Theme.text2)
                 }
@@ -92,11 +92,12 @@ struct MealItemView: View {
         return nutrients.energy.map { "\(units.energyText($0)) \(units.energyName)" } ?? "Calories unknown"
     }
 
-    /// The likeliest foods, or everything that matches the search.
+    /// The foods closest by name, else the recent ones; everything that matches a search.
     private var others: [Food] {
         guard search.isEmpty else {
             return choices.foods.filter { $0.id != food?.id && FoodPicker.matches(search, $0.name, $0.brand, $0.category) }
         }
-        return item.options.filter { $0.id != food?.id }
+        let likely = item.options.filter { $0.id != food?.id }
+        return likely.isEmpty ? choices.recent.map(\.food).filter { $0.id != food?.id } : likely
     }
 }

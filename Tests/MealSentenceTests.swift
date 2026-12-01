@@ -130,11 +130,28 @@ final class MealSentenceTests: XCTestCase {
         XCTAssertEqual(lines("2 eggs, toast, 3 slices"), ["2 Eggs", "? toast", "? slices"])
     }
 
-    func testOptionsShareAWordThenComeFromRecent() throws {
+    func testAFoodComesBeforeAMealWithMoreInIt() {
+        XCTAssertEqual(lines("rice, 2 eggs", last: [rice.id: 180]), ["180 Rice", "2 Eggs"])
+        let basmati = Food(name: "Basmati rice, cooked", nutrientsPerBase: Nutrients(energy: 130))
+        let only = FoodPicker.Choices(recent: [], foods: [basmati], meals: FoodPicker.meals([meal], foods: [basmati, rice]), lastAmounts: [:])
+        XCTAssertEqual(MealSentence.read("100 g rice", only)?.items.first?.found, .food(basmati, amount: 100, note: nil))
+        // A meal is found by part of its name when no food is.
+        XCTAssertEqual(lines("salmon, 2 eggs"), ["1 × Salmon and rice", "2 Eggs"])
+    }
+
+    func testAFoodLoggedLatelyComesBeforeAShorterName() {
+        let cakes = Food(name: "Rice cakes", nutrientsPerBase: Nutrients(energy: 380))
+        let basmati = Food(name: "Basmati rice, cooked", nutrientsPerBase: Nutrients(energy: 130))
+        let choices = FoodPicker.Choices(recent: [], foods: [cakes, basmati], meals: [], lastAmounts: [basmati.id: 150])
+        XCTAssertEqual(MealSentence.read("100 g rice", choices)?.items.first?.found, .food(basmati, amount: 100, note: nil))
+        XCTAssertEqual(MealSentence.read("100 g rice cakes", choices)?.items.first?.found, .food(cakes, amount: 100, note: nil))
+    }
+
+    func testOptionsShareAWord() throws {
         let choices = FoodPicker.Choices(recent: [.init(food: eggs, amount: 2)], foods: foods, meals: [], lastAmounts: [:])
         let item = try XCTUnwrap(MealSentence.read("2 rice cakes", choices)?.items.first)
         XCTAssertNil(item.found)
-        XCTAssertEqual(item.options.map(\.name), ["Rice", "Eggs"])
+        XCTAssertEqual(item.options.map(\.name), ["Rice"])
     }
 
     func testARememberedWordIsItsFood() throws {

@@ -172,7 +172,7 @@ struct FoodView: View {
 
     /// The day's kcal and protein left against its goal.
     private var left: (kcal: Double?, protein: Double?) {
-        FoodForm.left(goal: diary?.goal, eaten: NutrientTotals((diary?.entries ?? []).map(\.nutrients)).total)
+        data.left(on: day)
     }
 
     @ViewBuilder

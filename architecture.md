@@ -217,8 +217,10 @@ The formulas, their sources and the learned and cut rules are in [scores.md](sco
   deletes it. A new goal starts today, its 4/4/9 macro energy checked against its calories.
 - **A meal as one sentence** ("2 eggs, 80 g oats, toast"): the search field, or Siri's Log food, reads it
   with plain code against your own foods and saved meals, on the phone. An amount left out is last
-  time's, else one serving, and says so. A word that matches no food, or several, stays a question and
-  blocks logging; the food picked for it is remembered (`FoodWord`). "for breakfast" names the meal.
+  time's, else one serving, and says so. A word finds
+  the whole name first, then a food logged lately, then the shortest name; a saved meal only when no food
+  fits. One that finds nothing stays a question and blocks logging. A food picked for a word is
+  remembered (`FoodWord`). "for breakfast" names the meal.
 - **Recipes**: ingredients keep their nutrients from when they were added; a nutrient missing from one
   stays unknown for the dish. Weighed with the pot it is a food per 100 g, else per portion. Cooking
   again keeps ingredients and the pot's weight. Portions logged before an edit keep their numbers.
