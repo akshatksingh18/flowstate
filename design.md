@@ -59,6 +59,24 @@ is next, waiting scores and the week.
   so they count finished days and end yesterday; the nightly metrics and weight include today.
   Weight is the 7-day mean on each weighed day; food metrics are the days with food logged.
 
+## Workouts
+
+The last seven days come first (a symbol per day, the total, how it compares with your usual week),
+then the workouts by week with each week's total. A workout's heart-rate zones are five numbered
+rows, a word and a bar each, cool to warm (`Theme.zones`): Easy, Steady, Brisk, Hard, All-out.
+
+## Body
+
+The headline is the 7-day average, then one sentence on where it is heading against the goal, then
+the day the goal weight is reached, only while the trend leads there (an estimate), else the goal.
+Two or more measurements that did not change fold into one row.
+
+## How this works
+
+Every page ends with one line that opens its explanation (`HowItWorks`, numbers read from the rules).
+Method text lives there; under a chart stays only what its marks mean, and every score keeps its
+inputs on the page.
+
 ## Settings
 
 Opened from Today's gear (`-FlowStatePage settings` in demo mode); features.md

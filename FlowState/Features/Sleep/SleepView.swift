@@ -43,7 +43,7 @@ struct SleepView: View {
         }
 
         if !model.stages.isEmpty {
-            Panel("Stages", footer: "An estimate from your wrist, so it doesn't change the score.") {
+            Panel("Stages", trailing: "estimate") {
                 if let timeline = model.timeline {
                     VStack(alignment: .leading, spacing: 12) {
                         SleepTimelineView(timeline: timeline, color: color)
@@ -63,6 +63,8 @@ struct SleepView: View {
         if model.bedtimes.count >= 2 {
             Panel("Bedtimes, \(SleepModel.bedtimeNights) nights", footer: bedtimeFooter(model)) { bedtimeChart(model) }
         }
+
+        HowLink(how: .sleep(range: model.needRange))
     }
 
     private func needPanel(_ model: SleepModel) -> some View {
@@ -91,7 +93,7 @@ struct SleepView: View {
         guard let usual = model.usualBedtime else {
             return "Regular bedtimes count after \(SleepScore.minimumConsistencyNights) nights."
         }
-        return "Your usual bedtime is \(Format.clock(minutesAfterNoon: usual)) (dashed). Falling asleep in the shaded band gets full points; the large dot is \(day == Day(.now) ? "last night" : "this night")."
+        return "Dashed: your usual bedtime, \(Format.clock(minutesAfterNoon: usual)). Shaded: full points. Large dot: \(day == Day(.now) ? "last night" : "this night")."
     }
 
     private func bedtimeChart(_ model: SleepModel) -> some View {

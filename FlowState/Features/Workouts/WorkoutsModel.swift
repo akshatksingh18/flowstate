@@ -1,13 +1,20 @@
 import Foundation
 
-/// Everything the Workouts page shows from the stored history: this week's and earlier
-/// workouts, record-based bests and the pace-at-heart-rate trend.
+/// Everything the Workouts page shows from the stored history: the last seven days, the workouts
+/// week by week, record-based bests and the pace-at-heart-rate trend.
 struct WorkoutsModel: Equatable {
     struct Item: Equatable {
         let ref: WorkoutRef
-        let label: String
+        let name: String
         let sub: String
         let strain: Double?
+    }
+
+    struct Week: Equatable {
+        let title: String
+        /// "4 workouts · 3h 19m · 12.6 km"
+        let total: String
+        let items: [Item]
     }
 
     struct Bests: Equatable {
@@ -27,13 +34,16 @@ struct WorkoutsModel: Equatable {
         let weeks: [WorkoutProgress.WeekPace]
     }
 
+    /// Earlier weeks are listed whole until they hold this many workouts.
     static let earlierLimit = 20
     static let trendWeeks = 8
     /// The best-effort distance shown in the bests.
     static let effortMetres = 5_000.0
 
-    let thisWeek: [Item]
-    let earlier: [Item]
+    /// nil without any workout in the history.
+    let recent: RecentWorkouts?
+    /// Newest first; weeks without a workout are left out.
+    let weeks: [Week]
     let bests: Bests
     /// nil until two weeks have a usable run.
     let paceTrend: PaceTrend?
@@ -42,44 +52,81 @@ struct WorkoutsModel: Equatable {
 
     static func make(
         history inputs: [DailyInputs], profile: Profile, today: Day, weekday: Int, units: Units = Units(),
-        calendar: Calendar = .current
+        calendar: Calendar = .current, locale: Locale = .current
     ) -> WorkoutsModel {
         let history = ScoreHistory(inputs, calendar: calendar)
         let weekStart = today.weekStart(weekday: weekday, calendar: calendar)
         let days = inputs.filter { $0.day <= today && !$0.workouts.isEmpty }.sorted { $0.day > $1.day }
 
-        var thisWeek: [Item] = []
-        var earlier: [Item] = []
-        for inputs in days {
-            let strain = Strain.compute(inputs.day, history: history, profile: profile).value
-            let isThisWeek = inputs.day >= weekStart
-            if !isThisWeek && earlier.count >= earlierLimit { continue }
-            let items = inputs.workouts.reversed().map { record in
-                item(record, day: inputs.day, today: today, isThisWeek: isThisWeek,
-                     strain: strain?.workouts.first { $0.record == record }?.strain, units: units, calendar: calendar)
+        let grouped = Dictionary(grouping: days) { $0.day.weekStart(weekday: weekday, calendar: calendar) }
+        var weeks: [Week] = []
+        var earlier = 0
+        for start in grouped.keys.sorted(by: >) where earlier < earlierLimit {
+            let weekDays = grouped[start] ?? []
+            let items = weekDays.flatMap { inputs -> [Item] in
+                let strain = Strain.compute(inputs.day, history: history, profile: profile).value
+                return inputs.workouts.reversed().map { record in
+                    item(record, day: inputs.day, today: today, strain: strain?.workouts.first { $0.record == record }?.strain,
+                         units: units, calendar: calendar, locale: locale)
+                }
             }
-            if isThisWeek { thisWeek += items } else { earlier += items.prefix(earlierLimit - earlier.count) }
+            if start < weekStart { earlier += items.count }
+            weeks.append(Week(title: title(start, thisWeek: weekStart, calendar: calendar, locale: locale),
+                              total: total(weekDays.flatMap(\.workouts), units: units, locale: locale), items: items))
         }
 
         let runs = days.flatMap { day in day.workouts.filter { $0.activity == WorkoutRecord.running }.map { (day.day, $0) } }
         return WorkoutsModel(
-            thisWeek: thisWeek,
-            earlier: earlier,
+            recent: days.isEmpty ? nil : RecentWorkouts.make(inputs, today: today, units: units, calendar: calendar, locale: locale),
+            weeks: weeks,
             bests: bests(runs, today: today),
             paceTrend: paceTrend(inputs, today: today, history: history, profile: profile, weekday: weekday, calendar: calendar),
             effortRuns: runs.map { $0.1 }.filter { ($0.distance ?? 0) >= effortMetres }
         )
     }
 
-    static func item(_ record: WorkoutRecord, day: Day, today: Day, isThisWeek: Bool, strain: Double?, units: Units,
-                     calendar: Calendar) -> Item {
-        let when = day == today ? "today" : isThisWeek ? Format.weekday(day, wide: true, calendar: calendar) : Format.shortDate(day, calendar: calendar)
-        let seconds = record.end.timeIntervalSince(record.start)
-        var parts: [String] = []
-        if let metres = record.distance, metres > 0 { parts.append("\(units.distanceText(metres, digits: 2)) \(units.distanceName)") }
-        parts.append(Format.elapsed(seconds))
-        return Item(ref: WorkoutRef(day: day, record: record), label: "\(Format.activity(record.activity)) · \(when)",
+    static func item(_ record: WorkoutRecord, day: Day, today: Day, strain: Double?, units: Units, calendar: Calendar,
+                     locale: Locale) -> Item {
+        let time = Format.clock(record.start, calendar: calendar)
+        let when: String
+        if day == today {
+            when = "Today, \(time)"
+        } else if day > today.adding(days: -RecentWorkouts.dayCount, calendar: calendar) {
+            when = "\(Format.weekday(day, calendar: calendar, locale: locale)), \(time)"
+        } else {
+            when = Format.shortDate(day, calendar: calendar, locale: locale)
+        }
+        var parts = [when]
+        if let metres = record.distance, metres > 0 {
+            parts.append("\(units.distanceText(metres, digits: 2, locale: locale)) \(units.distanceName)")
+        }
+        parts.append(Format.duration(record.end.timeIntervalSince(record.start)))
+        return Item(ref: WorkoutRef(day: day, record: record), name: Format.activity(record.activity),
                     sub: parts.joined(separator: " · "), strain: strain)
+    }
+
+    /// "This week", "Last week", or "Nov 16 to Nov 22".
+    static func title(_ start: Day, thisWeek: Day, calendar: Calendar, locale: Locale) -> String {
+        if start >= thisWeek { return "This week" }
+        if start == thisWeek.adding(days: -7, calendar: calendar) { return "Last week" }
+        let end = start.adding(days: 6, calendar: calendar)
+        return "\(Format.shortDate(start, calendar: calendar, locale: locale)) to \(Format.shortDate(end, calendar: calendar, locale: locale))"
+    }
+
+    static func total(_ records: [WorkoutRecord], units: Units, locale: Locale) -> String {
+        let count = records.count == 1 ? "1 workout" : "\(records.count) workouts"
+        return ([count] + amounts(records, units: units, locale: locale)).joined(separator: " · ")
+    }
+
+    /// Time, and distance when any was covered: "3h 19m", "12.6 km".
+    static func amounts(_ records: [WorkoutRecord], units: Units, locale: Locale) -> [String] {
+        let metres = records.compactMap(\.distance).reduce(0, +)
+        let time = Format.duration(seconds(records))
+        return metres > 0 ? [time, "\(units.distanceText(metres, digits: 1, locale: locale)) \(units.distanceName)"] : [time]
+    }
+
+    static func seconds(_ records: [WorkoutRecord]) -> Double {
+        records.reduce(0) { $0 + $1.end.timeIntervalSince($1.start) }
     }
 
     static func bests(_ runs: [(Day, WorkoutRecord)], today: Day) -> Bests {

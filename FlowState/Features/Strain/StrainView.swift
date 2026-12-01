@@ -38,15 +38,13 @@ struct StrainView: View {
         }
 
         if !model.workouts.isEmpty {
-            RowsPanel("Workouts", trailing: "strain",
-                      footer: "Workouts don't simply add up: the scale gets harder to climb as the day's strain grows.",
-                      items: model.workouts.map { line in
+            RowsPanel("Workouts", trailing: "strain", items: model.workouts.map { line in
                           RowItem(line.label, sub: line.sub, value: line.strain.map { Format.number($0, digits: 1) } ?? "—",
                                   viz: AnyView(MeterBar(fraction: (line.strain ?? 0) / 21, color: Theme.strain, width: 60)))
                       })
         }
 
-        RowsPanel("Your heart-rate levels", footer: "Strain is measured against these.", items: model.anchors.map {
+        RowsPanel("Your heart-rate levels", items: model.anchors.map {
             RowItem($0.label, sub: $0.sub, value: $0.value, unit: $0.unit.isEmpty ? nil : $0.unit)
         })
 
@@ -59,8 +57,7 @@ struct StrainView: View {
         }
 
         if let load = model.weekLoad {
-            Panel("This week against your usual",
-                  footer: "\(load.sentence) Compared with the same days of your last \(load.weeks == 1 ? "week" : "\(load.weeks) weeks").") {
+            Panel("This week against your usual", footer: load.sentence) {
                 let top = max(load.thisWeek, load.usual)
                 Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 8) {
                     GridRow {
@@ -76,13 +73,15 @@ struct StrainView: View {
                 }
             }
         }
+
+        HowLink(how: .strain)
     }
 
     private func footer(_ model: StrainModel) -> String {
         var parts: [String] = []
         if !model.workoutSpans.isEmpty { parts.append("Shaded: workouts.") }
         if let quiet = model.quietHeartRate {
-            parts.append("Dashed: your heart rate when you're up but resting (\(Format.number(quiet)) bpm). Only time above it adds strain.")
+            parts.append("Dashed: awake but resting (\(Format.number(quiet)) bpm).")
         }
         return parts.isEmpty ? "Your heart rate while awake, averaged over 5 minutes." : parts.joined(separator: " ")
     }

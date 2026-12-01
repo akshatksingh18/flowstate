@@ -121,6 +121,7 @@ jobs:
           shot run-end -FlowStateTab train -FlowStatePage run -FlowStateScroll end
           shot split -FlowStateTab train -FlowStateTrain lifts -FlowStatePage split
           shot weigh-ins -FlowStateTab body -FlowStatePage weigh-ins
+          for tab in train food body; do shot "$tab-how" -FlowStateTab "$tab" -FlowStatePage how; done
           shot add-breakfast -FlowStateTab food -FlowStatePage add-breakfast
           shot add-two -FlowStateTab food -FlowStatePage add-two
           shot session -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session

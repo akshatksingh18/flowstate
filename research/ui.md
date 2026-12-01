@@ -2,8 +2,8 @@
 
 How FlowState's screens could improve, ranked, with the evidence. Nothing here is accepted scope:
 Akshat picks, then mockups, then code. New features live in [enhancements.md](enhancements.md).
-Checked Nov 2026 against the demo screenshots and the code of 0.13.1; items 1, 6 (0.14.0), 2, 3 (0.15.0), 4, 5 and 7 to 9 (0.16.0)
-were picked and built and are out of this file, as are the measures they closed.
+Checked Nov 2026 against the demo screenshots and the code of 0.13.1; items 1, 6 (0.14.0), 2, 3 (0.15.0), 4, 5, 7 to 9 (0.16.0) and 11 to 13
+(0.17.0) were picked and built and are out of this file, as are the measures they closed.
 
 Evidence: **A** controlled study or Apple guideline, **B** documented behaviour of another app,
 **C** user complaints or a vendor's own claim. Effort: **S** under a day, **M** one build, **L**
@@ -73,9 +73,6 @@ anyone; speed of logging and useful feedback must come with it.
 | # | Item | Why | Effort | Mockup |
 |---|---|---|---|---|
 | 10 | Text size and VoiceOver | 1 in 3 users of a step app use larger text | L | layout only |
-| 11 | Workout list and run detail | text-only rows, unreadable zones | M | yes |
-| 12 | Body: one weight headline | long page, flat sparklines | S–M | yes |
-| 13 | Method details behind "How this works" | footnotes under most panels | S | yes |
 
 ## 10. Text size and VoiceOver
 
@@ -84,18 +81,6 @@ run larger (B: [developer's own data](https://www.david-smith.org/blog/2023/03/0
 Apple asks for 200% enlargement. Move `Theme` to text styles, stack side-by-side rows at large
 sizes, give charts an audio description. Akshat can skip most of this for personal use; it matters
 for the public foundation.
-
-## 11–13. Workouts, Body, method details
-
-- **Workout list:** sport symbol, name, time, the one number that matters, grouped by week with a
-  week total; a month grid of active days. Strava puts map and stats on one page with a toggle
-  ([B](https://www.bikeradar.com/news/strava-sticker-stats-spring-2025-updates)).
-  A real map means Apple map tiles, a network request: ask first.
-- **Heart-rate zones:** five distinct steps from cool to warm with zone numbers.
-- **Body:** trend weight, weekly change and goal date as the headline; log button full width;
-  measurements that have not changed shrink to one line.
-- **Method details:** one "How this works" link per page instead of inline weights and anchors.
-  Every score still shows its inputs.
 
 ## Not recommended
 
@@ -114,5 +99,5 @@ workouts and Body were judged on demo data; check them again with real Watch dat
 
 ## Suggested path
 
-1. Items 11 to 13, mocked in [workouts-body.html](../mockups/workouts-body.html), waiting on Akshat's
-   pick; then 10 (text size). Check them again with real Watch data.
+Item 10 (text size) is the one left. Check the built screens again with real Watch data. A workout's
+map stays a drawn line: a real one means Apple map tiles, a network request, so ask first.

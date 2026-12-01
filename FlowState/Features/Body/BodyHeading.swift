@@ -1,0 +1,62 @@
+import Foundation
+
+/// Where the weight is heading, in words: the last four weeks against the body goal, and when that
+/// trend reaches the goal weight.
+enum BodyHeading {
+    /// A trend flatter than this, in kg per week, reaches nothing worth dating.
+    static let flat = 0.05
+    /// A date further out than this is too far to guess.
+    static let maximumWeeks = 104.0
+
+    /// "Down 0.2 kg a week. Right on your goal."
+    static func trend(_ trend: BodyProgress.Trend?, phase: GoalPhase?, unit: MassUnit, locale: Locale = .current) -> String {
+        guard let perWeek = trend?.perWeek else { return "Weigh in on four days across two weeks to see your trend." }
+        let amount = Self.amount(perWeek, unit, locale: locale)
+        let now = amount.map { "\(perWeek < 0 ? "Down" : "Up") \($0) a week." } ?? "Holding steady."
+        return [now, against(perWeek, isSteady: amount == nil, phase: phase, unit: unit, locale: locale)].compactMap { $0 }.joined(separator: " ")
+    }
+
+    private static func against(_ perWeek: Double, isSteady: Bool, phase: GoalPhase?, unit: MassUnit, locale: Locale) -> String? {
+        guard let phase else { return nil }
+        if phase.phase == .maintain {
+            return abs(perWeek) <= BodyProgress.maintainTolerance ? "Right on your goal." : "Your goal is to hold steady."
+        }
+        guard let rate = phase.ratePerWeek, let planned = amount(rate, unit, locale: locale) else { return nil }
+        if abs(perWeek - rate) <= max(0.1, 0.25 * abs(rate)) { return "Right on your goal." }
+        if isSteady || (perWeek < 0) != (rate < 0) { return "Your goal is \(rate < 0 ? "down" : "up") \(planned) a week." }
+        return abs(perWeek) < abs(rate) ? "Slower than your goal." : "Faster than your goal."
+    }
+
+    /// "0.2 kg"; nil when it rounds to nothing.
+    private static func amount(_ kilograms: Double, _ unit: MassUnit, locale: Locale) -> String? {
+        let shown = abs(unit.value(fromKilograms: kilograms))
+        return shown < 0.05 ? nil : "\(Format.number(shown, digits: 1, locale: locale)) \(unit.rawValue)"
+    }
+
+    /// The weight the goal ends at: the one typed, else where its rate leads by its end day.
+    static func goalWeight(_ phase: GoalPhase?, readings: [WeightReading], calendar: Calendar = .current) -> Double? {
+        guard let phase, phase.phase != .maintain else { return nil }
+        if let typed = phase.targetKilograms { return typed }
+        return phase.endDay.flatMap { BodyProgress.target(on: $0, phase: phase, readings: readings, calendar: calendar) }
+    }
+
+    /// "At this rate you reach 77 kg around Jan 18 (estimate)."; nil when the trend doesn't lead there.
+    static func arrival(_ trend: BodyProgress.Trend?, from kilograms: Double?, phase: GoalPhase?, readings: [WeightReading], today: Day,
+                        unit: MassUnit, calendar: Calendar = .current, locale: Locale = .current) -> String? {
+        guard let phase, let kilograms, let goal = goalWeight(phase, readings: readings, calendar: calendar) else { return nil }
+        let name = "\(weight(goal, unit, locale: locale)) \(unit.rawValue)"
+        if phase.phase == .cut ? kilograms <= goal : kilograms >= goal { return "You've reached \(name)." }
+        guard let perWeek = trend?.perWeek, abs(perWeek) >= flat else { return nil }
+        let weeks = (goal - kilograms) / perWeek
+        guard weeks > 0, weeks <= maximumWeeks else { return nil }
+        let day = today.adding(days: Int((weeks * 7).rounded(.up)), calendar: calendar)
+        let date = Format.shortDate(day, calendar: calendar, locale: locale)
+        return "At this rate you reach \(name) around \(weeks > 40 ? "\(date), \(day.year)" : date) (estimate)."
+    }
+
+    /// "77", or "77.5".
+    static func weight(_ kilograms: Double, _ unit: MassUnit, locale: Locale = .current) -> String {
+        let shown = (unit.value(fromKilograms: kilograms) * 10).rounded() / 10
+        return Format.number(shown, digits: shown == shown.rounded() ? 0 : 1, locale: locale)
+    }
+}

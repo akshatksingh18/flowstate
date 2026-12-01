@@ -139,7 +139,7 @@ struct FoodView: View {
         if let bank = model.bank { self.bank(bank) }
 
         if let dinner = model.dinner {
-            Panel("Protein left for dinner", footer: "Saved meals that get you close to your protein goal and fit the calories left.") {
+            Panel("Protein left for dinner") {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(Format.number(dinner.protein)).font(Theme.number(26, weight: .bold))
                     Text("g protein · \(units.energyText(dinner.kcal)) \(units.energyName) left").font(.system(size: 13)).foregroundStyle(Theme.text2)
@@ -154,12 +154,14 @@ struct FoodView: View {
         }
 
         if !model.maintenance.isEmpty {
-            RowsPanel("Calories you burn", trailing: units.energyName, footer: model.maintenanceNote, items: model.maintenance.map {
+            RowsPanel("Calories you burn", trailing: units.energyName, items: model.maintenance.map {
                 RowItem($0.label, sub: $0.sub, value: $0.value, emphasised: $0.emphasised)
             })
         } else if let note = model.maintenanceNote {
             Text(note).font(.caption).foregroundStyle(Theme.text2).padding(.horizontal, 16)
         }
+
+        HowLink(how: .food(spread: diary?.spread ?? .even))
     }
 
     private var addButtons: some View {
@@ -296,7 +298,7 @@ struct FoodView: View {
     }
 
     private func bank(_ bank: FoodModel.Bank) -> some View {
-        Panel("This week's calories", trailing: bank.range, footer: bank.footnote) {
+        Panel("This week's calories", trailing: bank.range) {
             HStack(alignment: .firstTextBaseline) {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(units.energyText(bank.weekLeft)).font(Theme.number(26, weight: .bold))

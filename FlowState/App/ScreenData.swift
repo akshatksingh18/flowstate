@@ -346,9 +346,10 @@ final class ScreenData {
 
     /// Starts `phase` on `day`; `rate` is the kg per week to move, unsigned.
     @discardableResult
-    func setPhase(_ phase: GoalPhase.Phase, from day: Day, rate: Double?, endDay: Day?) -> Bool {
+    func setPhase(_ phase: GoalPhase.Phase, from day: Day, goal: Double? = nil, rate: Double?, endDay: Day?) -> Bool {
         write("Saving the body goal") { context in
-            try BodyLog(context: context).setPhase(phase, from: day, ratePerWeek: GoalPhase.rate(rate, for: phase),
+            try BodyLog(context: context).setPhase(phase, from: day, targetKilograms: phase == .maintain ? nil : goal,
+                                                   ratePerWeek: GoalPhase.rate(rate, for: phase),
                                                    endDay: phase == .maintain ? nil : endDay)
         }
     }

@@ -85,12 +85,14 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | One workout's distance, heart-rate and route samples, read when its page opens | `Health/WorkoutDetailReader.swift` |
 | Owned data the screens read (preferences, food diary and bank, weight, body tracking, Trends' inputs); the week's first day, sleep target, bank spread, units, the Health write switches; export and restore from Settings | `App/ScreenData.swift`, `Store/Preferences.swift`, `Store/Units.swift` |
 | Colours, type, panels, rings, meters, charts, number and time wording, vibrations | `Features/Design/` (`Theme`, `Tone`, `Panel`, `Ring`, `Charts`, `Format`, `Haptics`) |
+| What each page's explanation says, and the line and sheet that show it | `Features/Design/` (`HowItWorks`, `HowLink`) |
 | The day control and its month; the usual range and the chart that shows it | `Features/Design/` (`DayControl`, `MonthGrid`; `UsualRange`, `UsualChart`) |
 | Tabs, the lift session above the tab bar, which page a tab tap shows | `Features/Root/` (`RootView`, `AppTab`, `SessionAccessory`, `TabPages`) |
-| A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Recovery, Strain, Sleep with `SleepTimeline`, Food, Body, Trends; Train holds the Workouts/Lifts switch, `TrainView`, and Workouts with its detail page) |
+| A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Recovery, Strain, Sleep with `SleepTimeline`, Food, Body, Trends; Train holds the Workouts/Lifts switch, `TrainView`, and Workouts with its detail page and `RecentWorkouts`, the last seven days) |
 | Today: its sentence, what is next and done, food in one line, the week line and page | `Features/Today/` (`TodaySentence`, `TodayNext`, `FoodHeadline`, `FuelLine`, `WeekLine`, `WeekView`, `StreaksModel`) |
 | The add-food sheets, the goal, copying a meal, the barcode camera | `Features/Food/` |
 | The lift screens, their wording (`LiftText`) and the rest alert (`RestAlerts`) | `Features/Lifts/` |
+| Where weight is heading, in words | `Features/Body/BodyHeading.swift` |
 | The Body sheets and pages: weigh-in, the weigh-in list, tape, the body goal, the progress camera and its capture session, comparing photos, photo thumbnails | `Features/Body/` (`WeighInView`, `WeighInsView`, `MeasurementsView`, `BodyGoalView`, `ProgressCameraView`, `PhotoCamera`, `PhotoCompareView`, `PhotoThumbnail`) |
 | Settings: its wording and the page | `Features/Settings/` (`SettingsModel`, `SettingsView`) |
 | Asking for Health access (Today, diagnostics) | `Health/HealthProbe.swift` |
@@ -301,8 +303,11 @@ Accepted from the flow mockups' first options, around the accepted Body page.
 - **Photos:** front, side and back in turn with last time's same-pose photo faint on top, a
   10-second timer and the camera switch; each is checked before it is kept. Comparing shows two
   days side by side for one pose, each with that day's 7-day mean.
-- **The body goal:** cut, maintain or bulk, a rate per week (up to 1.5 kg) and an optional end
-  date, with where the rate ends near. It starts today; earlier days keep their phase. A cut or
+- **The body goal:** cut, maintain or bulk, an optional goal weight, a rate per week (up to 1.5 kg)
+  and an optional end date, with where the rate ends near. It starts today; earlier days keep
+  their phase. Without a goal weight, where the rate leads by the end date is one. The arrival date
+  carries the 4-week trend on in a straight line; none under 0.05 kg a week, away from the goal or
+  past 104 weeks. A cut or
   bulk week is on target when it changes at least the rate; a maintain week within 0.25 kg. The
   goal never changes the food goal.
 - **Scale against the food log:** over the last four finished weeks, the days with food logged

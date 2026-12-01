@@ -1,0 +1,110 @@
+import Foundation
+
+/// What one page's explanation says, opened from the line at the page's end. The numbers come from
+/// the rules themselves, so a changed rule changes its explanation.
+struct HowItWorks: Equatable {
+    struct Row: Equatable {
+        let label: String
+        let value: String
+    }
+
+    struct Part: Equatable {
+        let title: String
+        let text: String
+        var rows: [Row] = []
+    }
+
+    let title: String
+    let parts: [Part]
+}
+
+extension HowItWorks {
+    static func recovery(locale: Locale = .current) -> HowItWorks {
+        let low = Format.number(Recovery.score(z: -Recovery.bandZ), locale: locale)
+        let high = Format.number(Recovery.score(z: Recovery.bandZ), locale: locale)
+        let weights = Recovery.Input.allCases.map { (input: Recovery.Input) -> Row in
+            Row(label: RecoveryModel.name(input), value: weight(input, locale: locale))
+        }
+        return HowItWorks(title: "How Recovery works", parts: [
+            Part(title: "Compared with you", text: "Last night against your own last \(Recovery.baselineNights) nights, never against other people. A usual night scores 50. It starts after \(Recovery.minimumNights) nights with your Watch."),
+            Part(title: "What counts", text: "The percentage is how much each one counts. When one is missing, the others share its part.", rows: weights),
+            Part(title: "What moved it", text: "Green bars raised the score, red ones lowered it. Longer means it mattered more."),
+            Part(title: "High, Medium, Low", text: "Above \(high) is High and below \(low) is Low. Between them is your normal range, Medium."),
+            Part(title: "HRV", text: "Heart-rate variability is the small change in time from one heartbeat to the next. It tends to drop when you are tired or unwell."),
+        ])
+    }
+
+    private static func weight(_ input: Recovery.Input, locale: Locale) -> String {
+        let percent = "\(Format.number(input.weight * 100, locale: locale))%"
+        switch input {
+        case .sleep: return "\(percent), adds at most one step"
+        case .respiratoryRate, .wristTemperature: return "\(percent), only if it rises"
+        case .hrv, .sleepingHeartRate: return percent
+        }
+    }
+
+    static let strain = HowItWorks(title: "How Strain works", parts: [
+        Part(title: "What adds strain", text: "Every measured minute your heart beats faster than when you're awake but resting. Harder minutes add much more, and time below that level adds nothing."),
+        Part(title: "From 0 to 21", text: "The scale gets harder to climb as the day's strain grows, so workouts don't simply add up. It is FlowState's own number and won't match another app's."),
+        Part(title: "Your heart-rate levels", text: "Resting is your middle sleeping heart rate over the last \(Strain.restingNights) nights. Maximum is estimated from your age, or your highest in a workout over the last \(Strain.maximumHeartRateDays) days if that is higher. Awake but resting is your usual over the last \(Strain.quietDays) days."),
+        Part(title: "Against your usual week", text: "This week so far against the same days of up to \(StrainModel.comparedWeeks) earlier weeks."),
+    ])
+
+    static func sleep(range: ClosedRange<Double>, locale: Locale = .current) -> HowItWorks {
+        let hours = "\(Format.number(range.lowerBound, locale: locale))–\(Format.number(range.upperBound, locale: locale)) hours"
+        return HowItWorks(title: "How Sleep works", parts: [
+            Part(title: "What counts", text: "Three parts add up to 100.", rows: [
+                Row(label: "Time asleep", value: "50"), Row(label: "Regular bedtime", value: "30"), Row(label: "Interruptions", value: "20"),
+            ]),
+            Part(title: "Time asleep", text: "Full points for all the sleep you needed, and its share for less."),
+            Part(title: "Regular bedtime", text: "Full points within \(Format.number(SleepModel.fullPointsWindow, locale: locale)) minutes of your usual bedtime over the last \(SleepScore.consistencyNights) nights, none from 2½ hours away. It joins the score after \(SleepScore.minimumConsistencyNights) nights."),
+            Part(title: "Interruptions", text: "Full points up to 10 minutes awake after falling asleep, none from 70."),
+            Part(title: "Sleep you need", text: "Your target, plus a quarter of what you missed over the last \(SleepScore.debtNights) nights, minus naps, kept within the \(hours) that suit your age."),
+            Part(title: "Stages", text: "Your Watch estimates them from your wrist, so they don't change the score."),
+        ])
+    }
+
+    static func food(spread: CalorieBank.Spread) -> HowItWorks {
+        let saved = spread == .even ? "shared over the days left" : "all of it ready to use today"
+        return HowItWorks(title: "How Food works", parts: [
+            Part(title: "This week's calories", text: "Eat under your goal and the rest is saved for later in the week, \(saved). Your daily goal stays the same, and days with nothing logged don't count."),
+            Part(title: "Calories you burn", text: "An estimate: your body at rest from your weight, height, age and sex, then walking, running with its climb, and digesting what you logged. Lifting and other workouts aren't in it. It never changes your goal."),
+            Part(title: "Protein left for dinner", text: "Saved meals that get you close to your protein goal and fit the calories left. It shows until you log dinner."),
+        ])
+    }
+
+    static func body(units: Units) -> HowItWorks {
+        HowItWorks(title: "How Body works", parts: [
+            Part(title: "Your weight", text: "Each dot is a day's first weigh-in. The line is your 7-day average, so one odd day doesn't move it much."),
+            Part(title: "Where you're heading", text: "Your last 4 weeks, from weigh-ins on at least four days across two weeks. The date carries that on in a straight line, so it is an estimate. It is left out while your weight is steady or moving away from your goal."),
+            Part(title: "Goal weight", text: "The one you typed under Goal, else where your weekly rate leads by its end date."),
+            Part(title: "Food log and scale", text: "What you ate against what you burned, at roughly \(units.energyPerKilogram), over days of the last 4 weeks with food logged. If the two don't match, some food may not be logged or the estimate may be off. Your food goal stays the same."),
+        ])
+    }
+
+    static func workouts(units: Units) -> HowItWorks {
+        HowItWorks(title: "How Workouts works", parts: [
+            Part(title: "The last 7 days", text: "Your usual is an average week of the \(RecentWorkouts.usualWeeks) before, by time. Within 20% of it reads as usual."),
+            Part(title: "Strain", text: "What the workout would be on its own, so a day's workouts don't simply add up to its Strain."),
+            Part(title: "Personal bests", text: "From the last \(ScoreHistory.span) days of Apple Health. The 5 km is the fastest stretch inside any run."),
+            Part(title: "Pace at the same heart rate", text: "Each run's pace, scaled to your usual running heart rate and averaged by week. It is an estimate. Faster per \(units.distanceName) at the same heart rate means fitter."),
+        ])
+    }
+
+    /// `ranges` is each zone's heart rate, easiest first.
+    static func workout(zones ranges: [String], anchors: Strain.Anchors?, locale: Locale = .current) -> HowItWorks? {
+        guard let anchors, ranges.count == WorkoutDetailModel.zoneNames.count else { return nil }
+        let rest = Format.number(anchors.restingHeartRate, locale: locale), most = Format.number(anchors.maximumHeartRate, locale: locale)
+        let rows = zip(WorkoutDetailModel.zoneNames, ranges).map { (name: String, range: String) -> Row in Row(label: name, value: range) }
+        return HowItWorks(title: "How zones work", parts: [
+            Part(title: "Heart-rate zones", text: "How hard your heart worked, set by your resting (\(rest)) and maximum (\(most)) heart rate, in beats per minute.", rows: rows),
+            Part(title: "Where they come from", text: "Resting is your usual while asleep. Maximum is estimated from your age, or your highest in a workout over the last \(Strain.maximumHeartRateDays) days if that is higher."),
+        ])
+    }
+
+    static let trends = HowItWorks(title: "How Trends works", parts: [
+        Part(title: "Your usual", text: "The middle of the \(UsualRange.days) days before, and the range about two days in three fall in. It appears after \(UsualRange.minimumCount) days."),
+        Part(title: "Missing days", text: "A day with nothing recorded is a gap, never zero."),
+        Part(title: "Today", text: "Steps, Strain, calories and protein build through the day, so they end yesterday. The rest include today."),
+    ])
+}

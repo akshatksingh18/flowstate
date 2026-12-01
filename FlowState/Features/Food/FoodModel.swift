@@ -75,7 +75,6 @@ struct FoodModel: Equatable {
         let allowance: Double
         let bars: [Bar]
         let rows: [Row]
-        let footnote: String
     }
 
     struct Dinner: Equatable {
@@ -111,7 +110,7 @@ struct FoodModel: Equatable {
             bank: diary.day == today ? diary.bank.map { bank($0, spread: diary.spread, units: units, calendar: calendar) } : nil,
             dinner: diary.day == today ? dinner(diary, totals: totals, units: units) : nil,
             maintenance: maintenance(diary, isToday: diary.day == today, units: units, calendar: calendar),
-            maintenanceNote: maintenanceNote(diary, units: units)
+            maintenanceNote: maintenanceNote(diary)
         )
     }
 
@@ -244,11 +243,8 @@ struct FoodModel: Equatable {
                             sub: "Days before today, about \(Format.number(abs(kilograms), digits: 1)) kg of body weight (estimate)",
                             value: units.energyText(abs(gap))))
         }
-        let footnote = spread == .even
-            ? "Eat under your goal and the rest is saved for later in the week, shared over the days left. Your daily goal stays the same, and days with nothing logged don't count."
-            : "Eat under your goal and the rest is saved for later in the week, all of it ready to use today. Your daily goal stays the same, and days with nothing logged don't count."
         return Bank(range: range, weekLeft: bank.weekLeft, banked: bank.banked, goal: todayGoal, allowance: bank.todayAllowance,
-                    bars: bars, rows: rows, footnote: footnote)
+                    bars: bars, rows: rows)
     }
 
     /// "Under goal on 5 days, 310 over on Thu".
@@ -306,19 +302,15 @@ struct FoodModel: Equatable {
         if let apple = estimate.appleEnergy {
             rows.append(Row(label: "Apple's figure", sub: "To compare; not added in", value: units.energyText(apple)))
         }
+        if let other = estimate.otherWorkoutEnergy {
+            rows.append(Row(label: "Lifting and other workouts", sub: "Apple's figure; not added in", value: units.energyText(other)))
+        }
         return rows
     }
 
-    static func maintenanceNote(_ diary: FoodDiary, units: Units = Units()) -> String? {
-        switch diary.maintenance {
-        case .ready(let estimate):
-            return estimate.otherWorkoutEnergy.map {
-                "Lifting and other workouts aren't in the total. Apple puts them at \(units.energyText($0)) \(units.energyName)."
-            }
-        case .waiting(let waiting):
-            return "The calories you burn aren't shown yet. \(waiting.text)."
-        case nil:
-            return nil
-        }
+    /// Why the calories burned aren't shown; nil when they are.
+    static func maintenanceNote(_ diary: FoodDiary) -> String? {
+        guard case .waiting(let waiting) = diary.maintenance else { return nil }
+        return "The calories you burn aren't shown yet. \(waiting.text)."
     }
 }

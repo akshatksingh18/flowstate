@@ -25,6 +25,8 @@ enum Theme {
     static let green = Color(hex: 0x2EE59D)
     static let yellow = Color(hex: 0xFFC23D)
     static let red = Color(hex: 0xFF5C5C)
+    /// Heart-rate zones, easy to all-out, always beside a number and a word.
+    static let zones = [Color(hex: 0x6B788C), Color(hex: 0x57A9CC), Color(hex: 0xE8C24A), Color(hex: 0xFF8C42), Color(hex: 0xFF4D5E)]
 
     static let corner: CGFloat = 26
     static let gutter: CGFloat = 16

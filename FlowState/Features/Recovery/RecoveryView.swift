@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Recovery: the score, what moved it, HRV and Recovery over 30 days, and how it is made.
+/// Recovery: the score, what moved it, HRV and Recovery over 30 days.
 struct RecoveryView: View {
     let sync: HealthSync
     let data: ScreenData
@@ -35,9 +35,7 @@ struct RecoveryView: View {
                   title: model.headline, sub: model.explanation)
 
         if !model.drivers.isEmpty {
-            RowsPanel("What moved it",
-                      footer: "Green bars raised the score, red ones lowered it. Longer means it mattered more.",
-                      items: model.drivers.map { driver in
+            RowsPanel("What moved it", items: model.drivers.map { driver in
                           RowItem(driver.label, sub: driver.sub, unit: driver.change,
                                   viz: AnyView(ShareBar(share: driver.share, color: driver.share >= 0 ? Theme.green : Theme.red)))
                       })
@@ -47,8 +45,7 @@ struct RecoveryView: View {
 
         if model.hrv.count >= 2 {
             Panel(summary.isReady ? "HRV, \(RecoveryModel.chartDays) nights" : "HRV so far",
-                  trailing: model.hrvMean.last.map { "7-night average \(Format.number($0.value)) ms" },
-                  footer: "Heart-rate variability (HRV) tends to drop when you are tired or unwell.") {
+                  trailing: model.hrvMean.last.map { "7-night average \(Format.number($0.value)) ms" }) {
                 let shown = selected ?? model.hrv.last?.day ?? model.day
                 let value = model.hrv.first { $0.day == shown }?.value
                 let title = Format.dayTitle(shown, today: Day(.now))
@@ -69,23 +66,10 @@ struct RecoveryView: View {
             }
         }
 
-        RowsPanel("How it's worked out",
-                  footer: "Each one is compared with your last \(Recovery.baselineNights) nights; a usual night scores 50. The percentage is how much it counts.",
-                  items: Recovery.Input.allCases.map { input in
-                      RowItem(RecoveryModel.name(input), unit: weightText(input))
-                  })
+        HowLink(how: .recovery())
     }
 
     private func usualWords(_ usual: UsualRange, _ value: Double) -> String {
         "\(UsualRange.words(usual.place(value))) \(Format.number(usual.low))–\(Format.number(usual.high))"
-    }
-
-    private func weightText(_ input: Recovery.Input) -> String {
-        let percent = "\(Format.number(input.weight * 100))%"
-        switch input {
-        case .sleep: return "\(percent), adds at most one step"
-        case .respiratoryRate, .wristTemperature: return "\(percent), only if it rises"
-        default: return percent
-        }
     }
 }

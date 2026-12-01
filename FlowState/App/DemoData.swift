@@ -35,6 +35,7 @@ enum DemoMode {
 
     /// The page named by `-FlowStatePage`: settings, week (Today's streaks), month (the day picker),
     /// past (Today two days back), recovery, strain, sleep, run, split, weigh-ins,
+    /// how (a tab page's explanation),
     /// add-breakfast (the food sheet), add-two (with two foods just added), session (a lift session
     /// under way) or session-typing (with its load field open).
     static var page: String? {
@@ -138,7 +139,7 @@ enum DemoData {
             let kilograms = 78.2 + Double(back) * 0.033 + 0.35 * sin(Double(back) * 1.3)
             try body.logWeight((kilograms * 10).rounded() / 10, .kg, at: day.start(calendar: calendar).addingTimeInterval(7 * 3_600))
         }
-        try body.setPhase(.cut, from: today.adding(days: -84, calendar: calendar), ratePerWeek: -0.25,
+        try body.setPhase(.cut, from: today.adding(days: -84, calendar: calendar), targetKilograms: 77, ratePerWeek: -0.25,
                           endDay: today.adding(days: 63, calendar: calendar))
         for (back, shrink) in [(56, 1.0), (28, 0.6), (0, 0.0)] {
             let day = today.adding(days: -back, calendar: calendar)

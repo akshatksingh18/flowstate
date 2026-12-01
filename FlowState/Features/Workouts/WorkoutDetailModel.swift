@@ -8,14 +8,23 @@ struct WorkoutDetailModel: Equatable {
         let label: String
     }
 
+    struct Zone: Equatable {
+        let number: Int
+        let name: String
+        let seconds: Double
+        /// Of the zone with the most time, 0–1.
+        let share: Double
+        let time: String
+    }
+
     let title: String
     let stats: [Stat]
     let splits: [WorkoutProgress.Split]
-    /// Seconds in Z1–Z5; empty without heart rate or anchors.
-    let zones: [Double]
-    let zoneFootnote: String?
+    /// Easiest first; empty without heart rate or anchors.
+    let zones: [Zone]
+    let how: HowItWorks?
 
-    static let zoneNames = ["Z1 easy", "Z2 steady", "Z3 brisk", "Z4 hard", "Z5 all-out"]
+    static let zoneNames = ["Easy", "Steady", "Brisk", "Hard", "All-out"]
     let route: [RoutePoint]
     /// The fastest 5 km inside this workout.
     let bestFiveKm: Double?
@@ -41,18 +50,42 @@ struct WorkoutDetailModel: Equatable {
         if let energy = record.activeEnergy { stats.append(Stat(value: units.energyText(energy), label: "\(units.energyName) (Apple)")) }
 
         let zones = anchors.map { WorkoutProgress.zones(detail.heartRate, end: record.end, anchors: $0) } ?? []
-        let footnote = anchors.map {
-            "How hard your heart worked, set by your resting (\(Format.number($0.restingHeartRate))) and maximum (\(Format.number($0.maximumHeartRate))) heart rate."
-        }
         return WorkoutDetailModel(
             title: "\(Format.activity(record.activity)) · \(when) \(Format.clock(record.start, calendar: calendar))",
             stats: stats,
             splits: WorkoutProgress.splits(detail.distance, every: units.distance.metres),
-            zones: zones.reduce(0, +) > 0 ? zones : [],
-            zoneFootnote: footnote,
+            zones: Self.zones(zones),
+            how: zones.reduce(0, +) > 0 ? HowItWorks.workout(zones: anchors.map(zoneRanges) ?? [], anchors: anchors) : nil,
             route: detail.route,
             bestFiveKm: WorkoutProgress.bestEffort(detail.distance, metres: WorkoutsModel.effortMetres)
         )
+    }
+
+    static func zones(_ seconds: [Double]) -> [Zone] {
+        guard let most = seconds.max(), most > 0, seconds.count == zoneNames.count else { return [] }
+        return seconds.indices.map { (index: Int) -> Zone in
+            Zone(number: index + 1, name: zoneNames[index], seconds: seconds[index], share: seconds[index] / most, time: zoneTime(seconds[index]))
+        }
+    }
+
+    /// Seconds below a minute, so a short zone doesn't read as none.
+    static func zoneTime(_ seconds: Double) -> String {
+        let whole = Int(seconds.rounded())
+        return (1..<60).contains(whole) ? "\(whole) s" : Format.duration(seconds)
+    }
+
+    /// "most time: easy".
+    static func mostTime(_ zones: [Zone]) -> String? {
+        zones.max { $0.seconds < $1.seconds }.map { "most time: \($0.name.lowercased())" }
+    }
+
+    /// Each zone's heart rate: "up to 134", "134 to 147", "174 and up".
+    static func zoneRanges(_ anchors: Strain.Anchors) -> [String] {
+        let floors = WorkoutProgress.zoneFloors.map { (floor: Double) -> String in
+            Format.number(anchors.restingHeartRate + floor * (anchors.maximumHeartRate - anchors.restingHeartRate))
+        }
+        guard let first = floors.first, let last = floors.last else { return [] }
+        return ["up to \(first)"] + zip(floors, floors.dropFirst()).map { "\($0) to \($1)" } + ["\(last) and up"]
     }
 
     /// "Fastest km: 5th." for the splits footer; nil with fewer than two full splits.

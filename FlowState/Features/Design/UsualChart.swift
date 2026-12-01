@@ -26,9 +26,6 @@ struct UsualChart: View {
                 RectangleMark(xStart: .value("From", first.start()), xEnd: .value("To", last.start()),
                               yStart: .value("Low", usual.low), yEnd: .value("High", usual.high))
                     .foregroundStyle(Color.white.opacity(0.07))
-                    .annotation(position: .overlay, alignment: .topTrailing) {
-                        Text("your usual").font(.system(size: 11)).foregroundStyle(Theme.text2).padding(4)
-                    }
             }
             ForEach(runs.indices, id: \.self) { run in
                 ForEach(runs[run], id: \.day) { point in

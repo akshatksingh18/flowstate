@@ -10,6 +10,12 @@ enum Format {
         return "\(minutes / 60)h \(String(format: "%02d", minutes % 60))m"
     }
 
+    /// "40 min", or "1h 10m" from an hour.
+    static func duration(_ seconds: Double) -> String {
+        let minutes = max(0, Int((seconds / 60).rounded()))
+        return minutes < 60 ? "\(minutes) min" : hoursMinutes(seconds)
+    }
+
     /// "+33m", "−12m", "+1h 05m".
     static func signedDuration(_ seconds: Double) -> String {
         let minutes = Int((abs(seconds) / 60).rounded())
@@ -96,6 +102,23 @@ enum Format {
         case 57: "Yoga"
         case 63: "HIIT"
         default: "Workout"
+        }
+    }
+
+    /// The workout's SF Symbol, from the same raw value.
+    static func activitySymbol(_ raw: UInt) -> String {
+        switch raw {
+        case 13: "figure.outdoor.cycle"
+        case 16: "figure.elliptical"
+        case 20, 50: "dumbbell.fill"
+        case 24: "figure.hiking"
+        case 35: "figure.rower"
+        case 37: "figure.run"
+        case 46: "figure.pool.swim"
+        case 52: "figure.walk"
+        case 57: "figure.yoga"
+        case 63: "figure.highintensity.intervaltraining"
+        default: "figure.mixed.cardio"
         }
     }
 }

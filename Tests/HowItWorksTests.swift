@@ -1,0 +1,42 @@
+import XCTest
+@testable import FlowState
+
+final class HowItWorksTests: XCTestCase {
+    private let us = Locale(identifier: "en_US")
+
+    private func text(_ how: HowItWorks) -> String {
+        how.parts.map { (part: HowItWorks.Part) -> String in
+            part.text + part.rows.map { " \($0.label) \($0.value)" }.joined()
+        }.joined(separator: "\n")
+    }
+
+    func testRecoveryTextFollowsTheRules() {
+        let how = HowItWorks.recovery(locale: us)
+        let rows = how.parts.flatMap(\.rows)
+        XCTAssertEqual(rows.map(\.label), Recovery.Input.allCases.map { RecoveryModel.name($0) })
+        XCTAssertEqual(rows.first?.value, "35%")
+        XCTAssertTrue(text(how).contains("Above 62 is High and below 38 is Low"))
+        XCTAssertTrue(text(how).contains("after 14 nights"))
+    }
+
+    func testSleepPartsAddToAHundredAndNameTheRange() {
+        let how = HowItWorks.sleep(range: 7...9, locale: us)
+        XCTAssertEqual(how.parts.flatMap(\.rows).compactMap { Int($0.value) }.reduce(0, +), 100)
+        XCTAssertTrue(text(how).contains("7–9 hours"))
+    }
+
+    func testFoodTextFollowsTheBankSpread() {
+        XCTAssertTrue(text(HowItWorks.food(spread: .even)).contains("shared over the days left"))
+        XCTAssertTrue(text(HowItWorks.food(spread: .whole)).contains("ready to use today"))
+    }
+
+    func testEveryPageSaysSomething() {
+        let pages = [HowItWorks.recovery(locale: us), .strain, .sleep(range: 7...9, locale: us), .food(spread: .even), .body(units: Units()),
+                     .workouts(units: Units()), .trends]
+        XCTAssertEqual(Set(pages.map(\.title)).count, pages.count)
+        for page in pages {
+            XCTAssertFalse(page.parts.isEmpty, page.title)
+            XCTAssertTrue(page.parts.allSatisfy { !$0.title.isEmpty && !$0.text.isEmpty }, page.title)
+        }
+    }
+}

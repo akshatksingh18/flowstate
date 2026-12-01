@@ -74,6 +74,7 @@ struct TrendsView: View {
         }
 
         others(model)
+        HowLink(how: .trends)
     }
 
     @ViewBuilder

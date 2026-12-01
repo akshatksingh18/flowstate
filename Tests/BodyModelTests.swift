@@ -146,10 +146,13 @@ final class BodyModelTests: XCTestCase {
 
         let today = Day(.now)
         XCTAssertTrue(data.setPhase(.cut, from: today, rate: 0.5, endDay: today.adding(days: 60)))
-        XCTAssertTrue(data.setPhase(.maintain, from: today, rate: 0.5, endDay: today.adding(days: 60)))
+        XCTAssertTrue(data.setPhase(.cut, from: today, goal: 75, rate: 0.5, endDay: nil))
+        XCTAssertEqual(data.body(on: today, profile: Profile(), history: []).phases.first?.targetKilograms, 75)
+        XCTAssertTrue(data.setPhase(.maintain, from: today, goal: 75, rate: 0.5, endDay: today.adding(days: 60)))
         let records = data.body(on: today, profile: Profile(), history: [])
         XCTAssertEqual(records.phases.map(\.phase), [.maintain])
         XCTAssertNil(records.phases.first?.ratePerWeek)
+        XCTAssertNil(records.phases.first?.targetKilograms)
         XCTAssertNil(records.phases.first?.endDay)
         XCTAssertEqual(records.readings.count, 1)
         XCTAssertNil(records.scale)
@@ -159,7 +162,7 @@ final class BodyModelTests: XCTestCase {
     // MARK: Page
 
     func testPageReadsTheMeanTrendGoalAndWeeks() throws {
-        let phase = GoalPhase(phase: .cut, startDay: day(11, 1), ratePerWeek: -0.5, endDay: day(2, 1, year: 2027))
+        let phase = GoalPhase(phase: .cut, startDay: day(11, 1), targetKilograms: 76.9, ratePerWeek: -0.5, endDay: day(2, 1, year: 2027))
         let sessions = [BodyMeasurement(day: day(11, 28), recordedAt: TestCalendar.date(2026, 11, 28, 8), inches: [.waistNavel: 32.4]),
                         BodyMeasurement(day: day(11, 1), recordedAt: TestCalendar.date(2026, 11, 1, 8), inches: [.waistNavel: 33])]
         let records = ScreenData.BodyRecords(readings: losing, measurements: sessions, photos: [photo(.front, 28)], phases: [phase],
@@ -168,9 +171,10 @@ final class BodyModelTests: XCTestCase {
         let model = BodyModel.make(records, today: day(11, 28), weekday: 2, calendar: calendar, locale: us)
         let hero = try XCTUnwrap(model.hero)
         XCTAssertEqual(hero.value, "78.3")
-        XCTAssertEqual(hero.caption, "7-day average")
-        XCTAssertEqual(hero.trend, "−0.5 kg per week over 4 weeks")
-        XCTAssertEqual(hero.goal, "Cut · target −0.5 kg per week · until Feb 1")
+        XCTAssertEqual(hero.caption, "Your weight, averaged over 7 days")
+        XCTAssertEqual(hero.trend, "Down 0.5 kg a week. Right on your goal.")
+        XCTAssertEqual(hero.detail, "At this rate you reach 76.9 kg around Dec 18 (estimate).")
+        XCTAssertEqual(BodyModel.goalLine(phase, .kg, calendar: calendar, locale: us), "Cut · 76.9 kg · target −0.5 kg per week · until Feb 1")
 
         XCTAssertEqual(model.dots.count, 5)
         XCTAssertEqual(model.target.map(\.day), [day(11, 1), day(11, 28)])
@@ -183,11 +187,48 @@ final class BodyModelTests: XCTestCase {
         XCTAssertEqual(model.sites.first?.sub, "−0.6 in since Nov 1")
         XCTAssertEqual(model.sites.first?.trend, [33, 32.4])
         XCTAssertEqual(model.photoSets.map(\.label), ["Nov 28"])
-        XCTAssertEqual(model.scale.map(\.value), ["2,000 kcal", "2,550 kcal", "−0.5 kg/week", "−0.5 kg/week"])
+        XCTAssertEqual(model.scale.map(\.value), ["−0.5 kg/week", "−0.5 kg/week"])
 
         let kilojoules = BodyModel.make(records, today: day(11, 28), weekday: 2, units: Units(energy: .kJ), calendar: calendar, locale: us)
-        XCTAssertEqual(kilojoules.scale.map(\.value), ["8,368 kJ", "10,669 kJ", "−0.5 kg/week", "−0.5 kg/week"])
-        XCTAssertTrue(kilojoules.scaleNote.contains("roughly 32,200 kJ per kg"))
+        XCTAssertEqual(kilojoules.scale.first?.sub, "Ate 8,368, burned 10,669 kJ a day (estimate, 7 days)")
+        XCTAssertTrue(HowItWorks.body(units: Units(energy: .kJ)).parts.contains { $0.text.contains("roughly 32,200 kJ per kg") })
+    }
+
+    func testHeadingAgainstTheGoal() {
+        func words(_ perWeek: Double, _ phase: GoalPhase?) -> String {
+            BodyHeading.trend(BodyProgress.Trend(perWeek: perWeek, span: 27), phase: phase, unit: .kg, locale: us)
+        }
+        let cut = GoalPhase(phase: .cut, startDay: day(11, 1), ratePerWeek: -0.5)
+        XCTAssertEqual(words(-0.2, cut), "Down 0.2 kg a week. Slower than your goal.")
+        XCTAssertEqual(words(-0.9, cut), "Down 0.9 kg a week. Faster than your goal.")
+        XCTAssertEqual(words(0.3, cut), "Up 0.3 kg a week. Your goal is down 0.5 kg a week.")
+        XCTAssertEqual(words(0.01, cut), "Holding steady. Your goal is down 0.5 kg a week.")
+        XCTAssertEqual(words(0.1, GoalPhase(phase: .maintain, startDay: day(11, 1))), "Up 0.1 kg a week. Right on your goal.")
+        XCTAssertEqual(words(-0.2, nil), "Down 0.2 kg a week.")
+        XCTAssertEqual(BodyHeading.trend(nil, phase: cut, unit: .kg, locale: us), "Weigh in on four days across two weeks to see your trend.")
+    }
+
+    func testArrivalIsDatedOnlyWhenTheTrendLeadsThere() {
+        let cut = GoalPhase(phase: .cut, startDay: day(11, 1), targetKilograms: 77, ratePerWeek: -0.5)
+        func arrival(_ perWeek: Double, from kilograms: Double) -> String? {
+            BodyHeading.arrival(BodyProgress.Trend(perWeek: perWeek, span: 27), from: kilograms, phase: cut, readings: losing, today: day(11, 28),
+                                unit: .kg, calendar: calendar, locale: us)
+        }
+        XCTAssertNil(arrival(0.3, from: 78))
+        XCTAssertNil(arrival(-0.01, from: 78))
+        XCTAssertEqual(arrival(-0.2, from: 76.8), "You've reached 77 kg.")
+        XCTAssertEqual(arrival(-0.1, from: 82.05)?.hasSuffix("2027 (estimate)."), true)
+    }
+
+    func testUnchangedMeasurementsFoldTogether() {
+        func session(_ dayOfMonth: Int, _ inches: [BodySite: Double]) -> BodyMeasurement {
+            BodyMeasurement(day: day(11, dayOfMonth), recordedAt: TestCalendar.date(2026, 11, dayOfMonth, 8), inches: inches)
+        }
+        let sessions = [session(28, [.waistNavel: 32.4, .neck: 15, .upperArmRight: 14]), session(1, [.waistNavel: 33, .neck: 15, .upperArmRight: 14])]
+        let records = ScreenData.BodyRecords(readings: [], measurements: sessions, photos: [], phases: [], scale: nil, foodGoal: nil, maintenance: nil)
+        let model = BodyModel.make(records, today: day(11, 28), weekday: 2, calendar: calendar, locale: us)
+        XCTAssertEqual(model.shownSites.map(\.site), [.waistNavel])
+        XCTAssertEqual(model.unchangedNames, "Neck, upper arm")
     }
 
     func testEmptyPageAndWording() {

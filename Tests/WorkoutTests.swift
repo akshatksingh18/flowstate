@@ -138,10 +138,12 @@ final class WorkoutTests: XCTestCase {
         }
         let tuesday = Day(year: 2026, month: 11, day: 24), lastFriday = Day(year: 2026, month: 11, day: 20)
         let inputs = [run(today, km: 5.2), run(tuesday, km: 8), run(lastFriday, km: 12.4)]
-        let model = WorkoutsModel.make(history: inputs, profile: profile, today: today, weekday: 2, calendar: calendar)
-        let tuesdayLabel = "Run · " + Format.weekday(tuesday, wide: true, calendar: calendar)
-        XCTAssertEqual(model.thisWeek.map(\.label), ["Run · today", tuesdayLabel])
-        XCTAssertEqual(model.earlier.map(\.ref.day), [lastFriday])
+        let us = Locale(identifier: "en_US")
+        let model = WorkoutsModel.make(history: inputs, profile: profile, today: today, weekday: 2, calendar: calendar, locale: us)
+        XCTAssertEqual(model.weeks.map(\.title), ["This week", "Last week"])
+        XCTAssertEqual(model.weeks.first?.items.map(\.ref.day), [today, tuesday])
+        XCTAssertEqual(model.weeks.first?.total, "2 workouts · 1h 00m · 13.2 km")
+        XCTAssertEqual(model.weeks.last?.items.map(\.ref.day), [lastFriday])
         XCTAssertEqual(model.bests.longestRun, WorkoutsModel.Bests.Run(metres: 12_400, day: lastFriday))
         XCTAssertEqual(model.bests.runsThisMonth, 3)
         XCTAssertEqual(model.bests.bestMonthRuns, 3)
@@ -169,7 +171,23 @@ final class WorkoutTests: XCTestCase {
         XCTAssertEqual(model.splits.count, 5)
         XCTAssertEqual(model.bestFiveKm ?? 0, 1_500, accuracy: 1e-6)
         XCTAssertTrue(model.zones.isEmpty)
-        XCTAssertNil(model.zoneFootnote)
+        XCTAssertNil(model.how)
         XCTAssertTrue(model.title.hasPrefix("Run · today"))
+    }
+
+    func testZonesReadInWordsAndHeartRates() throws {
+        let zones = WorkoutDetailModel.zones([1_800, 40, 0, 600, 0])
+        XCTAssertEqual(zones.map(\.time), ["30 min", "40 s", "0 min", "10 min", "0 min"])
+        XCTAssertEqual(zones.map(\.name), WorkoutDetailModel.zoneNames)
+        XCTAssertEqual(zones[3].share, 1.0 / 3, accuracy: 1e-9)
+        XCTAssertEqual(WorkoutDetailModel.mostTime(zones), "most time: easy")
+        XCTAssertTrue(WorkoutDetailModel.zones([0, 0, 0, 0, 0]).isEmpty)
+
+        let anchors = Strain.Anchors(restingHeartRate: 50, maximumHeartRate: 190, sex: .male)
+        let ranges = WorkoutDetailModel.zoneRanges(anchors)
+        XCTAssertEqual(ranges, ["up to 134", "134 to 148", "148 to 162", "162 to 176", "176 and up"])
+        let how = try XCTUnwrap(HowItWorks.workout(zones: ranges, anchors: anchors))
+        XCTAssertEqual(how.parts.first?.rows.map(\.value), ranges)
+        XCTAssertNil(HowItWorks.workout(zones: ranges, anchors: nil))
     }
 }

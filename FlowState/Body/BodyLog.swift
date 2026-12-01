@@ -113,6 +113,7 @@ struct BodyLog {
     func setPhase(_ phase: GoalPhase.Phase, from day: Day, targetKilograms: Double? = nil, ratePerWeek: Double? = nil,
                   endDay: Day? = nil, note: String = "") throws {
         if let rate = ratePerWeek, !(rate.isFinite && abs(rate) <= GoalPhase.maximumRate) { throw Failure.implausibleRate }
+        if let targetKilograms, !WeightReading.plausibleKilograms.contains(targetKilograms) { throw Failure.implausibleWeight }
         if let endDay, endDay <= day { throw Failure.endBeforeStart }
         let existing = try phases().first { $0.startDay == day }
         try phasesStore.save(GoalPhase(id: existing?.id ?? UUID(), phase: phase, startDay: day, targetKilograms: targetKilograms,

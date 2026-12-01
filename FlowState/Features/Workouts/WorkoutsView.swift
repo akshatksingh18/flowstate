@@ -1,7 +1,7 @@
 import Charts
 import SwiftUI
 
-/// Train's Workouts page: this week's and earlier workouts, bests and the pace trend.
+/// Train's Workouts page: the last seven days, the workouts by week, bests and the pace trend.
 struct WorkoutsView: View {
     private struct Reload: Equatable {
         let revision: Int
@@ -43,33 +43,58 @@ struct WorkoutsView: View {
 
     @ViewBuilder
     private func content(_ model: WorkoutsModel) -> some View {
-        if model.thisWeek.isEmpty && model.earlier.isEmpty {
+        if model.weeks.isEmpty {
             Panel("Workouts") {
                 Text("No workouts yet. Runs, walks and other sessions recorded with Apple's Workout app appear here next time you open FlowState.")
                     .font(.system(size: 14)).foregroundStyle(Theme.text2)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        if !model.thisWeek.isEmpty { list("This week", model.thisWeek) }
-        if !model.earlier.isEmpty { list("Earlier", model.earlier) }
+        if let recent = model.recent { recentPanel(recent) }
+        ForEach(model.weeks, id: \.title) { week in list(week) }
         bests(model)
         if let trend = model.paceTrend { paceTrend(trend) }
         if let effortError { Text(effortError).font(.caption).foregroundStyle(Theme.red) }
+        if !model.weeks.isEmpty { HowLink(how: .workouts(units: units)) }
     }
 
-    private func list(_ title: String, _ items: [WorkoutsModel.Item]) -> some View {
-        Panel(title, trailing: "strain", flush: true) {
-            ForEach(items.indices, id: \.self) { index in
-                let item = items[index]
+    private func recentPanel(_ recent: RecentWorkouts) -> some View {
+        Panel {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 0) {
+                    ForEach(recent.days, id: \.day) { mark in
+                        VStack(spacing: 5) {
+                            Text(mark.label).font(.system(size: 11)).foregroundStyle(Theme.text2)
+                            WorkoutSymbol(activity: mark.activity)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("\(mark.label), \(mark.activity.map { Format.activity($0) } ?? "no workout")")
+                    }
+                }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(recent.headline).font(.system(size: 17, weight: .semibold))
+                    if let detail = recent.detail { Text(detail).font(.system(size: 13.5)).foregroundStyle(Theme.text2) }
+                }
+            }
+        }
+    }
+
+    private func list(_ week: WorkoutsModel.Week) -> some View {
+        Panel(week.title, trailing: week.total, flush: true) {
+            ForEach(week.items.indices, id: \.self) { index in
+                let item = week.items[index]
                 NavigationLink(value: item.ref) {
-                    HStack(spacing: 8) {
-                        RowView(item: RowItem(item.label, sub: item.sub, value: item.strain.map { Format.number($0, digits: 1) } ?? "—"))
+                    HStack(spacing: 12) {
+                        WorkoutSymbol(activity: item.ref.activity)
+                        RowView(item: RowItem(item.name, sub: item.sub, value: item.strain.map { Format.number($0, digits: 1) } ?? "—",
+                                              unit: "strain"))
                         Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.text2)
                     }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                if index < items.count - 1 { Rectangle().fill(Theme.line).frame(height: 1) }
+                if index < week.items.count - 1 { Rectangle().fill(Theme.line).frame(height: 1) }
             }
         }
     }
@@ -78,7 +103,7 @@ struct WorkoutsView: View {
     private func bests(_ model: WorkoutsModel) -> some View {
         let items = bestItems(model)
         if !items.isEmpty {
-            RowsPanel("Personal bests", footer: "From the last \(ScoreHistory.span) days of Health history.", items: items)
+            RowsPanel("Personal bests", items: items)
         }
     }
 
@@ -105,7 +130,7 @@ struct WorkoutsView: View {
         let first = units.pace(perKilometre: trend.weeks.first?.pace ?? 0)
         let last = units.pace(perKilometre: trend.weeks.last?.pace ?? 0)
         return Panel("Pace at the same heart rate",
-                     footer: "How fast you'd run at \(Format.number(trend.reference)) bpm, week by week (estimate): \(Format.elapsed(first)) to \(Format.elapsed(last)) /\(units.distanceName). Faster at the same heart rate means fitter.") {
+                     footer: "At \(Format.number(trend.reference)) bpm: \(Format.elapsed(first)) to \(Format.elapsed(last)) /\(units.distanceName) (estimate).") {
             Chart(trend.weeks, id: \.weekStart) { week in
                 LineMark(x: .value("Week", week.weekStart.start()), y: .value("Pace", units.pace(perKilometre: week.pace)))
                     .interpolationMethod(.monotone)
@@ -129,5 +154,22 @@ struct WorkoutsView: View {
             }
             .frame(height: 130)
         }
+    }
+}
+
+/// A workout's symbol in a circle; an empty circle for a day without one.
+struct WorkoutSymbol: View {
+    let activity: UInt?
+
+    var body: some View {
+        Circle()
+            .fill(activity == nil ? Theme.track : Theme.strain.opacity(0.16))
+            .frame(width: 34, height: 34)
+            .overlay {
+                if let activity {
+                    Image(systemName: Format.activitySymbol(activity)).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.strain)
+                }
+            }
+            .accessibilityHidden(true)
     }
 }

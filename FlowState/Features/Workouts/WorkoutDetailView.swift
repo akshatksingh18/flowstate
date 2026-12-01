@@ -69,19 +69,36 @@ struct WorkoutDetailView: View {
 
         if !model.splits.isEmpty { splits(model) }
 
-        if !model.zones.isEmpty {
-            let total = model.zones.reduce(0, +)
-            Panel("Heart-rate zones", footer: model.zoneFootnote) {
-                ProportionBar(parts: model.zones.indices.map { index in
-                    ProportionBar.Part(name: WorkoutDetailModel.zoneNames[index], value: model.zones[index] / total,
-                                       color: Theme.strain.opacity(0.3 + 0.175 * Double(index)),
-                                       detail: "\(Format.number(model.zones[index] / 60, digits: (1..<600).contains(model.zones[index]) ? 1 : 0)) min")
-                })
-            }
-        }
+        if !model.zones.isEmpty { zones(model.zones) }
 
         if let best = model.bestFiveKm {
             RowsPanel("Best effort", items: [RowItem("Fastest 5 km in this workout", value: Format.elapsed(best))])
+        }
+
+        if let how = model.how { HowLink(how: how) }
+    }
+
+    private func zones(_ zones: [WorkoutDetailModel.Zone]) -> some View {
+        Panel("Heart-rate zones", trailing: WorkoutDetailModel.mostTime(zones)) {
+            VStack(spacing: 12) {
+                ForEach(zones, id: \.number) { zone in
+                    let color = Theme.zones[(zone.number - 1) % Theme.zones.count]
+                    HStack(spacing: 10) {
+                        Text("\(zone.number)").font(Theme.number(13, weight: .bold)).foregroundStyle(.black)
+                            .frame(width: 24, height: 24)
+                            .background(Circle().fill(color))
+                        Text(zone.name).font(.system(size: 14)).frame(width: 58, alignment: .leading)
+                        GeometryReader { geometry in
+                            MeterBar(fraction: zone.share, color: color, width: geometry.size.width, height: 10)
+                        }
+                        .frame(height: 10)
+                        Text(zone.time).font(Theme.number(13)).foregroundStyle(zone.seconds > 0 ? Theme.text : Theme.text2)
+                            .frame(width: 66, alignment: .trailing)
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Zone \(zone.number), \(zone.name), \(zone.time)")
+                }
+            }
         }
     }
 

@@ -107,9 +107,13 @@ accepted mockup ideas.
   rest strip and history (commit `47060a4`, run `46566779217`, 274 tests green, artifact
   `flowstate-ipa-43`, shots reviewed).
 - [ ] On the phone: a lift session logged with the number bar, and a meal copied.
-- [ ] 0.16.0 (build 25): Today in one sentence, next, done and any earlier day; one day control;
+- [x] 0.16.0 (build 25): Today in one sentence, next, done and any earlier day; one day control;
   charts with the usual range; Trends groups and a year; colour roles; Apple's tab bar with the
-  running session ([design.md](design.md)). Waits on a green run and its shots.
+  running session ([design.md](design.md)) (commit `34d95a6`, run `46570572810`, 303 tests green, artifact
+  `flowstate-ipa-45`, shots reviewed).
+- [ ] 0.17.0 (build 26): Workouts by week with the last seven days, numbered zones, Body's heading,
+  goal weight and folded measurements, How this works ([design.md](design.md#workouts)). Waits on a
+  green run and its shots.
 - [x] Workouts in 0.6.0 (Train tab): this week's and earlier workouts with strain, each one's
   route line, stats, km splits, heart-rate zones and fastest 5 km; bests (5 km, longest run,
   runs this month) and pace at the same heart rate ([architecture.md](architecture.md#workouts))

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The body goal: cut, maintain or bulk, a rate per week and an end date, with where the rate
-/// ends up. It starts today; earlier days keep their phase. It never changes the food goal.
+/// The body goal: cut, maintain or bulk, a goal weight, a rate per week and an end date, with where
+/// the rate ends up. It starts today; earlier days keep their phase. It never changes the food goal.
 struct BodyGoalView: View {
     let data: ScreenData
     let records: ScreenData.BodyRecords
@@ -9,6 +9,7 @@ struct BodyGoalView: View {
 
     @State private var phase: GoalPhase.Phase
     @State private var rate: String
+    @State private var goal: String
     @State private var hasEnd: Bool
     @State private var end: Date
     private let today = Day(.now)
@@ -23,6 +24,7 @@ struct BodyGoalView: View {
         let current = BodyProgress.phase(on: Day(.now), in: records.phases)
         _phase = State(initialValue: current?.phase ?? .cut)
         _rate = State(initialValue: current?.ratePerWeek.map { FoodForm.text(unit.value(fromKilograms: abs($0))) } ?? "")
+        _goal = State(initialValue: current?.targetKilograms.map { FoodForm.text((unit.value(fromKilograms: $0) * 10).rounded() / 10) } ?? "")
         _hasEnd = State(initialValue: current?.endDay.map { $0 > Day(.now) } ?? false)
         let fallback = Calendar.current.date(byAdding: .weekOfYear, value: 12, to: .now) ?? .now
         _end = State(initialValue: current?.endDay.map { $0.start() }.flatMap { $0 > .now ? $0 : nil } ?? fallback)
@@ -41,6 +43,15 @@ struct BodyGoalView: View {
 
             if phase != .maintain {
                 Section {
+                    HStack {
+                        Text("Goal weight")
+                        TextField("Optional", text: $goal)
+                            .accessibilityLabel("Goal weight, \(unit.rawValue)")
+                            .keyboardType(.decimalPad)
+                            .multilineTextAlignment(.trailing)
+                            .font(Theme.number(15, weight: .regular))
+                        Text(unit.rawValue).foregroundStyle(Theme.text2)
+                    }
                     HStack {
                         Text("Rate")
                         TextField("—", text: $rate)
@@ -99,7 +110,7 @@ struct BodyGoalView: View {
                 Button("Save") {
                     guard problem == nil else { return }
                     let kilograms = magnitude.map { unit.kilograms($0) }
-                    if data.setPhase(phase, from: today, rate: kilograms, endDay: hasEnd ? Day(end) : nil) { onDone() }
+                    if data.setPhase(phase, from: today, goal: goalKilograms, rate: kilograms, endDay: hasEnd ? Day(end) : nil) { onDone() }
                 }
             }
         }
@@ -108,8 +119,16 @@ struct BodyGoalView: View {
     /// The typed rate, unsigned, in `unit`.
     private var magnitude: Double? { FoodForm.number(rate).flatMap { $0 > 0 ? $0 : nil } }
 
+    /// The typed goal weight, in kg.
+    private var goalKilograms: Double? { FoodForm.number(goal).flatMap { $0 > 0 ? unit.kilograms($0) : nil } }
+
     private var problem: String? {
         guard phase != .maintain else { return nil }
+        if !FoodForm.isValid(goal) { return "Type a number for the goal weight." }
+        if let goalKilograms, let now = BodyProgress.sevenDayMean(records.readings, endingOn: today)?.kilograms,
+           phase == .cut ? goalKilograms >= now : goalKilograms <= now {
+            return "Type a goal weight \(phase == .cut ? "below" : "above") your weight now."
+        }
         if !FoodForm.isValid(rate) { return "Type a number for the rate." }
         if let magnitude, unit.kilograms(magnitude) > GoalPhase.maximumRate {
             return "Rates up to \(BodyModel.weight(GoalPhase.maximumRate, unit)) \(unit.rawValue) per week are accepted."

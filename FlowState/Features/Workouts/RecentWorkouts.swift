@@ -1,0 +1,55 @@
+import Foundation
+
+/// The seven days up to today: which had a workout, and how the total compares with a usual week.
+struct RecentWorkouts: Equatable {
+    struct DayMark: Equatable {
+        let day: Day
+        let label: String
+        /// The day's longest workout; nil without one.
+        let activity: UInt?
+    }
+
+    static let dayCount = 7
+    /// The weeks before, averaged for "your usual".
+    static let usualWeeks = 4
+
+    let days: [DayMark]
+    let headline: String
+    let detail: String?
+
+    static func make(_ inputs: [DailyInputs], today: Day, units: Units, calendar: Calendar, locale: Locale) -> RecentWorkouts {
+        let byDay = Dictionary(inputs.map { ($0.day, $0.workouts) }, uniquingKeysWith: { first, _ in first })
+        let marks = (0..<dayCount).reversed().map { (back: Int) -> DayMark in
+            let day = today.adding(days: -back, calendar: calendar)
+            let longest = (byDay[day] ?? []).max { WorkoutsModel.seconds([$0]) < WorkoutsModel.seconds([$1]) }
+            return DayMark(day: day, label: Format.weekday(day, calendar: calendar, locale: locale), activity: longest?.activity)
+        }
+        let records = marks.flatMap { byDay[$0.day] ?? [] }
+        guard !records.isEmpty else {
+            let last = inputs.filter { $0.day <= today && !$0.workouts.isEmpty }.map(\.day).max()
+            return RecentWorkouts(days: marks, headline: "No workouts in the last \(dayCount) days",
+                                  detail: last.map { "Your last was \(Format.shortDate($0, calendar: calendar, locale: locale))." })
+        }
+        var parts = WorkoutsModel.amounts(records, units: units, locale: locale)
+        if let usual = usualSeconds(inputs, today: today, calendar: calendar) {
+            parts.append(comparison(WorkoutsModel.seconds(records), usual: usual))
+        }
+        return RecentWorkouts(days: marks, headline: "\(records.count) \(records.count == 1 ? "workout" : "workouts") in the last \(dayCount) days",
+                              detail: parts.joined(separator: " · "))
+    }
+
+    /// Workout time in an average week of the four before these seven days; nil when the history is
+    /// shorter than that or holds no workout there.
+    static func usualSeconds(_ inputs: [DailyInputs], today: Day, calendar: Calendar) -> Double? {
+        let end = today.adding(days: -dayCount, calendar: calendar)
+        let start = end.adding(days: 1 - usualWeeks * 7, calendar: calendar)
+        guard let first = inputs.map(\.day).min(), first <= start else { return nil }
+        let total = WorkoutsModel.seconds(inputs.filter { $0.day >= start && $0.day <= end }.flatMap(\.workouts))
+        return total > 0 ? total / Double(usualWeeks) : nil
+    }
+
+    static func comparison(_ seconds: Double, usual: Double) -> String {
+        if seconds < usual * 0.8 { return "less than your usual" }
+        return seconds > usual * 1.2 ? "more than your usual" : "about your usual"
+    }
+}

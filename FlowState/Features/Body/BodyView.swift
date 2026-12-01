@@ -24,6 +24,8 @@ struct BodyView: View {
     @State private var model: BodyModel?
     @State private var sheet: Sheet?
     @State private var deletingPhoto: ProgressPhoto?
+    /// Whether the measurements that didn't move are listed.
+    @State private var showsUnchanged = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -88,7 +90,7 @@ struct BodyView: View {
         hero(model)
 
         Panel("Weight, 12 weeks", trailing: "7-day average",
-              footer: "Each dot is a weigh-in; the line is your 7-day average, so one odd day doesn't move it much.\(model.target.isEmpty ? "" : " Dashed: your goal.")") {
+              footer: model.target.isEmpty ? nil : "Dashed: your goal.") {
             if model.dots.isEmpty {
                 Text("No weigh-ins in the last 12 weeks. Log your weight and the line starts here.").font(.system(size: 14)).foregroundStyle(Theme.text2)
             } else {
@@ -118,15 +120,17 @@ struct BodyView: View {
         measurements(model)
         photos(model, records)
 
-        Panel("Does your food log match the scale?", footer: model.scaleNote, flush: !model.scale.isEmpty) {
+        Panel("Does your food log match the scale?", flush: !model.scale.isEmpty) {
             if model.scale.isEmpty {
                 Text("Log food on seven days and this compares what you ate with what the scale says.").font(.system(size: 14)).foregroundStyle(Theme.text2)
             }
             ForEach(model.scale.indices, id: \.self) { index in
                 if index > 0 { Rectangle().fill(Theme.line).frame(height: 1) }
-                RowView(item: RowItem(model.scale[index].label, value: model.scale[index].value))
+                RowView(item: RowItem(model.scale[index].label, sub: model.scale[index].sub, value: model.scale[index].value))
             }
         }
+
+        HowLink(how: .body(units: data.preferences.units))
     }
 
     private func hero(_ model: BodyModel) -> some View {
@@ -140,7 +144,7 @@ struct BodyView: View {
                         }
                         Text(hero.caption).font(.caption).foregroundStyle(Theme.text2)
                         Text(hero.trend).font(.system(size: 15, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
-                        Text(hero.goal).font(.system(size: 13.5)).foregroundStyle(Theme.text2)
+                        Text(hero.detail).font(.system(size: 13.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
                     } else {
                         Text("No weigh-ins yet").font(.system(size: 20, weight: .semibold))
                         Text("Weigh yourself in the morning, any day you like. FlowState follows your average, not single days.")
@@ -151,13 +155,13 @@ struct BodyView: View {
             }
             Button { sheet = .weigh } label: {
                 Label(model.hero == nil ? "Log your first weigh-in" : "Log weight", systemImage: "plus")
-                    .font(.system(size: 15, weight: .semibold))
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .background(Capsule().fill(Theme.accent.opacity(0.14)))
+                    .font(.system(size: 16, weight: .semibold))
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .background(Capsule().fill(Theme.accent))
                     .contentShape(Capsule())
             }
             .buttonStyle(.plain)
-            .foregroundStyle(Theme.accent)
+            .foregroundStyle(.black)
             .padding(.top, 14)
         }
     }
@@ -219,11 +223,22 @@ struct BodyView: View {
             if model.sites.isEmpty {
                 RowView(item: RowItem("No measurements yet", sub: "Waist, chest, arms and more. Fill in only the ones you want."))
             }
-            ForEach(model.sites.indices, id: \.self) { index in
-                let site = model.sites[index]
-                RowView(item: RowItem(site.site.name, sub: site.sub, value: site.value, unit: model.length.rawValue,
-                                      viz: site.trend.count >= 2 ? AnyView(Sparkline(values: site.trend, color: Theme.body, width: 60, height: 22)) : nil))
+            ForEach(model.shownSites, id: \.site) { site in siteRow(site, model) }
+            if !model.unchanged.isEmpty {
+                Button { showsUnchanged.toggle() } label: {
+                    HStack(spacing: 12) {
+                        RowView(item: RowItem("No change: \(model.unchanged.count)", sub: model.unchangedNames))
+                        Image(systemName: showsUnchanged ? "chevron.up" : "chevron.down")
+                            .font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text2)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(showsUnchanged ? "Hides them" : "Shows them")
                 Rectangle().fill(Theme.line).frame(height: 1)
+                if showsUnchanged {
+                    ForEach(model.unchanged, id: \.site) { site in siteRow(site, model) }
+                }
             }
             Button { sheet = .tape } label: {
                 Label("Add measurements", systemImage: "ruler").font(.system(size: 15, weight: .semibold))
@@ -233,6 +248,13 @@ struct BodyView: View {
             .buttonStyle(.plain)
             .foregroundStyle(Theme.accent)
         }
+    }
+
+    @ViewBuilder
+    private func siteRow(_ site: BodyModel.Site, _ model: BodyModel) -> some View {
+        RowView(item: RowItem(site.site.name, sub: site.sub, value: site.value, unit: model.length.rawValue,
+                              viz: site.trend.count >= 2 ? AnyView(Sparkline(values: site.trend, color: Theme.body, width: 60, height: 22)) : nil))
+        Rectangle().fill(Theme.line).frame(height: 1)
     }
 
     private func photos(_ model: BodyModel, _ records: ScreenData.BodyRecords) -> some View {

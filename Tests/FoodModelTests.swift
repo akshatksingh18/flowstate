@@ -189,7 +189,7 @@ final class FoodModelTests: XCTestCase {
         let loaded = FoodDiary(day: sunday, entries: [], goal: Nutrients(energy: 2_300), maintenance: .ready(estimate),
                                kilograms: 80, profile: Profile(), bank: nil, spread: .even, meals: [])
         let rows = FoodModel.maintenance(loaded, isToday: true, units: Units(distance: .mi, energy: .kJ), calendar: calendar)
-        XCTAssertEqual(rows.map(\.value), ([7_531, 418, 837, 628, 9_414, 10_460] as [Double]).map { Format.number($0) })
+        XCTAssertEqual(rows.map(\.value), ([7_531, 418, 837, 628, 9_414, 10_460, 418] as [Double]).map { Format.number($0) })
         XCTAssertEqual(rows[1].sub, "\(Format.number(3.1, digits: 1)) mi outside runs")
         XCTAssertEqual(rows[2].sub, "\(Format.number(5.0, digits: 1)) mi run, with its climb")
     }
