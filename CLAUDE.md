@@ -41,6 +41,8 @@ granted). The phase 1 gate waits on the Watch (todo.md).
   do it, ranked fixes. Not accepted scope.
 - `mockups/phase3.html` — open in a browser to compare the phase 3 page mockups (synthetic data,
   switchable options); read before designing screens.
+- `mockups/daily-look.html` — Today, charts, day navigation, colour and tab bar options; delete once
+  the pick is built.
 - `README.md` — public overview.
 - `project.yml` — XcodeGen spec: targets, bundle ID, version, Info.plist keys. CI generates the
   Xcode project from it; never commit a generated `.xcodeproj`.

@@ -192,5 +192,6 @@ workouts and Body were judged on demo data; check them again with real Watch dat
 
 ## Suggested path
 
-1. Mockups for items 4, 5, 7, 8 and 9 together, since they share one look.
+1. Items 4, 5, 7, 8 and 9 together, since they share one look: mocked in
+   [daily-look.html](../mockups/daily-look.html), waiting on Akshat's pick.
 2. Items 10–13 after real Watch data.
