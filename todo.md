@@ -96,9 +96,10 @@ accepted mockup ideas.
 - [x] Friendlier pages in 0.14.0 (build 18): food logged into each meal, plain wording and empty
   pages, lift session fixes, vibrations (commit `d1b4323`, run `46527539542`, 253 tests green,
   artifact `flowstate-ipa-38`, all 42 shots reviewed).
-- [ ] 0.14.0 (builds 19 to 21): Connect Apple Health on Today, simpler waiting words, every tab tap
+- [x] 0.14.0 (builds 19 to 21): Connect Apple Health on Today, simpler waiting words, every tab tap
   opens that tab's main page, plainer Trends, zone and Strain words, a Workouts/Lifts switch that
-  text no longer runs under. Waits on CI and its screenshots.
+  text no longer runs under (commit `d8887b8`, run `46537733224`, 257 tests green, artifact
+  `flowstate-ipa-41`, shots reviewed). Tab taps are unit-tested; on the phone they wait on its install.
 - [ ] Mockups for the lift session and food entry ([ui.md](research/ui.md) items 2 and 3).
 - [x] Workouts in 0.6.0 (Train tab): this week's and earlier workouts with strain, each one's
   route line, stats, km splits, heart-rate zones and fastest 5 km; bests (5 km, longest run,
