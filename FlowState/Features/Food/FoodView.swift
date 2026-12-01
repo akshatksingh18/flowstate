@@ -3,8 +3,8 @@ import SwiftUI
 
 /// The Food tab: one day's diary against the goal, the ways to add food, the week's calorie
 /// bank and the calories burned. Each meal's + adds food to it, its ••• copies an earlier day's, saves,
-/// edits or deletes it, and tapping a logged line edits that line. An empty day offers an earlier one
-/// to copy, and what one tap logged can be undone.
+/// edits or deletes it, and tapping a logged line edits that line. Cooked dishes with portions left show
+/// above the meals. An empty day offers an earlier one to copy, and what one tap logged can be undone.
 struct FoodView: View {
     private struct EntrySheet: Identifiable {
         let id = UUID()
@@ -16,6 +16,24 @@ struct FoodView: View {
         let id = UUID()
         let start: FoodAddView.Start
         var slot: MealSlot?
+        /// A meal already typed.
+        var text = ""
+
+        /// The one the demo page asks for.
+        static var demo: Adding? {
+            switch DemoMode.page {
+            case "add-breakfast", "add-two": Adding(start: .search, slot: .breakfast)
+            case "add-sentence": Adding(start: .search, slot: .dinner, text: "180 g salmon, rice, 2 bananas, yogurt")
+            case "recipe": Adding(start: .myFoods, slot: .dinner)
+            case "add-question": Adding(start: .search, slot: .dinner, text: "salmon, rice, 200 ml kefir")
+            default: nil
+            }
+        }
+    }
+
+    private struct Cooking: Identifiable {
+        let id = UUID()
+        let recipe: Recipe
     }
 
     private struct Copying: Identifiable {
@@ -33,7 +51,10 @@ struct FoodView: View {
     @State private var chosenDay: Day?
     @State private var model: FoodModel?
     @State private var diary: FoodDiary?
-    @State private var adding: Adding? = ["add-breakfast", "add-two"].contains(DemoMode.page) ? Adding(start: .search, slot: .breakfast) : nil
+    @State private var adding: Adding? = .demo
+    /// The cooked dishes with portions left; only today's page shows them.
+    @State private var pots: [Pot] = []
+    @State private var cooking: Cooking?
     @State private var editingGoal = false
     @State private var editing: EntrySheet?
     @State private var savingMeal: FoodModel.Meal?
@@ -61,10 +82,15 @@ struct FoodView: View {
             .undoToast($toast)
             .onChange(of: starts) { chosenDay = nil }
             .onChange(of: LaunchRequest.shared.onScreen, initial: true) {
-                guard LaunchRequest.shared.onScreen == .scan else { return }
+                let asked: Adding
+                switch LaunchRequest.shared.onScreen {
+                case .scan: asked = Adding(start: .scan)
+                case .meal(let text): asked = Adding(start: .search, text: text)
+                default: return
+                }
                 LaunchRequest.shared.onScreen = nil
                 chosenDay = nil
-                adding = Adding(start: .scan)
+                adding = asked
             }
             .navigationTitle("Food")
             .refreshable { await sync.sync(reason: "pulled to refresh") }
@@ -77,9 +103,14 @@ struct FoodView: View {
                 model = FoodModel.make(loaded, today: Day(.now), units: units)
                 past = data.pastMeals(before: day)
                 pastDays = loaded.entries.isEmpty ? data.pastDays(before: day) : []
+                pots = day == Day(.now) ? data.pots(now: .now) : []
+                openDemoPot()
             }
             .sheet(item: $adding) { adding in
-                FoodAddView(data: data, day: day, start: adding.start, slot: adding.slot, left: left)
+                FoodAddView(data: data, day: day, start: adding.start, slot: adding.slot, left: left, text: adding.text)
+            }
+            .sheet(item: $cooking) { cooking in
+                RecipeSheet(data: data, recipe: cooking.recipe, day: day, left: left)
             }
             .sheet(item: $copying) { copying in
                 CopyMealView(data: data, slot: copying.slot, day: day, past: past[copying.slot] ?? [])
@@ -149,6 +180,10 @@ struct FoodView: View {
         Panel(footer: model.summary) { top(model) }
 
         addButtons
+
+        if !pots.isEmpty {
+            FridgePanel(pots: pots, units: units, open: { cooking = Cooking(recipe: $0.recipe) }, log: logPot, take: takePot, finish: finishPot)
+        }
 
         if !pastDays.isEmpty { copyDay }
 
@@ -295,6 +330,34 @@ struct FoodView: View {
 
     private func logDinner(_ meal: SavedMeal) {
         _ = offerUndo(data.logSaved(meal, slot: .dinner, on: day), "\(meal.name) logged to dinner")
+    }
+
+    private func logPot(_ pot: Pot) {
+        let slot = FoodPicker.slot(at: .now)
+        _ = offerUndo(data.log(pot, slot: slot, on: day), "\(pot.recipe.name) logged to \(slot.title.lowercased())")
+    }
+
+    private func takePot(_ pot: Pot) {
+        offerPotUndo(pot, done: data.take(pot), "One portion of \(pot.recipe.name) taken off")
+    }
+
+    private func finishPot(_ pot: Pot) {
+        offerPotUndo(pot, done: data.finish(pot), "\(pot.recipe.name) finished")
+    }
+
+    private func offerPotUndo(_ pot: Pot, done: Bool, _ what: String) {
+        guard done else {
+            Haptics.refused()
+            return
+        }
+        Haptics.saved()
+        toast = UndoToast(text: what) { [data] in data.restore(pot) }
+    }
+
+    /// The demo's "portion" page: the first dish's sheet.
+    private func openDemoPot() {
+        guard DemoMode.page == "portion", cooking == nil, let pot = pots.first else { return }
+        cooking = Cooking(recipe: pot.recipe)
     }
 
     private func offerUndo(_ made: [FoodEntry]?, _ what: String) -> Bool {

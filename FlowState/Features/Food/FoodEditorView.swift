@@ -99,7 +99,7 @@ struct FoodEditorView: View {
                         .accessibilityLabel("Serving amount")
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.trailing)
-                    Text(unit == .piece ? "pieces" : unit == .gram ? "g" : "ml").foregroundStyle(Theme.text2)
+                    Text(FoodModel.unitName(unit)).foregroundStyle(Theme.text2)
                         .frame(minWidth: 44, alignment: .leading)
                 }
                 TextField("Label, like \u{201C}2 biscuits\u{201D}", text: $servingLabel)

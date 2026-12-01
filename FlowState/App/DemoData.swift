@@ -41,6 +41,8 @@ enum DemoMode {
     /// cut (weight falling too fast) or cut-how (with what that means), reminder (Today's note) or
     /// reminder-sheet (what it opens), muscles (a lift session done today), reminder-stopped (automatic backup's note), backup (its setup)
     /// or backup-password (the second step), copy-day (an earlier day to copy),
+    /// add-sentence (a meal typed into the food sheet) or add-question (with a word it doesn't know),
+    /// recipe (a dish's recipe) or portion (its portions), siri-food (a spoken meal's card),
     /// siri-card (the usual meal's card), usual.breakfast, weight or scan (as the icon's long press opens them).
     static var page: String? {
         isOn ? UserDefaults.standard.string(forKey: "FlowStatePage")?.lowercased() : nil
@@ -152,6 +154,13 @@ enum DemoData {
             try food.save(SavedMeal(id: UUID(), name: name, slot: .dinner,
                                     items: items.map { SavedMeal.Item(foodID: foods[$0.0].id, amount: $0.1) }, createdAt: now))
         }
+        // A pot cooked the evening before, one portion of it gone.
+        var chili = Recipe(id: UUID(), foodID: UUID(), name: "Chili", ingredients: [(8, 500.0), (9, 240.0), (10, 400.0), (11, 15.0)].map {
+            Recipe.Ingredient(foods[$0.0], amount: $0.1)
+        }, portions: 4, cookedAt: today.adding(days: -1, calendar: calendar).start(calendar: calendar).addingTimeInterval(18.5 * 3_600), taken: 1)
+        chili.withPot = 1_940
+        chili.pot = 820
+        try RecipeLog(context: context).save(chili)
         for back in 0..<35 {
             let day = today.adding(days: -back, calendar: calendar)
             let meals: [(Int, Double, MealSlot, Int)] = [(0, 80, .breakfast, 8), (1, 200, .breakfast, 8), (2, 180, .lunch, 13),
@@ -326,5 +335,10 @@ enum DemoData {
         ("Banana", .piece, Nutrients(energy: 105, protein: 1.3, carbs: 27, fat: 0.4, fiber: 3.1)),
         ("Salmon fillet", .gram, Nutrients(energy: 208, protein: 20, carbs: 0, fat: 13, fiber: 0)),
         ("Almonds", .gram, Nutrients(energy: 579, protein: 21, carbs: 22, fat: 50, fiber: 12.5)),
+        ("Eggs", .piece, Nutrients(energy: 72, protein: 6.3, carbs: 0.4, fat: 4.8, fiber: 0)),
+        ("Beef mince 5%", .gram, Nutrients(energy: 124, protein: 21.4, carbs: 0, fat: 4.3, fiber: 0)),
+        ("Kidney beans, drained", .gram, Nutrients(energy: 110, protein: 7.1, carbs: 14, fat: 0.6, fiber: 7)),
+        ("Chopped tomatoes", .gram, Nutrients(energy: 22, protein: 1.2, carbs: 3.6, fat: 0.1, fiber: 0.9)),
+        ("Olive oil", .gram, Nutrients(energy: 884, protein: 0, carbs: 0, fat: 100, fiber: 0)),
     ]
 }

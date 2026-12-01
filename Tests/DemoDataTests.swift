@@ -86,6 +86,10 @@ final class DemoDataTests: XCTestCase {
         XCTAssertEqual(try food.entries(on: today.adding(days: -1, calendar: calendar)).count, 8)
         XCTAssertEqual(try food.goal(on: today)?.targets.energy, 2_300)
         XCTAssertEqual(try food.meals().map(\.name).sorted(), ["Chicken bowl", "Salmon and rice"])
+        let recipes = try RecipeLog(context: context).recipes()
+        XCTAssertEqual(recipes.map(\.name), ["Chili"])
+        let pots = Pot.all(recipes, foods: try food.foods(), entries: [], now: now, calendar: calendar)
+        XCTAssertEqual(pots.map(\.left), [3])
 
         let body = BodyLog(context: context, calendar: calendar)
         XCTAssertEqual(try body.readings().count, 45)

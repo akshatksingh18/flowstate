@@ -19,7 +19,6 @@ struct FoodAmountView: View {
     @State private var slot: MealSlot
     @State private var day: Day
     @State private var confirmDelete = false
-    @FocusState private var focused: Bool
 
     /// `slot` is the meal the food goes into; without one, the meal for the time of day.
     init(data: ScreenData, mode: Mode, day: Day, slot: MealSlot? = nil, left: (kcal: Double?, protein: Double?),
@@ -46,31 +45,7 @@ struct FoodAmountView: View {
     var body: some View {
         Form {
             Section {
-                HStack {
-                    TextField("Amount", text: $text)
-                        .keyboardType(.decimalPad)
-                        .focused($focused)
-                        .font(Theme.number(22, weight: .bold))
-                    Text(unitName).foregroundStyle(Theme.text2)
-                }
-                if !quickPicks.isEmpty {
-                    HStack(spacing: 8) {
-                        ForEach(quickPicks.indices, id: \.self) { index in
-                            let pick = quickPicks[index]
-                            Button {
-                                text = FoodForm.text(pick.amount)
-                                focused = false
-                            } label: {
-                                VStack(spacing: 1) {
-                                    Text(pick.label).font(Theme.font(12, weight: .semibold))
-                                    Text(FoodModel.amount(pick.amount, unit)).font(Theme.font(11)).foregroundStyle(Theme.text2)
-                                }
-                                .frame(maxWidth: .infinity)
-                            }
-                            .buttonStyle(.bordered)
-                        }
-                    }
-                }
+                AmountField(text: $text, unitName: FoodModel.unitName(unit), picks: quickPicks)
             } header: {
                 Text(name)
             } footer: {
@@ -143,26 +118,13 @@ struct FoodAmountView: View {
         }
     }
 
-    private var unitName: String {
-        switch unit {
-        case .gram: "g"
-        case .milliliter: "ml"
-        case .piece: "pieces"
-        case .portion: "portions"
-        }
-    }
-
     private var amount: Double? {
         FoodForm.number(text).flatMap { $0 > 0 ? $0 : nil }
     }
 
-    private var quickPicks: [(label: String, amount: Double)] {
+    private var quickPicks: [AmountPick] {
         guard case .log(let food, let last) = mode else { return [] }
-        return FoodPicker.quickAmounts(food, last: last).map { value in
-            if value == food.servingAmount { return (food.servingLabel.isEmpty ? "Serving" : food.servingLabel, value) }
-            if value == last { return ("Last time", value) }
-            return ("On the label", value)
-        }
+        return AmountField.picks(food, last: last)
     }
 
     /// What the typed amount adds; nothing while the field is blank.

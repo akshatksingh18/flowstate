@@ -6,6 +6,8 @@ enum LaunchAction: Equatable {
     case weight
     case session
     case scan
+    /// The add-food sheet with a meal already typed. It has no item on the icon's long press.
+    case meal(String)
 
     /// The home-screen item's identifier.
     var type: String {
@@ -14,6 +16,7 @@ enum LaunchAction: Equatable {
         case .weight: "weight"
         case .session: "session"
         case .scan: "scan"
+        case .meal: "meal"
         }
     }
 
@@ -29,7 +32,7 @@ enum LaunchAction: Equatable {
         case .usualMeal: .today
         case .weight: .body
         case .session: .train
-        case .scan: .food
+        case .scan, .meal: .food
         }
     }
 }

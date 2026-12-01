@@ -146,3 +146,8 @@ struct Pot: Equatable {
         }
     }
 }
+
+/// Hashed by ID, so a recipe can be a navigation value; equality still compares every field.
+extension Recipe: Hashable {
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
+}

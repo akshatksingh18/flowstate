@@ -223,6 +223,16 @@ struct FoodModel: Equatable {
         }
     }
 
+    /// The unit beside a typed amount.
+    static func unitName(_ unit: FoodUnit) -> String {
+        switch unit {
+        case .gram: "g"
+        case .milliliter: "ml"
+        case .piece: "pieces"
+        case .portion: "portions"
+        }
+    }
+
     /// The slot's entries by time; entries sharing a group (a logged saved meal) make one line.
     static func meal(_ slot: MealSlot, _ entries: [FoodEntry]) -> Meal {
         let own = entries.filter { $0.slot == slot }.sorted { $0.eatenAt < $1.eatenAt }

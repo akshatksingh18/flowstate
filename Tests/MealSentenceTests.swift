@@ -195,4 +195,24 @@ final class MealSentenceTests: XCTestCase {
         XCTAssertNil(data.log(open, slot: .dinner, on: day))
         XCTAssertNotNil(data.error)
     }
+
+    // MARK: Words
+
+    func testTheRowsSayHowAnAmountWasSettled() throws {
+        let known = FoodWord(id: UUID(), word: "toast", foodID: bread.id, createdAt: .now)
+        let reading = try XCTUnwrap(read("2 eggs, oats, toast, salmon and rice, kefir", last: [oats.id: 80], words: [known]))
+        XCTAssertEqual(reading.items.map { MealSentenceModel.title($0) }, ["Eggs", "Rolled oats", "Wholemeal bread", "Salmon and rice", "“kefir”"])
+        XCTAssertEqual(reading.items.map { MealSentenceModel.sub($0) },
+                       ["2 pieces", "80 g · same as last time", "40 g · one serving · you typed “toast”", "Saved meal", "Which food is this?"])
+        XCTAssertEqual(MealSentenceModel.draftName(reading.items[4]), "Kefir")
+        XCTAssertEqual(MealSentenceModel.logTitle(reading), "Log 5 foods")
+        let one = try XCTUnwrap(read("2 eggs for breakfast"))
+        XCTAssertEqual(MealSentenceModel.logTitle(one), "Log 1 food to breakfast")
+    }
+
+    func testWhatIsLeftAfterTheMeal() {
+        XCTAssertEqual(MealSentenceModel.after(Nutrients(energy: 400, protein: 32), left: 900, units: Units()), "32 g protein · 500 kcal left after")
+        XCTAssertEqual(MealSentenceModel.after(Nutrients(energy: 400), left: 300, units: Units()), "100 kcal over after")
+        XCTAssertNil(MealSentenceModel.after(Nutrients(), left: nil, units: Units()))
+    }
 }

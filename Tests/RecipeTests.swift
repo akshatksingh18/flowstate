@@ -203,4 +203,33 @@ final class RecipeTests: XCTestCase {
         XCTAssertThrowsError(try log.save(chili(withPot: 900))) { XCTAssertEqual($0 as? RecipeLog.Failure, .invalidWeight) }
         XCTAssertTrue(try log.recipes().isEmpty)
     }
+
+    // MARK: Words
+
+    func testThePagesWords() {
+        let en = Locale(identifier: "en_US")
+        XCTAssertEqual(RecipeModel.oneLine(chili()), "1 portion · 250 g")
+        XCTAssertEqual(RecipeModel.oneLine(chili(withPot: nil)), "1 portion")
+        XCTAssertEqual(RecipeModel.sub(chili(withPot: nil)), "Recipe · 4 portions")
+        XCTAssertEqual(RecipeModel.result(chili(), units: Units()), "140 kcal and 13 g protein per 100 g")
+        XCTAssertEqual(RecipeModel.result(chili(withPot: nil), units: Units()), "350 kcal and 33 g protein a portion")
+        XCTAssertEqual(RecipeModel.picks(chili()).map(\.sub), ["125 g", "250 g", "375 g", "500 g"])
+        let pot = Pot(recipe: chili(), food: chili().food, left: 2.5)
+        XCTAssertEqual(RecipeModel.fridge(pot, now: cooked.addingTimeInterval(60), calendar: calendar, locale: en),
+                       "2.5 of 4 portions left · cooked today")
+        XCTAssertEqual(RecipeModel.fridge(pot, now: cooked.addingTimeInterval(86_400), calendar: calendar, locale: en),
+                       "2.5 of 4 portions left · cooked yesterday")
+    }
+
+    func testWhatASaveNeeds() {
+        func problem(_ name: String = "Chili", _ ingredients: Int = 2, weighed: Bool = true, cooked: Double? = 900, asking: Bool = false) -> String? {
+            RecipeModel.problem(name: name, ingredients: ingredients, isWeighed: weighed, cooked: cooked, isAsking: asking)
+        }
+        XCTAssertNil(problem())
+        XCTAssertNil(problem(weighed: false, cooked: nil))
+        XCTAssertEqual(problem(" "), "Give it a name.")
+        XCTAssertEqual(problem("Chili", 0), "Add what goes in.")
+        XCTAssertNotNil(problem(cooked: nil))
+        XCTAssertNotNil(problem(asking: true))
+    }
 }

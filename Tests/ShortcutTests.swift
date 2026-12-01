@@ -12,6 +12,19 @@ final class ShortcutTests: XCTestCase {
         XCTAssertEqual(all.map(\.tab), [.today, .today, .body, .train, .food])
     }
 
+    func testATypedMealOpensFoodAndHasNoIconItem() {
+        XCTAssertEqual(LaunchAction.meal("eggs, toast").tab, .food)
+        XCTAssertNil(LaunchAction(type: LaunchAction.meal("eggs").type))
+    }
+
+    func testASpokenMealsCardListsItsFoods() throws {
+        let choices = FoodPicker.Choices(recent: [], foods: [oats], meals: [], lastAmounts: [:])
+        let reading = try XCTUnwrap(MealSentence.read("50 grams of oats", choices, always: true))
+        XCTAssertEqual(ShortcutWords.lines(reading), [.init(name: "Oats", amount: "50 g", energy: "200 kcal")])
+        XCTAssertEqual(ShortcutWords.logTitle(.breakfast), "Log breakfast?")
+        XCTAssertEqual(ShortcutWords.logTitle(.snack), "Log a snack?")
+    }
+
     func testItemsNameTheMealAndTheSession() {
         let split = LiftSplit(name: "Push", exercises: [], createdAt: .now, position: 0)
         let usual = UsualMeal(slot: .breakfast, items: [.init(food: oats, amount: 100)])

@@ -33,16 +33,22 @@ struct LoggedMealSnippet: SnippetIntent {
     static let isDiscoverable = false
 
     @Parameter(title: "Entries") var entries: [String]
+    /// Said instead when nothing was logged because the app was opened to ask something.
+    @Parameter(title: "Question") var question: String?
 
     init() {}
 
-    init(entries: [String]) {
+    init(entries: [String], question: String? = nil) {
         self.entries = entries
+        self.question = question
     }
 
     @MainActor
     func perform() async throws -> some IntentResult & ShowsSnippetView {
         let data = ScreenData.shared
+        if let question {
+            return .result(view: MealCard(title: "One thing to answer", names: question, energy: nil, energyName: "", note: nil))
+        }
         let units = data.preferences.units
         let logged = data.entries(on: Day(.now)).filter { entries.contains($0.id.uuidString) }
         let left = data.left(on: Day(.now))
@@ -57,7 +63,7 @@ struct LoggedMealSnippet: SnippetIntent {
     }
 }
 
-/// Takes back what the usual meal's shortcut just logged.
+/// Takes back what a meal's shortcut just logged.
 struct UndoMealIntent: AppIntent {
     static let title: LocalizedStringResource = "Undo logged meal"
     static let isDiscoverable = false

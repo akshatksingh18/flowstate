@@ -7,6 +7,10 @@ struct FlowShortcuts: AppShortcutsProvider {
             "Log my usual meal in \(.applicationName)",
             "Log my usual in \(.applicationName)"
         ], shortTitle: "Log my usual meal", systemImageName: "fork.knife")
+        AppShortcut(intent: LogFoodIntent(), phrases: [
+            "Log food in \(.applicationName)",
+            "Log a meal in \(.applicationName)"
+        ], shortTitle: "Log food", systemImageName: "text.bubble")
         AppShortcut(intent: LogWeightIntent(), phrases: [
             "Log my weight in \(.applicationName)",
             "Add my weight in \(.applicationName)"

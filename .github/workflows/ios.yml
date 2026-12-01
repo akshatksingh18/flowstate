@@ -138,7 +138,8 @@ jobs:
           shot weigh-ins -FlowStateTab body -FlowStatePage weigh-ins
           for tab in train food body; do shot "$tab-how" -FlowStateTab "$tab" -FlowStatePage how; done
           shot add-breakfast -FlowStateTab food -FlowStatePage add-breakfast
-          shot add-two -FlowStateTab food -FlowStatePage add-two
+          for page in add-two add-sentence add-question recipe portion; do shot "$page" -FlowStateTab food -FlowStatePage "$page"; done
+          shot siri-food -FlowStateTab today -FlowStateHour 7 -FlowStatePage siri-food
           shot session -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session
           shot session-typing -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session-typing
           for tab in today train food body trends; do shot "$tab-empty" -FlowStateTab "$tab" -FlowStateEmpty YES; done
@@ -168,6 +169,8 @@ jobs:
           shot lifts-strength-large -FlowStateTab train -FlowStateTrain lifts -FlowStatePage muscles -FlowStateScroll 640
           shot run-large-end -FlowStateTab train -FlowStatePage run -FlowStateScroll end
           shot add-large -FlowStateTab food -FlowStatePage add-breakfast
+          for page in add-sentence add-question recipe portion; do shot "$page-large" -FlowStateTab food -FlowStatePage "$page"; done
+          shot siri-food-large -FlowStateTab today -FlowStateHour 7 -FlowStatePage siri-food
           xcrun simctl ui "$DEVICE_ID" content_size large
           ls -l "$out"
 

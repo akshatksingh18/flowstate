@@ -90,6 +90,7 @@ struct TodayView: View {
                              note: ShortcutWords.leftAfter(usual.nutrients, left: data.left(on: day), units: units))
                 }
             }
+            .demoPage("siri-food") { spokenMeal }
             .demoPage("week") { WeekView(sync: sync, data: data) }
             .demoPage("recovery") { RecoveryView(sync: sync, data: data, day: $chosenDay.orToday) }
             .demoPage("strain") { StrainView(sync: sync, data: data, day: $chosenDay.orToday) }
@@ -101,6 +102,17 @@ struct TodayView: View {
             .onChange(of: scenePhase) { if scenePhase == .active { reload() } }
             .task(id: DayLoad(day: day, revision: sync.revision, writes: data.revision)) { reload() }
             .onAppear { if DemoMode.page == "past" { chosenDay = Day(.now).adding(days: -2) } }
+        }
+    }
+
+    /// The demo's spoken meal, as Siri's card shows it.
+    @ViewBuilder
+    private var spokenMeal: some View {
+        let choices = data.foodChoices(on: day, slot: .breakfast)
+        if let reading = MealSentence.read("Two eggs, 200 grams of yogurt and a banana", choices, always: true) {
+            MealCard(title: ShortcutWords.logTitle(.breakfast), lines: ShortcutWords.lines(reading, units: units), names: "",
+                     energy: reading.total.energy.map { units.energyText($0) }, energyName: units.energyName,
+                     note: ShortcutWords.leftAfter(reading.total, left: data.left(on: day), units: units))
         }
     }
 
