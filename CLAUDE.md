@@ -48,6 +48,8 @@ granted). The phase 1 gate waits on the Watch (todo.md).
   do it, what guides new screens. Not accepted scope.
 - `mockups/phase3.html` — open in a browser to compare the phase 3 page mockups (synthetic data,
   switchable options); read before designing screens.
+- `mockups/fewer-taps.html` — one-tap logging, automatic backup and shortcuts, awaiting Akshat's pick;
+  delete once built.
 - `README.md` — public overview.
 - `project.yml` — XcodeGen spec: targets, bundle ID, version, Info.plist keys. CI generates the
   Xcode project from it; never commit a generated `.xcodeproj`.

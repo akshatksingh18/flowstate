@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlowState fewer taps</title>
+<style>
+:root { --page:#000; --surface:#111214; --high:#18191C; --text:#F5F5F5; --text2:#A0A3A8; --line:rgba(255,255,255,.09);
+  --track:#25272B; --edge:rgba(255,255,255,.07); --accent:#2EE59D; --strain:#FF6B3D; --sleep:#7B93FF; --body:#D9B88F; --heart:#FF7AB6;
+  --z1:#6B788C; --z2:#57A9CC; --z3:#E8C24A; --z4:#FF8C42; --z5:#FF4D5E; }
+* { box-sizing:border-box; }
+body { margin:0; background:#0b0c0e; color:var(--text); font:15px/1.4 -apple-system, "SF Pro Text", "Segoe UI", system-ui, sans-serif; }
+header { position:sticky; top:0; z-index:9; background:#0b0c0eee; border-bottom:1px solid var(--line); padding:12px 16px; }
+h1 { font-size:18px; margin:0 0 2px; }
+header p { margin:0 0 10px; color:var(--text2); font-size:13px; max-width:76ch; }
+.sets { display:flex; flex-wrap:wrap; gap:8px 18px; }
+.set { display:flex; align-items:center; gap:6px; font-size:13px; flex-wrap:wrap; }
+.set > span { color:var(--text2); }
+.seg { display:flex; background:var(--track); border-radius:10px; padding:2px; }
+.seg button { border:0; background:none; color:var(--text); font:inherit; padding:6px 10px; border-radius:8px; cursor:pointer; }
+.seg button[aria-pressed=true] { background:#4a4d54; }
+main { display:flex; flex-wrap:wrap; gap:28px; padding:20px 16px 60px; justify-content:center; }
+figure { margin:0; width:min(375px, 100%); }
+figcaption { font-size:13px; color:var(--text2); margin-bottom:8px; min-height:78px; }
+figcaption b { color:var(--text); display:block; font-size:15px; }
+.phone { position:relative; height:790px; border-radius:44px; border:1px solid #333; overflow:hidden; background:
+  radial-gradient(120% 55% at 0 0, rgba(46,229,157,.40), transparent 62%),
+  radial-gradient(90% 45% at 100% 30%, rgba(123,147,255,.36), transparent 66%),
+  radial-gradient(100% 40% at 10% 70%, rgba(123,147,255,.22), transparent 70%),
+  radial-gradient(100% 40% at 100% 95%, rgba(46,229,157,.26), transparent 70%), #000; }
+.scroll { position:absolute; inset:0; overflow:auto; padding:56px 16px 110px; scrollbar-width:none; }
+.scroll::-webkit-scrollbar { display:none; }
+.mono { font-family:ui-monospace, "SF Mono", Consolas, monospace; font-variant-numeric:tabular-nums; font-weight:600; }
+h2 { font:700 30px ui-monospace, "SF Mono", Consolas, monospace; margin:0; display:flex; justify-content:space-between; align-items:center; }
+h2 small { font:600 15px -apple-system, "Segoe UI", sans-serif; background:var(--high); padding:9px 14px; border-radius:99px; }
+.panel { background:var(--surface); border:1px solid var(--edge); border-radius:26px; padding:16px; margin-top:18px; }
+.panel.flush { padding:4px 16px; }
+.ttl { display:flex; justify-content:space-between; align-items:baseline; font-size:15px; font-weight:600; margin:22px 4px -10px; }
+.ttl span { font-size:13px; color:var(--text2); font-weight:400; }
+.foot { font-size:12.5px; color:var(--text2); margin:8px 14px 0; }
+.row { display:flex; align-items:center; gap:12px; min-height:56px; border-top:1px solid var(--line); width:100%; background:none; border-left:0; border-right:0; border-bottom:0; color:inherit; font:inherit; text-align:left; padding:8px 0; }
+.row:first-child { border-top:0; }
+.row .l { flex:1; } .row .s { display:block; font-size:12.5px; color:var(--text2); }
+.row .u { font-size:12px; color:var(--text2); font-weight:400; }
+button.row { cursor:pointer; }
+.chev { color:var(--text2); font-size:15px; }
+.ico { width:36px; height:36px; border-radius:99px; background:rgba(255,107,61,.15); color:var(--strain); display:grid; place-items:center; flex:none; }
+.big { font-size:44px; line-height:1.1; } .big small { font-size:16px; color:var(--text2); font-weight:400; }
+.say { font-size:17px; font-weight:600; margin:6px 0 0; } .dim { color:var(--text2); font-size:13.5px; margin:4px 0 0; }
+.btn { display:flex; align-items:center; justify-content:center; min-height:48px; border-radius:99px; background:rgba(46,229,157,.14); color:var(--accent); font-weight:600; width:100%; border:0; font:600 15px inherit; font-family:inherit; margin-top:14px; }
+.btn.solid { background:var(--accent); color:#000; }
+.bar { height:6px; border-radius:9px; background:var(--track); overflow:hidden; } .bar i { display:block; height:100%; border-radius:9px; }
+.phone .seg { margin-top:12px; } .phone .seg button { flex:1; font-size:13px; min-height:36px; }
+.tabs { position:absolute; left:16px; right:16px; bottom:22px; display:flex; padding:6px; border-radius:99px; background:rgba(60,62,70,.55); backdrop-filter:blur(22px) saturate(1.6); border:1px solid rgba(255,255,255,.18); }
+.tabs div { flex:1; text-align:center; font-size:11px; color:var(--text2); padding:14px 0; border-radius:99px; }
+.tabs .on { background:rgba(255,255,255,.13); color:var(--accent); font-weight:600; }
+.shade { position:absolute; inset:0; background:#0009; z-index:3; }
+.sheet { position:absolute; inset:auto 0 0 0; max-height:82%; overflow:auto; background:#1a1b1f; border-radius:30px 30px 0 0; padding:18px 16px 34px; z-index:4; box-shadow:0 -20px 60px #000; }
+.sheet h3 { margin:0 0 4px; font-size:20px; display:flex; justify-content:space-between; align-items:center; }
+.sheet h3 button, .x { border:0; background:var(--track); color:var(--text); border-radius:99px; min-height:40px; padding:0 16px; font:600 14px inherit; font-family:inherit; cursor:pointer; }
+.sheet .panel { background:#232429; } .sheet p { color:var(--text2); font-size:14px; margin:8px 2px; }
+.link { border:0; background:none; color:var(--accent); font:600 15px inherit; font-family:inherit; padding:14px 4px; cursor:pointer; }
+.notes { max-width:900px; margin:0 auto; padding:0 16px 60px; color:var(--text2); font-size:14px; } .notes b { color:var(--text); }
+button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+svg { display:block; }
+.set5 { display:grid; gap:8px; align-items:center; min-height:46px; border-top:1px solid var(--line); font-size:15px; }
+.set5.h { font-size:12px; color:var(--text2); border:0; min-height:36px; } .set5 .q { color:var(--text2); }
+.set5.next { background:rgba(46,229,157,.14); margin:0 -16px; padding:0 16px; font-size:19px; }
+.tick { color:var(--accent); text-align:center; }
+.chips { display:flex; gap:6px; margin-top:10px; } .chips button { flex:1; min-height:46px; border:0; border-radius:14px; background:var(--track); color:var(--text); font:600 16px inherit; font-family:inherit; cursor:pointer; }
+.chips button[aria-pressed=true] { background:var(--accent); color:#000; } .chips small { display:block; font-size:10px; font-weight:400; opacity:.8; }
+.note { display:flex; gap:12px; align-items:center; background:rgba(232,194,74,.12); border:1px solid rgba(232,194,74,.35); border-radius:22px; padding:14px 16px; margin-top:18px; width:100%; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.note i { color:#E8C24A; font-style:normal; font-size:20px; } .note .s { display:block; font-size:12.5px; color:var(--text2); }
+.muscle { display:grid; grid-template-columns:86px 1fr 64px; gap:10px; align-items:center; min-height:44px; font-size:14px; } .muscle .bar { height:10px; position:relative; overflow:visible; }
+.muscle .bar u { position:absolute; top:-4px; width:2px; height:18px; background:#fff; } .muscle .mono { text-align:right; font-size:13px; }
+.push { position:absolute; left:12px; right:12px; top:52px; background:rgba(52,54,60,.96); border-radius:22px; padding:12px 14px; z-index:4; font-size:14px; box-shadow:0 14px 40px #000; } .push b { display:block; } .push span { color:#c9ccd1; }
+.rings { display:flex; justify-content:space-around; text-align:center; font-size:13px; } .rings b { display:grid; place-items:center; width:78px; height:78px; border-radius:99px; border:8px solid; font:600 20px ui-monospace, Consolas, monospace; margin:0 auto 8px; }
+.step { display:flex; align-items:center; gap:10px; }
+.step button, .pm { width:44px; height:44px; border:0; border-radius:99px; background:var(--track); color:var(--text); font:600 20px inherit; font-family:inherit; cursor:pointer; flex:none; }
+.plus { width:44px; height:44px; border:0; border-radius:99px; background:rgba(46,229,157,.2); color:var(--accent); font-size:24px; line-height:1; cursor:pointer; flex:none; display:grid; place-items:center; }
+.pill { border:0; border-radius:99px; background:var(--accent); color:#000; font:600 15px inherit; font-family:inherit; min-height:44px; padding:0 20px; cursor:pointer; }
+.toast { position:absolute; left:16px; right:16px; bottom:104px; z-index:3; background:#2b2d33; border-radius:20px; padding:6px 8px 6px 16px; display:flex; align-items:center; gap:10px; font-size:14px; box-shadow:0 12px 34px #000; }
+.toast span { flex:1; }
+.home { position:absolute; inset:0; background:linear-gradient(160deg,#2a3a57,#141a28 60%,#0c1018); }
+.grid { display:grid; grid-template-columns:repeat(4,1fr); gap:22px 18px; padding:70px 26px 0; }
+.grid i { display:block; aspect-ratio:1; border-radius:15px; background:rgba(255,255,255,.13); }
+.app { position:absolute; left:26px; top:350px; width:64px; height:64px; border-radius:16px; background:#0b0f0d; border:1px solid #2a3a33; display:grid; place-items:center; color:var(--accent); font:700 26px ui-monospace,Consolas,monospace; border-color:rgba(46,229,157,.6); }
+.menu { position:absolute; left:26px; top:428px; width:270px; background:rgba(44,46,52,.97); border-radius:22px; overflow:hidden; box-shadow:0 20px 60px #000; }
+.menu .row { padding:6px 16px; min-height:52px; }
+.card { position:absolute; left:14px; right:14px; top:120px; background:rgba(38,40,46,.97); border-radius:30px; padding:18px; box-shadow:0 20px 60px #000; }
+.you { position:absolute; left:40px; right:40px; top:62px; text-align:center; font-size:17px; font-weight:600; }
+figcaption { min-height:66px; } header { position:static; } .phone .mono { white-space:nowrap; }
+.taps { display:inline-block; background:rgba(46,229,157,.14); color:var(--accent); border-radius:99px; padding:1px 9px; font-weight:600; }
+button.file { width:100%; }
+
+</style>
+</head>
+<body>
+<header>
+  <h1>FlowState: fewer taps, automatic backup, shortcuts</h1>
+  <p>Made-up data. Switch an option and the pages follow. The buttons inside the phones work, so try them.</p>
+  <div class="sets" id="sets"></div>
+</header>
+<main id="main"></main>
+<div class="notes">
+  <p><b>Suggested: A everywhere.</b> Pick A, B or Now for each line.</p>
+  <p><b>Morning weight.</b> Shown from waking until you weigh in or noon, only on today, and only if you have weighed in before. It starts from your last weigh-in, so most mornings need a tap or two and Save. Tap the number to type it.</p>
+  <p><b>Usual meal.</b> The foods you logged at that meal on at least 3 of the last 14 days, at your usual amounts. It follows the clock: breakfast, lunch, then dinner, and goes once that meal has food. With no habit yet, nothing is shown.</p>
+  <p><b>Same as yesterday.</b> Offered only while the day is empty, and copies every meal. Undo takes it all back, from Apple Health too.</p>
+  <p><b>Included whatever you pick.</b> Log food on Today opens on your usual foods with the keyboard down. The app icon's long press has Scan.</p>
+  <p><b>Automatic backup.</b> Writes when you open the app, at most once a day, and keeps the newest 5 files. Photos make the file large, so it writes only when something changed. Your password stays in the iPhone's Keychain, and a new phone still needs you to type it. A folder in iCloud Drive sends the encrypted file to your iCloud. A folder on this iPhone sends nothing but is lost with the phone.</p>
+  <p><b>Siri.</b> Siri understands the fixed phrases, then asks for a number. The Action button is set by you in iOS Settings. This works without a paid account as far as Apple's pages say, but your phone has to prove it.</p>
+</div>
+<script>
+const opts = {
+  weigh: ['Morning weight', { A:'A − and + on Today', B:'B row that opens the keypad', N:'Now' }, 'A'],
+  meal: ['Usual meal', { A:'A one row, one +', B:'B each food its own +', N:'Now' }, 'A'],
+  day: ['Copy a day', { A:'A offered on an empty day', B:'B only in the ••• menu', N:'Now' }, 'A'],
+  rep: ['Changing a set', { A:'A − and + for both', B:'B − and + for reps', N:'Now' }, 'A'],
+  back: ['Backup', { A:'A automatic, quiet', B:'B automatic, shown on Today', N:'Now' }, 'A'],
+  icon: ['Icon long press', { A:'A follows the day', B:'B always the same', N:'Now' }, 'A'],
+  siri: ['Siri', { A:'A asks, then one tap', B:'B logs straight away', N:'Now' }, 'A'],
+};
+const st = Object.fromEntries(Object.entries(opts).map(([k, o]) => [k, o[2]]));
+const fresh = () => ({ kg:78.4, weighed:false, pad:false, eaten:false, foods:{}, copied:false, dinner:null, lb:85, reps:8, set:2, setup:0, place:null, menu:false, said:false, toast:{} });
+let s = fresh();
+const row = (l, sub, v) => `<div class="row"><span class="l">${l}${sub ? `<span class="s">${sub}</span>` : ''}</span><span class="mono">${v}</span></div>`;
+const add = (l, sub, v, act, done) => `<div class="row"><span class="l">${l}${sub ? `<span class="s">${sub}</span>` : ''}</span><span class="mono">${v}</span>${done ? '<span class="plus" style="background:none">✓</span>' : `<button class="plus" data-do="${act}" aria-label="Add ${l}">+</button>`}</div>`;
+const ttl = (t, n = '') => `<div class="ttl">${t}<span>${n}</span></div>`;
+const kcal = (n) => `${n} <span class="u">kcal</span>`;
+const lead = (a, b) => `<div style="font-size:19px;font-weight:650;margin:18px 2px 2px">${a}</div><p class="dim" style="margin:0 2px">${b}</p>`;
+const usual = [['Rolled oats', '80 g', 303], ['Greek yogurt 2%', '213 g', 155], ['Banana', '1 piece', 105], ['Almonds', '29 g', 168]];
+function today() {
+  let w = '';
+  if (!s.weighed && st.weigh === 'A') w = `<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><span><b>Weight this morning</b><span class="s dim" style="display:block;font-size:12.5px">Yesterday 78.4 kg</span></span></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span class="step"><button data-do="kg-" aria-label="Less">−</button><span class="mono" style="font-size:24px;min-width:100px;text-align:center">${s.kg.toFixed(1)} <span class="u">kg</span></span><button data-do="kg+" aria-label="More">+</button></span><button class="pill" data-do="weigh">Save</button></div></div>`;
+  if (!s.weighed && st.weigh === 'B') w = `<div class="panel flush"><button class="row" data-do="pad"><span class="l">Log this morning's weight<span class="s">Yesterday 78.4 kg</span></span><span class="chev">›</span></button></div>`;
+  const left = usual.reduce((n, f) => n - (s.eaten || s.foods[f[0]] ? f[2] : 0), 2300), p = s.eaten ? 124 : 160;
+  let m = '';
+  const all = s.eaten || usual.every((f) => s.foods[f[0]]);
+  if (!all && st.meal === 'A') m = `<div class="row" style="margin-top:10px"><span class="l">Usual breakfast<span class="s">Oats, yogurt, banana, almonds</span></span><span class="mono">${kcal(731)}</span><button class="plus" data-do="eat" aria-label="Log usual breakfast">+</button></div>`;
+  if (!all && st.meal === 'B') m = `<div class="dim" style="margin-top:12px">Usually at breakfast</div>${usual.map((f) => add(f[0], f[1], kcal(f[2]), 'food:' + f[0], s.foods[f[0]])).join('')}`;
+  const b = st.back === 'B' && s.place ? `<p class="foot">Backed up today at 8:41.</p>` : '';
+  return `<h2>Today</h2>${lead('Well recovered. Push is next.', 'You slept 7h 24m, and your HRV is in your usual range.')}${w}<div class="panel rings"><div><b style="border-color:var(--accent)">64</b>Recovery</div><div><b style="border-color:var(--track)">0.0</b>Strain</div><div><b style="border-color:var(--sleep)">85</b>Sleep</div></div>${b}${ttl('Food')}<div class="panel"><div style="font-size:17px"><b>${left.toLocaleString('en')} kcal</b> <span style="color:var(--text2)">and</span> <b>${p} g protein</b> <span style="color:var(--text2)">left</span></div>${m}<button class="btn">+ Log food</button></div>${ttl('Next')}<div class="panel"><div class="say" style="margin:0">Push</div><p class="dim">4 exercises · about 38 min</p><button class="btn solid">Start session</button></div>`;
+}
+function food() {
+  const done = s.copied;
+  const offer = !done && st.day === 'A' ? `<div class="panel flush"><div class="row"><span class="l">Same as yesterday<span class="s">Breakfast, lunch, dinner, snack</span></span><span class="mono">${kcal('2,214')}</span><button class="plus" data-do="copy" aria-label="Copy yesterday">+</button></div></div><button class="link" style="padding:10px 14px 0">Choose another day</button>` : '';
+  const meal = (t, k, rows) => `<div class="ttl" style="margin-bottom:-6px">${t}<span>${done ? k + ' kcal · •••' : ''} <b style="color:var(--accent);font-size:18px;margin-left:8px">+</b></span></div><div class="panel flush">${done ? rows : `<div class="row" style="color:var(--text2)">Add ${t.toLowerCase()}</div>`}</div>`;
+  const menu = st.day === 'B' ? `<button data-do="menu" style="border:0;background:var(--high);color:var(--accent);font:600 18px inherit;border-radius:99px;min-width:44px;min-height:44px;cursor:pointer" aria-label="Day options">•••</button>` : '';
+  const din = (n, sub, k, i) => st.day === 'N' ? row(n, sub, kcal(k)) : add(n, sub, kcal(k), 'dinner:' + i, s.dinner === String(i));
+  return `<h2>Food<span style="display:flex;gap:8px;align-items:center">${menu}<small>Goal</small></span></h2><div class="panel"><div class="mono big">${done ? '86' : '2,300'} <small>kcal left</small></div><p class="dim" style="margin-top:0">${done ? 'Same as yesterday, 2,214 of 2,300.' : "Nothing logged yet today."}</p></div>${offer}${meal('Breakfast', 459, row('Rolled oats', '80 g', kcal(303)) + row('Greek yogurt 2%', '213 g', kcal(155)))}${meal('Lunch', 516, row('Chicken breast, grilled', '193 g', kcal(318)) + row('Basmati rice, cooked', '152 g', kcal(198)))}${done ? '' : ttl('Protein left for dinner') + `<div class="panel flush">${din('Chicken bowl', 'Saved meal · 72 g protein', 558, 0)}${din('Salmon and rice', 'Saved meal · 41 g protein', 608, 1)}</div>`}`;
+}
+function session() {
+  const B = st.rep === 'B', A = st.rep === 'A', cols = 'style="grid-template-columns:20px 1fr 34px ' + (B ? '128px' : '40px') + ' 40px"';
+  const line = (i, last, w, r) => `<div class="set5" ${cols}><span>${i}</span><span class="q mono" style="font-weight:400;font-size:${B ? 11.5 : 14}px">${last}</span><span class="mono q">${w}</span><span class="mono q"${B ? ' style="text-align:center"' : ''}>${r}</span><span class="tick">✓</span></div>`;
+  let next = '';
+  const last = { 3:'82.5 × 7', 4:'80 × 8' }[s.set + 1] || '—';
+  if (A) next = `<div style="background:rgba(46,229,157,.14);margin:0 -16px;padding:12px 16px 14px"><div style="display:flex;justify-content:space-between;font-size:14px"><b>Set ${s.set + 1}</b><span class="dim" style="margin:0">Last time ${last}</span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">${[['lb', s.lb], ['reps', s.reps]].map(([u, v]) => `<div style="display:flex;align-items:center;justify-content:space-between;background:#0006;border-radius:99px;padding:2px"><button class="pm" data-do="${u}-" aria-label="Less ${u}">−</button><span class="mono" style="font-size:17px">${v}<span class="u" style="font-family:inherit;font-size:11px"> ${u}</span></span><button class="pm" data-do="${u}+" aria-label="More ${u}">+</button></div>`).join('')}</div><button class="btn solid" style="margin-top:10px" data-do="log">Log set</button></div>`;
+  else next = `<div class="set5 next" ${cols}><span>${s.set + 1}</span><span class="q mono" style="font-weight:400;font-size:${B ? 11.5 : 14}px">${last}</span><span class="mono" style="font-size:17px">${s.lb}</span>${B ? `<span style="display:flex;align-items:center;justify-content:space-between"><button class="pm" data-do="reps-" aria-label="Less reps">−</button><span class="mono">${s.reps}</span><button class="pm" data-do="reps+" aria-label="More reps">+</button></span>` : `<span class="mono">${s.reps}</span>`}<button class="plus" data-do="log" aria-label="Log set" style="width:40px">✓</button></div>`;
+  const doneSets = [['82.5 × 8', 85, 8], ['82.5 × 8', 85, 8]].concat(s.logged || []);
+  const how = st.rep === 'N' ? 'Tap ✓ to log a set as shown, or a number to change it first.' : 'Tap Log set or ✓ as shown. − and + change it; tap a number to type.';
+  return `<h2>Lifts</h2><div class="panel"><div class="say" style="margin:0">Push · ${9 + s.set - 2} min</div><p class="dim">${s.set} of 12 sets</p></div><p class="foot">${how}</p>${ttl('Bench press', 'plates per side')}<div class="panel" style="padding:4px 16px;overflow:hidden"><div class="set5 h" ${cols}><span>Set</span><span>${B ? 'Last' : 'Last time'}</span><span>lb</span><span${B ? ' style="text-align:center"' : ''}>Reps</span><span></span></div>${doneSets.map((d, i) => line(i + 1, ...d)).join('')}${s.set < 4 ? next : ''}</div><p class="foot">Aim: 8 to 10 reps. When every set reaches 10, go up to 90 lb.</p>`;
+}
+function settings() {
+  const on = s.place;
+  const auto = st.back === 'N' ? '' : on
+    ? `<button class="row" data-do="setup"><span class="l">Automatic backup<span class="s">Last one today at 8:41 · keeps 5 · 24 MB</span></span><span class="mono" style="font-size:13px">${on}</span><span class="chev">›</span></button>`
+    : `<button class="row" data-do="setup"><span class="l">Automatic backup<span class="s">Off. Pick a folder once, then nothing to remember.</span></span><span class="chev">›</span></button>`;
+  const sir = st.siri === 'N' && st.icon === 'N' ? '' : `${ttl('Shortcuts')}<div class="panel flush">${st.siri === 'N' ? '' : row('Log my usual meal', '“Log my usual meal in FlowState”', '') + row('Log my weight', '“Log my weight in FlowState”', '') + row('How am I today', '“How am I today in FlowState”', '') + row('Start my session', '“Start my session in FlowState”', '')}${st.icon === 'N' ? '' : row('Long press the app icon', 'Scan, weight, meal and session', '')}</div><p class="foot">For the Action button: iOS Settings, Action Button, Shortcut.</p>`;
+  return `<h2 style="font-size:22px">Settings</h2>${ttl('Backup')}<div class="panel flush">${auto}<div class="row"><span class="l">Export encrypted backup<span class="s">${on ? 'Make one by hand, any time' : 'Last export 15 days ago'}</span></span><span class="chev">›</span></div><div class="row"><span class="l">Restore from a backup<span class="s">Replaces everything on this iPhone</span></span><span class="chev">›</span></div></div><p class="foot">Encrypted with your password. FlowState can't recover a forgotten one.</p>${sir}`;
+}
+function setupSheet() {
+  const close = '<button class="x" data-do="closeSetup">Close</button>';
+  if (s.setup === 1) return `<h3>Automatic backup ${close}</h3><p>1 of 2. Choose where the backup goes. It's an encrypted file either way.</p><div class="panel flush"><button class="row" data-do="place:iCloud Drive"><span class="l">iCloud Drive<span class="s">Safe if you lose the phone. The encrypted file goes to your iCloud.</span></span><span class="chev">›</span></button><button class="row" data-do="place:On My iPhone"><span class="l">On My iPhone<span class="s">Sends nothing. Lost with the phone, kept if the app is deleted.</span></span><span class="chev">›</span></button></div><p>Next, iOS shows its own folder picker.</p>`;
+  return `<h3>Backup password ${close}</h3><p>2 of 2. You need it to restore, on this phone or a new one. FlowState can't recover it.</p><div class="panel"><div class="dim" style="margin:0">Password</div><div style="font-size:20px;letter-spacing:3px">••••••••••••</div></div><button class="btn solid" data-do="finish">Turn on and back up now</button>`;
+}
+function iconPage() {
+  const A = st.icon === 'A';
+  const items = st.icon === 'N' ? [['Edit Home Screen', ''], ['Share App', ''], ['Remove App', '']]
+    : A ? [['Log usual breakfast', '731 kcal'], ['Log weight', 'Yesterday 78.4 kg'], ['Start Push', 'About 38 min'], ['Scan food', '']]
+      : [['Log food', ''], ['Log weight', ''], ['Start next session', ''], ['Scan food', '']];
+  return `<div class="home"><div class="grid">${'<i></i>'.repeat(12)}</div><div class="app">F</div><div class="menu">${items.map(([l, sub]) => `<div class="row"><span class="l">${l}${sub ? `<span class="s">${sub}</span>` : ''}</span></div>`).join('')}</div></div>`;
+}
+function siriPage() {
+  if (st.siri === 'N') return `<div class="home"><div class="you">“Log my usual meal in FlowState”</div><div class="card"><p class="dim" style="margin:0">Nothing happens now: Siri can't reach FlowState.</p></div></div>`;
+  const done = st.siri === 'B' || s.said;
+  return `<div class="home"><div class="you">“Log my usual meal in FlowState”</div><div class="card"><div class="dim" style="margin:0">FlowState</div><div class="say">${done ? 'Breakfast logged' : 'Usual breakfast?'}</div><p class="dim">Oats, yogurt, banana, almonds</p><div class="mono big" style="font-size:34px;margin-top:6px">731 <small>kcal</small></div><p class="dim">${done ? '1,569 kcal and 124 g protein left today' : '1,569 kcal and 124 g protein left after it'}</p>${done ? '<button class="btn" data-do="unsay">Undo</button>' : '<button class="btn solid" data-do="say">Log</button><button class="btn" style="background:none">Open FlowState</button>'}</div><div class="card" style="top:470px"><div class="dim" style="margin:0">“Log my weight in FlowState”</div><div class="say">What weight?</div><p class="dim">You say “78 point 2”. Saved, and you never open the app.</p></div></div>`;
+}
+const captions = {
+  weigh: ['Today in the morning', () => ({ A:'Weight: <span class="taps">5 taps → 1 to 3</span>. ', B:'Weight: <span class="taps">5 taps → 3</span>, keypad already open. ', N:'Weight: as now, on Body. ' })[st.weigh] + ({ A:'Breakfast: <span class="taps">6 → 1</span>. The whole usual meal in one +.', B:'Breakfast: <span class="taps">6 → 4</span>. More control, a taller panel.', N:'Breakfast: as now.' })[st.meal]],
+  day: ['Food on an empty day', () => ({ A:'Copy yesterday: <span class="taps">12 taps → 1</span> once on Food. Dinner ideas get their own +.', B:'The same in a menu: <span class="taps">12 → 2</span>. Cleaner, harder to find. Dinner ideas get their own +.', N:'As now: one meal at a time, and dinner ideas only show.' })[st.day]],
+  rep: ['A lift session', () => ({ A:'One more rep: <span class="taps">3 taps → 2</span>, no keyboard. The next set opens up with big buttons, and weight steps too.', B:'One more rep: <span class="taps">3 → 2</span>. Keeps the table as it is; weight still needs typing.', N:'As now: tap the number and type.' })[st.rep]],
+  back: ['Settings: backup and shortcuts', () => ({ A:'Set up once, then <span class="taps">0 taps</span>. Today speaks only if a backup fails or the folder is gone.', B:'The same, plus a line on Today saying when it last ran.', N:'As now: by hand, with a reminder after 14 days.' })[st.back]],
+  icon: ['Long press on the app icon', () => ({ A:'Names the meal for the time of day and your next session.', B:'Four fixed actions that never move.', N:"As now: only iOS's own items." })[st.icon]],
+  siri: ['Siri, Spotlight or the Action button', () => ({ A:'A card shows what will be logged; one tap saves it.', B:'Saves at once and shows Undo. Faster, easier to log by mistake.', N:'As now.' })[st.siri]],
+};
+function render() {
+  const keep = [...document.querySelectorAll('.scroll')].map((x) => x.scrollTop);
+  document.getElementById('sets').innerHTML = Object.entries(opts).map(([k, [label, list]]) => `<div class="set"><span>${label}</span><div class="seg">${Object.entries(list).map(([v, n]) => `<button data-opt="${k}" data-v="${v}" aria-pressed="${st[k] === v}">${n}</button>`).join('')}</div></div>`).join('') + '<button class="x" data-do="reset">Start over</button>';
+  const page = { weigh:[today, 'Today'], day:[food, 'Food'], rep:[session, 'Train'], back:[settings, 'Today'], icon:[iconPage], siri:[siriPage] };
+  document.getElementById('main').innerHTML = Object.entries(page).map(([k, [fn, tab]]) => {
+    const t = s.toast[k] ? `<div class="toast"><span>${s.toast[k][0]}</span><button class="link" style="padding:10px" data-do="${s.toast[k][1]}">Undo</button></div>` : '';
+    const sheet = k === 'back' && s.setup ? `<div class="shade"></div><div class="sheet">${setupSheet()}</div>` : k === 'weigh' && s.pad ? `<div class="shade"></div><div class="sheet"><h3>Weight <button class="x" data-do="closePad">Close</button></h3><div class="panel"><div class="mono big">78.2 <small>kg</small></div></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px">${'1 2 3 4 5 6 7 8 9 . 0 ⌫'.split(' ').map((n) => `<span style="background:var(--track);border-radius:10px;text-align:center;padding:12px;font-size:20px">${n}</span>`).join('')}</div><button class="btn solid" data-do="padsave">Save</button></div>` : '';
+    const inner = tab ? `<div class="scroll">${fn()}</div>${t}<div class="tabs">${['Today', 'Train', 'Food', 'Body', 'Trends'].map((x) => `<div class="${x === tab ? 'on' : ''}">${x}</div>`).join('')}</div>${sheet}` : fn();
+    return `<figure id="${k}"><figcaption><b>${captions[k][0]}</b>${captions[k][1]()}</figcaption><div class="phone">${inner}</div></figure>`;
+  }).join('');
+  document.querySelectorAll('.scroll').forEach((x, i) => { x.scrollTop = keep[i] || 0; });
+}
+const acts = {
+  'kg-': () => s.kg = Math.round((s.kg - .1) * 10) / 10, 'kg+': () => s.kg = Math.round((s.kg + .1) * 10) / 10,
+  weigh: () => { s.weighed = true; s.toast.weigh = [`${s.kg.toFixed(1)} kg saved`, 'unweigh']; }, unweigh: () => { s.weighed = false; delete s.toast.weigh; },
+  pad: () => s.pad = true, closePad: () => s.pad = false, padsave: () => { s.pad = false; s.kg = 78.2; acts.weigh(); },
+  eat: () => { s.eaten = true; s.toast.weigh = ['Breakfast logged, 731 kcal', 'uneat']; }, uneat: () => { s.eaten = false; delete s.toast.weigh; },
+  food: (f) => { s.foods[f] = true; s.toast.weigh = [f + ' logged', 'unfood:' + f]; }, unfood: (f) => { delete s.foods[f]; delete s.toast.weigh; },
+  copy: () => { s.copied = true; s.menu = false; s.toast.day = ['Copied yesterday, 2,214 kcal', 'uncopy']; }, uncopy: () => { s.copied = false; delete s.toast.day; },
+  menu: () => { if (!s.copied) acts.copy(); },
+  dinner: (i) => { s.dinner = i; s.toast.day = [(i === '0' ? 'Chicken bowl' : 'Salmon and rice') + ' logged to dinner', 'undinner']; }, undinner: () => { s.dinner = null; delete s.toast.day; },
+  'lb-': () => s.lb -= 2.5, 'lb+': () => s.lb += 2.5, 'reps-': () => s.reps = Math.max(1, s.reps - 1), 'reps+': () => s.reps += 1,
+  log: () => { s.logged = (s.logged || []).concat([[s.set === 2 ? '82.5 × 7' : '80 × 8', s.lb, s.reps]]); s.set += 1;  },
+  
+  setup: () => s.setup = 1, closeSetup: () => s.setup = 0, place: (p) => { s.chosen = p; s.setup = 2; }, finish: () => { s.place = s.chosen; s.setup = 0; },
+  say: () => s.said = true, unsay: () => s.said = false, reset: () => s = fresh(),
+};
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.opt) { const keep = s.place; st[d.opt] = d.v; s = fresh(); s.place = d.opt === 'back' && d.v === 'B' ? 'iCloud Drive' : keep; }
+  else if (d.do) { const i = d.do.indexOf(':'), n = i < 0 ? d.do : d.do.slice(0, i); acts[n](i < 0 ? undefined : d.do.slice(i + 1)); }
+  else return;
+  render();
+});
+render();
+</script>
+</body>
+</html>
