@@ -71,7 +71,7 @@ struct MealFillView: View {
                 SideBySide(spacing: 8, from: .accessibility1) {
                     if fill.canRepeat {
                         Button("Same as last time") {
-                            typed = fill.lastAmounts.mapValues { FoodForm.typed($0) }
+                            typed = fill.lastAmounts.mapValues { FoodForm.text($0) }
                             focus = nil
                             Haptics.tick()
                         }
@@ -130,7 +130,7 @@ struct MealFillView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if let last = row.last, typed[food.id]?.isEmpty ?? true, !editing {
                     Button {
-                        typed[food.id] = FoodForm.typed(last)
+                        typed[food.id] = FoodForm.text(last)
                         Haptics.tick()
                     } label: {
                         Text("Last \(FoodModel.amount(last, food.unit))").font(Theme.font(13, weight: .semibold))

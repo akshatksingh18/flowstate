@@ -72,11 +72,12 @@ struct MealFill: Equatable {
             guard let id = entry.foodID, byID[id]?.unit == entry.unit else { continue }
             last[id, default: 0] += entry.amount
         }
-        let habit = days.filter { $0.value.count >= minimumDays && !removed.contains($0.key) }
-            .compactMap { id, days in byID[id].map { (food: $0, days: days.count) } }
-            .sorted { a, b in a.days == b.days ? a.food.name < b.food.name : a.days > b.days }
-            .map(\.food)
-        var chosen = habit
+        var counted: [(food: Food, days: Int)] = []
+        for (id, eaten) in days where eaten.count >= minimumDays && !removed.contains(id) {
+            if let food = byID[id] { counted.append((food: food, days: eaten.count)) }
+        }
+        counted.sort { a, b in a.days == b.days ? a.food.name < b.food.name : a.days > b.days }
+        var chosen: [Food] = counted.map(\.food)
         for id in list?.added ?? [] where !removed.contains(id) && !chosen.contains(where: { $0.id == id }) {
             if let food = byID[id] { chosen.append(food) }
         }
