@@ -130,8 +130,9 @@ accepted mockup ideas.
 - [x] 0.22.0 (build 34): the weekly goal check-in, swap for today, exercise notes, waist to height
   ([scores.md](scores.md), [lifts](architecture.md#lifts)); `1f5d440`, run `46809330614` green, 432 tests,
   `flowstate-ipa-61`, shots reviewed.
-- [ ] 0.23.0 (build 35): a gentle way back on Today, the Face ID lock, the spreadsheet export
-  ([design.md](design.md#settings)).
+- [x] 0.23.0 (build 35): a gentle way back on Today, the Face ID lock, the spreadsheet export
+  ([design.md](design.md#settings)); `9564cff`, run `46912705202` green, 443 tests, `flowstate-ipa-63`,
+  shots reviewed at both text sizes.
 - [ ] On the phone: the way-back card after a real break, the lock after a minute away and in the app
   switcher, and the zip opened in Numbers.
 - [ ] On the phone: the check-in's Use and Undo, a swap mid-session and its Undo, a note, and the waist
