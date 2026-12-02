@@ -31,7 +31,8 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 | 25 | Weights from a smart scale | no typing | S | a scale that writes to Health |
 | 26 | Keep-it-off mode | the months after a cut | S–M | after a cut |
 
-Recommended next: 30 and 31. Items 27–29 (goal check-in, swap and notes, waist to height) are built
+Recommended next: 30 and 31, mocked up in
+[way-back-lock-export.html](../mockups/way-back-lock-export.html). Items 27–29 (goal check-in, swap and notes, waist to height) are built
 ([features.md](../features.md)).
 
 ## Now: no Watch needed

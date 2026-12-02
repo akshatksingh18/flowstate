@@ -51,6 +51,8 @@ granted). The phase 1 gate waits on the Watch (todo.md).
   do it, what guides new screens. Not accepted scope.
 - `mockups/phase3.html` — open in a browser to compare the phase 3 page mockups (synthetic data,
   switchable options); read before designing screens.
+- `mockups/way-back-lock-export.html` — open in a browser to pick the options for enhancements 30 and 31
+  (a gentle way back, Face ID lock, CSV export); delete once they are built.
 - `README.md` — public overview.
 - `project.yml` — XcodeGen spec: targets, bundle ID, version, Info.plist keys. CI generates the
   Xcode project from it; never commit a generated `.xcodeproj`.
