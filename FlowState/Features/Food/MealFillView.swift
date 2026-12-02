@@ -68,6 +68,7 @@ struct MealFillView: View {
                 .buttonStyle(.borderless)
                 .foregroundStyle(Color.black)
                 .disabled(items.isEmpty)
+                .listRowSeparator(.hidden, edges: .bottom)
                 SideBySide(spacing: 8, from: .accessibility1) {
                     if fill.canRepeat {
                         Button("Same as last time") {
@@ -83,6 +84,7 @@ struct MealFillView: View {
                 .buttonStyle(.borderless)
                 .font(Theme.font(15, weight: .semibold))
                 .foregroundStyle(Theme.accent)
+                .listRowSeparator(.hidden, edges: .top)
             }
             .listRowBackground(Theme.surface)
 
