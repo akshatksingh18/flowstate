@@ -226,6 +226,7 @@ final class OneTapTests: XCTestCase {
         XCTAssertEqual(list.removed, [cake.id])
     }
 
+    @MainActor
     func testAFilledInMealLogsSavesItsListAndUndoes() throws {
         let container = try Persistence.makeContainer(inMemory: true)
         let log = FoodLog(context: container.mainContext)
