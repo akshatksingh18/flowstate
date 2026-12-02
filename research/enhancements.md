@@ -11,6 +11,11 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 
 | # | Item | Why | Effort | Needs |
 |---|---|---|---|---|
+| 27 | Weekly goal check-in | learned burn and the body goal finally meet | S–M | Now |
+| 28 | Swap an exercise for today, notes per exercise | a busy machine or a sore joint no longer breaks the plan | S–M | Now |
+| 29 | Waist to height | a body number that beats BMI, from tape already logged | S | Now |
+| 30 | A gentle way back | logging fades, and weight rises before people stop | S | Now |
+| 31 | Face ID lock, CSV export | photos and weight stay private; the data opens in a spreadsheet | S | Now |
 | 4 | Drop-set and superset marks, shorter rests for small lifts | shorter sessions | S–M | Now |
 | 5 | Faster food entry | learned calories only work if logging stays easy | M–L | Now |
 | 7 | Fitness page: VO2max, heart-rate recovery | read permission already asked, never shown | M | Watch |
@@ -23,16 +28,41 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 | 14 | Time in daylight; mood | readable from Health, cheap | S | Watch |
 | 15 | iOS 27: Apple's RMSSD and zones | may replace our own beat-to-beat work | M | iOS 27, Xcode 27 |
 | 16 | Widgets, Live Activity rest timer | daily convenience | M–L | signing probe |
-| 20 | Plan tomorrow's food, shopping list | the planning habit tied to weight loss | M–L | Now |
 | 22 | Short session | a busy day becomes 25 minutes, not a miss | S–M | Now |
 | 23 | Week plan, runs sent to the Watch | one answer to "what today?" | L | partly Watch |
 | 24 | Reminders that log | log from the notification itself | S–M | Now |
 | 25 | Weights from a smart scale | no typing | S | a scale that writes to Health |
 | 26 | Keep-it-off mode | the months after a cut | S–M | after a cut |
 
-Recommended first: 20 (mockup: [plan-tomorrow.html](../mockups/plan-tomorrow.html)).
+Recommended first: 27, 28 and 29.
 
 ## Now: no Watch needed
+
+**27. Weekly goal check-in.** Once a week, from learned calories and the body goal's rate: "To lose 0.5 kg a
+week, eat about 2,150 a day." One tap takes it; nothing changes alone, so "the goal never moves" holds until
+Akshat taps. MacroFactor's core loop works the same way (vendor's own description,
+[App Store](https://apps.apple.com/app/id1553503471)); goal setting with feedback is among the techniques tied
+to more weight loss ([PMC4785735](https://pmc.ncbi.nlm.nih.gov/articles/PMC4785735/)).
+
+**28. Swap and notes.** Swap an exercise for today only (same muscle, its own last time), the plan untouched;
+a short note per exercise ("seat 4", "elbow sore") shown at the next session. Exercise notes are among Hevy's
+open requests ([AppsHunter](https://appshunter.io/ios/app/hevy/id1458862350)); joint-aware swaps are what
+[Liftspan](https://www.producthunt.com/products/liftspan) is built on.
+
+**29. Waist to height.** Waist from the tape, height from Health. Mortality rises 16% per unit of the ratio,
+20 studies ([10.1038/s41366-023-01388-0](https://doi.org/10.1038/s41366-023-01388-0)); it screens
+cardiometabolic risk better than BMI or waist alone ([PubMed 22106927](https://pubmed.ncbi.nlm.nih.gov/22106927/)).
+Show the trend and "under half your height", never a verdict: one cohort put the turning point at 0.58
+([PMC12375492](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12375492/)).
+
+**30. A gentle way back.** After 3 days without food, or 7 without a weigh-in, Today offers one tap (copy a
+recent day, or the morning weight) and no streak talk. Logging fades in most trials
+([PMC6416539](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6416539/)), and in 1,605 Withings users weight
+rose in the weeks before they stopped weighing ([JMIR 2020](https://www.jmir.org/2020/3/e15790/)).
+
+**31. Face ID lock, CSV export.** Face ID before the app or only before photos (`LocalAuthentication`, no
+new permission at install). Export food, weights, tape and sets as CSV through the share sheet; the encrypted
+backup stays the restore path.
 
 **4. Lifts.**
 
@@ -49,10 +79,6 @@ Recommended first: 20 (mockup: [plan-tomorrow.html](../mockups/plan-tomorrow.htm
   ([FoodData Central](https://fdc.nal.usda.gov/download-datasets)). The download needs approval.
 - Nutrition-label scan with Vision's `RecognizeDocumentsRequest`, on the phone; each number is
   confirmed before saving.
-
-**20. Plan tomorrow's food.** Planned entries stay apart from eaten ones until one tap; the day shows what is
-left. More meal planning went with more weight loss over 40 weeks, n=139, observational; average
-exercise planning did not ([10.1093/abm/kaaa021](https://doi.org/10.1093/abm/kaaa021)).
 
 **22. Short session.** Pick 20, 30 or 40 minutes: first exercises, fewer sets, the rest not marked missed. A
 third of the volume kept strength and size for 16 weeks in younger adults
@@ -73,6 +99,11 @@ imported. Skip our own samples; ask when a day has two.
 
 **26. Keep-it-off.** A calm zone around the result, a word at 1.4 kg above, act at 2.3 kg, as in a 314-person
 trial (search summary only). A UK trial of weighing support alone found no benefit, so promise nothing.
+
+**Also checked, lower:** protein spread across meals (about 0.4 g/kg a meal; total protein matters most,
+[PubMed 29497353](https://pubmed.ncbi.nlm.nih.gov/29497353/)); Visual Intelligence pointing at a food to
+find it in My foods ([Apple](https://developer.apple.com/documentation/appintents/visual-intelligence)),
+free signing untested; reading earlier food from Health that other apps wrote, worth it only if any exists.
 
 ## With the Watch
 
@@ -170,6 +201,9 @@ No food diary is reported. Items 7, 11 and 15 wait to see what it covers.
 
 ## Not recommended
 
+- **Planning tomorrow's food, shopping list:** mocked up, and Akshat doesn't want it.
+- **Apple's on-device model for meals or summaries:** offline and free, but it breaks the no-LLM rule, needs
+  an Apple Intelligence iPhone, and the typed-meal rules already read sentences.
 - **Water count, movement reminders, SideStore:** the Watch already reminds to stand; SideStore adds
   a second signing setup.
 - **Watch energy as maintenance:** 27.96% mean error in a 56-study meta-analysis
