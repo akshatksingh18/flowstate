@@ -55,6 +55,7 @@ struct FoodAddView: View {
     @State private var choicesSlot: MealSlot?
     @State private var added = FoodPicker.Added.none
     @State private var scanning = false
+    @State private var readingLabel = false
     @State private var started = false
     @State private var pendingCode: String?
     @State private var askConsent = false
@@ -123,6 +124,21 @@ struct FoodAddView: View {
                         }
                     )
                 }
+                .fullScreenCover(isPresented: $readingLabel) {
+                    LabelScanView(
+                        onRead: { reading in
+                            readingLabel = false
+                            path.append(.newFood(Food(name: "", unit: reading.unit, nutrientsPerBase: reading.nutrients,
+                                                      servingAmount: reading.servingAmount,
+                                                      servingLabel: reading.basis == .perServing ? "1 serving" : ""),
+                                                 .label(reading.note)))
+                        },
+                        onType: {
+                            readingLabel = false
+                            path.append(.newFood(nil, .manual))
+                        }
+                    )
+                }
                 .alert("Look up barcodes online?", isPresented: $askConsent, presenting: pendingCode) { code in
                     Button("Not now", role: .cancel) { path.append(.newFood(draft(code), .manual)) }
                     Button("Allow") {
@@ -150,6 +166,7 @@ struct FoodAddView: View {
             } else {
                 if shows(.recent) { recentSections }
                 if shows(.myFoods) { foodSection }
+                if shows(.myFoods), !query.isEmpty { usdaSection }
                 if shows(.meals) { mealSection }
             }
             if OpenFoodFacts.hasAnswered(), query.isEmpty {
@@ -209,6 +226,16 @@ struct FoodAddView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Scan barcode")
+                Button {
+                    answering = nil
+                    readingLabel = true
+                } label: {
+                    Image(systemName: "text.viewfinder").font(Theme.font(20)).foregroundStyle(Theme.accent)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Scan a nutrition label")
             }
             .padding(.leading, 14)
             .padding(.trailing, 4)
@@ -318,11 +345,44 @@ struct FoodAddView: View {
     private func foodRow(_ food: Food, amount: Double) -> some View {
         let recipe = choices.recipe(food)
         let portion = recipe.map { RecipeModel.oneLine($0) } ?? FoodModel.amount(amount, food.unit)
-        return row(RowItem(food.name, sub: food.brand.isEmpty ? portion : "\(food.brand) · \(portion)",
+        let brand = food.source == .usda ? "USDA" : food.brand
+        return row(RowItem(food.name, sub: brand.isEmpty ? portion : "\(brand) · \(portion)",
                            value: energy(food.nutrients(amount: amount)), unit: data.preferences.units.energyName),
                    times: added.times(food), open: recipe.map { Route.portion($0) } ?? .amount(food)) {
             data.log(food, amount: amount, slot: slot, on: day)
         }
+    }
+
+    /// USDA's foods matching the search, stored on the phone. Picking one copies it into My foods.
+    @ViewBuilder
+    private var usdaSection: some View {
+        let found = USDAFoods.search(query, excluding: Set(choices.foods.map(\.name)))
+        if !found.isEmpty {
+            Section {
+                ForEach(found) { item in
+                    Button { copy(item) } label: {
+                        RowView(item: RowItem(item.name, sub: "USDA · per 100 g", value: energy(item.nutrients),
+                                              unit: data.preferences.units.energyName))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Adds it to My foods and opens the amount")
+                }
+                .listRowBackground(Theme.surface)
+            } header: {
+                Text("USDA")
+            } footer: {
+                Text(USDAFoods.attribution).foregroundStyle(Theme.text2)
+            }
+        }
+    }
+
+    private func copy(_ item: USDAFood) {
+        guard let saved = data.save(item.food) else {
+            Haptics.refused()
+            return
+        }
+        path.append(.amount(saved))
     }
 
     /// A row whose name opens the amount and whose + logs it as shown, counting the times it did.

@@ -24,6 +24,7 @@ struct FoodView: View {
             switch DemoMode.page {
             case "add-breakfast", "add-two": Adding(start: .search, slot: .breakfast)
             case "add-sentence": Adding(start: .search, slot: .dinner, text: "180 g salmon, rice, 2 bananas, yogurt")
+            case "add-usda": Adding(start: .search, slot: .dinner, text: "chicken breast")
             case "recipe": Adding(start: .myFoods, slot: .dinner)
             case "add-question": Adding(start: .search, slot: .dinner, text: "salmon, rice, 200 ml kefir")
             default: nil

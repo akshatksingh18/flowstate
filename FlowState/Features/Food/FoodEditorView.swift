@@ -10,6 +10,8 @@ struct FoodEditorView: View {
         case found(needsCheck: Bool)
         case notFound
         case failed(String)
+        /// Read from a nutrition label photo; the note says how.
+        case label(String)
     }
 
     let data: ScreenData
@@ -130,8 +132,16 @@ struct FoodEditorView: View {
             .listRowBackground(Theme.surface)
         }
         .flowPage()
-        .navigationTitle(lookup == .manual && draft?.barcode == nil ? "New food" : "Barcode food")
+        .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var title: String {
+        switch lookup {
+        case .label: "New food"
+        case .manual where draft?.barcode == nil: "New food"
+        default: "Barcode food"
+        }
     }
 
     private var banner: (title: String, detail: String, check: Bool)? {
@@ -148,6 +158,8 @@ struct FoodEditorView: View {
             return ("Not on Open Food Facts", "Type the label in; the food is saved with its barcode for next time.", false)
         case .failed(let message):
             return ("Couldn't look it up", "\(message) Type the label in instead.", false)
+        case .label(let note):
+            return ("Read from the label", note, true)
         }
     }
 

@@ -27,8 +27,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.akshat.personal.flowstate
         PRODUCT_NAME: FlowState
-        MARKETING_VERSION: "0.23.0"
-        CURRENT_PROJECT_VERSION: "35"
+        MARKETING_VERSION: "0.24.0"
+        CURRENT_PROJECT_VERSION: "36"
         GENERATE_INFOPLIST_FILE: "YES"
         INFOPLIST_KEY_CFBundleDisplayName: FlowState
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.healthcare-fitness
@@ -38,7 +38,7 @@ targets:
         INFOPLIST_KEY_NSHealthShareUsageDescription: "FlowState reads your Apple Watch heart rate, HRV, sleep, steps and workouts from Apple Health to compute your own Recovery, Strain and Sleep scores. Nothing leaves this iPhone."
         INFOPLIST_KEY_NSHealthUpdateUsageDescription: "FlowState saves the food, body weight and lift sessions you log to Apple Health."
         INFOPLIST_KEY_NSFaceIDUsageDescription: "FlowState uses Face ID to unlock the app, only when you turn on the lock in Settings."
-        INFOPLIST_KEY_NSCameraUsageDescription: "FlowState uses the camera to read food barcodes and to take your progress photos. Pictures stay on this iPhone and never go to your photo library; only a barcode number is looked up, and only if you allow it."
+        INFOPLIST_KEY_NSCameraUsageDescription: "FlowState uses the camera to read food barcodes and nutrition labels and to take your progress photos. Pictures stay on this iPhone and never go to your photo library; labels are read on the phone, and only a barcode number is looked up, and only if you allow it."
         # Applied by the CI ad-hoc signature so the signer (Impactor) enables these capabilities.
         CODE_SIGN_ENTITLEMENTS: Support/FlowState.entitlements
         CODE_SIGN_STYLE: Automatic

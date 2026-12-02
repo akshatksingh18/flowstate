@@ -17,6 +17,8 @@ enum FoodSource: String, Codable {
     case label
     /// Filled from Open Food Facts after a barcode scan; input, never a measurement.
     case barcode
+    /// Copied from USDA FoodData Central's Foundation Foods, bundled with the app.
+    case usda
 }
 
 enum MealSlot: String, Codable, CaseIterable {
