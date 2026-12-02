@@ -17,6 +17,7 @@ struct FoodAddView: View {
         case meal(SavedMeal)
         case portion(Recipe)
         case recipe(Recipe?, again: Bool)
+        case fill(MealSlot)
     }
 
     /// The list shown while nothing is searched for.
@@ -229,6 +230,17 @@ struct FoodAddView: View {
     private var recentSections: some View {
         let usual = recent.filter(\.usual)
         let others = recent.filter { !$0.usual }
+        if query.isEmpty, slot != .snack {
+            Section {
+                Button { path.append(.fill(slot)) } label: {
+                    Label("Fill in your \(slot.title.lowercased())", systemImage: "list.bullet.rectangle")
+                }
+                .listRowBackground(Theme.surface)
+            } footer: {
+                Text("The foods you have at \(slot.title.lowercased()) lately, to type each amount and log them together.")
+                    .foregroundStyle(Theme.text2)
+            }
+        }
         if !usual.isEmpty {
             Section(FoodModel.usualTitle(slot)) { recentRows(usual) }
         }
@@ -527,6 +539,8 @@ struct FoodAddView: View {
                 .id(recipe)
         case .recipe(let recipe, let again):
             RecipeEditorView(data: data, recipe: recipe, again: again) { saved in path = [.portion(saved)] }
+        case .fill(let slot):
+            MealFillView(data: data, slot: slot, day: day) { _ in back() }
         }
     }
 

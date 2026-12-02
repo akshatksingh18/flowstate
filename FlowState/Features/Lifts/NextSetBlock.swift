@@ -1,11 +1,13 @@
 import SwiftUI
 
 /// The set to do now: its number, last time's, the weight and reps with − and +, and Log set. Tapping
-/// a number types it, and tapping the set's own number makes it a warm-up.
+/// a number types it, and tapping the set's own number makes it a warm-up. Log and drop logs the set
+/// and opens a drop set about 20% lighter, with no rest.
 struct NextSetBlock<Field: Hashable>: View {
-    /// "Set 3", or "Warm-up".
+    /// "Set 3", "Warm-up" or "Drop set".
     let title: String
     let isWarmUp: Bool
+    let isDrop: Bool
     /// "82.5 × 7"; nil when last time had no such set.
     let last: String?
     let unit: LoadUnit
@@ -20,19 +22,23 @@ struct NextSetBlock<Field: Hashable>: View {
     /// Steps the load (true) or the reps, up or down.
     let step: (_ isLoad: Bool, _ up: Bool) -> Void
     let log: () -> Void
+    /// Logs the set and opens a drop set after it; nil for a warm-up.
+    let logDrop: (() -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Button(action: toggleWarmUp) {
-                    Text(title).font(Theme.font(15, weight: .semibold)).foregroundStyle(isWarmUp ? Theme.yellow : Theme.text)
+                    Text(title).font(Theme.font(15, weight: .semibold)).foregroundStyle(isWarmUp || isDrop ? Theme.yellow : Theme.text)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.borderless)
-                .accessibilityHint(isWarmUp ? "Makes it a counted set" : "Makes it a warm-up")
+                .accessibilityHint(isDrop ? "Goes back to a straight set" : isWarmUp ? "Makes it a counted set" : "Makes it a warm-up")
                 Spacer(minLength: 0)
-                if let last {
+                if isDrop {
+                    Text("No rest · lighter").font(Theme.font(14)).foregroundStyle(Theme.text2).lineLimit(1).minimumScaleFactor(0.7)
+                } else if let last {
                     Text("Last time \(last)").font(Theme.font(14)).foregroundStyle(Theme.text2).lineLimit(1).minimumScaleFactor(0.7)
                 }
             }
@@ -41,15 +47,29 @@ struct NextSetBlock<Field: Hashable>: View {
                         size: LiftText.load(LiftPlan.loadStep(unit)), field: loadField)
                 stepper(isLoad: false, text: $reps, prompt: suggestion.map { "\($0.reps)" } ?? "0", unit: "reps", size: "1", field: repsField)
             }
-            Button(action: log) {
-                Text(isWarmUp ? "Log warm-up" : "Log set").font(Theme.font(16, weight: .semibold))
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(Capsule().fill(Theme.accent))
-                    .contentShape(Capsule())
+            SideBySide(spacing: 8, from: .xxLarge) {
+                Button(action: log) {
+                    Text(isWarmUp ? "Log warm-up" : isDrop ? "Log drop set" : "Log set").font(Theme.font(16, weight: .semibold))
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(Capsule().fill(Theme.accent))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.borderless)
+                .foregroundStyle(Color.black)
+                .accessibilityLabel(isWarmUp ? "Log warm-up" : "Log \(title.lowercased())")
+                if let logDrop {
+                    Button(action: logDrop) {
+                        Text(isDrop ? "Drop again" : "Log and drop").font(Theme.font(16, weight: .semibold))
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .background(Capsule().fill(Theme.accent.opacity(0.16)))
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.borderless)
+                    .foregroundStyle(Theme.accent)
+                    .accessibilityHint("Logs it, then opens a lighter set with no rest")
+                }
             }
-            .buttonStyle(.borderless)
-            .foregroundStyle(Color.black)
-            .accessibilityLabel(isWarmUp ? "Log warm-up" : "Log \(title.lowercased())")
         }
         .padding(.vertical, 8)
     }

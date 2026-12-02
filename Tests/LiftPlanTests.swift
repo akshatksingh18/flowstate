@@ -223,4 +223,109 @@ final class LiftPlanTests: XCTestCase {
         XCTAssertEqual(data.lifts().finished.first?.healthWorkoutID, healthID)
         XCTAssertNil(data.error)
     }
+
+    // MARK: Drop sets, supersets and rest
+
+    func testSmallLiftsRestNinetySecondsUnlessSetOtherwise() {
+        XCTAssertEqual(LiftSplit.Exercise(name: "Lateral raise", loadMode: .perHand).rest, LiftSplit.smallRest)
+        XCTAssertEqual(LiftSplit.Exercise(name: "Hammer curl", loadMode: .perHand).rest, 90)
+        XCTAssertEqual(LiftSplit.Exercise(name: "Bench press", loadMode: .platesPerSide).rest, LiftSplit.defaultRest)
+        // A helper makes it a compound lift: the overhead press works the triceps too.
+        XCTAssertEqual(LiftSplit.Exercise(name: "Overhead press", loadMode: .total).rest, 150)
+        XCTAssertEqual(LiftSplit.Exercise(name: "Lateral raise", loadMode: .perHand, restSeconds: 60).rest, 60)
+        XCTAssertEqual(LiftSplit.Exercise(name: "Mystery", loadMode: .stack, muscles: MuscleWork(main: [.calves])).rest, 90)
+        XCTAssertEqual(LiftSplit.Exercise(name: "Mystery", loadMode: .stack).rest, 150)
+        let raise = LiftExercise(name: "Lateral raise", loadMode: .perHand)
+        XCTAssertEqual(LiftPlan.rest(raise, in: nil), 90)
+    }
+
+    func testDropLoadIsAboutAFifthLighterOnTheUnitsSteps() {
+        XCTAssertEqual(LiftPlan.dropLoad(from: 100, unit: .lb), 80)
+        XCTAssertEqual(LiftPlan.dropLoad(from: 20, unit: .lb), 15)
+        XCTAssertEqual(LiftPlan.dropLoad(from: 62.5, unit: .kg), 50)
+        XCTAssertEqual(LiftPlan.dropLoad(from: 5, unit: .lb), 0)
+        XCTAssertEqual(LiftPlan.dropLoad(from: 0, unit: .kg), 0)
+    }
+
+    func testDropSetsCountForTheWeekButAreNeverCompared() throws {
+        var workout = LiftWorkout(startedAt: now)
+        let id = try workout.addExercise("Lateral raise", loadMode: .perHand)
+        try workout.addSet(to: id, reps: 12, load: 20, at: now)
+        let drop = try workout.addSet(to: id, reps: 10, load: 15, at: now.addingTimeInterval(20), drop: true)
+        try workout.addSet(to: id, reps: 12, load: 20, at: now.addingTimeInterval(120))
+        let exercise = try XCTUnwrap(workout.exercises.first)
+        XCTAssertEqual(exercise.working.map(\.load), [20, 20])
+        XCTAssertEqual(exercise.drops.map(\.id), [drop.id])
+        XCTAssertEqual(workout.setCount, 3)
+        XCTAssertEqual(LiftText.number(drop, in: exercise), "D")
+        XCTAssertEqual(exercise.sets.filter { !$0.isDrop }.map { LiftText.number($0, in: exercise) }, ["1", "2"])
+        // A warm-up is never a drop set.
+        XCTAssertFalse(LiftSet(reps: 5, load: 10, completedAt: now, warmUp: true, drop: true).isDrop)
+        try workout.updateSet(drop.id, in: id, reps: 10, load: 15, warmUp: true)
+        XCTAssertEqual(workout.exercises.first?.drops.count, 0)
+    }
+
+    func testPairingMakesTwoASupersetAndEndsCleanly() throws {
+        var list = ["Bench press", "Lateral raise", "Triceps pushdown"].map { LiftSplit.Exercise(name: $0, loadMode: .stack) }
+        Superset.pairWithNext(&list, at: 1)
+        XCTAssertEqual(Superset.partner(of: list[1], in: list)?.name, "Triceps pushdown")
+        XCTAssertNil(Superset.partner(of: list[0], in: list))
+        // Pairing the first with the second takes the second out of its old pair.
+        Superset.pairWithNext(&list, at: 0)
+        XCTAssertEqual(Superset.partner(of: list[0], in: list)?.name, "Lateral raise")
+        XCTAssertNil(list[2].pair)
+        Superset.unpair(&list, at: 1)
+        XCTAssertTrue(list.allSatisfy { $0.pair == nil })
+        Superset.pairWithNext(&list, at: 2)
+        XCTAssertTrue(list.allSatisfy { $0.pair == nil })
+        // Removing one leaves the other unpaired.
+        Superset.pairWithNext(&list, at: 1)
+        list.remove(at: 2)
+        Superset.tidy(&list)
+        XCTAssertNil(list[1].pair)
+    }
+
+    func testSupersetAlternatesAndRestsAfterBoth() throws {
+        var raise = LiftSplit.Exercise(name: "Lateral raise", loadMode: .perHand, restSeconds: 60)
+        var pushdown = LiftSplit.Exercise(name: "Triceps pushdown", loadMode: .stack)
+        let pair = UUID()
+        raise.pair = pair
+        pushdown.pair = pair
+        let bench = LiftSplit.Exercise(name: "Bench press", loadMode: .platesPerSide)
+        let plan = split("Push", exercises: [bench, raise, pushdown])
+        var workout = LiftWorkout(split: plan, startedAt: now)
+        let ids = workout.exercises.map(\.id)
+        XCTAssertEqual(workout.exercises.compactMap(\.pair).count, 2)
+        let planned: (LiftExercise) -> Int = { _ in 2 }
+        XCTAssertEqual(LiftPlan.current(workout, planned: planned), ids[0])
+
+        try workout.addSet(to: ids[1], reps: 12, load: 20, at: now)
+        XCTAssertEqual(LiftPlan.current(workout, planned: planned), ids[2])
+        let raised = try XCTUnwrap(workout.exercises.first { $0.id == ids[1] })
+        XCTAssertEqual(LiftPlan.restAfter(raised, in: workout, split: plan, planned: planned), 0)
+
+        try workout.addSet(to: ids[2], reps: 12, load: 50, at: now.addingTimeInterval(60))
+        XCTAssertEqual(LiftPlan.current(workout, planned: planned), ids[1])
+        let pushed = try XCTUnwrap(workout.exercises.first { $0.id == ids[2] })
+        // The longer of the pair's rests: the pushdown's 90 s against the raise's own 60 s.
+        XCTAssertEqual(LiftPlan.restAfter(pushed, in: workout, split: plan, planned: planned), 90)
+        XCTAssertEqual(LiftPlan.current(workout, dropping: ids[0], planned: planned), ids[0])
+
+        try workout.unpair(ids[1])
+        XCTAssertTrue(workout.exercises.allSatisfy { $0.pair == nil })
+        try workout.pairWithNext(ids[1])
+        XCTAssertNotNil(workout.exercises.first { $0.id == ids[1] }?.pair)
+    }
+
+    func testSupersetRestsOnceARoundInTheEstimate() {
+        var raise = LiftSplit.Exercise(name: "Lateral raise", loadMode: .perHand, restSeconds: 90)
+        var pushdown = LiftSplit.Exercise(name: "Triceps pushdown", loadMode: .stack, restSeconds: 90)
+        // Apart: 2 × 3 × (40 + 90) = 780 s.
+        XCTAssertEqual(LiftPlan.minutes(split("Arms", exercises: [raise, pushdown])), 13)
+        let pair = UUID()
+        raise.pair = pair
+        pushdown.pair = pair
+        // Paired: 3 × 40 + 3 × (40 + 90) = 510 s.
+        XCTAssertEqual(LiftPlan.minutes(split("Arms", exercises: [raise, pushdown])), 9)
+    }
 }

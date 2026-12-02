@@ -51,7 +51,7 @@ struct Spreadsheet: Equatable {
             return workout.exercises.flatMap { exercise in
                 exercise.sets.sorted { $0.completedAt < $1.completedAt }.enumerated().map { index, lift in
                     [day, session, exercise.name, "\(index + 1)", number(lift.load), exercise.unit.rawValue, "\(lift.reps)",
-                     lift.isWarmUp ? "yes" : "no"]
+                     lift.isWarmUp ? "yes" : "no", lift.isDrop ? "yes" : "no"]
                 }
             }
         }
@@ -61,7 +61,7 @@ struct Spreadsheet: Equatable {
                  rows: foodRows),
             File(name: "weights.csv", header: ["date", "time", "weight", "unit"], rows: weightRows),
             File(name: "measurements.csv", header: ["date", "site", "value", "unit"], rows: tapeRows),
-            File(name: "sets.csv", header: ["date", "session", "exercise", "set", "weight", "unit", "reps", "warm_up"], rows: setRows),
+            File(name: "sets.csv", header: ["date", "session", "exercise", "set", "weight", "unit", "reps", "warm_up", "drop"], rows: setRows),
         ])
     }
 

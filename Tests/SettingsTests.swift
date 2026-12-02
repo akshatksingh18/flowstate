@@ -301,9 +301,9 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(try text(files[1]), "date,time,weight,unit\r\n2026-11-23,07:00,78.6,kg\r\n2026-11-27,07:00,173.4,lb\r\n")
         XCTAssertEqual(try text(files[2]), "date,site,value,unit\r\n2026-11-27,Waist at navel,85.85,cm\r\n2026-11-27,Hips,100.08,cm\r\n")
         XCTAssertEqual(try text(files[3]), """
-            date,session,exercise,set,weight,unit,reps,warm_up\r
-            2026-11-26,Push,Bench press,1,20,kg,5,yes\r
-            2026-11-26,Push,Bench press,2,62.5,kg,8,no\r
+            date,session,exercise,set,weight,unit,reps,warm_up,drop\r
+            2026-11-26,Push,Bench press,1,20,kg,5,yes,no\r
+            2026-11-26,Push,Bench press,2,62.5,kg,8,no,no\r
 
             """)
     }

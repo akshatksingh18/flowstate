@@ -8,7 +8,9 @@ import UIKit
 /// the bottom, asking how many more reps the set had in it (`RestStrip`). Tapping the next set's
 /// number makes it a warm-up, marked W; tapping a logged set corrects it. The page scrolls to the set
 /// to do now, and the screen stays on while the session is in view. Before its first set an exercise
-/// can be swapped for today only (`SwapExerciseView`), and its own note shows under its name.
+/// can be swapped for today only (`SwapExerciseView`), and its own note shows under its name. Log and
+/// drop opens a lighter drop set with no rest; two exercises paired as a superset alternate with no
+/// rest between them, resting after both.
 struct LiftSessionView: View {
     let data: ScreenData
     let workout: LiftWorkout
@@ -41,6 +43,8 @@ struct LiftSessionView: View {
     @State private var extraSets: [UUID: Int] = [:]
     /// Exercises whose next set is a warm-up.
     @State private var warmingUp: Set<UUID> = []
+    /// The exercise whose drop set is open, after Log and drop.
+    @State private var dropping: UUID?
     @State private var adding = false
     @State private var removing: LiftExercise?
     @State private var discarding = false
@@ -220,7 +224,10 @@ struct LiftSessionView: View {
     private func isWarmingUp(_ exercise: LiftExercise) -> Bool { warmingUp.contains(exercise.id) }
 
     private func suggestion(_ exercise: LiftExercise, last: LiftExercise?) -> (load: Double, reps: Int)? {
-        LiftPlan.suggestion(exercise, last: last, warmUp: isWarmingUp(exercise))
+        if dropping == exercise.id, let set = exercise.counted.last {
+            return (LiftPlan.dropLoad(from: set.load, unit: exercise.unit), set.reps)
+        }
+        return LiftPlan.suggestion(exercise, last: last, warmUp: isWarmingUp(exercise))
     }
 
     /// What the field being typed in belongs to.
@@ -330,7 +337,7 @@ struct LiftSessionView: View {
                         }
                     }
             }
-            if exercise.working.count < planned {
+            if exercise.working.count < planned || dropping == exercise.id {
                 if isCurrent {
                     nextBlock(exercise, last: last, suggestion: suggestion)
                 } else {
@@ -382,6 +389,15 @@ struct LiftSessionView: View {
                     Button { noting = exercise } label: {
                         Label(note == nil ? "Add a note" : "Change the note", systemImage: "square.and.pencil")
                     }
+                    if exercise.pair != nil {
+                        Button { data.changeLift(workout, "Ending the superset") { try $0.unpair(exercise.id) } } label: {
+                            Label("End the superset", systemImage: "xmark.circle")
+                        }
+                    } else if let next = workout.exercises.drop(while: { $0.id != exercise.id }).dropFirst().first {
+                        Button { data.changeLift(workout, "Making a superset") { try $0.pairWithNext(exercise.id) } } label: {
+                            Label("Superset with \(next.name)", systemImage: "link")
+                        }
+                    }
                     Button("Remove from this session", role: .destructive) {
                         if exercise.sets.isEmpty { remove(exercise) } else { removing = exercise }
                     }
@@ -394,6 +410,9 @@ struct LiftSessionView: View {
             }
             if let planned = exercise.insteadOf {
                 Text("Today only, in place of \(planned)").font(.caption).foregroundStyle(Theme.text2)
+            }
+            if let partner = Superset.partner(of: exercise, in: workout.exercises) {
+                Label("Superset with \(partner.name)", systemImage: "link").font(.caption).foregroundStyle(Theme.sleep)
             }
             if let note {
                 Button { noting = exercise } label: {
@@ -416,6 +435,10 @@ struct LiftSessionView: View {
 
     private func footer(_ exercise: LiftExercise, last: LiftExercise?) -> String {
         var parts = ["Rest \(LiftText.rest(LiftPlan.rest(exercise, in: split))) after each set."]
+        if let partner = Superset.partner(of: exercise, in: workout.exercises) {
+            let rest = max(LiftPlan.rest(exercise, in: split), LiftPlan.rest(partner, in: split))
+            parts = ["No rest before \(partner.name); rest \(LiftText.rest(rest)) after both."]
+        }
         if let range = LiftPlan.repRange(exercise, in: split) {
             let aim = range.aim(today: exercise.working, last: last?.working ?? [], planned: planned(exercise, last: last), unit: exercise.unit)
             parts = [LiftText.aim(range, aim, unit: exercise.unit)]
@@ -481,10 +504,9 @@ struct LiftSessionView: View {
         .accessibilityAddTraits(.isButton)
     }
 
-    /// The exercise whose next set is open: the one logged last while it has sets left, else the first that does.
+    /// The exercise whose next set is open, as `LiftPlan.current` chooses.
     private func current(_ lasts: [UUID: LiftExercise]) -> UUID? {
-        let open = workout.exercises.filter { $0.working.count < planned($0, last: lasts[$0.id]) }
-        return (open.first { $0.id == workout.newestSet?.exercise.id } ?? open.first)?.id
+        LiftPlan.current(workout, dropping: dropping) { planned($0, last: lasts[$0.id]) }
     }
 
     /// Last time's matching set or warm-up; nil when there was none.
@@ -497,15 +519,17 @@ struct LiftSessionView: View {
     private func nextBlock(_ exercise: LiftExercise, last: LiftExercise?, suggestion: (load: Double, reps: Int)?) -> some View {
         let id = exercise.id
         let warmUp = isWarmingUp(exercise)
+        let drop = dropping == id
         return NextSetBlock(
-            title: warmUp ? "Warm-up" : "Set \(exercise.working.count + 1)", isWarmUp: warmUp,
+            title: warmUp ? "Warm-up" : drop ? "Drop set" : "Set \(exercise.working.count + 1)", isWarmUp: warmUp, isDrop: drop,
             last: before(exercise, last: last), unit: exercise.unit,
             load: Binding(get: { loadText[id] ?? "" }, set: { loadText[id] = $0 }),
             reps: Binding(get: { repsText[id] ?? "" }, set: { repsText[id] = $0 }),
             suggestion: suggestion, focus: $focus, loadField: .load(id), repsField: .reps(id),
             toggleWarmUp: { toggleWarmUp(id) },
             step: { isLoad, up in change(exercise, entered(exercise, suggestion: suggestion), isLoad: isLoad, up: up) },
-            log: { log(exercise, last: last, suggestion: suggestion) }
+            log: { log(exercise, last: last, suggestion: suggestion) },
+            logDrop: warmUp ? nil : { log(exercise, last: last, suggestion: suggestion, thenDrop: true) }
         )
         .listRowBackground(Theme.surface.overlay(Theme.accent.opacity(0.14)))
         .id(Self.nextSetID)
@@ -564,13 +588,19 @@ struct LiftSessionView: View {
 
     // MARK: Actions
 
+    /// Makes the next set a warm-up or a counted set; an open drop set goes back to a straight set.
     private func toggleWarmUp(_ id: UUID) {
-        if warmingUp.remove(id) == nil { warmingUp.insert(id) }
+        if dropping == id {
+            dropping = nil
+            loadText[id] = nil
+        } else if warmingUp.remove(id) == nil {
+            warmingUp.insert(id)
+        }
         Haptics.tick()
     }
 
-    /// Logs the next set. A warm-up starts no rest.
-    private func log(_ exercise: LiftExercise, last: LiftExercise?, suggestion: (load: Double, reps: Int)?) {
+    /// Logs the next set. A warm-up starts no rest; with `thenDrop` a drop set opens with none.
+    private func log(_ exercise: LiftExercise, last: LiftExercise?, suggestion: (load: Double, reps: Int)?, thenDrop: Bool = false) {
         let values = entered(exercise, suggestion: suggestion)
         guard let load = values.load else {
             refuse(exercise, "Type the weight you lifted; 0 if there was none.")
@@ -582,8 +612,10 @@ struct LiftSessionView: View {
         }
         problem = nil
         let warmUp = isWarmingUp(exercise)
+        let drop = dropping == exercise.id && !warmUp
+        var set: LiftSet?
         let logged = data.changeLift(workout, warmUp ? "Logging the warm-up" : "Logging the set") {
-            _ = try $0.addSet(to: exercise.id, reps: reps, load: load, at: .now, warmUp: warmUp)
+            set = try $0.addSet(to: exercise.id, reps: reps, load: load, at: .now, warmUp: warmUp, drop: drop)
         }
         guard logged else {
             Haptics.refused()
@@ -597,11 +629,22 @@ struct LiftSessionView: View {
             warmingUp.remove(exercise.id)
             return
         }
-        let more = exercise.working.count + 1 < planned(exercise, last: last)
-        let next: LiftExercise? = more ? exercise : workout.exercises.first(where: { other in
-            other.id != exercise.id && other.working.count < planned(other, last: nil)
-        })
-        startRest(after: exercise, next: next?.name ?? exercise.name)
+        if thenDrop {
+            dropping = exercise.id
+            endRest()
+            return
+        }
+        dropping = nil
+        var done = exercise
+        if let set { done.sets.append(set) }
+        let more = done.working.count < planned(exercise, last: last)
+        let partner = Superset.partner(of: exercise, in: workout.exercises)
+        let next: LiftExercise? = partner.flatMap { $0.working.count < done.working.count ? $0 : nil }
+            ?? (more ? exercise : workout.exercises.first(where: { other in
+                other.id != exercise.id && other.working.count < planned(other, last: nil)
+            }))
+        let seconds = LiftPlan.restAfter(done, in: workout, split: split) { planned($0, last: nil) }
+        startRest(seconds, next: next?.name ?? exercise.name)
     }
 
     private func refuse(_ exercise: LiftExercise, _ text: String) {
@@ -670,8 +713,7 @@ struct LiftSessionView: View {
         restEnds > 0 ? Date(timeIntervalSince1970: restEnds) : nil
     }
 
-    private func startRest(after exercise: LiftExercise, next: String) {
-        let seconds = LiftPlan.rest(exercise, in: split)
+    private func startRest(_ seconds: Int, next: String) {
         guard seconds > 0 else {
             endRest()
             return

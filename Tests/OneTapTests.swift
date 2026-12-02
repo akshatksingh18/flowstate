@@ -185,4 +185,70 @@ final class OneTapTests: XCTestCase {
         XCTAssertNil(data.wayBack(now: morning, calendar: calendar))
         XCTAssertNotNil(data.wayBack(now: TestCalendar.date(2026, 12, 9, 8), calendar: calendar))
     }
+
+    // MARK: Filling in a meal
+
+    func testTheFillInListIsTheMealsHabitWithLastTimesAmounts() {
+        let fill = MealFill.make(habit + [entry(oats, 0, amount: 999)], foods: foods, slot: .breakfast, today: today, list: nil,
+                                 calendar: calendar)
+        // Oats on four days, yogurt on three; cake once is not a habit, and today's breakfast is left out.
+        XCTAssertEqual(fill.rows.map(\.food.name), ["Oats", "Yogurt"])
+        XCTAssertEqual(fill.rows.map(\.last), [80, 150])
+        XCTAssertTrue(fill.canRepeat)
+        XCTAssertEqual(fill.lastAmounts, [oats.id: 80, yogurt.id: 150])
+        XCTAssertTrue(MealFill.make(habit, foods: foods, slot: .dinner, today: today, list: nil, calendar: calendar).rows.isEmpty)
+    }
+
+    func testEmptyBoxesAreSkippedAndTheRestAddUp() {
+        let fill = MealFill.make(habit, foods: foods, slot: .breakfast, today: today, list: nil, calendar: calendar)
+        let amounts: [UUID: Double] = [yogurt.id: 200, oats.id: 0, cake.id: 50]
+        // Only foods on the list with an amount over zero are logged.
+        XCTAssertEqual(fill.items(amounts).map(\.food.name), ["Yogurt"])
+        XCTAssertEqual(fill.total(amounts).energy ?? 0, 200, accuracy: 0.001)
+        XCTAssertEqual(fill.total(amounts).protein ?? 0, 20, accuracy: 0.001)
+        XCTAssertTrue(fill.items([:]).isEmpty)
+        XCTAssertTrue(fill.items([oats.id: .infinity]).isEmpty)
+    }
+
+    func testEditingTheListAddsAndRemovesFoods() {
+        var list = MealList(slot: .breakfast)
+        list.add(cake.id)
+        list.remove(oats.id)
+        var fill = MealFill.make(habit, foods: foods, slot: .breakfast, today: today, list: list, calendar: calendar)
+        XCTAssertEqual(fill.rows.map(\.food.name), ["Yogurt", "Cake"])
+        // Cake wasn't at the last breakfast, so it has no amount from last time.
+        XCTAssertNil(fill.rows.last?.last)
+        list.add(oats.id)
+        list.remove(cake.id)
+        fill = MealFill.make(habit, foods: foods, slot: .breakfast, today: today, list: list, calendar: calendar)
+        XCTAssertEqual(fill.rows.map(\.food.name), ["Oats", "Yogurt"])
+        XCTAssertEqual(list.added, [oats.id])
+        XCTAssertEqual(list.removed, [cake.id])
+    }
+
+    func testAFilledInMealLogsSavesItsListAndUndoes() throws {
+        let container = try Persistence.makeContainer(inMemory: true)
+        let log = FoodLog(context: container.mainContext)
+        for food in foods { try log.save(food) }
+        let now = Date.now, day = Day(now)
+        for back in 1...2 {
+            let past = day.adding(days: -back)
+            _ = try log.log(oats, amount: 60, slot: .breakfast, on: past, now: now.addingTimeInterval(Double(-back) * 86_400))
+        }
+        let data = ScreenData(container: container, storeError: nil)
+        var fill = data.mealFill(.breakfast, on: day)
+        XCTAssertEqual(fill.rows.map(\.food.name), ["Oats"])
+        XCTAssertEqual(fill.rows.first?.last, 60)
+
+        XCTAssertTrue(data.changeMealList(.breakfast) { $0.add(self.yogurt.id) })
+        fill = data.mealFill(.breakfast, on: day)
+        XCTAssertEqual(fill.rows.map(\.food.name), ["Oats", "Yogurt"])
+
+        let made = try XCTUnwrap(data.log(fill, amounts: [oats.id: 70, yogurt.id: 120], on: day, now: now))
+        XCTAssertEqual(made.map(\.amount), [70, 120])
+        XCTAssertEqual(data.entries(on: day).map(\.slot), [.breakfast, .breakfast])
+        XCTAssertNil(data.log(fill, amounts: [:], on: day, now: now))
+        XCTAssertTrue(data.delete(made))
+        XCTAssertTrue(data.entries(on: day).isEmpty)
+    }
 }

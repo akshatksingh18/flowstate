@@ -91,8 +91,9 @@ enum LiftText {
         return parts.joined(separator: " · ")
     }
 
-    /// "W" for a warm-up, else the set's place among those that count.
+    /// "W" for a warm-up, "D" for a drop set, else the set's place among the straight sets.
     static func number(_ set: LiftSet, in exercise: LiftExercise) -> String {
+        if set.isDrop { return "D" }
         guard !set.isWarmUp, let index = exercise.working.firstIndex(where: { $0.id == set.id }) else { return "W" }
         return "\(index + 1)"
     }

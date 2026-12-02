@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// One workout of the split on its own page: its name and exercises, each with its load type,
-/// sets and rest. Drag to reorder, swipe to remove, tap one to change it.
+/// sets and rest. Drag to reorder, swipe left to remove, swipe right to make a superset with the next
+/// one, tap one to change it.
 struct SplitWorkoutView: View {
     let data: ScreenData
     let splitID: UUID
@@ -22,10 +23,29 @@ struct SplitWorkoutView: View {
                 .listRowBackground(Theme.surface)
                 Section {
                     ForEach(split.exercises) { exercise in
+                        let partner = Superset.partner(of: exercise, in: split.exercises)
                         NavigationLink(value: LiftRoute.exercise(split: split.id, exercise: exercise.id)) {
-                            RowView(item: RowItem(exercise.name, sub: LiftText.detail(exercise)))
+                            RowView(item: RowItem(exercise.name, sub: LiftText.detail(exercise) + (partner.map { " · superset with \($0.name)" } ?? "")))
                         }
                         .listRowInsets(RowView.listInsets)
+                        .swipeActions(edge: .leading) {
+                            if let index = split.exercises.firstIndex(where: { $0.id == exercise.id }) {
+                                if exercise.pair != nil {
+                                    Button("End superset") {
+                                        var changed = split
+                                        Superset.unpair(&changed.exercises, at: index)
+                                        save(changed)
+                                    }
+                                } else if index + 1 < split.exercises.count {
+                                    Button("Superset") {
+                                        var changed = split
+                                        Superset.pairWithNext(&changed.exercises, at: index)
+                                        save(changed)
+                                    }
+                                    .tint(Theme.sleep)
+                                }
+                            }
+                        }
                     }
                     .onMove { from, to in
                         var changed = split
@@ -41,7 +61,7 @@ struct SplitWorkoutView: View {
                 } header: {
                     Text("Exercises")
                 } footer: {
-                    Text("About \(LiftPlan.minutes(split)) min. Hold and drag to reorder; swipe to remove. Changes also reach a session already under way.").foregroundStyle(Theme.text2)
+                    Text("About \(LiftPlan.minutes(split)) min. Hold and drag to reorder; swipe left to remove; swipe right to pair one with the next as a superset, done back to back and resting after both. Changes also reach a session already under way.").foregroundStyle(Theme.text2)
                 }
                 .listRowBackground(Theme.surface)
             } else {
@@ -174,7 +194,7 @@ struct SplitExerciseView: View {
         split.exercises[index] = LiftSplit.Exercise(id: draft.id, name: draft.name, loadMode: draft.loadMode, unit: draft.unit,
                                                     equipmentNote: draft.equipmentNote, targetSets: draft.targetSets,
                                                     restSeconds: draft.restSeconds, repRange: draft.repRange,
-                                                    muscles: draft.muscles)
+                                                    muscles: draft.muscles, pair: draft.pair)
         guard data.save(split) else { return false }
         saved = draft
         return true

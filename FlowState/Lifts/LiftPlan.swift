@@ -54,9 +54,18 @@ enum LiftPlan {
         finished.filter { !$0.isActive && $0.splitID == split.id }.max { $0.startedAt < $1.startedAt }
     }
 
-    /// Minutes for the workout: its planned sets at `setSeconds` plus each one's rest.
+    /// Minutes for the workout: its planned sets at `setSeconds` plus each one's rest; a superset
+    /// rests once a round, the longer of its two rests.
     static func minutes(_ split: LiftSplit) -> Int {
-        let seconds = split.exercises.reduce(0) { $0 + $1.sets * (setSeconds + $1.rest) }
+        let list = split.exercises
+        let seconds = list.enumerated().reduce(0) { total, item in
+            let (index, exercise) = item
+            var rest = exercise.rest
+            if let partner = Superset.partner(of: exercise, in: list), let other = list.firstIndex(where: { $0.id == partner.id }) {
+                rest = index < other ? 0 : max(rest, partner.rest)
+            }
+            return total + exercise.sets * (setSeconds + rest)
+        }
         return max(1, Int((Double(seconds) / 60).rounded()))
     }
 
@@ -67,7 +76,42 @@ enum LiftPlan {
     }
 
     static func rest(_ exercise: LiftExercise, in split: LiftSplit?) -> Int {
-        source(exercise, in: split)?.rest ?? LiftSplit.defaultRest
+        source(exercise, in: split)?.rest ?? LiftSplit.defaultRest(name: exercise.name, muscles: exercise.muscles)
+    }
+
+    /// The rest after a set: none while its superset partner still has this round to do, else the
+    /// longer of the pair's rests. `done` is the exercise as it stands after the set.
+    static func restAfter(_ done: LiftExercise, in workout: LiftWorkout, split: LiftSplit?, planned: (LiftExercise) -> Int) -> Int {
+        guard let partner = Superset.partner(of: done, in: workout.exercises) else { return rest(done, in: split) }
+        if partner.working.count < done.working.count && partner.working.count < planned(partner) { return 0 }
+        return max(rest(done, in: split), rest(partner, in: split))
+    }
+
+    /// How much lighter a drop set goes.
+    static let dropShare = 0.2
+
+    /// A drop set's load: about `dropShare` lighter, rounded to the unit's step, at least one step
+    /// lighter and never below zero.
+    static func dropLoad(from load: Double, unit: LoadUnit) -> Double {
+        let step = loadStep(unit)
+        let rounded = (load * (1 - dropShare) / step).rounded() * step
+        return max(0, min(rounded, load - step))
+    }
+
+    /// The exercise whose next set is open: one being dropped; else, in a superset, the side with
+    /// fewer sets done (the first in the list on a tie); else the one logged last while it has
+    /// sets left; else the first that does.
+    static func current(_ workout: LiftWorkout, dropping: UUID? = nil, planned: (LiftExercise) -> Int) -> UUID? {
+        if let dropping, workout.exercises.contains(where: { $0.id == dropping }) { return dropping }
+        let open = workout.exercises.filter { $0.working.count < planned($0) }
+        guard let newest = workout.newestSet?.exercise else { return open.first?.id }
+        if let partner = Superset.partner(of: newest, in: workout.exercises) {
+            let pair = workout.exercises.filter { $0.id == newest.id || $0.id == partner.id }
+            let side = pair.filter { side in open.contains { $0.id == side.id } }
+                .min { $0.working.count < $1.working.count }
+            if let side { return side.id }
+        }
+        return (open.first { $0.id == newest.id } ?? open.first)?.id
     }
 
     /// The reps an exercise aims for: its split exercise's, else its own.

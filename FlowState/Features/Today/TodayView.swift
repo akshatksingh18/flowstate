@@ -21,6 +21,7 @@ struct TodayView: View {
     @State private var starting = false
     @State private var weight: MorningWeight?
     @State private var usual: UsualMeal?
+    @State private var filling: MealSlot?
     @State private var toast: UndoToast?
     /// Found when Today opens, not after each write, so a line the card logged ticks until the next time.
     @State private var back: WayBack?
@@ -78,6 +79,17 @@ struct TodayView: View {
                             slot: chosenDay == nil ? FoodPicker.slot(at: .now) : nil,
                             left: FoodForm.left(goal: model?.food.goal, eaten: model?.food.eaten ?? Nutrients()))
             }
+            .sheet(isPresented: Binding(get: { filling != nil }, set: { if !$0 { filling = nil } })) {
+                if let filling {
+                    NavigationStack {
+                        MealFillView(data: data, slot: filling, day: Day(DemoMode.now)) { made in
+                            self.filling = nil
+                            logged(made, slot: filling)
+                        }
+                        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { self.filling = nil } } }
+                    }
+                }
+            }
             .sheet(isPresented: $reminding) {
                 if let reminder {
                     ReminderView(reminder: reminder, data: data) { reminding = false }
@@ -90,6 +102,7 @@ struct TodayView: View {
             .demoPage("backup") { SettingsView(sync: sync, data: data) }
             .demoPage("backup-password") { SettingsView(sync: sync, data: data) }
             .demoPage("spreadsheet") { SettingsView(sync: sync, data: data) }
+            .demoPage("meal-fill") { MealFillView(data: data, slot: .breakfast, day: Day(DemoMode.now)) { _ in } }
             .demoPage("siri-card") {
                 if let usual {
                     MealCard(title: "\(usual.title)?", names: usual.names, energy: usual.nutrients.energy.map { units.energyText($0) },
@@ -302,7 +315,7 @@ struct TodayView: View {
                 Rectangle().fill(Theme.line).frame(height: 1).padding(.top, 14)
                 AddRow(item: RowItem(usual.title, sub: usual.names, value: usual.nutrients.energy.map { units.energyText($0) },
                                      unit: units.energyName),
-                       name: "Log your \(usual.title.lowercased())") { log(usual) }
+                       name: "Log your \(usual.title.lowercased())", open: { filling = usual.slot }) { log(usual) }
                     .padding(.bottom, -10)
             }
             Button { addingFood = true } label: {
@@ -331,8 +344,13 @@ struct TodayView: View {
             return
         }
         Haptics.saved()
+        logged(made, slot: meal.slot, fromCard: fromCard)
+    }
+
+    /// The Undo toast for a meal just logged.
+    private func logged(_ made: [FoodEntry], slot: MealSlot, fromCard: Bool = false) {
         if fromCard { backFood = made }
-        let text = FoodModel.toast("\(meal.slot.title) logged", NutrientTotals(made.map(\.nutrients)).total, units: units)
+        let text = FoodModel.toast("\(slot.title) logged", NutrientTotals(made.map(\.nutrients)).total, units: units)
         toast = UndoToast(text: text) { [data] in
             guard data.delete(made) else { return false }
             if fromCard { backFood = nil }

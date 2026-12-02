@@ -57,7 +57,7 @@ struct MuscleWeek: Equatable {
             guard let work = book.work(exercise.name) else { continue }
             for muscle in Muscle.allCases {
                 let share = work.share(muscle)
-                if share > 0 { result[muscle, default: 0] += share * Double(exercise.working.count) }
+                if share > 0 { result[muscle, default: 0] += share * Double(exercise.counted.count) }
             }
         }
         return result
@@ -65,7 +65,7 @@ struct MuscleWeek: Equatable {
 
     private static func unknown(_ workouts: [LiftWorkout], _ book: MuscleBook) -> [String] {
         var names: [String] = []
-        for exercise in workouts.flatMap(\.exercises) where !exercise.working.isEmpty && book.work(exercise.name) == nil {
+        for exercise in workouts.flatMap(\.exercises) where !exercise.counted.isEmpty && book.work(exercise.name) == nil {
             if !names.contains(where: { LiftName.key($0) == LiftName.key(exercise.name) }) { names.append(exercise.name) }
         }
         return names

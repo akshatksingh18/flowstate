@@ -117,6 +117,7 @@ jobs:
           shot today-evening -FlowStateTab today -FlowStateHour 18 -FlowStateScroll 320
           shot today-logged -FlowStateTab today -FlowStateHour 7 -FlowStatePage usual.breakfast
           shot siri-card -FlowStateTab today -FlowStateHour 7 -FlowStatePage siri-card
+          shot food-fill -FlowStateTab today -FlowStateHour 7 -FlowStatePage meal-fill
           shot body-weigh -FlowStateTab today -FlowStatePage weight
           shot food-empty-day -FlowStateTab food -FlowStateHour 7
           shot food-copy-day -FlowStateTab food -FlowStateHour 7 -FlowStatePage copy-day

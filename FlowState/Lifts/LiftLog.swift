@@ -72,6 +72,8 @@ struct LiftLog {
 
     /// Saves a split and brings the active workout in step with it if it came from this split.
     func save(_ split: LiftSplit) throws {
+        var split = split
+        Superset.tidy(&split.exercises)
         guard !split.name.isEmpty else { throw Failure.emptySplitName }
         guard split.name.count <= LiftSplit.maxNameLength else { throw Failure.splitNameTooLong }
         guard split.exercises.count <= LiftSplit.maxExercises else { throw Failure.tooManyExercises }

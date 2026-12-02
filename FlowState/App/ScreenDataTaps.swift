@@ -75,6 +75,41 @@ extension ScreenData {
         }
     }
 
+    /// `slot`'s fill-in list for `day`, from the recent days before it.
+    func mealFill(_ slot: MealSlot, on day: Day, calendar: Calendar = .current) -> MealFill {
+        read("Foods") { context -> MealFill in
+            let log = FoodLog(context: context, calendar: calendar)
+            let entries = try log.entries(endingOn: day.adding(days: -1, calendar: calendar), days: FoodPicker.recentDays)
+            let list = try RecordStore<MealList>(context: context).all().first { $0.slot == slot }
+            return MealFill.make(entries, foods: try log.foods(), slot: slot, today: day, list: list, calendar: calendar)
+        } ?? MealFill(slot: slot, rows: [])
+    }
+
+    /// Everything in My foods; empty when it can't be read.
+    func myFoods() -> [Food] {
+        read("Foods") { try FoodLog(context: $0).foods() } ?? []
+    }
+
+    /// Logs the filled-in amounts into the fill's meal; nil when none was typed or it failed.
+    func log(_ fill: MealFill, amounts: [UUID: Double], on day: Day, now: Date = .now) -> [FoodEntry]? {
+        guard !fill.items(amounts).isEmpty else { return nil }
+        return made("Logging \(fill.slot.title.lowercased())") { context in
+            let log = FoodLog(context: context)
+            return try fill.items(amounts).map { try log.log($0.food, amount: $0.amount, slot: fill.slot, on: day, now: now) }
+        }
+    }
+
+    /// Adds a food to `slot`'s fill-in list or takes one off.
+    @discardableResult
+    func changeMealList(_ slot: MealSlot, _ change: (inout MealList) -> Void) -> Bool {
+        made("Changing the list") { context in
+            let store = RecordStore<MealList>(context: context)
+            var list = try store.all().first { $0.slot == slot } ?? MealList(slot: slot)
+            change(&list)
+            try store.save(list)
+        } != nil
+    }
+
     /// The recent days before `day` with food, newest first.
     func pastDays(before day: Day, calendar: Calendar = .current) -> [FoodPicker.PastDay] {
         read("The food log") { context in
