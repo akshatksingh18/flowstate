@@ -17,6 +17,8 @@ struct LockCover: View {
                         .fixedSize(horizontal: false, vertical: true)
                     Button { Task { await lock.unlock() } } label: {
                         Text("Unlock with Face ID").font(Theme.font(16, weight: .semibold))
+                            .multilineTextAlignment(.center)
+                            .padding(.vertical, 8)
                             .frame(maxWidth: 280, minHeight: 48)
                             .background(Capsule().fill(Theme.accent))
                             .contentShape(Capsule())
