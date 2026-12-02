@@ -127,8 +127,9 @@ accepted mockup ideas.
 - [x] 0.21.0 (build 33): meals as one sentence, recipes, the fridge, Siri's Log food
   ([architecture.md](architecture.md#food)); `3384c5e`, run `46751894753` green, 410 tests, `flowstate-ipa-60`,
   shots reviewed at both text sizes.
-- [ ] 0.22.0 (build 34): the weekly goal check-in, swap for today, exercise notes, waist to height
-  ([scores.md](scores.md), [lifts](architecture.md#lifts)); CI pending.
+- [x] 0.22.0 (build 34): the weekly goal check-in, swap for today, exercise notes, waist to height
+  ([scores.md](scores.md), [lifts](architecture.md#lifts)); `1f5d440`, run `46809330614` green, 432 tests,
+  `flowstate-ipa-61`, shots reviewed.
 - [ ] On the phone: the check-in's Use and Undo, a swap mid-session and its Undo, a note, and the waist
   line with Health's height.
 - [ ] On the phone: dictating a meal, and Siri's Log food with a known and an unknown food.
