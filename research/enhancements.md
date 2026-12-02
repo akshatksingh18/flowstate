@@ -30,7 +30,7 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 | 25 | Weights from a smart scale | no typing | S | a scale that writes to Health |
 | 26 | Keep-it-off mode | the months after a cut | S–M | after a cut |
 
-Recommended first: 20.
+Recommended first: 20 (mockup: [plan-tomorrow.html](../mockups/plan-tomorrow.html)).
 
 ## Now: no Watch needed
 
