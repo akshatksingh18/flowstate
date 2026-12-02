@@ -39,6 +39,8 @@ struct Preferences: StoredValue {
     var lengthUnit: LengthUnit?
     var distanceUnit: DistanceUnit?
     var energyUnit: EnergyUnit?
+    /// The first day of the week whose goal check-in was answered.
+    var checkInWeek: Day?
 
     var date: Date { .distantPast }
 

@@ -247,4 +247,47 @@ final class BodyModelTests: XCTestCase {
         XCTAssertEqual(BodyModel.weeksFooter(GoalPhase(phase: .maintain, startDay: day(11, 1)), .kg, locale: us),
                        "Each week's average against the week before. Coloured: on target (within 0.25 kg).")
     }
+
+    // MARK: Waist to height
+
+    func testWaistToHeightIsARatioAndADistanceFromHalf() throws {
+        XCTAssertEqual(try XCTUnwrap(WaistToHeight.ratio(waistInches: 35, heightCentimetres: 177.8)), 0.5, accuracy: 1e-9)
+        XCTAssertEqual(WaistToHeight.underHalf(waistInches: 33, heightCentimetres: 177.8), 2, accuracy: 1e-9)
+        XCTAssertEqual(WaistToHeight.underHalf(waistInches: 36, heightCentimetres: 177.8), -1, accuracy: 1e-9)
+        XCTAssertNil(WaistToHeight.ratio(waistInches: 0, heightCentimetres: 177.8))
+        XCTAssertNil(WaistToHeight.ratio(waistInches: 33, heightCentimetres: 0))
+        XCTAssertNil(WaistToHeight.ratio(waistInches: .nan, heightCentimetres: 177.8))
+    }
+
+    func testWaistToHeightLineNamesItsInputsAndNoVerdict() throws {
+        let sessions = [BodyMeasurement(day: day(11, 29), recordedAt: TestCalendar.date(2026, 11, 29, 8), inches: [.waistNavel: 33.8]),
+                        BodyMeasurement(day: day(11, 15), recordedAt: TestCalendar.date(2026, 11, 15, 8), inches: [.hips: 38]),
+                        BodyMeasurement(day: day(11, 1), recordedAt: TestCalendar.date(2026, 11, 1, 8), inches: [.waistNavel: 34.2])]
+        let ratio = try XCTUnwrap(BodyModel.ratio(sessions, height: 178, since: day(11, 1), length: .inch, calendar: calendar, locale: us))
+        XCTAssertEqual(ratio.value, "0.48")
+        XCTAssertEqual(ratio.sub, "1.2 in under half your height · −0.01 since Nov 1")
+        XCTAssertEqual(ratio.inputs, "Waist at navel 33.8 in ÷ height 70.1 in, from Apple Health")
+        XCTAssertEqual(ratio.say, "Your waist is 1.2 in under half your height.")
+        XCTAssertEqual(ratio.trend.count, 2)
+        XCTAssertLessThan(try XCTUnwrap(ratio.trend.last), try XCTUnwrap(ratio.trend.first))
+
+        let metric = try XCTUnwrap(BodyModel.ratio(Array(sessions.prefix(1)), height: 178, since: day(11, 1), length: .cm,
+                                                   calendar: calendar, locale: us))
+        XCTAssertEqual(metric.sub, "3.1 cm under half your height")
+        XCTAssertEqual(metric.inputs, "Waist at navel 85.9 cm ÷ height 178 cm, from Apple Health")
+        let over = try XCTUnwrap(BodyModel.ratio([BodyMeasurement(day: day(11, 29), recordedAt: TestCalendar.date(2026, 11, 29, 8),
+                                                                  inches: [.waistNavel: 37])],
+                                                 height: 178, since: day(11, 1), length: .inch, calendar: calendar, locale: us))
+        XCTAssertEqual(over.say, "Your waist is 2.0 in over half your height.")
+        for words in [ratio.sub, ratio.say, over.say] {
+            XCTAssertFalse(["healthy", "risk", "good", "bad"].contains { words.lowercased().contains($0) }, words)
+        }
+        XCTAssertNil(BodyModel.ratio([sessions[1]], height: 178, since: day(11, 1), length: .inch, calendar: calendar, locale: us))
+
+        let records = ScreenData.BodyRecords(readings: losing, measurements: sessions, photos: [], phases: [], scale: nil,
+                                             foodGoal: nil, maintenance: nil)
+        XCTAssertNil(BodyModel.make(records, today: day(11, 29), weekday: 2, calendar: calendar, locale: us).waistToHeight)
+        XCTAssertEqual(BodyModel.make(records, today: day(11, 29), weekday: 2, height: 178, calendar: calendar, locale: us)
+                        .waistToHeight?.value, "0.48")
+    }
 }

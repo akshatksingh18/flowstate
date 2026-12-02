@@ -11,9 +11,6 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 
 | # | Item | Why | Effort | Needs |
 |---|---|---|---|---|
-| 27 | Weekly goal check-in | learned burn and the body goal finally meet | S–M | Now |
-| 28 | Swap an exercise for today, notes per exercise | a busy machine or a sore joint no longer breaks the plan | S–M | Now |
-| 29 | Waist to height | a body number that beats BMI, from tape already logged | S | Now |
 | 30 | A gentle way back | logging fades, and weight rises before people stop | S | Now |
 | 31 | Face ID lock, CSV export | photos and weight stay private; the data opens in a spreadsheet | S | Now |
 | 4 | Drop-set and superset marks, shorter rests for small lifts | shorter sessions | S–M | Now |
@@ -34,26 +31,10 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 | 25 | Weights from a smart scale | no typing | S | a scale that writes to Health |
 | 26 | Keep-it-off mode | the months after a cut | S–M | after a cut |
 
-Recommended first: 27, 28 and 29, mocked up in `mockups/goal-swap-waist.html`.
+Recommended next: 30 and 31. Items 27–29 (goal check-in, swap and notes, waist to height) are built
+([features.md](../features.md)).
 
 ## Now: no Watch needed
-
-**27. Weekly goal check-in.** Once a week, from learned calories and the body goal's rate: "To lose 0.5 kg a
-week, eat about 2,150 a day." One tap takes it; nothing changes alone, so "the goal never moves" holds until
-Akshat taps. MacroFactor's core loop works the same way (vendor's own description,
-[App Store](https://apps.apple.com/app/id1553503471)); goal setting with feedback is among the techniques tied
-to more weight loss ([PMC4785735](https://pmc.ncbi.nlm.nih.gov/articles/PMC4785735/)).
-
-**28. Swap and notes.** Swap an exercise for today only (same muscle, its own last time), the plan untouched;
-a short note per exercise ("seat 4", "elbow sore") shown at the next session. Exercise notes are among Hevy's
-open requests ([AppsHunter](https://appshunter.io/ios/app/hevy/id1458862350)); joint-aware swaps are what
-[Liftspan](https://www.producthunt.com/products/liftspan) is built on.
-
-**29. Waist to height.** Waist from the tape, height from Health. Mortality rises 16% per unit of the ratio,
-20 studies ([10.1038/s41366-023-01388-0](https://doi.org/10.1038/s41366-023-01388-0)); it screens
-cardiometabolic risk better than BMI or waist alone ([PubMed 22106927](https://pubmed.ncbi.nlm.nih.gov/22106927/)).
-Show the trend and "under half your height", never a verdict: one cohort put the turning point at 0.58
-([PMC12375492](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12375492/)).
 
 **30. A gentle way back.** After 3 days without food, or 7 without a weigh-in, Today offers one tap (copy a
 recent day, or the morning weight) and no streak talk. Logging fades in most trials

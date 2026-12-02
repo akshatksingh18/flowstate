@@ -142,6 +142,9 @@ jobs:
           shot siri-food -FlowStateTab today -FlowStateHour 7 -FlowStatePage siri-food
           shot session -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session
           shot session-typing -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session-typing
+          shot session-swap -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session-swap
+          shot food-check-in-how -FlowStateTab food -FlowStatePage check-in-how
+          shot body-waist-how -FlowStateTab body -FlowStatePage waist-how
           for tab in today train food body trends; do shot "$tab-empty" -FlowStateTab "$tab" -FlowStateEmpty YES; done
           shot lifts-empty -FlowStateTab train -FlowStateTrain lifts -FlowStateEmpty YES
           shot body-empty-end -FlowStateTab body -FlowStateEmpty YES -FlowStateScroll end

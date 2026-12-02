@@ -2,8 +2,8 @@ import Foundation
 
 /// The weekly calorie bank: the week's budget is the sum of each day's goal; each finished day
 /// with food logged banks its goal minus what was eaten, and the days left share the bank, never
-/// below BMR. A finished day with nothing logged neither banks nor spends, and the daily goal
-/// never moves. Rules: features.md, Added from the mockups.
+/// below BMR. A finished day with nothing logged neither banks nor spends, and the bank never
+/// moves the daily goal. Rules: features.md, Added from the mockups.
 struct CalorieBank: Equatable {
     enum Spread {
         /// The bank shared evenly over the days left, today included.

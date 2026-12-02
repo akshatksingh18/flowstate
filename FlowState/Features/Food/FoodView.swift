@@ -213,6 +213,11 @@ struct FoodView: View {
             }
         }
 
+        if let checkIn = diary?.checkIn, let mass = diary?.mass {
+            CheckInPanel(words: CheckInWords.make(checkIn, mass: mass, units: units), how: CheckInWords.how(checkIn, mass: mass, units: units),
+                         use: { useCheckIn(checkIn) }, dismiss: { data.dismiss(checkIn) })
+        }
+
         CaloriesBurnedPanel(model: model, units: units)
 
         HowLink(how: .food(spread: diary?.spread ?? .even))
@@ -326,6 +331,15 @@ struct FoodView: View {
 
     private func copy(_ past: FoodPicker.PastDay) -> Bool {
         offerUndo(data.copy(past, to: day), "Copied \(FoodModel.dayName(past.day, today: Day(.now)))")
+    }
+
+    private func useCheckIn(_ checkIn: GoalCheckIn) {
+        guard let undo = data.use(checkIn, on: day), let suggested = checkIn.suggested else {
+            Haptics.refused()
+            return
+        }
+        Haptics.saved()
+        toast = UndoToast(text: "Food goal set to \(units.energyText(suggested)) \(units.energyName)", undo: undo)
     }
 
     private func logDinner(_ meal: SavedMeal) {

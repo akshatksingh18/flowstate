@@ -26,6 +26,8 @@ struct FoodDiary: Equatable {
     var learned: LearnedMaintenance?
     /// The unit a weekly weight change reads in.
     var mass: MassUnit = .kg
+    /// This week's goal check-in; only on today, until answered.
+    var checkIn: GoalCheckIn?
 
     static func empty(_ day: Day) -> FoodDiary {
         FoodDiary(day: day, entries: [], goal: nil, maintenance: nil, kilograms: nil, profile: Profile(), bank: nil,

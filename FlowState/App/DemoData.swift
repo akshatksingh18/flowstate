@@ -35,7 +35,8 @@ enum DemoMode {
 
     /// The page named by `-FlowStatePage`: settings, week (Today's streaks), month (the day picker),
     /// past (Today two days back), recovery, strain, sleep, run, split, weigh-ins,
-    /// how (a tab page's explanation),
+    /// how (a tab page's explanation), check-in-how (Food's weekly check-in explained), waist-how
+    /// (Body's waist to height explained), session-swap (a lift session's swap sheet),
     /// add-breakfast (the food sheet), add-two (with two foods just added), session (a lift session
     /// under way) or session-typing (with its load field open), formula (Food's burn formula open),
     /// cut (weight falling too fast) or cut-how (with what that means), reminder (Today's note) or
@@ -117,7 +118,8 @@ enum DemoData {
     }
 
     private static let loads: [String: Double] = ["Bench press": 70, "Overhead press": 95, "Incline dumbbell press": 50, "Triceps pushdown": 60,
-                                                    "Deadlift": 115, "Pull-up": 15, "Barbell row": 60, "Dumbbell curl": 30]
+                                                    "Deadlift": 115, "Pull-up": 15, "Barbell row": 60, "Dumbbell curl": 30,
+                                                    "Machine chest press": 140, "Cable fly": 30]
 
     /// The load of an exercise `back` days ago, creeping up over eight weeks.
     private static func load(_ name: String, back: Int) -> Double {
@@ -217,8 +219,19 @@ enum DemoData {
                     try workout.addSet(to: exercise.id, reps: reps, load: lifted, at: time)
                 }
             }
+            // Older push days had two more chest exercises, which a swap offers.
+            if split.id == push.id, back >= 30 {
+                for name in ["Machine chest press", "Cable fly"] {
+                    let id = try workout.addExercise(name, loadMode: .stack)
+                    for reps in [10, 10] {
+                        time.addTimeInterval(120)
+                        try workout.addSet(to: id, reps: reps, load: load(name, back: back), at: time)
+                    }
+                }
+            }
             try lifts.finish(workout, at: time.addingTimeInterval(60))
         }
+        try lifts.setNote("Bench at 3, grip one finger out from the rings", for: "Bench press", now: now)
     }
 
     /// Five sleep cycles that add up to the night's stage totals: deep sleep early, REM late, and a

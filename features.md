@@ -43,7 +43,7 @@ screen.
 - **Food and Today: weekly calorie bank** (Akshat's request). A Monday-to-Sunday budget, the sum
   of each day's goal; each finished day banks its goal minus what was eaten, and the days left
   share the bank evenly, never below BMR. A day with nothing logged neither banks nor spends; the
-  daily goal never moves. Beside it, the finished days' gap to the maintenance estimate,
+  bank never moves the daily goal. Beside it, the finished days' gap to the maintenance estimate,
   labelled, with a rough kg ([architecture.md](architecture.md#food)). Today's food card shows
   the bank and what is left.
 - **Lifts:** the next planned session (last done, exercises, length); reps left, warm-ups and rep
@@ -60,6 +60,9 @@ screen.
   portion, with the fridge counting what is left ([architecture.md](architecture.md#food)).
 - **Body:** the scale's 7-day trend against the trend the food log and maintenance estimate
   predict.
+- **A weekly goal check-in** on Food, **swap an exercise for today** and **a note per exercise** in a
+  lift session, and **waist to height** on Body ([scores.md](scores.md),
+  [architecture.md](architecture.md#lifts)).
 
 ## Not at launch
 

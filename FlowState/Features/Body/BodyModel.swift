@@ -35,6 +35,19 @@ struct BodyModel: Equatable {
         let changed: Bool
     }
 
+    /// Waist at navel ÷ height, at the top of Measurements.
+    struct Ratio: Equatable {
+        /// "0.48".
+        let value: String
+        /// "1.2 in under half your height · −0.01 since Nov 3".
+        let sub: String
+        let trend: [Double]
+        /// "Waist at navel 33.8 in ÷ height 70.1 in, from Apple Health".
+        let inputs: String
+        /// "Your waist is 1.2 in under half your height."
+        let say: String
+    }
+
     struct PhotoSet: Equatable {
         let day: Day
         let label: String
@@ -70,6 +83,8 @@ struct BodyModel: Equatable {
     let scale: [Row]
     /// What is off about a cut; nil when nothing is.
     let cut: Note?
+    /// nil without a waist at the navel or a height from Apple Health.
+    var waistToHeight: Ratio?
 
     /// Sites that didn't move, folded into one row when there are two or more.
     var unchanged: [Site] {
@@ -88,8 +103,8 @@ struct BodyModel: Equatable {
     }
 
     static func make(_ records: ScreenData.BodyRecords, today: Day, weekday: Int, unit preferred: MassUnit? = nil,
-                     length: Preferences.LengthUnit = .inch, units: Units = Units(), calendar: Calendar = .current,
-                     locale: Locale = .current) -> BodyModel {
+                     length: Preferences.LengthUnit = .inch, units: Units = Units(), height: Double? = nil,
+                     calendar: Calendar = .current, locale: Locale = .current) -> BodyModel {
         let readings = records.readings
         let unit = BodyProgress.displayUnit(readings, preferred: preferred)
         let phase = BodyProgress.phase(on: today, in: records.phases)
@@ -168,7 +183,29 @@ struct BodyModel: Equatable {
         return BodyModel(unit: unit, length: length, hero: hero, dots: dots, mean: meanLine, target: target, weeks: weeks,
                          weeksFooter: weeksFooter(phase, unit, locale: locale),
                          tapeDay: sessions.first.map { Format.shortDate($0.day, calendar: calendar, locale: locale) },
-                         sites: sites, photoSets: Array(photoSets), scale: scale, cut: cut.map { cutNote($0, locale: locale) })
+                         sites: sites, photoSets: Array(photoSets), scale: scale, cut: cut.map { cutNote($0, locale: locale) },
+                         waistToHeight: height.flatMap { ratio(sessions, height: $0, since: first, length: length, calendar: calendar, locale: locale) })
+    }
+
+    /// The waist-to-height line from the newest waist at the navel and `height` in cm.
+    static func ratio(_ sessions: [BodyMeasurement], height: Double, since first: Day, length: Preferences.LengthUnit,
+                      calendar: Calendar = .current, locale: Locale = .current) -> Ratio? {
+        guard let waist = sessions.first(where: { $0[.waistNavel] != nil })?[.waistNavel],
+              let ratio = WaistToHeight.ratio(waistInches: waist, heightCentimetres: height) else { return nil }
+        let under = WaistToHeight.underHalf(waistInches: waist, heightCentimetres: height)
+        let distance = "\(Format.number(length.value(fromInches: abs(under)), digits: 1, locale: locale)) \(length.rawValue)"
+        let side = under >= 0 ? "under" : "over"
+        var sub = "\(distance) \(side) half your height"
+        if let change = BodyProgress.change(at: .waistNavel, over: 28, history: sessions, calendar: calendar) {
+            let moved = change.inches * WaistToHeight.centimetresPerInch / height
+            sub += " · \(Format.signed(moved, digits: 2, locale: locale)) since \(Format.shortDate(change.since, calendar: calendar, locale: locale))"
+        }
+        let trend = sessions.filter { $0.day >= first }.reversed().compactMap { $0[.waistNavel] }
+            .compactMap { WaistToHeight.ratio(waistInches: $0, heightCentimetres: height) }
+        let heightText = Format.number(length.value(fromInches: height / WaistToHeight.centimetresPerInch), digits: length == .inch ? 1 : 0, locale: locale)
+        return Ratio(value: Format.number(ratio, digits: 2, locale: locale), sub: sub, trend: trend,
+                     inputs: "Waist at navel \(Format.number(length.value(fromInches: waist), digits: 1, locale: locale)) \(length.rawValue) ÷ height \(heightText) \(length.rawValue), from Apple Health",
+                     say: "Your waist is \(distance) \(side) half your height.")
     }
 
     // MARK: Wording

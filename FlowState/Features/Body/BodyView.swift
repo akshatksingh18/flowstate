@@ -26,6 +26,7 @@ struct BodyView: View {
     @State private var deletingPhoto: ProgressPhoto?
     /// Whether the measurements that didn't move are listed.
     @State private var showsUnchanged = false
+    @State private var explainsWaist = false
     @State private var explainsCut = DemoMode.page == "cut-how"
 
     var body: some View {
@@ -54,7 +55,9 @@ struct BodyView: View {
                 let loaded = data.body(on: today, profile: sync.profile, history: sync.history)
                 records = loaded
                 model = BodyModel.make(loaded, today: today, weekday: data.preferences.weekday, unit: data.preferences.massUnit,
-                                       length: data.preferences.length, units: data.preferences.units)
+                                       length: data.preferences.length, units: data.preferences.units,
+                                       height: sync.profile.heightCentimeters)
+                if DemoMode.page == "waist-how", model?.waistToHeight != nil { explainsWaist = true }
             }
             .navigationDestination(for: Page.self) { page in
                 switch page {
@@ -80,6 +83,9 @@ struct BodyView: View {
                 }
             }
             .sheet(isPresented: $explainsCut) { HowSheet(how: .cutCheck) }
+            .sheet(isPresented: $explainsWaist) {
+                if let ratio = model?.waistToHeight { HowSheet(how: .waistToHeight(ratio)) }
+            }
             .confirmationDialog("Delete this photo?", isPresented: Binding(get: { deletingPhoto != nil }, set: { if !$0 { deletingPhoto = nil } }),
                                 titleVisibility: .visible) {
                 Button("Delete", role: .destructive) {
@@ -233,6 +239,19 @@ struct BodyView: View {
         Panel("Measurements", trailing: model.tapeDay, flush: true) {
             if model.sites.isEmpty {
                 RowView(item: RowItem("No measurements yet", sub: "Waist, chest, arms and more. Fill in only the ones you want."))
+            }
+            if let ratio = model.waistToHeight {
+                Button { explainsWaist = true } label: {
+                    HStack(spacing: 12) {
+                        RowView(item: RowItem("Waist to height", sub: ratio.sub, value: ratio.value,
+                                              viz: ratio.trend.count >= 2 ? AnyView(Sparkline(values: ratio.trend, color: Theme.body, width: 60, height: 22)) : nil))
+                        Image(systemName: "chevron.right").font(Theme.font(13, weight: .semibold)).foregroundStyle(Theme.text2)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Explains it")
+                Rectangle().fill(Theme.line).frame(height: 1)
             }
             ForEach(model.shownSites, id: \.site) { site in siteRow(site, model) }
             if !model.unchanged.isEmpty {

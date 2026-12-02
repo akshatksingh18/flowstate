@@ -60,6 +60,8 @@ struct LiftExercise: Codable, Equatable, Identifiable {
     var muscles: MuscleWork?
     /// The reps aimed for; nil for no aim. A linked split exercise's own comes first.
     var repRange: RepRange?
+    /// The planned exercise this one stands in for today, when swapped.
+    var insteadOf: String?
 
     /// Every set but the warm-ups: the ones that count.
     var working: [LiftSet] { sets.filter { !$0.isWarmUp } }
@@ -157,7 +159,7 @@ struct LiftWorkout: StoredValue {
     static let inactivityLimit: TimeInterval = 3600
 
     enum Failure: Error, Equatable {
-        case emptyName, invalidReps, invalidLoad, exerciseNotFound, setNotFound, finished
+        case emptyName, invalidReps, invalidLoad, exerciseNotFound, setNotFound, finished, started
     }
 
     let id: UUID
@@ -251,6 +253,34 @@ struct LiftWorkout: StoredValue {
         try requireActive()
         let exercise = exercises.remove(at: try indexOf(exerciseID))
         if let linked = exercise.splitExerciseID { skipped.append(linked) }
+    }
+
+    /// Puts `choice` in the exercise's place for this workout only, before its first set; the split
+    /// keeps the planned one, and a split sync will not bring it back. Returns the one replaced,
+    /// for `unswap`.
+    @discardableResult
+    mutating func swap(_ exerciseID: UUID, for choice: LiftSplit.Exercise) throws -> LiftExercise {
+        try requireActive()
+        let index = try indexOf(exerciseID)
+        let planned = exercises[index]
+        guard planned.sets.isEmpty else { throw Failure.started }
+        let swapped = LiftExercise(id: planned.id, name: choice.name, loadMode: choice.loadMode, unit: choice.unit, equipmentNote: choice.equipmentNote,
+                                   muscles: choice.muscles, repRange: choice.repRange)
+        guard !swapped.name.isEmpty else { throw Failure.emptyName }
+        var placed = swapped
+        placed.insteadOf = planned.insteadOf ?? planned.name
+        exercises[index] = placed
+        if let linked = planned.splitExerciseID, !skipped.contains(linked) { skipped.append(linked) }
+        return planned
+    }
+
+    /// Takes a swap back: `planned` returns to the place of `exerciseID`, while that has no sets.
+    mutating func unswap(_ exerciseID: UUID, back planned: LiftExercise) throws {
+        try requireActive()
+        let index = try indexOf(exerciseID)
+        guard exercises[index].sets.isEmpty else { throw Failure.started }
+        exercises[index] = planned
+        if let linked = planned.splitExerciseID { skipped.removeAll { $0 == linked } }
     }
 
     /// Reorders today's exercises only, as a list drag reports it.
@@ -383,6 +413,7 @@ extension LiftWorkout.Failure: LocalizedError {
         case .exerciseNotFound: "That exercise is no longer in the session."
         case .setNotFound: "That set is no longer in the session."
         case .finished: "The session is already finished."
+        case .started: "A set is logged, so it can't be swapped now."
         }
     }
 }

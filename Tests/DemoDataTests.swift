@@ -100,7 +100,10 @@ final class DemoDataTests: XCTestCase {
         XCTAssertEqual(try lifts.splits().map(\.name).sorted(), ["Pull", "Push"])
         let sessions = try lifts.finished()
         XCTAssertEqual(sessions.count, 14)
-        XCTAssertTrue(sessions.allSatisfy { $0.setCount == 12 && $0.endedAt.map { $0 < now } == true })
+        // Older push days add two chest exercises of two sets each, for the swap sheet.
+        XCTAssertTrue(sessions.allSatisfy { [12, 16].contains($0.setCount) && $0.endedAt.map { $0 < now } == true })
+        XCTAssertTrue(sessions.contains { $0.exercises.contains { $0.name == "Machine chest press" } })
+        XCTAssertEqual(try lifts.notes()[LiftName.key("Bench press")], "Bench at 3, grip one finger out from the rings")
         XCTAssertNil(try lifts.active())
     }
 }

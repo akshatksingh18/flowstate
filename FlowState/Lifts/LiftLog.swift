@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// The lift log's operations: the one active workout, finished history and splits. Workout
+/// The lift log's operations: the one active workout, finished history, splits and exercise notes. Workout
 /// edits themselves are `LiftWorkout`'s mutating methods; this saves the result. A session reaches
 /// Apple Health only as a strength workout, when the finish summary's switch is on.
 @MainActor
@@ -18,6 +18,7 @@ struct LiftLog {
 
     private var workouts: RecordStore<LiftWorkout> { RecordStore(context: context) }
     private var splitsStore: RecordStore<LiftSplit> { RecordStore(context: context) }
+    private var notesStore: RecordStore<ExerciseNote> { RecordStore(context: context) }
 
     // MARK: Workouts
 
@@ -86,6 +87,27 @@ struct LiftLog {
 
     func deleteSplit(_ id: UUID) throws {
         try splitsStore.delete(id)
+    }
+
+    // MARK: Notes
+
+    /// Each exercise's note, by `LiftName.key` of its name.
+    func notes() throws -> [String: String] {
+        Dictionary(try notesStore.all().map { (LiftName.key($0.name), $0.text) }, uniquingKeysWith: { _, newest in newest })
+    }
+
+    /// Writes the note for the exercise named `name`; empty text deletes it.
+    func setNote(_ text: String, for name: String, now: Date = .now) throws {
+        let key = LiftName.key(name)
+        let existing = try notesStore.all().filter { LiftName.key($0.name) == key }
+        let note = ExerciseNote(id: existing.first?.id ?? UUID(), name: name, text: text, updatedAt: now)
+        for extra in existing.dropFirst() { try notesStore.delete(extra.id) }
+        if note.text.isEmpty {
+            if let first = existing.first { try notesStore.delete(first.id) }
+        } else {
+            guard !note.name.isEmpty else { throw LiftWorkout.Failure.emptyName }
+            try notesStore.save(note)
+        }
     }
 }
 

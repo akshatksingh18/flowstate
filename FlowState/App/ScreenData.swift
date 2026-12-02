@@ -84,11 +84,20 @@ final class ScreenData {
                     foods[item.foodID]?.nutrients(amount: item.amount)
                 }).total, meal: meal)
             }
-            return FoodDiary(day: day, entries: entries, goal: try log.goal(on: day)?.targets, maintenance: maintenance,
+            let goal = try log.goal(on: day)?.targets
+            let learned = try learned(before: day, log, readings: readings, calendar: calendar)
+            var checkIn: GoalCheckIn?
+            if day == Day(.now, calendar: calendar) {
+                let phase = try BodyLog(context: context, calendar: calendar).phase(on: day)
+                checkIn = GoalCheckIn.find(today: day, weekday: preferences.weekday, phase: phase, learned: learned, goal: goal?.energy,
+                                           trend: BodyProgress.trend(readings, endingOn: day, calendar: calendar),
+                                           answered: preferences.checkInWeek, calendar: calendar)
+            }
+            return FoodDiary(day: day, entries: entries, goal: goal, maintenance: maintenance,
                              kilograms: kilograms, profile: profile, bank: bank,
                              spread: preferences.spread == .whole ? .whole : .even, meals: meals,
-                             learned: try learned(before: day, log, readings: readings, calendar: calendar),
-                             mass: BodyProgress.displayUnit(readings, preferred: preferences.massUnit))
+                             learned: learned, mass: BodyProgress.displayUnit(readings, preferred: preferences.massUnit),
+                             checkIn: checkIn)
         } catch {
             self.error = "Food couldn't be read: \(error.localizedDescription)"
             return .empty(day)
@@ -203,6 +212,11 @@ final class ScreenData {
         var active: LiftWorkout?
         var finished: [LiftWorkout]
         var splits: [LiftSplit]
+        /// Each exercise's note, by `LiftName.key`.
+        var notes: [String: String] = [:]
+
+        /// The note for the exercise named `name`, if one was written.
+        func note(_ name: String) -> String? { notes[LiftName.key(name)] }
 
         static let empty = Lifts(active: nil, finished: [], splits: [])
     }
@@ -210,8 +224,15 @@ final class ScreenData {
     func lifts() -> Lifts {
         read("The lift log") { context in
             let log = LiftLog(context: context)
-            return Lifts(active: try log.active(), finished: try log.finished(), splits: LiftPlan.ordered(try log.splits()))
+            return Lifts(active: try log.active(), finished: try log.finished(), splits: LiftPlan.ordered(try log.splits()),
+                         notes: try log.notes())
         } ?? .empty
+    }
+
+    /// Writes an exercise's note; empty text deletes it.
+    @discardableResult
+    func setNote(_ text: String, for name: String) -> Bool {
+        write("Saving the note") { try LiftLog(context: $0).setNote(text, for: name) }
     }
 
     @discardableResult

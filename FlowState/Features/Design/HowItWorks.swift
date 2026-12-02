@@ -69,6 +69,7 @@ extension HowItWorks {
         return HowItWorks(title: "How Food works", parts: [
             Part(title: "This week's calories", text: "Eat under your goal and the rest is saved for later in the week, \(saved). Your daily goal stays the same, and days with nothing logged don't count."),
             Part(title: "Calories you burn", text: "What you ate on average, plus or minus what your weight trend gained or lost, over the last \(LearnedMaintenance.windowDays) days. It shows after \(LearnedMaintenance.minimumDays) days with most of them logged, and counts in your log's own calories. The likely range holds about four times in five. It never changes your goal."),
+            Part(title: "Weekly check-in", text: "Once a week it puts the calories you burn next to your body goal's rate and suggests a food goal, at most \(Format.number(GoalCheckIn.largestStep)) kcal away and never under \(Format.number(GoalCheckIn.lowest)). Your goal changes only when you tap Use."),
             Part(title: "By formula", text: "An estimate: your body at rest from your weight, height, age and sex, then walking, running with its climb, and digesting what you logged. Lifting and other workouts aren't in it."),
             Part(title: "Typed meals", text: "Only your own foods and saved meals are used, and nothing leaves your phone. An amount you leave out is last time's, or one serving. A food you pick for a word is remembered."),
             Part(title: "Recipes", text: "The ingredients' numbers, divided by the cooked weight or the portions. Water lost in cooking is counted only if you weigh the pot. If one ingredient has no value for a nutrient, the dish has none either."),
@@ -82,6 +83,15 @@ extension HowItWorks {
             Part(title: "Where you're heading", text: "Your last 4 weeks, from weigh-ins on at least four days across two weeks. The date carries that on in a straight line, so it is an estimate. It is left out while your weight is steady or moving away from your goal."),
             Part(title: "Goal weight", text: "The one you typed under Goal, else where your weekly rate leads by its end date."),
             Part(title: "Food log and scale", text: "What you ate against what you burned, at roughly \(units.energyPerKilogram), over days of the last 4 weeks with food logged. If the two don't match, some food may not be logged or the estimate may be off. Your food goal stays the same."),
+        ])
+    }
+
+    /// What the waist-to-height line means, with its own numbers.
+    static func waistToHeight(_ ratio: BodyModel.Ratio) -> HowItWorks {
+        let guide = Format.number(WaistToHeight.guide, digits: 1)
+        return HowItWorks(title: "Waist to height", parts: [
+            Part(title: "Yours: \(ratio.value)", text: "\(ratio.say) \(ratio.inputs)."),
+            Part(title: "What it shows", text: "Under half your height (\(guide)) is the common guide. It follows belly fat, which BMI misses. It updates each time you measure your waist at the navel."),
         ])
     }
 

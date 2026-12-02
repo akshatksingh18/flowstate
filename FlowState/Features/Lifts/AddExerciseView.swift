@@ -7,6 +7,7 @@ struct AddExerciseView: View {
     let finished: [LiftWorkout]
     /// The confirm button's title.
     let action: String
+    var title = "Add exercise"
     /// Adds it; true closes the sheet.
     let onAdd: (LiftSplit.Exercise) -> Bool
 
@@ -61,7 +62,7 @@ struct AddExerciseView: View {
                 }
             }
             .searchable(text: $query, prompt: "Search exercises")
-            .navigationTitle("Add exercise")
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }

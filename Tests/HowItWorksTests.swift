@@ -28,11 +28,13 @@ final class HowItWorksTests: XCTestCase {
     func testFoodTextFollowsTheBankSpread() {
         XCTAssertTrue(text(HowItWorks.food(spread: .even)).contains("shared over the days left"))
         XCTAssertTrue(text(HowItWorks.food(spread: .whole)).contains("ready to use today"))
+        XCTAssertTrue(text(HowItWorks.food(spread: .even)).contains("Your goal changes only when you tap Use."))
     }
 
     func testEveryPageSaysSomething() {
         let pages = [HowItWorks.recovery(locale: us), .strain, .sleep(range: 7...9, locale: us), .food(spread: .even), .body(units: Units()),
-                     .workouts(units: Units()), .trends, .cutCheck]
+                     .workouts(units: Units()), .trends, .cutCheck,
+                     .waistToHeight(BodyModel.Ratio(value: "0.48", sub: "", trend: [], inputs: "Waist", say: "Under."))]
         XCTAssertEqual(Set(pages.map(\.title)).count, pages.count)
         for page in pages {
             XCTAssertFalse(page.parts.isEmpty, page.title)

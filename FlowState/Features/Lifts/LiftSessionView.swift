@@ -7,7 +7,8 @@ import UIKit
 /// above the keyboard steps it, names the plates and logs the set. The rest counts down in a strip at
 /// the bottom, asking how many more reps the set had in it (`RestStrip`). Tapping the next set's
 /// number makes it a warm-up, marked W; tapping a logged set corrects it. The page scrolls to the set
-/// to do now, and the screen stays on while the session is in view.
+/// to do now, and the screen stays on while the session is in view. Before its first set an exercise
+/// can be swapped for today only (`SwapExerciseView`), and its own note shows under its name.
 struct LiftSessionView: View {
     let data: ScreenData
     let workout: LiftWorkout
@@ -46,6 +47,9 @@ struct LiftSessionView: View {
     @State private var endingEmpty = false
     @State private var problem: Problem?
     @State private var history: LiftExercise?
+    @State private var swapping: LiftExercise?
+    @State private var noting: LiftExercise?
+    @State private var toast: UndoToast?
     @State private var editing: SetEdit?
     @State private var editLoad = ""
     @State private var editReps = ""
@@ -89,6 +93,7 @@ struct LiftSessionView: View {
         }
         .scrollDismissesKeyboard(.immediately)
         .safeAreaInset(edge: .bottom, spacing: 0) { bottomBars(lasts) }
+        .undoToast($toast)
         .task { await showForDemo() }
         .onAppear { keepAwake(isCurrent) }
         .onChange(of: isCurrent) { _, current in keepAwake(current) }
@@ -130,6 +135,19 @@ struct LiftSessionView: View {
         }
         .sheet(item: $history) { exercise in
             LiftHistoryView(exercise: exercise, sessions: LiftProgress.history(of: exercise, in: lifts.finished))
+        }
+        .sheet(item: $swapping) { exercise in
+            SwapExerciseView(
+                exercise: exercise,
+                choices: LiftSwap.choices(for: exercise, in: workout, splits: lifts.splits, finished: lifts.finished),
+                doneBefore: LiftPlan.doneBefore(lifts.finished, splits: lifts.splits),
+                finished: lifts.finished
+            ) { choice in swap(exercise, for: choice) }
+        }
+        .sheet(item: $noting) { exercise in
+            ExerciseNoteView(name: exercise.name, current: lifts.note(exercise.name)) { text in
+                data.setNote(text, for: exercise.name)
+            }
         }
         .sheet(isPresented: $adding) {
             AddExerciseView(
@@ -283,6 +301,11 @@ struct LiftSessionView: View {
         if page == "session" {
             restLength = 150
             restEnds = Date.now.addingTimeInterval(95).timeIntervalSince1970
+        } else if page == "session-swap" {
+            restEnds = 0
+            swapping = workout.exercises.first { exercise in
+                exercise.sets.isEmpty && !LiftSwap.choices(for: exercise, in: workout, splits: lifts.splits, finished: lifts.finished).isEmpty
+            }
         } else if page == "session-typing" {
             restEnds = 0
             try? await Task.sleep(for: .seconds(1))
@@ -331,12 +354,34 @@ struct LiftSessionView: View {
             .buttonStyle(.borderless)
             .listRowBackground(Theme.surface)
         } header: {
+            header(exercise)
+        } footer: {
+            Text(footer(exercise, last: last)).foregroundStyle(Theme.text2)
+        }
+    }
+
+    /// The name with its load type, swap and menu; then what it stands in for today, and its note.
+    private func header(_ exercise: LiftExercise) -> some View {
+        let note = lifts.note(exercise.name)
+        return VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
                 Text(exercise.name).font(Theme.font(17, weight: .semibold)).foregroundStyle(Theme.text)
                 Spacer(minLength: 8)
                 Text(LiftText.mode(exercise.loadMode).lowercased()).font(.caption)
+                if exercise.sets.isEmpty {
+                    Button { swapping = exercise } label: {
+                        Image(systemName: "arrow.left.arrow.right")
+                            .frame(width: 40, height: 32)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("Swap \(exercise.name) for today")
+                }
                 Menu {
                     Button { history = exercise } label: { Label("History", systemImage: "clock.arrow.circlepath") }
+                    Button { noting = exercise } label: {
+                        Label(note == nil ? "Add a note" : "Change the note", systemImage: "square.and.pencil")
+                    }
                     Button("Remove from this session", role: .destructive) {
                         if exercise.sets.isEmpty { remove(exercise) } else { removing = exercise }
                     }
@@ -347,10 +392,26 @@ struct LiftSessionView: View {
                         .accessibilityLabel("\(exercise.name) options")
                 }
             }
-            .textCase(nil)
-        } footer: {
-            Text(footer(exercise, last: last)).foregroundStyle(Theme.text2)
+            if let planned = exercise.insteadOf {
+                Text("Today only, in place of \(planned)").font(.caption).foregroundStyle(Theme.text2)
+            }
+            if let note {
+                Button { noting = exercise } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Image(systemName: "square.and.pencil").font(.caption).foregroundStyle(Theme.text2)
+                        Text(note).font(Theme.font(14)).foregroundStyle(Theme.text)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel("Your note: \(note)")
+                .accessibilityHint("Changes the note")
+            }
         }
+        .textCase(nil)
     }
 
     private func footer(_ exercise: LiftExercise, last: LiftExercise?) -> String {
@@ -562,6 +623,23 @@ struct LiftSessionView: View {
 
     private func keepAwake(_ awake: Bool) {
         UIApplication.shared.isIdleTimerDisabled = awake
+    }
+
+    /// Swaps today's exercise and offers Undo; true closes the swap sheet.
+    private func swap(_ exercise: LiftExercise, for choice: LiftSplit.Exercise) -> Bool {
+        var replaced: LiftExercise?
+        guard data.changeLift(workout, "Swapping \(exercise.name)", { replaced = try $0.swap(exercise.id, for: choice) }),
+              let planned = replaced else {
+            Haptics.refused()
+            return false
+        }
+        Haptics.saved()
+        extraSets[exercise.id] = nil
+        warmingUp.remove(exercise.id)
+        toast = UndoToast(text: "\(choice.name) in place of \(planned.name) today") { [data, workout] in
+            data.changeLift(workout, "Undoing the swap") { try $0.unswap(exercise.id, back: planned) }
+        }
+        return true
     }
 
     private func remove(_ exercise: LiftExercise) {

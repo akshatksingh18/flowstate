@@ -9,6 +9,7 @@ struct FoodLog {
         case emptyName
         case invalidAmount
         case unknownFood(UUID)
+        case noGoal
     }
 
     let context: ModelContext
@@ -162,6 +163,22 @@ struct FoodLog {
     func setGoal(_ targets: Nutrients, from day: Day) throws {
         let existing = try goalsStore.all().first { $0.effectiveFrom == day }
         try goalsStore.save(NutritionGoal(id: existing?.id ?? UUID(), effectiveFrom: day, targets: targets))
+    }
+
+    /// Sets the goal's calories from `day` onward, keeping its other targets. Returns the goal that
+    /// started on `day` before, nil when none did, for `restoreGoal`.
+    func setEnergy(_ kilocalories: Double, from day: Day) throws -> NutritionGoal? {
+        guard var targets = try goal(on: day)?.targets else { throw Failure.noGoal }
+        let replaced = try goalsStore.all().first { $0.effectiveFrom == day }
+        targets.energy = kilocalories
+        try setGoal(targets, from: day)
+        return replaced
+    }
+
+    /// Puts back what `setEnergy` replaced on `day`: the goal that started then, or none.
+    func restoreGoal(_ replaced: NutritionGoal?, on day: Day) throws {
+        if let replaced { return try goalsStore.save(replaced) }
+        if let made = try goalsStore.all().first(where: { $0.effectiveFrom == day }) { try goalsStore.delete(made.id) }
     }
 
     // MARK: Helpers

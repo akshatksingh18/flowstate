@@ -63,7 +63,7 @@ labelled on screen.
 - Interruptions 20: full at 10 min awake or less, none from 70 min. Stages are shown, not
   scored. Needs a Watch main sleep.
 
-**Maintenance (kcal/day)**, a labelled formula estimate; the calorie goal never moves.
+**Maintenance (kcal/day)**, a labelled formula estimate; it moves no goal.
 
 - BMR (Mifflin–St Jeor, closest to measured in adults:
   [Frankenfield 2005](https://pubmed.ncbi.nlm.nih.gov/15883556/)) from the seven-day mean
@@ -79,7 +79,8 @@ labelled on screen.
   it, never added: non-walking activity moves total energy as much as steps do
   ([Ohkawara 2011](https://pmc.ncbi.nlm.nih.gov/articles/PMC3245484)).
 
-**Learned calories (kcal/day)**, beside the formula; it moves no goal.
+**Learned calories (kcal/day)**, beside the formula; it moves no goal itself, the weekly check-in below
+suggests one from it.
 
 - Mean calories of the whole days in the four weeks before − the weight trend's least-squares slope ×
   7,700 kcal/kg. Weight alone tells intake change within 132 kcal/day for most people
@@ -97,3 +98,24 @@ labelled on screen.
   1.6 g/kg ([levels off at 1.62](https://doi.org/10.1136/bjsports-2017-097608)), then fibre under 25 g
   ([25–29 g](https://doi.org/10.1016/S0140-6736%2818%2931809-9)), each the mean of the newest 14 whole
   days with every value known, rounded as shown.
+
+**The weekly goal check-in**: one card on Food from the week's first day until answered; the food goal
+changes only on Use, and Undo puts it back.
+
+- What the body goal asks: learned calories + its rate × 7,700 kcal/kg ÷ 7 (maintain: rate 0). Within
+  100 kcal of the food goal it is on track; otherwise one step toward it of at most 400 kcal, rounded to
+  10, never under 1,500, and silent when that leaves no move toward it.
+- Needs learned calories, a food goal, and a body goal at least 14 days old (the 4-week trend still
+  holds weight from before it), not past its end; a cut or bulk needs its rate. These gates are
+  FlowState's own. Goal setting with feedback is among the techniques tied to more weight loss
+  ([PMC4785735](https://pmc.ncbi.nlm.nih.gov/articles/PMC4785735/)); MacroFactor's weekly loop works the
+  same way ([its own description](https://apps.apple.com/app/id1553503471)).
+
+**Waist to height**: the newest waist at the navel ÷ height from Apple Health, first in Body's
+Measurements, with the distance from half the height, the change over 4 weeks and a sparkline.
+
+- Under 0.5 is the common guide; the ratio screens cardiometabolic risk better than BMI or waist alone
+  ([PubMed 22106927](https://pubmed.ncbi.nlm.nih.gov/22106927/)), and mortality rises with it across 20
+  studies ([10.1038/s41366-023-01388-0](https://doi.org/10.1038/s41366-023-01388-0)). One cohort put the
+  turning point at 0.58 ([PMC12375492](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12375492/)), so it
+  never gives a verdict.

@@ -29,7 +29,7 @@ How FlowState is built and why. Accepted decisions are marked; open ones live in
 | Lift log (sets, reps, load, rest) | FlowState | A finished session goes to Health as a strength workout when the finish switch is on (accepted) |
 | Daily inputs (one digest per day of the Health values the scores use) | FlowState | Computed, versioned, recomputable from Health |
 | Recovery, Strain, Sleep scores and maintenance estimate | FlowState | Computed on the fly from the stored digests ([Scores](#scores)) |
-| Date of birth, biological sex, height | Apple Health | Read only, for Strain, Sleep need and BMR |
+| Date of birth, biological sex, height | Apple Health | Read only, for Strain, Sleep need, BMR, waist to height |
 
 - **Scores are our own** (accepted). Apple's Readiness, Sleep Score, Training Load and Vitals
   aren't exposed to apps
@@ -80,21 +80,24 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | A recipe, its pot and saving it | `Food/Recipe.swift`, `RecipeLog.swift` |
 | Barcode lookup and its plausibility gates | `Food/OpenFoodFacts.swift` |
 | The weekly calorie bank | `Food/CalorieBank.swift` |
+| Weekly goal check-in: rules, Use and Undo, words, card | `Food/GoalCheckIn`, `App/ScreenDataCheckIn`, `Features/Food/` (`CheckInWords`, `CheckInPanel`) |
 | A stretch of days' totals, and which look whole | `Food/FoodDays.swift` |
 | Splits, workouts, sets | `Lifts/LiftModels.swift`, `LiftLog.swift` |
 | Best set, trend, records; a barbell's plates | `Lifts/LiftProgress.swift`, `LiftPlates.swift` |
 | Rep ranges and when to go up | `Lifts/RepRange.swift` |
+| Swap for today; exercise notes | `Lifts/LiftSwap.swift`, `ExerciseNote.swift`; `Features/Lifts/` (`SwapExerciseView`, `ExerciseNoteView`) |
 | Muscles, which an exercise works, the week's sets for each; the 8-week strength line | `Lifts/Muscle.swift`, `MuscleWeek.swift`, `StrengthTrend.swift` |
 | The split's rotation, session length, planned sets and rest, the next set's suggestion, the week's count | `Lifts/LiftPlan.swift` |
 | Saving a lift session to Health as a strength workout | `Health/LiftHealthWriter.swift` |
 | Weight, measurements, photos, goal phases | `Body/BodyModels.swift`, `BodyLog.swift` |
 | Seven-day mean, week blocks, change, phase in force; the 4-week trend, the goal's target line, the scale against the food log, the weigh-in list, photo sets | `Body/BodyProgress.swift` |
 | The one thing said about a cut | `Body/CutCheck.swift` |
+| Waist to height (its line: `Features/Body/BodyModel.swift`) | `Body/WaistToHeight.swift` |
 | Whether Today asks for the morning's weight | `Body/MorningWeight.swift` |
 | Photo re-encoding and metadata stripping | `Body/ProgressPhotoEncoder.swift` |
 | Splits, best efforts, zones, pace at the same heart rate | `Workouts/WorkoutModels.swift`, `WorkoutProgress.swift` |
 | One workout's distance, heart-rate and route samples, read when its page opens | `Health/WorkoutDetailReader.swift` |
-| Owned data the screens read (preferences, food diary and bank, weight, body tracking, Trends' inputs); the week's first day, sleep target, bank spread, units, the Health write switches; export and restore from Settings | `App/ScreenData.swift`, `Store/Preferences.swift`, `Store/Units.swift` |
+| Owned data the screens read; the preferences (week start, sleep target, bank spread, units, Health switches); export and restore | `App/ScreenData.swift`, `Store/Preferences.swift`, `Store/Units.swift` |
 | One-tap saves and their undo, Today's inputs | `App/ScreenDataTaps.swift` |
 | Logging a sentence, recipes and the fridge's data | `App/ScreenDataMeals.swift`, `Food/SentenceLog.swift` |
 | The icon's long press | `Shortcuts/` (`QuickAction` its items, `QuickActionItems` iOS's side, `LaunchRequest` what it opens) |
@@ -105,7 +108,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Text that follows the phone's text size, and rows that stack at large sizes | `Features/Design/TextSize.swift` |
 | The day control and its month; the usual range and the chart that shows it | `Features/Design/` (`DayControl`, `MonthGrid`; `UsualRange`, `UsualChart`) |
 | Tabs, the lift session above the tab bar, which page a tab tap shows | `Features/Root/` (`RootView`, `AppTab`, `SessionAccessory`, `TabPages`) |
-| A screen: its pure model (what it shows, testable) and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Recovery, Strain, Sleep with `SleepTimeline`, Food, Body, Trends; Train holds the Workouts/Lifts switch, `TrainView`, and Workouts with its detail page and `RecentWorkouts`, the last seven days) |
+| A screen: its pure model and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Recovery, Strain, Sleep with `SleepTimeline`, Food, Body, Trends; Train holds the Workouts/Lifts switch, `TrainView`, and Workouts with its detail page and `RecentWorkouts`, the last seven days) |
 | Today: its sentence, what is next and done, food in one line, the week line and page | `Features/Today/` (`TodaySentence`, `TodayNext`, `FoodHeadline`, `FuelLine`, `WeekLine`, `WeekView`, `StreaksModel`), the morning weight (`MorningWeightPanel`) |
 | The add-food sheets, the goal, copying a meal or a day (`CopyDayView`), the barcode camera, the calories burned (`CaloriesBurnedPanel`), an amount with its picks (`AmountField`) | `Features/Food/` |
 | A typed meal's words, rows and one food's sheet; a recipe's words, editor, portions and pot, the fridge panel | `Features/Food/` (`MealSentenceModel`, `MealSentenceRows`, `MealItemView`; `RecipeModel`, `RecipeEditorView`, `RecipePortionView`, `RecipeSheet`, `FridgePanel`) |
@@ -132,9 +135,8 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
   a strength workout (start and end, via `HKWorkoutBuilder`); its sets stay in the app, and
   deleting the session leaves that workout in Health. Settings can turn food and weight writes
   off: Health keeps what it holds, deletions still follow, and turning one back on catches up.
-- **Barcode lookup** (Open Food Facts): off until Akshat allows it, asked at the first scan
-  ("Not now" opens the new-food form and asks again next scan); once answered, a switch at the
-  foot of the add-food list or in Settings changes it. It sends only a check-digit-valid
+- **Barcode lookup** (Open Food Facts): off until Akshat allows it at the first scan (Not now opens
+  the new-food form and asks next time); then a switch in the add-food list or Settings changes it. It sends only a check-digit-valid
   barcode, without cookies or cache. Implausible values are dropped (energy over 900 kcal or far
   from the macros' Atwater estimate, macros outside 0 to 100 g) and flagged products need a
   check before saving.
@@ -174,7 +176,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 
 ## Scores
 
-The formulas, their sources and the learned and cut rules are in [scores.md](scores.md).
+Formulas, sources, and the learned, cut, check-in and waist rules: [scores.md](scores.md).
 
 ## Workouts
 
@@ -202,7 +204,7 @@ The formulas, their sources and the learned and cut rules are in [scores.md](sco
   day), the days after today included. A finished day with food logged banks its goal minus what
   was eaten; a day with nothing logged neither banks nor spends, and days before the first goal
   are left out. Today's allowance is its goal plus the bank spread evenly over the days left
-  (or the whole bank, by preference), never below BMR; the daily goal itself never moves.
+  (or the whole bank, by preference), never below BMR; the bank never moves the daily goal.
 - Beside the bank, the finished logged days' gap to the maintenance estimate, with a kg labelled
   as an estimate at 7,700 kcal per kg (the 3,500 kcal per lb rule). That rule overstates the
   deficit a lean person needs, since the energy in lost tissue depends on body fat
@@ -240,6 +242,9 @@ Accepted from the flow mockups, around the accepted session page.
   deletes. A bar over the keyboard steps the number (5 lb, 2.5 kg, 1 rep), names a barbell's
   plates and logs the set. The screen stays on; changes apply to the stored session. An
   exercise's ••• shows its history.
+- **Swap for today:** before an exercise's first set, swap offers past ones with its main muscle (up to
+  8, with last time), then all; the split stays, and Undo returns it.
+- **Notes:** one per exercise name, up to 200 characters, under the name in any workout.
 - **Rest:** a bottom strip counts down the split's rest (2:30 unless set) after each set, with −15 s,
   +15 s and Skip; an alert marks its end. It asks how many more reps the set had in it (0 to 4+),
   optional: 1–3 left does about as well as failure
@@ -288,7 +293,7 @@ Accepted from the flow mockups' first options, around the accepted Body page.
   carries the 4-week trend on in a straight line; none under 0.05 kg a week, away from the goal or
   past 104 weeks. A cut or
   bulk week is on target when it changes at least the rate; a maintain week within 0.25 kg. The
-  goal never changes the food goal.
+  food goal changes only by a tap on the weekly check-in ([scores.md](scores.md)).
 - **Scale against the food log:** over the last four finished weeks, the days with food logged
   and a maintenance estimate (at least seven) predict a weekly change at 7,700 kcal per kg
   ([Food](#food) explains why it is rough), shown beside the scale's 4-week trend.

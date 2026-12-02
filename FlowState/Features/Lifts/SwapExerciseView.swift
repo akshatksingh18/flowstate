@@ -1,0 +1,68 @@
+import SwiftUI
+
+/// Swapping an exercise for today only: ones done before that work the same main muscle, each with
+/// its own last time, then every exercise. The split keeps the planned one.
+struct SwapExerciseView: View {
+    let exercise: LiftExercise
+    let choices: [LiftSwap.Choice]
+    let doneBefore: [LiftSplit.Exercise]
+    let finished: [LiftWorkout]
+    /// Swaps it in; true closes the sheet.
+    let onSwap: (LiftSplit.Exercise) -> Bool
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var browsing = false
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if !choices.isEmpty {
+                    Section {
+                        ForEach(choices.indices, id: \.self) { index in
+                            let choice = choices[index]
+                            Button { swap(choice.exercise) } label: {
+                                RowView(item: RowItem(choice.exercise.name, sub: Self.detail(choice)))
+                            }
+                            .buttonStyle(.plain)
+                            .listRowInsets(RowView.listInsets)
+                        }
+                    } header: {
+                        Text("Same main muscle")
+                    }
+                }
+                Section {
+                    Button { browsing = true } label: { Label("All exercises", systemImage: "list.bullet") }
+                } footer: {
+                    Text(choices.isEmpty
+                         ? "Nothing done before works the same main muscle. Pick from every exercise. Your split stays as it is."
+                         : "Today only, in place of \(exercise.name). Your split stays as it is.")
+                        .foregroundStyle(Theme.text2)
+                }
+            }
+            .navigationTitle("Swap for today")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+            }
+            .sheet(isPresented: $browsing) {
+                AddExerciseView(doneBefore: doneBefore, finished: finished, action: "Swap", title: "Swap for today") { choice in
+                    let swapped = onSwap(choice)
+                    if swapped { dismiss() }
+                    return swapped
+                }
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+
+    /// "Last time 135 × 8 lb, Nov 12", or "Not done yet".
+    static func detail(_ choice: LiftSwap.Choice, calendar: Calendar = .current, locale: Locale = .current) -> String {
+        guard let last = choice.last else { return "Not done yet" }
+        let set = LiftText.set(last.best, mode: choice.exercise.loadMode, locale: locale)
+        return "Last time \(set) \(choice.exercise.unit.rawValue), \(Format.shortDate(Day(last.date, calendar: calendar), calendar: calendar, locale: locale))"
+    }
+
+    private func swap(_ choice: LiftSplit.Exercise) {
+        if onSwap(choice) { dismiss() }
+    }
+}

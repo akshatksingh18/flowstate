@@ -127,6 +127,10 @@ accepted mockup ideas.
 - [x] 0.21.0 (build 33): meals as one sentence, recipes, the fridge, Siri's Log food
   ([architecture.md](architecture.md#food)); `3384c5e`, run `46751894753` green, 410 tests, `flowstate-ipa-60`,
   shots reviewed at both text sizes.
+- [ ] 0.22.0 (build 34): the weekly goal check-in, swap for today, exercise notes, waist to height
+  ([scores.md](scores.md), [lifts](architecture.md#lifts)); CI pending.
+- [ ] On the phone: the check-in's Use and Undo, a swap mid-session and its Undo, a note, and the waist
+  line with Health's height.
 - [ ] On the phone: dictating a meal, and Siri's Log food with a known and an unknown food.
 - [ ] On the phone: automatic backup's folder still works after a relaunch and a re-install; the icon's
   long press; each Siri phrase, and the usual meal from the Action button, under free signing.
