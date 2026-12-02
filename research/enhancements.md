@@ -29,7 +29,8 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 | 25 | Weights from a smart scale | no typing | S | a scale that writes to Health |
 | 26 | Keep-it-off mode | the months after a cut | S–M | after a cut |
 
-Recommended next: 4 and 5. Items 27–31 (goal check-in, swap and notes, waist to height, a gentle way back,
+Recommended next: 4 and 5, with a fill-in usual meal, in
+[mockups/lifts-food-entry.html](../mockups/lifts-food-entry.html) waiting on Akshat's picks. Items 27–31 (goal check-in, swap and notes, waist to height, a gentle way back,
 Face ID lock and CSV export) are built ([features.md](../features.md)).
 
 ## Now: no Watch needed
