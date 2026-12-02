@@ -11,8 +11,6 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 
 | # | Item | Why | Effort | Needs |
 |---|---|---|---|---|
-| 4 | Drop-set and superset marks, shorter rests for small lifts | shorter sessions | S–M | Now |
-| 5 | Faster food entry | learned calories only work if logging stays easy | M–L | Now |
 | 7 | Fitness page: VO2max, heart-rate recovery | read permission already asked, never shown | M | Watch |
 | 8 | Sleep regularity index | predicts mortality better than duration | S–M | Watch |
 | 9 | Intensity minutes against the WHO target | one number that says enough or not | S | Watch |
@@ -29,27 +27,11 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 | 25 | Weights from a smart scale | no typing | S | a scale that writes to Health |
 | 26 | Keep-it-off mode | the months after a cut | S–M | after a cut |
 
-Recommended next: 4 and 5, with a fill-in usual meal, in
-[mockups/lifts-food-entry.html](../mockups/lifts-food-entry.html) waiting on Akshat's picks. Items 27–31 (goal check-in, swap and notes, waist to height, a gentle way back,
-Face ID lock and CSV export) are built ([features.md](../features.md)).
+Recommended next: 22 and 24, both without the Watch. Items 4 and 5 (drop sets, supersets, small-lift
+rest; a meal to fill in, USDA foods, label scan) and 27–31 (goal check-in, swap and notes, waist to
+height, a gentle way back, Face ID lock and CSV export) are built ([features.md](../features.md)).
 
 ## Now: no Watch needed
-
-**4. Lifts.**
-
-- Drop and superset marks. Supersets keep volume and adaptations in shorter sessions
-  ([10.1007/s40279-025-02176-8](https://doi.org/10.1007/s40279-025-02176-8)).
-- Rest: no growth gain past 90 s
-  ([10.3389/fspor.2024.1429789](https://doi.org/10.3389/fspor.2024.1429789)), so small lifts can
-  default below 150 s.
-
-**5. Food entry.** Barcode, My foods, saved meals and typed meals exist; a generic food needs typing once.
-
-- Bundled USDA search: public domain (CC0), offline, no new request. Foundation Foods is ~6.5 MB of
-  JSON; SR Legacy covers more but ended in 2018
-  ([FoodData Central](https://fdc.nal.usda.gov/download-datasets)). The download needs approval.
-- Nutrition-label scan with Vision's `RecognizeDocumentsRequest`, on the phone; each number is
-  confirmed before saving.
 
 **22. Short session.** Pick 20, 30 or 40 minutes: first exercises, fewer sets, the rest not marked missed. A
 third of the volume kept strength and size for 16 weeks in younger adults

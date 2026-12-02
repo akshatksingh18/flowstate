@@ -119,3 +119,14 @@ Measurements, with the distance from half the height, the change over 4 weeks an
   studies ([10.1038/s41366-023-01388-0](https://doi.org/10.1038/s41366-023-01388-0)). One cohort put the
   turning point at 0.58 ([PMC12375492](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12375492/)), so it
   never gives a verdict.
+
+**Pace at the same heart rate** (`Workouts/`), a labelled estimate: each run's pace scaled to a reference
+heart rate (the median run heart rate, nearest 5 bpm) as pace × (HR − rest) / (ref − rest),
+weekly means over 8 weeks, shown from 2 weeks. On flat ground running VO2 above rest grows
+with speed ([ACSM equation](https://www.depts.ttu.edu/ksm/_documents/grad/acsm_comps/6c-23-2013_HFI_Metabolic_Calculations.pdf)),
+and %HRR tracks %VO2R ([Swain & Leutholtz 1997](https://scilit.net/publications/45f098e5d33c41d8d771ea66fe49d00e)).
+That study was in cycling, and HRR drifts above VO2R in long efforts
+([2014](https://pubmed.ncbi.nlm.nih.gov/24376318/),
+[Wynne 2023](https://jcep.kglmeridian.com/downloadpdf/view/journals/ceph/12/3/article-p65.pdf)),
+so only 15–90 min runs with 80% heart-rate cover and 20 bpm above rest count; hills and heat
+are not corrected.

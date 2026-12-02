@@ -24,18 +24,19 @@ session's number bar, plates and rest strip; 0.16.0 (build 25) Today in one sent
 open, charts with your usual range, colour roles and Apple's tab bar; 0.17.0 (build 26) Workouts by
 week, numbered zones, where weight is heading, and How this works on each page; 0.18.0 and 0.18.1 (builds 27 and 28) text that follows the
 phone's text size; 0.19.0 and 0.19.1 (builds 29 to 31) backup and install reminders, reps left, warm-ups and rep ranges, sets per
-muscle and strength, learned calories, and a check on a cut; 0.20.0 (build 32) one-tap meals, weight and
+muscle and strength, learned calories and a cut check; 0.20.0 (build 32) one-tap meals, weight and
 sets, automatic backup, the icon's long press and Siri; 0.21.0 (build 33) meals typed or said as one
 sentence, recipes and the fridge; 0.22.0 (build 34) a weekly goal check-in, swapping an exercise for
 today, exercise notes and waist to height; 0.23.0 (build 35) a gentle way back on Today, a Face ID
-lock and a spreadsheet export. Build 16 is installed (Impactor, HealthKit
+lock and a spreadsheet export; 0.24.0 (build 36) drop sets, supersets, 90 s rest for small lifts,
+meals to fill in, USDA foods and a label scan. Build 16 is installed (Impactor, HealthKit
 granted). The phase 1 gate waits on the Watch (todo.md).
 
 ## Files
 
 - `architecture.md` — read before any design or code choice: the accepted decisions and why.
-- `scores.md` — read before changing a score, calories burned, the cut check, the goal check-in or
-  waist to height: the accepted formulas with their sources.
+- `scores.md` — read before changing a score, calories burned, the cut check, the goal check-in,
+  waist to height or run pace: the accepted formulas with their sources.
 - `design.md` — read before changing a screen: the accepted look, Today, day control, charts,
   Workouts, Body, explanations, Trends and Settings.
 - `features.md` — read before adding or changing a feature: accepted scope at launch and what
@@ -52,7 +53,6 @@ granted). The phase 1 gate waits on the Watch (todo.md).
   do it, what guides new screens. Not accepted scope.
 - `mockups/phase3.html` — open in a browser to compare the phase 3 page mockups (synthetic data,
   switchable options); read before designing screens.
-- `mockups/lifts-food-entry.html` — options for enhancements 4 and 5; delete once built.
 - `README.md` — public overview.
 - `project.yml` — XcodeGen spec: targets, bundle ID, version, Info.plist keys. CI generates the
   Xcode project from it; never commit a generated `.xcodeproj`.

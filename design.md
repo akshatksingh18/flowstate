@@ -49,7 +49,9 @@ Every one-tap save shows a short toast with Undo (`UndoToast`) and a vibration.
   +0.1; a tap on the number types it.
 - **Usual meal:** at breakfast, lunch and dinner times, until that meal has food, Today's Food panel offers
   the foods eaten together on 3 of the last 14 days, each at its middle amount, with its calories.
-  Log food there opens on the usual foods, without the keyboard.
+  Log food there opens on the usual foods, without the keyboard; a tap on the row opens the meal to fill in.
+- **Meal to fill in:** a box per food in its own unit, a "Last" chip that types last time's amount, Same as
+  last time, Edit list, and one Log button with the total ([architecture.md](architecture.md#food)).
 - **Way back:** after 3 days with no food or 7 with no weigh-in, for someone with 7 food days or a weigh-in
   before, a card under the sentence: "Pick up with one tap", when you last logged ("Last food Fri, Nov 27 ·
   weigh-in Mon, Nov 23"), the usual meal from before the break for the time of day (or an earlier meal's;
@@ -61,8 +63,8 @@ Every one-tap save shows a short toast with Undo (`UndoToast`) and a vibration.
 - **Food:** a dinner idea has a +; an empty day can copy an earlier one, which is shown before it is copied.
 - **Typed meal:** the add sheet's search field takes a whole meal; each food is a row, a question is yellow
   with chips, one button logs all. **Fridge:** + on a cooked pot logs one portion.
-- **Next set:** a lift session's next set is a large block: load and reps, −1 and +1, one Log button; the page
-  scrolls to it after each set.
+- **Next set:** a lift session's next set is a large block: load and reps, −1 and +1, one Log button and
+  Log and drop; the page scrolls to it after each set. A superset's pair is marked and alternates.
 - **Icon's long press:** Log usual meal, Log weight, Start (or Continue) the next session, Scan food. iOS keeps
   the items from the last time the app was open, so none names a day.
 - **Siri, Shortcuts, Action button:** log the usual meal or a spoken one (a card asks first, then offers Undo; an unknown food opens the

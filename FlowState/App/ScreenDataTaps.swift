@@ -107,6 +107,7 @@ extension ScreenData {
             var list = try store.all().first { $0.slot == slot } ?? MealList(slot: slot)
             change(&list)
             try store.save(list)
+            return true
         } != nil
     }
 
