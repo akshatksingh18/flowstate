@@ -133,6 +133,9 @@ accepted mockup ideas.
 - [x] 0.23.0 (build 35): a gentle way back on Today, the Face ID lock, the spreadsheet export
   ([design.md](design.md#settings)); `9564cff`, run `46912705202` green, 443 tests, `flowstate-ipa-63`,
   shots reviewed at both text sizes.
+- [x] 0.24.0 (build 36): drop sets, supersets, 90 s rest for small lifts, a meal to fill in, USDA foods,
+  label scan ([architecture.md](architecture.md#food)); `2c87c9e`, run `46975786096` green, 463 tests,
+  `flowstate-ipa-69`, shots reviewed at both text sizes.
 - [ ] On the phone: a label scan of a real European and US label, a drop set, a superset's rest, and the
   meal to fill in from Today's usual row.
 - [ ] On the phone: the way-back card after a real break, the lock after a minute away and in the app
