@@ -55,7 +55,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 
 | To change | Go to (`FlowState/`) |
 |---|---|
-| Launch, the one container (built before any scene), foreground refresh | `App/FlowStateApp.swift` |
+| Launch, the one container (built before any scene), foreground refresh; the Face ID lock and cover | `App/` (`FlowStateApp`, `AppLock`), `Features/Root/LockCover.swift` |
 | Debug-only demo launch for CI screenshots (no HealthKit) | `App/DemoData.swift`, `Features/Root/DemoPage.swift` |
 | Which Health types are read, written or observed | `Health/HealthCatalog.swift` |
 | One day's raw Health values | `Health/HealthReader.swift` |
@@ -98,7 +98,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Splits, best efforts, zones, pace at the same heart rate | `Workouts/WorkoutModels.swift`, `WorkoutProgress.swift` |
 | One workout's distance, heart-rate and route samples, read when its page opens | `Health/WorkoutDetailReader.swift` |
 | Owned data the screens read; the preferences (week start, sleep target, bank spread, units, Health switches); export and restore | `App/ScreenData.swift`, `Store/Preferences.swift`, `Store/Units.swift` |
-| One-tap saves and their undo, Today's inputs | `App/ScreenDataTaps.swift` |
+| One-tap saves and undo, Today's inputs and way back | `App/ScreenDataTaps.swift` |
 | Logging a sentence, recipes and the fridge's data | `App/ScreenDataMeals.swift`, `Food/SentenceLog.swift` |
 | The icon's long press | `Shortcuts/` (`QuickAction` its items, `QuickActionItems` iOS's side, `LaunchRequest` what it opens) |
 | Siri and Shortcuts: what each does, what it says, its card | `Shortcuts/` (`LogUsualMealIntent`, `LogFoodIntent`, `DailyIntents`, `FlowShortcuts`; `ShortcutWords`; `MealCard`) |
@@ -109,13 +109,13 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | The day control and its month; the usual range and the chart that shows it | `Features/Design/` (`DayControl`, `MonthGrid`; `UsualRange`, `UsualChart`) |
 | Tabs, the lift session above the tab bar, which page a tab tap shows | `Features/Root/` (`RootView`, `AppTab`, `SessionAccessory`, `TabPages`) |
 | A screen: its pure model and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Recovery, Strain, Sleep with `SleepTimeline`, Food, Body, Trends; Train holds the Workouts/Lifts switch, `TrainView`, and Workouts with its detail page and `RecentWorkouts`, the last seven days) |
-| Today: its sentence, what is next and done, food in one line, the week line and page | `Features/Today/` (`TodaySentence`, `TodayNext`, `FoodHeadline`, `FuelLine`, `WeekLine`, `WeekView`, `StreaksModel`), the morning weight (`MorningWeightPanel`) |
-| The add-food sheets, the goal, copying a meal or a day (`CopyDayView`), the barcode camera, the calories burned (`CaloriesBurnedPanel`), an amount with its picks (`AmountField`) | `Features/Food/` |
-| A typed meal's words, rows and one food's sheet; a recipe's words, editor, portions and pot, the fridge panel | `Features/Food/` (`MealSentenceModel`, `MealSentenceRows`, `MealItemView`; `RecipeModel`, `RecipeEditorView`, `RecipePortionView`, `RecipeSheet`, `FridgePanel`) |
-| The lift screens, their wording (`LiftText`) and the rest alert (`RestAlerts`); the session's next set (`NextSetBlock`) and bottom strip (`RestStrip`), an exercise's rep range and muscles (`ExerciseAimFields`), the muscle and strength lists (`StrengthSections`) | `Features/Lifts/` |
+| Today: sentence, next and done, food line, week line and page, morning weight, way back after a break | `Features/Today/` (`TodaySentence`, `TodayNext`, `FoodHeadline`, `FuelLine`, `WeekLine`, `WeekView`, `StreaksModel`; `MorningWeightPanel`, `WeightStepper`; `WayBack`, `WayBackCard`) |
+| Add-food sheets, the goal, copying a meal or day (`CopyDayView`), barcode camera, calories burned (`CaloriesBurnedPanel`), an amount and its picks (`AmountField`) | `Features/Food/` |
+| A typed meal's words, rows, one food's sheet; a recipe's words, editor, portions, pot; the fridge | `Features/Food/` (`MealSentenceModel`, `MealSentenceRows`, `MealItemView`; `RecipeModel`, `RecipeEditorView`, `RecipePortionView`, `RecipeSheet`, `FridgePanel`) |
+| Lift screens, wording (`LiftText`), rest alert (`RestAlerts`); next set (`NextSetBlock`), bottom strip (`RestStrip`), rep range and muscles (`ExerciseAimFields`), muscle and strength lists (`StrengthSections`) | `Features/Lifts/` |
 | Where weight is heading, in words | `Features/Body/BodyHeading.swift` |
-| The Body sheets and pages: weigh-in, the weigh-in list, tape, the body goal, the progress camera and its capture session, comparing photos, photo thumbnails | `Features/Body/` (`WeighInView`, `WeighInsView`, `MeasurementsView`, `BodyGoalView`, `ProgressCameraView`, `PhotoCamera`, `PhotoCompareView`, `PhotoThumbnail`) |
-| Settings: its wording and the page; the export shared with the reminder | `Features/Settings/` (`SettingsModel`, `SettingsView`, `BackupExport`) |
+| Body sheets and pages: weigh-in and list, tape, goal, progress camera and capture, photo compare, thumbnails | `Features/Body/` (`WeighInView`, `WeighInsView`, `MeasurementsView`, `BodyGoalView`, `ProgressCameraView`, `PhotoCamera`, `PhotoCompareView`, `PhotoThumbnail`) |
+| Settings: wording, page, the export shared with the reminder; the CSV spreadsheet, zip and sheet | `Features/Settings/` (`SettingsModel`, `SettingsView`, `BackupExport`; `Spreadsheet`, `SpreadsheetZip`, `SpreadsheetView`), `App/ScreenDataSpreadsheet.swift` |
 | Automatic backup's setup | `Features/Settings/AutoBackupView.swift` |
 | A reminder's sheet and notifications | `Features/Settings/` (`ReminderView`, `ReminderAlerts`) |
 | Asking for Health access (Today, diagnostics) | `Health/HealthProbe.swift` |
@@ -127,19 +127,16 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
   daily digests and one generic table of owned values (food, lifts, body, Health tombstones),
   each a JSON row keyed `<kind>/<uuid>`. A new kind or an optional field needs no migration; a
   renamed or removed field does.
-- **Health write-back:** food entries (energy, protein, carbs, fat, fiber) and weigh-ins are
-  written after every save, on unlock and when the app opens, only for types Akshat allowed.
-  Each sample carries the sync ID `flowstate.<kind>.<uuid>.<field>` and the value's revision; an
-  edit replaces the value's samples, a deletion leaves a tombstone until Health confirms the
-  removal. Only FlowState's own samples are ever deleted. A lift session reaches Health only as
-  a strength workout (start and end, via `HKWorkoutBuilder`); its sets stay in the app, and
-  deleting the session leaves that workout in Health. Settings can turn food and weight writes
-  off: Health keeps what it holds, deletions still follow, and turning one back on catches up.
-- **Barcode lookup** (Open Food Facts): off until Akshat allows it at the first scan (Not now opens
-  the new-food form and asks next time); then a switch in the add-food list or Settings changes it. It sends only a check-digit-valid
-  barcode, without cookies or cache. Implausible values are dropped (energy over 900 kcal or far
-  from the macros' Atwater estimate, macros outside 0 to 100 g) and flagged products need a
-  check before saving.
+- **Health write-back:** food (energy, protein, carbs, fat, fiber) and weigh-ins are written after
+  each save, on unlock and at opening, only for allowed types. Each sample carries the sync ID
+  `flowstate.<kind>.<uuid>.<field>` and the revision; an edit replaces the samples, a deletion leaves a
+  tombstone until Health confirms it. Only FlowState's own samples are deleted. A lift session reaches
+  Health only as a strength workout (`HKWorkoutBuilder`); deleting the session leaves it there. Settings
+  can turn food and weight writes off: Health keeps what it holds, deletions follow, and on again catches up.
+- **Barcode lookup** (Open Food Facts): off until allowed at the first scan (Not now opens the new-food
+  form and asks next time), then a switch in the add-food list or Settings. It sends only a
+  check-digit-valid barcode, without cookies or cache. Implausible values are dropped (over 900 kcal or
+  far from the Atwater estimate, macros outside 0 to 100 g); flagged products need a check.
 - **Progress photos** are taken with FlowState's own camera and re-encoded (longest side
   2048 px), which strips location and camera metadata; they never reach the photo library.
 - **Sync:** every observed type has an observer query with background delivery (immediate for
@@ -158,21 +155,21 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
   interval are dropped; a series needs 20 differences; the night's value is the median series.
 - **Backup file** (`FlowState-<date>.fsbackup`): `FSBK`, format byte, PBKDF2-HMAC-SHA256
   iterations (600,000) and a 16-byte salt, then AES-256-GCM with the header authenticated. A
-  restore decrypts and decodes everything before replacing all rows in one transaction. Sync
-  anchors stay out. Format 2 carries the owned
-  values; format 1 files still restore. Settings exports to Files (password typed twice, 8+
-  characters) and restores after a replace-everything warning; the last export's date lives
-  outside the store.
+  restore decodes everything before replacing all rows in one transaction; sync anchors stay out.
+  Format 2 carries the owned values; format 1 still restores. Settings exports to Files (password
+  typed twice, 8+ characters) and restores after a warning; the last export's date lives outside the
+  store. The spreadsheet export (4 CSV files in a zip, deleted when its sheet closes) is not encrypted
+  and never restores.
 - **Automatic backup** (off until turned on in Settings): a Files folder and a password once; the app then
   writes the same encrypted file there when opened, at most daily and only after a change, and deletes its
   own past the newest 5. The password stays in this phone's Keychain. A folder in iCloud Drive leaves the
   phone, encrypted: Akshat's choice. A failure shows in Settings and on Today and is tried at every opening.
 - **Shortcuts** are App Intents inside the app, no extension; they read and write through `ScreenData` and
-  `HealthSync`, like a screen.
+  `HealthSync`, like a screen, and still run while the Face ID lock covers the screens.
 - **Reminders:** a stopped automatic backup, else (without one) a backup over 14 days old or none since the
-  first launch; the install ending today or tomorrow comes first. Each is a row on Today, put off until tomorrow by "Remind me
-  tomorrow", and one local notification at 9:00 (the 15th day; the day before the install ends), set
-  again whenever the app opens. Permission is asked when the row is first opened.
+  first launch; the install ending today or tomorrow comes first. Each is a Today row ("Remind me
+  tomorrow" puts it off) and one 9:00 notification (the 15th day; the day before the install ends), set
+  at each opening. Permission is asked when the row is first opened.
 
 ## Scores
 

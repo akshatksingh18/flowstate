@@ -148,4 +148,41 @@ final class OneTapTests: XCTestCase {
         XCTAssertNil(data.weigh(-1, .kg, at: now))
         XCTAssertNotNil(data.error)
     }
+
+    // MARK: Way back
+
+    func testTheWayBackStartsFromTheLastWeightAtAnyHour() throws {
+        let weight = try XCTUnwrap(MorningWeight.latest([reading(79, 12), reading(78.44, 9)], preferred: nil))
+        XCTAssertEqual(weight.start, 78.4)
+        XCTAssertNil(MorningWeight.latest([], preferred: nil))
+    }
+
+    @MainActor
+    func testTheWayBackOffersTheUsualMealFromBeforeTheBreak() throws {
+        let container = try Persistence.makeContainer(inMemory: true)
+        let log = FoodLog(context: container.mainContext, calendar: calendar)
+        for food in foods { try log.save(food) }
+        // Breakfast every day from Nov 18 to Fri, Nov 27, then nothing.
+        for offset in 0..<10 {
+            let day = Day(year: 2026, month: 11, day: 18).adding(days: offset, calendar: calendar)
+            let at = day.start(calendar: calendar).addingTimeInterval(8 * 3_600)
+            try log.log(oats, amount: 80, slot: .breakfast, on: day, now: at)
+            try log.log(yogurt, amount: 150, slot: .breakfast, on: day, now: at)
+        }
+        _ = try BodyLog(context: container.mainContext, calendar: calendar).logWeight(78.6, .kg, at: TestCalendar.date(2026, 11, 23, 7))
+        let data = ScreenData(container: container, storeError: nil)
+        let morning = TestCalendar.date(2026, 12, 2, 8)
+
+        let back = try XCTUnwrap(data.wayBack(now: morning, calendar: calendar))
+        XCTAssertEqual(back.lastFood, Day(year: 2026, month: 11, day: 27))
+        XCTAssertEqual(back.lastWeighIn, Day(year: 2026, month: 11, day: 23))
+        XCTAssertEqual(back.meal?.title, "Usual breakfast")
+        XCTAssertEqual(back.meal?.names, "Oats, Yogurt")
+        // No lunch habit, so at lunch it offers breakfast's.
+        XCTAssertEqual(data.wayBack(now: TestCalendar.date(2026, 12, 2, 13), calendar: calendar)?.meal?.slot, .breakfast)
+
+        XCTAssertTrue(data.setPreferences { $0.wayBackHiddenUntil = Day(year: 2026, month: 12, day: 9) })
+        XCTAssertNil(data.wayBack(now: morning, calendar: calendar))
+        XCTAssertNotNil(data.wayBack(now: TestCalendar.date(2026, 12, 9, 8), calendar: calendar))
+    }
 }

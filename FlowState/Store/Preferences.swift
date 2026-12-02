@@ -41,6 +41,8 @@ struct Preferences: StoredValue {
     var energyUnit: EnergyUnit?
     /// The first day of the week whose goal check-in was answered.
     var checkInWeek: Day?
+    /// The first day Today's way-back card may show again after "Not now".
+    var wayBackHiddenUntil: Day?
 
     var date: Date { .distantPast }
 

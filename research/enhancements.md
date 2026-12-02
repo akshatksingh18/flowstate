@@ -11,8 +11,6 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 
 | # | Item | Why | Effort | Needs |
 |---|---|---|---|---|
-| 30 | A gentle way back | logging fades, and weight rises before people stop | S | Now |
-| 31 | Face ID lock, CSV export | photos and weight stay private; the data opens in a spreadsheet | S | Now |
 | 4 | Drop-set and superset marks, shorter rests for small lifts | shorter sessions | S–M | Now |
 | 5 | Faster food entry | learned calories only work if logging stays easy | M–L | Now |
 | 7 | Fitness page: VO2max, heart-rate recovery | read permission already asked, never shown | M | Watch |
@@ -31,20 +29,10 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 | 25 | Weights from a smart scale | no typing | S | a scale that writes to Health |
 | 26 | Keep-it-off mode | the months after a cut | S–M | after a cut |
 
-Recommended next: 30 and 31, mocked up in
-[way-back-lock-export.html](../mockups/way-back-lock-export.html). Items 27–29 (goal check-in, swap and notes, waist to height) are built
-([features.md](../features.md)).
+Recommended next: 4 and 5. Items 27–31 (goal check-in, swap and notes, waist to height, a gentle way back,
+Face ID lock and CSV export) are built ([features.md](../features.md)).
 
 ## Now: no Watch needed
-
-**30. A gentle way back.** After 3 days without food, or 7 without a weigh-in, Today offers one tap (copy a
-recent day, or the morning weight) and no streak talk. Logging fades in most trials
-([PMC6416539](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6416539/)), and in 1,605 Withings users weight
-rose in the weeks before they stopped weighing ([JMIR 2020](https://www.jmir.org/2020/3/e15790/)).
-
-**31. Face ID lock, CSV export.** Face ID before the app or only before photos (`LocalAuthentication`, no
-new permission at install). Export food, weights, tape and sets as CSV through the share sheet; the encrypted
-backup stays the restore path.
 
 **4. Lifts.**
 

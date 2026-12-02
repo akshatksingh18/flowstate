@@ -9,6 +9,7 @@ struct FlowStateApp: App {
     private let probe = HealthProbe.shared
     private let sync = HealthSync.shared
     private let data = ScreenData.shared
+    private let lock = AppLock.shared
 
     init() {
         Theme.applyNavigationBar()
@@ -17,9 +18,17 @@ struct FlowStateApp: App {
     var body: some Scene {
         WindowGroup {
             RootView(sync: sync, data: data)
+                .overlay {
+                    // Also in the app switcher while the lock is on.
+                    if lock.isLocked || (lock.isOn && scenePhase != .active) { LockCover(lock: lock) }
+                }
         }
         .onChange(of: scenePhase) { _, phase in
             guard !DemoMode.isOn else { return }
+            if phase == .background { lock.left() }
+            if phase == .active {
+                if lock.returned() { Task { await lock.unlock() } }
+            }
             if phase == .background { QuickActionItems.refresh(data) }
             guard phase == .active else { return }
             Task {

@@ -27,7 +27,8 @@ phone's text size; 0.19.0 and 0.19.1 (builds 29 to 31) backup and install remind
 muscle and strength, learned calories, and a check on a cut; 0.20.0 (build 32) one-tap meals, weight and
 sets, automatic backup, the icon's long press and Siri; 0.21.0 (build 33) meals typed or said as one
 sentence, recipes and the fridge; 0.22.0 (build 34) a weekly goal check-in, swapping an exercise for
-today, exercise notes and waist to height. Build 16 is installed (Impactor, HealthKit
+today, exercise notes and waist to height; 0.23.0 (build 35) a gentle way back on Today, a Face ID
+lock and a spreadsheet export. Build 16 is installed (Impactor, HealthKit
 granted). The phase 1 gate waits on the Watch (todo.md).
 
 ## Files
@@ -51,8 +52,6 @@ granted). The phase 1 gate waits on the Watch (todo.md).
   do it, what guides new screens. Not accepted scope.
 - `mockups/phase3.html` — open in a browser to compare the phase 3 page mockups (synthetic data,
   switchable options); read before designing screens.
-- `mockups/way-back-lock-export.html` — open in a browser to pick the options for enhancements 30 and 31
-  (a gentle way back, Face ID lock, CSV export); delete once they are built.
 - `README.md` — public overview.
 - `project.yml` — XcodeGen spec: targets, bundle ID, version, Info.plist keys. CI generates the
   Xcode project from it; never commit a generated `.xcodeproj`.

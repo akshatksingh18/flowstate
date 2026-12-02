@@ -232,4 +232,103 @@ final class SettingsTests: XCTestCase {
         XCTAssertNil(data.exportBackup(passphrase: "short"))
         XCTAssertEqual(data.error, "The backup failed. The password needs at least 8 characters.")
     }
+
+    // MARK: Face ID lock
+
+    @MainActor
+    func testTheLockIsOffUntilTurnedOnAndLocksAfterAMinuteAway() throws {
+        let name = "lock-tests"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        XCTAssertFalse(AppLock.locks(after: 59))
+        XCTAssertTrue(AppLock.locks(after: 60))
+
+        let off = AppLock(defaults: defaults)
+        XCTAssertFalse(off.isOn)
+        XCTAssertFalse(off.isLocked)
+        let start = TestCalendar.date(2026, 12, 2, 8)
+        off.left(at: start)
+        XCTAssertFalse(off.returned(at: start.addingTimeInterval(600)))
+        XCTAssertFalse(off.isLocked)
+
+        defaults.set(true, forKey: AppLock.key)
+        let on = AppLock(defaults: defaults)
+        XCTAssertTrue(on.isLocked, "it opens locked")
+        XCTAssertTrue(on.returned(at: start), "and asks on opening")
+        XCTAssertFalse(on.returned(at: start), "but not again after a cancelled ask")
+        on.left(at: start)
+        XCTAssertTrue(on.returned(at: start.addingTimeInterval(30)), "still locked, so it asks on return")
+    }
+
+    // MARK: Spreadsheet export
+
+    private func spreadsheet() -> Spreadsheet {
+        let day = Day(year: 2026, month: 11, day: 27)
+        let at = TestCalendar.date(2026, 11, 27, 8, 5)
+        let food = [
+            FoodEntry(id: UUID(), day: day, slot: .breakfast, group: "", foodID: nil, name: "Oats, rolled", amount: 80, unit: .gram,
+                      nutrients: Nutrients(energy: 303.2, protein: 13.6, carbs: nil, fat: 5.04, fiber: 8), eatenAt: at, loggedAt: at,
+                      revision: 1, healthRevision: nil),
+            FoodEntry(id: UUID(), day: day, slot: .snack, group: "", foodID: nil, name: "=Cake \"best\"", amount: 1, unit: .piece,
+                      nutrients: Nutrients(energy: 450), eatenAt: at.addingTimeInterval(3_600), loggedAt: at, revision: 1, healthRevision: nil),
+        ]
+        let weights = [reading(MassUnit.lb.kilograms(173.4), 27, unit: .lb), reading(78.6, 23)]
+        let tape = BodyMeasurement(day: day, recordedAt: at, inches: [.hips: 39.4, .waistNavel: 33.8])
+        let start = TestCalendar.date(2026, 11, 26, 18)
+        let bench = LiftExercise(name: "Bench press", loadMode: .platesPerSide, unit: .kg, sets: [
+            LiftSet(reps: 5, load: 20, completedAt: start.addingTimeInterval(60), warmUp: true),
+            LiftSet(reps: 8, load: 62.5, completedAt: start.addingTimeInterval(300)),
+        ])
+        let workout = LiftWorkout(startedAt: start, endedAt: start.addingTimeInterval(3_600), exercises: [bench], splitName: "Push")
+        return Spreadsheet.make(food: food, weights: weights, measurements: [tape], workouts: [workout], length: .cm, calendar: calendar)
+    }
+
+    private func text(_ file: Spreadsheet.File) throws -> String {
+        let data = file.data
+        XCTAssertEqual(Array(data.prefix(3)), [0xEF, 0xBB, 0xBF])
+        return try XCTUnwrap(String(data: data.dropFirst(3), encoding: .utf8))
+    }
+
+    func testTheSpreadsheetHasFourFilesWithUnits() throws {
+        let files = spreadsheet().files
+        XCTAssertEqual(files.map(\.name), ["food.csv", "weights.csv", "measurements.csv", "sets.csv"])
+        XCTAssertEqual(try text(files[0]), """
+            date,time,meal,food,amount,unit,kcal,protein_g,carbs_g,fat_g,fibre_g\r
+            2026-11-27,08:05,breakfast,"Oats, rolled",80,g,303.2,13.6,,5.04,8\r
+            2026-11-27,09:05,snack,"'=Cake ""best\""\",1,piece,450,,,,\r
+
+            """)
+        XCTAssertEqual(try text(files[1]), "date,time,weight,unit\r\n2026-11-23,07:00,78.6,kg\r\n2026-11-27,07:00,173.4,lb\r\n")
+        XCTAssertEqual(try text(files[2]), "date,site,value,unit\r\n2026-11-27,Waist at navel,85.85,cm\r\n2026-11-27,Hips,100.08,cm\r\n")
+        XCTAssertEqual(try text(files[3]), """
+            date,session,exercise,set,weight,unit,reps,warm_up\r
+            2026-11-26,Push,Bench press,1,20,kg,5,yes\r
+            2026-11-26,Push,Bench press,2,62.5,kg,8,no\r
+
+            """)
+    }
+
+    func testSpreadsheetNumbersAndFields() {
+        XCTAssertEqual(Spreadsheet.number(nil), "")
+        XCTAssertEqual(Spreadsheet.number(2.0), "2")
+        XCTAssertEqual(Spreadsheet.number(1.006), "1.01")
+        XCTAssertEqual(Spreadsheet.number(-0.001), "0")
+        XCTAssertEqual(Spreadsheet.number(.infinity), "")
+        XCTAssertEqual(Spreadsheet.field("-12.5"), "-12.5")
+        XCTAssertEqual(Spreadsheet.field("+1 egg"), "'+1 egg")
+        XCTAssertEqual(Spreadsheet.field("Line\nbreak"), "\"Line\nbreak\"")
+        XCTAssertEqual(Spreadsheet.name(on: Day(year: 2026, month: 12, day: 2)), "FlowState 2026-12-02")
+    }
+
+    func testTheSpreadsheetZipsAllFourFiles() throws {
+        let zip = try SpreadsheetZip.make(spreadsheet(), named: "FlowState 2026-12-02")
+        defer { SpreadsheetZip.clear() }
+        XCTAssertEqual(zip.lastPathComponent, "FlowState 2026-12-02.zip")
+        let bytes = try Data(contentsOf: zip)
+        XCTAssertEqual(Array(bytes.prefix(2)), [0x50, 0x4B], "a zip starts with PK")
+        let listing = String(decoding: bytes, as: UTF8.self)
+        for name in ["food.csv", "weights.csv", "measurements.csv", "sets.csv"] { XCTAssertTrue(listing.contains(name), name) }
+        SpreadsheetZip.clear()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: zip.path))
+    }
 }

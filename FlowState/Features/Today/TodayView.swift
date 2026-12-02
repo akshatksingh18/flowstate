@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Today, or an earlier day: one sentence, a reminder when there is one, the morning's weight, the three
-/// scores, what is next or done, food with the usual meal, the week and the Watch's values.
+/// Today, or an earlier day: one sentence, a way back after a break from logging, a reminder when there
+/// is one, the morning's weight, the three scores, what is next or done, food with the usual meal, the
+/// week and the Watch's values.
 struct TodayView: View {
     private enum Page: Hashable { case settings, week }
 
@@ -21,6 +22,11 @@ struct TodayView: View {
     @State private var weight: MorningWeight?
     @State private var usual: UsualMeal?
     @State private var toast: UndoToast?
+    /// Found when Today opens, not after each write, so a line the card logged ticks until the next time.
+    @State private var back: WayBack?
+    @State private var backWeight: MorningWeight?
+    @State private var backFood: [FoodEntry]?
+    @State private var backReading: WeightReading?
     @State private var reminder: Reminder? = ReminderAlerts.current()
     @State private var reminding = DemoMode.page == "reminder-sheet"
 
@@ -83,6 +89,7 @@ struct TodayView: View {
             .demoPage("settings") { SettingsView(sync: sync, data: data) }
             .demoPage("backup") { SettingsView(sync: sync, data: data) }
             .demoPage("backup-password") { SettingsView(sync: sync, data: data) }
+            .demoPage("spreadsheet") { SettingsView(sync: sync, data: data) }
             .demoPage("siri-card") {
                 if let usual {
                     MealCard(title: "\(usual.title)?", names: usual.names, energy: usual.nutrients.energy.map { units.energyText($0) },
@@ -99,9 +106,16 @@ struct TodayView: View {
             .onChange(of: starts) { chosenDay = nil }
             .onChange(of: LaunchRequest.shared.onScreen, initial: true) { logAsked() }
             // The words turn from the plan to the day behind you, so they are made again on return.
-            .onChange(of: scenePhase) { if scenePhase == .active { reload() } }
+            .onChange(of: scenePhase) {
+                guard scenePhase == .active else { return }
+                reload()
+                findWayBack()
+            }
             .task(id: DayLoad(day: day, revision: sync.revision, writes: data.revision)) { reload() }
-            .onAppear { if DemoMode.page == "past" { chosenDay = Day(.now).adding(days: -2) } }
+            .onAppear {
+                if DemoMode.page == "past" { chosenDay = Day(.now).adding(days: -2) }
+                findWayBack()
+            }
         }
     }
 
@@ -123,14 +137,34 @@ struct TodayView: View {
         model = data.today(sync: sync, day: day, now: DemoMode.now)
     }
 
+    /// The card's way back, found again each time Today opens; the demo's "way-back" page makes one up.
+    private func findWayBack() {
+        let now = DemoMode.now, today = Day(now)
+        backFood = nil
+        backReading = nil
+        if DemoMode.page == "way-back" {
+            back = WayBack(lastFood: today.adding(days: -5), lastWeighIn: today.adding(days: -9),
+                           meal: data.usualMeal(before: today, now: now))
+        } else {
+            back = data.wayBack(now: now)
+        }
+        backWeight = back?.lastWeighIn == nil ? nil : MorningWeight.latest(data.weighIns(), preferred: data.preferences.massUnit)
+    }
+
     @ViewBuilder
     private func content(_ model: TodayModel) -> some View {
         if model.isToday && (HealthProbe.shared.isUnasked || DemoMode.isEmpty) { connectHealth }
         sentence(model.sentence)
+        if model.isToday, let back {
+            WayBackCard(back: back, weight: backWeight, units: units, loggedFood: backFood, savedWeight: backReading,
+                        logMeal: { log($0, fromCard: true) }, addFood: { addingFood = true },
+                        saveWeight: { weighIn($0, $1, fromCard: true) }, hide: hideWayBack)
+        }
         if model.isToday, let reminder {
             NoteRow(title: reminder.title, sub: reminder.sub) { reminding = true }
         }
-        if model.isToday, let weight {
+        // While the card offers a weigh-in or food, it carries them.
+        if model.isToday, let weight, back?.lastWeighIn == nil {
             MorningWeightPanel(weight: weight) { weighIn($0, weight.unit) }
         }
         scores(model)
@@ -264,7 +298,7 @@ struct TodayView: View {
             if model.isToday, let bank = FoodToday.bankLine(food, units: units) {
                 Text(bank).font(Theme.font(13)).foregroundStyle(Theme.text2).padding(.top, 8)
             }
-            if model.isToday, let usual {
+            if model.isToday, let usual, back?.lastFood == nil {
                 Rectangle().fill(Theme.line).frame(height: 1).padding(.top, 14)
                 AddRow(item: RowItem(usual.title, sub: usual.names, value: usual.nutrients.energy.map { units.energyText($0) },
                                      unit: units.energyName),
@@ -291,24 +325,48 @@ struct TodayView: View {
         if let meal = data.usualMeal(slot, now: DemoMode.now) { log(meal) } else { addingFood = true }
     }
 
-    private func log(_ meal: UsualMeal) {
+    private func log(_ meal: UsualMeal, fromCard: Bool = false) {
         guard let made = data.log(meal, on: Day(DemoMode.now), now: DemoMode.now) else {
             Haptics.refused()
             return
         }
         Haptics.saved()
+        if fromCard { backFood = made }
         let text = FoodModel.toast("\(meal.slot.title) logged", NutrientTotals(made.map(\.nutrients)).total, units: units)
-        toast = UndoToast(text: text) { [data] in data.delete(made) }
+        toast = UndoToast(text: text) { [data] in
+            guard data.delete(made) else { return false }
+            if fromCard { backFood = nil }
+            return true
+        }
     }
 
-    private func weighIn(_ value: Double, _ unit: MassUnit) {
+    private func weighIn(_ value: Double, _ unit: MassUnit, fromCard: Bool = false) {
         guard let reading = data.weigh(value, unit, at: DemoMode.now) else {
             Haptics.refused()
             return
         }
         Haptics.saved()
+        if fromCard { backReading = reading }
         toast = UndoToast(text: "\(BodyModel.weight(reading.kilograms, unit)) \(unit.rawValue) saved") { [data] in
-            data.deleteWeight(reading.id)
+            guard data.deleteWeight(reading.id) else { return false }
+            if fromCard { backReading = nil }
+            return true
+        }
+    }
+
+    /// Not now: hidden for a week, with Undo.
+    private func hideWayBack() {
+        let shown = back, before = data.preferences.wayBackHiddenUntil
+        guard data.setPreferences({ $0.wayBackHiddenUntil = Day(DemoMode.now).adding(days: WayBack.quietDays) }) else {
+            Haptics.refused()
+            return
+        }
+        Haptics.saved()
+        back = nil
+        toast = UndoToast(text: "Hidden for \(WayBack.quietDays) days") { [data] in
+            guard data.setPreferences({ $0.wayBackHiddenUntil = before }) else { return false }
+            back = shown
+            return true
         }
     }
 

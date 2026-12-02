@@ -13,8 +13,14 @@ struct MorningWeight: Equatable {
     /// Nil outside the morning, once weighed in today, and before the first weigh-in.
     static func current(_ readings: [WeightReading], preferred: MassUnit?, now: Date, calendar: Calendar = .current) -> MorningWeight? {
         guard hours.contains(calendar.component(.hour, from: now)),
-              let last = readings.max(by: { $0.measuredAt < $1.measuredAt }),
-              last.day < Day(now, calendar: calendar) else { return nil }
+              let weight = latest(readings, preferred: preferred),
+              weight.last.day < Day(now, calendar: calendar) else { return nil }
+        return weight
+    }
+
+    /// The last weigh-in to start from at any hour, for Today's way back; nil before the first.
+    static func latest(_ readings: [WeightReading], preferred: MassUnit?) -> MorningWeight? {
+        guard let last = readings.max(by: { $0.measuredAt < $1.measuredAt }) else { return nil }
         let unit = BodyProgress.displayUnit(readings, preferred: preferred)
         return MorningWeight(last: last, unit: unit, start: (unit.value(fromKilograms: last.kilograms) * 10).rounded() / 10)
     }

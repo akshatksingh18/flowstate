@@ -145,6 +145,11 @@ jobs:
           shot session-swap -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session-swap
           shot food-check-in-how -FlowStateTab food -FlowStatePage check-in-how
           shot body-waist-how -FlowStateTab body -FlowStatePage waist-how
+          shot today-way-back -FlowStateTab today -FlowStateHour 8 -FlowStatePage way-back
+          shot today-way-back-evening -FlowStateTab today -FlowStateHour 19 -FlowStatePage way-back
+          shot lock -FlowStateTab today -FlowStatePage lock
+          shot spreadsheet -FlowStateTab today -FlowStatePage spreadsheet
+          shot settings-privacy -FlowStateTab today -FlowStatePage settings -FlowStateScroll 640
           for tab in today train food body trends; do shot "$tab-empty" -FlowStateTab "$tab" -FlowStateEmpty YES; done
           shot lifts-empty -FlowStateTab train -FlowStateTrain lifts -FlowStateEmpty YES
           shot body-empty-end -FlowStateTab body -FlowStateEmpty YES -FlowStateScroll end
@@ -169,6 +174,8 @@ jobs:
           shot food-empty-day-large -FlowStateTab food -FlowStateHour 7 -FlowStateScroll 320
           for page in backup backup-password siri-card; do shot "$page-large" -FlowStateTab today -FlowStateHour 7 -FlowStatePage "$page"; done
           shot body-cut-large -FlowStateTab body -FlowStatePage cut
+          shot today-way-back-large -FlowStateTab today -FlowStateHour 8 -FlowStatePage way-back
+          for page in lock spreadsheet; do shot "$page-large" -FlowStateTab today -FlowStatePage "$page"; done
           shot lifts-strength-large -FlowStateTab train -FlowStateTrain lifts -FlowStatePage muscles -FlowStateScroll 640
           shot run-large-end -FlowStateTab train -FlowStatePage run -FlowStateScroll end
           shot add-large -FlowStateTab food -FlowStatePage add-breakfast

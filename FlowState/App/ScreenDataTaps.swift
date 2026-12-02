@@ -17,6 +17,34 @@ extension ScreenData {
         recentFood(now, calendar) { UsualMeal.unlogged(slot, $0, foods: $1, now: now, calendar: calendar) }
     }
 
+    /// Today's way back after a break from logging, with the usual meal from before the break.
+    func wayBack(now: Date, calendar: Calendar = .current) -> WayBack? {
+        let today = Day(now, calendar: calendar)
+        let hidden = preferences.wayBackHiddenUntil
+        return read("The food log") { context -> WayBack? in
+            let log = FoodLog(context: context, calendar: calendar)
+            let weighIns = try BodyLog(context: context, calendar: calendar).readings().map(\.day)
+            guard var back = WayBack.find(foodDays: try log.loggedDays(), weighIns: weighIns, hiddenUntil: hidden, today: today,
+                                          calendar: calendar) else { return nil }
+            if let last = back.lastFood {
+                back.meal = try usualMeal(before: last.adding(days: 1, calendar: calendar), now: now, log, calendar)
+            }
+            return back
+        } ?? nil
+    }
+
+    /// The usual meal for the time of day, or an earlier meal's, from the recent days before `day`.
+    func usualMeal(before day: Day, now: Date, calendar: Calendar = .current) -> UsualMeal? {
+        read("Foods") { try usualMeal(before: day, now: now, FoodLog(context: $0, calendar: calendar), calendar) } ?? nil
+    }
+
+    private func usualMeal(before day: Day, now: Date, _ log: FoodLog, _ calendar: Calendar) throws -> UsualMeal? {
+        let entries = try log.entries(endingOn: day.adding(days: -1, calendar: calendar), days: FoodPicker.recentDays)
+        let foods = try log.foods()
+        return WayBack.slots(at: now, calendar: calendar).lazy
+            .compactMap { UsualMeal.make(entries, foods: foods, slot: $0, today: day, calendar: calendar) }.first
+    }
+
     private func recentFood(_ now: Date, _ calendar: Calendar, _ find: ([FoodEntry], [Food]) -> UsualMeal?) -> UsualMeal? {
         read("Foods") { context -> UsualMeal? in
             let log = FoodLog(context: context, calendar: calendar)

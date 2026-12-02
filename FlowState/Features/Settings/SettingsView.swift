@@ -1,10 +1,11 @@
 import SwiftUI
 
 /// Settings, opened from Today's gear: the week and goals, units, what goes to Apple Health,
-/// the barcode lookup, vibration, the encrypted backup, shortcuts, and this install's signing and diagnostics.
+/// the barcode lookup, vibration, the Face ID lock, the encrypted backup and spreadsheet export, shortcuts,
+/// and this install's signing and diagnostics.
 struct SettingsView: View {
     private enum Sheet: String, Identifiable {
-        case goal, autoBackup, restorePassword, diagnostics
+        case goal, autoBackup, restorePassword, diagnostics, spreadsheet
         var id: String { rawValue }
     }
 
@@ -16,7 +17,8 @@ struct SettingsView: View {
     @Environment(\.openURL) private var openURL
     @State private var barcodeLookup = OpenFoodFacts.isAllowed()
     @State private var goal: Nutrients?
-    @State private var sheet: Sheet? = DemoMode.page?.hasPrefix("backup") == true ? .autoBackup : nil
+    @State private var sheet: Sheet? = DemoMode.page?.hasPrefix("backup") == true ? .autoBackup
+        : DemoMode.page == "spreadsheet" ? .spreadsheet : nil
     @State private var exporting = false
     @State private var importing = false
     @State private var restoreFile: Data?
@@ -24,6 +26,7 @@ struct SettingsView: View {
     @State private var notice: String?
     @State private var working = false
     private let profile = ProvisioningProfile.installed()
+    private let lock = AppLock.shared
 
     var body: some View {
         ScrollView {
@@ -33,6 +36,7 @@ struct SettingsView: View {
                 health
                 foodLookup
                 feel
+                privacy
                 backup
                 shortcuts
                 install
@@ -52,12 +56,14 @@ struct SettingsView: View {
                 ProbeView(probe: HealthProbe.shared, sync: sync, storeError: AppStore.error)
             } else if sheet == .autoBackup {
                 AutoBackupView(data: data)
+            } else if sheet == .spreadsheet {
+                SpreadsheetView(data: data)
             } else {
                 NavigationStack {
                     switch sheet {
                     case .goal:
                         GoalEditorView(data: data, current: goal, maintenance: nil) { self.sheet = nil }
-                    case .restorePassword, .autoBackup, .diagnostics:
+                    case .restorePassword, .autoBackup, .diagnostics, .spreadsheet:
                         RestorePasswordView(working: working, error: data.error, onCancel: cancelRestore, onRestore: restore)
                     }
                 }
@@ -173,8 +179,20 @@ struct SettingsView: View {
         }
     }
 
+    private var privacy: some View {
+        Panel("Privacy", flush: true) {
+            ToggleRow(label: "Lock with Face ID", sub: "The whole app, after 1 minute away",
+                      isOn: Binding(get: { lock.isOn }, set: { on in
+                          Task {
+                              if let failure = await lock.set(on) { data.report(failure) }
+                          }
+                      }))
+        }
+    }
+
     private var backup: some View {
-        Panel("Backup", footer: "Encrypted with your password. FlowState can't recover a forgotten one.", flush: true) {
+        Panel("Backup", footer: "The backup is encrypted with your password. A spreadsheet export is not, and can't be restored from.",
+              flush: true) {
             LinkRow(item: RowItem("Automatic backup", sub: SettingsModel.autoBackupSub(automatic), value: automatic?.place)) {
                 notice = nil
                 sheet = .autoBackup
@@ -188,6 +206,11 @@ struct SettingsView: View {
             LinkRow(item: RowItem("Restore from a backup", sub: "Replaces everything on this iPhone")) {
                 notice = nil
                 importing = true
+            }
+            Hairline()
+            LinkRow(item: RowItem("Export as spreadsheet", sub: "Food, weights, tape and sets as CSV")) {
+                notice = nil
+                sheet = .spreadsheet
             }
         }
     }

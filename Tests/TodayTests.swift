@@ -219,4 +219,53 @@ final class TodayTests: XCTestCase {
         XCTAssertEqual(LiftText.running(running, restLeft: 0, now: now), "Push day · 9 min")
         XCTAssertEqual(LiftText.running(LiftWorkout(startedAt: now), restLeft: 0, now: now), "Lift session · 1 min")
     }
+
+    // MARK: Way back
+
+    /// Food on each of the `count` days ending `last` days ago.
+    private func foodDays(_ count: Int, endingDaysAgo last: Int) -> Set<Day> {
+        Set((0..<count).map { today.adding(days: -(last + $0), calendar: calendar) })
+    }
+
+    private func wayBack(food: Set<Day> = [], weighIns: [Day] = [], hiddenUntil: Day? = nil) -> WayBack? {
+        WayBack.find(foodDays: food, weighIns: weighIns, hiddenUntil: hiddenUntil, today: today, calendar: calendar)
+    }
+
+    func testWayBackOffersFoodAfterThreeEmptyDays() {
+        XCTAssertEqual(wayBack(food: foodDays(10, endingDaysAgo: 4))?.lastFood, today.adding(days: -4, calendar: calendar))
+        XCTAssertNil(wayBack(food: foodDays(10, endingDaysAgo: 3)), "only two empty days")
+        XCTAssertNil(wayBack(food: foodDays(10, endingDaysAgo: 4).union([today])), "food logged today")
+        XCTAssertNil(wayBack(food: foodDays(6, endingDaysAgo: 4)), "a new install never sees it")
+        XCTAssertNil(wayBack())
+    }
+
+    func testWayBackOffersAWeighInAfterSevenEmptyDays() {
+        let back = wayBack(weighIns: [today.adding(days: -20, calendar: calendar), today.adding(days: -8, calendar: calendar)])
+        XCTAssertEqual(back?.lastWeighIn, today.adding(days: -8, calendar: calendar))
+        XCTAssertNil(back?.lastFood)
+        XCTAssertNil(wayBack(weighIns: [today.adding(days: -7, calendar: calendar)]))
+        // One weigh-in is enough to have logged before.
+        XCTAssertNotNil(wayBack(food: foodDays(3, endingDaysAgo: 9), weighIns: [today.adding(days: -9, calendar: calendar)]))
+    }
+
+    func testNotNowHidesTheWayBackForAWeek() {
+        let food = foodDays(10, endingDaysAgo: 5)
+        XCTAssertNil(wayBack(food: food, hiddenUntil: today.adding(days: 1, calendar: calendar)))
+        XCTAssertNotNil(wayBack(food: food, hiddenUntil: today))
+        XCTAssertEqual(WayBack.quietDays, 7)
+    }
+
+    func testWayBackSaysWhenYouLastLogged() {
+        let wednesday = Day(year: 2026, month: 12, day: 2)
+        let back = WayBack(lastFood: Day(year: 2026, month: 11, day: 27), lastWeighIn: Day(year: 2026, month: 11, day: 23))
+        XCTAssertEqual(back.when(today: wednesday, calendar: calendar, locale: us), "Last food Fri, Nov 27 · weigh-in Mon, Nov 23")
+        XCTAssertEqual(WayBack(lastFood: nil, lastWeighIn: Day(year: 2026, month: 11, day: 23)).when(today: wednesday, calendar: calendar, locale: us),
+                       "Last weigh-in Mon, Nov 23")
+    }
+
+    func testWayBackLooksForTheMealOfTheTimeOfDayFirst() {
+        XCTAssertEqual(WayBack.slots(at: TestCalendar.date(2026, 12, 2, 8), calendar: calendar), [.breakfast])
+        XCTAssertEqual(WayBack.slots(at: TestCalendar.date(2026, 12, 2, 13), calendar: calendar), [.lunch, .breakfast])
+        XCTAssertEqual(WayBack.slots(at: TestCalendar.date(2026, 12, 2, 22), calendar: calendar), [.dinner, .lunch, .breakfast])
+    }
 }

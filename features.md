@@ -25,8 +25,8 @@ Accepted scope for the first daily-use build; what is built so far is the status
   ([design.md](design.md#trends)).
 - **Settings** (Akshat's request), opened from Today: the week's first day (Monday by default),
   used by the calorie bank, Strain's week and Body's week blocks, the bank's spread, goals, sleep
-  target, weight, tape, distance and energy units, the Health write switches, barcode lookup, encrypted
-  backup and restore, signing and diagnostics ([design.md](design.md#settings)).
+  target, weight, tape, distance and energy units, the Health write switches, barcode lookup, a Face ID
+  lock, encrypted backup and restore, a spreadsheet export, signing and diagnostics ([design.md](design.md#settings)).
 
 ## Added from the mockups
 
@@ -63,6 +63,8 @@ screen.
 - **A weekly goal check-in** on Food, **swap an exercise for today** and **a note per exercise** in a
   lift session, and **waist to height** on Body ([scores.md](scores.md),
   [architecture.md](architecture.md#lifts)).
+- **A gentle way back** on Today after a break from logging, a **Face ID lock** and a **CSV export**
+  ([design.md](design.md#today), [design.md](design.md#settings)).
 
 ## Not at launch
 

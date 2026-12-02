@@ -24,8 +24,8 @@ The accepted look and how the shared screens behave. Each feature's own rules ar
 
 ## Today
 
-In order: the day control, one sentence, a yellow note when a [reminder](architecture.md#sync-and-storage)
-is due, the morning's weight, the three rings, what is next, Food, what is done, the week
+In order: the day control, one sentence, the way back after a break, a yellow note when a
+[reminder](architecture.md#sync-and-storage) is due, the morning's weight, the three rings, what is next, Food, what is done, the week
 and the Watch's values.
 
 - **The sentence** comes from fixed rules, never AI. It names the Recovery band and what is next;
@@ -50,6 +50,14 @@ Every one-tap save shows a short toast with Undo (`UndoToast`) and a vibration.
 - **Usual meal:** at breakfast, lunch and dinner times, until that meal has food, Today's Food panel offers
   the foods eaten together on 3 of the last 14 days, each at its middle amount, with its calories.
   Log food there opens on the usual foods, without the keyboard.
+- **Way back:** after 3 days with no food or 7 with no weigh-in, for someone with 7 food days or a weigh-in
+  before, a card under the sentence: "Pick up with one tap", when you last logged ("Last food Fri, Nov 27 ·
+  weigh-in Mon, Nov 23"), the usual meal from before the break for the time of day (or an earlier meal's;
+  Log food without one) and the weight saved in place. While it shows it carries the morning weight and
+  the usual meal. A logged line ticks; the card is found again each time Today opens. Not now hides it
+  for 7 days. It never mentions streaks or missed days, and a higher weight is saved like any other: logging fades in
+  most trials ([PMC6416539](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6416539/)), and weight rose before
+  1,605 Withings users stopped weighing ([JMIR 2020](https://www.jmir.org/2020/3/e15790/)).
 - **Food:** a dinner idea has a +; an empty day can copy an earlier one, which is shown before it is copied.
 - **Typed meal:** the add sheet's search field takes a whole meal; each food is a row, a question is yellow
   with chips, one button logs all. **Fridge:** + on a cooked pot logs one portion.
@@ -110,3 +118,10 @@ lists its rows. Units change only display and entry: weight as weighed, kg or lb
 (stored in inches); km or mi (metres); kcal or kJ (kcal). Calories left alone in a form keep their
 exact value. The 5 km best and 100 km month keep their names in miles; climb stays in metres. The
 signing row is green, amber at 2 days left and red at 1.
+
+- **Privacy, Lock with Face ID:** off until turned on, which asks for Face ID once. The whole app locks
+  at launch and after 1 minute away ("FlowState is locked", Unlock with Face ID, the passcode as
+  fallback); the app switcher shows the cover. Siri and the icon's long press still log.
+- **Backup, Export as spreadsheet:** a sheet lists food.csv, weights.csv, measurements.csv and sets.csv
+  with row counts and shares all 4 as "FlowState 2026-12-02.zip". Each value has a unit column, as
+  typed (tape in the unit shown); not encrypted, no photos, and never a restore path.
