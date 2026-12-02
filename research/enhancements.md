@@ -34,7 +34,7 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 | 25 | Weights from a smart scale | no typing | S | a scale that writes to Health |
 | 26 | Keep-it-off mode | the months after a cut | S–M | after a cut |
 
-Recommended first: 27, 28 and 29.
+Recommended first: 27, 28 and 29, mocked up in `mockups/goal-swap-waist.html`.
 
 ## Now: no Watch needed
 
