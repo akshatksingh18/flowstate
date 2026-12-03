@@ -1,14 +1,18 @@
 import SwiftUI
 
-/// The app's root: the five tabs on the system tab bar, and the running lift session above it.
-/// Settings and diagnostics open from Today's gear. What the app was opened to do shows its tab first.
+/// The app's root: the five tabs on the system tab bar, and the running lift or treadmill session
+/// above it. A session that starts opens full screen; hidden, it stays above the tab bar until a tap
+/// opens it again. Settings and diagnostics open from Today's gear. What the app was opened to do
+/// shows its tab first.
 struct RootView: View {
     let sync: HealthSync
     let data: ScreenData
 
     @State private var pages = TabPages(current: DemoMode.tab ?? .today)
     @State private var trainPage: TrainView.Page = DemoMode.opensLifts ? .lifts : .workouts
-    @State private var session: LiftWorkout?
+    @State private var live: LiveSession?
+    @State private var liveOpen = false
+    @State private var liveLoaded = false
 
     /// Set on every tap, also of the tab on screen.
     private var selection: Binding<AppTab> {
@@ -16,10 +20,6 @@ struct RootView: View {
             Haptics.tick()
             pages.tap(tab)
         })
-    }
-
-    private var showsSession: Bool {
-        pages.current == .train && trainPage == .lifts && pages[.train].isEmpty
     }
 
     var body: some View {
@@ -35,8 +35,12 @@ struct RootView: View {
         }
         .tint(Theme.accent)
         .tabBarMinimizeBehavior(.never)
-        .sessionAccessory(session, isShown: !showsSession, open: openLifts)
-        .task(id: data.revision) { session = data.lifts().active }
+        .sessionAccessory(live, open: { liveOpen = true })
+        .fullScreenCover(isPresented: $liveOpen) {
+            LiveSessionView(sync: sync, data: data, live: live) { liveOpen = false }
+        }
+        .task(id: data.revision) { findLive() }
+        .task(id: data.revision) { await LogReminders.schedule(data) }
         .onChange(of: LaunchRequest.shared.asked, initial: true) { openAsked() }
         .preferredColorScheme(.dark)
         .dynamicTypeSize(...TextSize.largest)
@@ -56,9 +60,19 @@ struct RootView: View {
         Task { await data.startSession(next) }
     }
 
+    /// Train's Lifts page, and the running session over it when there is one.
     private func openLifts() {
         trainPage = .lifts
         pages.open(.train)
+        if live != nil { liveOpen = true }
+    }
+
+    /// A session that wasn't running at the last look has just started, so it opens.
+    private func findLive() {
+        let now = LiveSession.current(data)
+        if let now, now.id != live?.id, liveLoaded || DemoMode.opensSession { liveOpen = true }
+        live = now
+        liveLoaded = true
     }
 
     @ViewBuilder

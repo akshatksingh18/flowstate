@@ -1,17 +1,22 @@
 import SwiftUI
 
-/// Streaks and goals, and records and milestones; opens from Today's week row.
+/// The week: last week in review, streaks and goals, rest mode, and records and milestones; opens
+/// from Today's week row.
 struct WeekView: View {
     let sync: HealthSync
     let data: ScreenData
 
     @State private var model: StreaksModel?
+    @State private var review: WeekReview?
+    @State private var toast: UndoToast?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 if let model {
+                    if let review { reviewPanel(review) }
                     streaks(model.streaks)
+                    restPanel
                     if !model.milestones.isEmpty { milestones(model.milestones) }
                 } else {
                     ProgressView().frame(maxWidth: .infinity).padding(.top, 80)
@@ -21,14 +26,58 @@ struct WeekView: View {
             .padding(.bottom, 24)
         }
         .tabPage()
-        .navigationTitle("This week")
+        .undoToast($toast)
+        .navigationTitle("Your week")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: [sync.revision, data.revision]) {
             let lifts = data.lifts()
+            let today = Day(DemoMode.now)
+            let preferences = data.preferences
+            let rest = preferences.rest(through: today)
             model = StreaksModel.make(
                 history: sync.history, foodDays: data.foodDays(), finishedLifts: lifts.finished, splitCount: lifts.splits.count,
-                today: Day(.now), weekday: data.preferences.weekday, units: data.preferences.units
+                today: today, weekday: preferences.weekday, rest: rest, units: preferences.units
             )
+            let days = 21
+            let records = data.trends(on: today, days: days)
+            let trends = TrendsModel.make(history: sync.history, readings: records.readings, eaten: records.eaten, profile: sync.profile,
+                                          today: today, days: days, sleepTarget: preferences.sleepTarget, unit: preferences.massUnit,
+                                          units: preferences.units)
+            review = WeekReview.make(trends: trends, history: sync.history, finished: lifts.finished, treadmill: data.treadmillSessions(),
+                                     splits: lifts.splits, rest: rest, today: today, weekday: preferences.weekday, units: preferences.units)
+        }
+    }
+
+    private func reviewPanel(_ review: WeekReview) -> some View {
+        RowsPanel("Last week · \(review.title)", footer: review.next, items: review.rows.map { row in
+            RowItem(row.label, sub: row.sub, value: row.value)
+        })
+    }
+
+    /// Rest or sick days: streaks pause and the days are marked, with Undo.
+    private var restPanel: some View {
+        let preferences = data.preferences
+        let since = preferences.restingSince.map { "On since \(Format.weekday($0)) · streaks paused" }
+        return Panel("Rest or sick days", footer: "Turn it on for days off training and logging. Streaks pause instead of breaking, and last week's review counts the days.") {
+            Toggle(isOn: Binding(get: { preferences.isResting }, set: setResting)) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Rest mode").font(Theme.font(16))
+                    Text(since ?? "Off").font(Theme.font(13)).foregroundStyle(Theme.text2)
+                }
+            }
+            .tint(Theme.accent)
+        }
+    }
+
+    private func setResting(_ on: Bool) {
+        let before = data.preferences
+        guard data.setPreferences({ $0.setResting(on, today: Day(DemoMode.now)) }) else {
+            Haptics.refused()
+            return
+        }
+        Haptics.saved()
+        toast = UndoToast(text: on ? "Rest mode on" : "Rest mode off") { [data] in
+            data.setPreferences { $0 = before }
         }
     }
 

@@ -62,6 +62,11 @@ enum LiftText {
         return restLeft > 0 ? "\(name) · rest \(rest(Int(restLeft.rounded(.up))))" : "\(name) · \(minutes(from: session.startedAt, to: now)) min"
     }
 
+    /// "3 exercises, 2 sets each".
+    static func shortPlan(_ short: LiftPlan.Short, of split: LiftSplit) -> String {
+        "\(count(short.kept, "exercise", "exercises")), \(count(short.setsEach, "set", "sets")) each"
+    }
+
     /// "2:30".
     static func rest(_ seconds: Int) -> String {
         let total = max(0, seconds)
@@ -142,13 +147,21 @@ enum LiftText {
 
     /// "9 / ~8", sets this week beside a usual week's; "9" with no usual.
     static func muscleSets(_ row: MuscleWeek.Row, locale: Locale = .current) -> String {
-        let sets = half(row.sets, locale: locale)
-        return row.usual.map { "\(sets) / ~\(half($0, locale: locale))" } ?? sets
+        half(row.sets, locale: locale)
     }
 
-    /// "6.5", "6".
+    /// "usual 5½", under the muscle's name; nil before a usual week.
+    static func muscleUsual(_ row: MuscleWeek.Row, locale: Locale = .current) -> String? {
+        row.usual.map { "usual \(half($0, locale: locale))" }
+    }
+
+    /// "6½", "½", "6": a helper muscle counts half a set.
     static func half(_ value: Double, locale: Locale = .current) -> String {
-        value.formatted(.number.precision(.fractionLength(0...1)).locale(locale))
+        let whole = value.rounded(.down)
+        guard abs(value - whole - 0.5) < 0.01 else {
+            return value.formatted(.number.precision(.fractionLength(0...1)).locale(locale))
+        }
+        return whole == 0 ? "½" : "\(Format.number(whole, locale: locale))½"
     }
 
     /// What stands under the muscle bars.

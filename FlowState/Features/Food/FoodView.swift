@@ -1,8 +1,8 @@
 import Charts
 import SwiftUI
 
-/// The Food tab: one day's diary against the goal, the ways to add food, the week's calorie
-/// bank and the calories burned. Each meal's + adds food to it, its ••• copies an earlier day's, saves,
+/// The Food tab: one day's diary against the goal, the ways to add food and the calories burned,
+/// then under This week the calorie bank and the goal check-in. Each meal's + adds food to it, its ••• copies an earlier day's, saves,
 /// edits or deletes it, and tapping a logged line edits that line. Cooked dishes with portions left show
 /// above the meals. An empty day offers an earlier one to copy, and what one tap logged can be undone.
 struct FoodView: View {
@@ -195,8 +195,6 @@ struct FoodView: View {
             mealPanel(model.meals[index])
         }
 
-        if let bank = model.bank { self.bank(bank) }
-
         if let dinner = model.dinner {
             Panel("Protein left for dinner") {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -217,12 +215,18 @@ struct FoodView: View {
             }
         }
 
+        CaloriesBurnedPanel(model: model, units: units).id("burned")
+
+        // The week's parts after the day's: the bank and the goal check-in.
+        if model.bank != nil || diary?.checkIn != nil {
+            Text("This week").font(Theme.font(22, weight: .bold)).padding(.top, 8).accessibilityAddTraits(.isHeader)
+        }
+        if let bank = model.bank { self.bank(bank) }
+
         if let checkIn = diary?.checkIn, let mass = diary?.mass {
             CheckInPanel(words: CheckInWords.make(checkIn, mass: mass, units: units), how: CheckInWords.how(checkIn, mass: mass, units: units),
                          use: { useCheckIn(checkIn) }, dismiss: { data.dismiss(checkIn) })
         }
-
-        CaloriesBurnedPanel(model: model, units: units).id("burned")
 
         HowLink(how: .food(spread: diary?.spread ?? .even))
     }

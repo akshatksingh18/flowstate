@@ -76,6 +76,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         }
         ProbeLog.markFirstLaunch()
         RestAlerts.shared.install()
+        LogReminders.registerCategories()
         if let container = AppStore.container {
             HealthSync.shared.start(container: container)
             HealthWriteBack.shared.start(container: container)

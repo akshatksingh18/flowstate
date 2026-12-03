@@ -168,6 +168,9 @@ struct TodayView: View {
     private func content(_ model: TodayModel) -> some View {
         if model.isToday && (HealthProbe.shared.isUnasked || DemoMode.isEmpty) { connectHealth }
         sentence(model.sentence)
+        if model.isToday, data.preferences.isResting {
+            linkRow("Rest mode is on", sub: "Streaks are paused. Turn it off on your week.", symbol: "bed.double")
+        }
         if model.isToday, let back {
             WayBackCard(back: back, weight: backWeight, units: units, loggedFood: backFood, savedWeight: backReading,
                         logMeal: { log($0, fromCard: true) }, addFood: { addingFood = true },
@@ -186,6 +189,9 @@ struct TodayView: View {
         food(model)
         if !model.done.isEmpty { done(model) }
         if !model.leadsWithNext, let next = model.next { nextPanel(next) }
+        if model.isToday, WeekReview.isOnToday(model.day, weekday: data.preferences.weekday) {
+            linkRow("Last week in review", sub: "Scores, training, food and weight beside the week before", symbol: "calendar")
+        }
         if let week = model.week { weekRow(week) }
         watch(model)
     }
@@ -229,7 +235,9 @@ struct TodayView: View {
     }
 
     private func scores(_ model: TodayModel) -> some View {
-        Panel(footer: model.isToday ? "How ready your body is, how hard it has worked and how well you slept. Tap one to see why." : nil) {
+        // The rings explain themselves while a score is still learning; after that, How this works does.
+        Panel(footer: model.isToday && model.scores.contains { !$0.isReady }
+              ? "How ready your body is, how hard it has worked and how well you slept. Tap one to see why." : nil) {
             HStack(alignment: .top, spacing: 8) {
                 ForEach(model.scores, id: \.kind) { score in
                     NavigationLink(value: score.kind) {
@@ -392,6 +400,24 @@ struct TodayView: View {
         RowsPanel(model.isToday ? "Done today" : "Done", items: model.done.map { row in
             RowItem(row.label, sub: row.sub, value: row.value, unit: row.unit)
         })
+    }
+
+    /// A row that opens the week page.
+    private func linkRow(_ title: String, sub: String, symbol: String) -> some View {
+        NavigationLink(value: Page.week) {
+            Panel(flush: true) {
+                HStack(spacing: 12) {
+                    Image(systemName: symbol).font(Theme.font(17)).foregroundStyle(Theme.accent).accessibilityHidden(true)
+                    RowView(item: RowItem(
+                        title, sub: sub,
+                        viz: AnyView(Image(systemName: "chevron.right").font(Theme.font(13, weight: .semibold)).foregroundStyle(Theme.text2))
+                    ))
+                }
+                .contentShape(Rectangle())
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Opens your week")
     }
 
     private func weekRow(_ text: String) -> some View {

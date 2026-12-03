@@ -202,6 +202,8 @@ struct LiftWorkout: StoredValue {
     var skipped: [UUID]
     /// The strength workout saved to Apple Health for this session, if one was.
     var healthWorkoutID: UUID?
+    /// A short session's sets for each exercise (`LiftPlan.short`); nil follows the split.
+    var setsEach: Int?
 
     var date: Date { startedAt }
     var isActive: Bool { endedAt == nil }
@@ -235,10 +237,24 @@ struct LiftWorkout: StoredValue {
         self.skipped = skipped
     }
 
-    /// A new active workout from a split, with every exercise ready to log.
-    init(split: LiftSplit, startedAt: Date) {
+    /// A new active workout from a split, with every exercise ready to log; with `minutes`, a short
+    /// one: the first exercises at fewer sets, the rest skipped for today.
+    init(split: LiftSplit, startedAt: Date, minutes: Int? = nil) {
         self.init(startedAt: startedAt, splitID: split.id, splitName: split.name)
+        if let minutes, let short = LiftPlan.short(split, minutes: minutes) {
+            setsEach = short.setsEach
+            skipped = short.skipped
+        }
         sync(with: split)
+    }
+
+    /// The split as this workout follows it: a short session's sets capped.
+    func plan(_ split: LiftSplit?) -> LiftSplit? {
+        guard var split, let setsEach else { return split }
+        for index in split.exercises.indices {
+            split.exercises[index].targetSets = min(split.exercises[index].sets, setsEach)
+        }
+        return split
     }
 
     // MARK: Active workout

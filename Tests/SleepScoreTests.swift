@@ -73,4 +73,12 @@ final class SleepScoreTests: XCTestCase {
         XCTAssertEqual(SleepScore.points(20, 40, full: 10, zero: 70), 10)
         XCTAssertEqual(SleepScore.points(20, 90, full: 10, zero: 70), 0)
     }
+
+    func testTheSleepPageSaysWhyTheNeedIsOverTheTarget() {
+        let catchUp = SleepScore.Need(target: 8 * 3_600, debt: 4.8 * 3_600, naps: 0, need: 9.2 * 3_600)
+        XCTAssertEqual(SleepModel.needWhy(catchUp), " (8h 00m target + 1h 12m to catch up)")
+        let napped = SleepScore.Need(target: 8 * 3_600, debt: 0, naps: 1_800, need: 7.5 * 3_600)
+        XCTAssertEqual(SleepModel.needWhy(napped), " (8h 00m target − 0h 30m napped)")
+        XCTAssertEqual(SleepModel.needWhy(SleepScore.Need(target: 8 * 3_600, debt: 0, naps: 0, need: 8 * 3_600)), "")
+    }
 }

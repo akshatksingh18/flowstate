@@ -103,7 +103,7 @@ struct TodayDone: Equatable {
     }
 
     /// Whether the workout and the span overlap for at least half of the shorter.
-    private static func overlapsMostly(_ start: Date, _ end: Date, _ workout: WorkoutRecord) -> Bool {
+    static func overlapsMostly(_ start: Date, _ end: Date, _ workout: WorkoutRecord) -> Bool {
         let overlap = min(end, workout.end).timeIntervalSince(max(start, workout.start))
         let shorter = min(end.timeIntervalSince(start), workout.end.timeIntervalSince(workout.start))
         return overlap > 0 && overlap >= shorter / 2

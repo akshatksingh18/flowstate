@@ -109,6 +109,9 @@ final class DemoDataTests: XCTestCase {
         let body = BodyLog(context: context, calendar: calendar)
         XCTAssertEqual(try body.readings().count, 45)
         XCTAssertEqual(try HealthWeightStore(context: context).all().map(\.source), Array(repeating: "Smart scale", count: 7))
+        // The scale weighs on the days between your own weigh-ins, never the same day.
+        let own = Set(try body.readings().map(\.day))
+        XCTAssertTrue(try HealthWeightStore(context: context).all().allSatisfy { !own.contains(Day($0.measuredAt, calendar: calendar)) })
         XCTAssertEqual(try body.measurements().count, 3)
         XCTAssertEqual(try body.phases().first?.phase, .cut)
 

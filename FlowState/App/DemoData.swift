@@ -28,6 +28,11 @@ enum DemoMode {
         isOn && UserDefaults.standard.string(forKey: "FlowStateTrain")?.lowercased() == "lifts"
     }
 
+    /// Whether the demo opens on a running session, full screen, as starting one does.
+    static var opensSession: Bool {
+        opensLifts && ["session", "session-typing", "session-swap", "treadmill"].contains(page ?? "")
+    }
+
     /// Whether `-FlowStateEmpty YES` asks for a store with nothing in it.
     static var isEmpty: Bool {
         isOn && UserDefaults.standard.bool(forKey: "FlowStateEmpty")
@@ -244,7 +249,7 @@ enum DemoData {
             try body.logWeight((kilograms * 10).rounded() / 10, .kg, at: day.start(calendar: calendar).addingTimeInterval(7 * 3_600))
         }
         // A smart scale's weights in Apple Health on the days between, the last two weeks.
-        try HealthWeightStore(context: context).replace(with: stride(from: 13, through: 1, by: -2).map { back in
+        try HealthWeightStore(context: context).replace(with: stride(from: 14, through: 2, by: -2).map { back in
             let day = today.adding(days: -back, calendar: calendar)
             let kilograms = 78.2 + Double(back) * fall + 0.35 * sin(Double(back) * 1.3)
             return HealthWeight(id: UUID(), measuredAt: day.start(calendar: calendar).addingTimeInterval(6.75 * 3_600),
@@ -430,4 +435,24 @@ enum DemoData {
         ("Chopped tomatoes", .gram, Nutrients(energy: 22, protein: 1.2, carbs: 3.6, fat: 0.1, fiber: 0.9)),
         ("Olive oil", .gram, Nutrients(energy: 884, protein: 0, carbs: 0, fat: 100, fiber: 0)),
     ]
+}
+
+extension DemoData {
+    /// A year of synthetic Watch readings for the Fitness page: cardio fitness about weekly, rising
+    /// from 42 to about 44.5, and heart-rate recovery after about three workouts a week.
+    static func fitness(now: Date) -> FitnessReader.Readings {
+        let day = 86_400.0
+        let vo2 = stride(from: 364, through: 2, by: -7).map { back -> FitnessPoint in
+            let progress = 1 - Double(back) / 364
+            return FitnessPoint(date: now.addingTimeInterval(-Double(back) * day),
+                                value: ((42 + 2.5 * progress + 0.4 * sin(Double(back) / 9)) * 10).rounded() / 10)
+        }
+        let recovery = stride(from: 360, through: 1, by: -2).compactMap { back -> FitnessPoint? in
+            guard back % 7 != 0 else { return nil }
+            let progress = 1 - Double(back) / 360
+            return FitnessPoint(date: now.addingTimeInterval(-Double(back) * day + 18 * 3_600),
+                                value: (23 + 4 * progress + 2.5 * sin(Double(back) * 1.7)).rounded())
+        }
+        return FitnessReader.Readings(vo2Max: vo2, recovery: recovery)
+    }
 }

@@ -33,16 +33,16 @@ struct StreaksModel: Equatable {
 
     static func make(
         history inputs: [DailyInputs], foodDays: Set<Day>, finishedLifts: [LiftWorkout], splitCount: Int,
-        today: Day, weekday: Int, units: Units = Units(), calendar: Calendar = .current, locale: Locale = .current
+        today: Day, weekday: Int, rest: Set<Day> = [], units: Units = Units(), calendar: Calendar = .current, locale: Locale = .current
     ) -> StreaksModel {
         let past = inputs.filter { $0.day <= today }
         let history = ScoreHistory(past, calendar: calendar)
         let weekStart = today.weekStart(weekday: weekday, calendar: calendar)
-        let food = run(foodDays, today: today, calendar: calendar)
+        let food = run(foodDays, today: today, rest: rest, calendar: calendar)
 
-        let streaks = [
+        var streaks = [
             foodStreak(food),
-            bedtimeStreak(past, history: history, today: today, calendar: calendar),
+            bedtimeStreak(past, history: history, today: today, rest: rest, calendar: calendar),
             liftStreak(finishedLifts, splitCount: splitCount, weekStart: weekStart, today: today, calendar: calendar),
         ]
         let milestones = [
@@ -53,27 +53,34 @@ struct StreaksModel: Equatable {
             greenWeek(history: history, weekStart: weekStart, today: today, calendar: calendar),
             monthRuns(past, today: today),
         ].compactMap { $0 }
+        if rest.contains(today) {
+            streaks = streaks.map { Streak(label: $0.label, sub: "\($0.sub) · paused for rest", value: $0.value, fraction: $0.fraction) }
+        }
         return StreaksModel(streaks: streaks, milestones: milestones)
     }
 
     // MARK: Runs of days
 
     /// The current run of consecutive days, counted back from today when today is in the set
-    /// and from yesterday otherwise (today isn't over), and the longest run up to today.
-    static func run(_ days: Set<Day>, today: Day, calendar: Calendar) -> (current: Int, best: Int) {
-        var day = days.contains(today) ? today : today.adding(days: -1, calendar: calendar)
+    /// and from yesterday otherwise (today isn't over), and the longest run up to today. A rest day
+    /// neither counts nor breaks a run.
+    static func run(_ days: Set<Day>, today: Day, rest: Set<Day> = [], calendar: Calendar) -> (current: Int, best: Int) {
+        var day = days.contains(today) || rest.contains(today) ? today : today.adding(days: -1, calendar: calendar)
         var current = 0
-        while days.contains(day) {
-            current += 1
+        while days.contains(day) || rest.contains(day) {
+            if days.contains(day) { current += 1 }
             day = day.adding(days: -1, calendar: calendar)
         }
         var best = 0
         var length = 0
         var previous: Day?
-        for day in days.filter({ $0 <= today }).sorted() {
+        for day in days.union(rest).filter({ $0 <= today }).sorted() {
             let follows = previous.map { $0.adding(days: 1, calendar: calendar) == day } ?? false
-            length = follows ? length + 1 : 1
-            best = max(best, length)
+            if !follows { length = 0 }
+            if days.contains(day) {
+                length += 1
+                best = max(best, length)
+            }
             previous = day
         }
         return (current, best)
@@ -107,13 +114,13 @@ struct StreaksModel: Equatable {
         return (nights, judged)
     }
 
-    static func bedtimeStreak(_ inputs: [DailyInputs], history: ScoreHistory, today: Day, calendar: Calendar) -> Streak {
+    static func bedtimeStreak(_ inputs: [DailyInputs], history: ScoreHistory, today: Day, rest: Set<Day> = [], calendar: Calendar) -> Streak {
         let label = "Bedtime within \(Int(bedtimeMinutes)) min of usual"
         let onTime = onTimeNights(inputs, history: history, calendar: calendar)
         guard onTime.judged > 0 else {
             return Streak(label: label, sub: "Needs \(SleepScore.minimumConsistencyNights) earlier nights first", value: "—", fraction: 0)
         }
-        let current = run(onTime.nights, today: today, calendar: calendar).current
+        let current = run(onTime.nights, today: today, rest: rest, calendar: calendar).current
         let sub = current == 1 ? "1 night in a row" : "\(current) nights in a row"
         return Streak(label: label, sub: sub, value: "\(current)", fraction: Double(current) / Double(bedtimeWeek))
     }

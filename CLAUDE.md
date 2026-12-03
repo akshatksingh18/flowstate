@@ -11,13 +11,11 @@ lift log, body tracking, Health write-back); 0.4.0 (build 4) the accepted Recove
 and maintenance formulas; 0.5.0 (build 5) the first screens in the accepted design (Today,
 Recovery, Strain, Sleep, the dock); 0.6.0 (build 6) Workouts on the Train tab; 0.7.0 (build 7)
 the Food page and weekly calorie bank; 0.8.0 (build 8) the add-food flows and the lift log;
-0.9.0 (build 9) Body and Progress, and Trends; 0.10.0 (build 10) Settings, which opens
-from Today's gear and holds the backup export and restore; 0.11.0 (build 11) Today's streaks,
-records and milestones; 0.11.1 (build 12) page ends clear of the dock; 0.12.0 (build 13) Today's
-calorie line; 0.12.1 (build 14) Sleep's stage timeline; 0.12.2
-(build 15) room for the last date on charts; 0.13.0 (build 16) distance and energy units; 0.13.1 (build 17)
-Diagnostics keeps Health answers; 0.14.0 (build 18) food logged into each
-meal, plainer wording, friendlier empty pages, vibrations; builds 19 to 23 Connect
+0.9.0 (build 9) Body and Progress, and Trends; 0.10.0 (build 10) Settings, opened
+from Today's gear, with backup export and restore; 0.11.0 (build 11) Today's streaks,
+records and milestones; 0.11.1 to 0.12.2 (builds 12 to 15) dock clearance, Today's calorie
+line, Sleep's stage timeline, chart room; 0.13.x (builds 16, 17) distance and energy units, kept
+Health answers; 0.14.0 (build 18) food logged into each meal, plainer wording, friendlier empty pages, vibrations; builds 19 to 23 Connect
 Apple Health on Today, plainer words, a first Health sync that resumes, VoiceOver names; 0.15.0 (build 24) one-tap food adding, copied meals, the lift
 session's number bar, plates and rest strip; 0.16.0 (build 25) Today in one sentence with any day
 open, charts with your usual range, colour roles and Apple's tab bar; 0.17.0 (build 26) Workouts by
@@ -29,8 +27,10 @@ sentence, recipes and the fridge; 0.22.0 (build 34) a weekly goal check-in, swap
 today, exercise notes and waist to height; 0.23.0 (build 35) a gentle way back on Today, a Face ID
 lock and a spreadsheet export; 0.24.0 (build 36) drop sets, supersets, 90 s rest for small lifts,
 meals to fill in, USDA foods and a label scan; 0.25.0 (build 37) Energy v2 calories burned, treadmill
-sessions and lift calories; 0.26.0 (build 38) weights from a smart scale. Build 16 is installed (Impactor,
-HealthKit). The phase 1 gate waits on the Watch (todo.md).
+sessions and lift calories; 0.26.0 (build 38) weights from a smart scale;
+0.27.0 (build 39) a session full screen, short sessions, reminders that log, a week review,
+rest mode, Fitness. Build 16 is installed
+(Impactor, HealthKit). The phase 1 gate waits on the Watch (todo.md).
 
 ## Files
 

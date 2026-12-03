@@ -1,0 +1,53 @@
+import XCTest
+@testable import FlowState
+
+final class FitnessTests: XCTestCase {
+    private let calendar = TestCalendar.utc
+    private let locale = Locale(identifier: "en_US")
+    private let now = TestCalendar.date(2026, 11, 29, 12)
+
+    private func point(_ daysAgo: Double, _ value: Double) -> FitnessPoint {
+        FitnessPoint(date: now.addingTimeInterval(-daysAgo * 86_400), value: value)
+    }
+
+    func testTheChangeIsTheLineThroughTheReadingsOverTheirSpan() throws {
+        let rising = [point(80, 42), point(50, 42.6), point(20, 43.2), point(1, 43.58)]
+        XCTAssertEqual(try XCTUnwrap(Fitness.change(rising, now: now)), 1.58, accuracy: 0.001)
+        // Too few readings, or too short a span, says nothing.
+        XCTAssertNil(Fitness.change([point(80, 42), point(1, 44)], now: now))
+        XCTAssertNil(Fitness.change([point(20, 42), point(10, 43), point(1, 44)], now: now))
+        // Readings older than the trend's span are left out.
+        XCTAssertNil(Fitness.change([point(200, 30), point(150, 35), point(1, 44)], now: now))
+        XCTAssertEqual(Fitness.usual([point(60, 20), point(30, 24), point(2, 11)], now: now), 20)
+    }
+
+    func testTheCardsSayTheTrendInWords() {
+        let model = FitnessModel.make(
+            FitnessReader.Readings(vo2Max: [point(80, 42), point(50, 42.6), point(20, 43.2), point(1, 43.58)],
+                                   recovery: [point(60, 20), point(30, 24), point(2, 11)]),
+            now: now, calendar: calendar, locale: locale
+        )
+        XCTAssertEqual(model.vo2Max.headline, "Cardio fitness up 1.6 over 3 months")
+        XCTAssertEqual(model.recovery.headline, "Falls 11 bpm in the minute after a workout")
+        XCTAssertTrue(model.recovery.detail.contains("usual 20 bpm over 3 months"), model.recovery.detail)
+        XCTAssertTrue(model.recovery.detail.contains("12 or less is slow"), model.recovery.detail)
+        XCTAssertEqual(model.summary, model.vo2Max.headline)
+
+        let steady = FitnessModel.make(FitnessReader.Readings(vo2Max: [point(80, 42), point(40, 42.2), point(1, 42)]),
+                                       now: now, calendar: calendar, locale: locale)
+        XCTAssertEqual(steady.vo2Max.headline, "Cardio fitness steady over 3 months")
+        XCTAssertEqual(steady.recovery.headline, "No heart-rate recovery yet")
+
+        let none = FitnessModel.make(FitnessReader.Readings(), now: now, calendar: calendar, locale: locale)
+        XCTAssertEqual(none.vo2Max.headline, "No cardio fitness yet")
+        XCTAssertNil(none.summary)
+    }
+
+    func testTheDemoYearRises() throws {
+        let readings = DemoData.fitness(now: now)
+        XCTAssertGreaterThan(readings.vo2Max.count, 40)
+        XCTAssertGreaterThan(readings.recovery.count, 100)
+        XCTAssertEqual(readings.vo2Max.map(\.date), readings.vo2Max.map(\.date).sorted())
+        XCTAssertGreaterThan(try XCTUnwrap(Fitness.change(readings.vo2Max, now: now)), Fitness.steadyVO2)
+    }
+}

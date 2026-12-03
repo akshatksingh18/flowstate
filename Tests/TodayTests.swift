@@ -69,12 +69,14 @@ final class TodayTests: XCTestCase {
         facts.recovery = recovery(.green)
         facts.done = ["Push day"]
         facts.strain = 11.2
-        facts.food = "640 kcal and 52 g protein left"
         let sentence = TodaySentence.today(facts, hour: 20)
-        XCTAssertEqual(sentence.title, "Good training day. 640 kcal and 52 g protein left.")
+        XCTAssertEqual(sentence.title, "Good training day.")
         XCTAssertEqual(sentence.detail?.hasPrefix("Push day is done. Strain 11"), true)
         facts.recovery = recovery(.red, [(.sleepingHeartRate, -0.6)])
         XCTAssertEqual(TodaySentence.today(facts, hour: 20).detail, "Your sleeping heart rate is above your usual, the main reason.")
+        // Without training the evening reads as the morning; food left stays in the Food panel.
+        facts.done = []
+        XCTAssertEqual(TodaySentence.today(facts, hour: 20).title, "\(ScoreSummary.bandTitle(.red)).")
     }
 
     func testWithoutAScoreItSaysWhatIsMissing() {

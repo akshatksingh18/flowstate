@@ -328,4 +328,27 @@ final class LiftPlanTests: XCTestCase {
         // Paired: 3 × 40 + 3 × (40 + 90) = 510 s.
         XCTAssertEqual(LiftPlan.minutes(split("Arms", exercises: [raise, pushdown])), 9)
     }
+
+    func testAShortSessionKeepsTheFirstExercisesAtTwoSets() throws {
+        let names = ["Squat", "Bench press", "Row", "Press", "Deadlift"]
+        let push = split("Full", exercises: names.map {
+            LiftSplit.Exercise(name: $0, loadMode: .platesPerSide, targetSets: 3, restSeconds: 150)
+        })
+        XCTAssertEqual(LiftPlan.minutes(push), 48)
+        XCTAssertNil(LiftPlan.short(push, minutes: 60))
+        let thirty = try XCTUnwrap(LiftPlan.short(push, minutes: 30))
+        XCTAssertEqual(thirty.setsEach, 2)
+        XCTAssertEqual(thirty.kept, 4)
+        XCTAssertEqual(thirty.skipped, [push.exercises[4].id])
+        XCTAssertEqual(LiftPlan.short(push, minutes: 20)?.kept, 3)
+        XCTAssertEqual(LiftText.shortPlan(thirty, of: push), "4 exercises, 2 sets each")
+
+        // The session skips the rest for today, and plans two sets of each kept exercise.
+        let workout = LiftWorkout(split: push, startedAt: Date(timeIntervalSince1970: 0), minutes: 30)
+        XCTAssertEqual(workout.exercises.map(\.name), Array(names.prefix(4)))
+        XCTAssertEqual(workout.setsEach, 2)
+        let plan = workout.plan(push)
+        XCTAssertEqual(workout.exercises.map { LiftPlan.plannedSets($0, in: plan, last: nil) }, [2, 2, 2, 2])
+        XCTAssertEqual(LiftWorkout(split: push, startedAt: Date(timeIntervalSince1970: 0)).exercises.count, 5)
+    }
 }

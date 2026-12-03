@@ -1,40 +1,37 @@
 import Foundation
 
-/// A day's eaten calories, goal, calories burned so far, where today ends and Apple's burn on one line: what it marks,
-/// where the labels go and the sentence below.
+/// A day's food on one plain bar, eaten against the goal at its end, with calories burned so far and
+/// by midnight in words below it and one sentence on the gap. Apple's own burn stays on Food's
+/// Calories you burn panel. Pure.
 struct FuelLine: Equatable {
-    enum Kind: Equatable { case eaten, goal, estimate, projection, apple }
-
-    struct Mark: Equatable {
-        let kind: Kind
-        let value: Double
-        let label: String
-    }
-
     let eaten: Double
-    /// Eaten and the goal, lowest first, labelled above the line.
-    let above: [Mark]
-    /// The estimate, where today ends and Apple's burn, one label row each, below the line.
-    let below: [Mark]
-    /// kcal at the line's right end.
+    let goal: Double?
+    /// kcal at the bar's right end: the goal, or what was eaten when that is more.
     let scale: Double
+    /// "Eaten 1,422 of 2,700 kcal".
+    let eatenText: String
+    /// "Burned 1,980 so far · about 2,850 by midnight"; nil without an estimate.
+    let burned: String?
     let note: String
-    /// The unit the labels and note read in; the marks' values stay kcal.
+    /// The unit the words read in; the values stay kcal.
     let unit: String
 
+    var isOver: Bool { goal.map { eaten > $0 } ?? false }
+
     /// nil without a goal or an estimate to set the food against.
-    static func make(_ food: FoodToday, isToday: Bool = true, units: Units = Units()) -> FuelLine? {
+    static func make(_ food: FoodToday, isToday: Bool = true, units: Units = Units(), locale: Locale = .current) -> FuelLine? {
         let eaten = food.eaten.energy ?? 0
         let goal = food.goal?.energy
         guard goal != nil || food.maintenance != nil else { return nil }
-        func mark(_ kind: Kind, _ name: String, _ value: Double?) -> Mark? {
-            value.map { Mark(kind: kind, value: $0, label: "\(name) \(units.energyText($0))") }
+        func text(_ kilocalories: Double) -> String { units.energyText(kilocalories, locale: locale) }
+        let eatenText = goal.map { "Eaten \(text(eaten)) of \(text($0)) \(units.energyName)" }
+            ?? "Eaten \(text(eaten)) \(units.energyName)"
+        let burned = food.maintenance.map { burned in
+            guard isToday else { return "Burned \(text(burned)) \(units.energyName)" }
+            let midnight = food.byMidnight.map { " · about \(text($0)) by midnight" } ?? ""
+            return "Burned \(text(burned)) so far\(midnight)"
         }
-        let above = [mark(.eaten, "Eaten", eaten), mark(.goal, "Goal", goal)].compactMap { $0 }.sorted { $0.value < $1.value }
-        let below = [mark(.estimate, "Burned", food.maintenance), isToday ? mark(.projection, "By midnight", food.byMidnight) : nil,
-                     mark(.apple, "Burned, says Apple", food.appleEnergy)].compactMap { $0 }
-        let highest = (above + below).map(\.value).max() ?? 0
-        return FuelLine(eaten: eaten, above: above, below: below, scale: max(1, highest * 1.03),
+        return FuelLine(eaten: eaten, goal: goal, scale: max(1, goal ?? food.maintenance ?? 0, eaten), eatenText: eatenText, burned: burned,
                         note: note(eaten: eaten, goal: isToday ? goal : nil, estimate: food.maintenance, isToday: isToday, units: units),
                         unit: units.energyName)
     }
@@ -49,17 +46,5 @@ struct FuelLine: Equatable {
         let gap = (estimate - value).rounded()
         if gap == 0 { return "\(subject) what \(burned)." }
         return "\(subject) \(units.energyText(abs(gap))) \(units.energyName) \(gap > 0 ? "less" : "more") than \(burned)."
-    }
-
-    /// Left edges for one or two labels centred on their marks, kept inside `total` and `gap` apart.
-    static func positions(_ centers: [Double], widths: [Double], total: Double, gap: Double = 8) -> [Double] {
-        var edges = zip(centers, widths).map { center, width in min(max(0, center - width / 2), max(0, total - width)) }
-        guard edges.count == 2 else { return edges }
-        let overlap = edges[0] + widths[0] + gap - edges[1]
-        guard overlap > 0 else { return edges }
-        let moved = min(overlap, edges[0])
-        edges[0] -= moved
-        edges[1] = min(edges[1] + overlap - moved, max(0, total - widths[1]))
-        return edges
     }
 }

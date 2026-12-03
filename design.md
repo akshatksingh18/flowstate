@@ -13,34 +13,45 @@ The accepted look and how the shared screens behave. Each feature's own rules ar
 - **Panels:** 26 pt continuous corners, a hairline edge and a faint top light.
 - **Colour mesh background:** soft emerald and periwinkle washes, Akshat's pick and the one
   exception to the no-gradient rule; everything else is flat.
-- **Type:** SF Pro for text; SF Mono with tabular figures for numbers and page titles.
+- **Type:** SF Pro for text and page titles; SF Mono with tabular figures for numbers only.
 - **Text size:** text follows the phone's setting up to about twice the standard size (`TextSize`).
   Rows stack at accessibility sizes; tables and rows of rings stop growing earlier. Rings, chart labels and
   page titles keep their size.
-- **Tab bar:** Apple's, always expanded: Today · Train (a Workouts/Lifts switch) · Food · Body ·
-  Trends. A tap always shows a tab's main page. A running lift session sits above it with its rest
-  or minutes, except on its own page; that needs iOS 26.1 (`isEnabled`), before it the session is
-  only on Train.
+- **Tab bar:** Apple's, always expanded: Today · Train (titled Train, a Workouts/Lifts switch) · Food ·
+  Body · Trends. A tap always shows a tab's main page.
+- **A running session** (lift or treadmill) opens full screen over the tabs when it starts, its name as
+  the title; the chevron hides it and it keeps running above the tab bar with its rest or minutes
+  (iOS 26.1, `isEnabled`; before it, Lifts' Now row). That bar, Today's Next and the Now row open it
+  again; its summary shows over it, then it closes.
 
 ## Today
 
 In order: the day control, one sentence, the way back after a break, a yellow note when a
-[reminder](architecture.md#sync-and-storage) is due, the morning's weight, the three rings, what is next, Food, what is done, the week
+[reminder](architecture.md#sync-and-storage) is due, Rest mode is on, Last week in review (the week's
+first 2 days), the morning's weight, the three rings, what is next, Food, what is done, the week
 and the Watch's values.
 
 - **The sentence** comes from fixed rules, never AI. It names the Recovery band and what is next;
   a low score names its largest negative input, a medium one only when that input took at least
-  0.15 off the composite. From 17:00 it looks back: training done, then food left.
+  0.15 off the composite. From 17:00 it looks back on training done. Food left is the Food panel's
+  headline, never the sentence's.
 - **Next** is the split's next workout until it was trained today or the week's sessions are done;
   Start session opens it on Train. It leads until training is done or evening begins.
 - **Done** lists finished lifts, treadmill sessions and Health workouts, logged ones with their calories.
   A strength workout over at least half of a lift session, or any workout over half a treadmill
   session, is that session, not a second row.
-- **Food** is one panel: what is left of the goal, eaten against burned so far and by midnight on one
-  line, the week's bank.
-- **The week** row opens streaks (food days, bedtime within 30 min of usual, lift sessions against
+- **The rings:** an empty one shows —; a learning one its days so far ("3/14 nights"). Their footer
+  explains them only while one is learning.
+- **Food** is one panel: what is left of the goal; one bar of eaten against the goal (yellow when over,
+  "Eaten 1,450 of 2,300 kcal"), then burned in words ("Burned 1,620 so far · about 2,650 by midnight");
+  the week's bank.
+- **The week** row opens Your week: last week's review (Recovery, sleep, Strain and steps a day on
+  average, training, food days, the 7-day weight and rest days, each beside the week before, then
+  the sessions the split plans; for reading, no verdict), Rest mode, then streaks (food days, bedtime within 30 min of usual, lift sessions against
   the split) and milestone rings (longest run, lift record, nights tracked, 100 km run-and-walk
   month, green week, runs this month).
+- **Rest mode** (for rest or illness): on from today until turned off, with Undo. Its days neither count
+  in a streak nor break it, and Today says it is on.
 - **Your usual** under a Watch value is the usual range below.
 
 ## One tap
@@ -64,7 +75,10 @@ Every one-tap save shows a short toast with Undo (`UndoToast`) and a vibration.
   1,605 Withings users stopped weighing ([JMIR 2020](https://www.jmir.org/2020/3/e15790/)).
 - **Food:** a dinner idea has a +; an empty day can copy an earlier one, which is shown before it is copied.
 - **Typed meal:** the add sheet's search field takes a whole meal; each food is a row, a question is yellow
-  with chips, one button logs all. **Fridge:** + on a cooked pot logs one portion.
+  with chips, one button logs all.
+- **The fridge** on the Food page: each pot cooked in the last 4 days with portions left, counted from
+  what was logged since. + logs one portion, Someone ate one takes one off unlogged, Finished ends the
+  pot; its name opens the portions, the recipe and Cook it again.
 - **Next set:** a lift session's next set is a large block: load and reps, −1 and +1, one Log button and
   Log and drop; the page scrolls to it after each set. A superset's pair is marked and alternates.
 - **Icon's long press:** Log usual meal, Log weight, Start (or Continue) the next session, Scan food. iOS keeps
@@ -98,8 +112,15 @@ is next, waiting scores and the week.
 ## Workouts
 
 The last seven days come first (a symbol per day, the total, how it compares with your usual week),
-then the workouts by week with each week's total. A workout's heart-rate zones are five numbered
+then the workouts by week with each week's total; a treadmill session is a row that opens its summary,
+unless a Watch workout covers it. Then Fitness: cardio fitness (VO2 max) and heart-rate recovery, each a
+headline on its 3-month trend (the line through the readings; under 0.5 or 2 bpm is steady), its latest
+reading and a year's chart, read from Health when the page opens. A workout's heart-rate zones are five numbered
 rows, a word and a bar each, cool to warm (`Theme.zones`): Easy, Steady, Brisk, Hard, All-out.
+
+## Food
+
+Meals, protein left for dinner and calories burned, then This week: the bank and the goal check-in.
 
 ## Calories burned
 
@@ -133,6 +154,11 @@ lists its rows. Units change only display and entry: weight as weighed, kg or lb
 exact value. The 5 km best and 100 km month keep their names in miles; climb stays in metres. The
 signing row is green, amber at 2 days left and red at 1.
 
+- **Reminders:** Usual meals and Morning weigh-in, off until turned on (which asks for notifications).
+  Each comes 45 min after its usual time (the middle of each day's first time over 14 days, from 3 days),
+  only while not logged, today and tomorrow, set again after each change. A meal's Log it logs its usual
+  meal and Something else opens the add sheet; the weigh-in takes a typed number. Both need the phone
+  unlocked.
 - **Privacy, Lock with Face ID:** off until turned on, which asks for Face ID once. The whole app locks
   at launch and after 1 minute away ("FlowState is locked", Unlock with Face ID, the passcode as
   fallback); the app switcher shows the cover. Siri and the icon's long press still log.

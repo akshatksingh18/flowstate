@@ -36,6 +36,7 @@ struct SettingsView: View {
                 health
                 foodLookup
                 feel
+                reminders
                 privacy
                 backup
                 shortcuts
@@ -177,6 +178,27 @@ struct SettingsView: View {
         Panel("This app", flush: true) {
             ToggleRow(label: "Vibration", sub: "A tap when something saves or a rest ends", isOn: $haptics)
         }
+    }
+
+    /// Reminders that log, off until turned on; turning one on asks for notifications.
+    private var reminders: some View {
+        let preferences = data.preferences
+        return Panel("Reminders", footer: "Each comes only when the thing isn't logged yet, a while after your usual time.", flush: true) {
+            ToggleRow(label: "Usual meals", sub: "Log breakfast, lunch or dinner from the notification",
+                      isOn: reminderBinding(\.mealReminders, on: preferences.remindsMeals))
+            Hairline()
+            ToggleRow(label: "Morning weigh-in", sub: "Type your weight into the notification",
+                      isOn: reminderBinding(\.weightReminder, on: preferences.remindsWeight))
+        }
+    }
+
+    private func reminderBinding(_ field: WritableKeyPath<Preferences, Bool?>, on: Bool) -> Binding<Bool> {
+        Binding(get: { on }, set: { value in
+            guard data.setPreferences({ $0[keyPath: field] = value }) else { return }
+            Task {
+                if value, let failure = await LogReminders.allow(data) { data.report(failure) } else { await LogReminders.schedule(data) }
+            }
+        })
     }
 
     private var privacy: some View {

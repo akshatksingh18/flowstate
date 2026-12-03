@@ -236,8 +236,9 @@ final class ScreenData {
     }
 
     @discardableResult
-    func startLift(_ split: LiftSplit?) -> Bool {
-        write("Starting the session") { _ = try LiftLog(context: $0).start(split: split) }
+    /// Starts a session; with `minutes`, a short one of the split (`LiftPlan.short`).
+    func startLift(_ split: LiftSplit?, minutes: Int? = nil) -> Bool {
+        write("Starting the session") { _ = try LiftLog(context: $0).start(split: split, minutes: minutes) }
     }
 
     /// Applies one change to the stored copy of a session (the screen's may be a reload behind)

@@ -151,6 +151,29 @@ final class WorkoutTests: XCTestCase {
         XCTAssertNil(model.paceTrend)
     }
 
+    func testATreadmillSessionIsARowUnlessAWorkoutCoversIt() {
+        let profile = Profile(birthday: Day(year: 1996, month: 6, day: 1), sex: .male)
+        let begin = today.start(calendar: calendar).addingTimeInterval(7 * 3_600)
+        var walk = TreadmillSession.start(at: begin)
+        walk.endedAt = begin.addingTimeInterval(1_800)
+        let tuesday = Day(year: 2026, month: 11, day: 24)
+        let covered = tuesday.start(calendar: calendar).addingTimeInterval(7 * 3_600)
+        var watched = TreadmillSession.start(at: covered)
+        watched.endedAt = covered.addingTimeInterval(1_800)
+        let indoor = WorkoutRecord(activity: WorkoutRecord.walking, start: covered.addingTimeInterval(60),
+                                   end: covered.addingTimeInterval(1_790), activeEnergy: nil, fromWatch: true)
+        let running = TreadmillSession.start(at: .now)
+        let inputs = [storedDay(tuesday, workouts: [indoor])]
+        let model = WorkoutsModel.make(history: inputs, profile: profile, today: today, weekday: 2,
+                                       treadmill: [walk, watched, running], calendar: calendar, locale: Locale(identifier: "en_US"))
+        let rows = model.weeks.first?.items ?? []
+        XCTAssertEqual(rows.map(\.name), ["Treadmill walk", "Walk"])
+        XCTAssertEqual(rows.first?.treadmill, walk.id)
+        XCTAssertNil(rows.last?.treadmill)
+        XCTAssertEqual(model.weeks.first?.total.hasPrefix("2 workouts"), true)
+        XCTAssertEqual(model.recent?.headline, "2 workouts in the last 7 days")
+    }
+
     func testEffortRanksTheNewestRun() throws {
         let fast = series([300, 300, 300, 300, 300]), slow = series([330, 330, 330, 330, 330])
         let newest = runRecord(seconds: 1_650, metres: 5_000), older = runRecord(-86_400, seconds: 1_500, metres: 5_000)

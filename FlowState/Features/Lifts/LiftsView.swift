@@ -7,12 +7,14 @@ enum LiftRoute: Hashable {
     case exercise(split: UUID, exercise: UUID)
 }
 
-/// Train's Lifts page. Between sessions: the next workout of the split, a treadmill session, sets
-/// per muscle, strength, the week and recent sessions. During one: the session itself
-/// (`LiftSessionView` or `TreadmillView`).
+/// Train's Lifts page: the next workout of the split (or a short version of it), a treadmill session,
+/// sets per muscle, strength, the week and recent sessions. A running session opens full screen
+/// (`LiveSessionView`); while one runs, the page starts with a row that opens it again.
 struct LiftsView: View {
     let sync: HealthSync
     let data: ScreenData
+
+    @Environment(\.openLifts) private var openLifts
 
     @State private var lifts = ScreenData.Lifts.empty
     @State private var loaded = false
@@ -23,15 +25,10 @@ struct LiftsView: View {
 
     var body: some View {
         Group {
-            if loaded, let active = lifts.active {
-                LiftSessionView(data: data, workout: active, lifts: lifts) { summary = $0 }
-                    .dynamicTypeSize(...TextSize.largestInTables)
-            } else if loaded, let walk = treadmill.last(where: \.isActive) {
-                TreadmillView(data: data, session: walk) { treadmillSummary = $0 }
-            } else {
                 ScrollViewReader { proxy in
                     List {
                         if loaded {
+                            running
                             between
                         } else {
                             ProgressView().frame(maxWidth: .infinity).listRowBackground(Color.clear)
@@ -62,7 +59,6 @@ struct LiftsView: View {
                         }
                     }
                 }
-            }
         }
         .listStyle(.insetGrouped)
         .listGutter()
@@ -94,10 +90,50 @@ struct LiftsView: View {
 
     // MARK: Between sessions
 
+    /// The running session, which opens full screen again.
+    @ViewBuilder
+    private var running: some View {
+        let walk = treadmill.last(where: \.isActive)
+        if lifts.active != nil || walk != nil {
+            Section {
+                Button(action: openLifts) {
+                    HStack(spacing: 12) {
+                        Image(systemName: lifts.active == nil ? "figure.walk.treadmill" : "dumbbell")
+                            .foregroundStyle(Theme.accent).accessibilityHidden(true)
+                        TimelineView(.everyMinute) { context in
+                            RowView(item: RowItem(runningTitle(walk), sub: runningLine(walk, now: context.date)))
+                        }
+                        Text("Continue").font(Theme.font(15, weight: .semibold)).foregroundStyle(Theme.accent)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            } header: {
+                Text("Now")
+            }
+            .listRowBackground(Theme.surface)
+        }
+    }
+
+    private func runningTitle(_ walk: TreadmillSession?) -> String {
+        if let active = lifts.active { return name(active) }
+        return walk.map { Treadmill.title($0.mode()) } ?? ""
+    }
+
+    private func runningLine(_ walk: TreadmillSession?, now: Date) -> String {
+        if let active = lifts.active {
+            return "\(LiftText.minutes(from: active.startedAt, to: now)) min · \(LiftText.count(active.setCount, "set", "sets")) so far"
+        }
+        return walk.map { "\(LiftText.minutes(from: $0.startedAt, to: now)) min so far" } ?? ""
+    }
+
     @ViewBuilder
     private var between: some View {
         let now = Date.now
-        if let next = LiftPlan.next(lifts.splits, finished: lifts.finished) {
+        let isRunning = lifts.active != nil || treadmill.contains(where: \.isActive)
+        if isRunning {
+            EmptyView()
+        } else if let next = LiftPlan.next(lifts.splits, finished: lifts.finished) {
             Section {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(next.name).font(Theme.font(20, weight: .semibold))
@@ -111,10 +147,14 @@ struct LiftsView: View {
                 .buttonStyle(.borderedProminent)
                 .tint(Theme.accent)
                 .foregroundStyle(Color.black)
+                shortMenu(next)
             } header: {
                 Text("Next session")
             } footer: {
-                Text("Comes after the last workout you did in your split.").foregroundStyle(Theme.text2)
+                Text(LiftPlan.minutes(next) > LiftPlan.shortChoices.min() ?? 0
+                     ? "Comes after the last workout you did in your split. Short on time keeps the first exercises at fewer sets; the rest isn't counted as missed."
+                     : "Comes after the last workout you did in your split.")
+                    .foregroundStyle(Theme.text2)
             }
             .listRowBackground(Theme.surface)
             Section {
@@ -147,6 +187,27 @@ struct LiftsView: View {
         week(now: now)
         recent(now: now)
         recentTreadmill(now: now)
+    }
+
+    /// 20, 30 or 40 minutes of the next workout, each shorter than the whole.
+    @ViewBuilder
+    private func shortMenu(_ split: LiftSplit) -> some View {
+        let choices = LiftPlan.shortChoices.compactMap { minutes in LiftPlan.short(split, minutes: minutes).map { (minutes, $0) } }
+        if !choices.isEmpty {
+            Menu {
+                ForEach(choices.indices, id: \.self) { index in
+                    let minutes = choices[index].0
+                    Button { start(split, minutes: minutes) } label: {
+                        Text("\(minutes) min: \(LiftText.shortPlan(choices[index].1, of: split))")
+                    }
+                }
+            } label: {
+                Label("Short on time", systemImage: "clock")
+                    .font(Theme.font(15, weight: .semibold))
+                    .frame(maxWidth: .infinity)
+            }
+            .padding(.vertical, 2)
+        }
     }
 
     private var treadmillButton: some View {
@@ -249,17 +310,17 @@ struct LiftsView: View {
         workout.splitName ?? "Session"
     }
 
-    private func start(_ split: LiftSplit?) {
-        Task { await data.startSession(split) }
+    private func start(_ split: LiftSplit?, minutes: Int? = nil) {
+        Task { await data.startSession(split, minutes: minutes) }
     }
 }
 
 extension ScreenData {
     /// Starts a session, asking first for the rest alert's permission; false when it couldn't start.
     @discardableResult
-    func startSession(_ split: LiftSplit?) async -> Bool {
+    func startSession(_ split: LiftSplit?, minutes: Int? = nil) async -> Bool {
         if let message = await RestAlerts.shared.requestPermission() { report(message) }
-        return startLift(split)
+        return startLift(split, minutes: minutes)
     }
 }
 

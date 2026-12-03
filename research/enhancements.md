@@ -11,41 +11,30 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 
 | # | Item | Why | Effort | Needs |
 |---|---|---|---|---|
-| 7 | Fitness page: VO2max, heart-rate recovery | read permission already asked, never shown | M | Watch |
 | 8 | Sleep regularity index | predicts mortality better than duration | S–M | Watch |
 | 9 | Intensity minutes against the WHO target | one number that says enough or not | S | Watch |
 | 10 | Run-spike warning | the load rule with large-sample evidence | S | Watch |
 | 11 | Vitals out of range | early sign of illness or overload | S | Watch, 14 nights |
 | 12 | Daily tags with honest effects | alcohol, caffeine, late meal, sick | M | Watch for effects |
-| 13 | Weekly review; sick or rest mode | ties the app together; a streak shouldn't punish rest | M | partly Now |
 | 14 | Time in daylight; mood | readable from Health, cheap | S | Watch |
 | 15 | iOS 27: Apple's RMSSD and zones | may replace our own beat-to-beat work | M | iOS 27, Xcode 27 |
 | 16 | Widgets, Live Activity rest timer | daily convenience | M–L | signing probe |
-| 22 | Short session | a busy day becomes 25 minutes, not a miss | S–M | Now |
 | 23 | Week plan, runs sent to the Watch | one answer to "what today?" | L | partly Watch |
-| 24 | Reminders that log | log from the notification itself | S–M | Now |
 | 26 | Keep-it-off mode | the months after a cut | S–M | after a cut |
 
-Recommended next: 22 and 24, both without the Watch. Items 4 and 5 (drop sets, supersets, small-lift
-rest; a meal to fill in, USDA foods, label scan), 25 (smart scale weights; a day's first reading counts)
+Recommended next: 8 and 9 once the Watch is back; 26 after a cut. Items 4 and 5 (drop sets, supersets, small-lift
+rest; a meal to fill in, USDA foods, label scan), 7, 13, 22 and 24 (Fitness page, weekly review and rest
+mode, short session, reminders that log), 25 (smart scale weights; a day's first reading counts)
 and 27–31 (goal check-in, swap and notes, waist to height, a gentle way back, Face ID lock and CSV
 export) are built ([features.md](../features.md)).
 
 ## Now: no Watch needed
-
-**22. Short session.** Pick 20, 30 or 40 minutes: first exercises, fewer sets, the rest not marked missed. A
-third of the volume kept strength and size for 16 weeks in younger adults
-([PubMed 21131862](https://pubmed.ncbi.nlm.nih.gov/21131862/)).
 
 **23. Week plan.** Days for lifts and runs; a missed day moves, without a word. WorkoutKit puts up to 15
 planned workouts in the Watch's Workout app with permission
 ([WWDC23](https://developer.apple.com/videos/play/wwdc2023/10016/)); free signing untested. Plans of
 when and where had a small effect on activity, 0.31
 ([10.1080/17437199.2011.560095](https://doi.org/10.1080/17437199.2011.560095)).
-
-**24. Reminders that log.** A notification button runs without opening the app, and one kind takes typed text
-([Apple](https://developer.apple.com/documentation/usernotifications/declaring-your-actionable-notification-types)).
-Off by default.
 
 **26. Keep-it-off.** A calm zone around the result, a word at 1.4 kg above, act at 2.3 kg, as in a 314-person
 trial (search summary only). A UK trial of weighing support alone found no benefit, so promise nothing.
@@ -56,13 +45,6 @@ find it in My foods ([Apple](https://developer.apple.com/documentation/appintent
 free signing untested; reading earlier food from Health that other apps wrote, worth it only if any exists.
 
 ## With the Watch
-
-**7. Fitness page.** Each extra MET of fitness: 11–17% lower mortality
-([10.1136/bjsports-2023-107849](https://doi.org/10.1136/bjsports-2023-107849)). Slow against fast
-heart-rate recovery: hazard ratio 1.68
-([10.1161/JAHA.117.005505](https://doi.org/10.1161/JAHA.117.005505)). Show the trend, not the level:
-Watch VO2max reads 6 mL/kg/min low with 13.3% error
-([10.1371/journal.pone.0323741](https://doi.org/10.1371/journal.pone.0323741)).
 
 **8. Sleep regularity.** The upper four fifths: 20–48% lower mortality, a stronger link than
 duration, n=60,977 ([10.1093/sleep/zsad253](https://doi.org/10.1093/sleep/zsad253)). It would join
@@ -96,11 +78,6 @@ REM ([10.1016/j.smrv.2024.102030](https://doi.org/10.1016/j.smrv.2024.102030)); 
 ≥4 h before sleep had no effect in 4 million nights
 ([10.1038/s41467-025-58271-x](https://doi.org/10.1038/s41467-025-58271-x)). Bedtime-to-HRV pairs
 stay out.
-
-**13. Weekly review and rest mode.** One page a week: scores, training, food, weight, next week. For
-reading, not weight loss: tailored feedback added none in a 502-person trial
-([10.2196/38243](https://doi.org/10.2196/38243)).
-Rest mode pauses streaks and labels the days, as Gentler Streak does.
 
 **14. Daylight, mood.** `timeInDaylight` and `HKStateOfMind`. Brightest days: hazard ratio down to
 0.66; brightest nights: up to 1.34; n=88,905, observational

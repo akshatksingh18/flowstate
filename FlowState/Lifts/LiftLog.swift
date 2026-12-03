@@ -33,9 +33,9 @@ struct LiftLog {
     }
 
     @discardableResult
-    func start(split: LiftSplit? = nil, at date: Date = .now) throws -> LiftWorkout {
+    func start(split: LiftSplit? = nil, minutes: Int? = nil, at date: Date = .now) throws -> LiftWorkout {
         guard try active() == nil else { throw Failure.workoutAlreadyActive }
-        let workout = split.map { LiftWorkout(split: $0, startedAt: date) } ?? LiftWorkout(startedAt: date)
+        let workout = split.map { LiftWorkout(split: $0, startedAt: date, minutes: minutes) } ?? LiftWorkout(startedAt: date)
         try workouts.save(workout)
         return workout
     }

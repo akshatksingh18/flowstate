@@ -18,7 +18,7 @@ struct ScoreSummary: Equatable {
         switch reason {
         case .calibrating(let what, let have, let need):
             ScoreSummary(kind: kind, isReady: false, fraction: need > 0 ? Double(have) / Double(need) : 0,
-                         text: "\(have)/\(need)", unit: unit(what), sub: what, tone: .muted)
+                         text: have > 0 ? "\(have)/\(need)" : "—", unit: have > 0 ? unit(what) : "", sub: what, tone: .muted)
         case .missing:
             ScoreSummary(kind: kind, isReady: false, fraction: 0, text: "—", unit: "", sub: reason.text, tone: .muted)
         }

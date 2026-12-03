@@ -1,10 +1,12 @@
 import Charts
 import SwiftUI
 
-/// Train's Workouts page: the last seven days, the workouts by week, bests and the pace trend.
+/// Train's Workouts page: the last seven days, the workouts by week (treadmill sessions among them,
+/// opening their summary), cardio fitness, bests and the pace trend.
 struct WorkoutsView: View {
     private struct Reload: Equatable {
         let revision: Int
+        let writes: Int
         let weekday: Int
         let units: Units
     }
@@ -15,6 +17,8 @@ struct WorkoutsView: View {
     @State private var model: WorkoutsModel?
     @State private var effort: WorkoutsModel.Effort?
     @State private var effortError: String?
+    @State private var treadmill: [TreadmillSession] = []
+    @State private var treadmillSummary: TreadmillSession?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
@@ -24,9 +28,10 @@ struct WorkoutsView: View {
                 ProgressView().frame(maxWidth: .infinity).padding(.top, 80)
             }
         }
-        .task(id: Reload(revision: sync.revision, weekday: data.preferences.weekday, units: units)) {
+        .task(id: Reload(revision: sync.revision, writes: data.revision, weekday: data.preferences.weekday, units: units)) {
+            treadmill = data.treadmillSessions()
             let model = WorkoutsModel.make(history: sync.history, profile: sync.profile, today: Day(.now),
-                                           weekday: data.preferences.weekday, units: units)
+                                           weekday: data.preferences.weekday, units: units, treadmill: treadmill)
             self.model = model
             do {
                 let series = try await DemoMode.isOn ? model.effortRuns.map { ($0, DemoData.detail($0).distance) }
@@ -36,6 +41,10 @@ struct WorkoutsView: View {
             } catch {
                 effortError = "Run distances couldn't be read from Health: \(error.localizedDescription)"
             }
+        }
+        .sheet(item: $treadmillSummary) { walk in
+            TreadmillSummaryView(data: data, session: walk,
+                                 workouts: sync.history.first { $0.day == Day(walk.startedAt) }?.workouts ?? [])
         }
     }
 
@@ -52,6 +61,7 @@ struct WorkoutsView: View {
         }
         if let recent = model.recent { recentPanel(recent) }
         ForEach(model.weeks, id: \.title) { week in list(week) }
+        fitnessRow
         bests(model)
         if let trend = model.paceTrend { paceTrend(trend) }
         if let effortError { Text(effortError).font(.caption).foregroundStyle(Theme.red) }
@@ -85,19 +95,43 @@ struct WorkoutsView: View {
         Panel(week.title, trailing: week.total, flush: true) {
             ForEach(week.items.indices, id: \.self) { index in
                 let item = week.items[index]
-                NavigationLink(value: item.ref) {
-                    HStack(spacing: 12) {
-                        WorkoutSymbol(activity: item.ref.activity)
-                        RowView(item: RowItem(item.name, sub: item.sub, value: item.strain.map { Format.number($0, digits: 1) } ?? "—",
-                                              unit: "strain"))
-                        Image(systemName: "chevron.right").font(Theme.font(12, weight: .semibold)).foregroundStyle(Theme.text2)
-                    }
-                    .contentShape(Rectangle())
+                if let id = item.treadmill {
+                    Button { treadmillSummary = treadmill.first { $0.id == id } } label: { row(item) }
+                        .buttonStyle(.plain)
+                } else {
+                    NavigationLink(value: item.ref) { row(item) }
+                        .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
                 if index < week.items.count - 1 { Rectangle().fill(Theme.line).frame(height: 1) }
             }
         }
+    }
+
+    /// Cardio fitness and heart-rate recovery, on their own page.
+    private var fitnessRow: some View {
+        NavigationLink(value: TrainView.Route.fitness) {
+            Panel(flush: true) {
+                HStack(spacing: 12) {
+                    Image(systemName: "heart.text.square").font(Theme.font(18)).foregroundStyle(Theme.heart).accessibilityHidden(true)
+                    RowView(item: RowItem(
+                        "Fitness", sub: "Cardio fitness and heart-rate recovery from your Watch",
+                        viz: AnyView(Image(systemName: "chevron.right").font(Theme.font(13, weight: .semibold)).foregroundStyle(Theme.text2))
+                    ))
+                }
+                .contentShape(Rectangle())
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func row(_ item: WorkoutsModel.Item) -> some View {
+        HStack(spacing: 12) {
+            WorkoutSymbol(activity: item.ref.activity)
+            RowView(item: RowItem(item.name, sub: item.sub, value: item.strain.map { Format.number($0, digits: 1) } ?? "—",
+                                  unit: item.treadmill == nil || item.strain != nil ? "strain" : nil))
+            Image(systemName: "chevron.right").font(Theme.font(12, weight: .semibold)).foregroundStyle(Theme.text2)
+        }
+        .contentShape(Rectangle())
     }
 
     @ViewBuilder

@@ -190,25 +190,27 @@ final class FoodModelTests: XCTestCase {
         XCTAssertEqual(fuel.note, "Your goal is 761 kJ less than you've burned so far.")
     }
 
-    func testFuelLineMarksAndNote() throws {
+    func testFuelLineIsEatenAgainstTheGoalWithTheBurnInWords() throws {
+        let us = Locale(identifier: "en_US")
         let food = FoodToday(eaten: Nutrients(energy: 1_441), entryCount: 3, goal: Nutrients(energy: 2_300), maintenance: 2_482,
                              bank: nil, appleEnergy: 2_615)
-        let line = try XCTUnwrap(FuelLine.make(food))
-        XCTAssertEqual(line.above.map(\.kind), [.eaten, .goal])
-        XCTAssertEqual(line.below.map(\.kind), [.estimate, .apple])
-        XCTAssertEqual(line.scale, 2_615 * 1.03, accuracy: 0.001)
+        let line = try XCTUnwrap(FuelLine.make(food, locale: us))
+        XCTAssertEqual(line.scale, 2_300)
+        XCTAssertFalse(line.isOver)
+        XCTAssertEqual(line.eatenText, "Eaten 1,441 of 2,300 kcal")
+        XCTAssertEqual(line.burned, "Burned 2,482 so far")
         XCTAssertEqual(line.note, "Your goal is 182 kcal less than you've burned so far.")
 
         let over = try XCTUnwrap(FuelLine.make(FoodToday(eaten: Nutrients(energy: 2_600), entryCount: 4, goal: Nutrients(energy: 2_300),
-                                                         maintenance: 2_482, bank: nil)))
-        XCTAssertEqual(over.above.map(\.kind), [.goal, .eaten])
-        XCTAssertEqual(over.below.map(\.kind), [.estimate])
+                                                         maintenance: 2_482, bank: nil), locale: us))
+        XCTAssertTrue(over.isOver)
+        XCTAssertEqual(over.scale, 2_600)
+        XCTAssertEqual(over.note, "You've eaten 118 kcal more than you've burned so far.")
 
         var tonight = food
         tonight.byMidnight = 2_950
-        XCTAssertEqual(try XCTUnwrap(FuelLine.make(tonight)).below.map(\.kind), [.estimate, .projection, .apple])
-        XCTAssertEqual(try XCTUnwrap(FuelLine.make(tonight, isToday: false)).below.map(\.kind), [.estimate, .apple])
-        XCTAssertEqual(over.note, "You've eaten 118 kcal more than you've burned so far.")
+        XCTAssertEqual(try XCTUnwrap(FuelLine.make(tonight, locale: us)).burned, "Burned 2,482 so far · about 2,950 by midnight")
+        XCTAssertEqual(try XCTUnwrap(FuelLine.make(tonight, isToday: false, locale: us)).burned, "Burned 2,482 kcal")
     }
 
     func testFuelLineWithPartsMissing() throws {
@@ -220,16 +222,6 @@ final class FoodModelTests: XCTestCase {
         let goalOnly = try XCTUnwrap(FuelLine.make(FoodToday(eaten: Nutrients(), entryCount: 0, goal: Nutrients(energy: 500),
                                                              maintenance: nil, bank: nil)))
         XCTAssertEqual(goalOnly.eaten, 0)
-        XCTAssertTrue(goalOnly.below.isEmpty)
-    }
-
-    func testFuelLineLabelsStayInsideAndApart() {
-        XCTAssertEqual(FuelLine.positions([50], widths: [20], total: 100), [40])
-        XCTAssertEqual(FuelLine.positions([0], widths: [20], total: 100), [0])
-        XCTAssertEqual(FuelLine.positions([100], widths: [20], total: 100), [80])
-        XCTAssertEqual(FuelLine.positions([20, 70], widths: [20, 20], total: 100), [10, 60])
-        // Overlapping: the left one moves first, the right one takes what's left.
-        XCTAssertEqual(FuelLine.positions([88, 95], widths: [20, 20], total: 100), [52, 80])
-        XCTAssertEqual(FuelLine.positions([2, 8], widths: [20, 20], total: 100), [0, 28])
+        XCTAssertNil(goalOnly.burned)
     }
 }

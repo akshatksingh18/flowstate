@@ -1,13 +1,24 @@
 import Foundation
 
 /// Everything the Workouts page shows from the stored history: the last seven days, the workouts
-/// week by week, record-based bests and the pace-at-heart-rate trend.
+/// week by week, record-based bests and the pace-at-heart-rate trend. A finished treadmill session
+/// that no Health workout covers for half its time is a row of its own, as on Today.
 struct WorkoutsModel: Equatable {
     struct Item: Equatable {
         let ref: WorkoutRef
         let name: String
         let sub: String
         let strain: Double?
+        /// The treadmill session the row is; nil for a Health workout.
+        var treadmill: UUID?
+    }
+
+    /// One row's workout before it is worded.
+    private struct Entry {
+        let day: Day
+        let record: WorkoutRecord
+        let strain: Double?
+        let treadmill: TreadmillSession?
     }
 
     struct Week: Equatable {
@@ -52,37 +63,64 @@ struct WorkoutsModel: Equatable {
 
     static func make(
         history inputs: [DailyInputs], profile: Profile, today: Day, weekday: Int, units: Units = Units(),
-        calendar: Calendar = .current, locale: Locale = .current
+        treadmill: [TreadmillSession] = [], calendar: Calendar = .current, locale: Locale = .current
     ) -> WorkoutsModel {
         let history = ScoreHistory(inputs, calendar: calendar)
         let weekStart = today.weekStart(weekday: weekday, calendar: calendar)
         let days = inputs.filter { $0.day <= today && !$0.workouts.isEmpty }.sorted { $0.day > $1.day }
+        let extra = treadmillRecords(treadmill, inputs: inputs, today: today, calendar: calendar)
 
-        let grouped = Dictionary(grouping: days) { $0.day.weekStart(weekday: weekday, calendar: calendar) }
+        var entries: [Entry] = days.flatMap { inputs -> [Entry] in
+            let strain = Strain.compute(inputs.day, history: history, profile: profile).value
+            return inputs.workouts.map { record in
+                Entry(day: inputs.day, record: record, strain: strain?.workouts.first { $0.record == record }?.strain, treadmill: nil)
+            }
+        }
+        entries += extra.map { Entry(day: $0.day, record: $0.record, strain: nil, treadmill: $0.session) }
+        let grouped = Dictionary(grouping: entries) { $0.day.weekStart(weekday: weekday, calendar: calendar) }
         var weeks: [Week] = []
         var earlier = 0
         for start in grouped.keys.sorted(by: >) where earlier < earlierLimit {
-            let weekDays = grouped[start] ?? []
-            let items = weekDays.flatMap { inputs -> [Item] in
-                let strain = Strain.compute(inputs.day, history: history, profile: profile).value
-                return inputs.workouts.reversed().map { record in
-                    item(record, day: inputs.day, today: today, strain: strain?.workouts.first { $0.record == record }?.strain,
-                         units: units, calendar: calendar, locale: locale)
+            let weekEntries = (grouped[start] ?? []).sorted { $0.record.start > $1.record.start }
+            let items = weekEntries.map { entry in
+                var row = item(entry.record, day: entry.day, today: today, strain: entry.strain, units: units, calendar: calendar, locale: locale)
+                if let session = entry.treadmill {
+                    row = Item(ref: row.ref, name: Treadmill.title(session.mode()), sub: row.sub, strain: nil, treadmill: session.id)
                 }
+                return row
             }
             if start < weekStart { earlier += items.count }
             weeks.append(Week(title: title(start, thisWeek: weekStart, calendar: calendar, locale: locale),
-                              total: total(weekDays.flatMap(\.workouts), units: units, locale: locale), items: items))
+                              total: total(weekEntries.map(\.record), units: units, locale: locale), items: items))
         }
 
         let runs = days.flatMap { day in day.workouts.filter { $0.activity == WorkoutRecord.running }.map { (day.day, $0) } }
+        let extraByDay = Dictionary(grouping: extra, by: \.day).mapValues { $0.map(\.record) }
         return WorkoutsModel(
-            recent: days.isEmpty ? nil : RecentWorkouts.make(inputs, today: today, units: units, calendar: calendar, locale: locale),
+            recent: entries.isEmpty ? nil
+                : RecentWorkouts.make(inputs, extra: extraByDay, today: today, units: units, calendar: calendar, locale: locale),
             weeks: weeks,
             bests: bests(runs, today: today),
             paceTrend: paceTrend(inputs, today: today, history: history, profile: profile, weekday: weekday, calendar: calendar),
             effortRuns: runs.map { $0.1 }.filter { ($0.distance ?? 0) >= effortMetres }
         )
+    }
+
+    /// Finished treadmill sessions up to today that no Health workout of their day covers for half
+    /// their time, as workout records (walk, run or stair climbing).
+    static func treadmillRecords(_ sessions: [TreadmillSession], inputs: [DailyInputs], today: Day,
+                                 calendar: Calendar) -> [(day: Day, record: WorkoutRecord, session: TreadmillSession)] {
+        let health = Dictionary(inputs.map { ($0.day, $0.workouts) }, uniquingKeysWith: { first, _ in first })
+        return sessions.compactMap { session in
+            guard let end = session.endedAt else { return nil }
+            let day = Day(session.startedAt, calendar: calendar)
+            guard day <= today,
+                  !(health[day] ?? []).contains(where: { TodayDone.overlapsMostly(session.startedAt, end, $0) }) else { return nil }
+            let metres = Treadmill.metres(session, now: end)
+            let record = WorkoutRecord(activity: Treadmill.activity(session.mode(now: end)), start: session.startedAt, end: end,
+                                       activeEnergy: nil, fromWatch: false, distance: metres > 0 ? metres : nil)
+            return (day, record, session)
+        }
     }
 
     static func item(_ record: WorkoutRecord, day: Day, today: Day, strain: Double?, units: Units, calendar: Calendar,

@@ -25,7 +25,7 @@ Accepted scope for the first daily-use build; what is built so far is the status
   ([design.md](design.md#trends)).
 - **Settings** (Akshat's request), opened from Today: the week's first day (Monday by default),
   used by the calorie bank, Strain's week and Body's week blocks, the bank's spread, goals, sleep
-  target, weight, tape, distance and energy units, the Health write switches, barcode lookup, a Face ID
+  target, weight, tape, distance and energy units, the Health write switches, barcode lookup, reminders that log, a Face ID
   lock, encrypted backup and restore, a spreadsheet export, signing and diagnostics ([design.md](design.md#settings)).
 
 ## Added from the mockups
@@ -33,8 +33,8 @@ Accepted scope for the first daily-use build; what is built so far is the status
 Accepted with the design ([design.md](design.md#look)); each is built with its
 screen.
 
-- **Today:** one sentence on how you are and what is next, for today or any earlier day; eaten, goal,
-  calories burned so far and by midnight (and Apple's burn) on one line; the week's streaks and goals as bars
+- **Today:** one sentence on how you are and what is next, for today or any earlier day; eaten against
+  the goal, with calories burned so far and by midnight in words; the week's streaks and goals as bars
   (food logged, bedtime, lift sessions); records and milestones as rings (bests, distance and night
   goals) ([design.md](design.md#today)).
 - **Strain:** this week's summed load against the 4-week weekly mean.
@@ -72,6 +72,10 @@ screen.
   ([design.md](design.md#today), [design.md](design.md#settings)).
 - **Lifts:** drop sets, supersets and shorter rest for small lifts; **Food:** a meal to fill in, offline
   USDA foods and a nutrition label scan ([architecture.md](architecture.md#food)).
+- **Ease of use (0.27):** a running session full screen, a 20, 30 or 40 min short session, reminders
+  that log a usual meal or a typed weight from the notification, last week in review, rest mode that
+  pauses streaks, treadmill sessions among Workouts, and a Fitness page with cardio fitness and
+  heart-rate recovery trends ([design.md](design.md#look), [design.md](design.md#workouts)).
 
 ## Not at launch
 

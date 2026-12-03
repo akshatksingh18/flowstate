@@ -59,4 +59,12 @@ final class RestAlerts: NSObject, UNUserNotificationCenterDelegate {
         -> UNNotificationPresentationOptions {
         [.banner, .sound]
     }
+
+    /// An answer to a reminder that logs goes to `LogReminders`.
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        let action = response.actionIdentifier
+        let identifier = response.notification.request.identifier
+        let text = (response as? UNTextInputNotificationResponse)?.userText
+        await LogReminders.handle(action: action, identifier: identifier, text: text)
+    }
 }

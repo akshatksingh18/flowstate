@@ -115,6 +115,14 @@ extension HowItWorks {
         ])
     }
 
+    static func fitness(locale: Locale = .current) -> HowItWorks {
+        HowItWorks(title: "How Fitness works", parts: [
+            Part(title: "Cardio fitness", text: "Apple's VO2 max estimate, from outdoor walks, runs and hikes. Its level can read about 6 low for any one person, so the page shows how it moves over \(Fitness.trendDays) days: the straight line through the readings. Under \(Format.number(Fitness.steadyVO2, digits: 1, locale: locale)) either way reads as steady. Higher fitness goes with longer life in large studies."),
+            Part(title: "Heart-rate recovery", text: "How far your heart rate falls in the minute after a workout, measured by the Watch. Faster is fitter. \(Format.number(Fitness.slowRecovery, locale: locale)) bpm or less is the slow band studies link with higher risk; one slow reading after an easy workout means little."),
+            Part(title: "Not a test", text: "Both come from the Watch during everyday workouts, not a lab. Read the trend, not a single number."),
+        ])
+    }
+
     /// `ranges` is each zone's heart rate, easiest first.
     static func workout(zones ranges: [String], anchors: Strain.Anchors?, locale: Locale = .current) -> HowItWorks? {
         guard let anchors, ranges.count == WorkoutDetailModel.zoneNames.count else { return nil }

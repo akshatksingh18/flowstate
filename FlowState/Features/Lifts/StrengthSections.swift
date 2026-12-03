@@ -38,6 +38,7 @@ struct MuscleSection: View {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
                         Text(LiftText.muscle(row.muscle)).font(Theme.font(15))
+                        if let usual = LiftText.muscleUsual(row) { Text(usual).font(Theme.font(12)).foregroundStyle(Theme.text2) }
                         Spacer(minLength: 8)
                         Text(value).font(Theme.number(15))
                     }
@@ -45,7 +46,11 @@ struct MuscleSection: View {
                 }
             } else {
                 HStack(spacing: 10) {
-                    Text(LiftText.muscle(row.muscle)).font(Theme.font(15)).frame(width: nameWidth, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(LiftText.muscle(row.muscle)).font(Theme.font(15))
+                        if let usual = LiftText.muscleUsual(row) { Text(usual).font(Theme.font(12)).foregroundStyle(Theme.text2) }
+                    }
+                    .frame(width: nameWidth, alignment: .leading)
                     bar(row)
                     Text(value).font(Theme.number(15)).frame(minWidth: valueWidth, alignment: .trailing)
                 }

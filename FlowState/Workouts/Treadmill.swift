@@ -146,6 +146,15 @@ enum Treadmill {
         session.spans(until: now).map { $0.segment.mode == .stairs ? 0 : ($0.segment.speed ?? 0) * $0.interval.duration }.reduce(0, +)
     }
 
+    /// The `HKWorkoutActivityType` a mode is listed as: walking, running or stair climbing.
+    static func activity(_ mode: TreadmillSession.Mode) -> UInt {
+        switch mode {
+        case .walk: WorkoutRecord.walking
+        case .run: WorkoutRecord.running
+        case .stairs: 44
+        }
+    }
+
     static func title(_ mode: TreadmillSession.Mode) -> String {
         switch mode {
         case .walk: "Treadmill walk"

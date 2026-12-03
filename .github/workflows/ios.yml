@@ -135,6 +135,8 @@ jobs:
             shot "$page-end" -FlowStateTab today -FlowStatePage "$page" -FlowStateScroll end
           done
           shot run -FlowStateTab train -FlowStatePage run
+          shot fitness -FlowStateTab train -FlowStatePage fitness
+          shot today-week-end -FlowStateTab today -FlowStatePage week -FlowStateScroll end
           shot run-end -FlowStateTab train -FlowStatePage run -FlowStateScroll end
           shot split -FlowStateTab train -FlowStateTrain lifts -FlowStatePage split
           shot weigh-ins -FlowStateTab body -FlowStatePage weigh-ins
@@ -184,6 +186,8 @@ jobs:
           for page in lock spreadsheet; do shot "$page-large" -FlowStateTab today -FlowStatePage "$page"; done
           shot lifts-strength-large -FlowStateTab train -FlowStateTrain lifts -FlowStatePage muscles -FlowStateScroll 640
           shot run-large-end -FlowStateTab train -FlowStatePage run -FlowStateScroll end
+          shot fitness-large -FlowStateTab train -FlowStatePage fitness
+          shot today-week-large -FlowStateTab today -FlowStatePage week
           shot add-large -FlowStateTab food -FlowStatePage add-breakfast
           for page in add-sentence add-question recipe portion; do shot "$page-large" -FlowStateTab food -FlowStatePage "$page"; done
           shot siri-food-large -FlowStateTab today -FlowStateHour 7 -FlowStatePage siri-food

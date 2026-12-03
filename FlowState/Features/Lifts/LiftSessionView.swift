@@ -58,7 +58,7 @@ struct LiftSessionView: View {
     @State private var editLoad = ""
     @State private var editReps = ""
 
-    private var split: LiftSplit? { lifts.splits.first { $0.id == workout.splitID } }
+    private var split: LiftSplit? { workout.plan(lifts.splits.first { $0.id == workout.splitID }) }
     private var name: String { workout.splitName ?? "Session" }
 
     var body: some View {
@@ -176,7 +176,7 @@ struct LiftSessionView: View {
         return HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 6) {
                 TimelineView(.everyMinute) { context in
-                    Text("\(name) · \(LiftText.minutes(from: workout.startedAt, to: context.date)) min")
+                    Text("\(LiftText.minutes(from: workout.startedAt, to: context.date)) min so far\(workout.setsEach == nil ? "" : " · short session")")
                         .font(Theme.font(17, weight: .semibold)).lineLimit(1)
                 }
                 Text("\(done) of \(planned) sets").font(Theme.font(13)).foregroundStyle(Theme.text2)

@@ -1,8 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// The accepted look (architecture.md, Design): Jewel black panels on a colour mesh, flat, with
-/// monospaced numbers and titles.
+/// The accepted look (design.md, Look): Jewel black panels on a colour mesh, flat, with
+/// monospaced numbers and SF Pro text and titles.
 enum Theme {
     static let page = Color(hex: 0x000000)
     static let surface = Color(hex: 0x111214)
@@ -36,7 +36,7 @@ enum Theme {
         TextSize.font(size, weight: weight, design: .default)
     }
 
-    /// Numbers and titles: the monospaced system face with tabular digits, following the phone's size.
+    /// Numbers: the monospaced system face with tabular digits, following the phone's size.
     static func number(_ size: CGFloat, weight: Font.Weight = .semibold) -> Font {
         TextSize.font(size, weight: weight, design: .monospaced).monospacedDigit()
     }
@@ -61,17 +61,17 @@ enum Theme {
         }
     }
 
-    /// Navigation titles in the mono face, over the mesh.
+    /// Navigation titles in SF Pro, the same on every page and sheet, over the mesh.
     @MainActor
     static func applyNavigationBar() {
         let appearance = UINavigationBarAppearance()
         appearance.configureWithTransparentBackground()
         let text = UIColor(Theme.text)
         appearance.largeTitleTextAttributes = [
-            .font: UIFont.monospacedSystemFont(ofSize: 32, weight: .bold), .foregroundColor: text,
+            .font: UIFont.systemFont(ofSize: 32, weight: .bold), .foregroundColor: text,
         ]
         appearance.titleTextAttributes = [
-            .font: UIFont.monospacedSystemFont(ofSize: 17, weight: .semibold), .foregroundColor: text,
+            .font: UIFont.systemFont(ofSize: 17, weight: .semibold), .foregroundColor: text,
         ]
         let bar = UINavigationBar.appearance()
         bar.standardAppearance = appearance

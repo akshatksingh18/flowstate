@@ -85,6 +85,11 @@ extension ScreenData {
         } ?? MealFill(slot: slot, rows: [])
     }
 
+    /// The food logged in the `days` days up to `now`'s; empty when it can't be read.
+    func recentEntries(now: Date, days: Int, calendar: Calendar = .current) -> [FoodEntry] {
+        read("The food log") { try FoodLog(context: $0, calendar: calendar).entries(endingOn: Day(now, calendar: calendar), days: days) } ?? []
+    }
+
     /// Everything in My foods; empty when it can't be read.
     func myFoods() -> [Food] {
         read("Foods") { try FoodLog(context: $0).foods() } ?? []

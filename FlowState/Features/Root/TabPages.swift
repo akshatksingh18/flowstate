@@ -46,7 +46,7 @@ extension EnvironmentValues {
     @Entry var tabIsCurrent = true
     /// Changes when the tab is tapped while its main page is showing.
     @Entry var tabStarts = 0
-    /// Opens Train on Lifts.
+    /// Opens Train on Lifts, and the running session full screen when there is one.
     @Entry var openLifts: () -> Void = {}
 }
 

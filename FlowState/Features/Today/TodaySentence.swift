@@ -1,7 +1,8 @@
 import Foundation
 
 /// The plain words at the top of Today, from fixed rules: how recovered you are or were, why, and
-/// what is next or done. A low score always names its main cause. Pure.
+/// what is next or done. A low score always names its main cause. Food left is Today's Food panel's
+/// headline, never repeated here. Pure.
 struct TodaySentence: Equatable {
     /// What the words are made from.
     struct Facts {
@@ -18,8 +19,6 @@ struct TodaySentence: Equatable {
         /// The day's finished lifts and workouts.
         var done: [String] = []
         var strain: Double?
-        /// "640 kcal and 52 g protein left".
-        var food: String?
     }
 
     let title: String
@@ -33,16 +32,11 @@ struct TodaySentence: Equatable {
     static func today(_ facts: Facts, hour: Int) -> TodaySentence {
         let body = bodyText(facts, past: false)
         let plan = doneText(facts.done) ?? facts.next.map { "\($0) is next." }
-        if hour >= eveningHour {
-            var parts: [String] = []
-            if !facts.done.isEmpty { parts.append("Good training day.") }
-            if let food = facts.food { parts.append("\(food).") }
-            if !parts.isEmpty {
-                let strain = facts.strain.map { " Strain \(Format.number($0, digits: 1)) so far." } ?? ""
-                let looked = doneText(facts.done).map { $0 + strain }
-                let isLow = facts.recovery?.band == .red
-                return TodaySentence(title: parts.joined(separator: " "), detail: isLow ? body : (looked ?? body))
-            }
+        if hour >= eveningHour, !facts.done.isEmpty {
+            let strain = facts.strain.map { " Strain \(Format.number($0, digits: 1)) so far." } ?? ""
+            let looked = doneText(facts.done).map { $0 + strain }
+            let isLow = facts.recovery?.band == .red
+            return TodaySentence(title: "Good training day.", detail: isLow ? body : (looked ?? body))
         }
         if let recovery = facts.recovery {
             let title = "\(ScoreSummary.bandTitle(recovery.band))."

@@ -43,6 +43,13 @@ struct Preferences: StoredValue {
     var checkInWeek: Day?
     /// The first day Today's way-back card may show again after "Not now".
     var wayBackHiddenUntil: Day?
+    /// Rest mode (rest or sick days): on since this day, nil when off.
+    var restingSince: Day?
+    /// Days of rest mode before it was last turned off, so streaks stay paused over them.
+    var restDays: [Day]?
+    /// Reminders that log: the usual meal at its time, and the morning's weight; off unless set.
+    var mealReminders: Bool?
+    var weightReminder: Bool?
 
     var date: Date { .distantPast }
 
@@ -52,6 +59,33 @@ struct Preferences: StoredValue {
     var writesFood: Bool { writeFoodToHealth ?? true }
     var writesWeight: Bool { writeWeightToHealth ?? true }
     var length: LengthUnit { lengthUnit ?? .inch }
+    var isResting: Bool { restingSince != nil }
+    var remindsMeals: Bool { mealReminders ?? false }
+    var remindsWeight: Bool { weightReminder ?? false }
+
+    /// Rest mode's days up to `today`: those kept from before and each one since it was turned on.
+    func rest(through today: Day, calendar: Calendar = .current) -> Set<Day> {
+        var days = Set(restDays ?? [])
+        if var day = restingSince {
+            while day <= today {
+                days.insert(day)
+                day = day.adding(days: 1, calendar: calendar)
+            }
+        }
+        return days
+    }
+
+    /// Turns rest mode on from `today`, or off, keeping its days (the last year of them).
+    mutating func setResting(_ on: Bool, today: Day, calendar: Calendar = .current) {
+        if on {
+            if restingSince == nil { restingSince = today }
+            return
+        }
+        let yearAgo = today.adding(days: -365, calendar: calendar)
+        restDays = rest(through: today, calendar: calendar).filter { $0 >= yearAgo }.sorted()
+        restingSince = nil
+    }
+
     /// Seconds; eight hours unless set.
     var sleepTarget: TimeInterval {
         sleepTargetMinutes.flatMap { $0 > 0 ? TimeInterval($0) * 60 : nil } ?? SleepScore.defaultTarget

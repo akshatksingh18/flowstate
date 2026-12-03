@@ -93,7 +93,6 @@ struct TodayModel: Equatable {
         facts.next = next?.split.name
         facts.done = done.map(\.name)
         facts.strain = strain.value?.strain
-        facts.food = headline?.text
         let hour = calendar.component(.hour, from: now)
 
         return TodayModel(

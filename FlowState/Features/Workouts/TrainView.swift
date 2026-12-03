@@ -1,9 +1,12 @@
 import SwiftUI
 
-/// The Train tab: Workouts and Lifts behind one switch. Workouts scrolls panels; Lifts is a list,
-/// so sets and sessions can be swiped away.
+/// The Train tab, titled Train: Workouts and Lifts behind one switch. Workouts scrolls panels; Lifts
+/// is a list, so sets and sessions can be swiped away. A running session opens over it full screen.
 struct TrainView: View {
     enum Page: String, CaseIterable { case workouts = "Workouts", lifts = "Lifts" }
+
+    /// Pages pushed from Workouts.
+    enum Route: Hashable { case fitness }
 
     let sync: HealthSync
     let data: ScreenData
@@ -31,8 +34,10 @@ struct TrainView: View {
                     .padding(.vertical, 8)
             }
             .tabPage()
-            .navigationTitle(page.rawValue)
+            .navigationTitle("Train")
             .navigationDestination(for: WorkoutRef.self) { ref in WorkoutDetailView(sync: sync, data: data, ref: ref) }
+            .navigationDestination(for: Route.self) { _ in FitnessView(data: data) }
+            .demoPage("fitness") { FitnessView(data: data) }
             .demoPage("run") {
                 if let ref = DemoData.newestRun(sync.history) { WorkoutDetailView(sync: sync, data: data, ref: ref) }
             }

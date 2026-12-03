@@ -116,12 +116,22 @@ struct SleepModel: Equatable {
             )
         }
         return [
-            Part(label: "Time asleep", sub: "\(Format.hoursMinutes(asleep)) of the \(Format.hoursMinutes(sleep.need.need)) you needed",
+            Part(label: "Time asleep", sub: "\(Format.hoursMinutes(asleep)) of the \(Format.hoursMinutes(sleep.need.need)) you needed" + needWhy(sleep.need),
                  points: sleep.duration, maximum: 50),
             consistency,
             Part(label: "Interruptions", sub: "\(Format.number((night?.awakeSeconds ?? 0) / 60)) min awake after falling asleep",
                  points: sleep.interruptions, maximum: 20),
         ]
+    }
+
+    /// Why the need isn't the target: " (8h 00m target + 1h 12m to catch up)", or naps taken off;
+    /// empty within a minute of the target.
+    static func needWhy(_ need: SleepScore.Need) -> String {
+        let extra = need.need - need.target
+        guard abs(extra) >= 60 else { return "" }
+        let target = Format.hoursMinutes(need.target)
+        return extra > 0 ? " (\(target) target + \(Format.hoursMinutes(extra)) to catch up)"
+            : " (\(target) target − \(Format.hoursMinutes(-extra)) napped)"
     }
 
     /// Stage totals, awake last; empty when the night has no stages.

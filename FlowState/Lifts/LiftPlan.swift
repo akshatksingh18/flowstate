@@ -69,6 +69,40 @@ enum LiftPlan {
         return max(1, Int((Double(seconds) / 60).rounded()))
     }
 
+    /// A short session's lengths to choose from, minutes.
+    static let shortChoices = [20, 30, 40]
+    /// Sets for each exercise of a short session: a third of the volume kept strength and size for
+    /// 16 weeks in younger adults (PubMed 21131862).
+    static let shortSets = 2
+
+    struct Short: Equatable {
+        let setsEach: Int
+        /// The split's exercises left out for today.
+        let skipped: [UUID]
+        let kept: Int
+    }
+
+    /// The split's first exercises at `shortSets` sets each (one each when a single exercise at two
+    /// doesn't fit), as many as fit `minutes`; nil when the whole workout already fits. A third of the
+    /// volume kept strength and size for 16 weeks in younger adults (PubMed 21131862).
+    static func short(_ split: LiftSplit, minutes: Int) -> Short? {
+        guard Self.minutes(split) > minutes, !split.exercises.isEmpty else { return nil }
+        for each in [shortSets, 1] {
+            var kept = split.exercises.map { exercise -> LiftSplit.Exercise in
+                var exercise = exercise
+                exercise.targetSets = min(exercise.sets, each)
+                return exercise
+            }
+            func fits() -> Bool { Self.minutes(LiftSplit(id: split.id, name: split.name, exercises: kept)) <= minutes }
+            while kept.count > 1, !fits() { kept.removeLast() }
+            if fits() || each == 1 {
+                let ids = Set(kept.map(\.id))
+                return Short(setsEach: each, skipped: split.exercises.map(\.id).filter { !ids.contains($0) }, kept: kept.count)
+            }
+        }
+        return nil
+    }
+
     /// The split exercise a session exercise came from.
     static func source(_ exercise: LiftExercise, in split: LiftSplit?) -> LiftSplit.Exercise? {
         guard let id = exercise.splitExerciseID else { return nil }
