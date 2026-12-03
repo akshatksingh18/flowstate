@@ -9,7 +9,8 @@ extension View {
         if DemoMode.page == name { modifier(DemoPush(page: page)) } else { self }
     }
 
-    /// `-FlowStateScroll end`, or a number of points, scrolls the page. A scroll can't pass a page's
+    /// `-FlowStateScroll end`, or a number of points, scrolls the page; a marker name is left to
+    /// the page that has it. A scroll can't pass a page's
     /// true end, so the shot shows whether the end clears the tab bar.
     @ViewBuilder
     func demoScroll() -> some View {
@@ -61,6 +62,7 @@ private struct DemoScroll: ViewModifier {
                     switch target {
                     case .end: position.scrollTo(edge: .bottom)
                     case .points(let y): position.scrollTo(y: y)
+                    case .marker: return // the page scrolls to its own marker
                     }
                 }
             }

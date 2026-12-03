@@ -20,6 +20,12 @@ final class DemoDataTests: XCTestCase {
         XCTAssertEqual(DemoMode.preferences, Preferences())
     }
 
+    func testScrollTakesTheEndPointsOrAMarker() {
+        XCTAssertEqual(DemoMode.parseScroll("end"), .end)
+        XCTAssertEqual(DemoMode.parseScroll("640"), .points(640))
+        XCTAssertEqual(DemoMode.parseScroll("burned"), .marker("burned"))
+    }
+
     func testStartSessionLogsTwoSets() throws {
         let container = try DemoData.makeContainer(today: today, now: now, calendar: calendar)
         try DemoData.startSession(container.mainContext, now: now)

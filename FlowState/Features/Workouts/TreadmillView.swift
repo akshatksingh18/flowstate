@@ -92,17 +92,28 @@ struct TreadmillView: View {
     }
 
     private func stepper(_ name: String, value: String, unit: String, down: @escaping () -> Void, up: @escaping () -> Void) -> some View {
-        HStack(spacing: 12) {
-            Text(name).font(Theme.font(15))
-            Spacer(minLength: 8)
+        let controls = HStack(spacing: 12) {
             StepButton(symbol: "minus", name: "Less \(name.lowercased())", step: down)
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(value).font(Theme.number(22))
                 Text(unit).font(Theme.font(12)).foregroundStyle(Theme.text2)
             }
+            .fixedSize()
             .frame(minWidth: 84)
             .accessibilityElement(children: .combine)
             StepButton(symbol: "plus", name: "More \(name.lowercased())", step: up)
+        }
+        // With large text the name goes above the buttons rather than squeezing the number.
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                Text(name).font(Theme.font(15))
+                Spacer(minLength: 8)
+                controls
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                Text(name).font(Theme.font(15))
+                controls
+            }
         }
         .padding(.vertical, 2)
     }

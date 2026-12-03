@@ -6,7 +6,7 @@ import SwiftUI
 /// build opens an in-memory store seeded with synthetic days, food, weigh-ins, tape sessions and
 /// lifts, and never touches HealthKit; `-FlowStateTab trends` picks the first tab,
 /// `-FlowStateTrain lifts` the Train page, `-FlowStatePage run` a pushed page or sheet, `-FlowStateHour 8` Today's hour,
-/// `-FlowStateScroll end` (or points) how far down, and `-FlowStateEmpty YES` opens with no data,
+/// `-FlowStateScroll end` (or points, or a marker such as `burned`) how far down, and `-FlowStateEmpty YES` opens with no data,
 /// as on a first launch. Release builds ignore them all, so the installed app has no demo path.
 enum DemoMode {
     static var isOn: Bool {
@@ -73,12 +73,29 @@ enum DemoMode {
         return Preferences(distanceUnit: .mi, energyUnit: .kJ)
     }
 
-    enum Scroll: Equatable { case end, points(Double) }
+    enum Scroll: Equatable { case end, points(Double), marker(String) }
 
-    /// How far `-FlowStateScroll` asks pages to scroll: "end", or points from the top.
+    /// How far `-FlowStateScroll` asks pages to scroll: "end", points from the top, or the name of
+    /// a marker the page puts on a panel ("burned" on Food).
     static var scroll: Scroll? {
         guard isOn, let value = UserDefaults.standard.string(forKey: "FlowStateScroll")?.lowercased() else { return nil }
-        return value == "end" ? .end : Double(value).map(Scroll.points)
+        return parseScroll(value)
+    }
+
+    static func parseScroll(_ value: String) -> Scroll {
+        if value == "end" { return .end }
+        return Double(value).map(Scroll.points) ?? .marker(value)
+    }
+
+    /// Scrolls a page to the marker `-FlowStateScroll` names, if it names one, and again once
+    /// anything that loaded late has drawn.
+    @MainActor static func scrollToMarker(_ proxy: ScrollViewProxy) async {
+        guard case .marker(let name) = scroll else { return }
+        for _ in 0..<3 {
+            try? await Task.sleep(for: .seconds(1))
+            if Task.isCancelled { return }
+            proxy.scrollTo(name, anchor: .top)
+        }
     }
 
     /// The marker Lifts puts after its last row: a list scrolls to a row, not a position.
@@ -273,14 +290,15 @@ enum DemoData {
         }
         try lifts.setNote("Bench at 3, grip one finger out from the rings", for: "Bench press", now: now)
 
-        // Treadmill walks: every third morning for four weeks, and today's late afternoon.
+        // Treadmill walks: every third morning for four weeks, and today at 15:30 once it is over,
+        // clear of the 17:30 Watch workout.
         let treadmill = TreadmillLog(context: context)
         for back in stride(from: 27, through: 3, by: -3) {
             let start = today.adding(days: -back, calendar: calendar).start(calendar: calendar).addingTimeInterval(6.5 * 3_600)
             try self.treadmill(treadmill, at: start, grade: back.isMultiple(of: 2) ? 8 : 5)
         }
-        let late = now.addingTimeInterval(-3.5 * 3_600)
-        if late > today.start(calendar: calendar) { try self.treadmill(treadmill, at: late, grade: 5) }
+        let afternoon = today.start(calendar: calendar).addingTimeInterval(15.5 * 3_600)
+        if afternoon.addingTimeInterval(30 * 60) <= now { try self.treadmill(treadmill, at: afternoon, grade: 5) }
     }
 
     /// Five sleep cycles that add up to the night's stage totals: deep sleep early, REM late, and a

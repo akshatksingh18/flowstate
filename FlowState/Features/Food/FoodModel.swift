@@ -296,11 +296,17 @@ struct FoodModel: Equatable {
                         value: units.energyText(bank.todayAllowance), emphasised: true))
         if let gap = bank.maintenanceGap, let kilograms = bank.gapKilograms {
             rows.append(Row(label: gap <= 0 ? "Less than you burned" : "More than you burned",
-                            sub: "Days before today, about \(Format.number(abs(kilograms), digits: 1)) kg of body weight (estimate)",
+                            sub: "Days before today, \(gapWeight(kilograms)) of body weight (estimate)",
                             value: units.energyText(abs(gap))))
         }
         return Bank(range: range, weekLeft: bank.weekLeft, banked: bank.banked, goal: todayGoal, allowance: bank.todayAllowance,
                     bars: bars, rows: rows)
+    }
+
+    /// "about 0.2 kg", or "under 0.1 kg" when it would round to nothing.
+    static func gapWeight(_ kilograms: Double, locale: Locale = .current) -> String {
+        abs(kilograms) < 0.05 ? "under \(Format.number(0.1, digits: 1, locale: locale)) kg"
+            : "about \(Format.number(abs(kilograms), digits: 1, locale: locale)) kg"
     }
 
     /// "Under goal on 5 days, 310 over on Thu".

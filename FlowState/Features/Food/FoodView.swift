@@ -70,14 +70,17 @@ struct FoodView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    DayControl(day: $chosenDay.orToday, history: sync.history, weekday: data.preferences.weekday)
-                    if let model { content(model) } else { ProgressView().frame(maxWidth: .infinity).padding(.top, 80) }
-                    if let error = data.error { Text(error).font(.caption).foregroundStyle(Theme.red) }
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 22) {
+                        DayControl(day: $chosenDay.orToday, history: sync.history, weekday: data.preferences.weekday)
+                        if let model { content(model) } else { ProgressView().frame(maxWidth: .infinity).padding(.top, 80) }
+                        if let error = data.error { Text(error).font(.caption).foregroundStyle(Theme.red) }
+                    }
+                    .padding(.horizontal, Theme.gutter)
+                    .padding(.bottom, 24)
                 }
-                .padding(.horizontal, Theme.gutter)
-                .padding(.bottom, 24)
+                .task { await DemoMode.scrollToMarker(proxy) }
             }
             .tabPage()
             .undoToast($toast)
@@ -219,7 +222,7 @@ struct FoodView: View {
                          use: { useCheckIn(checkIn) }, dismiss: { data.dismiss(checkIn) })
         }
 
-        CaloriesBurnedPanel(model: model, units: units)
+        CaloriesBurnedPanel(model: model, units: units).id("burned")
 
         HowLink(how: .food(spread: diary?.spread ?? .even))
     }

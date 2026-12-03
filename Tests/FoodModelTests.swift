@@ -109,6 +109,13 @@ final class FoodModelTests: XCTestCase {
         XCTAssertEqual(FoodModel.bankText(-310), "\(Format.number(310)) over")
     }
 
+    func testGapWeightNeverReadsZero() {
+        let locale = Locale(identifier: "en_US")
+        XCTAssertEqual(FoodModel.gapWeight(-355.0 / 7_700, locale: locale), "under 0.1 kg")
+        XCTAssertEqual(FoodModel.gapWeight(-1_590.0 / 7_700, locale: locale), "about 0.2 kg")
+        XCTAssertEqual(FoodModel.gapWeight(0.06, locale: locale), "about 0.1 kg")
+    }
+
     func testBankRowsForTheMockupWeek() throws {
         let model = FoodModel.make(diary([], bank: try mockupBank()), today: sunday, calendar: calendar)
         let bank = try XCTUnwrap(model.bank)
