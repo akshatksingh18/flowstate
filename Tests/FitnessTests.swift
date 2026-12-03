@@ -43,6 +43,7 @@ final class FitnessTests: XCTestCase {
         XCTAssertNil(none.summary)
     }
 
+    @MainActor
     func testTheDemoYearRises() throws {
         let readings = DemoData.fitness(now: now)
         XCTAssertGreaterThan(readings.vo2Max.count, 40)
