@@ -48,8 +48,8 @@ granted). The phase 1 gate waits on the Watch (todo.md).
   `architecture.md`.
 - `research/enhancements.md` — read before proposing or planning a new feature: ranked ideas with
   evidence, signing limits and what not to build. Not accepted scope.
-- `research/calories.md` — read before changing calories burned: the evidence, worked numbers and the
-  Energy v2 proposal. Not accepted scope.
+- `research/calories.md` — read before changing calories burned: evidence, worked numbers, Energy v2;
+  `mockups/energy-v2.html` shows its pages (synthetic, switchable). Not accepted scope.
 - `research/ui.md` — read before proposing or mocking a screen change: how other apps
   do it, what guides new screens. Not accepted scope.
 - `mockups/phase3.html` — open in a browser to compare the phase 3 page mockups (synthetic data,

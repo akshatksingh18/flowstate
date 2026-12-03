@@ -189,4 +189,4 @@ high) fold into the offset; only changes in routine show until the next four wee
    treadmill sessions to fit a personal heart-rate line for other steady cardio (individual calibration
    beats group equations: [Keytel 2005](https://pubmed.ncbi.nlm.nih.gov/15966347/)).
 
-Screens need a mockup first.
+The pages, with options to pick, are in [energy-v2.html](../mockups/energy-v2.html).
