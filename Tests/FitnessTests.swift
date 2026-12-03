@@ -21,6 +21,13 @@ final class FitnessTests: XCTestCase {
         XCTAssertEqual(Fitness.usual([point(60, 20), point(30, 24), point(2, 11)], now: now), 20)
     }
 
+    func testTheWeeklyLineIsEachWeeksMedian() {
+        let weekly = Fitness.weekly([point(15, 20), point(13, 30), point(9, 22), point(8, 26), point(7.5, 40), point(1, 24)])
+        XCTAssertEqual(weekly.map(\.value), [20, 26, 32])
+        XCTAssertEqual(weekly.map(\.date), weekly.map(\.date).sorted())
+        XCTAssertEqual(Fitness.weekly([]), [])
+    }
+
     func testTheCardsSayTheTrendInWords() {
         let model = FitnessModel.make(
             FitnessReader.Readings(vo2Max: [point(80, 42), point(50, 42.6), point(20, 43.2), point(1, 43.58)],

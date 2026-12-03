@@ -40,24 +40,48 @@ struct FitnessView: View {
         }
     }
 
+    /// Above this many readings, the line follows the weekly medians.
+    static let dotsAbove = 40
+
+    /// The first days of March, June, September and December inside the readings, leaving the last
+    /// three weeks free so the final label isn't cut off.
+    private func quarters(_ points: [FitnessPoint]) -> [Date] {
+        guard let first = points.first?.date, let last = points.last?.date else { return [] }
+        let calendar = Calendar.current
+        var month = calendar.date(from: calendar.dateComponents([.year, .month], from: first)) ?? first
+        var dates: [Date] = []
+        while month < last.addingTimeInterval(-21 * 86_400) {
+            if month > first, calendar.component(.month, from: month) % 3 == 0 { dates.append(month) }
+            guard let next = calendar.date(byAdding: .month, value: 1, to: month) else { break }
+            month = next
+        }
+        return dates
+    }
+
     private func card(_ card: FitnessModel.Card, color: Color) -> some View {
         Panel(card.title, footer: card.detail) {
             Text(card.headline).font(Theme.font(17, weight: .semibold))
                 .fixedSize(horizontal: false, vertical: true)
             if card.points.count >= 2 {
-                Chart(card.points.indices, id: \.self) { index in
-                    let point = card.points[index]
-                    LineMark(x: .value("Date", point.date), y: .value(card.unit, point.value))
-                        .interpolationMethod(.monotone)
-                        .foregroundStyle(color)
-                    PointMark(x: .value("Date", point.date), y: .value(card.unit, point.value))
-                        .symbolSize(14)
-                        .foregroundStyle(color)
+                // Many readings show as faint dots under their weekly median's line.
+                let many = card.points.count > Self.dotsAbove
+                let line = many ? Fitness.weekly(card.points) : card.points
+                Chart {
+                    ForEach(line.indices, id: \.self) { index in
+                        LineMark(x: .value("Date", line[index].date), y: .value(card.unit, line[index].value))
+                            .interpolationMethod(.monotone)
+                            .foregroundStyle(color)
+                    }
+                    ForEach(card.points.indices, id: \.self) { index in
+                        PointMark(x: .value("Date", card.points[index].date), y: .value(card.unit, card.points[index].value))
+                            .symbolSize(many ? 8 : 14)
+                            .foregroundStyle(color.opacity(many ? 0.35 : 1))
+                    }
                 }
                 .chartYScale(domain: .automatic(includesZero: false))
                 .chartXScale(range: .plotDimension(endPadding: lastLabelRoom))
                 .chartXAxis {
-                    AxisMarks(values: .stride(by: .month, count: 3)) { _ in
+                    AxisMarks(values: quarters(card.points)) { _ in
                         AxisGridLine().foregroundStyle(Theme.line)
                         AxisValueLabel(format: .dateTime.month(.abbreviated)).foregroundStyle(Theme.text2)
                     }

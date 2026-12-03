@@ -207,6 +207,7 @@ struct LiftsView: View {
                     .frame(maxWidth: .infinity)
             }
             .padding(.vertical, 2)
+            .listRowSeparator(.hidden, edges: .top)
         }
     }
 

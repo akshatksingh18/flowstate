@@ -115,7 +115,8 @@ The last seven days come first (a symbol per day, the total, how it compares wit
 then the workouts by week with each week's total; a treadmill session is a row that opens its summary,
 unless a Watch workout covers it. Then Fitness: cardio fitness (VO2 max) and heart-rate recovery, each a
 headline on its 3-month trend (the line through the readings; under 0.5 or 2 bpm is steady), its latest
-reading and a year's chart, read from Health when the page opens. A workout's heart-rate zones are five numbered
+reading and a year's chart (past 40 readings, faint dots under a line of weekly medians), read from
+Health when the page opens. A workout's heart-rate zones are five numbered
 rows, a word and a bar each, cool to warm (`Theme.zones`): Easy, Steady, Brisk, Hard, All-out.
 
 ## Food

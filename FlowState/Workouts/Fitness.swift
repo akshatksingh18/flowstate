@@ -40,6 +40,19 @@ enum Fitness {
         return slope * last.timeIntervalSince(first) / 86_400
     }
 
+    /// The median of each 7 days' readings, counted back from the last, at the middle of those days;
+    /// a line through these reads clearer than one through every workout's reading.
+    static func weekly(_ points: [FitnessPoint]) -> [FitnessPoint] {
+        guard let last = points.map(\.date).max() else { return [] }
+        let week = 7 * 86_400.0
+        let byWeek = Dictionary(grouping: points) { Int(last.timeIntervalSince($0.date) / week) }
+        return byWeek.keys.sorted(by: >).compactMap { index in
+            Statistics.median(byWeek[index]?.map(\.value) ?? []).map {
+                FitnessPoint(date: last.addingTimeInterval(-(Double(index) + 0.5) * week), value: $0)
+            }
+        }
+    }
+
     /// The median of the readings in the last `trendDays`.
     static func usual(_ points: [FitnessPoint], now: Date, days: Int = trendDays) -> Double? {
         let start = now.addingTimeInterval(-Double(days) * 86_400)
