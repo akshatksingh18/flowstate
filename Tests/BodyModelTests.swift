@@ -85,6 +85,33 @@ final class BodyModelTests: XCTestCase {
         XCTAssertEqual(sections[0].rows.first?.value, "78.2")
     }
 
+    func testOtherAppsWeightsMergeInTheOwnUnitAndSayWhere() {
+        let own = [reading(78.5, 27, unit: .lb)]
+        let scale = [HealthWeight(id: UUID(), measuredAt: TestCalendar.date(2026, 11, 28, 6), kilograms: 78.1, source: "Smart scale"),
+                     HealthWeight(id: UUID(), measuredAt: TestCalendar.date(2026, 11, 26, 6), kilograms: 12, source: "Smart scale")]
+        let merged = BodyProgress.merged(own, health: scale, calendar: calendar)
+        XCTAssertEqual(merged.map(\.source), [nil, "Smart scale"])
+        XCTAssertEqual(merged.last?.enteredUnit, .lb)
+        XCTAssertEqual(merged.last?.day, day(11, 28))
+        let sections = BodyModel.weighIns(merged, today: day(11, 29), weekday: 2, calendar: calendar, locale: us)
+        XCTAssertEqual(sections[0].rows.map(\.sub), ["06:00 · from Smart scale", "07:00"])
+    }
+
+    @MainActor
+    func testWeighInsIncludeOtherAppsWeightsFromHealth() throws {
+        let container = try Persistence.makeContainer(inMemory: true)
+        let data = ScreenData(container: container, storeError: nil)
+        XCTAssertTrue(data.logWeight(78.4, .kg, at: TestCalendar.date(2026, 11, 27, 7)))
+        let store = HealthWeightStore(context: container.mainContext)
+        let scale = [HealthWeight(id: UUID(), measuredAt: TestCalendar.date(2026, 11, 28, 6), kilograms: 78.1, source: "Smart scale")]
+        XCTAssertTrue(try store.replace(with: scale))
+        XCTAssertFalse(try store.replace(with: scale))
+        XCTAssertEqual(data.weighIns().map(\.source), [nil, "Smart scale"])
+        XCTAssertTrue(try store.replace(with: []))
+        XCTAssertEqual(data.weighIns().count, 1)
+        XCTAssertNil(data.error)
+    }
+
     func testSiteChangeIsOverFourWeeksOrSinceTheFirst() throws {
         let sessions: [BodyMeasurement] = [
             BodyMeasurement(day: day(11, 29), recordedAt: TestCalendar.date(2026, 11, 29, 8), inches: [.waistNavel: 32.4]),

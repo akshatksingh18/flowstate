@@ -62,6 +62,20 @@ enum HealthReader {
         return profile
     }
 
+    /// Every weight since `start` that another app wrote (a smart scale, the Health app), oldest
+    /// first. FlowState's own weigh-ins, written back to Health, are left out: the app has them.
+    static func otherWeights(since start: Date, store: HKHealthStore = HealthCatalog.store) async throws -> [HealthWeight] {
+        let own = HKSource.default().bundleIdentifier
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.quantitySample(type: HKQuantityType(.bodyMass), predicate: HKQuery.predicateForSamples(withStart: start, end: nil))],
+            sortDescriptors: [SortDescriptor(\.startDate)]
+        )
+        return try await descriptor.result(for: store).filter { $0.sourceRevision.source.bundleIdentifier != own }.map {
+            HealthWeight(id: $0.uuid, measuredAt: $0.startDate, kilograms: $0.quantity.doubleValue(for: .gramUnit(with: .kilo)),
+                         source: $0.sourceRevision.source.name)
+        }
+    }
+
     private static func overlapping(_ interval: DateInterval) -> NSPredicate {
         HKQuery.predicateForSamples(withStart: interval.start, end: interval.end)
     }

@@ -139,6 +139,10 @@ accepted mockup ideas.
 - [x] 0.25.0 (build 37): Energy v2 calories burned, treadmill sessions and lift calories
   ([scores.md](scores.md), [design.md](design.md#calories-burned)); `4a529f9`, run `47089929098` green,
   481 tests, `flowstate-ipa-74`, shots reviewed at both text sizes.
+- [ ] 0.26.0 (build 38): weights another app (a smart scale) wrote to Apple Health join the weigh-ins
+  and every weight use ([architecture.md](architecture.md#body)); CI and shots pending.
+- [ ] On the phone: a smart scale's weigh-in shows in Weigh-ins with its app, and FlowState's own
+  weigh-ins don't show twice.
 - [ ] On the phone: a treadmill walk logged beside the Watch's Indoor Walk, a lift session's calories,
   and Food's calories so far against Apple's on a real day.
 - [ ] On the phone: a label scan of a real European and US label, a drop set, a superset's rest, and the

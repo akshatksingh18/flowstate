@@ -290,7 +290,8 @@ struct BodyModel: Equatable {
                 : "Week of \(Format.shortDate(week.start, calendar: calendar, locale: locale))"
             let rows = week.items.map { item in
                 let reading = item.reading
-                let time = Format.clock(reading.measuredAt, calendar: calendar)
+                let clock = Format.clock(reading.measuredAt, calendar: calendar)
+                let time = reading.source.map { "\(clock) · from \($0)" } ?? clock
                 let sub = !item.counts ? "\(time) · after the first, not counted"
                     : (perDay[reading.day] ?? 0) > 1 ? "\(time) · the day's weight" : time
                 let shown = preferred ?? reading.enteredUnit

@@ -335,9 +335,15 @@ final class ScreenData {
         } ?? .empty
     }
 
-    /// Every weigh-in, oldest first.
+    /// Every weigh-in, other apps' from Apple Health included, oldest first.
     func weighIns() -> [WeightReading] {
-        read("Weigh-ins") { try BodyLog(context: $0).readings() } ?? []
+        read("Weigh-ins") { try Self.weights($0) } ?? []
+    }
+
+    /// FlowState's weigh-ins merged with the weights other apps wrote to Apple Health.
+    static func weights(_ context: ModelContext, calendar: Calendar = .current) throws -> [WeightReading] {
+        BodyProgress.merged(try BodyLog(context: context, calendar: calendar).readings(),
+                            health: try HealthWeightStore(context: context).all(), calendar: calendar)
     }
 
     @discardableResult
@@ -401,7 +407,7 @@ final class ScreenData {
         read("Trends") { context in
             let entries = try FoodLog(context: context, calendar: calendar).entries(endingOn: day, days: days)
             let eaten = Dictionary(grouping: entries, by: \.day).mapValues { NutrientTotals($0.map(\.nutrients)).total }
-            return TrendRecords(readings: try BodyLog(context: context, calendar: calendar).readings(), eaten: eaten)
+            return TrendRecords(readings: try Self.weights(context, calendar: calendar), eaten: eaten)
         } ?? .empty
     }
 

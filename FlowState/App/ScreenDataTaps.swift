@@ -23,7 +23,7 @@ extension ScreenData {
         let hidden = preferences.wayBackHiddenUntil
         return read("The food log") { context -> WayBack? in
             let log = FoodLog(context: context, calendar: calendar)
-            let weighIns = try BodyLog(context: context, calendar: calendar).readings().map(\.day)
+            let weighIns = try Self.weights(context, calendar: calendar).map(\.day)
             guard var back = WayBack.find(foodDays: try log.loggedDays(), weighIns: weighIns, hiddenUntil: hidden, today: today,
                                           calendar: calendar) else { return nil }
             if let last = back.lastFood {

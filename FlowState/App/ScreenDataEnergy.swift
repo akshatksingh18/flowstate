@@ -69,7 +69,7 @@ extension ScreenData {
         let lifts = try RecordStore<LiftWorkout>(context: context).all()
         let splits = try LiftLog(context: context).splits()
         return EnergyBook(
-            readings: try BodyLog(context: context).readings(),
+            readings: try Self.weights(context, calendar: calendar),
             inputs: Dictionary(history.map { ($0.day, $0) }, uniquingKeysWith: { _, last in last }),
             profile: profile, lifts: lifts,
             muscles: MuscleBook(splits: splits, finished: lifts.filter { !$0.isActive }),
@@ -89,7 +89,7 @@ extension ScreenData {
 
     /// The 7-day mean weight on `day`, for a treadmill session's calories.
     func kilograms(on day: Day) -> Double? {
-        read("Body") { try BodyProgress.sevenDayMean(BodyLog(context: $0).readings(), endingOn: day)?.kilograms } ?? nil
+        read("Body") { try BodyProgress.sevenDayMean(Self.weights($0), endingOn: day)?.kilograms } ?? nil
     }
 
     // MARK: Treadmill

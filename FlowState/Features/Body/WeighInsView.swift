@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Every weigh-in by week with the week's average. The day's first is its weight; later ones say
-/// they are not counted. Tap one to correct it, swipe to delete; Apple Health follows.
+/// they are not counted. Tap one to correct it, swipe to delete; Apple Health follows. Another
+/// app's weights say which app and are changed there.
 struct WeighInsView: View {
     let data: ScreenData
 
@@ -15,15 +16,17 @@ struct WeighInsView: View {
                 let section = sections[index]
                 Section {
                     ForEach(section.rows, id: \.reading.id) { row in
-                        Button { correcting = row.reading } label: {
-                            RowView(item: RowItem(row.label, sub: row.sub, value: row.value, unit: row.unit))
-                                .opacity(row.counts ? 1 : 0.7)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .listRowInsets(RowView.listInsets)
-                        .swipeActions {
-                            Button(role: .destructive) { data.deleteWeight(row.reading.id) } label: { Label("Delete", systemImage: "trash") }
+                        let item = RowView(item: RowItem(row.label, sub: row.sub, value: row.value, unit: row.unit))
+                            .opacity(row.counts ? 1 : 0.7)
+                        if row.reading.source == nil {
+                            Button { correcting = row.reading } label: { item.contentShape(Rectangle()) }
+                                .buttonStyle(.plain)
+                                .listRowInsets(RowView.listInsets)
+                                .swipeActions {
+                                    Button(role: .destructive) { data.deleteWeight(row.reading.id) } label: { Label("Delete", systemImage: "trash") }
+                                }
+                        } else {
+                            item.listRowInsets(RowView.listInsets)
                         }
                     }
                 } header: {
@@ -34,7 +37,10 @@ struct WeighInsView: View {
                     }
                 } footer: {
                     if index == sections.count - 1 {
-                        Text("Tap one to correct it, swipe to delete; Apple Health follows.").foregroundStyle(Theme.text2)
+                        Text(readings.contains { $0.source != nil }
+                             ? "Tap one to correct it, swipe to delete; Apple Health follows. Weights from another app change in that app."
+                             : "Tap one to correct it, swipe to delete; Apple Health follows.")
+                            .foregroundStyle(Theme.text2)
                     }
                 }
                 .listRowBackground(Theme.surface)

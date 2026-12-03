@@ -29,6 +29,9 @@ struct WeightReading: HealthWritable {
     var measuredAt: Date
     var revision: Int
     var healthRevision: Int?
+    /// The app that wrote it to Apple Health, for a weight read from another app; nil for
+    /// FlowState's own. Such a reading is never saved here, corrected or deleted.
+    var source: String? = nil
 
     var date: Date { measuredAt }
 

@@ -139,6 +139,9 @@ final class HealthSync {
                 state.pendingDays.remove(day)
                 if days.count > 2, index % Self.daysPerReload == 1 { loadHistory() }
             }
+            status = "Reading weights from other apps"
+            let since = Calendar.current.date(byAdding: .day, value: -HealthWeightStore.days, to: .now) ?? epoch
+            try HealthWeightStore(context: context).replace(with: try await HealthReader.otherWeights(since: since, store: store))
             state.markSynced()
             status = "Synced \(days.count) day\(days.count == 1 ? "" : "s") (\(reason))"
             loadHistory()

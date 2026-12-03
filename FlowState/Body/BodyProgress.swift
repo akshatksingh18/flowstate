@@ -4,6 +4,17 @@ import Foundation
 /// period with no reading is absent, never zero.
 enum BodyProgress {
     /// Each day's weight: its first reading. Oldest first.
+    /// FlowState's weigh-ins and the plausible weights other apps wrote to Apple Health, oldest
+    /// first. Another app's are shown in the unit of the newest own weigh-in.
+    static func merged(_ own: [WeightReading], health: [HealthWeight], calendar: Calendar = .current) -> [WeightReading] {
+        let unit = own.max { $0.measuredAt < $1.measuredAt }?.enteredUnit ?? .kg
+        let others = health.filter { WeightReading.plausibleKilograms.contains($0.kilograms) }.map {
+            WeightReading(id: $0.id, day: Day($0.measuredAt, calendar: calendar), kilograms: $0.kilograms, enteredUnit: unit,
+                          measuredAt: $0.measuredAt, revision: 0, healthRevision: nil, source: $0.source)
+        }
+        return (own + others).sorted { $0.measuredAt < $1.measuredAt }
+    }
+
     static func dailyWeights(_ readings: [WeightReading]) -> [(day: Day, kilograms: Double)] {
         let byDay = Dictionary(grouping: readings, by: \.day)
         return byDay.keys.sorted().compactMap { day in

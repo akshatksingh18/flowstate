@@ -22,6 +22,7 @@ How FlowState is built and why. Accepted decisions are marked; open ones live in
 | Workouts with routes (Apple Workout app) | Apple Health | Read only; we add our own analysis |
 | Food diary, My foods, saved meals, goals | FlowState | Written to Apple Health as dietary energy and macros (accepted) |
 | Body weight | FlowState | Written to Apple Health (accepted) |
+| Other apps' weights (smart scale) | Apple Health | Read; copied beside weigh-ins, not backed up |
 | Measurements, progress photos, treadmill sessions | FlowState | Stay in the app |
 | Lift log (sets, reps, load, rest) | FlowState | Optionally a strength workout in Health (accepted, [Lifts](#lifts)) |
 | Daily inputs (one digest per day of the Health values the scores use) | FlowState | Computed, versioned, recomputable from Health |
@@ -34,12 +35,6 @@ How FlowState is built and why. Accepted decisions are marked; open ones live in
 - **Starts empty** (accepted). No WHOOP history, food or body data is imported.
 - **Recompute, don't copy:** every score stores its algorithm version, so a formula change
   recomputes history from Health rather than editing old rows.
-
-## Lessons carried from WHOOP
-
-- A container doesn't survive uninstall and free signing makes reinstalls likely: the encrypted
-  Files export comes before daily use, with an expiry warning and a cached known-good IPA.
-- Ship only the capabilities the signing profile grants; check the payload before every install.
 
 ## Code map
 
@@ -64,7 +59,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Calories burned (Energy v2), learned calories | `Scores/Energy.swift`, `LearnedMaintenance.swift`, `Lifts/LiftEnergy.swift`, `Workouts/Treadmill.swift`, `App/ScreenDataEnergy.swift` (digestion: `Food/Nutrients`) |
 | Schema versions and migrations | `Store/Schema.swift` |
 | Saving and loading owned values; a new owned kind | `Store/RecordStore.swift` (a new kind is a `StoredValue` struct, no schema change) |
-| Stored daily digests | `Store/SummaryStore.swift` |
+| Stored daily digests; other apps' weights | `Store/SummaryStore.swift`, `HealthWeights.swift` |
 | Export and restore, encryption | `Store/Backup.swift`, `BackupCrypto.swift` |
 | The automatic backup: when it is due and what it keeps, the folder it writes to, its password in the Keychain | `Store/` (`AutoBackupState`, `AutoBackupFolder`, `AutoBackup`, `Keychain`) |
 | What is reminded of and when: an old or stopped backup, the install's end | `Store/Reminder.swift` |
@@ -118,9 +113,9 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 
 ## Sync and storage
 
-- **SwiftData, local only** (accepted), a `VersionedSchema` with a migration plan. v2 holds the
-  daily digests and one generic table of owned values (food, lifts, body, Health tombstones),
-  each a JSON row keyed `<kind>/<uuid>`. A new kind or an optional field needs no migration; a
+- **SwiftData, local only** (accepted), a `VersionedSchema` with a migration plan. v3 holds the
+  daily digests, other apps' weights from Health and one generic table of owned values (food,
+  lifts, body, Health tombstones), each a JSON row keyed `<kind>/<uuid>`. A new kind or an optional field needs no migration; a
   renamed or removed field does.
 - **Health write-back:** food (energy, protein, carbs, fat, fiber) and weigh-ins are written after
   each save, on unlock and at opening, only for allowed types. Each sample carries the sync ID
@@ -132,8 +127,8 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
   form and asks next time), then a switch in the add-food list or Settings. It sends only a
   check-digit-valid barcode, without cookies or cache. Implausible values are dropped (over 900 kcal or
   far from the Atwater estimate, macros outside 0 to 100 g); flagged products need a check.
-- **Progress photos** come from FlowState's own camera, re-encoded (longest side 2048 px) to strip
-  location and camera metadata, never into the photo library.
+- **Progress photos:** FlowState's own camera, re-encoded (longest side 2048 px) without location or
+  camera metadata, never into the photo library.
 - **Sync:** every observed type has an observer query with background delivery (immediate for
   sparse types, hourly for frequent ones). A sync asks anchored queries
   what changed since a fixed start (35 days before the first sync), keeps the changed days, then
@@ -148,7 +143,8 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
   from inside the main sleep and stay empty without one.
 - **RMSSD:** beat intervals outside 0.3 to 2.0 s, after a Watch gap, or over 20% from the previous
   interval are dropped; a series needs 20 differences; the night's value is the median series.
-- **Backup file** (`FlowState-<date>.fsbackup`): `FSBK`, format byte, PBKDF2-HMAC-SHA256
+- **Backup file** (`FlowState-<date>.fsbackup`; free signing makes reinstalls likely, and an
+  uninstall loses the store): `FSBK`, format byte, PBKDF2-HMAC-SHA256
   iterations (600,000) and a 16-byte salt, then AES-256-GCM with the header authenticated. A
   restore decodes everything before replacing all rows in one transaction; sync anchors stay out.
   Format 2 carries the owned values; format 1 still restores. Settings exports to Files (password
@@ -271,7 +267,8 @@ Formulas and their sources, run pace included: [scores.md](scores.md).
 - **Weighing in:** the hero's Log weight opens a sheet starting at the last weigh-in, with ±0.1 steps,
   kg or lb and the time; it saves to Apple Health. The day's first weigh-in is its weight; later
   ones are listed as not counted. The list under the chart groups them by week with the week's
-  mean; a tap corrects one, a swipe deletes it, and Health follows.
+  mean; a tap corrects one, a swipe deletes it, and Health follows. Another app's weights (a smart
+  scale) join every use, marked with the app, and change only there.
 - **Tape:** one form with every site, last time's value in grey; a blank site is skipped; again the
   same day edits that day's session.
 - **Photos:** front, side and back in turn with last time's same-pose photo faint on top, a

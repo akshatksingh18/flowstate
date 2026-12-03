@@ -16,21 +16,21 @@ from Today's gear and holds the backup export and restore; 0.11.0 (build 11) Tod
 records and milestones; 0.11.1 (build 12) page ends clear of the dock; 0.12.0 (build 13) Today's
 calorie line; 0.12.1 (build 14) Sleep's stage timeline; 0.12.2
 (build 15) room for the last date on charts; 0.13.0 (build 16) distance and energy units; 0.13.1 (build 17)
-Diagnostics keeps the Health answers after a relaunch; 0.14.0 (build 18) food logged into each
+Diagnostics keeps Health answers; 0.14.0 (build 18) food logged into each
 meal, plainer wording, friendlier empty pages, vibrations; builds 19 to 23 Connect
 Apple Health on Today, plainer words, a first Health sync that resumes, VoiceOver names; 0.15.0 (build 24) one-tap food adding, copied meals, the lift
 session's number bar, plates and rest strip; 0.16.0 (build 25) Today in one sentence with any day
 open, charts with your usual range, colour roles and Apple's tab bar; 0.17.0 (build 26) Workouts by
-week, numbered zones, where weight is heading, and How this works on each page; 0.18.0 and 0.18.1 (builds 27 and 28) text that follows the
-phone's text size; 0.19.0 and 0.19.1 (builds 29 to 31) backup and install reminders, reps left, warm-ups and rep ranges, sets per
+week, numbered zones, where weight is heading, and How this works on each page; 0.18.x (builds 27, 28) text that follows the
+phone's text size; 0.19.x (builds 29 to 31) backup and install reminders, reps left, warm-ups and rep ranges, sets per
 muscle and strength, learned calories and a cut check; 0.20.0 (build 32) one-tap meals, weight and
 sets, automatic backup, the icon's long press and Siri; 0.21.0 (build 33) meals typed or said as one
 sentence, recipes and the fridge; 0.22.0 (build 34) a weekly goal check-in, swapping an exercise for
 today, exercise notes and waist to height; 0.23.0 (build 35) a gentle way back on Today, a Face ID
 lock and a spreadsheet export; 0.24.0 (build 36) drop sets, supersets, 90 s rest for small lifts,
 meals to fill in, USDA foods and a label scan; 0.25.0 (build 37) Energy v2 calories burned, treadmill
-sessions and lift calories. Build 16 is installed (Impactor, HealthKit
-granted). The phase 1 gate waits on the Watch (todo.md).
+sessions and lift calories; 0.26.0 (build 38) weights from a smart scale. Build 16 is installed (Impactor,
+HealthKit). The phase 1 gate waits on the Watch (todo.md).
 
 ## Files
 

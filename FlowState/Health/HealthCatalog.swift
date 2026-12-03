@@ -46,6 +46,7 @@ enum HealthCatalog {
         (HKQuantityType(.respiratoryRate), .immediate),
         (HKQuantityType(.appleSleepingWristTemperature), .immediate),
         (HKQuantityType(.oxygenSaturation), .immediate),
+        (HKQuantityType(.bodyMass), .immediate),
         (HKQuantityType(.heartRate), .hourly),
         (HKQuantityType(.stepCount), .hourly),
         (HKQuantityType(.distanceWalkingRunning), .hourly),

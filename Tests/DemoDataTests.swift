@@ -108,6 +108,7 @@ final class DemoDataTests: XCTestCase {
 
         let body = BodyLog(context: context, calendar: calendar)
         XCTAssertEqual(try body.readings().count, 45)
+        XCTAssertEqual(try HealthWeightStore(context: context).all().map(\.source), Array(repeating: "Smart scale", count: 7))
         XCTAssertEqual(try body.measurements().count, 3)
         XCTAssertEqual(try body.phases().first?.phase, .cut)
 
