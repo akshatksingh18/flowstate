@@ -14,7 +14,7 @@ Accepted scope for the first daily-use build; what is built so far is the status
 - **Workouts:** runs, walks and other sessions recorded with Apple's Workout app, imported with
   route, splits, heart rate and our analysis (pace, effort, personal bests).
 - **Food diary:** meals, My foods, saved meals, macros and goals, barcode lookup, and a
-  maintenance/budget calorie view. Logged food is written to Apple Health.
+  calories-burned/budget view. Logged food is written to Apple Health.
 - **Lift log:** sets, reps and load against last time, a rest timer with an alert, the split's
   rotation and editor, records, and an optional strength workout in Apple Health
   ([architecture.md](architecture.md#lifts)).
@@ -33,8 +33,8 @@ Accepted scope for the first daily-use build; what is built so far is the status
 Accepted with the design ([design.md](design.md#look)); each is built with its
 screen.
 
-- **Today:** one sentence on how you are and what is next, for today or any earlier day; eaten, goal
-  and maintenance estimate (and Apple's burn) on one line; the week's streaks and goals as bars
+- **Today:** one sentence on how you are and what is next, for today or any earlier day; eaten, goal,
+  calories burned so far and by midnight (and Apple's burn) on one line; the week's streaks and goals as bars
   (food logged, bedtime, lift sessions); records and milestones as rings (bests, distance and night
   goals) ([design.md](design.md#today)).
 - **Strain:** this week's summed load against the 4-week weekly mean.
@@ -43,12 +43,17 @@ screen.
 - **Food and Today: weekly calorie bank** (Akshat's request). A Monday-to-Sunday budget, the sum
   of each day's goal; each finished day banks its goal minus what was eaten, and the days left
   share the bank evenly, never below BMR. A day with nothing logged neither banks nor spends; the
-  bank never moves the daily goal. Beside it, the finished days' gap to the maintenance estimate,
+  bank never moves the daily goal. Beside it, the finished days' gap to calories burned,
   labelled, with a rough kg ([architecture.md](architecture.md#food)). Today's food card shows
   the bank and what is left.
 - **Lifts:** the next planned session (last done, exercises, length); reps left, warm-ups and rep
   ranges; sets per muscle this week and strength over 8 weeks ([architecture.md](architecture.md#lifts)).
-- **Food:** the calories you burn learned from food and weight, the formula folded under it.
+- **Energy v2** (Akshat's request): calories burned minute by minute, so far today and by midnight, its
+  parts as a bar and rows, matched to the calories learned from food and weight, Apple's number beside
+  ([scores.md](scores.md)). **Treadmill sessions** start on Lifts and stay in FlowState: walk, run or
+  stair climber, each change of speed, incline, step rate or rails a new part (one within 30 s edits it),
+  "Held the rails", under a minute not kept; a Watch workout over one gives it strain, not a row. Lift
+  sessions show their calories as a range.
 - **Body:** one line when a cut loses too fast or is low on protein or fibre
   ([scores.md](scores.md)).
 - **Today:** reminders for an old backup and the install's end
@@ -58,7 +63,7 @@ screen.
   and Siri shortcuts ([design.md](design.md#one-tap)).
 - **Food: a meal in one sentence**, typed, dictated or said to Siri, and **recipes**: cook once, log a
   portion, with the fridge counting what is left ([architecture.md](architecture.md#food)).
-- **Body:** the scale's 7-day trend against the trend the food log and maintenance estimate
+- **Body:** the scale's 7-day trend against the trend the food log and calories-burned estimate
   predict.
 - **A weekly goal check-in** on Food, **swap an exercise for today** and **a note per exercise** in a
   lift session, and **waist to height** on Body ([scores.md](scores.md),

@@ -19,7 +19,7 @@ final class FoodModelTests: XCTestCase {
         _ entries: [FoodEntry], day: Day? = nil, goal: Nutrients? = Nutrients(energy: 2_300, protein: 150),
         bank: CalorieBank? = nil, meals: [FoodDiary.MealOption] = []
     ) -> FoodDiary {
-        FoodDiary(day: day ?? sunday, entries: entries, goal: goal, maintenance: nil, kilograms: nil, profile: Profile(),
+        FoodDiary(day: day ?? sunday, entries: entries, goal: goal, energy: nil, kilograms: nil, profile: Profile(),
                   bank: bank, spread: .even, meals: meals)
     }
 
@@ -56,8 +56,8 @@ final class FoodModelTests: XCTestCase {
         XCTAssertEqual(model.macros[0].eaten, 56)
         XCTAssertEqual(model.macros[0].goal, 150)
         XCTAssertTrue(model.summary.hasSuffix(" 1 item has no calories, so this is a little low."))
-        XCTAssertTrue(model.maintenance.isEmpty)
-        XCTAssertNil(model.maintenanceNote)
+        XCTAssertNil(model.burned)
+        XCTAssertNil(model.burnedNote)
     }
 
     func testSummaryWithoutAGoal() {
@@ -183,17 +183,6 @@ final class FoodModelTests: XCTestCase {
         XCTAssertEqual(fuel.note, "Your goal is 761 kJ less than you've burned so far.")
     }
 
-    func testMaintenanceReadsInTheChosenUnits() {
-        let estimate = Maintenance(bmr: 1_800, walking: 100, running: 200, digestion: 150, walkingKilometres: 5, runKilometres: 8,
-                                   appleEnergy: 2_500, otherWorkoutEnergy: 100)
-        let loaded = FoodDiary(day: sunday, entries: [], goal: Nutrients(energy: 2_300), maintenance: .ready(estimate),
-                               kilograms: 80, profile: Profile(), bank: nil, spread: .even, meals: [])
-        let rows = FoodModel.maintenance(loaded, isToday: true, units: Units(distance: .mi, energy: .kJ), calendar: calendar)
-        XCTAssertEqual(rows.map(\.value), ([7_531, 418, 837, 628, 9_414, 10_460, 418] as [Double]).map { Format.number($0) })
-        XCTAssertEqual(rows[1].sub, "\(Format.number(3.1, digits: 1)) mi outside runs")
-        XCTAssertEqual(rows[2].sub, "\(Format.number(5.0, digits: 1)) mi run, with its climb")
-    }
-
     func testFuelLineMarksAndNote() throws {
         let food = FoodToday(eaten: Nutrients(energy: 1_441), entryCount: 3, goal: Nutrients(energy: 2_300), maintenance: 2_482,
                              bank: nil, appleEnergy: 2_615)
@@ -207,6 +196,11 @@ final class FoodModelTests: XCTestCase {
                                                          maintenance: 2_482, bank: nil)))
         XCTAssertEqual(over.above.map(\.kind), [.goal, .eaten])
         XCTAssertEqual(over.below.map(\.kind), [.estimate])
+
+        var tonight = food
+        tonight.byMidnight = 2_950
+        XCTAssertEqual(try XCTUnwrap(FuelLine.make(tonight)).below.map(\.kind), [.estimate, .projection, .apple])
+        XCTAssertEqual(try XCTUnwrap(FuelLine.make(tonight, isToday: false)).below.map(\.kind), [.estimate, .apple])
         XCTAssertEqual(over.note, "You've eaten 118 kcal more than you've burned so far.")
     }
 

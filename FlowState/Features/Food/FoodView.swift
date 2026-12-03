@@ -121,7 +121,7 @@ struct FoodView: View {
             }
             .sheet(isPresented: $editingGoal) {
                 NavigationStack {
-                    GoalEditorView(data: data, current: diary?.goal, maintenance: diary?.maintenance?.value?.total,
+                    GoalEditorView(data: data, current: diary?.goal, maintenance: diary?.energy?.value?.total,
                                    learned: diary?.learned?.daily) { editingGoal = false }
                 }
             }

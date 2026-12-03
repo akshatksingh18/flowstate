@@ -5,12 +5,16 @@ struct FoodToday: Equatable {
     let eaten: Nutrients
     let entryCount: Int
     let goal: Nutrients?
-    /// kcal, the labelled maintenance estimate; nil while it waits on its inputs.
+    /// kcal burned so far, the labelled estimate; nil while it waits on its inputs.
     let maintenance: Double?
     /// The week's calorie bank as of today; nil without a goal.
     let bank: CalorieBank?
     /// kcal, Apple's active plus basal energy so far, shown beside the estimate; nil unless both are known.
     var appleEnergy: Double?
+    /// kcal, about where today ends if the evening stays quiet; nil for a past day.
+    var byMidnight: Double?
+    /// The logged sessions the calories counted, for their rows.
+    var sessions: [Energy.Session] = []
 
     static let empty = FoodToday(eaten: Nutrients(), entryCount: 0, goal: nil, maintenance: nil, bank: nil)
 
@@ -63,6 +67,7 @@ struct TodayModel: Equatable {
     static func make(
         history inputs: [DailyInputs], profile: Profile, day: Day, now: Date, sleepTarget: TimeInterval,
         food: FoodToday, foodDays: Set<Day> = [], splits: [LiftSplit] = [], finished: [LiftWorkout] = [], isLifting: Bool = false,
+        treadmill: [TreadmillSession] = [],
         weekday: Int = 2, units: Units = Units(), calendar: Calendar = .current, locale: Locale = .current
     ) -> TodayModel {
         let history = ScoreHistory(inputs, calendar: calendar)
@@ -74,7 +79,7 @@ struct TodayModel: Equatable {
         let next = isToday ? TodayNext.make(splits: splits, finished: finished, isLifting: isLifting, now: now, weekday: weekday,
                                             calendar: calendar, locale: locale) : nil
         let done = TodayDone.make(day: day, finished: finished, workouts: stored?.workouts ?? [], strain: strain.value,
-                                  units: units, calendar: calendar, locale: locale)
+                                  treadmill: treadmill, calories: food.sessions, units: units, calendar: calendar, locale: locale)
         let headline = FoodHeadline.make(food, isToday: isToday, units: units, locale: locale)
 
         var facts = TodaySentence.Facts()

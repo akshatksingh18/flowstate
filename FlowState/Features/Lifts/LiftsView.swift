@@ -7,8 +7,9 @@ enum LiftRoute: Hashable {
     case exercise(split: UUID, exercise: UUID)
 }
 
-/// Train's Lifts page. Between sessions: the next workout of the split, sets per muscle, strength,
-/// the week and recent sessions. During one: the session itself (`LiftSessionView`).
+/// Train's Lifts page. Between sessions: the next workout of the split, a treadmill session, sets
+/// per muscle, strength, the week and recent sessions. During one: the session itself
+/// (`LiftSessionView` or `TreadmillView`).
 struct LiftsView: View {
     let sync: HealthSync
     let data: ScreenData
@@ -17,12 +18,16 @@ struct LiftsView: View {
     @State private var loaded = false
     @State private var summary: LiftWorkout?
     @State private var deleting: LiftWorkout?
+    @State private var treadmill: [TreadmillSession] = []
+    @State private var treadmillSummary: TreadmillSession?
 
     var body: some View {
         Group {
             if loaded, let active = lifts.active {
                 LiftSessionView(data: data, workout: active, lifts: lifts) { summary = $0 }
                     .dynamicTypeSize(...TextSize.largestInTables)
+            } else if loaded, let walk = treadmill.last(where: \.isActive) {
+                TreadmillView(data: data, session: walk) { treadmillSummary = $0 }
             } else {
                 ScrollViewReader { proxy in
                     List {
@@ -63,10 +68,20 @@ struct LiftsView: View {
         .listGutter()
         .task(id: data.revision) {
             lifts = data.lifts()
+            treadmill = data.treadmillSessions()
             loaded = true
+            // Demo mode's finish summaries, shown as a tap would.
+            if DemoMode.page == "treadmill-done" || DemoMode.page == "lift-summary", summary == nil, treadmillSummary == nil {
+                try? await Task.sleep(for: .seconds(1))
+                if DemoMode.page == "lift-summary" { summary = lifts.active } else { treadmillSummary = treadmill.last { !$0.isActive } }
+            }
         }
         .sheet(item: $summary) { workout in
-            LiftSummaryView(data: data, workout: workout, finished: lifts.finished)
+            LiftSummaryView(data: data, workout: workout, finished: lifts.finished, profile: sync.profile, history: sync.history)
+        }
+        .sheet(item: $treadmillSummary) { walk in
+            TreadmillSummaryView(data: data, session: walk,
+                                 workouts: sync.history.first { $0.day == Day(walk.startedAt) }?.workouts ?? [])
         }
         .navigationDestination(for: LiftRoute.self) { route in
             switch route {
@@ -111,6 +126,7 @@ struct LiftsView: View {
                 } label: {
                     Label("Start another", systemImage: "play")
                 }
+                treadmillButton
                 NavigationLink(value: LiftRoute.split) { Label("Edit split", systemImage: "list.bullet") }
             }
             .listRowBackground(Theme.surface)
@@ -120,6 +136,7 @@ struct LiftsView: View {
                     .font(Theme.font(14)).foregroundStyle(Theme.text2)
                     .fixedSize(horizontal: false, vertical: true)
                 Button { start(nil) } label: { Label("Start an empty session", systemImage: "play") }
+                treadmillButton
                 NavigationLink(value: LiftRoute.split) { Label("Make a split", systemImage: "list.bullet") }
             } header: {
                 Text("Lifts")
@@ -129,6 +146,37 @@ struct LiftsView: View {
         strength(now: now)
         week(now: now)
         recent(now: now)
+        recentTreadmill(now: now)
+    }
+
+    private var treadmillButton: some View {
+        Button { data.startTreadmill() } label: { Label("Treadmill or stair climber", systemImage: "figure.walk.treadmill") }
+    }
+
+    @ViewBuilder
+    private func recentTreadmill(now: Date) -> some View {
+        let recent = Array(treadmill.filter { !$0.isActive }.reversed().prefix(4))
+        if !recent.isEmpty {
+            Section {
+                ForEach(recent) { walk in
+                    Button { treadmillSummary = walk } label: {
+                        RowView(item: RowItem(Treadmill.title(walk.mode()), sub: treadmillLine(walk, now: now)))
+                    }
+                    .buttonStyle(.plain)
+                }
+            } header: {
+                Text("Treadmill")
+            }
+            .listRowBackground(Theme.surface)
+        }
+    }
+
+    private func treadmillLine(_ walk: TreadmillSession, now: Date) -> String {
+        var parts = [LiftText.when(walk.startedAt, now: now).capitalizedFirst]
+        if let end = walk.endedAt { parts.append("\(LiftText.minutes(from: walk.startedAt, to: end)) min") }
+        let metres = Treadmill.metres(walk)
+        if metres > 0 { parts.append("\(data.preferences.units.distanceText(metres, digits: 1)) \(data.preferences.units.distanceName)") }
+        return parts.joined(separator: " · ")
     }
 
     /// Sets per muscle and the strength trends, each once there is something to show.

@@ -24,8 +24,9 @@ struct TodayNext: Equatable {
     }
 }
 
-/// A finished lift session or Health workout of one day. A strength workout recorded over a lift
-/// session is the same training, so it gives the session its strain instead of a row. Pure.
+/// A finished lift session, treadmill session or Health workout of one day. A strength workout
+/// recorded over a lift session, or any workout over a treadmill session, is the same training, so it
+/// gives the session its strain instead of a row. Logged sessions show their calories. Pure.
 struct TodayDone: Equatable {
     /// `HKWorkoutActivityType` traditional and functional strength training.
     static let strength: Set<UInt> = [50, 20]
@@ -40,10 +41,17 @@ struct TodayDone: Equatable {
 
     /// Oldest first. `strain`'s workouts are in the same order as `workouts`.
     static func make(
-        day: Day, finished: [LiftWorkout], workouts: [WorkoutRecord], strain: Strain?, units: Units = Units(),
-        calendar: Calendar = .current, locale: Locale = .current
+        day: Day, finished: [LiftWorkout], workouts: [WorkoutRecord], strain: Strain?, treadmill: [TreadmillSession] = [],
+        calories: [Energy.Session] = [], units: Units = Units(), calendar: Calendar = .current, locale: Locale = .current
     ) -> [TodayDone] {
         let sessions = finished.filter { !$0.isActive && Day($0.startedAt, calendar: calendar) == day }
+        func kcal(_ id: UUID) -> String? {
+            guard let session = calories.first(where: { $0.id == id }) else { return nil }
+            if let low = session.low, let high = session.high {
+                return "\(units.energyText(low, locale: locale))–\(units.energyText(high, locale: locale)) \(units.energyName)"
+            }
+            return "\(units.energyText(session.kilocalories, locale: locale)) \(units.energyName)"
+        }
         let lines = WorkoutLine.lines(workouts, strain: strain, units: units, calendar: calendar)
         var covered: Set<Int> = []
         var rows: [TodayDone] = []
@@ -52,6 +60,7 @@ struct TodayDone: Equatable {
             if let match { covered.insert(match) }
             var parts = [LiftText.count(session.setCount, "set", "sets")]
             if let end = session.endedAt { parts.append("\(LiftText.minutes(from: session.startedAt, to: end)) min") }
+            if let calories = kcal(session.id) { parts.append(calories) }
             let records = LiftProgress.records(in: session, earlier: finished).count
             let scored = match.flatMap { lines[$0].strain }
             let name = session.splitName ?? "Lift session"
@@ -59,6 +68,21 @@ struct TodayDone: Equatable {
                 name: name, label: name, sub: parts.joined(separator: " · "),
                 value: records > 0 ? "\(records)" : scored.map { Format.number($0, digits: 1, locale: locale) },
                 unit: records > 0 ? (records == 1 ? "record" : "records") : scored == nil ? nil : "strain", start: session.startedAt
+            ))
+        }
+        for walk in treadmill where !walk.isActive && Day(walk.startedAt, calendar: calendar) == day {
+            guard let end = walk.endedAt else { continue }
+            let match = workouts.indices.first { !covered.contains($0) && overlapsMostly(walk.startedAt, end, workouts[$0]) }
+            if let match { covered.insert(match) }
+            let scored = match.flatMap { lines[$0].strain }
+            var parts = ["\(LiftText.minutes(from: walk.startedAt, to: end)) min"]
+            let metres = Treadmill.metres(walk)
+            if metres > 0 { parts.append("\(units.distanceText(metres, digits: 1, locale: locale)) \(units.distanceName)") }
+            if let calories = kcal(walk.id) { parts.append(calories) }
+            let title = Treadmill.title(walk.mode())
+            rows.append(TodayDone(
+                name: title, label: title, sub: parts.joined(separator: " · "), value: scored.map { Format.number($0, digits: 1, locale: locale) },
+                unit: scored == nil ? nil : "strain", start: walk.startedAt
             ))
         }
         for index in workouts.indices where !covered.contains(index) {
@@ -75,8 +99,13 @@ struct TodayDone: Equatable {
     /// Whether a strength workout covers most of the shorter of the two.
     private static func isSame(_ session: LiftWorkout, _ workout: WorkoutRecord) -> Bool {
         guard strength.contains(workout.activity), let end = session.endedAt else { return false }
-        let overlap = min(end, workout.end).timeIntervalSince(max(session.startedAt, workout.start))
-        let shorter = min(end.timeIntervalSince(session.startedAt), workout.end.timeIntervalSince(workout.start))
+        return overlapsMostly(session.startedAt, end, workout)
+    }
+
+    /// Whether the workout and the span overlap for at least half of the shorter.
+    private static func overlapsMostly(_ start: Date, _ end: Date, _ workout: WorkoutRecord) -> Bool {
+        let overlap = min(end, workout.end).timeIntervalSince(max(start, workout.start))
+        let shorter = min(end.timeIntervalSince(start), workout.end.timeIntervalSince(workout.start))
         return overlap > 0 && overlap >= shorter / 2
     }
 }

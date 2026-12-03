@@ -13,8 +13,8 @@ struct FoodDiary: Equatable {
     let day: Day
     let entries: [FoodEntry]
     let goal: Nutrients?
-    /// nil when the store couldn't be read.
-    let maintenance: ScoreOutcome<Maintenance>?
+    /// The day's calories burned; nil when the store couldn't be read.
+    let energy: ScoreOutcome<Energy>?
     /// The seven-day mean weigh-in behind the estimate.
     let kilograms: Double?
     let profile: Profile
@@ -30,7 +30,7 @@ struct FoodDiary: Equatable {
     var checkIn: GoalCheckIn?
 
     static func empty(_ day: Day) -> FoodDiary {
-        FoodDiary(day: day, entries: [], goal: nil, maintenance: nil, kilograms: nil, profile: Profile(), bank: nil,
+        FoodDiary(day: day, entries: [], goal: nil, energy: nil, kilograms: nil, profile: Profile(), bank: nil,
                   spread: .even, meals: [])
     }
 }
@@ -114,11 +114,10 @@ struct FoodModel: Equatable {
     let meals: [Meal]
     let bank: Bank?
     let dinner: Dinner?
-    let maintenance: [Row]
-    let maintenanceNote: String?
+    let burned: BurnedModel?
+    /// Why the calories burned aren't shown; nil when they are.
+    let burnedNote: String?
     let learned: Learned?
-    /// The folded formula's name: "Today by formula".
-    let formulaTitle: String
 
     static let macroNames: [(String, Nutrient)] = [("Protein", .protein), ("Carbs", .carbs), ("Fat", .fat), ("Fibre", .fiber)]
 
@@ -136,10 +135,12 @@ struct FoodModel: Equatable {
             meals: MealSlot.allCases.map { meal($0, diary.entries) },
             bank: diary.day == today ? diary.bank.map { bank($0, spread: diary.spread, units: units, calendar: calendar) } : nil,
             dinner: diary.day == today ? dinner(diary, totals: totals, units: units) : nil,
-            maintenance: maintenance(diary, isToday: diary.day == today, units: units, calendar: calendar),
-            maintenanceNote: maintenanceNote(diary),
-            learned: diary.learned.map { learned($0, goal: goal, mass: diary.mass, units: units) },
-            formulaTitle: diary.day == today ? "Today by formula" : "That day by formula"
+            burned: diary.energy?.value.map {
+                BurnedModel.make($0, kilograms: diary.kilograms, profile: diary.profile, day: diary.day, eaten: totals,
+                                 isToday: diary.day == today, units: units)
+            },
+            burnedNote: burnedNote(diary),
+            learned: diary.learned.map { learned($0, goal: goal, mass: diary.mass, units: units) }
         )
     }
 
@@ -335,34 +336,6 @@ struct FoodModel: Equatable {
         return options.isEmpty ? nil : Dinner(protein: protein, kcal: kcal, options: Array(options))
     }
 
-    static func maintenance(_ diary: FoodDiary, isToday: Bool, units: Units = Units(), calendar: Calendar) -> [Row] {
-        guard case .ready(let estimate) = diary.maintenance else { return [] }
-        var body: [String] = []
-        if let kilograms = diary.kilograms { body.append("\(Format.number(kilograms, digits: 1)) kg, 7-day average") }
-        if let height = diary.profile.heightCentimeters { body.append("\(Format.number(height)) cm") }
-        if let age = diary.profile.age(on: diary.day) { body.append("\(age)") }
-        var rows = [
-            Row(label: "At rest", sub: body.joined(separator: " · "), value: units.energyText(estimate.bmr)),
-            Row(label: "Walking", sub: estimate.walkingKilometres.map {
-                "\(units.distanceText($0 * 1_000, digits: 1)) \(units.distanceName) outside runs"
-            } ?? "No distance in Health",
-                value: units.energyText(estimate.walking)),
-            Row(label: "Running", sub: estimate.runKilometres > 0
-                ? "\(units.distanceText(estimate.runKilometres * 1_000, digits: 1)) \(units.distanceName) run, with its climb" : "No runs",
-                value: units.energyText(estimate.running)),
-            Row(label: "Digesting food", sub: isToday ? "From food logged so far" : "From the food logged", value: units.energyText(estimate.digestion)),
-            Row(label: "Total", sub: diary.goal?.energy.map { "An estimate; your goal stays \(units.energyText($0))" } ?? "An estimate",
-                value: units.energyText(estimate.total), emphasised: true),
-        ]
-        if let apple = estimate.appleEnergy {
-            rows.append(Row(label: "Apple's figure", sub: "To compare; not added in", value: units.energyText(apple)))
-        }
-        if let other = estimate.otherWorkoutEnergy {
-            rows.append(Row(label: "Lifting and other workouts", sub: "Apple's figure; not added in", value: units.energyText(other)))
-        }
-        return rows
-    }
-
     /// The learned number to the nearest 10, its likely range, and the weekly change the goal leads to.
     static func learned(_ learned: LearnedMaintenance, goal: Double?, mass: MassUnit, units: Units = Units(), locale: Locale = .current) -> Learned {
         func text(_ kilocalories: Double) -> String {
@@ -379,8 +352,8 @@ struct FoodModel: Equatable {
     }
 
     /// Why the calories burned aren't shown; nil when they are.
-    static func maintenanceNote(_ diary: FoodDiary) -> String? {
-        guard case .waiting(let waiting) = diary.maintenance else { return nil }
+    static func burnedNote(_ diary: FoodDiary) -> String? {
+        guard case .waiting(let waiting) = diary.energy else { return nil }
         return "The calories you burn aren't shown yet. \(waiting.text)."
     }
 }

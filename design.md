@@ -33,9 +33,11 @@ and the Watch's values.
   0.15 off the composite. From 17:00 it looks back: training done, then food left.
 - **Next** is the split's next workout until it was trained today or the week's sessions are done;
   Start session opens it on Train. It leads until training is done or evening begins.
-- **Done** lists finished lifts and Health workouts. A strength workout covering at least half of a
-  lift session is that session, not a second row.
-- **Food** is one panel: what is left of the goal, eaten against burned on one line, the week's bank.
+- **Done** lists finished lifts, treadmill sessions and Health workouts, logged ones with their calories.
+  A strength workout over at least half of a lift session, or any workout over half a treadmill
+  session, is that session, not a second row.
+- **Food** is one panel: what is left of the goal, eaten against burned so far and by midnight on one
+  line, the week's bank.
 - **The week** row opens streaks (food days, bedtime within 30 min of usual, lift sessions against
   the split) and milestone rings (longest run, lift record, nights tracked, 100 km run-and-walk
   month, green week, runs this month).
@@ -98,6 +100,16 @@ is next, waiting scores and the week.
 The last seven days come first (a symbol per day, the total, how it compares with your usual week),
 then the workouts by week with each week's total. A workout's heart-rate zones are five numbered
 rows, a word and a bar each, cool to warm (`Theme.zones`): Easy, Steady, Brisk, Hard, All-out.
+
+## Calories burned
+
+Picked from the Energy v2 mockup (option A on every line). Food's Calories you burn: the total so far
+today, About … by midnight, the inputs, a bar of each part's share and a row per part with its colour
+(asleep, awake, walking, each session, digestion, the weight match), Apple's number in grey; then
+Learned from your weight. A treadmill session on Train's Lifts: Walk · Run · Stair climber, the clock,
+calories so far and per hour, − and + for speed (0.1 mph or km/h) and incline (1%) or steps (5), Held the
+rails, its parts and Finish; its summary adds any Watch workout over it. A lift session's summary shows
+its calories as a range with Apple's beside.
 
 ## Body
 

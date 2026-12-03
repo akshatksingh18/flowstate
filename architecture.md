@@ -22,16 +22,15 @@ How FlowState is built and why. Accepted decisions are marked; open ones live in
 | Workouts with routes (Apple Workout app) | Apple Health | Read only; we add our own analysis |
 | Food diary, My foods, saved meals, goals | FlowState | Written to Apple Health as dietary energy and macros (accepted) |
 | Body weight | FlowState | Written to Apple Health (accepted) |
-| Measurements, progress photos | FlowState | Stay in the app |
+| Measurements, progress photos, treadmill sessions | FlowState | Stay in the app |
 | Lift log (sets, reps, load, rest) | FlowState | Optionally a strength workout in Health (accepted, [Lifts](#lifts)) |
 | Daily inputs (one digest per day of the Health values the scores use) | FlowState | Computed, versioned, recomputable from Health |
-| Recovery, Strain, Sleep scores and maintenance estimate | FlowState | Computed on the fly from the stored digests ([Scores](#scores)) |
+| Recovery, Strain, Sleep scores and calories burned | FlowState | Computed on the fly from the stored digests ([Scores](#scores)) |
 | Date of birth, biological sex, height | Apple Health | Read only, for Strain, Sleep need, BMR, waist to height |
 
-- **Scores are our own** (accepted). Apple's Readiness, Sleep Score, Training Load and Vitals
-  aren't exposed to apps
-  ([research](research/healthkit-data.md#what-apple-keeps-to-itself)). Ours come from the raw
-  data, each with its inputs visible.
+- **Scores are our own** (accepted). Apple's Readiness, Sleep Score, Training Load and Vitals aren't
+  exposed to apps ([research](research/healthkit-data.md#what-apple-keeps-to-itself)). Ours come from
+  the raw data, each with its inputs visible.
 - **Starts empty** (accepted). No WHOOP history, food or body data is imported.
 - **Recompute, don't copy:** every score stores its algorithm version, so a formula change
   recomputes history from Health rather than editing old rows.
@@ -61,8 +60,8 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | How and when writes reach Health | `Health/HealthWriteBack.swift` |
 | Sleep nights, RMSSD, waking heart-rate minutes, the daily digest | `Scores/SleepNights.swift`, `HeartRateVariability.swift`, `HeartRateMinutes.swift`, `DailyInputs.swift` |
 | Baselines, the score history, age/sex/height | `Scores/Baseline.swift`, `Statistics.swift`, `ScoreHistory.swift`, `ScoreOutcome.swift`, `Profile.swift` |
-| Recovery, Strain, Sleep, maintenance calories | `Scores/Recovery.swift`, `Strain.swift`, `SleepScore.swift`, `Maintenance.swift` (digestion: `Food/Nutrients.swift`) |
-| Calories burned learned from food and weight | `Scores/LearnedMaintenance.swift` |
+| Recovery, Strain, Sleep | `Scores/Recovery.swift`, `Strain.swift`, `SleepScore.swift` |
+| Calories burned (Energy v2), learned calories | `Scores/Energy.swift`, `LearnedMaintenance.swift`, `Lifts/LiftEnergy.swift`, `Workouts/Treadmill.swift`, `App/ScreenDataEnergy.swift` (digestion: `Food/Nutrients`) |
 | Schema versions and migrations | `Store/Schema.swift` |
 | Saving and loading owned values; a new owned kind | `Store/RecordStore.swift` (a new kind is a `StoredValue` struct, no schema change) |
 | Stored daily digests | `Store/SummaryStore.swift` |
@@ -91,7 +90,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Waist to height (its line: `Features/Body/BodyModel.swift`) | `Body/WaistToHeight.swift` |
 | Whether Today asks for the morning's weight | `Body/MorningWeight.swift` |
 | Photo re-encoding and metadata stripping | `Body/ProgressPhotoEncoder.swift` |
-| Splits, best efforts, zones, pace at the same heart rate | `Workouts/WorkoutModels.swift`, `WorkoutProgress.swift` |
+| Splits, best efforts, zones, pace at the same heart rate; treadmill sessions | `Workouts/WorkoutModels.swift`, `WorkoutProgress.swift`, `TreadmillLog.swift`; `Features/Workouts/Treadmill*` |
 | One workout's distance, heart-rate and route samples, read when its page opens | `Health/WorkoutDetailReader.swift` |
 | Owned data the screens read; the preferences (week start, sleep target, bank spread, units, Health switches); export and restore | `App/ScreenData.swift`, `Store/Preferences.swift`, `Store/Units.swift` |
 | One-tap saves and undo, Today's inputs and way back | `App/ScreenDataTaps.swift` |
@@ -104,9 +103,9 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Text that follows the phone's text size, and rows that stack at large sizes | `Features/Design/TextSize.swift` |
 | The day control and its month; the usual range and the chart that shows it | `Features/Design/` (`DayControl`, `MonthGrid`; `UsualRange`, `UsualChart`) |
 | Tabs, the lift session above the tab bar, which page a tab tap shows | `Features/Root/` (`RootView`, `AppTab`, `SessionAccessory`, `TabPages`) |
-| A screen: its pure model and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Recovery, Strain, Sleep with `SleepTimeline`, Food, Body, Trends; Train holds the Workouts/Lifts switch, `TrainView`, and Workouts with its detail page and `RecentWorkouts`, the last seven days) |
+| A screen: its pure model and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Recovery, Strain, Sleep with `SleepTimeline`, Food, Body, Trends; Train's switch `TrainView`, Workouts with its detail page and `RecentWorkouts`) |
 | Today: sentence, next and done, food line, week line and page, morning weight, way back after a break | `Features/Today/` (`TodaySentence`, `TodayNext`, `FoodHeadline`, `FuelLine`, `WeekLine`, `WeekView`, `StreaksModel`; `MorningWeightPanel`, `WeightStepper`; `WayBack`, `WayBackCard`) |
-| Add-food sheets, the goal, copying a meal or day (`CopyDayView`), barcode camera, calories burned (`CaloriesBurnedPanel`), an amount and its picks (`AmountField`), a meal to fill in (`MealFillView`), label camera (`LabelScanView`) | `Features/Food/` |
+| Add-food sheets, the goal, copying a meal or day (`CopyDayView`), barcode camera, calories burned (`CaloriesBurnedPanel`, `BurnedModel`), an amount and its picks (`AmountField`), a meal to fill in (`MealFillView`), label camera (`LabelScanView`) | `Features/Food/` |
 | A typed meal's words, rows, one food's sheet; a recipe's words, editor, portions, pot; the fridge | `Features/Food/` (`MealSentenceModel`, `MealSentenceRows`, `MealItemView`; `RecipeModel`, `RecipeEditorView`, `RecipePortionView`, `RecipeSheet`, `FridgePanel`) |
 | Lift screens, wording (`LiftText`), rest alert (`RestAlerts`); next set (`NextSetBlock`), bottom strip (`RestStrip`), rep range and muscles (`ExerciseAimFields`), muscle and strength lists (`StrengthSections`) | `Features/Lifts/` |
 | Where weight is heading, in words | `Features/Body/BodyHeading.swift` |
@@ -133,8 +132,8 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
   form and asks next time), then a switch in the add-food list or Settings. It sends only a
   check-digit-valid barcode, without cookies or cache. Implausible values are dropped (over 900 kcal or
   far from the Atwater estimate, macros outside 0 to 100 g); flagged products need a check.
-- **Progress photos** are taken with FlowState's own camera and re-encoded (longest side
-  2048 px), which strips location and camera metadata; they never reach the photo library.
+- **Progress photos** come from FlowState's own camera, re-encoded (longest side 2048 px) to strip
+  location and camera metadata, never into the photo library.
 - **Sync:** every observed type has an observer query with background delivery (immediate for
   sparse types, hourly for frequent ones). A sync asks anchored queries
   what changed since a fixed start (35 days before the first sync), keeps the changed days, then
@@ -160,8 +159,8 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
   writes the same encrypted file there when opened, at most daily and only after a change, and deletes its
   own past the newest 5. The password stays in this phone's Keychain. A folder in iCloud Drive leaves the
   phone, encrypted: Akshat's choice. A failure shows in Settings and on Today and is tried at every opening.
-- **Shortcuts** are App Intents inside the app, no extension; they read and write through `ScreenData` and
-  `HealthSync`, like a screen, and still run while the Face ID lock covers the screens.
+- **Shortcuts** are App Intents inside the app, no extension, using `ScreenData` and `HealthSync` like a
+  screen, even under the Face ID lock.
 - **Reminders:** a stopped automatic backup, else (without one) a backup over 14 days old or none since the
   first launch; the install ending today or tomorrow comes first. Each is a Today row ("Remind me
   tomorrow" puts it off) and one 9:00 notification (the 15th day; the day before the install ends), set
@@ -188,16 +187,15 @@ Formulas and their sources, run pace included: [scores.md](scores.md).
   was eaten; a day with nothing logged neither banks nor spends, and days before the first goal
   are left out. Today's allowance is its goal plus the bank spread evenly over the days left
   (or the whole bank, by preference), never below BMR; the bank never moves the daily goal.
-- Beside the bank, the finished logged days' gap to the maintenance estimate, with a kg labelled
-  as an estimate at 7,700 kcal per kg (the 3,500 kcal per lb rule). That rule overstates the
-  deficit a lean person needs, since the energy in lost tissue depends on body fat
-  ([Hall 2008](https://pubmed.ncbi.nlm.nih.gov/17848938/)), so it is shown as rough only.
+- Beside the bank, the finished logged days' gap to calories burned, with a kg labelled rough at
+  7,700 kcal per kg (3,500 per lb): the rule overstates a lean person's deficit, as lost tissue's
+  energy depends on body fat ([Hall 2008](https://pubmed.ncbi.nlm.nih.gov/17848938/)).
 - Protein left for dinner appears on today while dinner is empty: the saved meals that fit the
   calories left, nearest the protein gap, at most two.
 - **Adding food**: the Food page's buttons and Today's Log food open one list (Recent, My foods,
   Saved meals; search covers all). It stays open: + logs the amount shown; a bar totals the visit,
   with Undo. Foods in that meal on 2 of the last 14 days come first. A meal's + opens it for that
-  meal, elsewhere the time of day picks. A name opens its amount. New foods need a name and
+  meal, else the time of day picks. A name opens its amount. New foods need a name and
   calories; blanks stay unknown, not zero. A meal's ••• copies an earlier day's, saves, edits or
   deletes it. A new goal starts today, its 4/4/9 macro energy checked against its calories.
 - **A meal to fill in** (the usual meal's row; the add-food list, not snacks): foods had at that meal on
@@ -209,9 +207,8 @@ Formulas and their sources, run pace included: [scores.md](scores.md).
 - **Label scan**: VisionKit's live text, on the phone, reads energy, protein, carbs, fat and fibre per
   100 g, else per serving scaled by its printed weight, else per serving, into the new-food form to check.
 - **A meal as one sentence** ("2 eggs, 80 g oats, toast"): the search field, or Siri's Log food, reads it
-  with plain code against your own foods and saved meals, on the phone. An amount left out is last
-  time's, else one serving, and says so. A word finds
-  the whole name first, then a food logged lately, then the shortest name; a saved meal only when no food
+  on the phone with plain code against your own foods and saved meals. An amount left out is last
+  time's, else one serving, and says so. A word finds the whole name first, then a food logged lately, then the shortest name; a saved meal only when no food
   fits. One that finds nothing stays a question and blocks logging. A food picked for a word is
   remembered (`FoodWord`). "for breakfast" names the meal.
 - **Recipes**: ingredients keep their nutrients from when they were added; a nutrient missing from one
@@ -225,7 +222,7 @@ Formulas and their sources, run pace included: [scores.md](scores.md).
 
 - **Between sessions:** the next workout in the split's order, when it was last done, its
   exercises, its length (40 s per planned set plus rest) and this morning's Recovery; the week's
-  sessions and sets against last week's same days; recent sessions.
+  sessions and sets against last week's same days; recent sessions; a treadmill session.
 - **The session:** one table per exercise (set, last time, load, reps, ✓). Grey fields repeat
   the set before, else the same set last time; ✓ logs, a tap corrects a logged set, a swipe
   deletes. A bar over the keyboard steps the number (5 lb, 2.5 kg, 1 rep), names a barbell's
@@ -260,8 +257,8 @@ Formulas and their sources, run pace included: [scores.md](scores.md).
   [2023](https://doi.org/10.1007/s40279-023-01937-7)) over 8 weeks, from 4 sessions over 3 weeks, the
   five most done. A 1-rep max shows only where the whole load is known. Under 2% is no clear change, as
   a real test varies 4.2% ([2020](https://doi.org/10.1186/s40798-020-00260-z)).
-- **Finishing:** the summary shows records and each exercise's best set against last time, and
-  the Save to Apple Health switch (off by default, remembered).
+- **Finishing:** the summary shows the calories (a range), records, each
+  exercise's best set against last time, and the Save to Apple Health switch (off by default, remembered).
 
 ## Body
 
@@ -275,8 +272,8 @@ Formulas and their sources, run pace included: [scores.md](scores.md).
   kg or lb and the time; it saves to Apple Health. The day's first weigh-in is its weight; later
   ones are listed as not counted. The list under the chart groups them by week with the week's
   mean; a tap corrects one, a swipe deletes it, and Health follows.
-- **Tape:** one form with every site, last time's value in grey; a blank site is skipped.
-  Measuring again the same day edits that day's session.
+- **Tape:** one form with every site, last time's value in grey; a blank site is skipped; again the
+  same day edits that day's session.
 - **Photos:** front, side and back in turn with last time's same-pose photo faint on top, a
   10-second timer and the camera switch; each is checked before it is kept. Comparing shows two
   days side by side for one pose, each with that day's 7-day mean.
@@ -287,5 +284,5 @@ Formulas and their sources, run pace included: [scores.md](scores.md).
   weeks). A cut or bulk week is on target when it changes at least the rate; a maintain week within 0.25 kg. The
   food goal changes only by a tap on the weekly check-in ([scores.md](scores.md)).
 - **Scale against the food log:** over the last four finished weeks, the days with food logged
-  and a maintenance estimate (at least seven) predict a weekly change at 7,700 kcal per kg
+  and a calories-burned estimate (at least seven) predict a weekly change at 7,700 kcal per kg
   ([Food](#food) explains why it is rough), shown beside the scale's 4-week trend.

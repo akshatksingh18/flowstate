@@ -178,4 +178,20 @@ enum LiftText {
     static func count(_ value: Int, _ one: String, _ many: String) -> String {
         "\(value) \(value == 1 ? one : many)"
     }
+
+    /// The finish summary's calories: "56% of sets for big muscles (back) · 4.3 × your resting
+    /// rate · afterburn included", and the range "250–420".
+    static func calories(_ energy: LiftEnergy, units: Units = Units(), locale: Locale = .current) -> (sub: String, value: String) {
+        let rate = "\(Format.number(energy.met, digits: 1, locale: locale)) × your resting rate"
+        let why = energy.dense ? "Most sets under a minute apart"
+            : energy.big.isEmpty ? "No sets for big muscles"
+            : "\(Format.number(energy.bigShare * 100, locale: locale))% of sets for big muscles (\(list(energy.big.map(\.rawValue))))"
+        var parts = [why, rate, "afterburn included"]
+        if energy.longGaps > 0 {
+            parts.append(energy.longGaps == 1 ? "one \(Format.duration(energy.gapMinutes * 60)) gap counted as awake time"
+                         : "\(energy.longGaps) gaps, \(Format.duration(energy.gapMinutes * 60)), counted as awake time")
+        }
+        return (parts.joined(separator: " · "),
+                "\(units.energyText(energy.low, locale: locale))–\(units.energyText(energy.high, locale: locale))")
+    }
 }

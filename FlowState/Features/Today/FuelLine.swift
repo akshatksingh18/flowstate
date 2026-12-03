@@ -1,9 +1,9 @@
 import Foundation
 
-/// A day's eaten calories, goal, maintenance estimate and Apple's burn on one line: what it marks,
+/// A day's eaten calories, goal, calories burned so far, where today ends and Apple's burn on one line: what it marks,
 /// where the labels go and the sentence below.
 struct FuelLine: Equatable {
-    enum Kind: Equatable { case eaten, goal, estimate, apple }
+    enum Kind: Equatable { case eaten, goal, estimate, projection, apple }
 
     struct Mark: Equatable {
         let kind: Kind
@@ -14,7 +14,7 @@ struct FuelLine: Equatable {
     let eaten: Double
     /// Eaten and the goal, lowest first, labelled above the line.
     let above: [Mark]
-    /// The estimate and Apple's burn, one label row each, below the line.
+    /// The estimate, where today ends and Apple's burn, one label row each, below the line.
     let below: [Mark]
     /// kcal at the line's right end.
     let scale: Double
@@ -31,7 +31,8 @@ struct FuelLine: Equatable {
             value.map { Mark(kind: kind, value: $0, label: "\(name) \(units.energyText($0))") }
         }
         let above = [mark(.eaten, "Eaten", eaten), mark(.goal, "Goal", goal)].compactMap { $0 }.sorted { $0.value < $1.value }
-        let below = [mark(.estimate, "Burned", food.maintenance), mark(.apple, "Burned, says Apple", food.appleEnergy)].compactMap { $0 }
+        let below = [mark(.estimate, "Burned", food.maintenance), isToday ? mark(.projection, "By midnight", food.byMidnight) : nil,
+                     mark(.apple, "Burned, says Apple", food.appleEnergy)].compactMap { $0 }
         let highest = (above + below).map(\.value).max() ?? 0
         return FuelLine(eaten: eaten, above: above, below: below, scale: max(1, highest * 1.03),
                         note: note(eaten: eaten, goal: isToday ? goal : nil, estimate: food.maintenance, isToday: isToday, units: units),

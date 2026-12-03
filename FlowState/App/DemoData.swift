@@ -38,7 +38,8 @@ enum DemoMode {
     /// how (a tab page's explanation), check-in-how (Food's weekly check-in explained), waist-how
     /// (Body's waist to height explained), session-swap (a lift session's swap sheet),
     /// add-breakfast (the food sheet), add-two (with two foods just added), session (a lift session
-    /// under way) or session-typing (with its load field open), formula (Food's burn formula open),
+    /// under way) or session-typing (with its load field open), lift-summary (a session's finish
+    /// summary), treadmill (a treadmill session under way) or treadmill-done (today's, finished),
     /// cut (weight falling too fast) or cut-how (with what that means), reminder (Today's note) or
     /// reminder-sheet (what it opens), muscles (a lift session done today), reminder-stopped (automatic backup's note), backup (its setup)
     /// or backup-password (the second step), copy-day (an earlier day to copy),
@@ -104,6 +105,8 @@ enum DemoData {
         if !DemoMode.isEmpty { try seed(container.mainContext, today: today, now: now, calendar: calendar) }
         if DemoMode.page?.hasPrefix("session") == true { try startSession(container.mainContext, now: now) }
         if DemoMode.page == "muscles" { try finishSession(container.mainContext, now: now) }
+        if DemoMode.page == "lift-summary" { try fullSession(container.mainContext, now: now) }
+        if DemoMode.page == "treadmill" { try startTreadmill(container.mainContext, now: now) }
         try DemoMode.preferences.save(container.mainContext)
         return container
     }
@@ -118,6 +121,40 @@ enum DemoData {
         try workout.setRepsLeft(2, of: set.id, in: first.id)
         try workout.addSet(to: first.id, reps: 8, load: 85, at: now.addingTimeInterval(-2 * 60))
         try lifts.save(workout)
+    }
+
+    /// A session nearly done: four sets of each exercise over 48 minutes.
+    static func fullSession(_ context: ModelContext, now: Date) throws {
+        let lifts = LiftLog(context: context)
+        let start = now.addingTimeInterval(-50 * 60)
+        var workout = try lifts.start(split: lifts.splits().first, at: start)
+        var time = start
+        for exercise in workout.exercises {
+            for reps in [8, 8, 8, 7] {
+                time.addTimeInterval(180)
+                try workout.addSet(to: exercise.id, reps: reps, load: load(exercise.name, back: 0), at: time)
+            }
+        }
+        try lifts.save(workout)
+    }
+
+    /// A treadmill walk 22 minutes in: 10 minutes flat, then 5% incline.
+    static func startTreadmill(_ context: ModelContext, now: Date) throws {
+        let log = TreadmillLog(context: context)
+        var walk = try log.start(at: now.addingTimeInterval(-22 * 60))
+        walk.set(at: now.addingTimeInterval(-12 * 60)) { $0.grade = 5 }
+        try log.save(walk)
+    }
+
+    /// A finished treadmill walk starting at `start`: 10 minutes flat, then 20 at 3.3 mph and `grade`.
+    private static func treadmill(_ log: TreadmillLog, at start: Date, grade: Double) throws {
+        var walk = TreadmillSession.start(at: start)
+        walk.set(at: start.addingTimeInterval(10 * 60)) {
+            $0.grade = grade
+            $0.speed = 3.3 * Treadmill.metresPerSecondPerMph
+        }
+        walk.endedAt = start.addingTimeInterval(30 * 60)
+        try log.save(walk)
     }
 
     private static let loads: [String: Double] = ["Bench press": 70, "Overhead press": 95, "Incline dumbbell press": 50, "Triceps pushdown": 60,
@@ -235,6 +272,15 @@ enum DemoData {
             try lifts.finish(workout, at: time.addingTimeInterval(60))
         }
         try lifts.setNote("Bench at 3, grip one finger out from the rings", for: "Bench press", now: now)
+
+        // Treadmill walks: every third morning for four weeks, and today's late afternoon.
+        let treadmill = TreadmillLog(context: context)
+        for back in stride(from: 27, through: 3, by: -3) {
+            let start = today.adding(days: -back, calendar: calendar).start(calendar: calendar).addingTimeInterval(6.5 * 3_600)
+            try self.treadmill(treadmill, at: start, grade: back.isMultiple(of: 2) ? 8 : 5)
+        }
+        let late = now.addingTimeInterval(-3.5 * 3_600)
+        if late > today.start(calendar: calendar) { try self.treadmill(treadmill, at: late, grade: 5) }
     }
 
     /// Five sleep cycles that add up to the night's stage totals: deep sleep early, REM late, and a

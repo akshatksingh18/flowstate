@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The finish summary before Done: the session's size, its records, each exercise against last
-/// time, and the switch that saves it to Apple Health as a strength workout (off by default,
+/// The finish summary before Done: the session's size and calories, its records, each exercise
+/// against last time, and the switch that saves it to Apple Health as a strength workout (off by default,
 /// remembered).
 struct LiftSummaryView: View {
     static let saveToHealthKey = "liftsSaveToHealth"
@@ -9,12 +9,15 @@ struct LiftSummaryView: View {
     let data: ScreenData
     let workout: LiftWorkout
     let finished: [LiftWorkout]
+    let profile: Profile
+    let history: [DailyInputs]
 
     @Environment(\.dismiss) private var dismiss
     @AppStorage(LiftSummaryView.saveToHealthKey) private var saveToHealth = false
     @AppStorage(RestAlerts.endsKey) private var restEnds: Double = 0
     @AppStorage(RestAlerts.lengthKey) private var restLength: Int = 0
     @State private var openedAt = Date.now
+    @State private var energy: LiftEnergy?
 
     var body: some View {
         let preview = LiftPlan.preview(workout, at: openedAt)
@@ -29,6 +32,19 @@ struct LiftSummaryView: View {
                             .font(Theme.font(14)).foregroundStyle(Theme.text2)
                     }
                     .padding(.vertical, 4)
+                }
+                if let energy {
+                    let calories = LiftText.calories(energy, units: data.preferences.units)
+                    Section {
+                        RowView(item: RowItem("Calories", sub: calories.sub, value: calories.value, unit: data.preferences.units.energyName))
+                        if let apple = appleEnergy(preview) {
+                            RowView(item: RowItem("Apple says", sub: "From the Watch's strength workout; shown beside, not added",
+                                                  value: data.preferences.units.energyText(apple), color: Theme.text2))
+                        }
+                    } footer: {
+                        Text("A range, because no method measures lifting calories well; the middle counts in your day.")
+                            .foregroundStyle(Theme.text2)
+                    }
                 }
                 if !records.isEmpty {
                     Section("Records") {
@@ -72,6 +88,7 @@ struct LiftSummaryView: View {
             }
             .listStyle(.insetGrouped)
             .flowPage()
+            .task { energy = data.liftEnergy(preview, profile: profile, history: history) }
             .navigationTitle("Finished")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -81,6 +98,16 @@ struct LiftSummaryView: View {
     }
 
     // MARK: Rows
+
+    /// Active calories Apple counted for a strength workout over most of the session.
+    private func appleEnergy(_ preview: LiftWorkout) -> Double? {
+        guard let end = preview.endedAt else { return nil }
+        let day = Day(preview.startedAt)
+        return history.first { $0.day == day }?.workouts.first { workout in
+            let overlap = min(end, workout.end).timeIntervalSince(max(preview.startedAt, workout.start))
+            return TodayDone.strength.contains(workout.activity) && overlap >= end.timeIntervalSince(preview.startedAt) / 2
+        }?.activeEnergy
+    }
 
     private func recordRow(_ record: LiftProgress.Record, in preview: LiftWorkout) -> some View {
         let exercise = preview.exercises.first { $0.id == record.exerciseID }

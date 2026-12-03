@@ -13,7 +13,7 @@ Recovery, Strain, Sleep, the dock); 0.6.0 (build 6) Workouts on the Train tab; 0
 the Food page and weekly calorie bank; 0.8.0 (build 8) the add-food flows and the lift log;
 0.9.0 (build 9) Body and Progress, and Trends; 0.10.0 (build 10) Settings, which opens
 from Today's gear and holds the backup export and restore; 0.11.0 (build 11) Today's streaks,
-records and milestones; 0.11.1 (build 12) page ends that scroll clear of the dock; 0.12.0 (build 13) Today's
+records and milestones; 0.11.1 (build 12) page ends clear of the dock; 0.12.0 (build 13) Today's
 calorie line; 0.12.1 (build 14) Sleep's stage timeline; 0.12.2
 (build 15) room for the last date on charts; 0.13.0 (build 16) distance and energy units; 0.13.1 (build 17)
 Diagnostics keeps the Health answers after a relaunch; 0.14.0 (build 18) food logged into each
@@ -28,7 +28,8 @@ sets, automatic backup, the icon's long press and Siri; 0.21.0 (build 33) meals 
 sentence, recipes and the fridge; 0.22.0 (build 34) a weekly goal check-in, swapping an exercise for
 today, exercise notes and waist to height; 0.23.0 (build 35) a gentle way back on Today, a Face ID
 lock and a spreadsheet export; 0.24.0 (build 36) drop sets, supersets, 90 s rest for small lifts,
-meals to fill in, USDA foods and a label scan. Build 16 is installed (Impactor, HealthKit
+meals to fill in, USDA foods and a label scan; 0.25.0 (build 37) Energy v2 calories burned, treadmill
+sessions and lift calories. Build 16 is installed (Impactor, HealthKit
 granted). The phase 1 gate waits on the Watch (todo.md).
 
 ## Files
@@ -48,8 +49,8 @@ granted). The phase 1 gate waits on the Watch (todo.md).
   `architecture.md`.
 - `research/enhancements.md` — read before proposing or planning a new feature: ranked ideas with
   evidence, signing limits and what not to build. Not accepted scope.
-- `research/calories.md` — read before changing calories burned: evidence, worked numbers, Energy v2;
-  `mockups/energy-v2.html` shows its pages (synthetic, switchable). Not accepted scope.
+- `research/calories.md` — read before changing calories burned: the evidence and worked numbers
+  behind Energy v2.
 - `research/ui.md` — read before proposing or mocking a screen change: how other apps
   do it, what guides new screens. Not accepted scope.
 - `mockups/phase3.html` — open in a browser to compare the phase 3 page mockups (synthetic data,

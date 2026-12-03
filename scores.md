@@ -63,23 +63,44 @@ labelled on screen.
 - Interruptions 20: full at 10 min awake or less, none from 70 min. Stages are shown, not
   scored. Needs a Watch main sleep.
 
-**Maintenance (kcal/day)**, a labelled formula estimate; it moves no goal.
+**Calories burned (Energy v2, kcal)**, a labelled estimate, so far today and about where today ends; it
+moves no goal. Every minute counts once at one rate; evidence and worked numbers:
+[research/calories.md](research/calories.md).
 
-- BMR (Mifflin–St Jeor, closest to measured in adults:
-  [Frankenfield 2005](https://pubmed.ncbi.nlm.nih.gov/15883556/)) from the seven-day mean
-  weigh-in and the Health profile, + walking 0.5 kcal/kg/km of distance outside runs (ACSM; leans
-  low: [2020](https://pubmed.ncbi.nlm.nih.gov/32555022/)), + running kg × (0.001 × m run +
-  0.0045 × m climbed), about 1 kcal/kg/km
-  ([Margaria 1963](https://doi.org/10.1152/jappl.1963.18.2.367)), + digestion: 20% of protein
-  and 5% of carb energy, or 5% of the energy when a macro is unknown
+- Resting rate: Mifflin–St Jeor (closest to measured in adults:
+  [Frankenfield 2005](https://pubmed.ncbi.nlm.nih.gov/15883556/)) from the seven-day mean weigh-in and
+  the Health profile. Asleep minutes (the Watch's nights, else the sleep target ending 07:00, labelled)
+  count at it; awake minutes outside sessions at 1.3 × it (sedentary people live at a PAL of
+  1.40–1.69: [FAO](https://www.fao.org/4/Y4249E/y4249e0j.htm)).
+- Walking: 0.5 kcal/kg/km above rest for Health's distance outside runs and logged sessions (ACSM;
+  leans low: [2020](https://pubmed.ncbi.nlm.nih.gov/32555022/)). Apple walking workouts stay awake
+  time with their distance here.
+- Runs: their minutes at the resting rate + kg × (0.001 × m run + 0.0045 × m climbed)
+  ([Margaria 1963](https://doi.org/10.1152/jappl.1963.18.2.367)); a run's whole distance counts at
+  that rate. Other Apple workouts: their minutes at the resting rate + Apple's active energy.
+- Logged treadmill: walking by the Load Carriage Decision Aid, most accurate uphill in an independent
+  test ([Looney 2019](https://doi.org/10.1249/MSS.0000000000002002),
+  [Cruz & Yang 2022](https://doi.org/10.1371/journal.pone.0267120)); running by ACSM's equation; the
+  stair climber by ACSM's stepping equation at 0.2 m steps (60 a minute ≈ 9 METs). Holding the rails
+  takes 16% off a walk at 4% grade to 26% at 12%, none on the flat
+  ([Hoover](https://digitalcommons.wku.edu/ijesab/vol9/iss2/31)). Litres of oxygen × 5 kcal.
+- Lift sessions: (3.5 + 1.5 × the share of sets for quads, hamstrings, glutes or back) × the resting
+  rate, 5.8 when most rests are under a minute
+  ([Compendium](https://pacompendium.com/conditioning-exercise/), corrected METs), + 10% of what it adds
+  as afterburn; gaps over 5 minutes count as awake time. Shown ±40% on what it adds; heart rate stays
+  out ([2024 review](https://doi.org/10.1007/s40279-024-02047-8)). Blend, afterburn and spread are
+  FlowState's own.
+- A logged session replaces any Apple workout for its minutes. Digestion: 25% of protein, 7.5% of
+  carb and 1.5% of fat energy, or 10% when a macro is unknown
   ([Westerterp 2004](https://doi.org/10.1186/1743-7075-1-5)).
-- Deviation: HealthKit doesn't split walking inside a run, so a run's whole distance counts at
-  the running rate.
-- Lifting and other workouts' Apple energy, and Apple's active + basal energy, are shown beside
-  it, never added: non-walking activity moves total energy as much as steps do
-  ([Ohkawara 2011](https://pmc.ncbi.nlm.nih.gov/articles/PMC3245484)).
+- Matched to your weight: learned calories − the model's mean over the whole days they learned from,
+  added in proportion to the minutes counted; until they exist the panel says so. By midnight adds the
+  rest of today at 1.3 × and the resting rate after the usual bedtime (median of 14 nights), no food.
+- Apple's active + basal energy is shown beside, never added: its error ranges from 9.7% to 152% by
+  study ([living review](https://doi.org/10.1038/s41746-025-02238-1)). The weekly bank's gap uses the
+  matched days; Body's scale check the unmatched ones, since the match comes from the scale.
 
-**Learned calories (kcal/day)**, beside the formula; it moves no goal itself, the weekly check-in below
+**Learned calories (kcal/day)**, beside the estimate; it moves no goal itself, the weekly check-in below
 suggests one from it.
 
 - Mean calories of the whole days in the four weeks before − the weight trend's least-squares slope ×

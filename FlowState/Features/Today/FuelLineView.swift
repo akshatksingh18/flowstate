@@ -38,7 +38,7 @@ struct FuelLineView: View {
         switch kind {
         case .eaten: Theme.food
         case .goal: Theme.text
-        case .estimate, .apple: Theme.text2
+        case .estimate, .projection, .apple: Theme.text2
         }
     }
 }

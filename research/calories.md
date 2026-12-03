@@ -1,8 +1,8 @@
 # Calorie burn research
 
-How FlowState could estimate a day's calories burned as closely as the evidence allows. Research, not
-accepted scope: the accepted formula is Maintenance in [scores.md](../scores.md), and the proposal at the end
-needs Akshat's pick. Worked numbers use a synthetic 80 kg, 178 cm, 30-year-old man; sources checked Dec 2026.
+The evidence and worked numbers behind Energy v2, FlowState's calories burned. Akshat accepted the proposal
+below (option A on every mockup line); [scores.md](../scores.md) owns the formulas as built. Worked numbers use a
+synthetic 80 kg, 178 cm, 30-year-old man; sources checked Dec 2026.
 
 ## What decides accuracy
 
@@ -178,15 +178,17 @@ high) fold into the offset; only changes in routine show until the next four wee
   estimate, ±50 kcal for digestion.
 - Better needs a lab: a measured resting rate (indirect calorimetry) would replace Mifflin's ±10%.
 
-## Proposal for Akshat
+## The proposal, accepted
 
 1. **Energy v2 formula:** minute rates, BMR-relative METs, the awake term, midpoint digestion, the match to
    learned calories. Replaces Maintenance v1 everywhere it shows.
 2. **Logged treadmill sessions:** start and stop, speed and incline segments, LCDA; walking, running and the
    stair climber.
 3. **Lift sessions' calories** from the log as above.
-4. **With the Watch:** read `physicalEffort` and flights climbed, compare them with the awake factor, and use
+4. **With the Watch (not built):** read `physicalEffort` and flights climbed, compare them with the awake factor, and use
    treadmill sessions to fit a personal heart-rate line for other steady cardio (individual calibration
    beats group equations: [Keytel 2005](https://pubmed.ncbi.nlm.nih.gov/15966347/)).
 
-The pages, with options to pick, are in [energy-v2.html](../mockups/energy-v2.html).
+Picked on the mockup: so far today with where the day ends, the weight match as its own row, the parts as a
+bar and rows, walk, run and stair climber started beside Start session, a "Held the rails" switch, FlowState's
+number for a Watch workout's minutes, and lift calories as a range.

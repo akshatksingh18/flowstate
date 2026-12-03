@@ -136,6 +136,10 @@ accepted mockup ideas.
 - [x] 0.24.0 (build 36): drop sets, supersets, 90 s rest for small lifts, a meal to fill in, USDA foods,
   label scan ([architecture.md](architecture.md#food)); `2c87c9e`, run `46975786096` green, 463 tests,
   `flowstate-ipa-69`, shots reviewed at both text sizes.
+- [ ] 0.25.0 (build 37): Energy v2 calories burned, treadmill sessions and lift calories
+  ([scores.md](scores.md), [design.md](design.md#calories-burned)); CI and shots pending.
+- [ ] On the phone: a treadmill walk logged beside the Watch's Indoor Walk, a lift session's calories,
+  and Food's calories so far against Apple's on a real day.
 - [ ] On the phone: a label scan of a real European and US label, a drop set, a superset's rest, and the
   meal to fill in from Today's usual row.
 - [ ] On the phone: the way-back card after a real break, the lock after a minute away and in the app
@@ -151,6 +155,8 @@ accepted mockup ideas.
   runs this month) and pace at the same heart rate ([architecture.md](architecture.md#workouts))
   (commit `d201f7b`, run `46280699963`, 142 tests green, artifact `flowstate-ipa-15`).
 - [ ] With the Watch: a real run's splits, zones and route match Apple's Fitness app.
+- [ ] With the Watch: read `physicalEffort` and flights climbed against the 1.3 awake factor
+  ([research/calories.md](research/calories.md)); read and add nothing until compared on real days.
 - [x] Food page in 0.7.0, display only: the day's diary by meal with a day stepper, the goal ring
   and macros, the weekly calorie bank ([architecture.md](architecture.md#food)) with its row on
   Today's food card, protein left for dinner and the maintenance estimate (commit `8b195d5`,
@@ -181,5 +187,4 @@ accepted mockup ideas.
 
 ## Open decisions
 
-- Energy v2, logged treadmill sessions and lift calories ([research/calories.md](research/calories.md)):
-  Akshat's picks in [mockups/energy-v2.html](mockups/energy-v2.html).
+- None.

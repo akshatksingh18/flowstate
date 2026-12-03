@@ -86,7 +86,7 @@ final class OneTapTests: XCTestCase {
 
     func testADinnerIdeaKeepsItsMealForThePlus() {
         let meal = SavedMeal(id: UUID(), name: "Salmon plate", slot: .dinner, items: [.init(foodID: oats.id, amount: 100)], createdAt: .now)
-        let diary = FoodDiary(day: today, entries: [entry(oats, 0)], goal: Nutrients(energy: 2_000, protein: 100), maintenance: nil,
+        let diary = FoodDiary(day: today, entries: [entry(oats, 0)], goal: Nutrients(energy: 2_000, protein: 100), energy: nil,
                               kilograms: nil, profile: Profile(), bank: nil, spread: .even,
                               meals: [FoodDiary.MealOption(name: meal.name, nutrients: Nutrients(energy: 600, protein: 45), meal: meal)])
         XCTAssertEqual(FoodModel.make(diary, today: today, calendar: calendar).dinner?.options.first?.meal, meal)

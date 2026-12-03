@@ -29,13 +29,14 @@ final class ScreenData {
         }
     }
 
-    /// Today's food card: the day's totals, goal, maintenance estimate and the week's bank.
+    /// Today's food card: the day's totals, goal, calories burned and the week's bank.
     func food(on day: Day, profile: Profile, history: [DailyInputs]) -> FoodToday {
         let diary = diary(on: day, profile: profile, history: history)
         let totals = NutrientTotals(diary.entries.map(\.nutrients))
+        let energy = diary.energy?.value
         return FoodToday(eaten: totals.total, entryCount: totals.entryCount, goal: diary.goal,
-                         maintenance: diary.maintenance?.value?.total, bank: diary.bank,
-                         appleEnergy: diary.maintenance?.value?.appleEnergy)
+                         maintenance: energy?.total, bank: diary.bank,
+                         appleEnergy: energy?.appleEnergy, byMidnight: energy?.byMidnight, sessions: energy?.sessions ?? [])
     }
 
     /// The days with food logged, for Today's food streak.
@@ -49,15 +50,15 @@ final class ScreenData {
         do {
             let context = container.mainContext
             let log = FoodLog(context: context, calendar: calendar)
-            let readings = try BodyLog(context: context).readings()
-            let byDay = Dictionary(history.map { ($0.day, $0) }, uniquingKeysWith: { _, last in last })
-
-            func estimate(_ day: Day, _ entries: [FoodEntry]) -> (ScoreOutcome<Maintenance>, Double?) {
-                self.maintenance(day, entries, readings: readings, inputs: byDay, profile: profile, calendar: calendar)
-            }
+            let book = try energyBook(context, profile: profile, history: history, calendar: calendar)
+            let readings = book.readings
+            let learned = try learned(before: day, log, readings: readings, calendar: calendar)
+            let past = try log.entries(endingOn: day.adding(days: -1, calendar: calendar), days: LearnedMaintenance.windowDays)
+            let models = book.models(before: day, food: past)
+            let offset = Energy.offset(learned: learned, models: Array(models.values))
 
             let entries = try log.entries(on: day)
-            let (maintenance, kilograms) = estimate(day, entries)
+            let (energy, kilograms) = book.energy(day, entries: entries, offset: offset)
 
             // The week up to this day, for the bank.
             let weekStart = day.weekStart(weekday: preferences.weekday, calendar: calendar)
@@ -71,11 +72,11 @@ final class ScreenData {
                 let own = try other == day ? entries : log.entries(on: other)
                 guard !own.isEmpty else { continue }
                 eaten[other] = own.compactMap(\.nutrients.energy).reduce(0, +)
-                if other < day { estimates[other] = estimate(other, own).0.value?.total }
+                if other < day { estimates[other] = book.energy(other, entries: own, offset: offset).0.value?.total }
             }
             let bank = CalorieBank.make(
                 today: day, weekday: preferences.weekday, goal: { goals[$0] }, eaten: eaten, maintenance: estimates,
-                bmr: maintenance.value?.bmr, spread: preferences.spread == .whole ? .whole : .even, calendar: calendar
+                bmr: energy.value?.person.bmr, spread: preferences.spread == .whole ? .whole : .even, calendar: calendar
             )
 
             let foods = Dictionary(try log.foods().map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -85,7 +86,6 @@ final class ScreenData {
                 }).total, meal: meal)
             }
             let goal = try log.goal(on: day)?.targets
-            let learned = try learned(before: day, log, readings: readings, calendar: calendar)
             var checkIn: GoalCheckIn?
             if day == Day(.now, calendar: calendar) {
                 let phase = try BodyLog(context: context, calendar: calendar).phase(on: day)
@@ -93,7 +93,7 @@ final class ScreenData {
                                            trend: BodyProgress.trend(readings, endingOn: day, calendar: calendar),
                                            answered: preferences.checkInWeek, calendar: calendar)
             }
-            return FoodDiary(day: day, entries: entries, goal: goal, maintenance: maintenance,
+            return FoodDiary(day: day, entries: entries, goal: goal, energy: energy,
                              kilograms: kilograms, profile: profile, bank: bank,
                              spread: preferences.spread == .whole ? .whole : .even, meals: meals,
                              learned: learned, mass: BodyProgress.displayUnit(readings, preferred: preferences.massUnit),
@@ -312,8 +312,8 @@ final class ScreenData {
         read("Body") { context in
             let body = BodyLog(context: context, calendar: calendar)
             let food = FoodLog(context: context, calendar: calendar)
-            let readings = try body.readings()
-            let byDay = Dictionary(history.map { ($0.day, $0) }, uniquingKeysWith: { _, last in last })
+            let book = try energyBook(context, profile: profile, history: history, calendar: calendar)
+            let readings = book.readings
             var eaten: [Day: Double] = [:]
             var estimates: [Day: Double] = [:]
             // The four weeks before today: today's food and burn are still adding up.
@@ -321,14 +321,17 @@ final class ScreenData {
             let past = try food.entries(endingOn: day, days: BodyProgress.trendDays + 2).filter { $0.day >= first && $0.day <= yesterday }
             for (other, entries) in Dictionary(grouping: past, by: \.day) {
                 eaten[other] = entries.compactMap(\.nutrients.energy).reduce(0, +)
-                estimates[other] = self.maintenance(other, entries, readings: readings, inputs: byDay, profile: profile, calendar: calendar).0.value?.total
+                // Unmatched: the scale check tests the model against the scale the match comes from.
+                estimates[other] = book.energy(other, entries: entries, offset: nil).0.value?.model
             }
-            let today = self.maintenance(day, try food.entries(on: day), readings: readings, inputs: byDay, profile: profile, calendar: calendar)
+            let learned = try learned(before: day, food, readings: readings, calendar: calendar)
+            let window = try food.entries(endingOn: day.adding(days: -1, calendar: calendar), days: LearnedMaintenance.windowDays)
+            let offset = Energy.offset(learned: learned, models: Array(book.models(before: day, food: window).values))
+            let today = book.energy(day, entries: try food.entries(on: day), offset: offset)
             return BodyRecords(readings: readings, measurements: try body.measurements(), photos: try body.photos(), phases: try body.phases(),
                                scale: BodyProgress.scaleCheck(eaten: eaten, maintenance: estimates),
                                foodGoal: try food.goal(on: day)?.targets.energy, maintenance: today.0.value?.total,
-                               food: FoodDays.totals(past),
-                               learned: try learned(before: day, food, readings: readings, calendar: calendar))
+                               food: FoodDays.totals(past), learned: learned)
         } ?? .empty
     }
 
@@ -455,14 +458,6 @@ final class ScreenData {
     }
 
     // MARK: Helpers
-
-    /// A day's maintenance estimate with the 7-day mean weight it used.
-    private func maintenance(_ day: Day, _ entries: [FoodEntry], readings: [WeightReading], inputs: [Day: DailyInputs], profile: Profile,
-                             calendar: Calendar) -> (ScoreOutcome<Maintenance>, Double?) {
-        let kilograms = BodyProgress.sevenDayMean(readings, endingOn: day, calendar: calendar)?.kilograms
-        let digestion = entries.compactMap(\.nutrients.digestionEnergy).reduce(0, +)
-        return (Maintenance.estimate(day, inputs: inputs[day], kilograms: kilograms, profile: profile, digestion: digestion), kilograms)
-    }
 
     /// The calories burned as learned from the four weeks before `day`.
     private func learned(before day: Day, _ log: FoodLog, readings: [WeightReading], calendar: Calendar) throws -> LearnedMaintenance? {

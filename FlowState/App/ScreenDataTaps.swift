@@ -63,7 +63,7 @@ extension ScreenData {
         return TodayModel.make(
             history: sync.history, profile: sync.profile, day: day, now: now, sleepTarget: preferences.sleepTarget,
             food: food(on: day, profile: sync.profile, history: sync.history), foodDays: foodDays(),
-            splits: lifts.splits, finished: lifts.finished, isLifting: lifts.active != nil,
+            splits: lifts.splits, finished: lifts.finished, isLifting: lifts.active != nil, treadmill: treadmillSessions(),
             weekday: preferences.weekday, units: preferences.units
         )
     }

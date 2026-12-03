@@ -37,12 +37,13 @@ struct Nutrients: Codable, Equatable {
         }
     }
 
-    /// kcal spent digesting this item, for the maintenance estimate: 20% of protein energy, 5% of
-    /// carbohydrate and 0% of fat at 4 kcal/g (the low end of each range, Westerterp 2004); 5% of
-    /// its energy when a macro is unknown; nil when that is unknown too.
+    /// kcal spent digesting this item, for calories burned: 25% of protein energy, 7.5% of
+    /// carbohydrate (4 kcal/g each) and 1.5% of fat (9 kcal/g), the middle of each range
+    /// (Westerterp 2004); 10% of its energy, a mixed diet's, when a macro is unknown; nil when that
+    /// is unknown too.
     var digestionEnergy: Double? {
-        if let protein, let carbs, fat != nil { return 0.2 * 4 * protein + 0.05 * 4 * carbs }
-        return energy.map { 0.05 * $0 }
+        if let protein, let carbs, let fat { return 0.25 * 4 * protein + 0.075 * 4 * carbs + 0.015 * 9 * fat }
+        return energy.map { 0.1 * $0 }
     }
 
     func scaled(by factor: Double) -> Nutrients {
