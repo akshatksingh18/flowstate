@@ -142,9 +142,10 @@ accepted mockup ideas.
 - [x] 0.26.0 (build 38): weights another app (a smart scale) wrote to Apple Health join the weigh-ins
   and every weight use ([architecture.md](architecture.md#body)); `aed2051`, run `47122627567` green,
   483 tests, `flowstate-ipa-75`, shots reviewed at both text sizes.
-- [ ] 0.27.0 (build 39): SF Pro titles, a running session full screen, Today's food line against the goal,
+- [x] 0.27.0 (build 39): SF Pro titles, a running session full screen, Today's food line against the goal,
   Food's This week, treadmill rows in Workouts, short sessions, reminders that log, last week's review,
-  rest mode and the Fitness page ([design.md](design.md)); waiting on CI.
+  rest mode and the Fitness page ([design.md](design.md)); `5198484`, run `47154757985` green, 497 tests,
+  `flowstate-ipa-79`, shots reviewed at both text sizes.
 - [ ] On the phone: a meal reminder's Log it and a typed weight from the lock screen, a session hidden
   and reopened from the tab bar, and Fitness against Health's cardio fitness.
 - [ ] On the phone: a smart scale's weigh-in shows in Weigh-ins with its app, and FlowState's own
