@@ -34,7 +34,7 @@ extension ScreenData {
 
         /// The day up to `now`, matched by `offset`, with the weight it used.
         func energy(_ day: Day, entries: [FoodEntry], now: Date = .now, offset: Double?) -> (ScoreOutcome<Energy>, Double?) {
-            let (outcome, kilograms) = person(day)
+            let (outcome, kilograms) = self.person(day)
             let person: Energy.Person
             switch outcome {
             case .ready(let ready): person = ready

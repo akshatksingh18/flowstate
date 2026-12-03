@@ -55,10 +55,10 @@ final class ScreenData {
             let learned = try learned(before: day, log, readings: readings, calendar: calendar)
             let past = try log.entries(endingOn: day.adding(days: -1, calendar: calendar), days: LearnedMaintenance.windowDays)
             let models = book.models(before: day, food: past)
-            let offset = Energy.offset(learned: learned, models: Array(models.values))
+            let match = Energy.offset(learned: learned, models: Array(models.values))
 
             let entries = try log.entries(on: day)
-            let (energy, kilograms) = book.energy(day, entries: entries, offset: offset)
+            let (energy, kilograms) = book.energy(day, entries: entries, offset: match)
 
             // The week up to this day, for the bank.
             let weekStart = day.weekStart(weekday: preferences.weekday, calendar: calendar)
@@ -72,7 +72,7 @@ final class ScreenData {
                 let own = try other == day ? entries : log.entries(on: other)
                 guard !own.isEmpty else { continue }
                 eaten[other] = own.compactMap(\.nutrients.energy).reduce(0, +)
-                if other < day { estimates[other] = book.energy(other, entries: own, offset: offset).0.value?.total }
+                if other < day { estimates[other] = book.energy(other, entries: own, offset: match).0.value?.total }
             }
             let bank = CalorieBank.make(
                 today: day, weekday: preferences.weekday, goal: { goals[$0] }, eaten: eaten, maintenance: estimates,
