@@ -24,12 +24,12 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 | 22 | Short session | a busy day becomes 25 minutes, not a miss | S–M | Now |
 | 23 | Week plan, runs sent to the Watch | one answer to "what today?" | L | partly Watch |
 | 24 | Reminders that log | log from the notification itself | S–M | Now |
-| 25 | Weights from a smart scale | no typing | S | a scale that writes to Health |
 | 26 | Keep-it-off mode | the months after a cut | S–M | after a cut |
 
 Recommended next: 22 and 24, both without the Watch. Items 4 and 5 (drop sets, supersets, small-lift
-rest; a meal to fill in, USDA foods, label scan) and 27–31 (goal check-in, swap and notes, waist to
-height, a gentle way back, Face ID lock and CSV export) are built ([features.md](../features.md)).
+rest; a meal to fill in, USDA foods, label scan), 25 (smart scale weights; a day's first reading counts)
+and 27–31 (goal check-in, swap and notes, waist to height, a gentle way back, Face ID lock and CSV
+export) are built ([features.md](../features.md)).
 
 ## Now: no Watch needed
 
@@ -46,9 +46,6 @@ when and where had a small effect on activity, 0.31
 **24. Reminders that log.** A notification button runs without opening the app, and one kind takes typed text
 ([Apple](https://developer.apple.com/documentation/usernotifications/declaring-your-actionable-notification-types)).
 Off by default.
-
-**25. Smart scale.** `bodyMass` read permission is already granted, but other apps' weights are never
-imported. Skip our own samples; ask when a day has two.
 
 **26. Keep-it-off.** A calm zone around the result, a word at 1.4 kg above, act at 2.3 kg, as in a 314-person
 trial (search summary only). A UK trial of weighing support alone found no benefit, so promise nothing.
