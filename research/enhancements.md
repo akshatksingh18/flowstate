@@ -159,8 +159,9 @@ No food diary is reported. Items 7, 11 and 15 wait to see what it covers.
   an Apple Intelligence iPhone, and the typed-meal rules already read sentences.
 - **Water count, movement reminders, SideStore:** the Watch already reminds to stand; SideStore adds
   a second signing setup.
-- **Watch energy as maintenance:** 27.96% mean error in a 56-study meta-analysis
-  ([10.1038/s41746-025-02238-1](https://doi.org/10.1038/s41746-025-02238-1)).
+- **Watch energy as maintenance:** 28% mean error over 56 studies
+  ([Ole Miss](https://olemiss.edu/news/2025/06/apple-watch-accuracy-study/index.html)); what to do
+  instead is in [calories.md](calories.md).
 - **Biological age, energy bank, stress score:** no formula validated from these inputs was found;
   they break Honest numbers.
 - **Acute:chronic workload ratio:** no supporting evidence

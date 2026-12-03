@@ -17,9 +17,8 @@ records and milestones; 0.11.1 (build 12) page ends that scroll clear of the doc
 calorie line; 0.12.1 (build 14) Sleep's stage timeline; 0.12.2
 (build 15) room for the last date on charts; 0.13.0 (build 16) distance and energy units; 0.13.1 (build 17)
 Diagnostics keeps the Health answers after a relaunch; 0.14.0 (build 18) food logged into each
-meal, plainer wording, friendlier empty pages, vibrations; build 19 Connect Apple Health on Today,
-simpler waiting words, tabs that open their main page; builds 20 and 21 plainer Trends, zone and Strain
-words; build 22 a lighter first Health sync that resumes, and Apple's merged old workouts read right; build 23 VoiceOver names for number fields and charts; 0.15.0 (build 24) one-tap food adding, copied meals, the lift
+meal, plainer wording, friendlier empty pages, vibrations; builds 19 to 23 Connect
+Apple Health on Today, plainer words, a first Health sync that resumes, VoiceOver names; 0.15.0 (build 24) one-tap food adding, copied meals, the lift
 session's number bar, plates and rest strip; 0.16.0 (build 25) Today in one sentence with any day
 open, charts with your usual range, colour roles and Apple's tab bar; 0.17.0 (build 26) Workouts by
 week, numbered zones, where weight is heading, and How this works on each page; 0.18.0 and 0.18.1 (builds 27 and 28) text that follows the
@@ -49,6 +48,8 @@ granted). The phase 1 gate waits on the Watch (todo.md).
   `architecture.md`.
 - `research/enhancements.md` — read before proposing or planning a new feature: ranked ideas with
   evidence, signing limits and what not to build. Not accepted scope.
+- `research/calories.md` — read before changing calories burned: the evidence, worked numbers and the
+  Energy v2 proposal. Not accepted scope.
 - `research/ui.md` — read before proposing or mocking a screen change: how other apps
   do it, what guides new screens. Not accepted scope.
 - `mockups/phase3.html` — open in a browser to compare the phase 3 page mockups (synthetic data,

@@ -181,4 +181,5 @@ accepted mockup ideas.
 
 ## Open decisions
 
-- None.
+- Energy v2, logged treadmill sessions and lift calories ([research/calories.md](research/calories.md)):
+  Akshat's pick, then a mockup.
