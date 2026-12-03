@@ -107,7 +107,7 @@ extension ScreenData {
     /// Applies one change to the session's current segment and saves it.
     @discardableResult
     func changeTreadmill(_ session: TreadmillSession, _ change: (inout TreadmillSession.Segment) -> Void) -> Bool {
-        made("Saving the treadmill session") { context in
+        made("Saving the treadmill session") { context -> Void in
             var changed = try RecordStore<TreadmillSession>(context: context).value(session.id) ?? session
             changed.set(change)
             try TreadmillLog(context: context).save(changed)
@@ -116,7 +116,7 @@ extension ScreenData {
 
     /// Finishes the session; returns it as saved, or nil when it failed or was under a minute.
     func finishTreadmill(_ session: TreadmillSession) -> TreadmillSession? {
-        made("Finishing the treadmill session") { context in
+        made("Finishing the treadmill session") { context -> TreadmillSession? in
             let store = RecordStore<TreadmillSession>(context: context)
             try TreadmillLog(context: context).finish(try store.value(session.id) ?? session)
             return try store.value(session.id)
