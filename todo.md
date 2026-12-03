@@ -136,8 +136,9 @@ accepted mockup ideas.
 - [x] 0.24.0 (build 36): drop sets, supersets, 90 s rest for small lifts, a meal to fill in, USDA foods,
   label scan ([architecture.md](architecture.md#food)); `2c87c9e`, run `46975786096` green, 463 tests,
   `flowstate-ipa-69`, shots reviewed at both text sizes.
-- [ ] 0.25.0 (build 37): Energy v2 calories burned, treadmill sessions and lift calories
-  ([scores.md](scores.md), [design.md](design.md#calories-burned)); CI and shots pending.
+- [x] 0.25.0 (build 37): Energy v2 calories burned, treadmill sessions and lift calories
+  ([scores.md](scores.md), [design.md](design.md#calories-burned)); `217b8ed`, run `47046756108` green,
+  480 tests, `flowstate-ipa-73`, shots reviewed at both text sizes.
 - [ ] On the phone: a treadmill walk logged beside the Watch's Indoor Walk, a lift session's calories,
   and Food's calories so far against Apple's on a real day.
 - [ ] On the phone: a label scan of a real European and US label, a drop set, a superset's rest, and the
