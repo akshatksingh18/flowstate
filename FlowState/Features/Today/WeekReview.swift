@@ -71,7 +71,7 @@ struct WeekReview: Equatable {
         if let weight = values(.weight, start).last?.value {
             let unit = trends.units[.weight] ?? ""
             let sub = values(.weight, before).last.map { earlier -> String in
-                let change = weight - earlier
+                let change = weight - earlier.value
                 if abs(change) < 0.05 { return "7-day average · the same as the week before" }
                 return "7-day average · \(change < 0 ? "down" : "up") \(number(abs(change), digits: 1)) from the week before"
             } ?? "7-day average"
