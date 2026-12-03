@@ -202,7 +202,7 @@ enum DemoData {
         }
 
         let food = FoodLog(context: context, calendar: calendar)
-        try food.setGoal(Nutrients(energy: 2_300, protein: 160, carbs: 240, fat: 75, fiber: 30),
+        try food.setGoal(Nutrients(energy: 2_700, protein: 180, carbs: 300, fat: 85, fiber: 30),
                          from: today.adding(days: -60, calendar: calendar))
         let foods = try menu.map { item in
             let saved = Food(name: item.name, unit: item.unit, nutrientsPerBase: item.nutrients, createdAt: now)
@@ -220,11 +220,13 @@ enum DemoData {
         chili.withPot = 1_940
         chili.pot = 820
         try RecipeLog(context: context).save(chili)
+        // About 2,630 kcal a day: with the weight falling 0.23 kg a week that learns about 2,850 burned,
+        // close to what the synthetic Watch days add up to, so the Food page's match stays small.
         for back in 0..<35 {
             let day = today.adding(days: -back, calendar: calendar)
-            let meals: [(Int, Double, MealSlot, Int)] = [(0, 80, .breakfast, 8), (1, 200, .breakfast, 8), (2, 180, .lunch, 13),
-                                                          (3, 150, .lunch, 13), (5, 160, .dinner, 19), (3, 120, .dinner, 19),
-                                                          (4, 1, .snack, 16), (6, 30, .snack, 16)]
+            let meals: [(Int, Double, MealSlot, Int)] = [(0, 110, .breakfast, 8), (1, 250, .breakfast, 8), (2, 250, .lunch, 13),
+                                                          (3, 280, .lunch, 13), (5, 230, .dinner, 19), (3, 250, .dinner, 19),
+                                                          (4, 1, .snack, 16), (6, 60, .snack, 16)]
             for (index, (item, amount, slot, hour)) in meals.enumerated() {
                 let eatenAt = day.start(calendar: calendar).addingTimeInterval(Double(hour) * 3_600)
                 // Today stops at lunch, so the day reads as part-way through.

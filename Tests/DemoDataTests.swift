@@ -26,6 +26,15 @@ final class DemoDataTests: XCTestCase {
         XCTAssertEqual(DemoMode.parseScroll("burned"), .marker("burned"))
     }
 
+    func testLearnedCaloriesAgreeWithTheWatchDays() throws {
+        let container = try DemoData.makeContainer(today: today, now: now, calendar: calendar)
+        let history = try SummaryStore(context: container.mainContext).recent(limit: ScoreHistory.span)
+        let data = ScreenData(container: container, storeError: nil)
+        let diary = data.diary(on: today.adding(days: -1, calendar: calendar), profile: DemoMode.profile, history: history, calendar: calendar)
+        let offset = try XCTUnwrap(diary.energy?.value?.offset)
+        XCTAssertLessThan(abs(offset), 250, "the demo's match to its weight should stay small")
+    }
+
     func testStartSessionLogsTwoSets() throws {
         let container = try DemoData.makeContainer(today: today, now: now, calendar: calendar)
         try DemoData.startSession(container.mainContext, now: now)
@@ -90,7 +99,7 @@ final class DemoDataTests: XCTestCase {
         let food = FoodLog(context: context, calendar: calendar)
         XCTAssertEqual(try food.entries(on: today).count, 4)
         XCTAssertEqual(try food.entries(on: today.adding(days: -1, calendar: calendar)).count, 8)
-        XCTAssertEqual(try food.goal(on: today)?.targets.energy, 2_300)
+        XCTAssertEqual(try food.goal(on: today)?.targets.energy, 2_700)
         XCTAssertEqual(try food.meals().map(\.name).sorted(), ["Chicken bowl", "Salmon and rice"])
         let recipes = try RecipeLog(context: context).recipes()
         XCTAssertEqual(recipes.map(\.name), ["Chili"])
