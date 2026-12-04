@@ -103,7 +103,10 @@ The one-tap list (0.20.0) rests on this; what it does is in [design.md](../desig
   keep its base and change one thing each: as first drawn, weekday labels with a fill under this
   week, a usual-range band instead of last week, a small week line for every score, a Recovery,
   Strain and Sleep switcher over one chart, and lighter Claude cards on Chocolate's darker ground
-  with rounded figures. None of these mockups is kept in the repo; no pick yet.
+  with rounded figures. Akshat liked the labels, the usual range and every score charted, so six
+  mixes combine them: the labelled Recovery chart over its usual band with range tracks or banded
+  small lines for Strain and Sleep, in one or two cards, and three stacked charts on one shared
+  weekday axis. None of these mockups is kept in the repo; no pick yet.
 - 21st.dev and Hairline are web-only components and drawings, and Astryx's SwiftUI port is
   experimental: take tokens and patterns from them, adopt no code.
 
