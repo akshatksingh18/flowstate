@@ -73,6 +73,16 @@ The one-tap list (0.20.0) rests on this; what it does is in [design.md](../desig
 - MacroFactor counts its own logging at 10 actions by search, 6 by multi-add, 6 by scan (C:
   [MacroFactor](https://macrofactor.com/fastest-food-logger/)).
 
+## Design tools
+
+- **Hallmark** (MIT, a user-level agent skill, not in the repo) fits HTML mockups: it deals
+  themes, holds a floor and lints the result. A first trial on Today drew three directions on demo
+  data: the accepted look with only its floor, Ribbon (scores as lit faders, one amber signal) and
+  Kiln (serif figures, a heat ramp on Strain only). The trial mockup is not kept in the repo; no
+  pick yet. Ribbon and Kiln drop design.md's colour roles. Its one finding in the accepted look: the Food line's middle-dot join.
+- **unslop** suits a polish pass on a mockup. 21st.dev and Hairline are web-only components and
+  drawings, and Astryx's SwiftUI port is experimental: browse them for ideas, adopt none.
+
 ## Not recommended
 
 - Copying WHOOP's or Bevel's look; a mascot; badges, confetti or social features.
