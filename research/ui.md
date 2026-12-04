@@ -99,7 +99,11 @@ The one-tap list (0.20.0) rests on this; what it does is in [design.md](../desig
   green, blue and violet tiles with rings, Matcha olive cards with Food as a Donut Chart of meals,
   Claude's near-black cards with an Analytics Bento week chart, and Amber Hearth's orange, teal and
   cream blocks. Butter, Stone and Matcha are Astryx themes.
-  None of these mockups is kept in the repo; no pick yet.
+- **Leading direction: Claude cards + week chart.** Akshat asked for more of it, so six takes
+  keep its base and change one thing each: as first drawn, weekday labels with a fill under this
+  week, a usual-range band instead of last week, a small week line for every score, a Recovery,
+  Strain and Sleep switcher over one chart, and lighter Claude cards on Chocolate's darker ground
+  with rounded figures. None of these mockups is kept in the repo; no pick yet.
 - 21st.dev and Hairline are web-only components and drawings, and Astryx's SwiftUI port is
   experimental: take tokens and patterns from them, adopt no code.
 
