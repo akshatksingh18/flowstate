@@ -85,9 +85,17 @@ The one-tap list (0.20.0) rests on this; what it does is in [design.md](../desig
 - **Akshat's brief** after that trial: simple, not too colourful, eye-catching, warm. A second
   trial drawn without Hallmark keeps SF fonts on warm near-black with cream text and one apricot
   accent: Ember (the current layout warmed up), Sunrise (one large glowing Recovery ring over two
-  tiles) and Espresso (a soft card per score). Neither mockup is kept in the repo; no pick yet.
-- **unslop** suits a polish pass on a mockup. 21st.dev and Hairline are web-only components and
-  drawings, and Astryx's SwiftUI port is experimental: browse them for ideas, adopt none.
+  tiles) and Espresso (a soft card per score).
+- **Built from the sites:** Akshat wants the design sites to do the work, so a third trial takes
+  each palette from a real theme and each score block from a real 21st.dev component: Mocha Mousse
+  (21st.dev) with Stats Widget tiles, Astryx's Chocolate (Fraunces headings, caramel accent) with
+  a Progress Metric Card area chart, and Claude (21st.dev, terracotta) with Peak Chart cards.
+  **unslop** (CC BY 4.0, read by hand, its scripts not run) then polished all three: a 4 px
+  spacing grid, semibold for bold, hairline borders, the band as plain accent text, no sparklines
+  in stat cards, no glows. It also asks for near-grey app surfaces; that was left to Akshat.
+  None of these mockups is kept in the repo; no pick yet.
+- 21st.dev and Hairline are web-only components and drawings, and Astryx's SwiftUI port is
+  experimental: take tokens and patterns from them, adopt no code.
 
 ## Not recommended
 
