@@ -93,6 +93,12 @@ The one-tap list (0.20.0) rests on this; what it does is in [design.md](../desig
   **unslop** (CC BY 4.0, read by hand, its scripts not run) then polished all three: a 4 px
   spacing grid, semibold for bold, hairline borders, the band as plain accent text, no sparklines
   in stat cards, no glows. It also asks for near-grey app surfaces; that was left to Akshat.
+- **Brown ground, tiles not brown:** one colour over the whole page read as dull, so a fourth
+  trial mixes a brown ground from one theme with cards from another: Butter's pastel cards with
+  dark ink, Chocolate with one light Stats Bento card among Stone graphite ones, Stone's deep
+  green, blue and violet tiles with rings, Matcha olive cards with Food as a Donut Chart of meals,
+  Claude's near-black cards with an Analytics Bento week chart, and Amber Hearth's orange, teal and
+  cream blocks. Butter, Stone and Matcha are Astryx themes.
   None of these mockups is kept in the repo; no pick yet.
 - 21st.dev and Hairline are web-only components and drawings, and Astryx's SwiftUI port is
   experimental: take tokens and patterns from them, adopt no code.
