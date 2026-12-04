@@ -80,9 +80,12 @@ The one-tap list (0.20.0) rests on this; what it does is in [design.md](../desig
   data: the accepted look with only its floor, Ribbon (scores as lit faders, one amber signal),
   Kiln (serif figures, a heat ramp on Strain only), Sport (a race results sheet, one volt fill),
   Console (Watch readings in blue, your own actions in amber) and Midnight (one large Recovery
-  figure, square blue steps). The trial mockup is not kept in the repo; no pick yet. All but the
-  first drop design.md's colour roles. Its one finding in the accepted look: the Food line's
-  middle-dot join.
+  figure, square blue steps). Akshat liked none of them: its themes read as web styles. Its one
+  finding in the accepted look still stands: the Food line's middle-dot join.
+- **Akshat's brief** after that trial: simple, not too colourful, eye-catching, warm. A second
+  trial drawn without Hallmark keeps SF fonts on warm near-black with cream text and one apricot
+  accent: Ember (the current layout warmed up), Sunrise (one large glowing Recovery ring over two
+  tiles) and Espresso (a soft card per score). Neither mockup is kept in the repo; no pick yet.
 - **unslop** suits a polish pass on a mockup. 21st.dev and Hairline are web-only components and
   drawings, and Astryx's SwiftUI port is experimental: browse them for ideas, adopt none.
 
