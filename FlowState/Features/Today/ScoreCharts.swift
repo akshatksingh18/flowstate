@@ -84,7 +84,8 @@ private struct RecoveryWeek: View {
     }
 }
 
-/// Strain or Sleep: the label and detail, the value, and a small week line.
+/// Strain or Sleep: the label and detail (the detail drops below when both don't fit), the value, and a
+/// small week line.
 private struct ScoreWeekRow: View {
     let score: ScoreSummary
     let week: ScoreWeek?
@@ -92,11 +93,20 @@ private struct ScoreWeekRow: View {
     var body: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text(score.kind.rawValue).foregroundStyle(Theme.text2)
-                    Text(score.sub).foregroundStyle(Theme.text2.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.85)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 6) {
+                        Text(score.kind.rawValue)
+                        Text(score.sub).foregroundStyle(Theme.text2.opacity(0.8))
+                    }
+                    .lineLimit(1)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(score.kind.rawValue)
+                        Text(score.sub).foregroundStyle(Theme.text2.opacity(0.8))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 .font(Theme.font(13))
+                .foregroundStyle(Theme.text2)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(score.text).font(Theme.number(30, weight: .medium)).tracking(-1.8)
                     if !score.unit.isEmpty { Text(score.unit).font(Theme.font(13)).foregroundStyle(Theme.text2) }

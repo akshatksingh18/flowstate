@@ -16,29 +16,33 @@ struct SwapExerciseView: View {
     var body: some View {
         NavigationStack {
             List {
-                if !choices.isEmpty {
-                    Section {
-                        ForEach(choices.indices, id: \.self) { index in
-                            let choice = choices[index]
-                            Button { swap(choice.exercise) } label: {
-                                RowView(item: RowItem(choice.exercise.name, sub: Self.detail(choice)))
+                Group {
+                    if !choices.isEmpty {
+                        Section {
+                            ForEach(choices.indices, id: \.self) { index in
+                                let choice = choices[index]
+                                Button { swap(choice.exercise) } label: {
+                                    RowView(item: RowItem(choice.exercise.name, sub: Self.detail(choice)))
+                                }
+                                .buttonStyle(.plain)
+                                .listRowInsets(RowView.listInsets)
                             }
-                            .buttonStyle(.plain)
-                            .listRowInsets(RowView.listInsets)
+                        } header: {
+                            Text("Same main muscle")
                         }
-                    } header: {
-                        Text("Same main muscle")
+                    }
+                    Section {
+                        Button { browsing = true } label: { Label("All exercises", systemImage: "list.bullet") }
+                    } footer: {
+                        Text(choices.isEmpty
+                             ? "Nothing done before works the same main muscle. Pick from every exercise. Your split stays as it is."
+                             : "Today only, in place of \(exercise.name). Your split stays as it is.")
+                            .foregroundStyle(Theme.text2)
                     }
                 }
-                Section {
-                    Button { browsing = true } label: { Label("All exercises", systemImage: "list.bullet") }
-                } footer: {
-                    Text(choices.isEmpty
-                         ? "Nothing done before works the same main muscle. Pick from every exercise. Your split stays as it is."
-                         : "Today only, in place of \(exercise.name). Your split stays as it is.")
-                        .foregroundStyle(Theme.text2)
-                }
+                .listRowBackground(Theme.surface)
             }
+            .flowPage()
             .navigationTitle("Swap for today")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

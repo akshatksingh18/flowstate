@@ -25,66 +25,69 @@ struct LiftSummaryView: View {
         let records = LiftProgress.records(in: preview, earlier: finished)
         NavigationStack {
             List {
-                Section {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(workout.splitName ?? "Session").font(Theme.font(22, weight: .bold))
-                        Text("\(minutes) min · \(LiftText.count(preview.setCount, "set", "sets")) · \(LiftText.count(preview.exercises.count, "exercise", "exercises"))")
-                            .font(Theme.font(14)).foregroundStyle(Theme.text2)
-                    }
-                    .padding(.vertical, 4)
-                }
-                if let energy {
-                    let calories = LiftText.calories(energy, units: data.preferences.units)
+                Group {
                     Section {
-                        RowView(item: RowItem("Calories", sub: calories.sub, value: calories.value, unit: data.preferences.units.energyName))
-                        if let apple = appleEnergy(preview) {
-                            RowView(item: RowItem("Apple says", sub: "From the Watch's strength workout; shown beside, not added",
-                                                  value: data.preferences.units.energyText(apple), color: Theme.text2))
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(workout.splitName ?? "Session").font(Theme.font(22, weight: .bold))
+                            Text("\(minutes) min · \(LiftText.count(preview.setCount, "set", "sets")) · \(LiftText.count(preview.exercises.count, "exercise", "exercises"))")
+                                .font(Theme.font(14)).foregroundStyle(Theme.text2)
                         }
+                        .padding(.vertical, 4)
+                    }
+                    if let energy {
+                        let calories = LiftText.calories(energy, units: data.preferences.units)
+                        Section {
+                            RowView(item: RowItem("Calories", sub: calories.sub, value: calories.value, unit: data.preferences.units.energyName))
+                            if let apple = appleEnergy(preview) {
+                                RowView(item: RowItem("Apple says", sub: "From the Watch's strength workout; shown beside, not added",
+                                                      value: data.preferences.units.energyText(apple), color: Theme.text2))
+                            }
+                        } footer: {
+                            Text("A range, because no method measures lifting calories well; the middle counts in your day.")
+                                .foregroundStyle(Theme.text2)
+                        }
+                    }
+                    if !records.isEmpty {
+                        Section("Records") {
+                            ForEach(records.indices, id: \.self) { index in
+                                recordRow(records[index], in: preview)
+                            }
+                        }
+                    }
+                    let compared = comparisons(preview)
+                    if !compared.isEmpty {
+                        Section("Against last time") {
+                            ForEach(compared, id: \.exercise.id) { comparison in
+                                comparisonRow(comparison)
+                            }
+                        }
+                    }
+                    Section {
+                        Toggle(isOn: $saveToHealth) {
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text("Save to Apple Health")
+                                Text("As a strength workout, \(minutes) min").font(Theme.font(12.5)).foregroundStyle(Theme.text2)
+                            }
+                        }
+                        .tint(Theme.accent)
                     } footer: {
-                        Text("A range, because no method measures lifting calories well; the middle counts in your day.")
-                            .foregroundStyle(Theme.text2)
+                        Text("Off by default and remembered for next time. Only the start and end are saved; Apple's own readings stay the source for energy and heart rate.").foregroundStyle(Theme.text2)
                     }
-                }
-                if !records.isEmpty {
-                    Section("Records") {
-                        ForEach(records.indices, id: \.self) { index in
-                            recordRow(records[index], in: preview)
+                    Section {
+                        Button { done() } label: {
+                            Text("Done").font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity)
                         }
+                        .buttonStyle(.borderedProminent)
+                        .tint(Theme.accent)
+                        .foregroundStyle(Color.black)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
+                    }
+                    if let error = data.error {
+                        Section { Text(error).font(.caption).foregroundStyle(Theme.red) }
                     }
                 }
-                let compared = comparisons(preview)
-                if !compared.isEmpty {
-                    Section("Against last time") {
-                        ForEach(compared, id: \.exercise.id) { comparison in
-                            comparisonRow(comparison)
-                        }
-                    }
-                }
-                Section {
-                    Toggle(isOn: $saveToHealth) {
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text("Save to Apple Health")
-                            Text("As a strength workout, \(minutes) min").font(Theme.font(12.5)).foregroundStyle(Theme.text2)
-                        }
-                    }
-                    .tint(Theme.accent)
-                } footer: {
-                    Text("Off by default and remembered for next time. Only the start and end are saved; Apple's own readings stay the source for energy and heart rate.").foregroundStyle(Theme.text2)
-                }
-                Section {
-                    Button { done() } label: {
-                        Text("Done").font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(Theme.accent)
-                    .foregroundStyle(Color.black)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
-                }
-                if let error = data.error {
-                    Section { Text(error).font(.caption).foregroundStyle(Theme.red) }
-                }
+                .listRowBackground(Theme.surface)
             }
             .listStyle(.insetGrouped)
             .flowPage()

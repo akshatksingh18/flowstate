@@ -14,76 +14,79 @@ struct TreadmillView: View {
         TimelineView(.periodic(from: session.startedAt, by: 1)) { timeline in
             let model = TreadmillModel.make(session, kilograms: kilograms, now: timeline.date, units: units)
             List {
-                Section {
-                    Picker("Machine", selection: Binding(get: { model.mode }, set: { mode in change(mode) })) {
-                        Text("Walk").tag(TreadmillSession.Mode.walk)
-                        Text("Run").tag(TreadmillSession.Mode.run)
-                        Text("Stair climber").tag(TreadmillSession.Mode.stairs)
-                    }
-                    .pickerStyle(.segmented)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
-                }
-                Section {
-                    VStack(spacing: 6) {
-                        Text(model.clock).font(Theme.number(48, weight: .bold))
-                        if let kcal = model.kcal {
-                            Text("\(kcal) \(units.energyName) so far").font(Theme.font(16, weight: .semibold))
-                        } else {
-                            Text("Add a weigh-in to see calories").font(Theme.font(15)).foregroundStyle(Theme.text2)
+                Group {
+                    Section {
+                        Picker("Machine", selection: Binding(get: { model.mode }, set: { mode in change(mode) })) {
+                            Text("Walk").tag(TreadmillSession.Mode.walk)
+                            Text("Run").tag(TreadmillSession.Mode.run)
+                            Text("Stair climber").tag(TreadmillSession.Mode.stairs)
                         }
-                        if let rate = model.rate { Text(rate).font(Theme.font(13.5)).foregroundStyle(Theme.text2) }
-                        Text(model.span).font(Theme.font(13)).foregroundStyle(Theme.text2)
+                        .pickerStyle(.segmented)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-                    .accessibilityElement(children: .combine)
-                }
-                Section {
-                    if model.mode == .stairs {
-                        stepper("Steps a minute", value: model.steps ?? "0", unit: "steps/min",
-                                down: { nudge { $0.stepsPerMinute = clamp(($0.stepsPerMinute ?? 60) - 5, Treadmill.stepsRange) } },
-                                up: { nudge { $0.stepsPerMinute = clamp(($0.stepsPerMinute ?? 60) + 5, Treadmill.stepsRange) } })
-                    } else {
-                        stepper("Speed", value: model.speed ?? "0", unit: model.speedUnit,
-                                down: { nudge { $0.speed = TreadmillModel.stepped(speed: $0.speed ?? 0, by: -1, units: units) } },
-                                up: { nudge { $0.speed = TreadmillModel.stepped(speed: $0.speed ?? 0, by: 1, units: units) } })
-                        stepper("Incline", value: model.grade ?? "0", unit: "%",
-                                down: { nudge { $0.grade = clamp(($0.grade ?? 0) - 1, Treadmill.gradeRange) } },
-                                up: { nudge { $0.grade = clamp(($0.grade ?? 0) + 1, Treadmill.gradeRange) } })
-                    }
-                    if let rails = model.rails {
-                        Toggle(isOn: Binding(get: { rails }, set: { on in nudge { $0.rails = on } })) {
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text("Held the rails")
-                                if let sub = model.railsSub { Text(sub).font(Theme.font(12.5)).foregroundStyle(Theme.text2) }
+                    Section {
+                        VStack(spacing: 6) {
+                            Text(model.clock).font(Theme.number(48, weight: .bold))
+                            if let kcal = model.kcal {
+                                Text("\(kcal) \(units.energyName) so far").font(Theme.font(16, weight: .semibold))
+                            } else {
+                                Text("Add a weigh-in to see calories").font(Theme.font(15)).foregroundStyle(Theme.text2)
                             }
+                            if let rate = model.rate { Text(rate).font(Theme.font(13.5)).foregroundStyle(Theme.text2) }
+                            Text(model.span).font(Theme.font(13)).foregroundStyle(Theme.text2)
                         }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                        .accessibilityElement(children: .combine)
+                    }
+                    Section {
+                        if model.mode == .stairs {
+                            stepper("Steps a minute", value: model.steps ?? "0", unit: "steps/min",
+                                    down: { nudge { $0.stepsPerMinute = clamp(($0.stepsPerMinute ?? 60) - 5, Treadmill.stepsRange) } },
+                                    up: { nudge { $0.stepsPerMinute = clamp(($0.stepsPerMinute ?? 60) + 5, Treadmill.stepsRange) } })
+                        } else {
+                            stepper("Speed", value: model.speed ?? "0", unit: model.speedUnit,
+                                    down: { nudge { $0.speed = TreadmillModel.stepped(speed: $0.speed ?? 0, by: -1, units: units) } },
+                                    up: { nudge { $0.speed = TreadmillModel.stepped(speed: $0.speed ?? 0, by: 1, units: units) } })
+                            stepper("Incline", value: model.grade ?? "0", unit: "%",
+                                    down: { nudge { $0.grade = clamp(($0.grade ?? 0) - 1, Treadmill.gradeRange) } },
+                                    up: { nudge { $0.grade = clamp(($0.grade ?? 0) + 1, Treadmill.gradeRange) } })
+                        }
+                        if let rails = model.rails {
+                            Toggle(isOn: Binding(get: { rails }, set: { on in nudge { $0.rails = on } })) {
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text("Held the rails")
+                                    if let sub = model.railsSub { Text(sub).font(Theme.font(12.5)).foregroundStyle(Theme.text2) }
+                                }
+                            }
+                            .tint(Theme.accent)
+                        }
+                    } footer: {
+                        Text("Set what the machine shows; each change starts a new part. If the Watch records a workout too, FlowState's number is used for these minutes.")
+                            .foregroundStyle(Theme.text2)
+                    }
+                    Section("Parts") {
+                        ForEach(model.parts.indices, id: \.self) { index in
+                            let part = model.parts[index]
+                            RowView(item: RowItem(part.time, sub: part.setting, value: part.value))
+                        }
+                    }
+                    Section {
+                        Button { finish() } label: {
+                            Text("Finish").font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
                         .tint(Theme.accent)
+                        .foregroundStyle(Color.black)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
                     }
-                } footer: {
-                    Text("Set what the machine shows; each change starts a new part. If the Watch records a workout too, FlowState's number is used for these minutes.")
-                        .foregroundStyle(Theme.text2)
-                }
-                Section("Parts") {
-                    ForEach(model.parts.indices, id: \.self) { index in
-                        let part = model.parts[index]
-                        RowView(item: RowItem(part.time, sub: part.setting, value: part.value))
+                    if let error = data.error {
+                        Section { Text(error).font(.caption).foregroundStyle(Theme.red) }.listRowBackground(Color.clear)
                     }
                 }
-                Section {
-                    Button { finish() } label: {
-                        Text("Finish").font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(Theme.accent)
-                    .foregroundStyle(Color.black)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
-                }
-                if let error = data.error {
-                    Section { Text(error).font(.caption).foregroundStyle(Theme.red) }.listRowBackground(Color.clear)
-                }
+                .listRowBackground(Theme.surface)
             }
             .listStyle(.insetGrouped)
             .listGutter()
@@ -162,39 +165,42 @@ struct TreadmillSummaryView: View {
         let model = TreadmillModel.make(session, kilograms: kilograms, units: units)
         NavigationStack {
             List {
-                Section {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(model.title).font(Theme.font(22, weight: .bold))
-                        Text([model.span, model.clock, model.distance].compactMap { $0 }.joined(separator: " · "))
-                            .font(Theme.font(14)).foregroundStyle(Theme.text2)
-                        if let kcal = model.kcal {
-                            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                                Text(kcal).font(Theme.number(34, weight: .bold))
-                                Text(units.energyName).font(Theme.font(15)).foregroundStyle(Theme.text2)
+                Group {
+                    Section {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(model.title).font(Theme.font(22, weight: .bold))
+                            Text([model.span, model.clock, model.distance].compactMap { $0 }.joined(separator: " · "))
+                                .font(Theme.font(14)).foregroundStyle(Theme.text2)
+                            if let kcal = model.kcal {
+                                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                                    Text(kcal).font(Theme.number(34, weight: .bold))
+                                    Text(units.energyName).font(Theme.font(15)).foregroundStyle(Theme.text2)
+                                }
+                                .padding(.top, 4)
+                            } else {
+                                Text("Add a weigh-in to see calories").font(Theme.font(14)).foregroundStyle(Theme.text2)
                             }
-                            .padding(.top, 4)
-                        } else {
-                            Text("Add a weigh-in to see calories").font(Theme.font(14)).foregroundStyle(Theme.text2)
+                        }
+                        .padding(.vertical, 4)
+                    }
+                    Section("Parts") {
+                        ForEach(model.parts.indices, id: \.self) { index in
+                            let part = model.parts[index]
+                            RowView(item: RowItem(part.time, sub: part.setting, value: part.value))
                         }
                     }
-                    .padding(.vertical, 4)
-                }
-                Section("Parts") {
-                    ForEach(model.parts.indices, id: \.self) { index in
-                        let part = model.parts[index]
-                        RowView(item: RowItem(part.time, sub: part.setting, value: part.value))
+                    if let watch = overlapping {
+                        Section {
+                            RowView(item: RowItem("The Watch's \(Format.activity(watch.activity))",
+                                                  sub: watch.activeEnergy.map { "Apple counted \(units.energyText($0)) active \(units.energyName); FlowState's number is used for these minutes" }
+                                                    ?? "FlowState's number is used for these minutes"))
+                        }
                     }
-                }
-                if let watch = overlapping {
                     Section {
-                        RowView(item: RowItem("The Watch's \(Format.activity(watch.activity))",
-                                              sub: watch.activeEnergy.map { "Apple counted \(units.energyText($0)) active \(units.energyName); FlowState's number is used for these minutes" }
-                                                ?? "FlowState's number is used for these minutes"))
+                        Button("Delete session", role: .destructive) { deleting = true }
                     }
                 }
-                Section {
-                    Button("Delete session", role: .destructive) { deleting = true }
-                }
+                .listRowBackground(Theme.surface)
             }
             .listStyle(.insetGrouped)
             .flowPage()

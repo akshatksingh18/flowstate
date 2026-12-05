@@ -24,43 +24,47 @@ struct AddExerciseView: View {
     var body: some View {
         NavigationStack {
             List {
-                let matches = self.matches
-                if !matches.isEmpty {
-                    Section {
-                        ForEach(matches) { exercise in
-                            Button { add(exercise) } label: {
-                                RowView(item: RowItem(exercise.name, sub: detail(exercise)))
+                Group {
+                    let matches = self.matches
+                    if !matches.isEmpty {
+                        Section {
+                            ForEach(matches) { exercise in
+                                Button { add(exercise) } label: {
+                                    RowView(item: RowItem(exercise.name, sub: detail(exercise)))
+                                }
+                                .buttonStyle(.plain)
+                                .listRowInsets(RowView.listInsets)
                             }
-                            .buttonStyle(.plain)
-                            .listRowInsets(RowView.listInsets)
+                        } header: {
+                            Text("Done before")
+                        } footer: {
+                            Text("Pick one to continue its history and records.").foregroundStyle(Theme.text2)
                         }
+                    }
+                    Section {
+                        TextField("Name", text: $name)
+                            .textInputAutocapitalization(.words)
+                        Picker("Load", selection: $mode) {
+                            ForEach(LoadMode.allCases, id: \.self) { mode in
+                                Text(LiftText.mode(mode)).tag(mode)
+                            }
+                        }
+                        Picker("Unit", selection: $unit) {
+                            ForEach(LoadUnit.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                        }
+                        .pickerStyle(.segmented)
+                        TextField("Setup, such as cable, rope", text: $setup)
+                        RepRangePicker(range: $range)
+                        MuscleFields(name: name, muscles: $muscles)
                     } header: {
-                        Text("Done before")
+                        Text("New exercise")
                     } footer: {
-                        Text("Pick one to continue its history and records.").foregroundStyle(Theme.text2)
+                        Text("\(LiftText.modeHint(mode)). A different name, load or setup counts as a different exercise.").foregroundStyle(Theme.text2)
                     }
                 }
-                Section {
-                    TextField("Name", text: $name)
-                        .textInputAutocapitalization(.words)
-                    Picker("Load", selection: $mode) {
-                        ForEach(LoadMode.allCases, id: \.self) { mode in
-                            Text(LiftText.mode(mode)).tag(mode)
-                        }
-                    }
-                    Picker("Unit", selection: $unit) {
-                        ForEach(LoadUnit.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                    TextField("Setup, such as cable, rope", text: $setup)
-                    RepRangePicker(range: $range)
-                    MuscleFields(name: name, muscles: $muscles)
-                } header: {
-                    Text("New exercise")
-                } footer: {
-                    Text("\(LiftText.modeHint(mode)). A different name, load or setup counts as a different exercise.").foregroundStyle(Theme.text2)
-                }
+                .listRowBackground(Theme.surface)
             }
+            .flowPage()
             .searchable(text: $query, prompt: "Search exercises")
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
