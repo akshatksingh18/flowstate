@@ -235,28 +235,10 @@ struct TodayView: View {
     }
 
     private func scores(_ model: TodayModel) -> some View {
-        // The rings explain themselves while a score is still learning; after that, How this works does.
-        Panel(footer: model.isToday && model.scores.contains { !$0.isReady }
-              ? "How ready your body is, how hard it has worked and how well you slept. Tap one to see why." : nil) {
-            HStack(alignment: .top, spacing: 8) {
-                ForEach(model.scores, id: \.kind) { score in
-                    NavigationLink(value: score.kind) {
-                        VStack(spacing: 6) {
-                            ScoreRing(fraction: score.fraction, color: Theme.color(score.tone), size: 90, text: score.text, sub: score.unit,
-                                      name: score.kind.rawValue)
-                            Text(score.kind.rawValue).font(Theme.font(14, weight: .semibold))
-                            Text(score.sub).font(Theme.font(11.5)).foregroundStyle(Theme.text2)
-                                .multilineTextAlignment(.center).lineLimit(3)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityHint("Opens \(score.kind.rawValue)")
-                }
-            }
-            .dynamicTypeSize(...TextSize.largestInTables)
-        }
+        // The scores explain themselves while one is still learning; after that, How this works does.
+        ScoreCharts(scores: model.scores, weeks: model.weeks,
+                    footer: model.isToday && model.scores.contains { !$0.isReady }
+                        ? "How ready your body is, how hard it has worked and how well you slept. Tap one to see why." : nil)
     }
 
     private func learning(_ model: TodayModel) -> some View {

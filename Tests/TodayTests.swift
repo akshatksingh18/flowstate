@@ -201,6 +201,61 @@ final class TodayTests: XCTestCase {
         XCTAssertEqual(model(Array(history.prefix(5))).watch[1].sub, "While you slept")
     }
 
+    // MARK: Score weeks
+
+    /// Scores for the days `back` days before today, from a table of offsets.
+    private func scoreWeek(_ scores: [Int: Double], day: Day? = nil) -> ScoreWeek {
+        let day = day ?? today
+        return ScoreWeek.make(.recovery, day: day, calendar: calendar) { shown in
+            let back = calendar.dateComponents([.day], from: shown.start(calendar: calendar), to: day.start(calendar: calendar)).day ?? 0
+            return scores[back]
+        }
+    }
+
+    func testScoreWeekKeepsTheLastSevenDaysAndLeavesOutMissingOnes() {
+        var scores = Dictionary(uniqueKeysWithValues: (0...70).map { ($0, 50 + Double($0 % 5)) })
+        scores[3] = nil
+        let week = scoreWeek(scores)
+        XCTAssertEqual(week.first, today.adding(days: -6, calendar: calendar))
+        XCTAssertEqual(week.last, today)
+        XCTAssertEqual(week.values.map(\.day), [6, 5, 4, 2, 1, 0].map { today.adding(days: -$0, calendar: calendar) })
+        XCTAssertEqual(week.values.last?.value, 50)
+    }
+
+    func testScoreWeekUsualRangeComesFromTheDaysBefore() throws {
+        let scores = Dictionary(uniqueKeysWithValues: (0...70).map { ($0, $0 == 0 ? 99 : 50 + Double($0 % 5)) })
+        let week = scoreWeek(scores)
+        let before = (1...UsualRange.days).map { DayValue(day: today.adding(days: -$0, calendar: calendar), value: 50 + Double($0 % 5)) }
+        let usual = try XCTUnwrap(week.usual)
+        XCTAssertEqual(usual, UsualRange.make(before.reversed(), before: today, calendar: calendar))
+        XCTAssertEqual(week.place, .above)
+    }
+
+    func testScoreWeekHasNoUsualRangeOrPlaceTooEarly() {
+        let short = scoreWeek(Dictionary(uniqueKeysWithValues: (0...10).map { ($0, 50 + Double($0 % 5)) }))
+        XCTAssertNil(short.usual)
+        XCTAssertNil(short.place)
+        XCTAssertEqual(short.values.count, 7)
+        // Without a score on the shown day there is nothing to place.
+        let noToday = scoreWeek(Dictionary(uniqueKeysWithValues: (1...70).map { ($0, 50 + Double($0 % 5)) }))
+        XCTAssertNotNil(noToday.usual)
+        XCTAssertNil(noToday.place)
+    }
+
+    func testTodayCarriesAWeekForEachScore() {
+        XCTAssertEqual(model([]).weeks.map(\.kind), [.recovery, .strain, .sleep])
+        XCTAssertTrue(model([]).weeks.allSatisfy { $0.values.isEmpty && $0.usual == nil })
+    }
+
+    func testSpokenScoreSaysWhereItSits() {
+        let score = ScoreSummary(kind: .recovery, isReady: true, fraction: 0.64, text: "64", unit: "", sub: "▲ High", tone: .band(.green))
+        // Today's 52 is the middle of the days before.
+        let scores = Dictionary(uniqueKeysWithValues: (0...70).map { ($0, $0 == 0 ? 52 : 50 + Double($0 % 5)) })
+        XCTAssertEqual(ScoreCharts.spoken(score, scoreWeek(scores)), "Recovery, 64, ▲ High, in your usual")
+        let strain = ScoreSummary(kind: .strain, isReady: true, fraction: 0.46, text: "9.7", unit: "of 21", sub: "Run 8.0", tone: .strain)
+        XCTAssertEqual(ScoreCharts.spoken(strain, nil), "Strain, 9.7 of 21, Run 8.0")
+    }
+
     func testAPastDayLeavesOutWhatIsNextAndTheWeek() {
         let past = model([], day: today.adding(days: -2, calendar: calendar))
         XCTAssertFalse(past.isToday)

@@ -90,7 +90,7 @@ struct WeekView: View {
     }
 
     private func milestones(_ milestones: [StreaksModel.Milestone]) -> some View {
-        Panel("Records and milestones", footer: "A green ring is reached; a grey one shows how close you are.") {
+        Panel("Records and milestones", footer: "A full ring is reached; a grey one shows how close you are.") {
             // At most six rings, so a plain grid.
             Grid(horizontalSpacing: 8, verticalSpacing: 14) {
                 ForEach(Array(stride(from: 0, to: milestones.count, by: 3)), id: \.self) { start in

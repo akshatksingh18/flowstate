@@ -1,18 +1,20 @@
 # FlowState design
 
 The accepted look and how the shared screens behave. Each feature's own rules are in
-[architecture.md](architecture.md); [mockups/phase3.html](mockups/phase3.html) holds the values.
+[architecture.md](architecture.md); [mockups/phase3.html](mockups/phase3.html) holds the page layouts and
+[mockups/today.html](mockups/today.html) the look and Today's scores (option 4, the pick).
 
 ## Look
 
-- **Jewel black palette:** pure black ground for the OLED screen, near-black panels, near-white
-  text. Every text colour clears 4.5:1 on its panel.
-- **Colour roles:** emerald is controls and Recovery only; Strain and steps coral, Sleep periwinkle,
+- **Claude cards on cocoa:** a flat cocoa page (21st.dev's Mocha Mousse theme), near-black cards
+  and cream text (21st.dev's Claude theme), one terracotta accent. Akshat's pick from the
+  site-built trials ([research/ui.md](research/ui.md#design-tools)). Every text colour clears 4.5:1
+  on its surface.
+- **Colour roles:** terracotta is controls and Recovery; Strain and steps mint, Sleep periwinkle,
   and food, heart and body one hue each (`Theme`). A Recovery band is always its word and symbol
   with its colour (▲ High, ● Medium, ▼ Low), since colour-blind eyes can't part them.
-- **Panels:** 26 pt continuous corners, a hairline edge and a faint top light.
-- **Colour mesh background:** soft emerald and periwinkle washes, Akshat's pick and the one
-  exception to the no-gradient rule; everything else is flat.
+- **Panels:** 16 pt continuous corners, a hairline edge and a faint top light. Flat: the one
+  gradient is the soft fill under Recovery's week line.
 - **Type:** SF Pro for text and page titles; SF Mono with tabular figures for numbers only.
 - **Text size:** text follows the phone's setting up to about twice the standard size (`TextSize`).
   Rows stack at accessibility sizes; tables and rows of rings stop growing earlier. Rings, chart labels and
@@ -28,7 +30,7 @@ The accepted look and how the shared screens behave. Each feature's own rules ar
 
 In order: the day control, one sentence, the way back after a break, a yellow note when a
 [reminder](architecture.md#sync-and-storage) is due, Rest mode is on, Last week in review (the week's
-first 2 days), the morning's weight, the three rings, what is next, Food, what is done, the week
+first 2 days), the morning's weight, the scores, what is next, Food, what is done, the week
 and the Watch's values.
 
 - **The sentence** comes from fixed rules, never AI. It names the Recovery band and what is next;
@@ -40,8 +42,11 @@ and the Watch's values.
 - **Done** lists finished lifts, treadmill sessions and Health workouts, logged ones with their calories.
   A strength workout over at least half of a lift session, or any workout over half a treadmill
   session, is that session, not a second row.
-- **The rings:** an empty one shows —; a learning one its days so far ("3/14 nights"). Their footer
-  explains them only while one is learning.
+- **The scores:** Recovery's card holds the score with its band, then its last 7 days over your
+  usual range: weekday labels, the day marked, a soft fill. Strain and Sleep share a card below, each
+  with a small grey week line over its usual range, so Recovery leads. Each opens its page. A line
+  needs 2 days and a band the usual range's 14 ([Charts](#charts)). An empty score shows —; a
+  learning one its days so far ("3/14 nights"); the footer explains them only while one is learning.
 - **Food** is one panel: what is left of the goal; one bar of eaten against the goal (yellow when over,
   "Eaten 1,450 of 2,300 kcal"), then burned in words ("Burned 1,620 so far · about 2,650 by midnight");
   the week's bank.

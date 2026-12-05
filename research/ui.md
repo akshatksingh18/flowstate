@@ -11,11 +11,12 @@ several builds.
 
 ## What is already right
 
-- **Rings for the scores.** Donuts (159 ms) and bars (245 ms) are read faster than radial bars;
+- **Rings for progress.** Donuts (159 ms) and bars (245 ms) are read faster than radial bars;
   for progress towards a goal, bar and radial both beat text (A:
   [InfoVis 2018](https://www.microsoft.com/en-us/research/uploads/prod/2018/08/GlanceableVis-InfoVis2018.pdf),
   [part-to-whole 2023](https://hal-universite-paris-saclay.archives-ouvertes.fr/LISN/hal-04018448)).
-  Smartwatch tests, so a direction, not a proof. Keep rings for 0–100 scores, bars to compare days.
+  Smartwatch tests, so a direction, not a proof. Today now shows each score's week as a line, Akshat's
+  pick; rings stay for milestones.
 - **Contrast.** Every palette colour on every surface measures 5.8:1 or better; Apple asks 4.5:1.
 - **A planned set is one tap** (✓ logs the grey values); only a changed set is slow.
 - **Meal buckets, missing data shown as missing, inputs shown per score.** Keep.
@@ -106,7 +107,8 @@ The one-tap list (0.20.0) rests on this; what it does is in [design.md](../desig
   with rounded figures. Akshat liked the labels, the usual range and every score charted, so six
   mixes combine them: the labelled Recovery chart over its usual band with range tracks or banded
   small lines for Strain and Sleep, in one or two cards, and three stacked charts on one shared
-  weekday axis. None of these mockups is kept in the repo; no pick yet.
+  weekday axis. Akshat picked mix 4 (All three) for the whole app; [design.md](../design.md#look) owns
+  it and [mockups/today.html](../mockups/today.html) keeps the mixes. The earlier trials' mockups are not kept.
 - 21st.dev and Hairline are web-only components and drawings, and Astryx's SwiftUI port is
   experimental: take tokens and patterns from them, adopt no code.
 

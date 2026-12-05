@@ -51,6 +51,8 @@ struct TodayModel: Equatable {
     let isToday: Bool
     let sentence: TodaySentence
     let scores: [ScoreSummary]
+    /// Each score's last 7 days and usual range, in the order of `scores`.
+    let weeks: [ScoreWeek]
     /// Empty on a past day.
     let learning: [LearningItem]
     let watch: [WatchTile]
@@ -103,6 +105,13 @@ struct TodayModel: Equatable {
                 ScoreSummary.recovery(recovery),
                 ScoreSummary.strain(strain),
                 ScoreSummary.sleep(sleep, asleep: stored?.sleep?.asleepSeconds),
+            ],
+            weeks: [
+                ScoreWeek.make(.recovery, day: day, calendar: calendar) { Recovery.compute($0, history: history).value?.score },
+                ScoreWeek.make(.strain, day: day, calendar: calendar) { Strain.compute($0, history: history, profile: profile).value?.strain },
+                ScoreWeek.make(.sleep, day: day, calendar: calendar) {
+                    SleepScore.compute($0, history: history, profile: profile, target: sleepTarget).value?.score
+                },
             ],
             learning: isToday ? learning(recovery: recovery, strain: strain, sleep: sleep, history: history, today: day) : [],
             watch: watch(history: history, day: day, isToday: isToday, units: units, calendar: calendar),

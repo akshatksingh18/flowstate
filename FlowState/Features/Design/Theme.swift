@@ -1,23 +1,27 @@
 import SwiftUI
 import UIKit
 
-/// The accepted look (design.md, Look): Jewel black panels on a colour mesh, flat, with
-/// monospaced numbers and SF Pro text and titles.
+/// The accepted look (design.md, Look): near-black cards on a cocoa page, flat, one terracotta
+/// accent, monospaced numbers and SF Pro text and titles.
 enum Theme {
-    static let page = Color(hex: 0x000000)
-    static let surface = Color(hex: 0x111214)
-    static let surfaceHigh = Color(hex: 0x18191C)
-    static let text = Color(hex: 0xF5F5F5)
-    static let text2 = Color(hex: 0xA0A3A8)
-    static let line = Color.white.opacity(0.09)
-    static let track = Color(hex: 0x25272B)
-    static let edge = Color.white.opacity(0.07)
+    static let page = Color(hex: 0x2D2521)
+    static let surface = Color(hex: 0x1A1915)
+    static let surfaceHigh = Color(hex: 0x1E1D19)
+    static let text = Color(hex: 0xFAF9F5)
+    static let text2 = Color(hex: 0xB7B5A9)
+    static let line = Color(hex: 0xFAF9F5).opacity(0.08)
+    static let track = Color(hex: 0x33322E)
+    static let edge = Color(hex: 0xFAF9F5).opacity(0.07)
     /// Controls: buttons, links and selection.
-    static let accent = Color(hex: 0x2EE59D)
+    static let accent = Color(hex: 0xD97757)
     /// One colour per data family, the same on every page.
-    static let recovery = Color(hex: 0x2EE59D)
-    static let strain = Color(hex: 0xFF6B3D)
+    static let recovery = Color(hex: 0xD97757)
+    static let strain = Color(hex: 0x87D5B9)
     static let sleep = Color(hex: 0x7B93FF)
+    /// A score's line where Recovery leads and the others sit back.
+    static let quiet = Color(hex: 0xC3C0B6)
+    /// Your usual range drawn behind a line.
+    static let usualBand = Color(hex: 0xFAF9F5).opacity(0.08)
     static let food = Color(hex: 0x4CC9F0)
     static let heart = Color(hex: 0xFF7AB6)
     static let body = Color(hex: 0xD9B88F)
@@ -28,7 +32,7 @@ enum Theme {
     /// Heart-rate zones, easy to all-out, always beside a number and a word.
     static let zones = [Color(hex: 0x6B788C), Color(hex: 0x57A9CC), Color(hex: 0xE8C24A), Color(hex: 0xFF8C42), Color(hex: 0xFF4D5E)]
 
-    static let corner: CGFloat = 26
+    static let corner: CGFloat = 16
     static let gutter: CGFloat = 16
 
     /// Reading text: `size` points at the standard text size, following the phone's.
@@ -61,7 +65,7 @@ enum Theme {
         }
     }
 
-    /// Navigation titles in SF Pro, the same on every page and sheet, over the mesh.
+    /// Navigation titles in SF Pro, the same on every page and sheet, over the page colour.
     @MainActor
     static func applyNavigationBar() {
         let appearance = UINavigationBarAppearance()
@@ -91,42 +95,17 @@ extension Color {
     }
 }
 
-/// The page background: emerald and periwinkle washes on black, fixed behind the scroll.
-struct MeshBackground: View {
+/// The page background: flat cocoa, fixed behind the scroll.
+struct PageBackground: View {
     var body: some View {
-        GeometryReader { geometry in
-            let width = geometry.size.width
-            let height = geometry.size.height
-            ZStack {
-                Theme.page
-                wash(Theme.accent, 0.40, at: CGPoint(x: 0, y: 0), radii: CGSize(width: width * 1.1, height: height * 0.55), stop: 0.62)
-                wash(Theme.sleep, 0.36, at: CGPoint(x: width, y: height * 0.3), radii: CGSize(width: width * 0.9, height: height * 0.45), stop: 0.66)
-                wash(Theme.sleep, 0.22, at: CGPoint(x: width * 0.1, y: height * 0.7), radii: CGSize(width: width, height: height * 0.4), stop: 0.70)
-                wash(Theme.accent, 0.26, at: CGPoint(x: width, y: height * 0.95), radii: CGSize(width: width, height: height * 0.4), stop: 0.70)
-            }
-            .drawingGroup()
-        }
-        .ignoresSafeArea()
-        .accessibilityHidden(true)
-    }
-
-    /// An elliptical wash: a circle of radius `radii.width` squashed to `radii.height`, fading to
-    /// clear at `stop` of the radius.
-    private func wash(_ color: Color, _ opacity: Double, at center: CGPoint, radii: CGSize, stop: Double) -> some View {
-        RadialGradient(
-            colors: [color.opacity(opacity), color.opacity(0)],
-            center: .center, startRadius: 0, endRadius: max(1, radii.width * stop)
-        )
-        .frame(width: radii.width * 2, height: radii.width * 2)
-        .scaleEffect(x: 1, y: radii.height / max(1, radii.width))
-        .position(center)
+        Theme.page.ignoresSafeArea().accessibilityHidden(true)
     }
 }
 
 extension View {
-    /// The accepted page: mesh behind, dark scheme, light text.
+    /// The accepted page: cocoa behind, dark scheme, light text.
     func flowPage() -> some View {
-        background(MeshBackground())
+        background(PageBackground())
             .scrollContentBackground(.hidden)
             .preferredColorScheme(.dark)
             .foregroundStyle(Theme.text)

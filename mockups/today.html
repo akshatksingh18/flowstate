@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlowState Today, six mixes of day labels, usual range and all three charted</title>
+<meta name="description" content="Six FlowState Today mixes of takes B, C and D on the Claude cards and week chart direction, on synthetic demo data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --page: oklch(20% 0.004 60); --page-ink: oklch(93% 0.006 70); --page-muted: oklch(74% 0.01 70); --page-rule: oklch(34% 0.008 60);
+  --sys: -apple-system, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
+  --sys-display: -apple-system, "SF Pro Display", system-ui, "Segoe UI", sans-serif;
+  --rounded: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Each screen: ground (--bg, --fg, --fg2) and cards (--card, --ink, --ink2, --line) come from different sources. */
+/* V1 · Astryx Butter, dark: brown body, its "gray" coloured card in cream, pastel score cards */
+.v1 { --bg: #261a13; --fg: #f3f2e2; --fg2: #adac9e; --card: #f0edd4; --ink: #1d1c11; --ink2: #605f52; --line: #1d1c111f; --track: #1d1c1126;
+      --primary: #1d1c11; --on-primary: #f3f2e2; --accent: #1d1c11; --font: var(--sys); --font-display: var(--sys-display); --font-fig: var(--rounded); }
+/* V2 · Astryx Chocolate body + Stone graphite cards + 21st.dev Stats Bento's inverted hero card */
+.v2 { --bg: #141010; --fg: #EDE4D4; --fg2: #c4a882; --card: #25252a; --ink: #f0f0f9; --ink2: #ababb3; --line: #f0f0f914; --track: #f0f0f91f;
+      --primary: #d4a06a; --on-primary: #4a3520; --accent: #d4a06a; --font: "Albert Sans", var(--sys); --font-display: "Fraunces", Georgia, serif; --font-fig: "Fraunces", Georgia, serif; }
+/* V3 · 21st.dev Mocha Mousse ground + Astryx Stone's deep-tone coloured cards */
+.v3 { --bg: #2d2521; --fg: #F1F0E5; --fg2: #c5aa9b; --card: #25252a; --ink: #f0f0f9; --ink2: #ababb3; --line: #f0f0f914; --track: #f0f0f91f;
+      --primary: #f0f0f9; --on-primary: #25252a; --accent: #b3d0af; --font: var(--sys); --font-display: var(--sys-display); --font-fig: var(--rounded); }
+/* V4 · Astryx Butter surface as ground + Astryx Matcha cards + 21st.dev Donut Chart */
+.v4 { --bg: #2e2117; --fg: #f3f2e2; --fg2: #adac9e; --card: #1e2016; --ink: #e4ead8; --ink2: #a9b394; --line: #e4ead814; --track: #e4ead81f;
+      --primary: #96e061; --on-primary: #112e00; --accent: #96e061; --font: var(--sys); --font-display: var(--sys-display); --font-fig: var(--rounded); }
+/* V5 · 21st.dev Mocha Mousse ground + 21st.dev Claude cards + 21st.dev Analytics Bento */
+.v5 { --bg: #2d2521; --fg: #F1F0E5; --fg2: #c5aa9b; --card: #1a1915; --ink: #faf9f5; --ink2: #b7b5a9; --line: #faf9f512; --track: #faf9f51f;
+      --primary: #d97757; --on-primary: #1a1915; --accent: #d97757; --font: var(--sys); --font-display: var(--sys-display); --font-fig: var(--mono); }
+/* V6 · Astryx Butter ground + 21st.dev Amber Hearth colour blocks */
+.v6 { --bg: #261a13; --fg: #f3f2e2; --fg2: #adac9e; --card: #121113; --ink: #e4e4e4; --ink2: #9a9a9a; --line: #ffffff12; --track: #ffffff1f;
+      --primary: #e78a53; --on-primary: #121113; --accent: #e78a53; --font: var(--sys); --font-display: var(--sys-display); --font-fig: var(--rounded); }
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body { margin: 0; background: var(--page); color: var(--page-ink); font-family: var(--sys); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+p { text-wrap: pretty; }
+svg { display: block; }
+.num { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--accent, var(--page-ink)); outline-offset: 2px; }
+symbol { stroke-width: 1.6; }
+
+.page { max-width: 1240px; margin-inline: auto; padding: 24px 16px 64px; }
+.page-head { display: grid; gap: 12px; max-width: 64ch; margin-bottom: 24px; }
+.page-head h1 { font-size: 1.44rem; font-weight: 600; }
+.page-head p { color: var(--page-muted); font-size: 0.875rem; }
+.switch { display: flex; flex-wrap: wrap; gap: 8px; }
+.switch label { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--page-rule); cursor: pointer; user-select: none; font-size: 0.875rem; transition: background-color 150ms var(--ease), color 150ms var(--ease); }
+.pick { position: absolute; opacity: 0; pointer-events: none; }
+body:has(#p1:checked) label[for="p1"] { background: var(--page-ink); color: var(--page); border-color: var(--page-ink); }
+body:has(#p1:focus-visible) label[for="p1"] { outline: 2px solid var(--page-ink); outline-offset: 2px; }
+body:has(#p1:checked) #s1 { display: block; } body:has(#p1:checked) .n1 { display: grid; }
+body:has(#p2:checked) label[for="p2"] { background: var(--page-ink); color: var(--page); border-color: var(--page-ink); }
+body:has(#p2:focus-visible) label[for="p2"] { outline: 2px solid var(--page-ink); outline-offset: 2px; }
+body:has(#p2:checked) #s2 { display: block; } body:has(#p2:checked) .n2 { display: grid; }
+body:has(#p3:checked) label[for="p3"] { background: var(--page-ink); color: var(--page); border-color: var(--page-ink); }
+body:has(#p3:focus-visible) label[for="p3"] { outline: 2px solid var(--page-ink); outline-offset: 2px; }
+body:has(#p3:checked) #s3 { display: block; } body:has(#p3:checked) .n3 { display: grid; }
+body:has(#p4:checked) label[for="p4"] { background: var(--page-ink); color: var(--page); border-color: var(--page-ink); }
+body:has(#p4:focus-visible) label[for="p4"] { outline: 2px solid var(--page-ink); outline-offset: 2px; }
+body:has(#p4:checked) #s4 { display: block; } body:has(#p4:checked) .n4 { display: grid; }
+body:has(#p5:checked) label[for="p5"] { background: var(--page-ink); color: var(--page); border-color: var(--page-ink); }
+body:has(#p5:focus-visible) label[for="p5"] { outline: 2px solid var(--page-ink); outline-offset: 2px; }
+body:has(#p5:checked) #s5 { display: block; } body:has(#p5:checked) .n5 { display: grid; }
+body:has(#p6:checked) label[for="p6"] { background: var(--page-ink); color: var(--page); border-color: var(--page-ink); }
+body:has(#p6:focus-visible) label[for="p6"] { outline: 2px solid var(--page-ink); outline-offset: 2px; }
+body:has(#p6:checked) #s6 { display: block; } body:has(#p6:checked) .n6 { display: grid; }
+
+.stage { display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; }
+.screen { display: none; width: 390px; max-width: 100%; flex: none; border-radius: 44px; overflow: clip; position: relative; background: var(--bg); color: var(--fg); font-family: var(--font); }
+.notes { flex: 1 1 320px; max-width: 56ch; display: grid; gap: 16px; color: var(--page-muted); font-size: 0.875rem; }
+.notes h2 { color: var(--page-ink); font-size: 1.2rem; font-weight: 600; }
+.notes ul { margin: 0; padding-left: 1.1em; display: grid; gap: 8px; }
+.notes strong { color: var(--page-ink); font-weight: 600; }
+.notes a { color: var(--page-ink); }
+.note { display: none; gap: 16px; }
+
+.scroll { position: relative; z-index: 1; padding: 40px 20px 128px; display: grid; gap: 24px; }
+.top { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; }
+.title { font: 600 2.1rem/1.05 var(--font-display); letter-spacing: -0.02em; }
+.icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 999px; border: 1px solid color-mix(in oklab, var(--fg) 12%, transparent); background: color-mix(in oklab, var(--fg) 6%, transparent); color: var(--fg); cursor: pointer; }
+.icon-btn svg { width: 22px; height: 22px; }
+.day { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; min-height: 48px; border-radius: 999px; background: color-mix(in oklab, var(--fg) 6%, transparent); border: 1px solid color-mix(in oklab, var(--fg) 10%, transparent); }
+.day button { height: 44px; border: 0; background: transparent; color: var(--fg); display: grid; place-items: center; cursor: pointer; border-radius: 999px; }
+.day button[disabled] { color: var(--fg2); opacity: 0.45; cursor: not-allowed; }
+.day button svg { width: 18px; height: 18px; }
+.day-name { display: inline-flex; gap: 8px; align-items: center; justify-content: center; font-weight: 600; }
+.sentence { display: grid; gap: 4px; }
+.sentence h2 { font: 600 1.5rem/1.15 var(--font-display); letter-spacing: -0.015em; }
+.sentence p { color: var(--fg2); font-size: 1rem; line-height: 1.4; }
+.section-name { font: 600 1.1rem/1.2 var(--font-display); padding-left: 4px; margin-bottom: -8px; }
+.card { border-radius: 16px; background: var(--card); color: var(--ink); border: 1px solid var(--line); padding: 20px; display: grid; gap: 16px; }
+.label { color: var(--ink2); font-size: 0.875rem; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.row + .row { padding-top: 12px; border-top: 1px solid var(--line); }
+.row-name { font-weight: 600; }
+.row-line { color: var(--ink2); font-size: 0.875rem; }
+.fig { font-family: var(--font-fig); font-weight: 600; font-variant-numeric: tabular-nums; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 10px; border: 0; font: 600 1.05rem/1 var(--font); cursor: pointer; transition: transform 120ms var(--ease); }
+.btn:active, .add:active { transform: scale(0.97); }
+.btn svg { width: 18px; height: 18px; }
+.btn--primary { background: var(--primary); color: var(--on-primary); }
+.btn--quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.add { width: 44px; height: 44px; border-radius: 10px; border: 0; display: grid; place-items: center; background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); cursor: pointer; }
+.add svg { width: 20px; height: 20px; }
+.bar { height: 8px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.bar > span { display: block; height: 100%; width: var(--fill); border-radius: inherit; background: var(--barc, var(--accent)); }
+.big-left { font-size: 2rem; line-height: 1; }
+.big-left span { font: 500 0.95rem/1 var(--font); color: var(--ink2); }
+.week-link { width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.week-link svg { width: 18px; height: 18px; color: var(--ink2); }
+.tabs { position: absolute; z-index: 2; left: 16px; right: 16px; bottom: 16px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 4px; border-radius: 999px; background: color-mix(in oklab, var(--bg) 80%, #000); border: 1px solid color-mix(in oklab, var(--fg) 10%, transparent); backdrop-filter: blur(18px); }
+.tabs button { border: 0; background: none; font-family: inherit; cursor: pointer; display: grid; justify-items: center; gap: 2px; padding: 8px 0; border-radius: 999px; color: var(--fg); font-size: 0.72rem; font-weight: 500; }
+.tabs button svg { width: 24px; height: 24px; }
+.tabs button[aria-current="page"] { color: var(--accent-on-ground, var(--accent)); background: color-mix(in oklab, var(--fg) 9%, transparent); }
+.v1 { --accent-on-ground: #fdee8c; } .v3 { --accent-on-ground: #b3d0af; }
+
+/* score tiles shared */
+.tile { border-radius: 16px; padding: 16px; display: grid; gap: 4px; align-content: start; background: var(--t); color: var(--ti); }
+.tile .t-label { font-size: 0.875rem; color: var(--ti2); }
+.tile .t-fig { font-family: var(--font-fig); font-weight: 600; font-variant-numeric: tabular-nums; font-size: 2.25rem; line-height: 1; }
+.tile .t-fig small { font: 500 0.875rem/1 var(--font); color: var(--ti2); margin-left: 4px; }
+.tile .t-line { font-size: 0.875rem; color: var(--ti2); }
+.tile .t-word { font-size: 0.9rem; font-weight: 600; }
+
+/* V1 bento of pastels (Butter coloured cards, Stats Widget anatomy) */
+.v1 .bento { display: grid; grid-template-columns: 1.1fr 1fr; grid-template-rows: auto auto; gap: 8px; }
+.v1 .tile { --ti: #1d1c11; --ti2: #605f52; }
+.v1 .tile.big { grid-row: span 2; align-content: space-between; min-height: 216px; }
+.v1 .tile.big .t-fig { font-size: 4.5rem; letter-spacing: -0.03em; }
+
+/* V2 inverted hero (Stats Bento) */
+.v2 .hero { border-radius: 24px; background: #EDE4D4; color: #2a2018; padding: 20px; display: grid; gap: 4px; }
+.v2 .hero .label { color: #6b5540; }
+.v2 .hero-top { display: flex; justify-content: space-between; align-items: baseline; }
+.v2 .hero .fig { font-size: 5rem; line-height: 0.95; letter-spacing: -0.03em; }
+.v2 .hero-foot { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-top: 8px; }
+.v2 .word { font-weight: 600; color: #2a2018; }
+.v2 .bars { display: flex; align-items: end; gap: 6px; height: 48px; }
+.v2 .bars i { display: block; width: 8px; border-radius: 4px; background: #2a201840; height: var(--h); }
+.v2 .bars i:last-child { background: #2a2018; }
+.v2 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.v2 .tile { --t: var(--card); --ti: var(--ink); --ti2: var(--ink2); border: 1px solid var(--line); }
+
+/* V3 Stone deep tones with rings */
+.v3 .rings { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.v3 .tile { --ti: #f0f0f9; --ti2: color-mix(in oklab, #f0f0f9 72%, var(--t)); }
+.v3 .tile.wide { grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 20px; }
+.ring { position: relative; display: grid; place-items: center; }
+.ring svg { transform: rotate(-90deg); }
+.ring .r-track { fill: none; stroke: #00000040; }
+.ring .r-val { fill: none; stroke: var(--rc); stroke-linecap: round; }
+.ring .r-in { position: absolute; display: grid; justify-items: center; line-height: 1; }
+.v3 .tile.wide .ring .fig { font-size: 2.5rem; }
+.v3 .small-tile { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.v3 .small-tile .fig { font-size: 1.15rem; }
+
+/* V4 Matcha list with thin bars + Donut */
+.v4 .scores { gap: 12px; }
+.v4 .s-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; }
+.v4 .s-row .bar { grid-column: 1 / -1; height: 6px; }
+.v4 .s-row .fig { font-size: 1.75rem; line-height: 1; }
+.v4 .s-row .fig small { font: 500 0.85rem/1 var(--font); color: var(--ink2); margin-left: 4px; }
+.v4 .s-row + .s-row { padding-top: 12px; border-top: 1px solid var(--line); }
+.v4 .word { color: #96e061; font-weight: 600; font-size: 0.875rem; }
+.donut-wrap { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; }
+.donut { position: relative; width: 148px; height: 148px; display: grid; place-items: center; }
+.donut svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.donut circle { fill: none; stroke-width: 14; }
+.donut .d-in { display: grid; justify-items: center; line-height: 1.1; }
+.donut .d-in .fig { font-size: 1.9rem; }
+.legend { display: grid; gap: 8px; font-size: 0.875rem; }
+.legend div { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+.legend span:last-child { font-variant-numeric: tabular-nums; color: var(--ink2); }
+
+/* V5 Analytics Bento in Claude cards */
+.v5 .fig { letter-spacing: -0.06em; } .v5 .fig small, .v5 .fig span { letter-spacing: 0; }
+.v5 .chart-card { gap: 8px; }
+.v5 .a-fig { display: flex; align-items: baseline; gap: 12px; }
+.v5 .a-fig .fig { font-size: 3.25rem; line-height: 1; letter-spacing: -0.02em; font-weight: 500; }
+.v5 .a-fig .up { color: #d97757; font: 600 0.9rem var(--mono); }
+.v5 .key { display: flex; gap: 16px; font-size: 0.8rem; color: var(--ink2); }
+.v5 .key span { display: inline-flex; align-items: center; gap: 6px; }
+.v5 .key i { width: 14px; height: 2px; border-radius: 1px; background: var(--c); }
+.v5 .plot { height: 120px; width: 100%; margin-top: 4px; }
+.v5 .plot .grid line { stroke: #faf9f512; }
+.v5 .plot .this { fill: none; stroke: #d97757; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.v5 .plot .last { fill: none; stroke: #b7b5a980; stroke-width: 1.6; stroke-dasharray: 3 4; stroke-linecap: round; }
+.v5 .plot text { fill: #b7b5a9; font: 10px var(--mono); }
+.v5 .duo { display: grid; grid-template-columns: 1fr 1fr; }
+.v5 .duo > div { display: grid; gap: 4px; }
+.v5 .duo > div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+.v5 .duo .fig { font-size: 1.9rem; line-height: 1; font-weight: 500; }
+.v5 .duo .fig small { font: 500 0.8rem var(--font); color: var(--ink2); margin-left: 4px; }
+
+/* V6 Amber Hearth colour blocks */
+.v6 .blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.v6 .tile { --ti: #121113; --ti2: #121113b3; }
+.v6 .tile.wide { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) auto; align-items: end; padding: 20px; }
+.v6 .tile.wide .t-fig { font-size: 5rem; letter-spacing: -0.03em; }
+.v6 .dots { display: flex; gap: 6px; align-items: end; }
+.v6 .dots i { width: 10px; height: 10px; border-radius: 50%; background: #12111333; }
+.v6 .dots i.on { background: #121113; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+
+.v5 .fig span, .v5 .fig small { letter-spacing: 0; }
+.v5 .fig small { font: 500 0.8rem/1 var(--font); color: var(--ink2); margin-left: 4px; }
+.v5 .plot text { font-size: 11px; }
+.switcher .panel > .label { display: none; }
+.plot .area { fill: url(#terra-fade); stroke: none; }
+.plot .mark { stroke: #d9775766; stroke-width: 1; stroke-dasharray: 2 3; }
+.plot .dot { stroke: var(--card); stroke-width: 2.5; }
+.plot text.today { fill: #faf9f5; font-weight: 600; }
+.plot .band { fill: #faf9f514; }
+.v5 .ranges { gap: 16px; }
+.v5 .r-row { display: grid; grid-template-columns: 104px minmax(0, 1fr) 72px; align-items: center; gap: 12px; }
+.v5 .r-row .fig { font-size: 1.5rem; line-height: 1.1; white-space: nowrap; }
+.v5 .r-row .row-line { text-align: right; }
+.v5 .r-track { position: relative; height: 8px; border-radius: 4px; background: var(--track); }
+.v5 .r-track b { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: #faf9f533; }
+.v5 .r-track i { position: absolute; top: -5px; width: 3px; height: 18px; margin-left: -1.5px; border-radius: 2px; background: #d97757; }
+.v5 .multiples { gap: 0; }
+.v5 .m-row { display: grid; grid-template-columns: minmax(0, 1fr) 120px; align-items: center; gap: 12px; padding: 12px 0; }
+.v5 .m-row:first-child { padding-top: 0; }
+.v5 .m-row + .m-row { border-top: 1px solid var(--line); }
+.v5 .m-row .fig { font-size: 1.9rem; line-height: 1.1; font-weight: 500; }
+.v5 .m-row .fig .up { font-size: 0.8rem; letter-spacing: 0; }
+.v5 .m-row .dim { color: var(--ink2); opacity: 0.8; }
+.v5 .multiples > .row-line { padding-top: 12px; border-top: 1px solid var(--line); font-size: 0.8rem; }
+.mini { width: 120px; height: 40px; overflow: visible; }
+.mini .this { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.v5 .seg { display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; gap: 4px; border-radius: 10px; background: #faf9f50d; margin-bottom: 8px; }
+.v5 .seg label { display: grid; place-items: center; min-height: 36px; border-radius: 7px; font-size: 0.875rem; color: var(--ink2); cursor: pointer; transition: background-color 150ms var(--ease), color 150ms var(--ease); }
+.v5 .panel { display: none; gap: 8px; }
+#s5:has(#sc1:checked) .pn1, #s5:has(#sc2:checked) .pn2, #s5:has(#sc3:checked) .pn3 { display: grid; }
+#s5:has(#sc1:checked) label[for="sc1"], #s5:has(#sc2:checked) label[for="sc2"], #s5:has(#sc3:checked) label[for="sc3"] { background: #faf9f51a; color: var(--ink); font-weight: 600; }
+#s5:has(#sc1:focus-visible) label[for="sc1"], #s5:has(#sc2:focus-visible) label[for="sc2"], #s5:has(#sc3:focus-visible) label[for="sc3"] { outline: 2px solid #d97757; outline-offset: 2px; }
+.w6 { --bg: #141010; --fg: #EDE4D4; --fg2: #c4a882; --card: #262624; --ink: #faf9f5; --ink2: #b7b5a9; --line: #faf9f514; --font-fig: var(--rounded); }
+.w6 .fig { letter-spacing: -0.01em !important; }
+.w6 .a-fig .up { font-family: var(--font); }
+
+.v5 .key .swatch { display: inline-block; width: 14px; height: 8px; border-radius: 2px; background: #faf9f526; }
+.v5 .one { gap: 8px; }
+.v5 .multiples.inner { display: grid; margin-top: 8px; padding-top: 4px; border-top: 1px solid var(--line); }
+.v5 .multiples.inner .m-row:first-child { padding-top: 12px; }
+.v5 .multiples > .key { padding-top: 12px; border-top: 1px solid var(--line); }
+.v5 .strips { gap: 4px; }
+.v5 .s-head { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; }
+.v5 .s-head:first-child { margin-top: 0; }
+.v5 .s-head .fig { font-size: 1.5rem; line-height: 1; font-weight: 500; }
+.v5 .s-head .up { font-size: 0.8rem; letter-spacing: 0; }
+.v5 .strip { width: 100%; display: block; border-bottom: 1px solid var(--line); }
+.v5 .strip .band, .mini .band { fill: #faf9f514; }
+.v5 .strip .this { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.v5 .strip .area { fill: url(#terra-fade); }
+.v5 .strip .dot, .mini .dot { stroke: var(--card); stroke-width: 2; }
+.v5 .axis { width: 100%; height: 16px; }
+.v5 .axis text { fill: #b7b5a9; font: 11px var(--mono); }
+.v5 .axis text.today { fill: #faf9f5; font-weight: 600; }
+.v5 .strips > .key { margin-top: 4px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="terra-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d97757" stop-opacity="0.28"/><stop offset="1" stop-color="#d97757" stop-opacity="0"/></linearGradient></defs>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-weight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 9v6M6.5 6.5v11M17.5 6.5v11M21 9v6M6.5 12h11"/></symbol>
+  <symbol id="i-fork" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M17 21V3c-2 1-3 3-3 6v4h3"/></symbol>
+  <symbol id="i-body" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M4 8.5l8 1.5 8-1.5M12 10v4l-3.5 7M12 14l3.5 7"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 15l4-4 3 3 6-6M15 8h5v5"/></symbol>
+</svg>
+
+<div class="page">
+  <header class="page-head">
+    <h1>Today: mixing B, C and D</h1>
+    <p>B added weekday labels and a fill, C a usual-range band, D a week line for every score. These six combine them on the same base: cocoa ground, Claude’s near-black cards, one terracotta accent. Demo numbers; nothing here is built.</p>
+    <div class="switch" role="radiogroup" aria-label="Mixes">
+      <input class="pick" type="radio" name="d" id="p1"><label for="p1">1: B + C</label><input class="pick" type="radio" name="d" id="p2"><label for="p2">2: B + D</label><input class="pick" type="radio" name="d" id="p3"><label for="p3">3: C + D</label><input class="pick" type="radio" name="d" id="p4" checked><label for="p4">4: All three</label><input class="pick" type="radio" name="d" id="p5"><label for="p5">5: Shared week</label><input class="pick" type="radio" name="d" id="p6"><label for="p6">6: One card</label>
+    </div>
+  </header>
+  <div class="stage">
+
+  <section class="screen v5 x1" id="s1" aria-label="Mix 1, B + C">
+    <div class="scroll">
+      <div class="top"><h2 class="title">Today</h2><button class="icon-btn" type="button" aria-label="Settings"><svg aria-hidden="true"><use href="#i-gear"/></svg></button></div>
+      <div class="day"><button type="button" aria-label="Previous day"><svg aria-hidden="true"><use href="#i-left"/></svg></button><span class="day-name">Today <svg width="14" height="14" aria-hidden="true"><use href="#i-down"/></svg></span><button type="button" aria-label="Next day" disabled><svg aria-hidden="true"><use href="#i-right"/></svg></button></div>
+      <div class="sentence"><h2>Good training day</h2><p>Treadmill walk and run are done. Strain 9.7 so far</p></div>
+      <div class="card chart-card"><span class="label">Recovery</span>
+  <div class="a-fig"><p class="fig num">64</p><span class="up">▲ High</span></div><div class="key"><span><i style="--c:#d97757"></i>This week</span><span><b class="swatch"></b>Your usual range</span></div><svg class="plot" viewBox="0 0 310 120" preserveAspectRatio="none" role="img" aria-label="Recovery this week, inside a usual range of 50 to 68, today 64"><g class="grid"><line x1="0" y1="14" x2="310" y2="14"/><line x1="0" y1="56.0" x2="310" y2="56.0"/><line x1="0" y1="98" x2="310" y2="98"/></g><rect class="band" x="0" y="30.8" width="310" height="43.2" rx="4"/><path class="area" d="M12.0,69.2 C19.9,66.8 43.8,52.8 59.7,54.8 C75.6,56.8 91.4,82.4 107.3,81.2 C123.2,80.0 139.1,56.8 155.0,47.6 C170.9,38.4 186.8,23.6 202.7,26.0 C218.6,28.4 234.4,59.6 250.3,62.0 C266.2,64.4 290.1,44.0 298.0,40.4 L298.0,98 L12.0,98 Z"/><path class="this" style="stroke:#d97757" d="M12.0,69.2 C19.9,66.8 43.8,52.8 59.7,54.8 C75.6,56.8 91.4,82.4 107.3,81.2 C123.2,80.0 139.1,56.8 155.0,47.6 C170.9,38.4 186.8,23.6 202.7,26.0 C218.6,28.4 234.4,59.6 250.3,62.0 C266.2,64.4 290.1,44.0 298.0,40.4"/><line class="mark" x1="298.0" y1="8" x2="298.0" y2="40.4"/><circle class="dot" cx="298.0" cy="40.4" r="4" style="fill:#d97757"/><text x="12.0" y="114" text-anchor="middle">M</text><text x="59.7" y="114" text-anchor="middle">T</text><text x="107.3" y="114" text-anchor="middle">W</text><text x="155.0" y="114" text-anchor="middle">T</text><text x="202.7" y="114" text-anchor="middle">F</text><text x="250.3" y="114" text-anchor="middle">S</text><text x="298.0" y="114" text-anchor="middle" class=today>S</text></svg></div>
+<div class="card ranges">
+  <div class="r-row"><div><span class="label">Strain</span><p class="fig num">9.7<small>of 21</small></p></div><div class="r-track" role="img" aria-label="Strain 9.7, usual 8 to 14"><b style="left:38%; width:29%"></b><i style="left:46%"></i></div><span class="row-line">Run 8.0</span></div>
+  <div class="r-row"><div><span class="label">Sleep</span><p class="fig num">85</p></div><div class="r-track" role="img" aria-label="Sleep 85, usual 74 to 86"><b style="left:74%; width:12%"></b><i style="left:85%"></i></div><span class="row-line num">7 h 24 m</span></div>
+</div>
+      <h3 class="section-name">Next</h3>
+      <div class="card">
+        <div><p class="row-name">Lower B</p><p class="row-line">Squat, Romanian deadlift, leg press, about&nbsp;55&nbsp;min</p></div>
+        <button class="btn btn--primary" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>Start session</button>
+      </div>
+      <h3 class="section-name">Food</h3>
+      <div class="card">
+        <div class="row"><p class="fig num big-left">1,278 <span>kcal left</span></p><span class="label num">48&nbsp;g protein left</span></div>
+        <div class="bar" role="img" aria-label="Eaten 1,422 of 2,700 kcal" style="--fill: 53%"><span></span></div>
+        <div><p class="row-name num">Eaten 1,422 of 2,700 kcal</p><p class="row-line num">Burned 2,754 so far, about 2,999 by midnight</p><p class="row-line num">211 kcal saved this week</p></div>
+        <div class="row"><div><p class="row-name">Usual dinner</p><p class="row-line">Basmati rice, salmon fillet</p></div><button class="add" type="button" aria-label="Log usual dinner, 803 kcal"><svg aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+        <button class="btn btn--quiet" type="button"><svg aria-hidden="true"><use href="#i-plus"/></svg>Log food</button>
+      </div>
+      <h3 class="section-name">Done</h3>
+      <div class="card">
+        <div class="row"><div><p class="row-name">Treadmill walk</p><p class="row-line num">32 min, 2.9 km</p></div><span class="fig num">186 kcal</span></div>
+        <div class="row"><div><p class="row-name">Run</p><p class="row-line num">28 min, 5.2 km</p></div><span class="fig num">412 kcal</span></div>
+      </div>
+      <div class="card"><button class="week-link" type="button"><div><p class="row-name">Your week</p><p class="row-line">Review, streaks and milestones</p></div><svg aria-hidden="true"><use href="#i-right"/></svg></button></div>
+    </div>
+    <nav class="tabs" aria-label="Tabs"><button type="button" aria-current="page"><svg aria-hidden="true"><use href="#i-sun"/></svg>Today</button><button type="button"><svg aria-hidden="true"><use href="#i-weight"/></svg>Train</button><button type="button"><svg aria-hidden="true"><use href="#i-fork"/></svg>Food</button><button type="button"><svg aria-hidden="true"><use href="#i-body"/></svg>Body</button><button type="button"><svg aria-hidden="true"><use href="#i-trend"/></svg>Trends</button></nav>
+  </section>
+  <section class="screen v5 x2" id="s2" aria-label="Mix 2, B + D">
+    <div class="scroll">
+      <div class="top"><h2 class="title">Today</h2><button class="icon-btn" type="button" aria-label="Settings"><svg aria-hidden="true"><use href="#i-gear"/></svg></button></div>
+      <div class="day"><button type="button" aria-label="Previous day"><svg aria-hidden="true"><use href="#i-left"/></svg></button><span class="day-name">Today <svg width="14" height="14" aria-hidden="true"><use href="#i-down"/></svg></span><button type="button" aria-label="Next day" disabled><svg aria-hidden="true"><use href="#i-right"/></svg></button></div>
+      <div class="sentence"><h2>Good training day</h2><p>Treadmill walk and run are done. Strain 9.7 so far</p></div>
+      <div class="card chart-card"><span class="label">Recovery</span>
+  <div class="a-fig"><p class="fig num">64</p><span class="up">▲ High</span></div>
+  <div class="key"><span><i style="--c:#d97757"></i>This week</span><span><i style="--c:#b7b5a9"></i>Last week</span></div><svg class="plot" viewBox="0 0 310 120" preserveAspectRatio="none" role="img" aria-label="Recovery this week against last week, today 64"><g class="grid"><line x1="0" y1="14" x2="310" y2="14"/><line x1="0" y1="56.0" x2="310" y2="56.0"/><line x1="0" y1="98" x2="310" y2="98"/></g><path class="last" d="M12.0,50.0 C19.9,51.2 43.8,58.4 59.7,57.2 C75.6,56.0 91.4,41.6 107.3,42.8 C123.2,44.0 139.1,62.4 155.0,64.4 C170.9,66.4 186.8,58.0 202.7,54.8 C218.6,51.6 234.4,45.6 250.3,45.2 C266.2,44.8 290.1,51.2 298.0,52.4"/><path class="area" d="M12.0,69.2 C19.9,66.8 43.8,52.8 59.7,54.8 C75.6,56.8 91.4,82.4 107.3,81.2 C123.2,80.0 139.1,56.8 155.0,47.6 C170.9,38.4 186.8,23.6 202.7,26.0 C218.6,28.4 234.4,59.6 250.3,62.0 C266.2,64.4 290.1,44.0 298.0,40.4 L298.0,98 L12.0,98 Z"/><path class="this" style="stroke:#d97757" d="M12.0,69.2 C19.9,66.8 43.8,52.8 59.7,54.8 C75.6,56.8 91.4,82.4 107.3,81.2 C123.2,80.0 139.1,56.8 155.0,47.6 C170.9,38.4 186.8,23.6 202.7,26.0 C218.6,28.4 234.4,59.6 250.3,62.0 C266.2,64.4 290.1,44.0 298.0,40.4"/><line class="mark" x1="298.0" y1="8" x2="298.0" y2="40.4"/><circle class="dot" cx="298.0" cy="40.4" r="4" style="fill:#d97757"/><text x="12.0" y="114" text-anchor="middle">M</text><text x="59.7" y="114" text-anchor="middle">T</text><text x="107.3" y="114" text-anchor="middle">W</text><text x="155.0" y="114" text-anchor="middle">T</text><text x="202.7" y="114" text-anchor="middle">F</text><text x="250.3" y="114" text-anchor="middle">S</text><text x="298.0" y="114" text-anchor="middle" class=today>S</text></svg></div>
+<div class="card multiples"><div class="m-row"><div><span class="label">Strain <span class="dim">Run 8.0</span></span><p class="fig num">9.7<small>of 21</small></p></div><svg class="mini" viewBox="0 0 120 40" role="img" aria-label="Strain, last 7 days"><path class="this" style="stroke:#c3c0b6" d="M4.0,16.6 C7.1,17.9 16.4,25.2 22.7,24.5 C28.9,23.8 35.1,11.7 41.3,12.5 C47.6,13.3 53.8,28.4 60.0,29.3 C66.2,30.2 72.4,21.1 78.7,17.8 C84.9,14.6 91.1,9.0 97.3,9.7 C103.6,10.3 112.9,19.7 116.0,21.7"/><circle class="dot" cx="116.0" cy="21.7" r="3.5" style="fill:#c3c0b6"/></svg></div><div class="m-row"><div><span class="label">Sleep <span class="dim num">7 h 24 m</span></span><p class="fig num">85</p></div><svg class="mini" viewBox="0 0 120 40" role="img" aria-label="Sleep, last 7 days"><path class="this" style="stroke:#c3c0b6" d="M4.0,20.5 C7.1,19.8 16.4,15.2 22.7,16.4 C28.9,17.6 35.1,28.8 41.3,27.8 C47.6,26.7 53.8,11.7 60.0,10.1 C66.2,8.6 72.4,16.0 78.7,18.4 C84.9,20.9 91.1,25.5 97.3,24.7 C103.6,23.8 112.9,15.2 116.0,13.3"/><circle class="dot" cx="116.0" cy="13.3" r="3.5" style="fill:#c3c0b6"/></svg></div><p class="row-line">Last 7 days, today on the right</p></div>
+      <h3 class="section-name">Next</h3>
+      <div class="card">
+        <div><p class="row-name">Lower B</p><p class="row-line">Squat, Romanian deadlift, leg press, about&nbsp;55&nbsp;min</p></div>
+        <button class="btn btn--primary" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>Start session</button>
+      </div>
+      <h3 class="section-name">Food</h3>
+      <div class="card">
+        <div class="row"><p class="fig num big-left">1,278 <span>kcal left</span></p><span class="label num">48&nbsp;g protein left</span></div>
+        <div class="bar" role="img" aria-label="Eaten 1,422 of 2,700 kcal" style="--fill: 53%"><span></span></div>
+        <div><p class="row-name num">Eaten 1,422 of 2,700 kcal</p><p class="row-line num">Burned 2,754 so far, about 2,999 by midnight</p><p class="row-line num">211 kcal saved this week</p></div>
+        <div class="row"><div><p class="row-name">Usual dinner</p><p class="row-line">Basmati rice, salmon fillet</p></div><button class="add" type="button" aria-label="Log usual dinner, 803 kcal"><svg aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+        <button class="btn btn--quiet" type="button"><svg aria-hidden="true"><use href="#i-plus"/></svg>Log food</button>
+      </div>
+      <h3 class="section-name">Done</h3>
+      <div class="card">
+        <div class="row"><div><p class="row-name">Treadmill walk</p><p class="row-line num">32 min, 2.9 km</p></div><span class="fig num">186 kcal</span></div>
+        <div class="row"><div><p class="row-name">Run</p><p class="row-line num">28 min, 5.2 km</p></div><span class="fig num">412 kcal</span></div>
+      </div>
+      <div class="card"><button class="week-link" type="button"><div><p class="row-name">Your week</p><p class="row-line">Review, streaks and milestones</p></div><svg aria-hidden="true"><use href="#i-right"/></svg></button></div>
+    </div>
+    <nav class="tabs" aria-label="Tabs"><button type="button" aria-current="page"><svg aria-hidden="true"><use href="#i-sun"/></svg>Today</button><button type="button"><svg aria-hidden="true"><use href="#i-weight"/></svg>Train</button><button type="button"><svg aria-hidden="true"><use href="#i-fork"/></svg>Food</button><button type="button"><svg aria-hidden="true"><use href="#i-body"/></svg>Body</button><button type="button"><svg aria-hidden="true"><use href="#i-trend"/></svg>Trends</button></nav>
+  </section>
+  <section class="screen v5 x3" id="s3" aria-label="Mix 3, C + D">
+    <div class="scroll">
+      <div class="top"><h2 class="title">Today</h2><button class="icon-btn" type="button" aria-label="Settings"><svg aria-hidden="true"><use href="#i-gear"/></svg></button></div>
+      <div class="day"><button type="button" aria-label="Previous day"><svg aria-hidden="true"><use href="#i-left"/></svg></button><span class="day-name">Today <svg width="14" height="14" aria-hidden="true"><use href="#i-down"/></svg></span><button type="button" aria-label="Next day" disabled><svg aria-hidden="true"><use href="#i-right"/></svg></button></div>
+      <div class="sentence"><h2>Good training day</h2><p>Treadmill walk and run are done. Strain 9.7 so far</p></div>
+      <div class="card multiples">
+  <div class="m-row"><div><span class="label">Recovery</span><p class="fig num">64 <span class="up">▲ High</span></p></div><svg class="mini" viewBox="0 0 120 40" role="img" aria-label="Recovery, last 7 days"><rect class="band" x="0" y="11.6" width="120" height="14.4" rx="3"/><path class="this" style="stroke:#d97757" d="M4.0,24.4 C7.1,23.6 16.4,18.9 22.7,19.6 C28.9,20.3 35.1,28.8 41.3,28.4 C47.6,28.0 53.8,20.3 60.0,17.2 C66.2,14.1 72.4,9.2 78.7,10.0 C84.9,10.8 91.1,21.2 97.3,22.0 C103.6,22.8 112.9,16.0 116.0,14.8"/><circle class="dot" cx="116.0" cy="14.8" r="3.5" style="fill:#d97757"/></svg></div>
+  <div class="m-row"><div><span class="label">Strain <span class="dim">Run 8.0</span></span><p class="fig num">9.7<small>of 21</small></p></div><svg class="mini" viewBox="0 0 120 40" role="img" aria-label="Strain, last 7 days"><rect class="band" x="0" y="12.5" width="120" height="12.9" rx="3"/><path class="this" style="stroke:#c3c0b6" d="M4.0,16.6 C7.1,17.9 16.4,25.2 22.7,24.5 C28.9,23.8 35.1,11.7 41.3,12.5 C47.6,13.3 53.8,28.4 60.0,29.3 C66.2,30.2 72.4,21.1 78.7,17.8 C84.9,14.6 91.1,9.0 97.3,9.7 C103.6,10.3 112.9,19.7 116.0,21.7"/><circle class="dot" cx="116.0" cy="21.7" r="3.5" style="fill:#c3c0b6"/></svg></div><div class="m-row"><div><span class="label">Sleep <span class="dim num">7 h 24 m</span></span><p class="fig num">85</p></div><svg class="mini" viewBox="0 0 120 40" role="img" aria-label="Sleep, last 7 days"><rect class="band" x="0" y="12.2" width="120" height="12.4" rx="3"/><path class="this" style="stroke:#c3c0b6" d="M4.0,20.5 C7.1,19.8 16.4,15.2 22.7,16.4 C28.9,17.6 35.1,28.8 41.3,27.8 C47.6,26.7 53.8,11.7 60.0,10.1 C66.2,8.6 72.4,16.0 78.7,18.4 C84.9,20.9 91.1,25.5 97.3,24.7 C103.6,23.8 112.9,15.2 116.0,13.3"/><circle class="dot" cx="116.0" cy="13.3" r="3.5" style="fill:#c3c0b6"/></svg></div>
+  <div class="key"><span><i style="--c:#d97757"></i>Last 7 days</span><span><b class="swatch"></b>Your usual range</span></div>
+</div>
+      <h3 class="section-name">Next</h3>
+      <div class="card">
+        <div><p class="row-name">Lower B</p><p class="row-line">Squat, Romanian deadlift, leg press, about&nbsp;55&nbsp;min</p></div>
+        <button class="btn btn--primary" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>Start session</button>
+      </div>
+      <h3 class="section-name">Food</h3>
+      <div class="card">
+        <div class="row"><p class="fig num big-left">1,278 <span>kcal left</span></p><span class="label num">48&nbsp;g protein left</span></div>
+        <div class="bar" role="img" aria-label="Eaten 1,422 of 2,700 kcal" style="--fill: 53%"><span></span></div>
+        <div><p class="row-name num">Eaten 1,422 of 2,700 kcal</p><p class="row-line num">Burned 2,754 so far, about 2,999 by midnight</p><p class="row-line num">211 kcal saved this week</p></div>
+        <div class="row"><div><p class="row-name">Usual dinner</p><p class="row-line">Basmati rice, salmon fillet</p></div><button class="add" type="button" aria-label="Log usual dinner, 803 kcal"><svg aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+        <button class="btn btn--quiet" type="button"><svg aria-hidden="true"><use href="#i-plus"/></svg>Log food</button>
+      </div>
+      <h3 class="section-name">Done</h3>
+      <div class="card">
+        <div class="row"><div><p class="row-name">Treadmill walk</p><p class="row-line num">32 min, 2.9 km</p></div><span class="fig num">186 kcal</span></div>
+        <div class="row"><div><p class="row-name">Run</p><p class="row-line num">28 min, 5.2 km</p></div><span class="fig num">412 kcal</span></div>
+      </div>
+      <div class="card"><button class="week-link" type="button"><div><p class="row-name">Your week</p><p class="row-line">Review, streaks and milestones</p></div><svg aria-hidden="true"><use href="#i-right"/></svg></button></div>
+    </div>
+    <nav class="tabs" aria-label="Tabs"><button type="button" aria-current="page"><svg aria-hidden="true"><use href="#i-sun"/></svg>Today</button><button type="button"><svg aria-hidden="true"><use href="#i-weight"/></svg>Train</button><button type="button"><svg aria-hidden="true"><use href="#i-fork"/></svg>Food</button><button type="button"><svg aria-hidden="true"><use href="#i-body"/></svg>Body</button><button type="button"><svg aria-hidden="true"><use href="#i-trend"/></svg>Trends</button></nav>
+  </section>
+  <section class="screen v5 x4" id="s4" aria-label="Mix 4, All three">
+    <div class="scroll">
+      <div class="top"><h2 class="title">Today</h2><button class="icon-btn" type="button" aria-label="Settings"><svg aria-hidden="true"><use href="#i-gear"/></svg></button></div>
+      <div class="day"><button type="button" aria-label="Previous day"><svg aria-hidden="true"><use href="#i-left"/></svg></button><span class="day-name">Today <svg width="14" height="14" aria-hidden="true"><use href="#i-down"/></svg></span><button type="button" aria-label="Next day" disabled><svg aria-hidden="true"><use href="#i-right"/></svg></button></div>
+      <div class="sentence"><h2>Good training day</h2><p>Treadmill walk and run are done. Strain 9.7 so far</p></div>
+      <div class="card chart-card"><span class="label">Recovery</span>
+  <div class="a-fig"><p class="fig num">64</p><span class="up">▲ High</span></div><div class="key"><span><i style="--c:#d97757"></i>This week</span><span><b class="swatch"></b>Your usual range</span></div><svg class="plot" viewBox="0 0 310 120" preserveAspectRatio="none" role="img" aria-label="Recovery this week, inside a usual range of 50 to 68, today 64"><g class="grid"><line x1="0" y1="14" x2="310" y2="14"/><line x1="0" y1="56.0" x2="310" y2="56.0"/><line x1="0" y1="98" x2="310" y2="98"/></g><rect class="band" x="0" y="30.8" width="310" height="43.2" rx="4"/><path class="area" d="M12.0,69.2 C19.9,66.8 43.8,52.8 59.7,54.8 C75.6,56.8 91.4,82.4 107.3,81.2 C123.2,80.0 139.1,56.8 155.0,47.6 C170.9,38.4 186.8,23.6 202.7,26.0 C218.6,28.4 234.4,59.6 250.3,62.0 C266.2,64.4 290.1,44.0 298.0,40.4 L298.0,98 L12.0,98 Z"/><path class="this" style="stroke:#d97757" d="M12.0,69.2 C19.9,66.8 43.8,52.8 59.7,54.8 C75.6,56.8 91.4,82.4 107.3,81.2 C123.2,80.0 139.1,56.8 155.0,47.6 C170.9,38.4 186.8,23.6 202.7,26.0 C218.6,28.4 234.4,59.6 250.3,62.0 C266.2,64.4 290.1,44.0 298.0,40.4"/><line class="mark" x1="298.0" y1="8" x2="298.0" y2="40.4"/><circle class="dot" cx="298.0" cy="40.4" r="4" style="fill:#d97757"/><text x="12.0" y="114" text-anchor="middle">M</text><text x="59.7" y="114" text-anchor="middle">T</text><text x="107.3" y="114" text-anchor="middle">W</text><text x="155.0" y="114" text-anchor="middle">T</text><text x="202.7" y="114" text-anchor="middle">F</text><text x="250.3" y="114" text-anchor="middle">S</text><text x="298.0" y="114" text-anchor="middle" class=today>S</text></svg></div>
+<div class="card multiples"><div class="m-row"><div><span class="label">Strain <span class="dim">Run 8.0</span></span><p class="fig num">9.7<small>of 21</small></p></div><svg class="mini" viewBox="0 0 120 40" role="img" aria-label="Strain, last 7 days"><rect class="band" x="0" y="12.5" width="120" height="12.9" rx="3"/><path class="this" style="stroke:#c3c0b6" d="M4.0,16.6 C7.1,17.9 16.4,25.2 22.7,24.5 C28.9,23.8 35.1,11.7 41.3,12.5 C47.6,13.3 53.8,28.4 60.0,29.3 C66.2,30.2 72.4,21.1 78.7,17.8 C84.9,14.6 91.1,9.0 97.3,9.7 C103.6,10.3 112.9,19.7 116.0,21.7"/><circle class="dot" cx="116.0" cy="21.7" r="3.5" style="fill:#c3c0b6"/></svg></div><div class="m-row"><div><span class="label">Sleep <span class="dim num">7 h 24 m</span></span><p class="fig num">85</p></div><svg class="mini" viewBox="0 0 120 40" role="img" aria-label="Sleep, last 7 days"><rect class="band" x="0" y="12.2" width="120" height="12.4" rx="3"/><path class="this" style="stroke:#c3c0b6" d="M4.0,20.5 C7.1,19.8 16.4,15.2 22.7,16.4 C28.9,17.6 35.1,28.8 41.3,27.8 C47.6,26.7 53.8,11.7 60.0,10.1 C66.2,8.6 72.4,16.0 78.7,18.4 C84.9,20.9 91.1,25.5 97.3,24.7 C103.6,23.8 112.9,15.2 116.0,13.3"/><circle class="dot" cx="116.0" cy="13.3" r="3.5" style="fill:#c3c0b6"/></svg></div><p class="row-line">Last 7 days against your usual range</p></div>
+      <h3 class="section-name">Next</h3>
+      <div class="card">
+        <div><p class="row-name">Lower B</p><p class="row-line">Squat, Romanian deadlift, leg press, about&nbsp;55&nbsp;min</p></div>
+        <button class="btn btn--primary" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>Start session</button>
+      </div>
+      <h3 class="section-name">Food</h3>
+      <div class="card">
+        <div class="row"><p class="fig num big-left">1,278 <span>kcal left</span></p><span class="label num">48&nbsp;g protein left</span></div>
+        <div class="bar" role="img" aria-label="Eaten 1,422 of 2,700 kcal" style="--fill: 53%"><span></span></div>
+        <div><p class="row-name num">Eaten 1,422 of 2,700 kcal</p><p class="row-line num">Burned 2,754 so far, about 2,999 by midnight</p><p class="row-line num">211 kcal saved this week</p></div>
+        <div class="row"><div><p class="row-name">Usual dinner</p><p class="row-line">Basmati rice, salmon fillet</p></div><button class="add" type="button" aria-label="Log usual dinner, 803 kcal"><svg aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+        <button class="btn btn--quiet" type="button"><svg aria-hidden="true"><use href="#i-plus"/></svg>Log food</button>
+      </div>
+      <h3 class="section-name">Done</h3>
+      <div class="card">
+        <div class="row"><div><p class="row-name">Treadmill walk</p><p class="row-line num">32 min, 2.9 km</p></div><span class="fig num">186 kcal</span></div>
+        <div class="row"><div><p class="row-name">Run</p><p class="row-line num">28 min, 5.2 km</p></div><span class="fig num">412 kcal</span></div>
+      </div>
+      <div class="card"><button class="week-link" type="button"><div><p class="row-name">Your week</p><p class="row-line">Review, streaks and milestones</p></div><svg aria-hidden="true"><use href="#i-right"/></svg></button></div>
+    </div>
+    <nav class="tabs" aria-label="Tabs"><button type="button" aria-current="page"><svg aria-hidden="true"><use href="#i-sun"/></svg>Today</button><button type="button"><svg aria-hidden="true"><use href="#i-weight"/></svg>Train</button><button type="button"><svg aria-hidden="true"><use href="#i-fork"/></svg>Food</button><button type="button"><svg aria-hidden="true"><use href="#i-body"/></svg>Body</button><button type="button"><svg aria-hidden="true"><use href="#i-trend"/></svg>Trends</button></nav>
+  </section>
+  <section class="screen v5 x5" id="s5" aria-label="Mix 5, Shared week">
+    <div class="scroll">
+      <div class="top"><h2 class="title">Today</h2><button class="icon-btn" type="button" aria-label="Settings"><svg aria-hidden="true"><use href="#i-gear"/></svg></button></div>
+      <div class="day"><button type="button" aria-label="Previous day"><svg aria-hidden="true"><use href="#i-left"/></svg></button><span class="day-name">Today <svg width="14" height="14" aria-hidden="true"><use href="#i-down"/></svg></span><button type="button" aria-label="Next day" disabled><svg aria-hidden="true"><use href="#i-right"/></svg></button></div>
+      <div class="sentence"><h2>Good training day</h2><p>Treadmill walk and run are done. Strain 9.7 so far</p></div>
+      <div class="card strips">
+  <div class="s-head"><span class="label">Recovery</span><p class="fig num">64 <span class="up">▲ High</span></p></div>
+  <svg class="strip" viewBox="0 0 310 84" preserveAspectRatio="none" style="height:84px" role="img" aria-label="Recovery this week, usual 50 to 68"><rect class="band" x="0" y="21.6" width="310" height="35.0" rx="4"/><path class="area" d="M12.0,52.7 C19.9,50.7 43.8,39.4 59.7,41.0 C75.6,42.6 91.4,63.4 107.3,62.4 C123.2,61.4 139.1,42.6 155.0,35.2 C170.9,27.8 186.8,15.8 202.7,17.7 C218.6,19.7 234.4,44.9 250.3,46.9 C266.2,48.8 290.1,32.3 298.0,29.4 L298.0,76 L12.0,76 Z"/><path class="this" style="stroke:#d97757" d="M12.0,52.7 C19.9,50.7 43.8,39.4 59.7,41.0 C75.6,42.6 91.4,63.4 107.3,62.4 C123.2,61.4 139.1,42.6 155.0,35.2 C170.9,27.8 186.8,15.8 202.7,17.7 C218.6,19.7 234.4,44.9 250.3,46.9 C266.2,48.8 290.1,32.3 298.0,29.4"/><circle class="dot" cx="298.0" cy="29.4" r="4" style="fill:#d97757"/></svg>
+  <div class="s-head"><span class="label">Strain <span class="dim">Run 8.0</span></span><p class="fig num">9.7<small>of 21</small></p></div>
+  <svg class="strip" viewBox="0 0 310 52" preserveAspectRatio="none" style="height:52px" role="img" aria-label="Strain this week, usual 8 to 14"><rect class="band" x="0" y="16.3" width="310" height="16.6" rx="4"/><path class="this" style="stroke:#c3c0b6" d="M12.0,21.6 C19.9,23.3 43.8,32.7 59.7,31.8 C75.6,30.9 91.4,15.3 107.3,16.3 C123.2,17.3 139.1,36.8 155.0,37.9 C170.9,39.1 186.8,27.4 202.7,23.2 C218.6,19.0 234.4,11.9 250.3,12.7 C266.2,13.5 290.1,25.6 298.0,28.2"/><circle class="dot" cx="298.0" cy="28.2" r="4" style="fill:#c3c0b6"/></svg>
+  <div class="s-head"><span class="label">Sleep <span class="dim num">7 h 24 m</span></span><p class="fig num">85</p></div>
+  <svg class="strip" viewBox="0 0 310 52" preserveAspectRatio="none" style="height:52px" role="img" aria-label="Sleep this week, usual 74 to 86"><rect class="band" x="0" y="16.0" width="310" height="16.0" rx="4"/><path class="this" style="stroke:#c3c0b6" d="M12.0,26.7 C19.9,25.8 43.8,19.8 59.7,21.3 C75.6,22.9 91.4,37.3 107.3,36.0 C123.2,34.7 139.1,15.3 155.0,13.3 C170.9,11.3 186.8,20.9 202.7,24.0 C218.6,27.1 234.4,33.1 250.3,32.0 C266.2,30.9 290.1,19.8 298.0,17.3"/><circle class="dot" cx="298.0" cy="17.3" r="4" style="fill:#c3c0b6"/></svg>
+  <svg class="axis" viewBox="0 0 310 16" preserveAspectRatio="none" aria-hidden="true"><text x="12.0" y="12" text-anchor="middle">M</text><text x="59.7" y="12" text-anchor="middle">T</text><text x="107.3" y="12" text-anchor="middle">W</text><text x="155.0" y="12" text-anchor="middle">T</text><text x="202.7" y="12" text-anchor="middle">F</text><text x="250.3" y="12" text-anchor="middle">S</text><text x="298.0" y="12" text-anchor="middle" class=today>S</text></svg>
+  <div class="key"><span><b class="swatch"></b>Your usual range</span></div>
+</div>
+      <h3 class="section-name">Next</h3>
+      <div class="card">
+        <div><p class="row-name">Lower B</p><p class="row-line">Squat, Romanian deadlift, leg press, about&nbsp;55&nbsp;min</p></div>
+        <button class="btn btn--primary" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>Start session</button>
+      </div>
+      <h3 class="section-name">Food</h3>
+      <div class="card">
+        <div class="row"><p class="fig num big-left">1,278 <span>kcal left</span></p><span class="label num">48&nbsp;g protein left</span></div>
+        <div class="bar" role="img" aria-label="Eaten 1,422 of 2,700 kcal" style="--fill: 53%"><span></span></div>
+        <div><p class="row-name num">Eaten 1,422 of 2,700 kcal</p><p class="row-line num">Burned 2,754 so far, about 2,999 by midnight</p><p class="row-line num">211 kcal saved this week</p></div>
+        <div class="row"><div><p class="row-name">Usual dinner</p><p class="row-line">Basmati rice, salmon fillet</p></div><button class="add" type="button" aria-label="Log usual dinner, 803 kcal"><svg aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+        <button class="btn btn--quiet" type="button"><svg aria-hidden="true"><use href="#i-plus"/></svg>Log food</button>
+      </div>
+      <h3 class="section-name">Done</h3>
+      <div class="card">
+        <div class="row"><div><p class="row-name">Treadmill walk</p><p class="row-line num">32 min, 2.9 km</p></div><span class="fig num">186 kcal</span></div>
+        <div class="row"><div><p class="row-name">Run</p><p class="row-line num">28 min, 5.2 km</p></div><span class="fig num">412 kcal</span></div>
+      </div>
+      <div class="card"><button class="week-link" type="button"><div><p class="row-name">Your week</p><p class="row-line">Review, streaks and milestones</p></div><svg aria-hidden="true"><use href="#i-right"/></svg></button></div>
+    </div>
+    <nav class="tabs" aria-label="Tabs"><button type="button" aria-current="page"><svg aria-hidden="true"><use href="#i-sun"/></svg>Today</button><button type="button"><svg aria-hidden="true"><use href="#i-weight"/></svg>Train</button><button type="button"><svg aria-hidden="true"><use href="#i-fork"/></svg>Food</button><button type="button"><svg aria-hidden="true"><use href="#i-body"/></svg>Body</button><button type="button"><svg aria-hidden="true"><use href="#i-trend"/></svg>Trends</button></nav>
+  </section>
+  <section class="screen v5 x6" id="s6" aria-label="Mix 6, One card">
+    <div class="scroll">
+      <div class="top"><h2 class="title">Today</h2><button class="icon-btn" type="button" aria-label="Settings"><svg aria-hidden="true"><use href="#i-gear"/></svg></button></div>
+      <div class="day"><button type="button" aria-label="Previous day"><svg aria-hidden="true"><use href="#i-left"/></svg></button><span class="day-name">Today <svg width="14" height="14" aria-hidden="true"><use href="#i-down"/></svg></span><button type="button" aria-label="Next day" disabled><svg aria-hidden="true"><use href="#i-right"/></svg></button></div>
+      <div class="sentence"><h2>Good training day</h2><p>Treadmill walk and run are done. Strain 9.7 so far</p></div>
+      <div class="card chart-card one"><span class="label">Recovery</span>
+  <div class="a-fig"><p class="fig num">64</p><span class="up">▲ High</span></div><div class="key"><span><i style="--c:#d97757"></i>This week</span><span><b class="swatch"></b>Your usual range</span></div><svg class="plot" viewBox="0 0 310 120" preserveAspectRatio="none" role="img" aria-label="Recovery this week, inside a usual range of 50 to 68, today 64"><g class="grid"><line x1="0" y1="14" x2="310" y2="14"/><line x1="0" y1="56.0" x2="310" y2="56.0"/><line x1="0" y1="98" x2="310" y2="98"/></g><rect class="band" x="0" y="30.8" width="310" height="43.2" rx="4"/><path class="area" d="M12.0,69.2 C19.9,66.8 43.8,52.8 59.7,54.8 C75.6,56.8 91.4,82.4 107.3,81.2 C123.2,80.0 139.1,56.8 155.0,47.6 C170.9,38.4 186.8,23.6 202.7,26.0 C218.6,28.4 234.4,59.6 250.3,62.0 C266.2,64.4 290.1,44.0 298.0,40.4 L298.0,98 L12.0,98 Z"/><path class="this" style="stroke:#d97757" d="M12.0,69.2 C19.9,66.8 43.8,52.8 59.7,54.8 C75.6,56.8 91.4,82.4 107.3,81.2 C123.2,80.0 139.1,56.8 155.0,47.6 C170.9,38.4 186.8,23.6 202.7,26.0 C218.6,28.4 234.4,59.6 250.3,62.0 C266.2,64.4 290.1,44.0 298.0,40.4"/><line class="mark" x1="298.0" y1="8" x2="298.0" y2="40.4"/><circle class="dot" cx="298.0" cy="40.4" r="4" style="fill:#d97757"/><text x="12.0" y="114" text-anchor="middle">M</text><text x="59.7" y="114" text-anchor="middle">T</text><text x="107.3" y="114" text-anchor="middle">W</text><text x="155.0" y="114" text-anchor="middle">T</text><text x="202.7" y="114" text-anchor="middle">F</text><text x="250.3" y="114" text-anchor="middle">S</text><text x="298.0" y="114" text-anchor="middle" class=today>S</text></svg>
+  <div class="multiples inner"><div class="m-row"><div><span class="label">Strain <span class="dim">Run 8.0</span></span><p class="fig num">9.7<small>of 21</small></p></div><svg class="mini" viewBox="0 0 120 40" role="img" aria-label="Strain, last 7 days"><rect class="band" x="0" y="12.5" width="120" height="12.9" rx="3"/><path class="this" style="stroke:#c3c0b6" d="M4.0,16.6 C7.1,17.9 16.4,25.2 22.7,24.5 C28.9,23.8 35.1,11.7 41.3,12.5 C47.6,13.3 53.8,28.4 60.0,29.3 C66.2,30.2 72.4,21.1 78.7,17.8 C84.9,14.6 91.1,9.0 97.3,9.7 C103.6,10.3 112.9,19.7 116.0,21.7"/><circle class="dot" cx="116.0" cy="21.7" r="3.5" style="fill:#c3c0b6"/></svg></div><div class="m-row"><div><span class="label">Sleep <span class="dim num">7 h 24 m</span></span><p class="fig num">85</p></div><svg class="mini" viewBox="0 0 120 40" role="img" aria-label="Sleep, last 7 days"><rect class="band" x="0" y="12.2" width="120" height="12.4" rx="3"/><path class="this" style="stroke:#c3c0b6" d="M4.0,20.5 C7.1,19.8 16.4,15.2 22.7,16.4 C28.9,17.6 35.1,28.8 41.3,27.8 C47.6,26.7 53.8,11.7 60.0,10.1 C66.2,8.6 72.4,16.0 78.7,18.4 C84.9,20.9 91.1,25.5 97.3,24.7 C103.6,23.8 112.9,15.2 116.0,13.3"/><circle class="dot" cx="116.0" cy="13.3" r="3.5" style="fill:#c3c0b6"/></svg></div></div>
+</div>
+      <h3 class="section-name">Next</h3>
+      <div class="card">
+        <div><p class="row-name">Lower B</p><p class="row-line">Squat, Romanian deadlift, leg press, about&nbsp;55&nbsp;min</p></div>
+        <button class="btn btn--primary" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>Start session</button>
+      </div>
+      <h3 class="section-name">Food</h3>
+      <div class="card">
+        <div class="row"><p class="fig num big-left">1,278 <span>kcal left</span></p><span class="label num">48&nbsp;g protein left</span></div>
+        <div class="bar" role="img" aria-label="Eaten 1,422 of 2,700 kcal" style="--fill: 53%"><span></span></div>
+        <div><p class="row-name num">Eaten 1,422 of 2,700 kcal</p><p class="row-line num">Burned 2,754 so far, about 2,999 by midnight</p><p class="row-line num">211 kcal saved this week</p></div>
+        <div class="row"><div><p class="row-name">Usual dinner</p><p class="row-line">Basmati rice, salmon fillet</p></div><button class="add" type="button" aria-label="Log usual dinner, 803 kcal"><svg aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+        <button class="btn btn--quiet" type="button"><svg aria-hidden="true"><use href="#i-plus"/></svg>Log food</button>
+      </div>
+      <h3 class="section-name">Done</h3>
+      <div class="card">
+        <div class="row"><div><p class="row-name">Treadmill walk</p><p class="row-line num">32 min, 2.9 km</p></div><span class="fig num">186 kcal</span></div>
+        <div class="row"><div><p class="row-name">Run</p><p class="row-line num">28 min, 5.2 km</p></div><span class="fig num">412 kcal</span></div>
+      </div>
+      <div class="card"><button class="week-link" type="button"><div><p class="row-name">Your week</p><p class="row-line">Review, streaks and milestones</p></div><svg aria-hidden="true"><use href="#i-right"/></svg></button></div>
+    </div>
+    <nav class="tabs" aria-label="Tabs"><button type="button" aria-current="page"><svg aria-hidden="true"><use href="#i-sun"/></svg>Today</button><button type="button"><svg aria-hidden="true"><use href="#i-weight"/></svg>Train</button><button type="button"><svg aria-hidden="true"><use href="#i-fork"/></svg>Food</button><button type="button"><svg aria-hidden="true"><use href="#i-body"/></svg>Body</button><button type="button"><svg aria-hidden="true"><use href="#i-trend"/></svg>Trends</button></nav>
+  </section>
+  <aside class="notes" aria-label="What each mix combines">
+    <div class="note n1"><h2>1: B + C</h2><p>Day labels and a fill, against your usual range</p><ul><li>Recovery’s chart keeps B’s weekday labels, today’s marker and the soft fill, and swaps last week for C’s usual-range band.</li><li>Strain and Sleep keep C’s thin range tracks, with a tick for today.</li></ul></div>
+    <div class="note n2"><h2>2: B + D</h2><p>Big Recovery chart, small lines for the rest</p><ul><li>Recovery keeps B’s chart with last week dashed behind it.</li><li>Strain and Sleep move into one card as D’s rows, each with its own small week line in soft grey.</li></ul></div>
+    <div class="note n3"><h2>3: C + D</h2><p>Every score’s week line inside its usual band</p><ul><li>D’s single card of small week lines, each now drawn over its own usual band, so you see both the trend and whether it is normal for you.</li><li>The most compact: all three scores in one card.</li></ul></div>
+    <div class="note n4"><h2>4: All three</h2><p>Full Recovery chart, banded lines for the rest</p><ul><li>Recovery: B’s labels and fill with C’s band. Strain and Sleep: D’s small lines, each over its band.</li><li>Every idea from B, C and D in two cards.</li></ul></div>
+    <div class="note n5"><h2>5: Shared week</h2><p>Three charts on one weekday axis</p><ul><li>One card, three stacked charts that share one M to S axis at the bottom, so the same day lines up across Recovery, Strain and Sleep.</li><li>Recovery is taller and in terracotta; each has its usual band.</li></ul></div>
+    <div class="note n6"><h2>6: One card</h2><p>Recovery chart with the other two tucked under it</p><ul><li>Like All three, but in a single card: the full Recovery chart, then Strain and Sleep as small banded lines below a hairline.</li><li>Fewest cards while still showing every score’s week.</li></ul></div>
+    <p>The usual ranges here are made up (Recovery 50 to 68, Strain 8 to 14, Sleep 74 to 86); the app works them out from your own data.</p>
+  </aside>
+  </div>
+</div>
+</body>
+</html>

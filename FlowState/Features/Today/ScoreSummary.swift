@@ -1,13 +1,13 @@
 import Foundation
 
-/// What one score's ring says: the value when ready, or how far its history has filled, or
+/// What one score says on Today: the value when ready, or how far its history has filled, or
 /// what it needs. Nothing is shown as a score without enough data.
 struct ScoreSummary: Equatable {
     enum Kind: String { case recovery = "Recovery", strain = "Strain", sleep = "Sleep" }
 
     let kind: Kind
     let isReady: Bool
-    /// The ring's fill, 0–1.
+    /// How full the score is, 0–1.
     let fraction: Double
     let text: String
     let unit: String
@@ -24,7 +24,7 @@ struct ScoreSummary: Equatable {
         }
     }
 
-    /// The ring's unit for a filling history: "nights", "days" or "min".
+    /// The unit for a filling history: "nights", "days" or "min".
     static func unit(_ what: String) -> String {
         let text = what.lowercased()
         if text.contains("night") { return "nights" }
