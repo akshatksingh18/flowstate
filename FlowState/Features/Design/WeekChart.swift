@@ -2,7 +2,7 @@ import Charts
 import SwiftUI
 
 /// Seven days of one score: the line over your usual band with a soft fill, the last day marked and
-/// weekdays below. A missing day breaks the line. The row or card around it says the value.
+/// weekdays centred under their days, the last one always shown. A missing day breaks the line. The row or card around it says the value.
 struct WeekChart: View {
     let values: [DayValue]
     let usual: UsualRange?
@@ -47,7 +47,7 @@ struct WeekChart: View {
         .chartYAxis(.hidden)
         .chartXAxis {
             AxisMarks(values: .stride(by: .day)) { value in
-                AxisValueLabel {
+                AxisValueLabel(anchor: .top, collisionResolution: .disabled) {
                     if let date = value.as(Date.self) {
                         let isLast = Day(date) == last
                         Text(date, format: .dateTime.weekday(.narrow))
