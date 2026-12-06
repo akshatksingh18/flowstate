@@ -36,9 +36,9 @@ struct ScoreCharts: View {
         weeks.first { $0.kind == kind }
     }
 
-    /// "Recovery 64 ▲ High, in your usual", for VoiceOver.
+    /// "Recovery, 64, High, in your usual", for VoiceOver.
     static func spoken(_ score: ScoreSummary, _ week: ScoreWeek?) -> String {
-        var parts = [score.kind.rawValue, [score.text, score.unit].filter { !$0.isEmpty }.joined(separator: " "), score.sub]
+        var parts = [score.kind.rawValue, [score.text, score.unit].filter { !$0.isEmpty }.joined(separator: " "), ScoreSummary.spoken(score.sub)]
         if score.isReady, let place = week?.place { parts.append(UsualRange.words(place)) }
         return parts.filter { !$0.isEmpty }.joined(separator: ", ")
     }

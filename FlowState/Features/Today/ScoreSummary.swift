@@ -85,6 +85,12 @@ struct ScoreSummary: Equatable {
         }
     }
 
+    /// Text without a leading band symbol, which VoiceOver would read out as a shape.
+    static func spoken(_ text: String) -> String {
+        for mark in ["▲ ", "● ", "▼ "] where text.hasPrefix(mark) { return String(text.dropFirst(mark.count)) }
+        return text
+    }
+
     /// What the band means for the day.
     static func bandTitle(_ band: Recovery.Band) -> String {
         switch band {

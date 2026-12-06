@@ -10,7 +10,7 @@ struct Recovery: Equatable {
     /// Heartbeat series inside the main sleep that HRV needs.
     static let minimumSeries = 2
     static let minimumWeight = 0.5
-    /// Within ±0.5 z of usual is yellow, your normal range.
+    /// Within ±0.5 z of usual is yellow, Medium.
     static let bandZ = 0.5
     static let noNight = Waiting.missing("a night with your Watch on")
 

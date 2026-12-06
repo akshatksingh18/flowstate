@@ -16,6 +16,34 @@ final class StoreTests: XCTestCase {
         try context.fetch(FetchDescriptor<DailySummaryRecord>(sortBy: [SortDescriptor(\.dayKey)])).map(\.dayKey)
     }
 
+    /// Build 16 (0.13.0) left a schema V2 store on the phone; a later build must open it with every
+    /// day and owned value intact.
+    @MainActor
+    func testAStoreFromBuild16OpensWithEverything() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appending(path: "FlowState.store")
+        let oats = Food(name: "Oats", nutrientsPerBase: Nutrients(energy: 389, protein: 16.9, carbs: 66.3, fat: 6.9, fiber: 10.6))
+        let day = try JSONEncoder().encode(inputs(first, steps: 4_000))
+
+        do {
+            let schema = Schema(versionedSchema: SchemaV2.self)
+            let old = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none)])
+            old.mainContext.insert(SchemaV2.DailySummaryRecord(dayKey: first.key, inputsVersion: DailyInputs.version, inputsData: day, updatedAt: .now))
+            old.mainContext.insert(SchemaV2.StoredRecord(key: "\(Food.kind)/\(oats.id)", kind: Food.kind, date: oats.date,
+                                                         payload: try JSONEncoder().encode(oats), updatedAt: .now))
+            try old.mainContext.save()
+        }
+
+        let container = try Persistence.makeContainer(url: url)
+        let context = container.mainContext
+        XCTAssertEqual(try rows(context), [first.key])
+        XCTAssertEqual(try SummaryStore(context: context).recent(limit: 7).map(\.steps), [4_000])
+        XCTAssertEqual(try RecordStore<Food>(context: context).all(), [oats])
+        XCTAssertEqual(try context.fetch(FetchDescriptor<HealthWeightRecord>()).count, 0)
+    }
+
     @MainActor
     func testSaveUpdatesAndRemovesEmptiedDays() throws {
         let container = try Persistence.makeContainer(inMemory: true)

@@ -136,14 +136,11 @@ enum FlowStateMigrationPlan: SchemaMigrationPlan {
 
 enum Persistence {
     /// Local only: no CloudKit, since the app has no iCloud capability and nothing leaves the phone.
-    static func makeContainer(inMemory: Bool = false) throws -> ModelContainer {
+    /// `url` places the store file elsewhere, for tests that open an older store.
+    static func makeContainer(inMemory: Bool = false, url: URL? = nil) throws -> ModelContainer {
         let schema = Schema(versionedSchema: SchemaV3.self)
-        let configuration = ModelConfiguration(
-            "FlowState",
-            schema: schema,
-            isStoredInMemoryOnly: inMemory,
-            cloudKitDatabase: .none
-        )
+        let configuration = url.map { ModelConfiguration(schema: schema, url: $0, cloudKitDatabase: .none) }
+            ?? ModelConfiguration("FlowState", schema: schema, isStoredInMemoryOnly: inMemory, cloudKitDatabase: .none)
         return try ModelContainer(for: schema, migrationPlan: FlowStateMigrationPlan.self, configurations: [configuration])
     }
 }

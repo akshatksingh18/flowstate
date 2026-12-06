@@ -28,7 +28,8 @@ Developer membership; the question is which free signer enables it on the App ID
   No data on first run); background wakes rise (0 so far).
 - [ ] With the Watch: the first 35-day sync (a few hundred thousand samples) finishes, shows today
   early and carries on after the app is closed midway (covered by tests only in build 22).
-- [ ] Build 17 or later, installed over build 16, keeps its data (build 1's did not reach 16).
+- [ ] Build 17 or later, installed over build 16, keeps its data (build 1's did not reach 16); the
+  store's upgrade from build 16 is tested from 0.28.2.
 - [ ] If the gate still fails: the paid Apple Developer Program (one-year profiles), bought by
   Akshat.
 

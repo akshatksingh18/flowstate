@@ -51,6 +51,15 @@ final class DemoDataTests: XCTestCase {
         XCTAssertEqual(newest.setCount, 12)
     }
 
+    /// Recovery's page names the fixed band Medium, so it can't be read as Today's usual range.
+    func testRecoveryNamesItsBandMedium() throws {
+        let container = try DemoData.makeContainer(today: today, now: now, calendar: calendar)
+        let days = try SummaryStore(context: container.mainContext).recent(limit: ScoreHistory.span)
+        let explanation = RecoveryModel.make(history: days, day: today, calendar: calendar).explanation
+        XCTAssertTrue(explanation.contains("Medium is 38–62."), explanation)
+        XCTAssertFalse(explanation.contains("normal range"), explanation)
+    }
+
     func testSeedScoresEveryDayAndStopsAtNow() throws {
         let container = try DemoData.makeContainer(today: today, now: now, calendar: calendar)
         let days = try SummaryStore(context: container.mainContext).recent(limit: ScoreHistory.span)

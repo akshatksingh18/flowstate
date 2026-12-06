@@ -204,9 +204,9 @@ final class TodayTests: XCTestCase {
     // MARK: Score weeks
 
     /// Scores for the days `back` days before today, from a table of offsets.
-    private func scoreWeek(_ scores: [Int: Double], day: Day? = nil) -> ScoreWeek {
+    private func scoreWeek(_ scores: [Int: Double], day: Day? = nil, partial: Bool = false) -> ScoreWeek {
         let day = day ?? today
-        return ScoreWeek.make(.recovery, day: day, calendar: calendar) { shown in
+        return ScoreWeek.make(.recovery, day: day, partial: partial, calendar: calendar) { shown in
             let back = calendar.dateComponents([.day], from: shown.start(calendar: calendar), to: day.start(calendar: calendar)).day ?? 0
             return scores[back]
         }
@@ -242,6 +242,21 @@ final class TodayTests: XCTestCase {
         XCTAssertNil(noToday.place)
     }
 
+    /// Today's Strain is still adding up: a morning's low value isn't "below your usual".
+    func testAPartialDayIsNotPlaced() {
+        let scores = Dictionary(uniqueKeysWithValues: (0...70).map { ($0, $0 == 0 ? 1 : 50 + Double($0 % 5)) })
+        XCTAssertEqual(scoreWeek(scores).place, .below)
+        let partial = scoreWeek(scores, partial: true)
+        XCTAssertNotNil(partial.usual)
+        XCTAssertNil(partial.place)
+        XCTAssertEqual(partial.values.last?.value, 1)
+    }
+
+    func testOnlyTodaysStrainIsPartial() {
+        XCTAssertEqual(model([]).weeks.map(\.partial), [false, true, false])
+        XCTAssertEqual(model([], day: today.adding(days: -2, calendar: calendar)).weeks.map(\.partial), [false, false, false])
+    }
+
     func testTodayCarriesAWeekForEachScore() {
         XCTAssertEqual(model([]).weeks.map(\.kind), [.recovery, .strain, .sleep])
         XCTAssertTrue(model([]).weeks.allSatisfy { $0.values.isEmpty && $0.usual == nil })
@@ -251,7 +266,7 @@ final class TodayTests: XCTestCase {
         let score = ScoreSummary(kind: .recovery, isReady: true, fraction: 0.64, text: "64", unit: "", sub: "▲ High", tone: .band(.green))
         // Today's 52 is the middle of the days before.
         let scores = Dictionary(uniqueKeysWithValues: (0...70).map { ($0, $0 == 0 ? 52 : 50 + Double($0 % 5)) })
-        XCTAssertEqual(ScoreCharts.spoken(score, scoreWeek(scores)), "Recovery, 64, ▲ High, in your usual")
+        XCTAssertEqual(ScoreCharts.spoken(score, scoreWeek(scores)), "Recovery, 64, High, in your usual")
         let strain = ScoreSummary(kind: .strain, isReady: true, fraction: 0.46, text: "9.7", unit: "of 21", sub: "Run 8.0", tone: .strain)
         XCTAssertEqual(ScoreCharts.spoken(strain, nil), "Strain, 9.7 of 21, Run 8.0")
     }

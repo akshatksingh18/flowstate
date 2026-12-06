@@ -3,7 +3,7 @@ import UIKit
 /// The app icon's long-press items: set when the app leaves the screen, and read when one is tapped.
 @MainActor
 enum QuickActionItems {
-    static func refresh(_ data: ScreenData = .shared, now: Date = .now) {
+    static func refresh(_ data: ScreenData, now: Date = .now) {
         let unit = BodyProgress.displayUnit(data.weighIns(), preferred: data.preferences.massUnit)
         let last = data.weighIns().max { $0.measuredAt < $1.measuredAt }
             .map { "\(BodyModel.weight($0.kilograms, unit)) \(unit.rawValue)" }

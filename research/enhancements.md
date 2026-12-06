@@ -98,9 +98,10 @@ Sensitive Notifications or Journaling Suggestions.
   extension (one more of ten a week) and renames App Groups with the team ID. Other sideload
   projects disagree on free-account App Groups; a Live Activity needs none. Untested on the phone;
   `check-app.py` rejects extensions and would change.
-- **Auto Refresh:** Impactor (beta) can re-sign from the computer by itself
-  ([FAQ](https://impactor.claration.dev/docs/troubleshooting/faq/)); off now. It would end the weekly
-  chore with no app code, if it leaves the other sideloaded apps' certificate alone.
+- **Auto Refresh:** Impactor (beta) can re-sign from the computer by itself: a tick-box set before
+  installing ([FAQ](https://impactor.claration.dev/docs/troubleshooting/faq/)); off now. Its docs
+  (Dec 2026) don't say what must keep running or whether it touches other apps' certificate. It
+  would end the weekly chore with no app code; try it on one install and check the other apps.
 - **AlarmKit rest alert:** rings through silent and Focus, but a countdown expects an extension and
   a forum thread reports late alarms on iOS 26.
 - **Paid program, $99 a year:** one-year profiles, plus CloudKit, push and Time Sensitive. The fix

@@ -29,7 +29,7 @@ extension HowItWorks {
             Part(title: "Compared with you", text: "Last night against your own last \(Recovery.baselineNights) nights, never against other people. A usual night scores 50. It starts after \(Recovery.minimumNights) nights with your Watch."),
             Part(title: "What counts", text: "The percentage is how much each one counts. When one is missing, the others share its part.", rows: weights),
             Part(title: "What moved it", text: "Green bars raised the score, red ones lowered it. Longer means it mattered more."),
-            Part(title: "High, Medium, Low", text: "Above \(high) is High and below \(low) is Low. Between them is your normal range, Medium."),
+            Part(title: "High, Medium, Low", text: "Above \(high) is High and below \(low) is Low. Between them is Medium, a usual night. Today's shaded band is different: where your own scores sat over the last 60 days."),
             Part(title: "HRV", text: "Heart-rate variability is the small change in time from one heartbeat to the next. It tends to drop when you are tired or unwell."),
         ])
     }

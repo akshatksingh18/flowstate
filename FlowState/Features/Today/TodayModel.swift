@@ -108,7 +108,7 @@ struct TodayModel: Equatable {
             ],
             weeks: [
                 ScoreWeek.make(.recovery, day: day, calendar: calendar) { Recovery.compute($0, history: history).value?.score },
-                ScoreWeek.make(.strain, day: day, calendar: calendar) { Strain.compute($0, history: history, profile: profile).value?.strain },
+                ScoreWeek.make(.strain, day: day, partial: isToday, calendar: calendar) { Strain.compute($0, history: history, profile: profile).value?.strain },
                 ScoreWeek.make(.sleep, day: day, calendar: calendar) {
                     SleepScore.compute($0, history: history, profile: profile, target: sleepTarget).value?.score
                 },

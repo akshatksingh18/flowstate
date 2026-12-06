@@ -78,7 +78,7 @@ struct RecoveryModel: Equatable {
             headline = ScoreSummary.bandTitle(recovery.band)
             let low = Format.number(Recovery.score(z: -Recovery.bandZ))
             let high = Format.number(Recovery.score(z: Recovery.bandZ))
-            explanation = "How ready your body \(isToday ? "is today" : "was"). Your normal range is \(low)–\(high)."
+            explanation = "How ready your body \(isToday ? "is today" : "was"). Medium is \(low)–\(high)."
             if let hrv = recovery.contributions.first(where: { $0.input == .hrv }), hrv.usual > 0 {
                 let percent = (hrv.value / hrv.usual - 1) * 100
                 let rounded = Int(percent.rounded())
