@@ -91,6 +91,8 @@ struct WorkoutDetailView: View {
 
         if !model.splits.isEmpty { splits(model) }
 
+        if model.heartRuns.count >= 1 || model.recovery != nil { heart(model) }
+
         if !model.zones.isEmpty { zones(model.zones) }
 
         if let best = model.bestFiveKm {
@@ -98,6 +100,19 @@ struct WorkoutDetailView: View {
         }
 
         if let how = model.how { HowLink(how: how) }
+    }
+
+    /// The heart-rate line by zone, then the Watch's one-minute recovery after the workout.
+    private func heart(_ model: WorkoutDetailModel) -> some View {
+        Panel("Heart rate", footer: model.heartRuns.isEmpty ? nil : "The line takes each zone's colour, as in Heart-rate zones.") {
+            VStack(alignment: .leading, spacing: 12) {
+                if model.heartRuns.flatMap(\.points).count >= 2 { WorkoutHeartChart(runs: model.heartRuns) }
+                if let recovery = model.recovery {
+                    RowView(item: RowItem("Recovery after", sub: WorkoutDetailModel.recoveryWords(recovery),
+                                          value: Format.number(recovery), unit: "bpm"))
+                }
+            }
+        }
     }
 
     private func zones(_ zones: [WorkoutDetailModel.Zone]) -> some View {

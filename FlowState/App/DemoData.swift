@@ -403,6 +403,28 @@ enum DemoData {
         }
     }
 
+    /// Heart rate every 3 minutes through a night: settling to a low about 60% of the way in,
+    /// a little higher in REM bursts, rising towards waking.
+    static func nightHeart(_ window: DateInterval) -> [HeartRateSample] {
+        let span = window.duration
+        guard span > 0 else { return [] }
+        return stride(from: 60.0, to: span, by: 180).map { offset in
+            let share = offset / span
+            let rem = sin(share * 4 * .pi) > 0.85 ? 4.0 : 0
+            let bpm = 49 + 14 * pow((share - 0.6) / 0.6, 2) + rem + 0.8 * sin(offset / 400)
+            return HeartRateSample(time: window.start.addingTimeInterval(offset), bpm: bpm.rounded())
+        }
+    }
+
+    /// Heart rate every 30 seconds through a lift session: bursts in sets, falling in rests.
+    static func liftHeart(_ interval: DateInterval) -> [HeartRateSample] {
+        stride(from: 0.0, to: interval.duration, by: 30).map { offset in
+            let inSet = offset.truncatingRemainder(dividingBy: 180) < 50
+            let bpm = (inSet ? 138 : 108) + 10 * sin(offset / 900) + (inSet ? 8 * offset.truncatingRemainder(dividingBy: 180) / 50 : 0)
+            return HeartRateSample(time: interval.start.addingTimeInterval(offset), bpm: bpm.rounded())
+        }
+    }
+
     /// The samples Health would hold for a synthetic workout: heart rate and, for a run, distance
     /// with a varying pace and a loop out at sea on the equator.
     static func detail(_ record: WorkoutRecord) -> WorkoutDetail {
@@ -425,7 +447,8 @@ enum DemoData {
                 return RoutePoint(latitude: radius * sin(turn), longitude: -20 + 1.5 * radius * cos(turn), time: time(share), altitude: height)
             },
             steps: (seconds / 60 * 168).rounded(),
-            effort: WorkoutEffort(value: 7, isEstimate: false)
+            effort: WorkoutEffort(value: 7, isEstimate: false),
+            recovery: 26
         )
     }
 

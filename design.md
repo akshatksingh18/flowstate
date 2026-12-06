@@ -106,6 +106,10 @@ is next, waiting scores and the week.
   days in three), from 14 days; HRV on its log scale. It is drawn as a band.
 - A headline says in words where the latest value sits; dragging reads any day; a missing day is a gap
   in the line.
+- **Touch to read:** every chart shows a bubble at the finger (value, unit, when) with a rule and a
+  selection tick (`ChartReading.swift`); bar charts dim the other bars.
+- **Motion:** score and total numbers count up on appear and roll on a day change; bars rise on appear
+  (`MotionNumber.swift`). Reduce Motion shows them still.
 
 ## Trends
 
@@ -114,6 +118,8 @@ is next, waiting scores and the week.
   over 7 days, 30 days, 3 months or a year, with its group's other metrics below.
 - Missing days are left out, never zero. Strain, steps, calories and protein build through the day,
   so they count finished days and end yesterday; the nightly metrics and weight include today.
+- A month calendar under the metrics shows Recovery in band colours, or Sleep and Strain shaded by
+  value; a tap reads a day, arrows change month.
   Weight is the 7-day mean on each weighed day; food metrics are the days with food logged.
 
 ## Workouts
@@ -123,18 +129,31 @@ then the workouts by week with each week's total; a treadmill session is a row t
 unless a Watch workout covers it. Then Fitness: cardio fitness (VO2 max) and heart-rate recovery, each a
 headline on its 3-month trend (the line through the readings; under 0.5 or 2 bpm is steady), its latest
 reading and a year's chart (past 40 readings, faint dots under a line of weekly medians), read from
-Health when the page opens. A workout's heart-rate zones are five numbered
+Health when the page opens; a third card, walking heart rate (under 1 bpm is steady), joins them. A workout's heart-rate zones are five numbered
 rows, a word and a bar each, cool to warm (`Theme.zones`): Easy, Steady, Brisk, Hard, All-out.
 After the last seven days: This week (exercise minutes by day in Strain's mint against a dashed even
 pace to 150, lift days as terracotta dots, strength days in the footer) and Next run (up to the
 30-day longest plus 10%, over those runs with the limit dashed). A run 10% past that longest gets a
-yellow note, without a chevron, above its splits.
+yellow note, without a chevron, above its splits. A run's route is coloured by pace, green fast to
+orange slow against its own 10th–90th percentile, with a key; Over the run then plots pace (higher is
+faster), heart rate and the route's height as shade against distance, touch to read; stats add cadence;
+How hard it was puts Apple's effort (ten steps, yours or the Watch's estimate) beside the workout's
+Strain. This week shows a green Met at 150 minutes. Every workout's Heart rate panel draws its line in the
+zone colours (touch to read) with the Watch's one-minute recovery after it. A lift session's summary adds
+Your heart: strain, average and highest heart rate and a zone bar, read from Health when it opens. Fitness
+shades cardio fitness with the middle half of FRIEND treadmill tests for your sex and age decade.
 
 ## Sleep and Recovery pages
 
 Sleep ends with Sleep times, 14 nights: the regularity index and where it sits in your usual, then a
 bar per night from falling asleep to waking, newest at the bottom, over the usual bedtime (dashed)
-and its full-points band; then the day before's time in daylight, as context. Recovery's Last
+and its full-points band; then Breathing, the night's breathing disturbances an hour against your usual
+(yellow above it) with 30 nights as a sparkline, then the day before's time in daylight, as context.
+Time asleep's line says why the need is what it is (target plus debt, or minus naps). After Stages,
+Heart rate overnight charts the night's five-minute medians, the low marked, over your usual sleeping heart
+rate. From 18:00 until then, Today shows Tonight: a time to be in bed, why, and a one-tap reminder 30
+minutes before (a local notification). Strain's headline
+sets the day against your usual day ("so far" today). Recovery's Last
 night's vitals lists each vital with your range, a small band with the value as a dot (yellow
 outside), wrist temperature as a change from your middle, and "N of M outside".
 

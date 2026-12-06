@@ -80,6 +80,12 @@ screen.
   against your range on Recovery (a note on Today when 2 or more are out), the week's exercise minutes and
   strength days against WHO's advice and the next run's limit on Train, and a note after a run that jumps
   past your recent longest ([scores.md](scores.md), [design.md](design.md#sleep-and-recovery-pages)).
+- **Polish (0.30):** touch-to-read charts, counting numbers, a run page with a pace-coloured route, Over
+  the run, cadence and Apple's effort beside Strain, breathing disturbances on Sleep, walking heart rate
+  on Fitness, Strain's headline against your usual day ([design.md](design.md#charts)).
+- **Next round (0.31):** tonight's bedtime with a reminder, heart rate overnight, a lift session's heart,
+  a workout's zone-coloured heart rate and recovery, cardio fitness for your age, a month of scores on
+  Trends ([design.md](design.md#workouts), [scores.md](scores.md)).
 
 ## Not at launch
 

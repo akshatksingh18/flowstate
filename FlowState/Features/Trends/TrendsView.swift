@@ -74,6 +74,8 @@ struct TrendsView: View {
         }
 
         others(model)
+        ScoreMonthPanel(history: sync.history, profile: sync.profile, sleepTarget: data.preferences.sleepTarget,
+                        weekday: data.preferences.weekday)
         HowLink(how: .trends)
     }
 

@@ -15,7 +15,8 @@ enum WorkoutDetailReader {
             route: try await route(workout, store),
             steps: try await steps(workout, store),
             // Effort is an extra: a failed read leaves it out rather than the whole page.
-            effort: try? await effort(workout, store)
+            effort: try? await effort(workout, store),
+            recovery: try? await recovery(workout, store)
         )
     }
 
@@ -86,6 +87,20 @@ enum WorkoutDetailReader {
             }
         }
         return nil
+    }
+
+    /// The one-minute recovery the Watch recorded nearest the workout's end.
+    private static func recovery(_ workout: HKWorkout, _ store: HKHealthStore) async throws -> Double? {
+        let window = HKQuery.predicateForSamples(withStart: workout.endDate.addingTimeInterval(-5 * 60),
+                                                 end: workout.endDate.addingTimeInterval(30 * 60), options: [])
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.quantitySample(type: HKQuantityType(.heartRateRecoveryOneMinute), predicate: window)],
+            sortDescriptors: [SortDescriptor(\.startDate)]
+        )
+        let end = workout.endDate
+        return try await descriptor.result(for: store)
+            .min { abs($0.startDate.timeIntervalSince(end)) < abs($1.startDate.timeIntervalSince(end)) }?
+            .quantity.doubleValue(for: bpm)
     }
 
     private static func heartRate(_ workout: HKWorkout, _ store: HKHealthStore) async throws -> [HeartRateSample] {

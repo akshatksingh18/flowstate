@@ -18,6 +18,8 @@ struct LiftSummaryView: View {
     @AppStorage(RestAlerts.lengthKey) private var restLength: Int = 0
     @State private var openedAt = Date.now
     @State private var energy: LiftEnergy?
+    /// The session's heart rate from the Watch, read when the summary opens.
+    @State private var heart: SessionHeart?
 
     var body: some View {
         let preview = LiftPlan.preview(workout, at: openedAt)
@@ -47,6 +49,7 @@ struct LiftSummaryView: View {
                                 .foregroundStyle(Theme.text2)
                         }
                     }
+                    if let heart { heartSection(heart) }
                     if !records.isEmpty {
                         Section("Records") {
                             ForEach(records.indices, id: \.self) { index in
@@ -91,7 +94,10 @@ struct LiftSummaryView: View {
             }
             .listStyle(.insetGrouped)
             .flowPage()
-            .task { energy = data.liftEnergy(preview, profile: profile, history: history) }
+            .task {
+                energy = data.liftEnergy(preview, profile: profile, history: history)
+                heart = await readHeart(DateInterval(start: preview.startedAt, end: max(preview.startedAt, preview.endedAt ?? openedAt)))
+            }
             .navigationTitle("Finished")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -101,6 +107,40 @@ struct LiftSummaryView: View {
     }
 
     // MARK: Rows
+
+    private func readHeart(_ interval: DateInterval) async -> SessionHeart? {
+        let samples: [HeartRateSample]
+        if DemoMode.isOn {
+            samples = DemoData.liftHeart(interval)
+        } else {
+            do {
+                samples = try await HeartRateReader.read(interval)
+            } catch {
+                data.report("The session's heart rate couldn't be read: \(error.localizedDescription)")
+                return nil
+            }
+        }
+        return SessionHeart.make(samples, interval: interval, history: ScoreHistory(history), profile: profile)
+    }
+
+    /// Strain, average and highest heart rate, and time in each zone, from the Watch.
+    private func heartSection(_ heart: SessionHeart) -> some View {
+        Section {
+            if let strain = heart.strain {
+                RowView(item: RowItem("Strain", sub: "From the Watch's heart rate in the session", value: Format.number(strain, digits: 1), unit: "of 21"))
+            }
+            RowView(item: RowItem("Heart rate", sub: "Average · highest", value: Format.number(heart.average),
+                                  unit: "· \(Format.number(heart.highest)) bpm"))
+            if heart.zoneSeconds.reduce(0, +) > 0 {
+                ZoneStack(seconds: heart.zoneSeconds)
+            }
+        } header: {
+            Text("Your heart")
+        } footer: {
+            Text("Lifting raises heart rate in short bursts, so strain stays modest even on a hard day; it isn't a measure of the work your muscles did.")
+                .foregroundStyle(Theme.text2)
+        }
+    }
 
     /// Active calories Apple counted for a strength workout over most of the session.
     private func appleEnergy(_ preview: LiftWorkout) -> Double? {

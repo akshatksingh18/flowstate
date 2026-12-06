@@ -9,6 +9,8 @@ struct WorkoutDetail: Equatable {
     /// Steps the Watch counted during it.
     var steps: Double?
     var effort: WorkoutEffort?
+    /// bpm your heart rate fell in the minute after, the Watch's own reading for this workout.
+    var recovery: Double?
 }
 
 /// Apple's effort rating, 1 to 10: yours from the Watch after the workout, or else its estimate.

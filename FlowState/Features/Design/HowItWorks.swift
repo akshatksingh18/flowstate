@@ -65,6 +65,8 @@ extension HowItWorks {
             Part(title: "Stages", text: "Your Watch estimates them from your wrist, so they don't change the score."),
             Part(title: "Regularity", text: "How often you're asleep or awake at the same clock time on days in a row, over \(SleepRegularity.nights) nights: 100 is the same every day. Naps count as awake. It isn't part of the score; steadier sleepers lived longer in a large study."),
             Part(title: "Daylight", text: "Time in daylight the day before, from your Watch's light sensor, beside your usual. Context only."),
+            Part(title: "Heart rate overnight", text: "The Watch's heart rate from falling asleep to waking, as five-minute medians, with its lowest point. The band is your usual sleeping heart rate over \(UsualRange.days) nights."),
+            Part(title: "Tonight", text: "From \(BedtimePlan.fromHour):00, Today gives a time to be in bed: tomorrow's need before your usual wake time over \(BedtimePlan.nights) nights, plus your usual time awake in the night."),
             Part(title: "Breathing disturbances", text: "Apple's count of brief pauses or shallow breaths an hour of sleep, beside your usual over \(UsualRange.days) nights once \(UsualRange.minimumCount) are in. Context, not a diagnosis; Apple's own sleep apnoea alert is the one to act on."),
         ])
     }
@@ -126,6 +128,7 @@ extension HowItWorks {
         HowItWorks(title: "How Fitness works", parts: [
             Part(title: "Cardio fitness", text: "Apple's VO2 max estimate, from outdoor walks, runs and hikes. Its level can read about 6 low for any one person, so the page shows how it moves over \(Fitness.trendDays) days: the straight line through the readings. Under \(Format.number(Fitness.steadyVO2, digits: 1, locale: locale)) either way reads as steady. Higher fitness goes with longer life in large studies."),
             Part(title: "Heart-rate recovery", text: "How far your heart rate falls in the minute after a workout, measured by the Watch. Faster is fitter. \(Format.number(Fitness.slowRecovery, locale: locale)) bpm or less is the slow band studies link with higher risk; one slow reading after an easy workout means little."),
+            Part(title: "For your age", text: "Cardio fitness is shaded with the middle half of measured treadmill tests for your sex and age decade, from 7,783 US tests (FRIEND registry). Apple's estimate can read about 6 low, so it is a range, not a rank."),
             Part(title: "Walking heart rate", text: "Apple's average heart rate while you walk, one a day. Lower at the same pace usually reads fitter; heat, illness and a brisker walk raise it. Under \(Format.number(Fitness.steadyWalking, locale: locale)) bpm either way over \(Fitness.trendDays) days reads as steady."),
             Part(title: "Not a test", text: "All three come from the Watch during everyday life, not a lab. Read the trend, not a single number."),
         ])
@@ -141,6 +144,7 @@ extension HowItWorks {
             Part(title: "Where they come from", text: "Resting is your usual while asleep. Maximum is estimated from your age, or your highest in a workout over the last \(Strain.maximumHeartRateDays) days if that is higher."),
             Part(title: "Over the run", text: "Pace is read over each \(Format.number(RunTrace.window, locale: locale)) seconds, so a short stop doesn't spike it; slower than 20 minutes per km counts as stopped. The route's colours run from your own fastest stretch, green, to your slowest, orange."),
             Part(title: "How hard it was", text: "Effort is Apple's 1 to 10: yours if you rated it on the Watch, its estimate otherwise. Strain is what your heart did; they can differ."),
+            Part(title: "Recovery after", text: "How far your heart rate fell in the minute after this workout, the Watch's own reading. \(Format.number(Fitness.slowRecovery, locale: locale)) bpm or less is the slow band."),
         ])
     }
 
@@ -148,5 +152,6 @@ extension HowItWorks {
         Part(title: "Your usual", text: "The middle of the \(UsualRange.days) days before, and the range about two days in three fall in. It appears after \(UsualRange.minimumCount) days."),
         Part(title: "Missing days", text: "A day with nothing recorded is a gap, never zero."),
         Part(title: "Today", text: "Steps, Strain, calories and protein build through the day, so they end yesterday. The rest include today."),
+        Part(title: "The month", text: "Each day's Recovery in its band colour, or Sleep and Strain shaded by how high they were. Today's Strain waits until the day ends."),
     ])
 }

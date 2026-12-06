@@ -67,6 +67,16 @@ struct TodayModel: Equatable {
     let week: String?
     /// Last night's vitals outside your range, when there are enough to say so; empty otherwise and on a past day.
     var vitals: [Vitals.Reading] = []
+    /// Tonight's bedtime, on today's evening until it passes; nil otherwise.
+    var bedtime: Bedtime? = nil
+
+    struct Bedtime: Equatable {
+        let plan: BedtimePlan
+        /// "In bed by 22:40"
+        let title: String
+        /// "For 8h 10m asleep before your usual 06:50 wake: 8h target, 25m owed, 15m napped."
+        let sub: String
+    }
 
     static func make(
         history inputs: [DailyInputs], profile: Profile, day: Day, now: Date, sleepTarget: TimeInterval,
@@ -124,8 +134,25 @@ struct TodayModel: Equatable {
             foodHeadline: headline,
             week: isToday ? WeekLine.text(history: inputs, foodDays: foodDays, finishedLifts: finished, splitCount: splits.count,
                                           now: now, weekday: weekday, calendar: calendar) : nil,
-            vitals: isToday ? vitalsNote(day, history: history) : []
+            vitals: isToday ? vitalsNote(day, history: history) : [],
+            bedtime: isToday ? bedtime(day, history: history, profile: profile, target: sleepTarget, now: now, calendar: calendar) : nil
         )
+    }
+
+    static func bedtime(_ day: Day, history: ScoreHistory, profile: Profile, target: TimeInterval, now: Date, calendar: Calendar) -> Bedtime? {
+        guard let plan = BedtimePlan.tonight(day, history: history, profile: profile, target: target),
+              plan.isShown(at: now, calendar: calendar) else { return nil }
+        return Bedtime(plan: plan, title: "In bed by \(Format.clock(plan.inBed, calendar: calendar))", sub: bedtimeWords(plan, calendar: calendar))
+    }
+
+    /// Why that time: the need's parts, each left out when zero.
+    static func bedtimeWords(_ plan: BedtimePlan, calendar: Calendar) -> String {
+        var parts = ["\(Format.shortDuration(plan.need.target)) target"]
+        if plan.need.debt / 4 >= 60 { parts.append("\(Format.shortDuration(plan.need.debt / 4)) owed") }
+        if plan.need.naps >= 60 { parts.append("\(Format.shortDuration(plan.need.naps)) napped") }
+        let range = plan.need.need != plan.need.target + plan.need.debt / 4 - plan.need.naps ? ", kept within your age's range" : ""
+        return "For \(Format.shortDuration(plan.need.need)) asleep before your usual \(Format.clock(plan.wake, calendar: calendar)) wake: "
+            + parts.joined(separator: ", ") + range + "."
     }
 
     /// The vitals outside your range last night, when at least `Vitals.todayCount` are.

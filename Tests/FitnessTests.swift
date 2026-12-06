@@ -77,4 +77,20 @@ final class FitnessTests: XCTestCase {
         XCTAssertGreaterThan(readings.walking.count, 300)
         XCTAssertEqual(readings.walking.map(\.date), readings.walking.map(\.date).sorted())
     }
+
+    func testCardioFitnessHasTheFriendBandForYourAge() throws {
+        let men = try XCTUnwrap(Fitness.reference(age: 32, sex: .male))
+        XCTAssertEqual([men.low, men.middle, men.high], [35.9, 42.4, 49.2])
+        XCTAssertEqual(men.group, "men 30–39")
+        XCTAssertEqual(Fitness.reference(age: 45, sex: .female)?.group, "women 40–49")
+        XCTAssertEqual(Fitness.reference(age: 45, sex: .female)?.middle, 26.7)
+        XCTAssertNil(Fitness.reference(age: 19, sex: .male))
+        XCTAssertNil(Fitness.reference(age: 40, sex: nil))
+        let profile = Profile(birthday: Day(year: 1994, month: 6, day: 12), sex: .male)
+        let model = FitnessModel.make(FitnessReader.Readings(vo2Max: [point(80, 42), point(1, 44)]), now: now, profile: profile,
+                                      calendar: calendar, locale: locale)
+        XCTAssertEqual(model.vo2Max.reference, men)
+        XCTAssertTrue(model.vo2Max.detail.contains("FRIEND"), model.vo2Max.detail)
+        XCTAssertNil(model.recovery.reference)
+    }
 }

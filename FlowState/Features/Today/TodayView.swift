@@ -168,7 +168,7 @@ struct TodayView: View {
     private func content(_ model: TodayModel) -> some View {
         if model.isToday && (HealthProbe.shared.isUnasked || DemoMode.isEmpty) { connectHealth }
         if model.isToday, HealthProbe.shared.hasNewTypes, !HealthProbe.shared.isUnasked {
-            NoteRow(title: "Apple Health can share daylight", sub: "FlowState now reads time in daylight for the Sleep page. Tap to choose.") {
+            NoteRow(title: "Apple Health can share more", sub: "FlowState now reads daylight, breathing disturbances, walking heart rate and workout effort. Tap to choose.") {
                 Task { if let message = await HealthProbe.shared.requestAccess() { data.report(message) } }
             }
         }
@@ -196,6 +196,7 @@ struct TodayView: View {
             .accessibilityHint("Opens Recovery")
         }
         scores(model)
+        if let bedtime = model.bedtime { BedtimeCard(bedtime: bedtime) { data.report($0) } }
         if !model.learning.isEmpty { learning(model) }
         if model.leadsWithNext, let next = model.next { nextPanel(next) }
         food(model)

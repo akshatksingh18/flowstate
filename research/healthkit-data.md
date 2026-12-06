@@ -21,8 +21,9 @@ Temporary research. When phase 1 and the score review are done, move the conclus
 | Respiratory rate, wrist temperature, SpO2 | `respiratoryRate`, `appleSleepingWristTemperature`, `oxygenSaturation` | Overnight values. Check SpO2 availability in the US on the actual watch. |
 | Sleep | `sleepAnalysis` categories (core, deep, REM, awake) | Apple's stages; our score derives from them. |
 | Steps, distance, energy | `stepCount`, `distanceWalkingRunning`, `activeEnergyBurned`, `basalEnergyBurned` | Read with statistics queries: they deduplicate iPhone and Watch by source priority, which is what avoids double counting. Summing raw samples would double count. |
-| Workouts | `HKWorkout`, `HKWorkoutRoute`, workout effort scores | Apple's Workout app records them. |
+| Workouts | `HKWorkout`, `HKWorkoutRoute` (with altitude), `workoutEffortScore`, `estimatedWorkoutEffortScore` | Apple's Workout app records them; effort is related to its workout. |
 | VO2 max, HR recovery | `vo2Max`, `heartRateRecoveryOneMinute` | Occasional values. |
+| Walking HR, breathing disturbances | `walkingHeartRateAverage`, `appleSleepingBreathingDisturbances` | One a day; one a night. Apple doesn't publish its elevated threshold. |
 | Write back | `dietaryEnergyConsumed`, `dietaryProtein`, `dietaryCarbohydrates`, `dietaryFatTotal`, `dietaryFiber`, `bodyMass` | Need write permission per type. |
 
 ## What Apple keeps to itself

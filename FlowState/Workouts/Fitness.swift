@@ -59,4 +59,27 @@ enum Fitness {
         let start = now.addingTimeInterval(-Double(days) * 86_400)
         return Statistics.median(points.filter { $0.date >= start && $0.date <= now }.map(\.value))
     }
+
+    /// The middle half of measured treadmill VO2 max for a sex and age decade (25th, 50th and 75th
+    /// percentiles, mL/kg/min), from 7,783 US tests in the FRIEND registry
+    /// (doi 10.1016/j.mayocp.2015.07.026).
+    struct Reference: Equatable {
+        let low: Double
+        let middle: Double
+        let high: Double
+        /// "men 30–39"
+        let group: String
+    }
+
+    static let friendMen: [[Double]] = [[40.1, 48.0, 55.2], [35.9, 42.4, 49.2], [31.9, 37.8, 45.0], [27.1, 32.6, 39.7], [23.7, 28.2, 34.5], [20.4, 24.4, 30.4]]
+    static let friendWomen: [[Double]] = [[30.5, 37.6, 44.7], [25.3, 30.2, 36.1], [22.1, 26.7, 32.4], [19.9, 23.4, 27.6], [17.2, 20.0, 23.8], [15.6, 18.3, 20.8]]
+
+    /// Nil without both age and sex, or outside 20 to 79.
+    static func reference(age: Int?, sex: Profile.Sex?) -> Reference? {
+        guard let age, let sex, (20...79).contains(age) else { return nil }
+        let decade = age / 10 - 2
+        let row = (sex == .male ? friendMen : friendWomen)[decade]
+        return Reference(low: row[0], middle: row[1], high: row[2],
+                         group: "\(sex == .male ? "men" : "women") \(decade * 10 + 20)–\(decade * 10 + 29)")
+    }
 }

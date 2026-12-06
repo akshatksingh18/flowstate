@@ -112,4 +112,19 @@ final class TrendsTests: XCTestCase {
             XCTAssertEqual(domain.upperBound, high, accuracy: 1e-9)
         }
     }
+
+    func testAMonthOfScoresCountsItsDays() {
+        let values = [day(11, 2): 70.0, day(11, 3): 50, day(11, 4): 30]
+        let bands: [Day: Recovery.Band] = [day(11, 2): .green, day(11, 3): .yellow, day(11, 4): .red]
+        XCTAssertEqual(ScoreMonth.summary(.recovery, values: values, bands: bands, calendar: calendar, locale: us), "1 high, 1 medium, 1 low.")
+        XCTAssertEqual(ScoreMonth.summary(.sleep, values: [day(11, 2): 78, day(11, 3): 82], bands: [:], calendar: calendar, locale: us),
+                       "Average 80 over 2 nights.")
+        XCTAssertEqual(ScoreMonth.summary(.strain, values: [day(11, 2): 8, day(11, 3): 12.4], bands: [:], calendar: calendar, locale: us),
+                       "Average 10.2; hardest Nov 3, 12.4.")
+        XCTAssertEqual(ScoreMonth.summary(.strain, values: [:], bands: [:], calendar: calendar, locale: us), "No Strain this month yet.")
+        let month = ScoreMonth.make(containing: today, kind: .sleep, history: [], profile: Profile(), sleepTarget: 8 * 3_600, weekday: 2,
+                                    today: today, calendar: calendar, locale: us)
+        XCTAssertEqual(month.grid.first, day(11, 1))
+        XCTAssertTrue(month.values.isEmpty)
+    }
 }

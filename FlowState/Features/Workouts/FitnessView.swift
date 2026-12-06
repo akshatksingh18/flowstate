@@ -5,6 +5,7 @@ import SwiftUI
 /// each one's trend in words and its year as a chart. Opens from Workouts.
 struct FitnessView: View {
     let data: ScreenData
+    let profile: Profile
 
     @State private var model: FitnessModel?
     @State private var error: String?
@@ -34,7 +35,7 @@ struct FitnessView: View {
             do {
                 let readings = try await DemoMode.isOn ? DemoData.fitness(now: now)
                     : FitnessReader.read(since: now.addingTimeInterval(-365 * 86_400))
-                model = FitnessModel.make(readings, now: now)
+                model = FitnessModel.make(readings, now: now, profile: profile)
             } catch {
                 self.error = "Fitness couldn't be read from Health: \(error.localizedDescription)"
             }
@@ -45,7 +46,7 @@ struct FitnessView: View {
     static let dotsAbove = 40
 
     private func card(_ card: FitnessModel.Card, color: Color) -> some View {
-        Panel(card.title, footer: card.detail) {
+        Panel(card.title, trailing: card.reference.map { "shaded: \($0.group)" }, footer: card.detail) {
             Text(card.headline).font(Theme.font(17, weight: .semibold))
                 .fixedSize(horizontal: false, vertical: true)
             if card.points.count >= 2 { FitnessChart(card: card, color: color) }
@@ -68,6 +69,13 @@ private struct FitnessChart: View {
             ChartReading.nearest(card.points, to: date.timeIntervalSinceReferenceDate) { $0.date.timeIntervalSinceReferenceDate }
         }.map { card.points[$0] }
         Chart {
+            if let reference = card.reference {
+                RectangleMark(yStart: .value("Low", reference.low), yEnd: .value("High", reference.high))
+                    .foregroundStyle(Theme.text.opacity(0.07))
+                RuleMark(y: .value("Middle", reference.middle))
+                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                    .foregroundStyle(Theme.text2.opacity(0.6))
+            }
             ForEach(line.indices, id: \.self) { index in
                 LineMark(x: .value("Date", line[index].date), y: .value(card.unit, line[index].value))
                     .interpolationMethod(.monotone)

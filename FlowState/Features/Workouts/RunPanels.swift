@@ -202,3 +202,53 @@ struct EffortSteps: View {
         .accessibilityHidden(true)
     }
 }
+
+/// A workout's heart rate over time, the line in each zone's colour; a finger reads any moment.
+struct WorkoutHeartChart: View {
+    let runs: [WorkoutDetailModel.HeartRun]
+
+    @State private var chosen: Date?
+
+    var body: some View {
+        let points = runs.flatMap(\.points)
+        let low = ((points.map(\.bpm).min() ?? 80) - 5).rounded(.down), high = ((points.map(\.bpm).max() ?? 180) + 5).rounded(.up)
+        let picked = chosen.flatMap { time in
+            ChartReading.nearest(points, to: time.timeIntervalSinceReferenceDate) { $0.time.timeIntervalSinceReferenceDate }
+        }.map { points[$0] }
+        Chart {
+            ForEach(runs.indices, id: \.self) { index in
+                ForEach(runs[index].points, id: \.time) { point in
+                    LineMark(x: .value("Time", point.time), y: .value("Heart rate", point.bpm), series: .value("Run", index))
+                        .lineStyle(StrokeStyle(lineWidth: 2.4, lineCap: .round))
+                        .foregroundStyle(Theme.zones[min(runs[index].zone, Theme.zones.count - 1)])
+                }
+            }
+            if let picked {
+                readingRule(x: picked.time, ChartBubble(value: Format.number(picked.bpm), unit: "bpm", when: Format.clock(picked.time)))
+            }
+        }
+        .chartXSelection(value: $chosen)
+        .sensoryFeedback(.selection, trigger: picked?.time)
+        .chartYScale(domain: low...high)
+        .chartYAxis {
+            AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { value in
+                AxisGridLine().foregroundStyle(Theme.line)
+                AxisValueLabel {
+                    if let bpm = value.as(Double.self) { Text(Format.number(bpm)).font(.system(size: 11)).foregroundStyle(Theme.text2) }
+                }
+            }
+        }
+        .chartXAxis {
+            AxisMarks(values: .automatic(desiredCount: 4)) { value in
+                AxisGridLine().foregroundStyle(Theme.line)
+                AxisValueLabel {
+                    if let time = value.as(Date.self) { Text(Format.clock(time)).font(.system(size: 11)).foregroundStyle(Theme.text2) }
+                }
+            }
+        }
+        .frame(height: 140)
+        .dynamicTypeSize(...TextSize.largestInCharts)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Heart rate over the workout, \(Format.number(points.map(\.bpm).min() ?? 0)) to \(Format.number(points.map(\.bpm).max() ?? 0)) beats a minute")
+    }
+}

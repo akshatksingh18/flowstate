@@ -9,7 +9,7 @@ How FlowState is built and why. Accepted decisions are marked; open ones live in
   first-class in Swift; Flutter needs a bridge.
 - **No own Watch app at launch** (accepted). Sideloaders break a Watch companion's
   bundle-ID link, and Apple's Workout app already records runs.
-- **Fresh repository** (accepted). WHOOP stays the untouched fallback; a fork would delete most of it.
+- **Fresh repository** (accepted). WHOOP stays the untouched fallback.
 - **iOS 26.0 minimum** (accepted), since CI builds with Xcode 26.6.
 
 ## Data ownership
@@ -25,16 +25,15 @@ How FlowState is built and why. Accepted decisions are marked; open ones live in
 | Other apps' weights (smart scale) | Apple Health | Read; copied beside weigh-ins, not backed up |
 | Measurements, progress photos, treadmill sessions | FlowState | Stay in the app |
 | Lift log (sets, reps, load, rest) | FlowState | Optionally a strength workout in Health (accepted, [Lifts](#lifts)) |
-| Daily inputs (one digest per day of the Health values the scores use) | FlowState | Computed, versioned, recomputable from Health |
+| Daily inputs (a digest per day of the values the scores use) | FlowState | Computed, versioned, recomputable from Health |
 | Recovery, Strain, Sleep scores and calories burned | FlowState | Computed on the fly from the stored digests ([Scores](#scores)) |
 | Date of birth, biological sex, height | Apple Health | Read only, for Strain, Sleep need, BMR, waist to height |
 
 - **Scores are our own** (accepted). Apple's Readiness, Sleep Score, Training Load and Vitals aren't
-  exposed to apps ([research](research/healthkit-data.md#what-apple-keeps-to-itself)). Ours come from
-  the raw data, each with its inputs visible.
+  exposed to apps ([research](research/healthkit-data.md#what-apple-keeps-to-itself)).
 - **Starts empty** (accepted). No WHOOP history, food or body data is imported.
-- **Recompute, don't copy:** every score stores its algorithm version, so a formula change
-  recomputes history from Health rather than editing old rows.
+- **Recompute, don't copy:** every score stores its algorithm version; a formula change
+  recomputes history from Health.
 
 ## Code map
 
@@ -55,7 +54,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | How and when writes reach Health | `Health/HealthWriteBack.swift` |
 | Sleep nights, RMSSD, waking heart-rate minutes, the daily digest | `Scores/SleepNights.swift`, `HeartRateVariability.swift`, `HeartRateMinutes.swift`, `DailyInputs.swift` |
 | Baselines, the score history, age/sex/height | `Scores/Baseline.swift`, `Statistics.swift`, `ScoreHistory.swift`, `ScoreOutcome.swift`, `Profile.swift` |
-| Recovery, Strain, Sleep; sleep regularity, vitals | `Scores/Recovery.swift`, `Strain.swift`, `SleepScore.swift`, `SleepRegularity.swift`, `Vitals.swift` |
+| Recovery, Strain, Sleep; sleep regularity, vitals, tonight's bedtime, the night's heart rate | `Scores/` (`Recovery`, `Strain`, `SleepScore`, `SleepRegularity`, `Vitals`, `BedtimePlan`, `NightHeart`) |
 | Calories burned (Energy v2), learned calories | `Scores/Energy.swift`, `LearnedMaintenance.swift`, `Lifts/LiftEnergy.swift`, `Workouts/Treadmill.swift`, `App/ScreenDataEnergy.swift` (digestion: `Food/Nutrients`) |
 | Schema versions and migrations | `Store/Schema.swift` |
 | Saving and loading owned values; a new owned kind | `Store/RecordStore.swift` (a new kind is a `StoredValue` struct, no schema change) |
@@ -84,22 +83,22 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | The one thing said about a cut | `Body/CutCheck.swift` |
 | Waist to height (its line: `Features/Body/BodyModel.swift`) | `Body/WaistToHeight.swift` |
 | Whether Today asks for the morning's weight | `Body/MorningWeight.swift` |
-| Photo re-encoding and metadata stripping | `Body/ProgressPhotoEncoder.swift` |
-| Splits, best efforts, zones, pace at the same heart rate; treadmill sessions; cardio fitness and heart-rate recovery; the week's exercise minutes, run jumps | `Workouts/WorkoutModels.swift`, `WorkoutProgress.swift`, `TreadmillLog.swift`, `Fitness.swift`, `ActivityWeek.swift`, `RunJump.swift`, `Health/FitnessReader.swift`; `Features/Workouts/` (`Treadmill*`, `Fitness*`, `TrainingLoadPanels`) |
-| One workout's distance, heart-rate and route samples, read when its page opens | `Health/WorkoutDetailReader.swift` |
+| Photo re-encoding, metadata stripping | `Body/ProgressPhotoEncoder.swift` |
+| Splits, best efforts, zones, pace at the same heart rate; treadmill sessions; Fitness; the week's exercise minutes, run jumps, a run's trace, a lift session's heart | `Workouts/` (`WorkoutModels`, `WorkoutProgress`, `TreadmillLog`, `Fitness`, `ActivityWeek`, `RunJump`, `RunTrace`, `SessionHeart`), `Health/FitnessReader.swift`; `Features/Workouts/` (`Treadmill*`, `Fitness*`, `TrainingLoadPanels`, `RunPanels`) |
+| Samples read when a page opens: one workout's; heart rate over a night or lift session | `Health/WorkoutDetailReader.swift`, `HeartRateReader.swift` |
 | Owned data the screens read; the preferences (week start, sleep target, bank spread, units, Health switches, rest mode, reminders); export and restore | `App/ScreenData.swift`, `Store/Preferences.swift`, `Store/Units.swift` |
 | One-tap saves and undo, Today's inputs and way back | `App/ScreenDataTaps.swift` |
 | Logging a sentence, recipes and the fridge's data | `App/ScreenDataMeals.swift`, `Food/SentenceLog.swift` |
 | The icon's long press | `Shortcuts/` (`QuickAction` its items, `QuickActionItems` iOS's side, `LaunchRequest` what it opens) |
 | Siri and Shortcuts: what each does, what it says, its card | `Shortcuts/` (`LogUsualMealIntent`, `LogFoodIntent`, `DailyIntents`, `FlowShortcuts`; `ShortcutWords`; `MealCard`) |
-| Colours, type, panels, rings, meters, charts, number and time wording, vibrations | `Features/Design/` (`Theme`, `Tone`, `Panel`, `Ring`, `Charts`, `Format`, `Haptics`) |
+| Colours, type, panels, rings, meters, charts and touch reading, number and time wording, counting numbers, vibrations | `Features/Design/` (`Theme`, `Tone`, `Panel`, `Ring`, `Charts`, `ChartReading`, `ZoneStack`, `Format`, `MotionNumber`, `Haptics`) |
 | What each page's explanation says, and the line and sheet that show it; a note that opens something | `Features/Design/` (`HowItWorks`, `HowLink`; `NoteRow`) |
 | The toast with Undo, a row with +, a − or + button, chips that wrap | `Features/Design/` (`UndoToast`, `AddRow`, `StepButton`, `ChipRow`) |
-| Text that follows the phone's text size, and rows that stack at large sizes | `Features/Design/TextSize.swift` |
+| Text size, rows that stack at large sizes | `Features/Design/TextSize.swift` |
 | The day control and its month; the usual range and the charts that show it | `Features/Design/` (`DayControl`, `MonthGrid`; `UsualRange`, `UsualChart`, `WeekChart`) |
 | Tabs, the running session full screen and above the tab bar, which page a tab tap shows | `Features/Root/` (`RootView`, `AppTab`, `LiveSession`, `SessionAccessory`, `TabPages`) |
-| A screen: its pure model and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Recovery, Strain, Sleep with `SleepTimeline`, Food, Body, Trends; Train's switch `TrainView`, Workouts with its detail page and `RecentWorkouts`) |
-| Today: sentence, scores, next and done, food line, week line, page and review, morning weight, way back after a break | `Features/Today/` (`TodaySentence`, `ScoreSummary`, `ScoreWeek`, `ScoreCharts`, `TodayNext`, `FoodHeadline`, `FuelLine`, `WeekLine`, `WeekView`, `WeekReview`, `StreaksModel`; `MorningWeightPanel`, `WeightStepper`; `WayBack`, `WayBackCard`) |
+| A screen: its pure model and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Recovery, Strain, Sleep with `SleepTimeline` and `NightHeartPanel`, Food, Body, Trends with `ScoreMonth*`; Train's switch `TrainView`, Workouts with its detail page and `RecentWorkouts`) |
+| Today: sentence, scores, next and done, food line, week line, page and review, morning weight, way back after a break | `Features/Today/` (`TodaySentence`, `ScoreSummary`, `ScoreWeek`, `ScoreCharts`, `TodayNext`, `FoodHeadline`, `FuelLine`, `WeekLine`, `WeekView`, `WeekReview`, `StreaksModel`; `MorningWeightPanel`, `WeightStepper`; `WayBack`, `WayBackCard`; `BedtimeCard`) |
 | Add-food sheets, the goal, copying a meal or day, barcode camera, calories burned (`CaloriesBurnedPanel`, `BurnedModel`), an amount and its picks, a meal to fill in, label camera | `Features/Food/` |
 | A typed meal's words, rows, one food's sheet; a recipe's words, editor, portions, pot; the fridge | `Features/Food/` (`MealSentenceModel`, `MealSentenceRows`, `MealItemView`; `RecipeModel`, `RecipeEditorView`, `RecipePortionView`, `RecipeSheet`, `FridgePanel`) |
 | Lift screens, wording (`LiftText`), rest alert, next set (`NextSetBlock`), bottom strip (`RestStrip`), rep range and muscles, muscle and strength lists | `Features/Lifts/` |
@@ -167,13 +166,13 @@ Formulas and their sources, run pace included: [scores.md](scores.md).
 
 ## Workouts
 
-- Workouts are Apple's (the Workout app's records in Health); the page reads each one's samples
-  when it opens and stores nothing. Strain per workout comes from the Strain score.
+- Workouts are Apple's (the Workout app's records in Health); pages read samples when they open
+  and store nothing. Strain per workout comes from the Strain score.
 - Splits: cumulative distance samples interpolated at each km or mile; a last part under
   50 m is dropped. Best efforts are the fastest stretch of the distance over any start.
 - Heart-rate zones are shares of heart-rate reserve (Karvonen) on the Strain anchors: Z1 below
   60%, then 70, 80 and 90%. Each sample counts until the next, at most 30 s (or its own length).
-- The route is a drawn line with no map: map tiles would be a network request.
+- The route is a drawn line: map tiles would be a network request.
 
 ## Food
 

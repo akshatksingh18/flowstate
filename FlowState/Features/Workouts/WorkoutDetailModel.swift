@@ -41,6 +41,25 @@ struct WorkoutDetailModel: Equatable {
     /// Each route segment's pace, from the fast end (0) to the slow (1).
     var routeShares: [Double] = []
     var effort: Effort? = nil
+    /// The heart-rate line split where its zone changes, each run sharing its first point with the
+    /// run before so the line stays joined; empty without heart rate or anchors.
+    var heartRuns: [HeartRun] = []
+    /// The Watch's one-minute recovery after this workout.
+    var recovery: Double? = nil
+
+    struct HeartRun: Equatable {
+        /// 0 for the easiest zone.
+        let zone: Int
+        let points: [HeartPoint]
+    }
+
+    struct HeartPoint: Equatable {
+        let time: Date
+        let bpm: Double
+    }
+
+    /// At most this many points on the heart-rate line.
+    static let heartPoints = 240
 
     /// Apple's effort rating beside the workout's strain.
     struct Effort: Equatable {
@@ -93,7 +112,35 @@ struct WorkoutDetailModel: Equatable {
         model.trace = RunTrace.points(detail, start: record.start, end: record.end)
         model.routeShares = RunTrace.shares(detail.route)
         model.effort = detail.effort.map { Self.effort($0, strain: strain) }
+        model.heartRuns = anchors.map { heartRuns(detail.heartRate, anchors: $0) } ?? []
+        model.recovery = detail.recovery
         return model
+    }
+
+    /// "Fell in the first minute, the Watch's reading", with the slow band named when inside it.
+    static func recoveryWords(_ bpm: Double) -> String {
+        bpm <= Fitness.slowRecovery
+            ? "Fell in the first minute; \(Format.number(Fitness.slowRecovery)) or less is the slow band"
+            : "Fell in the first minute, the Watch's reading"
+    }
+
+    static func heartRuns(_ samples: [HeartRateSample], anchors: Strain.Anchors) -> [HeartRun] {
+        let sorted = samples.sorted { $0.time < $1.time }
+        let every = max(1, Int((Double(sorted.count) / Double(heartPoints)).rounded(.up)))
+        let kept = stride(from: 0, to: sorted.count, by: every).map { sorted[$0] }
+        var runs: [HeartRun] = []
+        for sample in kept {
+            let intensity = anchors.intensity(sample.bpm)
+            let zone = WorkoutProgress.zoneFloors.lastIndex { intensity >= $0 }.map { $0 + 1 } ?? 0
+            let point = HeartPoint(time: sample.time, bpm: sample.bpm)
+            if let last = runs.last, last.zone == zone {
+                runs[runs.count - 1] = HeartRun(zone: zone, points: last.points + [point])
+            } else {
+                if let last = runs.last { runs[runs.count - 1] = HeartRun(zone: last.zone, points: last.points + [point]) }
+                runs.append(HeartRun(zone: zone, points: [point]))
+            }
+        }
+        return runs
     }
 
     static func effort(_ effort: WorkoutEffort, strain: Double?) -> Effort {

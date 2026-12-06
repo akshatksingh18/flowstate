@@ -5,19 +5,17 @@ Apple Health (HealthKit). The app adds what Apple's own apps don't have: a food 
 body tracking and Progress, plus its own Recovery, Strain and Sleep scores computed from the Watch
 data. No backend, account, telemetry or LLM calls.
 
-**Status:** Phase 4 features. 0.2.0 (build 2) added Health sync, per-day inputs and the
-encrypted backup engine; 0.3.0 (build 3) the food, lift, body and Health write-back engines;
-0.4.0 (build 4) the score formulas; 0.5.0 (build 5) the first screens in the accepted design
-(Today, Recovery, Strain, Sleep, the dock); 0.6.0 (build 6) Workouts on the Train tab; 0.7.0 (build 7)
+**Status:** Phase 4 features. 0.2.0–0.4.0 (builds 2–4) added Health sync, per-day
+inputs, the backup, food, lift, body and write-back engines, and the score formulas; 0.5.0 (build 5) the first screens in the accepted design
+(Today, Recovery, Strain, Sleep, dock); 0.6.0 (build 6) Workouts on the Train tab; 0.7.0 (build 7)
 the Food page and weekly calorie bank; 0.8.0 (build 8) the add-food flows and the lift log;
 0.9.0 (build 9) Body and Progress, and Trends; 0.10.0 (build 10) Settings, opened
-from Today's gear, with backup export and restore; 0.11.0 (build 11) Today's streaks,
-records and milestones; 0.11.1 to 0.12.2 (builds 12 to 15) layout fixes, sleep stages; 0.13.x (builds 16, 17) units, kept
-Health answers; 0.14.0 (build 18) food in each meal, plainer words; builds 19 to 23 Health
-sync fixes; 0.15.0 (build 24) one-tap food adding, copied meals, the lift
-session's number bar, plates and rest strip; 0.16.0 (build 25) Today in one sentence with any day
-open, charts with your usual range, colour roles and Apple's tab bar; 0.17.0 (build 26) Workouts by
-week, numbered zones, where weight is heading, and How this works on each page; 0.18.x (builds 27, 28) text size; 0.19.x (builds 29 to 31) backup and install reminders, reps left, warm-ups and rep ranges, sets per
+from Today's gear, with backup export; 0.11.0 (build 11) Today's streaks,
+records and milestones; 0.11.1–0.12.2 (builds 12–15) layout, sleep stages; 0.13.x–0.14.0 (builds 16–18) units,
+food in each meal; builds 19–23 sync fixes; 0.15.0 (build 24) one-tap food, copied meals, the lift
+number bar, plates, rest strip; 0.16.0 (build 25) Today in one sentence, any day
+open, usual-range charts, Apple's tab bar; 0.17.0 (build 26) Workouts by
+week, numbered zones, where weight is heading, and How this works on each page; 0.18.x (builds 27, 28) text size; 0.19.x (builds 29–31) backup and install reminders, reps left, warm-ups and rep ranges, sets per
 muscle and strength, learned calories and a cut check; 0.20.0 (build 32) one-tap meals, weight and
 sets, automatic backup, Siri; 0.21.0 (build 33) one-sentence meals,
 recipes, the fridge; 0.22.0 (build 34) a weekly goal check-in, swapping an exercise for
@@ -26,8 +24,9 @@ lock, CSV export; 0.24.0 (build 36) drop sets, supersets,
 meals to fill in, USDA foods and a label scan; 0.25.0 (build 37) Energy v2 calories burned, treadmill
 sessions and lift calories; 0.26.0 (build 38) weights from a smart scale;
 0.27.0 (build 39) a session full screen, short sessions, reminders that log, a week review,
-rest mode, Fitness; 0.28.x (builds 40 to 43) the cocoa look, Today's score weeks, SF Pro numbers; 0.29.x (builds 45, 46) Watch-data
-sleep regularity, vitals, exercise minutes, run jumps, daylight. Build 16 is installed
+rest mode, Fitness; 0.28.x (builds 40–43) the cocoa look, Today's score weeks, SF Pro numbers; 0.29.x (builds 45, 46) Watch-data
+sleep regularity, vitals, exercise minutes, run jumps, daylight; 0.30.0 (build 47) touch-read charts, motion,
+the run page, breathing, walking heart rate; 0.31.0 (build 48) bedtime, night and lift heart, a score month. Build 16 is installed
 (Impactor, HealthKit). The phase 1 gate waits on the Watch (todo.md).
 
 ## Files
@@ -52,8 +51,8 @@ sleep regularity, vitals, exercise minutes, run jumps, daylight. Build 16 is ins
 - `research/ui.md` — read before proposing or mocking a screen change: how other apps
   do it, what guides new screens. Not accepted scope.
 - `mockups/today.html` — the accepted look and Today's scores (option 4) among their mixes.
-- `mockups/watch.html` — the Watch-data options; built as 1B, 2B, 3A+B, 4A+B, 5B.
-- `mockups/polish.html` — polish and B1–B3 options (research/enhancements.md); awaiting picks.
+- `mockups/watch.html`, `mockups/polish.html` — built options (picks in research/enhancements.md).
+- `mockups/next.html` — D1–D10 options; built as D1A, D2A, D4A, D5A, D6B, D7A.
 - `mockups/phase3.html` — the phase 3 page mockups (synthetic data, switchable options); read
   before designing screens.
 - `README.md` — public overview.

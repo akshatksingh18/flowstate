@@ -90,4 +90,26 @@ final class RunTraceTests: XCTestCase {
         XCTAssertEqual(model.effort?.strain, 4.2)
         XCTAssertEqual(model.effort?.word, "Moderate")
     }
+
+    func testTheHeartLineSplitsByZoneAndStaysJoined() {
+        let anchors = Strain.Anchors(restingHeartRate: 50, maximumHeartRate: 190, sex: .male)
+        let samples = [100.0, 160, 160, 100].enumerated().map { HeartRateSample(time: at(Double($0.offset) * 60), bpm: $0.element) }
+        let runs = WorkoutDetailModel.heartRuns(samples, anchors: anchors)
+        XCTAssertEqual(runs.map(\.zone), [0, 2, 0])
+        XCTAssertEqual(runs.map(\.points.count), [2, 3, 1])
+        XCTAssertEqual(runs[0].points.last, runs[1].points.first)
+        XCTAssertTrue(WorkoutDetailModel.recoveryWords(10).contains("slow band"))
+        XCTAssertEqual(WorkoutDetailModel.recoveryWords(26), "Fell in the first minute, the Watch's reading")
+    }
+
+    func testALiftSessionsHeartWithoutAnchorsStillReadsItsRate() throws {
+        let interval = DateInterval(start: start, duration: 600)
+        let samples = stride(from: 0.0, to: 600, by: 30).map { HeartRateSample(time: at($0), bpm: $0 == 300 ? 150 : 120) }
+        let heart = try XCTUnwrap(SessionHeart.make(samples, interval: interval, history: ScoreHistory([], calendar: calendar), profile: Profile()))
+        XCTAssertNil(heart.strain, "no anchors in an empty history")
+        XCTAssertEqual(heart.highest, 150)
+        XCTAssertEqual(heart.average, 121.5, accuracy: 0.01)
+        XCTAssertTrue(heart.zoneSeconds.isEmpty)
+        XCTAssertNil(SessionHeart.make(Array(samples.prefix(4)), interval: interval, history: ScoreHistory([], calendar: calendar), profile: Profile()))
+    }
 }

@@ -10,6 +10,8 @@ struct SleepView: View {
     @State private var model: SleepModel?
     /// The night under a finger on the sleep-times chart, by its day's key.
     @State private var chosenNight: String?
+    /// The night's heart rate, read from Health after the model.
+    @State private var nightHeart: NightHeart?
 
     var body: some View {
         ScrollView {
@@ -24,8 +26,11 @@ struct SleepView: View {
         .navigationTitle("Sleep")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: DayLoad(day: day, revision: sync.revision)) {
-            model = SleepModel.make(history: sync.history, profile: sync.profile, day: day, isToday: day == Day(.now),
-                                    target: data.preferences.sleepTarget)
+            let made = SleepModel.make(history: sync.history, profile: sync.profile, day: day, isToday: day == Day(.now),
+                                       target: data.preferences.sleepTarget)
+            model = made
+            nightHeart = nil
+            nightHeart = await readNightHeart(made.night)
         }
     }
 
@@ -60,6 +65,8 @@ struct SleepView: View {
             }
         }
 
+        if let nightHeart { NightHeartPanel(heart: nightHeart, usual: model.sleepingHeartUsual) }
+
         if day == Day(.now) { needPanel(model) }
 
         if model.bedtimes.count >= 2 {
@@ -76,6 +83,17 @@ struct SleepView: View {
         if let daylight = model.daylight { daylightPanel(daylight, usual: model.daylightUsual) }
 
         HowLink(how: .sleep(range: model.needRange))
+    }
+
+    private func readNightHeart(_ window: DateInterval?) async -> NightHeart? {
+        guard let window else { return nil }
+        if DemoMode.isOn { return NightHeart.make(DemoData.nightHeart(window), window: window) }
+        do {
+            return NightHeart.make(try await HeartRateReader.read(window), window: window)
+        } catch {
+            data.report("Overnight heart rate couldn't be read: \(error.localizedDescription)")
+            return nil
+        }
     }
 
     private func needPanel(_ model: SleepModel) -> some View {

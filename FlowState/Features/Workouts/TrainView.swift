@@ -36,8 +36,8 @@ struct TrainView: View {
             .tabPage()
             .navigationTitle("Train")
             .navigationDestination(for: WorkoutRef.self) { ref in WorkoutDetailView(sync: sync, data: data, ref: ref) }
-            .navigationDestination(for: Route.self) { _ in FitnessView(data: data) }
-            .demoPage("fitness") { FitnessView(data: data) }
+            .navigationDestination(for: Route.self) { _ in FitnessView(data: data, profile: sync.profile) }
+            .demoPage("fitness") { FitnessView(data: data, profile: sync.profile) }
             .demoPage("run") {
                 if let ref = DemoData.newestRun(sync.history) { WorkoutDetailView(sync: sync, data: data, ref: ref) }
             }

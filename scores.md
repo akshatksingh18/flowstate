@@ -181,3 +181,32 @@ came with 1.64 times the injury rate; weekly totals didn't predict it (5,205 run
 **Daylight**: Health's time in daylight for the day before a night, on Sleep beside its usual range,
 as context only. Brighter days and darker nights went with lower mortality in 88,905 people,
 observational ([10.1073/pnas.2405924121](https://doi.org/10.1073/pnas.2405924121)).
+
+**Breathing disturbances**: Apple's count an hour of the main sleep (one value a night), on Sleep
+against your own usual range (yellow above it), not Apple's elevated threshold, which Apple doesn't
+publish as a number. Context, not a diagnosis; Apple's sleep apnoea notification is the alert.
+
+**Walking heart rate**: Apple's daily walking average on Fitness, its 3-month trend read as VO2 max's
+(under 1 bpm either way is steady); lower at the same pace usually reads fitter.
+
+**Run page** (`Workouts/RunTrace`): pace every 15 s over a 60 s window (slower than 20 min/km is
+stopped); the route's colours are each segment's pace between the run's 10th and 90th percentiles.
+Cadence is the Watch's steps over the whole workout per minute. Effort is Apple's 1–10 (Easy 1–3,
+Moderate 4–6, Hard 7–8, All out 9–10), yours or else its estimate, shown beside the workout's Strain.
+
+**Strain headline**: the day's Strain against its usual range (the 60 days before, as the charts);
+today says "so far".
+
+**Tonight's bedtime** (`Scores/BedtimePlan`): tomorrow's sleep need before the median wake time of
+the last 14 Watch nights (5 needed), minus the median time awake in those nights; shown from 18:00.
+
+**Heart rate overnight** (`Scores/NightHeart`): five-minute medians of the Watch's heart rate inside
+the main sleep (12 needed) and the lowest. Drinking raised nocturnal resting heart rate about 3 bpm
+([Nutrients 17:1470](https://www.mdpi.com/2072-6643/17/9/1470)); nothing is inferred from it.
+
+**A lift session's heart** (`Workouts/SessionHeart`): Strain's own load and scale over the session's
+minutes, zones as for workouts; 5 samples needed.
+
+**Cardio fitness for your age**: the 25th–75th percentiles of measured treadmill VO2 max by sex and
+decade, 20–79, from 7,783 US tests ([10.1016/j.mayocp.2015.07.026](https://doi.org/10.1016/j.mayocp.2015.07.026)),
+shown as a band; no percentile is claimed for Apple's estimate.

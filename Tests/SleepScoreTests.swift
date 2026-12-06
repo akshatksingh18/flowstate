@@ -158,4 +158,32 @@ final class SleepRegularityTests: XCTestCase {
         let early = SleepModel.make(history: Array(days.prefix(10)), profile: Profile(), day: today, target: 8 * 3_600, calendar: calendar)
         XCTAssertNil(early.breathingUsual, "fewer than 14 nights before")
     }
+
+    func testTonightsBedtimeIsTheNeedBeforeYourUsualWake() throws {
+        let history = ScoreHistory(prior(7), calendar: calendar)
+        let plan = try XCTUnwrap(BedtimePlan.tonight(today, history: history, profile: thirty, target: 8 * 3_600))
+        // Six 7-hour nights before tomorrow: 6h short, a quarter owed, so 9h 30m before a 06:00 wake.
+        XCTAssertEqual(plan.need.need, 9.5 * 3_600)
+        XCTAssertEqual(plan.wake, TestCalendar.date(2026, 11, 29, 6))
+        XCTAssertEqual(plan.inBed, TestCalendar.date(2026, 11, 28, 20, 30))
+        XCTAssertEqual(plan.reminder, TestCalendar.date(2026, 11, 28, 20))
+        XCTAssertTrue(plan.isShown(at: TestCalendar.date(2026, 11, 28, 19), calendar: calendar))
+        XCTAssertFalse(plan.isShown(at: TestCalendar.date(2026, 11, 28, 17), calendar: calendar), "before the evening")
+        XCTAssertFalse(plan.isShown(at: TestCalendar.date(2026, 11, 28, 21), calendar: calendar), "after the bedtime")
+        XCTAssertEqual(TodayModel.bedtimeWords(plan, calendar: calendar), "For 9h 30m asleep before your usual 06:00 wake: 8h target, 1h 30m owed.")
+        XCTAssertNil(BedtimePlan.tonight(today, history: ScoreHistory(prior(4), calendar: calendar), profile: thirty, target: 8 * 3_600))
+    }
+
+    func testTheNightsHeartRateFindsItsLow() throws {
+        let start = TestCalendar.date(2026, 11, 27, 23)
+        let window = DateInterval(start: start, duration: 8 * 3_600)
+        let samples = (0..<96).map { index in
+            HeartRateSample(time: start.addingTimeInterval(Double(index) * 300 + 60), bpm: index == 58 ? 45 : 60)
+        }
+        let heart = try XCTUnwrap(NightHeart.make(samples + [HeartRateSample(time: start.addingTimeInterval(-600), bpm: 30)], window: window))
+        XCTAssertEqual(heart.points.count, 96, "the sample before sleep is left out")
+        XCTAssertEqual(heart.lowest.bpm, 45)
+        XCTAssertEqual(heart.lowest.time, start.addingTimeInterval(58.5 * 300))
+        XCTAssertNil(NightHeart.make(Array(samples.prefix(5)), window: window))
+    }
 }

@@ -156,8 +156,19 @@ accepted mockup ideas.
 - [x] 0.29.1 (build 46): How this works for the Watch parts, a faster Strain rebuild (Today 796 to
   305 ms), one-decimal wrist temperature, CI time limits on screenshots; run 87, 525 tests,
   `flowstate-ipa-87`, shots reviewed.
-- [ ] On the phone: Today's note to allow daylight in Health. With the Watch: regularity, vitals ranges,
-  exercise minutes and daylight against Apple's Health and Vitals apps over two weeks of real nights.
+- [x] 0.30.0 (build 47): touch-to-read charts, counting numbers, the run page (paced route, Over the
+  run, cadence, effort), breathing disturbances, walking heart rate, Strain against your usual day
+  ([design.md](design.md#charts)); run 88 green, 540 tests; shots not yet reviewed.
+- [ ] 0.31.0 (build 48): tonight's bedtime, heart rate overnight, a lift session's heart, zone-coloured
+  heart rate and recovery, cardio fitness for your age, a month of scores ([design.md](design.md)); CI
+  and shots to review.
+- [ ] On the phone: the bedtime reminder arrives; overnight heart rate and a lift session's heart
+  against Health's heart-rate chart.
+- [ ] On the phone: reading a chart by touch, the run page on a real outdoor run (route colours, effort
+  after rating it on the Watch), breathing disturbances against Health's Sleep, walking heart rate.
+- [ ] On the phone: Today's note to allow the new Health types (daylight, breathing, walking heart
+  rate, effort). With the Watch: regularity, vitals ranges, exercise minutes and daylight against
+  Apple's Health and Vitals apps over two weeks of real nights.
 - [ ] On the phone: a meal reminder's Log it and a typed weight from the lock screen, a session hidden
   and reopened from the tab bar, and Fitness against Health's cardio fitness.
 - [ ] On the phone: a smart scale's weigh-in shows in Weigh-ins with its app, and FlowState's own

@@ -58,6 +58,9 @@ struct SleepModel: Equatable {
     var breathing: Double? = nil
     var breathingUsual: UsualRange? = nil
     var breathingNights: [Double] = []
+    /// The main sleep, for reading its heart rate; and your usual sleeping heart rate before it.
+    var night: DateInterval? = nil
+    var sleepingHeartUsual: UsualRange? = nil
 
     static func make(
         history inputs: [DailyInputs], profile: Profile, day: Day, isToday: Bool = true, target: TimeInterval,
@@ -105,6 +108,10 @@ struct SleepModel: Equatable {
             let earlier = day.adding(days: -offset, calendar: calendar)
             return history[earlier]?.breathingDisturbances.map { DayValue(day: earlier, value: $0) }
         }
+        let sleepingHeart = (1...UsualRange.days).compactMap { offset -> DayValue? in
+            let earlier = day.adding(days: -offset, calendar: calendar)
+            return history[earlier]?.sleepingHeartRate.map { DayValue(day: earlier, value: $0) }
+        }
         let regularities = SleepRegularity.recent(day, count: UsualRange.days + 1, history: history)
             .map { DayValue(day: $0.day, value: $0.value) }
 
@@ -127,7 +134,9 @@ struct SleepModel: Equatable {
             daylightUsual: UsualRange.make(daylight, before: before, calendar: calendar),
             breathing: history[day]?.breathingDisturbances,
             breathingUsual: UsualRange.make(disturbances, before: day, calendar: calendar),
-            breathingNights: disturbances.filter { $0.day > day.adding(days: -breathingSparkNights, calendar: calendar) }.map(\.value)
+            breathingNights: disturbances.filter { $0.day > day.adding(days: -breathingSparkNights, calendar: calendar) }.map(\.value),
+            night: night?.window,
+            sleepingHeartUsual: UsualRange.make(sleepingHeart, before: day, calendar: calendar)
         )
     }
 

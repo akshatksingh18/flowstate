@@ -12,6 +12,8 @@ struct FitnessModel: Equatable {
         let unit: String
         /// Decimals in a reading.
         var digits = 0
+        /// The middle half of people your age and sex, drawn as a band; cardio fitness only.
+        var reference: Fitness.Reference? = nil
     }
 
     let vo2Max: Card
@@ -23,7 +25,7 @@ struct FitnessModel: Equatable {
         vo2Max.points.isEmpty && recovery.points.isEmpty ? nil : vo2Max.points.isEmpty ? recovery.headline : vo2Max.headline
     }
 
-    static func make(_ readings: FitnessReader.Readings, now: Date, calendar: Calendar = .current, locale: Locale = .current) -> FitnessModel {
+    static func make(_ readings: FitnessReader.Readings, now: Date, profile: Profile = Profile(), calendar: Calendar = .current, locale: Locale = .current) -> FitnessModel {
         let year = now.addingTimeInterval(-365 * 86_400)
         func number(_ value: Double, digits: Int = 0) -> String { Format.number(value, digits: digits, locale: locale) }
         func date(_ point: FitnessPoint) -> String { Format.shortDate(Day(point.date, calendar: calendar), calendar: calendar, locale: locale) }
@@ -39,9 +41,11 @@ struct FitnessModel: Equatable {
             } else {
                 headline = "Cardio fitness \(number(latest.value, digits: 1))"
             }
+            let reference = Fitness.reference(age: profile.age(on: Day(now, calendar: calendar)), sex: profile.sex)
+            let against = reference.map { " The band is the middle half of \($0.group)'s measured treadmill tests (FRIEND registry); Apple's estimate can read about 6 low, so read it as a range." } ?? ""
             vo2Card = Card(title: "Cardio fitness", headline: headline,
-                           detail: "Apple's estimate, \(number(latest.value, digits: 1)) mL/kg/min on \(date(latest)). Its level can read low; how it moves is what counts.",
-                           points: vo2, unit: "mL/kg/min", digits: 1)
+                           detail: "Apple's estimate, \(number(latest.value, digits: 1)) mL/kg/min on \(date(latest)). Its level can read low; how it moves is what counts." + against,
+                           points: vo2, unit: "mL/kg/min", digits: 1, reference: reference)
         } else {
             vo2Card = Card(title: "Cardio fitness", headline: "No cardio fitness yet",
                            detail: "The Watch estimates it on outdoor walks, runs and hikes of 20 minutes or more.", points: [], unit: "mL/kg/min")
