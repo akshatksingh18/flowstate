@@ -148,8 +148,8 @@ accepted mockup ideas.
   Food's This week, treadmill rows in Workouts, short sessions, reminders that log, last week's review,
   rest mode and the Fitness page ([design.md](design.md)); `5198484`, run `47154757985` green, 497 tests,
   `flowstate-ipa-79`, shots reviewed at both text sizes.
-- [x] 0.28.x (builds 40 to 42): the cocoa look and Today's score weeks; run 83, 506 tests,
-  `flowstate-ipa-83`, shots reviewed.
+- [x] 0.28.x (builds 40 to 43): the cocoa look, Today's score weeks, SF Pro numbers; run 84, 506
+  tests, `flowstate-ipa-84`, shots reviewed.
 - [ ] On the phone: a meal reminder's Log it and a typed weight from the lock screen, a session hidden
   and reopened from the tab bar, and Fitness against Health's cardio fitness.
 - [ ] On the phone: a smart scale's weigh-in shows in Weigh-ins with its app, and FlowState's own
