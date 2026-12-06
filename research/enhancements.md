@@ -11,19 +11,15 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 
 | # | Item | Why | Effort | Needs |
 |---|---|---|---|---|
-| 8 | Sleep regularity index | predicts mortality better than duration | S–M | Watch |
-| 9 | Intensity minutes against the WHO target | one number that says enough or not | S | Watch |
-| 10 | Run-spike warning | the load rule with large-sample evidence | S | Watch |
-| 11 | Vitals out of range | early sign of illness or overload | S | Watch, 14 nights |
 | 12 | Daily tags with honest effects | alcohol, caffeine, late meal, sick | M | Watch for effects |
-| 14 | Time in daylight; mood | readable from Health, cheap | S | Watch |
+| 14 | Mood | readable from Health, cheap | S | Watch |
 | 15 | iOS 27: Apple's RMSSD and zones | may replace our own beat-to-beat work | M | iOS 27, Xcode 27 |
 | 16 | Widgets, Live Activity rest timer | daily convenience | M–L | signing probe |
 | 23 | Week plan, runs sent to the Watch | one answer to "what today?" | L | partly Watch |
 | 26 | Keep-it-off mode | the months after a cut | S–M | after a cut |
 
-Recommended next: 8 and 9 once the Watch is back; 26 after a cut. 8, 9, 10, 11 and 14 are mocked up as options in
-[mockups/watch.html](../mockups/watch.html), waiting on Akshat's picks. Items 4 and 5 (drop sets, supersets, small-lift
+Recommended next: 12 once real nights fill in; 26 after a cut. 8–11 and 14's daylight are built (0.29, from the
+options in [mockups/watch.html](../mockups/watch.html)); they need the Watch's real nights to check. Items 4 and 5 (drop sets, supersets, small-lift
 rest; a meal to fill in, USDA foods, label scan), 7, 13, 22 and 24 (Fitness page, weekly review and rest
 mode, short session, reminders that log), 25 (smart scale weights; a day's first reading counts)
 and 27–31 (goal check-in, swap and notes, waist to height, a gentle way back, Face ID lock and CSV
@@ -47,29 +43,12 @@ free signing untested; reading earlier food from Health that other apps wrote, w
 
 ## With the Watch
 
-**8. Sleep regularity.** The upper four fifths: 20–48% lower mortality, a stronger link than
-duration, n=60,977 ([10.1093/sleep/zsad253](https://doi.org/10.1093/sleep/zsad253)). It would join
-or replace the Sleep score's consistency part; it is not a bedtime target. Stages stay unscored:
-sensitivity is 50–86%, against ≥95% for asleep or awake
-([10.3390/s24206532](https://doi.org/10.3390/s24206532)).
-
-**9. Intensity minutes.** WHO: 150–300 moderate or 75–150 vigorous a week, plus strength
-([10.1136/bjsports-2020-102955](https://doi.org/10.1136/bjsports-2020-102955)). Strength work of
-30–60 min a week: 10–20% lower mortality
-([10.1136/bjsports-2021-105061](https://doi.org/10.1136/bjsports-2021-105061)). Steps: 7,000 against
-2,000 a day, 47% lower
-([10.1016/S2468-2667(25)00164-1](https://doi.org/10.1016/S2468-2667%2825%2900164-1)). Observational.
-
-**10. Run spike.** A run 10–30% past the longest of the last 30 days: injury hazard 1.64 times;
-weekly measures did not predict it; 5,205 runners, 588,071 sessions
-([10.1136/bjsports-2024-109380](https://doi.org/10.1136/bjsports-2024-109380)). Beside it:
-heart-rate drift inside a long run (weak evidence), and Riegel race prediction up to the half
-marathon only ([PMC5000509](https://pmc.ncbi.nlm.nih.gov/articles/PMC5000509/)).
-
-**11. Vitals out of range.** A count of inputs outside the personal range, from what Recovery
-already stores. Wearable heart rate flagged 63% of COVID cases before symptoms
-([10.1038/s41551-020-00640-6](https://doi.org/10.1038/s41551-020-00640-6)). Wording: out of your
-range, never sick. SpO2 is ±4%, so it stays context.
+**Built from this list (0.29):** 8 sleep regularity, 9 exercise minutes, 10 run jumps, 11 vitals and 14's
+daylight; their rules and sources are in [scores.md](../scores.md). Left beside them: steps against
+mortality (7,000 against 2,000 a day, 47% lower,
+[10.1016/S2468-2667(25)00164-1](https://doi.org/10.1016/S2468-2667%2825%2900164-1), observational),
+heart-rate drift inside a long run (weak evidence) and Riegel race prediction up to the half marathon
+only ([PMC5000509](https://pmc.ncbi.nlm.nih.gov/articles/PMC5000509/)).
 
 **12. Tags.** One tap a day; an effect shows only after enough tagged and untagged nights, with the
 count and range. Priors: ~107 mg caffeine wants 8.8 h before bed, 217 mg 13.2 h
@@ -80,9 +59,7 @@ REM ([10.1016/j.smrv.2024.102030](https://doi.org/10.1016/j.smrv.2024.102030)); 
 ([10.1038/s41467-025-58271-x](https://doi.org/10.1038/s41467-025-58271-x)). Bedtime-to-HRV pairs
 stay out.
 
-**14. Daylight, mood.** `timeInDaylight` and `HKStateOfMind`. Brightest days: hazard ratio down to
-0.66; brightest nights: up to 1.34; n=88,905, observational
-([10.1073/pnas.2405924121](https://doi.org/10.1073/pnas.2405924121)).
+**14. Mood.** `HKStateOfMind`, logged in the Health app or on the Watch; readable, not yet weighed.
 
 **15. iOS 27.** `heartRateVariabilityRMSSD` and `HKWorkoutZone`. Our RMSSD stays until the two agree
 on real nights: Watch beat-to-beat intervals carry 1.15% error

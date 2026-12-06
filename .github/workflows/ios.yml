@@ -80,6 +80,7 @@ jobs:
       # The Debug simulator build from the tests, launched with synthetic data (DemoData.swift),
       # one launch per tab. No HealthKit and no personal data.
       - name: Screenshot every tab with demo data
+        timeout-minutes: 50
         run: |
           set -euo pipefail
           app="$RUNNER_TEMP/DerivedData-simulator/Build/Products/Debug-iphonesimulator/FlowState.app"
@@ -92,14 +93,21 @@ jobs:
           # A UTC offset that makes it evening, so the demo's today has its food and workout.
           offset=$(( (20 - 10#$(date -u +%H) + 35) % 24 - 11 ))
           if [ "$offset" -gt 0 ]; then zone="Etc/GMT-$offset"; elif [ "$offset" -lt 0 ]; then zone="Etc/GMT+$((-offset))"; else zone=UTC; fi
+          # A simulator call that hangs is stopped after its limit, so one stuck launch can't take the whole job.
+          limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
+          launch() { SIMCTL_CHILD_TZ="$zone" limit 60 xcrun simctl launch "$DEVICE_ID" "$bundle_id" -FlowStateDemo YES "$@"; }
           shot() {
             local name=$1
             shift
-            xcrun simctl terminate "$DEVICE_ID" "$bundle_id" || true
-            SIMCTL_CHILD_TZ="$zone" xcrun simctl launch "$DEVICE_ID" "$bundle_id" -FlowStateDemo YES "$@"
+            limit 30 xcrun simctl terminate "$DEVICE_ID" "$bundle_id" || true
+            if ! launch "$@"; then
+              echo "::warning::Launching $name stalled; trying once more"
+              limit 30 xcrun simctl terminate "$DEVICE_ID" "$bundle_id" || true
+              launch "$@"
+            fi
             # A pushed page gets time for a retried push.
             case "$*" in *FlowStatePage*) sleep 14 ;; *) sleep 8 ;; esac
-            xcrun simctl io "$DEVICE_ID" screenshot "$out/$name.png"
+            limit 60 xcrun simctl io "$DEVICE_ID" screenshot "$out/$name.png"
           }
           for tab in today train food body trends; do shot "$tab" -FlowStateTab "$tab"; done
           # The app's own errors and faults from these launches (demo data only), to explain a blank shot.

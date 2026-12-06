@@ -55,4 +55,9 @@ final class UsualRangeTests: XCTestCase {
         XCTAssertEqual(UsualRange.runs(days, calendar: calendar).map(\.count), [2, 3])
         XCTAssertEqual(UsualRange.runs([], calendar: calendar).count, 0)
     }
+
+    func testSentenceLeadsARange() {
+        XCTAssertEqual(UsualRange.sentence(.inside), "In your usual")
+        XCTAssertEqual(UsualRange.sentence(.above), "Above your usual")
+    }
 }

@@ -135,4 +135,11 @@ final class VitalsTests: XCTestCase {
         XCTAssertEqual(row.sub, "Your range \u{2212}0.3 to +0.3")
         XCTAssertEqual(row.range?.isOut, true)
     }
+
+    /// One decimal, as the Watch reads it, so "What moved it" fits a line.
+    func testWristTemperatureReadsToOneDecimal() {
+        XCTAssertEqual(RecoveryModel.text(.wristTemperature, 35.41), "35.4 °C")
+        let early = RecoveryModel.row(Vitals.Reading(kind: .temperature, value: 35.9, low: nil, high: nil, center: nil))
+        XCTAssertEqual(early.value, "35.9")
+    }
 }

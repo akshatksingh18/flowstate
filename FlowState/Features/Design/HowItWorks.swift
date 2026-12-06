@@ -31,6 +31,7 @@ extension HowItWorks {
             Part(title: "What moved it", text: "Green bars raised the score, red ones lowered it. Longer means it mattered more."),
             Part(title: "High, Medium, Low", text: "Above \(high) is High and below \(low) is Low. Between them is Medium, a usual night. Today's shaded band is different: where your own scores sat over the last 60 days."),
             Part(title: "HRV", text: "Heart-rate variability is the small change in time from one heartbeat to the next. It tends to drop when you are tired or unwell."),
+            Part(title: "Vitals", text: "Each of last night's vitals against your range: the middle of your last \(Vitals.nights) nights, wide enough to hold about 19 nights in 20, from \(Vitals.minimumNights) nights. Today mentions it when \(Vitals.todayCount) or more are outside. Outside means unusual for you, never ill. Blood oxygen is read to ±4%, so it shows but never counts."),
         ])
     }
 
@@ -61,6 +62,8 @@ extension HowItWorks {
             Part(title: "Interruptions", text: "Full points up to 10 minutes awake after falling asleep, none from 70."),
             Part(title: "Sleep you need", text: "Your target, plus a quarter of what you missed over the last \(SleepScore.debtNights) nights, minus naps, kept within the \(hours) that suit your age."),
             Part(title: "Stages", text: "Your Watch estimates them from your wrist, so they don't change the score."),
+            Part(title: "Regularity", text: "How often you're asleep or awake at the same clock time on days in a row, over \(SleepRegularity.nights) nights: 100 is the same every day. Naps count as awake. It isn't part of the score; steadier sleepers lived longer in a large study."),
+            Part(title: "Daylight", text: "Time in daylight the day before, from your Watch's light sensor, beside your usual. Context only."),
         ])
     }
 
@@ -112,6 +115,8 @@ extension HowItWorks {
             Part(title: "Strain", text: "What the workout would be on its own, so a day's workouts don't simply add up to its Strain."),
             Part(title: "Personal bests", text: "From the last \(ScoreHistory.span) days of Apple Health. The 5 km is the fastest stretch inside any run."),
             Part(title: "Pace at the same heart rate", text: "Each run's pace, scaled to your usual running heart rate and averaged by week. It is an estimate. Faster per \(units.distanceName) at the same heart rate means fitter."),
+            Part(title: "This week", text: "Apple's exercise minutes, each a minute of brisk walking or harder, against WHO's \(Format.number(ActivityWeek.target)) a week, and days with a lift session or strength workout against \(ActivityWeek.strengthTarget)."),
+            Part(title: "Next run", text: "Your longest run of the last \(RunJump.days) days plus 10%. Runs that jumped further than that came with more injuries in a study of 5,205 runners."),
         ])
     }
 

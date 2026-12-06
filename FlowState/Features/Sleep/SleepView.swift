@@ -106,7 +106,7 @@ struct SleepView: View {
 
     /// The day's daylight before the night, as context: it isn't scored.
     private func daylightPanel(_ minutes: Double, usual: UsualRange?) -> some View {
-        let sub = usual.map { "Your usual \(Format.number($0.low))–\(Format.number($0.high)) min, \(UsualRange.words($0.place(minutes)))" }
+        let sub = usual.map { UsualRange.sentence($0.place(minutes)) + " \(Format.number($0.low))–\(Format.number($0.high)) min" }
         return RowsPanel("The day before", footer: "Brighter days and darker nights went with longer life in 88,905 people; the study observed, it didn't test.",
                          items: [RowItem("Time in daylight", sub: sub, value: Format.number(minutes), unit: "min")])
     }
@@ -122,7 +122,7 @@ struct SleepView: View {
                     Text("of 100").font(Theme.font(13)).foregroundStyle(Theme.text2)
                 }
                 if let usual = model.regularityUsual {
-                    Text("Your usual \(Format.number(usual.low))–\(Format.number(usual.high)), \(UsualRange.words(usual.place(value)))")
+                    Text(UsualRange.sentence(usual.place(value)) + " \(Format.number(usual.low))–\(Format.number(usual.high))")
                         .font(Theme.font(13)).foregroundStyle(Theme.text2)
                 }
             }

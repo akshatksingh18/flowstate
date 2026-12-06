@@ -20,14 +20,15 @@ session's number bar, plates and rest strip; 0.16.0 (build 25) Today in one sent
 open, charts with your usual range, colour roles and Apple's tab bar; 0.17.0 (build 26) Workouts by
 week, numbered zones, where weight is heading, and How this works on each page; 0.18.x (builds 27, 28) text size; 0.19.x (builds 29 to 31) backup and install reminders, reps left, warm-ups and rep ranges, sets per
 muscle and strength, learned calories and a cut check; 0.20.0 (build 32) one-tap meals, weight and
-sets, automatic backup, the icon's long press and Siri; 0.21.0 (build 33) meals typed or said as one
-sentence, recipes and the fridge; 0.22.0 (build 34) a weekly goal check-in, swapping an exercise for
-today, exercise notes and waist to height; 0.23.0 (build 35) a gentle way back on Today, a Face ID
-lock and a spreadsheet export; 0.24.0 (build 36) drop sets, supersets,
+sets, automatic backup, Siri; 0.21.0 (build 33) one-sentence meals,
+recipes, the fridge; 0.22.0 (build 34) a weekly goal check-in, swapping an exercise for
+today, exercise notes and waist to height; 0.23.0 (build 35) a way back, Face ID
+lock, CSV export; 0.24.0 (build 36) drop sets, supersets,
 meals to fill in, USDA foods and a label scan; 0.25.0 (build 37) Energy v2 calories burned, treadmill
 sessions and lift calories; 0.26.0 (build 38) weights from a smart scale;
 0.27.0 (build 39) a session full screen, short sessions, reminders that log, a week review,
-rest mode, Fitness; 0.28.x (builds 40 to 43) the cocoa look, Today's score weeks, SF Pro numbers. Build 16 is installed
+rest mode, Fitness; 0.28.x (builds 40 to 43) the cocoa look, Today's score weeks, SF Pro numbers; 0.29.x (builds 45, 46) Watch-data
+sleep regularity, vitals, exercise minutes, run jumps, daylight. Build 16 is installed
 (Impactor, HealthKit). The phase 1 gate waits on the Watch (todo.md).
 
 ## Files
@@ -52,7 +53,7 @@ rest mode, Fitness; 0.28.x (builds 40 to 43) the cocoa look, Today's score weeks
 - `research/ui.md` — read before proposing or mocking a screen change: how other apps
   do it, what guides new screens. Not accepted scope.
 - `mockups/today.html` — the accepted look and Today's scores (option 4) among their mixes.
-- `mockups/watch.html` — Watch-data ideas as options to pick; not accepted.
+- `mockups/watch.html` — the Watch-data options; built as 1B, 2B, 3A+B, 4A+B, 5B.
 - `mockups/phase3.html` — the phase 3 page mockups (synthetic data, switchable options); read
   before designing screens.
 - `README.md` — public overview.

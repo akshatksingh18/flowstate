@@ -80,10 +80,12 @@ struct Strain: Equatable {
     }
 
     /// The median of each prior day's median waking intensity over 30 days, capped at 0.40.
+    /// Intensity never falls as heart rate rises, so a day's middle intensities are those of its
+    /// middle heart rates, which the history sorts once.
     static func quietIntensity(_ day: Day, history: ScoreHistory, anchors: Anchors) -> ScoreOutcome<Double> {
         let medians = history.prior(quietDays, before: day).compactMap { inputs -> Double? in
-            guard inputs.wakingHeartRate.count >= minimumMinutes else { return nil }
-            return Statistics.median(inputs.wakingHeartRate.map { anchors.intensity($0.bpm) })
+            guard inputs.wakingHeartRate.count >= minimumMinutes, let middle = history.wakingMiddle(inputs.day) else { return nil }
+            return (anchors.intensity(middle.low) + anchors.intensity(middle.high)) / 2
         }
         guard medians.count >= minimumQuietDays, let quiet = Statistics.median(medians) else {
             return .waiting(.calibrating("Days with your Watch", have: medians.count, need: minimumQuietDays))

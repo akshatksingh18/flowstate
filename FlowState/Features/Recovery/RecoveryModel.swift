@@ -145,7 +145,7 @@ struct RecoveryModel: Equatable {
         case .sleepingHeartRate: "\(Format.number(value)) bpm"
         case .sleep: Format.hoursMinutes(value * 60)
         case .respiratoryRate: "\(Format.number(value, digits: 1)) /min"
-        case .wristTemperature: "\(Format.number(value, digits: 2)) °C"
+        case .wristTemperature: "\(Format.number(value, digits: 1)) °C"
         }
     }
 
@@ -162,7 +162,7 @@ struct RecoveryModel: Equatable {
         case .respiratoryRate:
             change = part.share < 0 ? "\(Format.signed(difference, digits: 1)) /min" : "normal"
         case .wristTemperature:
-            change = part.share < 0 ? "\(Format.signed(difference, digits: 2)) °C" : "normal"
+            change = part.share < 0 ? "\(Format.signed(difference, digits: 1)) °C" : "normal"
         }
         return Driver(
             label: name(part.input),
@@ -183,7 +183,7 @@ struct RecoveryModel: Equatable {
         }
         let context = vital.kind.counts ? "" : " · context only, read to ±4%"
         guard let low = vital.low, let high = vital.high, let center = vital.center else {
-            let value = vital.kind == .temperature ? Format.number(vital.value, digits: 2) : Format.number(vital.value, digits: digits)
+            let value = Format.number(vital.value, digits: digits)
             let sub = vital.kind.counts ? "Your range shows after \(Vitals.minimumNights) nights" : "Context only, read to ±4%"
             return Reading(label: vital.kind.rawValue, sub: sub, value: value, unit: unit)
         }

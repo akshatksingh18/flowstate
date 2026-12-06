@@ -63,6 +63,21 @@ labelled on screen.
 - Interruptions 20: full at 10 min awake or less, none from 70 min. Stages are shown, not
   scored. Needs a Watch main sleep.
 
+**Sleep regularity (−100 to 100)**, the Sleep Regularity Index (Phillips 2017), shown on Sleep,
+not scored: the share of minutes in the same state, asleep or awake, at the same clock time on
+consecutive days, × 200 − 100, over the 14 nights ending the day. Each night is its main sleep
+minute by minute from the previous noon; awake stages and naps count as awake. Needs 7 pairs of
+nights in a row. The steadier four fifths had 20–48% lower mortality, a stronger link than duration
+([10.1093/sleep/zsad253](https://doi.org/10.1093/sleep/zsad253)).
+
+**Vitals**, on Recovery: sleeping heart rate, HRV (RMSSD, log scale), breathing rate and wrist
+temperature against a range of the prior 60 nights' median ± 2 MAD-based spreads (about 19 nights
+in 20), from 14 nights, never narrower than ±2 bpm, ±0.1 ln ms, ±0.5 /min, ±0.3 °C. Today says so
+when 2 or more are outside, as Apple's Vitals app does. Blood oxygen shows (±1% floor) but never
+counts: the Watch reads it to ±4%. Wearable heart rate flagged 63% of COVID cases before symptoms
+([10.1038/s41551-020-00640-6](https://doi.org/10.1038/s41551-020-00640-6)). Out of range is never
+called illness.
+
 **Calories burned (Energy v2, kcal)**, a labelled estimate, so far today and about where today ends; it
 moves no goal. Every minute counts once at one rate; evidence and worked numbers:
 [research/calories.md](research/calories.md).
@@ -151,3 +166,18 @@ That study was in cycling, and HRR drifts above VO2R in long efforts
 [Wynne 2023](https://jcep.kglmeridian.com/downloadpdf/view/journals/ceph/12/3/article-p65.pdf)),
 so only 15–90 min runs with 80% heart-rate cover and 20 bpm above rest count; hills and heat
 are not corrected.
+
+**Exercise minutes and strength days** (`Workouts/ActivityWeek`), on Train: the week's Apple exercise
+minutes (each minute at brisk walking or harder) against WHO's 150, and days with a lift session or a
+Health strength workout against 2
+([10.1136/bjsports-2020-102955](https://doi.org/10.1136/bjsports-2020-102955)). Vigorous minutes are
+not doubled: Apple's minutes don't split intensity.
+
+**Run jumps** (`Workouts/RunJump`): the next run's limit is the longest run of the 30 days before
+plus 10%; a run 10% or more past it gets a note on its page. Runs 10–30% past the 30-day longest
+came with 1.64 times the injury rate; weekly totals didn't predict it (5,205 runners,
+[10.1136/bjsports-2024-109380](https://doi.org/10.1136/bjsports-2024-109380)).
+
+**Daylight**: Health's time in daylight for the day before a night, on Sleep beside its usual range,
+as context only. Brighter days and darker nights went with lower mortality in 88,905 people,
+observational ([10.1073/pnas.2405924121](https://doi.org/10.1073/pnas.2405924121)).

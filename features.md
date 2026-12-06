@@ -76,6 +76,10 @@ screen.
   that log a usual meal or a typed weight from the notification, last week in review, rest mode that
   pauses streaks, treadmill sessions among Workouts, and a Fitness page with cardio fitness and
   heart-rate recovery trends ([design.md](design.md#look), [design.md](design.md#workouts)).
+- **From the Watch's data (0.29):** sleep regularity and the day's daylight on Sleep, last night's vitals
+  against your range on Recovery (a note on Today when 2 or more are out), the week's exercise minutes and
+  strength days against WHO's advice and the next run's limit on Train, and a note after a run that jumps
+  past your recent longest ([scores.md](scores.md), [design.md](design.md#sleep-and-recovery-pages)).
 
 ## Not at launch
 

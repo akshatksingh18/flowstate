@@ -31,7 +31,8 @@ The accepted look and how the shared screens behave. Each feature's own rules ar
 
 In order: the day control, one sentence, the way back after a break, a yellow note when a
 [reminder](architecture.md#sync-and-storage) is due, Rest mode is on, Last week in review (the week's
-first 2 days), the morning's weight, the scores, what is next, Food, what is done, the week
+first 2 days), the morning's weight, a yellow note when 2 or more of last night's vitals sit outside
+your range (it opens Recovery), the scores, what is next, Food, what is done, the week
 and the Watch's values.
 
 - **The sentence** comes from fixed rules, never AI. It names the Recovery band and what is next;
@@ -124,6 +125,18 @@ headline on its 3-month trend (the line through the readings; under 0.5 or 2 bpm
 reading and a year's chart (past 40 readings, faint dots under a line of weekly medians), read from
 Health when the page opens. A workout's heart-rate zones are five numbered
 rows, a word and a bar each, cool to warm (`Theme.zones`): Easy, Steady, Brisk, Hard, All-out.
+After the last seven days: This week (exercise minutes by day in Strain's mint against a dashed even
+pace to 150, lift days as terracotta dots, strength days in the footer) and Next run (up to the
+30-day longest plus 10%, over those runs with the limit dashed). A run 10% past that longest gets a
+yellow note, without a chevron, above its splits.
+
+## Sleep and Recovery pages
+
+Sleep ends with Sleep times, 14 nights: the regularity index and where it sits in your usual, then a
+bar per night from falling asleep to waking, newest at the bottom, over the usual bedtime (dashed)
+and its full-points band; then the day before's time in daylight, as context. Recovery's Last
+night's vitals lists each vital with your range, a small band with the value as a dot (yellow
+outside), wrist temperature as a change from your middle, and "N of M outside".
 
 ## Food
 

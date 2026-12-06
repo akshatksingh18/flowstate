@@ -91,3 +91,26 @@ final class StrainTests: XCTestCase {
         )
     }
 }
+
+/// Strain's quiet level read from each day's middle heart rates equals the median of every minute's intensity.
+final class StrainMiddleTests: XCTestCase {
+    func testMiddleHeartRatesGiveTheSameQuietLevel() throws {
+        let calendar = TestCalendar.utc
+        let today = Day(year: 2026, month: 12, day: 6)
+        var generator = SystemRandomNumberGenerator()
+        let days = (1...30).map { back -> DailyInputs in
+            // Some minutes fall below resting, so the clamp is crossed; the median stays under the cap.
+            let minutes = (0..<(120 + back)).map { HeartRateMinute(minute: 420 + $0, bpm: Double.random(in: 40...150, using: &generator)) }
+            return storedDay(today.adding(days: -back, calendar: calendar), waking: minutes)
+        }
+        let history = ScoreHistory(days, calendar: calendar)
+        let anchors = Strain.Anchors(restingHeartRate: 55, maximumHeartRate: 190, sex: .male)
+        let quiet = try XCTUnwrap(Strain.quietIntensity(today, history: history, anchors: anchors).value)
+        let expected = try XCTUnwrap(Statistics.median(days.compactMap { inputs in
+            Statistics.median(inputs.wakingHeartRate.map { anchors.intensity($0.bpm) })
+        }))
+        XCTAssertLessThan(expected, Strain.quietCap)
+        XCTAssertEqual(quiet, expected, accuracy: 1e-12)
+        XCTAssertNil(history.wakingMiddle(today))
+    }
+}

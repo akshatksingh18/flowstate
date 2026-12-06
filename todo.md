@@ -150,6 +150,13 @@ accepted mockup ideas.
   `flowstate-ipa-79`, shots reviewed at both text sizes.
 - [x] 0.28.x (builds 40 to 43): the cocoa look, Today's score weeks, SF Pro numbers; run 84, 506
   tests, `flowstate-ipa-84`, shots reviewed.
+- [x] 0.29.0 (build 45): sleep regularity and daylight on Sleep, vitals on Recovery and Today, the
+  week's exercise minutes and the next run's limit on Train, a run-jump note ([scores.md](scores.md));
+  run 86, 521 tests, `flowstate-ipa-86`, shots reviewed.
+- [ ] 0.29.1 (build 46): How this works for the Watch parts, a faster Strain rebuild, one-decimal
+  wrist temperature, CI time limits on screenshots.
+- [ ] On the phone: Today's note to allow daylight in Health. With the Watch: regularity, vitals ranges,
+  exercise minutes and daylight against Apple's Health and Vitals apps over two weeks of real nights.
 - [ ] On the phone: a meal reminder's Log it and a typed weight from the lock screen, a session hidden
   and reopened from the tab bar, and Fitness against Health's cardio fitness.
 - [ ] On the phone: a smart scale's weigh-in shows in Weigh-ins with its app, and FlowState's own
@@ -166,33 +173,13 @@ accepted mockup ideas.
 - [ ] On the phone: automatic backup's folder still works after a relaunch and a re-install; the icon's
   long press; each Siri phrase, and the usual meal from the Action button, under free signing.
 - [ ] On the phone: a reminder's notification at 9:00, and its permission question.
-- [x] Workouts in 0.6.0 (Train tab): this week's and earlier workouts with strain, each one's
-  route line, stats, km splits, heart-rate zones and fastest 5 km; bests (5 km, longest run,
-  runs this month) and pace at the same heart rate ([architecture.md](architecture.md#workouts))
-  (commit `d201f7b`, run `46280699963`, 142 tests green, artifact `flowstate-ipa-15`).
 - [ ] With the Watch: a real run's splits, zones and route match Apple's Fitness app.
 - [ ] With the Watch: read `physicalEffort` and flights climbed against the 1.3 awake factor
   ([research/calories.md](research/calories.md)); read and add nothing until compared on real days.
-- [x] Food page in 0.7.0, display only: the day's diary by meal with a day stepper, the goal ring
-  and macros, the weekly calorie bank ([architecture.md](architecture.md#food)) with its row on
-  Today's food card, protein left for dinner and the maintenance estimate (commit `8b195d5`,
-  run `46286076132`, 152 tests green, artifact `flowstate-ipa-16`).
-- [x] Add-food flows and the lift log in 0.8.0, from the flow mockups' defaults
-  ([architecture.md](architecture.md#food), [lifts](architecture.md#lifts)) (commit `9f1b223`,
-  run `46292090375`, 177 tests green, artifact `flowstate-ipa-18`).
 - [ ] On the phone: a barcode scan and lookup, the rest alert with the screen locked, and a
   session saved to Health as a strength workout.
-- [x] Body and Progress in 0.9.0, from the flow mockups' first options
-  ([architecture.md](architecture.md#body)) (commit `3c73a58`, run `46295134200`, 189 tests green,
-  artifact `flowstate-ipa-19`).
 - [ ] On the phone: the camera's outline lines up, the timer, a photo saved without metadata and
   absent from the photo library, a weigh-in and its correction reaching Health.
-- [x] Trends in 0.9.0, the accepted phase 3 page ([design.md](design.md#trends))
-  (commit `6e3331a`, run `46296162786`, 193 tests green, artifact `flowstate-ipa-20`).
-
-- [x] Settings in 0.10.0 ([design.md](design.md#settings)) (commit `91b2ede`, run
-  `46343475193`, 215 tests green). Demo mode pushes it a second after launch, since a push set
-  at launch left the shot on the launch screen; `settings.png` checked in run `46346254700`.
 - [ ] On the phone: export a backup to Files and restore it into the app; the Health switches
   stop and resume writes.
 

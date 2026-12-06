@@ -40,6 +40,12 @@ struct UsualRange: Equatable {
         }
     }
 
+    /// "In your usual", "Above your usual", to lead a range: "In your usual 92–95".
+    static func sentence(_ place: Place) -> String {
+        let text = words(place)
+        return text.prefix(1).uppercased() + text.dropFirst()
+    }
+
     /// Values split where a day is missing, so a chart's line breaks there.
     static func runs(_ values: [DayValue], calendar: Calendar = .current) -> [[DayValue]] {
         var runs: [[DayValue]] = []
