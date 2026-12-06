@@ -77,3 +77,62 @@ final class RecoveryTests: XCTestCase {
         XCTAssertEqual(Recovery.band(z: -0.5), .red)
     }
 }
+
+/// Last night's vitals against your own range.
+final class VitalsTests: XCTestCase {
+    private let calendar = TestCalendar.utc
+    private let today = Day(year: 2026, month: 12, day: 6)
+
+    /// 20 steady nights, then tonight's values.
+    private func history(heart: Double, temperature: Double, breathing: Double = 14.6, oxygen: Double = 96) -> ScoreHistory {
+        var days = (1...20).map { back in
+            storedDay(today.adding(days: -back, calendar: calendar), sleepingHeartRate: back.isMultiple(of: 2) ? 50 : 52,
+                      respiratoryRate: back.isMultiple(of: 2) ? 14.4 : 14.8, wristTemperature: back.isMultiple(of: 2) ? 35.4 : 35.5,
+                      oxygen: back.isMultiple(of: 2) ? 96 : 97)
+        }
+        days.append(storedDay(today, sleepingHeartRate: heart, respiratoryRate: breathing, wristTemperature: temperature, oxygen: oxygen))
+        return ScoreHistory(days, calendar: calendar)
+    }
+
+    func testCountsTwoOutsideTheirRange() throws {
+        let readings = Vitals.read(today, history: history(heart: 58, temperature: 36.05))
+        XCTAssertEqual(readings.map(\.kind), [.sleepingHeartRate, .breathing, .temperature, .oxygen])
+        XCTAssertEqual(Vitals.outside(readings).map(\.kind), [.sleepingHeartRate, .temperature])
+        let heart = try XCTUnwrap(readings.first)
+        XCTAssertEqual(try XCTUnwrap(heart.high), 51 + 2 * 1.4826, accuracy: 0.001)
+        XCTAssertEqual(TodayModel.vitalsNote(today, history: history(heart: 58, temperature: 36.05)).count, 2)
+        XCTAssertEqual(TodayModel.vitalsWords(Vitals.outside(readings)),
+                       "Sleeping heart rate and wrist temperature sat outside your range. Unusual for you, not a diagnosis; an easier day may help.")
+    }
+
+    func testOneOutsideStaysOffToday() {
+        XCTAssertTrue(TodayModel.vitalsNote(today, history: history(heart: 58, temperature: 35.45)).isEmpty)
+    }
+
+    func testTheFloorKeepsASteadyStretchFromFlagging() throws {
+        // The temperature's spread is 0.07 °C; the floor keeps the range at ±0.3.
+        let temperature = try XCTUnwrap(Vitals.read(today, history: history(heart: 51, temperature: 35.7)).first { $0.kind == .temperature })
+        XCTAssertEqual(temperature.side, .inside)
+    }
+
+    func testBloodOxygenNeverCounts() throws {
+        let oxygen = try XCTUnwrap(Vitals.read(today, history: history(heart: 51, temperature: 35.45, oxygen: 90)).last)
+        XCTAssertEqual(oxygen.side, .below)
+        XCTAssertFalse(oxygen.isOut)
+    }
+
+    func testNoRangeBeforeFourteenNights() {
+        let days = (0...10).map { storedDay(today.adding(days: -$0, calendar: calendar), sleepingHeartRate: 70) }
+        let readings = Vitals.read(today, history: ScoreHistory(days, calendar: calendar))
+        XCTAssertNil(readings.first?.low)
+        XCTAssertTrue(Vitals.outside(readings).isEmpty)
+    }
+
+    func testRecoveryRowsReadTemperatureAsAChange() {
+        let reading = Vitals.Reading(kind: .temperature, value: 36.05, low: 35.15, high: 35.75, center: 35.45)
+        let row = RecoveryModel.row(reading)
+        XCTAssertEqual(row.value, "+0.6")
+        XCTAssertEqual(row.sub, "Your range \u{2212}0.3 to +0.3")
+        XCTAssertEqual(row.range?.isOut, true)
+    }
+}

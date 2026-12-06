@@ -16,10 +16,13 @@ struct SleepModel: Equatable {
         let isAwake: Bool
     }
 
+    /// One night's main sleep on the page's sleep-times chart.
     struct Bedtime: Equatable {
         let day: Day
         /// Minutes after noon the sleep began.
         let onset: Double
+        /// Minutes after noon it ended: the onset plus its length, so past midnight stays above it.
+        let wake: Double
         let isLast: Bool
     }
 
@@ -42,6 +45,13 @@ struct SleepModel: Equatable {
     let bedtimes: [Bedtime]
     /// Minutes after noon, the median of the earlier nights; nil until there are enough.
     let usualBedtime: Double?
+    /// The Sleep Regularity Index over the 14 nights ending `day`; nil until 7 pairs of nights.
+    let regularity: Double?
+    /// Where the index usually sits, from the 60 days before `day`.
+    let regularityUsual: UsualRange?
+    /// Minutes in daylight the day before the night, and their usual range; nil without a reading.
+    var daylight: Double? = nil
+    var daylightUsual: UsualRange? = nil
 
     static func make(
         history inputs: [DailyInputs], profile: Profile, day: Day, isToday: Bool = true, target: TimeInterval,
@@ -76,9 +86,17 @@ struct SleepModel: Equatable {
         let bedtimes = (0..<bedtimeNights).reversed().compactMap { offset -> Bedtime? in
             let earlier = day.adding(days: -offset, calendar: calendar)
             return history[earlier]?.sleep.map {
-                Bedtime(day: earlier, onset: SleepScore.onsetMinutes($0.start, calendar: calendar), isLast: offset == 0)
+                let onset = SleepScore.onsetMinutes($0.start, calendar: calendar)
+                return Bedtime(day: earlier, onset: onset, wake: onset + $0.end.timeIntervalSince($0.start) / 60, isLast: offset == 0)
             }
         }
+        let before = day.adding(days: -1, calendar: calendar)
+        let daylight = (1...UsualRange.days).reversed().compactMap { offset -> DayValue? in
+            let earlier = before.adding(days: -offset, calendar: calendar)
+            return history[earlier]?.daylightMinutes.map { DayValue(day: earlier, value: $0) }
+        }
+        let regularities = SleepRegularity.recent(day, count: UsualRange.days + 1, history: history)
+            .map { DayValue(day: $0.day, value: $0.value) }
 
         return SleepModel(
             day: day,
@@ -92,7 +110,11 @@ struct SleepModel: Equatable {
             need: SleepScore.need(tomorrow, history: history, profile: profile, target: target),
             needRange: SleepScore.needRange(age: profile.age(on: tomorrow)),
             bedtimes: bedtimes,
-            usualBedtime: usual
+            usualBedtime: usual,
+            regularity: regularities.last { $0.day == day }?.value,
+            regularityUsual: UsualRange.make(regularities, before: day, calendar: calendar),
+            daylight: history[before]?.daylightMinutes,
+            daylightUsual: UsualRange.make(daylight, before: before, calendar: calendar)
         )
     }
 

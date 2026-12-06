@@ -82,3 +82,63 @@ final class SleepScoreTests: XCTestCase {
         XCTAssertEqual(SleepModel.needWhy(SleepScore.Need(target: 8 * 3_600, debt: 0, naps: 0, need: 8 * 3_600)), "")
     }
 }
+
+/// The Sleep Regularity Index from the stored nights.
+final class SleepRegularityTests: XCTestCase {
+    private let calendar = TestCalendar.utc
+    private let today = Day(year: 2026, month: 12, day: 6)
+
+    /// `count` nights ending today; `start(back)` is the hour after midnight sleep begins (negative: before).
+    private func history(_ count: Int, hours: Double = 8, start: (Int) -> Double) -> ScoreHistory {
+        let days = (0..<count).map { back -> DailyInputs in
+            let day = today.adding(days: -back, calendar: calendar)
+            let begin = day.start(calendar: calendar).addingTimeInterval(start(back) * 3_600)
+            return storedDay(day, sleep: night(start: begin, asleepHours: hours))
+        }
+        return ScoreHistory(days, calendar: calendar)
+    }
+
+    func testTheSameHoursEveryNightScoreAHundred() throws {
+        let value = try XCTUnwrap(SleepRegularity.index(today, history: history(14) { _ in -1 }))
+        XCTAssertEqual(value, 100, accuracy: 0.001)
+    }
+
+    func testNightsFourHoursApartScoreAThird() throws {
+        // 23:00–07:00, then 03:00–11:00: each pair differs for 4 h at each end, 480 of 1,440 minutes.
+        let value = try XCTUnwrap(SleepRegularity.index(today, history: history(14) { $0.isMultiple(of: 2) ? -1 : 3 }))
+        XCTAssertEqual(value, 200.0 * 960 / 1_440 - 100, accuracy: 0.001)
+    }
+
+    func testWaitsForSevenPairs() {
+        XCTAssertNil(SleepRegularity.index(today, history: history(7) { _ in -1 }))
+        XCTAssertNotNil(SleepRegularity.index(today, history: history(8) { _ in -1 }))
+    }
+
+    func testAwakeStagesCountAsAwake() {
+        let start = today.start(calendar: calendar)
+        var awake = night(start: start, asleepHours: 2, awakeMinutes: 60)
+        awake.phases = [
+            .init(start: start, end: start.addingTimeInterval(3_600), stage: .core),
+            .init(start: start.addingTimeInterval(3_600), end: start.addingTimeInterval(7_200), stage: .awake),
+            .init(start: start.addingTimeInterval(7_200), end: start.addingTimeInterval(10_800), stage: .deep),
+        ]
+        let minutes = SleepRegularity.minutes(awake, from: start.addingTimeInterval(-12 * 3_600))
+        XCTAssertEqual(minutes.filter { $0 }.count, 120)
+        XCTAssertTrue(minutes[12 * 60])
+        XCTAssertFalse(minutes[13 * 60 + 30])
+    }
+
+    func testTheSleepPageShowsTheIndexAndYesterdaysDaylight() {
+        var days = (0..<20).map { back -> DailyInputs in
+            let day = today.adding(days: -back, calendar: calendar)
+            return storedDay(day, sleep: night(start: day.start(calendar: calendar).addingTimeInterval(-3_600), asleepHours: 8),
+                             daylight: Double(30 + back))
+        }
+        days[0] = storedDay(today, sleep: days[0].sleep, daylight: 5)
+        let model = SleepModel.make(history: days, profile: Profile(), day: today, target: 8 * 3_600, calendar: calendar)
+        XCTAssertEqual(model.regularity ?? 0, 100, accuracy: 0.001)
+        XCTAssertEqual(model.daylight, 31, "the day before the night, not the morning after")
+        XCTAssertNotNil(model.daylightUsual)
+        XCTAssertEqual(model.bedtimes.last?.wake ?? 0, (model.bedtimes.last?.onset ?? 0) + 480, accuracy: 0.01)
+    }
+}

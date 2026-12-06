@@ -23,9 +23,10 @@ enum Format {
         return minutes >= 60 ? sign + hoursMinutes(Double(minutes) * 60) : "\(sign)\(minutes)m"
     }
 
-    /// Grouped, with `digits` decimals: "2,300", "11.6".
+    /// Grouped, with `digits` decimals: "2,300", "11.6"; a value that rounds to zero reads "0", never "-0".
     static func number(_ value: Double, digits: Int = 0, locale: Locale = .current) -> String {
-        value.formatted(.number.precision(.fractionLength(digits)).locale(locale))
+        let shown = (abs(value) * pow(10, Double(digits))).rounded() == 0 ? 0 : value
+        return shown.formatted(.number.precision(.fractionLength(digits)).locale(locale))
     }
 
     /// A signed number with the true minus sign: "+0.3", "−2", and "0" when it rounds to zero.

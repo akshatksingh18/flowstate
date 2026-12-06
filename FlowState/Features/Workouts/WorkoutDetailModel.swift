@@ -28,10 +28,17 @@ struct WorkoutDetailModel: Equatable {
     let route: [RoutePoint]
     /// The fastest 5 km inside this workout.
     let bestFiveKm: Double?
+    /// A run well past your recent longest: what happened and what to do next; nil otherwise.
+    var jump: Note? = nil
+
+    struct Note: Equatable {
+        let title: String
+        let sub: String
+    }
 
     static func make(
         record: WorkoutRecord, day: Day, today: Day, detail: WorkoutDetail, anchors: Strain.Anchors?,
-        units: Units = Units(), calendar: Calendar = .current
+        units: Units = Units(), runs: [(day: Day, record: WorkoutRecord)] = [], calendar: Calendar = .current
     ) -> WorkoutDetailModel {
         let when = day == today ? "today" : Format.shortDate(day, calendar: calendar)
         let seconds = record.end.timeIntervalSince(record.start)
@@ -57,7 +64,12 @@ struct WorkoutDetailModel: Equatable {
             zones: Self.zones(zones),
             how: zones.reduce(0, +) > 0 ? HowItWorks.workout(zones: anchors.map(zoneRanges) ?? [], anchors: anchors) : nil,
             route: detail.route,
-            bestFiveKm: WorkoutProgress.bestEffort(detail.distance, metres: WorkoutsModel.effortMetres)
+            bestFiveKm: WorkoutProgress.bestEffort(detail.distance, metres: WorkoutsModel.effortMetres),
+            jump: RunJump.jump(record, runs: runs).map { jump in
+                let longest = "\(units.distanceText(jump.longest.metres, digits: 1)) \(units.distanceName)"
+                return Note(title: "\(Format.number(jump.share * 100))% past your longest run in \(RunJump.days) days",
+                            sub: "Your longest was \(longest) on \(Format.shortDate(jump.longest.day, calendar: calendar)). Jumps of 10–30% came with 1.64 times the injury rate in 5,205 runners. Keep the next few runs nearer \(longest).")
+            }
         )
     }
 

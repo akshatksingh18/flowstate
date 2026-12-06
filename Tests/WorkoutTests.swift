@@ -214,3 +214,57 @@ final class WorkoutTests: XCTestCase {
         XCTAssertNil(HowItWorks.workout(zones: ranges, anchors: nil))
     }
 }
+
+/// The week against WHO's advice, and how far a run goes past your recent longest.
+final class TrainingLoadTests: XCTestCase {
+    private let calendar = TestCalendar.utc
+    /// A Wednesday; the week starts Monday, Nov 30.
+    private let today = Day(year: 2026, month: 12, day: 2)
+
+    private func run(_ day: Day, km: Double) -> WorkoutRecord {
+        let start = day.start(calendar: calendar).addingTimeInterval(8 * 3_600)
+        return WorkoutRecord(activity: WorkoutRecord.running, start: start, end: start.addingTimeInterval(3_600), activeEnergy: nil,
+                             fromWatch: true, distance: km * 1_000)
+    }
+
+    func testTheWeekCountsMinutesAndStrengthDaysUpToToday() throws {
+        let monday = today.adding(days: -2, calendar: calendar), tuesday = today.adding(days: -1, calendar: calendar)
+        let lift = WorkoutRecord(activity: 50, start: tuesday.start(calendar: calendar), end: tuesday.start(calendar: calendar).addingTimeInterval(3_600),
+                                 activeEnergy: nil, fromWatch: true)
+        let history = [
+            storedDay(monday, exerciseMinutes: 30), storedDay(tuesday, workouts: [lift], exerciseMinutes: 20),
+            storedDay(today), storedDay(today.adding(days: 1, calendar: calendar), exerciseMinutes: 90),
+        ]
+        let week = try XCTUnwrap(ActivityWeek.make(history: history, liftDays: [monday], today: today, weekday: 2, calendar: calendar))
+        XCTAssertEqual(week.days.map(\.minutes), [30, 20, nil, nil, nil, nil, nil])
+        XCTAssertEqual(week.total, 50)
+        XCTAssertEqual(week.strengthDays, 2)
+        XCTAssertFalse(week.isMet)
+        XCTAssertNil(ActivityWeek.make(history: [storedDay(today)], liftDays: [], today: today, weekday: 2, calendar: calendar))
+    }
+
+    func testTheLimitIsTheLongestOfThirtyDaysPlusTen() throws {
+        let runs = [(Day(year: 2026, month: 10, day: 20), 15.0), (Day(year: 2026, month: 11, day: 15), 10.0), (Day(year: 2026, month: 11, day: 20), 6.0)]
+            .map { (day: $0.0, record: run($0.0, km: $0.1)) }
+        let longest = try XCTUnwrap(RunJump.longest(runs, before: today.start(calendar: calendar)))
+        XCTAssertEqual(longest.metres, 10_000)
+        XCTAssertEqual(longest.day, Day(year: 2026, month: 11, day: 15))
+        XCTAssertEqual(longest.limit, 11_000, accuracy: 0.001)
+
+        let jump = try XCTUnwrap(RunJump.jump(run(today, km: 12.4), runs: runs))
+        XCTAssertEqual(jump.share, 0.24, accuracy: 0.0001)
+        XCTAssertNil(RunJump.jump(run(today, km: 10.5), runs: runs))
+        XCTAssertNil(RunJump.jump(run(today, km: 12), runs: []))
+    }
+
+    func testARunsPageNotesAJump() {
+        let earlier = Day(year: 2026, month: 11, day: 15)
+        let runs = [(day: earlier, record: run(earlier, km: 10))]
+        let model = WorkoutDetailModel.make(record: run(today, km: 12.4), day: today, today: today, detail: WorkoutDetail(), anchors: nil,
+                                            runs: runs, calendar: calendar)
+        XCTAssertEqual(model.jump?.title, "24% past your longest run in 30 days")
+        let calm = WorkoutDetailModel.make(record: run(today, km: 10.4), day: today, today: today, detail: WorkoutDetail(), anchors: nil,
+                                           runs: runs, calendar: calendar)
+        XCTAssertNil(calm.jump)
+    }
+}

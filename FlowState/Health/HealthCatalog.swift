@@ -10,7 +10,7 @@ enum HealthCatalog {
         .heartRate, .heartRateVariabilitySDNN, .restingHeartRate, .respiratoryRate,
         .appleSleepingWristTemperature, .oxygenSaturation, .vo2Max, .heartRateRecoveryOneMinute,
         .stepCount, .distanceWalkingRunning, .activeEnergyBurned, .basalEnergyBurned, .appleExerciseTime,
-        .bodyMass, .height, .dietaryEnergyConsumed, .dietaryProtein, .dietaryCarbohydrates, .dietaryFatTotal, .dietaryFiber,
+        .timeInDaylight, .bodyMass, .height, .dietaryEnergyConsumed, .dietaryProtein, .dietaryCarbohydrates, .dietaryFatTotal, .dietaryFiber,
     ]
 
     static let quantityWrites: [HKQuantityTypeIdentifier] = [
@@ -53,6 +53,7 @@ enum HealthCatalog {
         (HKQuantityType(.activeEnergyBurned), .hourly),
         (HKQuantityType(.basalEnergyBurned), .hourly),
         (HKQuantityType(.appleExerciseTime), .hourly),
+        (HKQuantityType(.timeInDaylight), .hourly),
     ]
 
     static func isWatch(_ sample: HKSample) -> Bool {

@@ -21,6 +21,8 @@ final class HealthProbe {
     private(set) var authorization = "Not requested yet"
     /// Whether Health has never been asked, so Today offers to connect it.
     private(set) var isUnasked = false
+    /// Whether Health was asked before but a type added since (daylight) hasn't been, so Today offers it.
+    private(set) var hasNewTypes = false
     private(set) var rows: [Row] = []
     private(set) var writeResult = "Not tried yet"
     private(set) var backgroundWakes = 0
@@ -59,6 +61,13 @@ final class HealthProbe {
         isUnasked = Self.isUnasked(HealthCatalog.shareTypes.map { store.authorizationStatus(for: $0) })
         // Health keeps the answers between launches, so they are read again, not remembered.
         authorization = Self.accessText(HealthCatalog.shareTypes.map { (Self.name(of: $0), store.authorizationStatus(for: $0)) })
+        do {
+            let status = try await store.statusForAuthorizationRequest(toShare: HealthCatalog.shareTypes, read: HealthCatalog.readTypes)
+            hasNewTypes = !isUnasked && status == .shouldRequest
+        } catch {
+            hasNewTypes = false
+            authorization = "Checking Health access failed: \(error.localizedDescription)"
+        }
         let bpm = HKUnit.count().unitDivided(by: .minute())
         rows = [
             await latest(.heartRate, title: "Heart rate", unit: bpm, format: "%.0f bpm"),

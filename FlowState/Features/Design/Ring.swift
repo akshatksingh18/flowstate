@@ -109,3 +109,23 @@ struct ShareBar: View {
         .accessibilityHidden(true)
     }
 }
+
+/// Your range as a soft band with the value as a dot, yellow outside it; the row says the numbers.
+struct RangeBar: View {
+    let mark: RangeMark
+    var width: CGFloat = 64
+
+    var body: some View {
+        // The range takes the middle half, so a value well outside still shows.
+        let span = max(mark.high - mark.low, .ulpOfOne)
+        let low = mark.low - span / 2, high = mark.high + span / 2
+        func x(_ value: Double) -> CGFloat { width * CGFloat(min(1, max(0, (value - low) / (high - low)))) }
+        return ZStack(alignment: .leading) {
+            Capsule().fill(Theme.track).frame(width: width, height: 6)
+            Capsule().fill(Theme.text.opacity(0.22)).frame(width: x(mark.high) - x(mark.low), height: 6).offset(x: x(mark.low))
+            Circle().fill(mark.isOut ? Theme.yellow : Theme.text).frame(width: 9, height: 9).offset(x: x(mark.value) - 4.5)
+        }
+        .frame(width: width, height: 10, alignment: .leading)
+        .accessibilityHidden(true)
+    }
+}

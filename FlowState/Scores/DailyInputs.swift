@@ -77,6 +77,8 @@ struct RawDay: Equatable {
     /// kcal
     var basalEnergy: Double?
     var exerciseMinutes: Double?
+    /// minutes in daylight, from the Watch's light sensor
+    var daylightMinutes: Double?
     var workouts: [WorkoutRecord] = []
 }
 
@@ -112,6 +114,8 @@ struct DailyInputs: Equatable, Codable {
     /// The calendar day's heart rate outside every sleep session, per minute (Strain's input).
     let wakingHeartRate: [HeartRateMinute]
     let workouts: [WorkoutRecord]
+    /// Minutes in daylight over the calendar day; nil on days stored before it was read.
+    var daylightMinutes: Double? = nil
 
     var hasData: Bool {
         sleep != nil || heartRateSampleCount > 0 || steps != nil || activeEnergy != nil || !workouts.isEmpty
@@ -166,6 +170,7 @@ extension DailyInputs {
         activeEnergy = raw.activeEnergy
         basalEnergy = raw.basalEnergy
         exerciseMinutes = raw.exerciseMinutes
+        daylightMinutes = raw.daylightMinutes
         workouts = raw.workouts.filter { dayInterval.contains($0.start) }.sorted { $0.start < $1.start }
     }
 }

@@ -6,6 +6,16 @@ struct Reading: Equatable {
     let sub: String?
     let value: String
     let unit: String
+    /// Where the value sits in your range, for a small bar; nil without one.
+    var range: RangeMark? = nil
+}
+
+/// A value against its range, in one unit.
+struct RangeMark: Equatable {
+    let low: Double
+    let high: Double
+    let value: Double
+    let isOut: Bool
 }
 
 /// A value on a day, for the charts.
@@ -37,7 +47,11 @@ struct RecoveryModel: Equatable {
     let headline: String
     let explanation: String
     let drivers: [Driver]
+    /// The night's vitals against your range.
     let lastNight: [Reading]
+    /// Vitals that count and sit outside their range, and how many had a range.
+    let outside: Int
+    let ranged: Int
     /// ms each night, oldest first.
     let hrv: [DayValue]
     /// ms, the geometric mean of each night and the six before it.
@@ -96,9 +110,11 @@ struct RecoveryModel: Equatable {
             explanation = isToday ? reason.text + "." : pastReason(reason)
         }
 
+        let vitals = Vitals.read(day, history: history)
         return RecoveryModel(
             day: day, outcome: outcome, summary: summary, headline: headline, explanation: explanation,
-            drivers: drivers, lastNight: lastNight(history[day]),
+            drivers: drivers, lastNight: vitals.map(row), outside: Vitals.outside(vitals).count,
+            ranged: vitals.filter { $0.kind.counts && $0.side != nil }.count,
             hrv: hrv, hrvMean: hrvMean, hrvUsual: usual, scores: scores
         )
     }
@@ -156,24 +172,29 @@ struct RecoveryModel: Equatable {
         )
     }
 
-    static func lastNight(_ inputs: DailyInputs?) -> [Reading] {
-        guard let inputs else { return [] }
-        var rows: [Reading] = []
-        if let rmssd = inputs.overnightRMSSD {
-            rows.append(Reading(label: "HRV", sub: "From \(inputs.rmssdSeriesCount) heartbeat series", value: Format.number(rmssd), unit: "ms"))
+    /// A vital as a row: its value (wrist temperature as a change from your middle), and your range.
+    static func row(_ vital: Vitals.Reading) -> Reading {
+        let (digits, unit): (Int, String) = switch vital.kind {
+        case .sleepingHeartRate: (0, "bpm")
+        case .hrv: (0, "ms")
+        case .breathing: (1, "/min")
+        case .temperature: (1, "°C")
+        case .oxygen: (0, "%")
         }
-        if let value = inputs.sleepingHeartRate {
-            rows.append(Reading(label: "Sleeping heart rate", sub: nil, value: Format.number(value), unit: "bpm"))
+        let context = vital.kind.counts ? "" : " · context only, read to ±4%"
+        guard let low = vital.low, let high = vital.high, let center = vital.center else {
+            let value = vital.kind == .temperature ? Format.number(vital.value, digits: 2) : Format.number(vital.value, digits: digits)
+            let sub = vital.kind.counts ? "Your range shows after \(Vitals.minimumNights) nights" : "Context only, read to ±4%"
+            return Reading(label: vital.kind.rawValue, sub: sub, value: value, unit: unit)
         }
-        if let sleep = inputs.sleep {
-            rows.append(Reading(label: "Asleep", sub: nil, value: Format.hoursMinutes(sleep.asleepSeconds), unit: ""))
+        let mark = RangeMark(low: low, high: high, value: vital.value, isOut: vital.isOut)
+        if vital.kind == .temperature {
+            let from = Format.signed(low - center, digits: 1), to = Format.signed(high - center, digits: 1)
+            return Reading(label: vital.kind.rawValue, sub: "Your range \(from) to \(to)", value: Format.signed(vital.value - center, digits: 1),
+                           unit: unit, range: mark)
         }
-        if let value = inputs.respiratoryRate {
-            rows.append(Reading(label: "Breathing rate", sub: nil, value: Format.number(value, digits: 1), unit: "/min"))
-        }
-        if let value = inputs.wristTemperature {
-            rows.append(Reading(label: "Wrist temperature", sub: nil, value: Format.number(value, digits: 2), unit: "°C"))
-        }
-        return rows
+        return Reading(label: vital.kind.rawValue,
+                       sub: "Your range \(Format.number(low, digits: digits))–\(Format.number(high, digits: digits))" + context,
+                       value: Format.number(vital.value, digits: digits), unit: unit, range: mark)
     }
 }

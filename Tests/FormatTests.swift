@@ -26,6 +26,9 @@ final class FormatTests: XCTestCase {
         XCTAssertEqual(Format.signed(-2, locale: posix), "\u{2212}2")
         XCTAssertEqual(Format.signed(0.3, digits: 1, locale: posix), "+0.3")
         XCTAssertEqual(Format.signed(-0.04, digits: 1, locale: posix), "0.0")
+        XCTAssertEqual(Format.number(-0.04, digits: 1, locale: posix), "0.0")
+        XCTAssertEqual(Format.number(-0.4, locale: posix), "0")
+        XCTAssertEqual(Format.number(-0.6, locale: posix), "-1")
     }
 
     func testClocks() {

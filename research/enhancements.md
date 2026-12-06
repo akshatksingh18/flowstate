@@ -22,7 +22,8 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 | 23 | Week plan, runs sent to the Watch | one answer to "what today?" | L | partly Watch |
 | 26 | Keep-it-off mode | the months after a cut | S–M | after a cut |
 
-Recommended next: 8 and 9 once the Watch is back; 26 after a cut. Items 4 and 5 (drop sets, supersets, small-lift
+Recommended next: 8 and 9 once the Watch is back; 26 after a cut. 8, 9, 10, 11 and 14 are mocked up as options in
+[mockups/watch.html](../mockups/watch.html), waiting on Akshat's picks. Items 4 and 5 (drop sets, supersets, small-lift
 rest; a meal to fill in, USDA foods, label scan), 7, 13, 22 and 24 (Fitness page, weekly review and rest
 mode, short session, reminders that log), 25 (smart scale weights; a day's first reading counts)
 and 27–31 (goal check-in, swap and notes, waist to height, a gentle way back, Face ID lock and CSV

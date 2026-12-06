@@ -39,8 +39,16 @@ struct RecoveryView: View {
                           RowItem(driver.label, sub: driver.sub, unit: driver.change,
                                   viz: AnyView(ShareBar(share: driver.share, color: driver.share >= 0 ? Theme.green : Theme.red)))
                       })
-        } else if !model.lastNight.isEmpty {
-            RowsPanel(day == Day(.now) ? "Last night" : "That night", items: model.lastNight.map { RowItem($0.label, sub: $0.sub, value: $0.value, unit: $0.unit.isEmpty ? nil : $0.unit) })
+        }
+        if !model.lastNight.isEmpty {
+            RowsPanel(day == Day(.now) ? "Last night's vitals" : "That night's vitals",
+                      trailing: model.ranged > 0 ? "\(model.outside) of \(model.ranged) outside" : nil,
+                      footer: model.ranged > 0 ? "Outside means unusual for you, not ill. Your range holds about 19 nights in 20." : nil,
+                      items: model.lastNight.map { reading in
+                          RowItem(reading.label, sub: reading.sub, value: reading.value, unit: reading.unit.isEmpty ? nil : reading.unit,
+                                  color: reading.range?.isOut == true ? Theme.yellow : nil,
+                                  viz: reading.range.map { AnyView(RangeBar(mark: $0)) })
+                      })
         }
 
         if model.hrv.count >= 2 {

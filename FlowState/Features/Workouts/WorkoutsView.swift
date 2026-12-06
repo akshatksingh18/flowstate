@@ -30,8 +30,10 @@ struct WorkoutsView: View {
         }
         .task(id: Reload(revision: sync.revision, writes: data.revision, weekday: data.preferences.weekday, units: units)) {
             treadmill = data.treadmillSessions()
-            let model = WorkoutsModel.make(history: sync.history, profile: sync.profile, today: Day(.now),
-                                           weekday: data.preferences.weekday, units: units, treadmill: treadmill)
+            let liftDays = Set(data.lifts().finished.map { Day($0.startedAt) })
+            let model = WorkoutsModel.make(history: sync.history, profile: sync.profile, today: Day(DemoMode.now),
+                                           weekday: data.preferences.weekday, units: units, treadmill: treadmill,
+                                           liftDays: liftDays, now: DemoMode.now)
             self.model = model
             do {
                 let series = try await DemoMode.isOn ? model.effortRuns.map { ($0, DemoData.detail($0).distance) }
@@ -60,6 +62,8 @@ struct WorkoutsView: View {
             }
         }
         if let recent = model.recent { recentPanel(recent) }
+        if let activity = model.activity { ActivityWeekPanel(week: activity) }
+        if let longest = model.longestRun { RunLimitPanel(longest: longest, runs: model.recentRuns, units: units) }
         ForEach(model.weeks, id: \.title) { week in list(week) }
         fitnessRow
         bests(model)

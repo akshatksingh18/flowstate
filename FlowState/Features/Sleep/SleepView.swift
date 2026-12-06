@@ -1,7 +1,7 @@
 import Charts
 import SwiftUI
 
-/// Sleep: the score and its parts, stages, tonight's need and recent bedtimes.
+/// Sleep: the score and its parts, stages, tonight's need, and recent sleep times with their regularity.
 struct SleepView: View {
     let sync: HealthSync
     let data: ScreenData
@@ -61,8 +61,15 @@ struct SleepView: View {
         if day == Day(.now) { needPanel(model) }
 
         if model.bedtimes.count >= 2 {
-            Panel("Bedtimes, \(SleepModel.bedtimeNights) nights", footer: bedtimeFooter(model)) { bedtimeChart(model) }
+            Panel("Sleep times, \(SleepModel.bedtimeNights) nights", footer: bedtimeFooter(model)) {
+                VStack(alignment: .leading, spacing: 14) {
+                    regularity(model)
+                    bedtimeChart(model)
+                }
+            }
         }
+
+        if let daylight = model.daylight { daylightPanel(daylight, usual: model.daylightUsual) }
 
         HowLink(how: .sleep(range: model.needRange))
     }
@@ -90,16 +97,47 @@ struct SleepView: View {
     }
 
     private func bedtimeFooter(_ model: SleepModel) -> String {
+        let regular = "Regularity: how often you're asleep or awake at the same clock time on days in a row; 100 is the same every day. It isn't part of the score."
         guard let usual = model.usualBedtime else {
-            return "Regular bedtimes count after \(SleepScore.minimumConsistencyNights) nights."
+            return "Regular bedtimes count after \(SleepScore.minimumConsistencyNights) nights. " + regular
         }
-        return "Dashed: your usual bedtime, \(Format.clock(minutesAfterNoon: usual)). Shaded: full points. Large dot: \(day == Day(.now) ? "last night" : "this night")."
+        return "Dashed: your usual bedtime, \(Format.clock(minutesAfterNoon: usual)); shaded: full points. " + regular
+    }
+
+    /// The day's daylight before the night, as context: it isn't scored.
+    private func daylightPanel(_ minutes: Double, usual: UsualRange?) -> some View {
+        let sub = usual.map { "Your usual \(Format.number($0.low))–\(Format.number($0.high)) min, \(UsualRange.words($0.place(minutes)))" }
+        return RowsPanel("The day before", footer: "Brighter days and darker nights went with longer life in 88,905 people; the study observed, it didn't test.",
+                         items: [RowItem("Time in daylight", sub: sub, value: Format.number(minutes), unit: "min")])
+    }
+
+    /// The Sleep Regularity Index and where it sits in your usual, or how long until it shows.
+    @ViewBuilder
+    private func regularity(_ model: SleepModel) -> some View {
+        if let value = model.regularity {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Regularity").font(Theme.font(13)).foregroundStyle(Theme.text2)
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(Format.number(value)).font(Theme.number(30, weight: .medium))
+                    Text("of 100").font(Theme.font(13)).foregroundStyle(Theme.text2)
+                }
+                if let usual = model.regularityUsual {
+                    Text("Your usual \(Format.number(usual.low))–\(Format.number(usual.high)), \(UsualRange.words(usual.place(value)))")
+                        .font(Theme.font(13)).foregroundStyle(Theme.text2)
+                }
+            }
+            .accessibilityElement(children: .combine)
+        } else {
+            Text("Regularity shows after \(SleepRegularity.minimumPairs) pairs of nights in a row.")
+                .font(Theme.font(13)).foregroundStyle(Theme.text2)
+        }
     }
 
     private func bedtimeChart(_ model: SleepModel) -> some View {
-        let onsets = model.bedtimes.map(\.onset) + (model.usualBedtime.map { [$0] } ?? [])
-        let low = ((onsets.min() ?? 600) - 30)
-        let high = ((onsets.max() ?? 720) + 30)
+        let edges = model.bedtimes.flatMap { [$0.onset, $0.wake] } + (model.usualBedtime.map { [$0] } ?? [])
+        let low = ((edges.min() ?? 600) - 30)
+        let high = ((edges.max() ?? 1_200) + 30)
+        let hourStep = high - low > 600 ? 180 : 120
         return Chart {
             if let usual = model.usualBedtime {
                 RectangleMark(xStart: .value("From", usual - SleepModel.fullPointsWindow), xEnd: .value("To", usual + SleepModel.fullPointsWindow))
@@ -108,18 +146,17 @@ struct SleepView: View {
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
                     .foregroundStyle(Theme.text2)
             }
-            ForEach(model.bedtimes.indices, id: \.self) { index in
-                let bedtime = model.bedtimes[index]
-                PointMark(x: .value("Bedtime", bedtime.onset), y: .value("Row", index % 4))
-                    .symbolSize(bedtime.isLast ? 90 : 40)
-                    .foregroundStyle(bedtime.isLast ? Theme.sleep : Theme.text2.opacity(0.55))
+            ForEach(model.bedtimes, id: \.day) { night in
+                BarMark(xStart: .value("Asleep", night.onset), xEnd: .value("Awake", night.wake),
+                        y: .value("Night", night.day.key), height: .fixed(7))
+                    .clipShape(Capsule())
+                    .foregroundStyle(night.isLast ? Theme.sleep : Theme.sleep.opacity(0.5))
             }
         }
         .chartXScale(domain: low...high)
-        .chartYScale(domain: -1...4)
         .chartYAxis(.hidden)
         .chartXAxis {
-            AxisMarks(values: Array(stride(from: (Int(low) / 60 + 1) * 60, through: Int(high), by: 60))) { value in
+            AxisMarks(values: Array(stride(from: (Int(low) / hourStep + 1) * hourStep, through: Int(high), by: hourStep))) { value in
                 AxisGridLine().foregroundStyle(Theme.line)
                 AxisValueLabel {
                     if let minutes = value.as(Int.self) {
@@ -128,9 +165,9 @@ struct SleepView: View {
                 }
             }
         }
-        .frame(height: 80)
+        .frame(height: CGFloat(max(model.bedtimes.count, 4)) * 11 + 24)
         .dynamicTypeSize(...TextSize.largestInCharts)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Bedtimes of recent nights")
+        .accessibilityLabel("Sleep times of the last \(model.bedtimes.count) nights")
     }
 }

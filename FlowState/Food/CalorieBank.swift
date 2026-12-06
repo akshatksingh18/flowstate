@@ -22,10 +22,6 @@ struct CalorieBank: Equatable {
         let maintenance: Double?
     }
 
-    /// kcal per kg of body weight change, the 3,500 kcal per lb rule: rough, and it overstates the
-    /// deficit a lean person needs (Hall 2008), so the kg it gives is labelled as an estimate.
-    static let kilocaloriesPerKilogram = 7_700.0
-
     let weekStart: Day
     /// The week's days up to today, each with a goal in force.
     let days: [DayLine]
@@ -45,7 +41,9 @@ struct CalorieBank: Equatable {
 
     var finished: [DayLine] { days.filter { !$0.isToday && $0.eaten != nil } }
     var today: DayLine? { days.first(where: \.isToday) }
-    var gapKilograms: Double? { maintenanceGap.map { $0 / Self.kilocaloriesPerKilogram } }
+    /// The gap as kg, by the 3,500 kcal per lb rule: rough, and it overstates the deficit a lean
+    /// person needs (Hall 2008), so the kg it gives is labelled as an estimate.
+    var gapKilograms: Double? { maintenanceGap.map { $0 / BodyProgress.kcalPerKilogram } }
 
     /// nil without a goal today.
     static func make(

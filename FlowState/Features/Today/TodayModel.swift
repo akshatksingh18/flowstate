@@ -65,6 +65,8 @@ struct TodayModel: Equatable {
     let foodHeadline: FoodHeadline?
     /// The week's line; nil on a past day.
     let week: String?
+    /// Last night's vitals outside your range, when there are enough to say so; empty otherwise and on a past day.
+    var vitals: [Vitals.Reading] = []
 
     static func make(
         history inputs: [DailyInputs], profile: Profile, day: Day, now: Date, sleepTarget: TimeInterval,
@@ -121,8 +123,22 @@ struct TodayModel: Equatable {
             food: food,
             foodHeadline: headline,
             week: isToday ? WeekLine.text(history: inputs, foodDays: foodDays, finishedLifts: finished, splitCount: splits.count,
-                                          now: now, weekday: weekday, calendar: calendar) : nil
+                                          now: now, weekday: weekday, calendar: calendar) : nil,
+            vitals: isToday ? vitalsNote(day, history: history) : []
         )
+    }
+
+    /// The vitals outside your range last night, when at least `Vitals.todayCount` are.
+    static func vitalsNote(_ day: Day, history: ScoreHistory) -> [Vitals.Reading] {
+        let outside = Vitals.outside(Vitals.read(day, history: history))
+        return outside.count >= Vitals.todayCount ? outside : []
+    }
+
+    /// "Sleeping heart rate and wrist temperature are outside your range."
+    static func vitalsWords(_ readings: [Vitals.Reading]) -> String {
+        let names = readings.map { $0.kind == .hrv ? "HRV" : $0.kind.rawValue.lowercased() }
+        let list = names.count > 1 ? names.dropLast().joined(separator: ", ") + " and " + (names.last ?? "") : names.joined()
+        return list.prefix(1).uppercased() + list.dropFirst() + " sat outside your range. Unusual for you, not a diagnosis; an easier day may help."
     }
 
     /// The scores still filling their history, with how far each has come.

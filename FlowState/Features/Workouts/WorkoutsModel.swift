@@ -60,10 +60,17 @@ struct WorkoutsModel: Equatable {
     let paceTrend: PaceTrend?
     /// Runs long enough for a 5 km best effort, newest first.
     let effortRuns: [WorkoutRecord]
+    /// This week's exercise minutes and strength days; nil without exercise minutes this week.
+    var activity: ActivityWeek? = nil
+    /// The longest run of the last 30 days, which sets the next run's limit; nil without one.
+    var longestRun: RunJump.Longest? = nil
+    /// The last 30 days' runs, oldest first, for the limit's chart.
+    var recentRuns: [Bests.Run] = []
 
     static func make(
         history inputs: [DailyInputs], profile: Profile, today: Day, weekday: Int, units: Units = Units(),
-        treadmill: [TreadmillSession] = [], calendar: Calendar = .current, locale: Locale = .current
+        treadmill: [TreadmillSession] = [], liftDays: Set<Day> = [], now: Date? = nil, calendar: Calendar = .current,
+        locale: Locale = .current
     ) -> WorkoutsModel {
         let history = ScoreHistory(inputs, calendar: calendar)
         let weekStart = today.weekStart(weekday: weekday, calendar: calendar)
@@ -96,13 +103,20 @@ struct WorkoutsModel: Equatable {
 
         let runs = days.flatMap { day in day.workouts.filter { $0.activity == WorkoutRecord.running }.map { (day.day, $0) } }
         let extraByDay = Dictionary(grouping: extra, by: \.day).mapValues { $0.map(\.record) }
+        let end = now ?? today.adding(days: 1, calendar: calendar).start(calendar: calendar)
+        let allRuns = RunJump.runs(inputs.filter { $0.day <= today })
         return WorkoutsModel(
             recent: entries.isEmpty ? nil
                 : RecentWorkouts.make(inputs, extra: extraByDay, today: today, units: units, calendar: calendar, locale: locale),
             weeks: weeks,
             bests: bests(runs, today: today),
             paceTrend: paceTrend(inputs, today: today, history: history, profile: profile, weekday: weekday, calendar: calendar),
-            effortRuns: runs.map { $0.1 }.filter { ($0.distance ?? 0) >= effortMetres }
+            effortRuns: runs.map { $0.1 }.filter { ($0.distance ?? 0) >= effortMetres },
+            activity: ActivityWeek.make(history: inputs, liftDays: liftDays, today: today, weekday: weekday, calendar: calendar),
+            longestRun: RunJump.longest(allRuns, before: end),
+            recentRuns: allRuns.filter { $0.record.start >= end.addingTimeInterval(-Double(RunJump.days) * 86_400) && $0.record.start < end }
+                .sorted { $0.record.start < $1.record.start }
+                .compactMap { run in run.record.distance.map { Bests.Run(metres: $0, day: run.day) } }
         )
     }
 

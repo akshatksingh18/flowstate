@@ -42,11 +42,12 @@ struct WorkoutDetailView: View {
         let anchors = Strain.anchors(ref.day, history: history, profile: sync.profile).value
         do {
             let detail = try await DemoMode.isOn ? DemoData.detail(record) : WorkoutDetailReader.detail(record)
-            model = WorkoutDetailModel.make(record: record, day: ref.day, today: Day(.now), detail: detail, anchors: anchors, units: units)
+            model = WorkoutDetailModel.make(record: record, day: ref.day, today: Day(.now), detail: detail, anchors: anchors, units: units,
+                                            runs: RunJump.runs(sync.history))
             error = nil
         } catch {
             model = WorkoutDetailModel.make(record: record, day: ref.day, today: Day(.now), detail: WorkoutDetail(), anchors: anchors,
-                                            units: units)
+                                            units: units, runs: RunJump.runs(sync.history))
             self.error = "The workout's samples couldn't be read from Health: \(error.localizedDescription)"
         }
     }
@@ -67,6 +68,8 @@ struct WorkoutDetailView: View {
                 }
             }
         }
+
+        if let jump = model.jump { NoteLabel(title: jump.title, sub: jump.sub, opens: false) }
 
         if !model.splits.isEmpty { splits(model) }
 

@@ -378,13 +378,16 @@ enum DemoData {
         return DailyInputs(
             day: day, sleep: night, napCount: 0, napSeconds: 0,
             overnightRMSSD: 46 + 7 * slow - 5 * wave, rmssdSeriesCount: 34, overnightSDNN: nil, restingHeartRate: 55 + 2 * wave,
-            sleepingHeartRate: 51 + 3 * wave - 2 * slow, respiratoryRate: 14.6 + 0.4 * wave, wristTemperature: 35.4 + 0.15 * wave,
-            oxygenSaturation: 0.97, steps: steps.rounded(),
+            sleepingHeartRate: 51 + 3 * wave - 2 * slow, respiratoryRate: 14.6 + 0.4 * wave,
+            // Last night ran warm, so Recovery's vitals show one outside its range.
+            wristTemperature: 35.4 + 0.15 * wave + (back == 0 ? 0.5 : 0),
+            oxygenSaturation: 96.5 + 0.8 * slow, steps: steps.rounded(),
             walkingRunningDistance: steps * 0.74 + (hasWorkout && isRun ? runMetres : 0),
             activeEnergy: (430 + 120 * wave + (hasWorkout ? Double(workoutMinutes) * 8.5 : 0)) * min(1, fraction),
             basalEnergy: 1_760 * min(1, elapsed / 86_400), exerciseMinutes: hasWorkout ? Double(workoutMinutes) : 12,
             heartRateSampleCount: waking.count, meanHeartRate: nil, maxHeartRate: hasWorkout ? 162 + 6 * wave : nil,
-            wakingHeartRate: waking, workouts: hasWorkout ? [workout] : []
+            wakingHeartRate: waking, workouts: hasWorkout ? [workout] : [],
+            daylightMinutes: ((38 + 18 * slow + 9 * wave) * min(1, fraction)).rounded()
         )
     }
 

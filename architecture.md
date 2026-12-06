@@ -55,7 +55,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | How and when writes reach Health | `Health/HealthWriteBack.swift` |
 | Sleep nights, RMSSD, waking heart-rate minutes, the daily digest | `Scores/SleepNights.swift`, `HeartRateVariability.swift`, `HeartRateMinutes.swift`, `DailyInputs.swift` |
 | Baselines, the score history, age/sex/height | `Scores/Baseline.swift`, `Statistics.swift`, `ScoreHistory.swift`, `ScoreOutcome.swift`, `Profile.swift` |
-| Recovery, Strain, Sleep | `Scores/Recovery.swift`, `Strain.swift`, `SleepScore.swift` |
+| Recovery, Strain, Sleep; sleep regularity, vitals | `Scores/Recovery.swift`, `Strain.swift`, `SleepScore.swift`, `SleepRegularity.swift`, `Vitals.swift` |
 | Calories burned (Energy v2), learned calories | `Scores/Energy.swift`, `LearnedMaintenance.swift`, `Lifts/LiftEnergy.swift`, `Workouts/Treadmill.swift`, `App/ScreenDataEnergy.swift` (digestion: `Food/Nutrients`) |
 | Schema versions and migrations | `Store/Schema.swift` |
 | Saving and loading owned values; a new owned kind | `Store/RecordStore.swift` (a new kind is a `StoredValue` struct, no schema change) |
@@ -85,7 +85,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Waist to height (its line: `Features/Body/BodyModel.swift`) | `Body/WaistToHeight.swift` |
 | Whether Today asks for the morning's weight | `Body/MorningWeight.swift` |
 | Photo re-encoding and metadata stripping | `Body/ProgressPhotoEncoder.swift` |
-| Splits, best efforts, zones, pace at the same heart rate; treadmill sessions; cardio fitness and heart-rate recovery | `Workouts/WorkoutModels.swift`, `WorkoutProgress.swift`, `TreadmillLog.swift`, `Fitness.swift`, `Health/FitnessReader.swift`; `Features/Workouts/` (`Treadmill*`, `Fitness*`) |
+| Splits, best efforts, zones, pace at the same heart rate; treadmill sessions; cardio fitness and heart-rate recovery; the week's exercise minutes, run jumps | `Workouts/WorkoutModels.swift`, `WorkoutProgress.swift`, `TreadmillLog.swift`, `Fitness.swift`, `ActivityWeek.swift`, `RunJump.swift`, `Health/FitnessReader.swift`; `Features/Workouts/` (`Treadmill*`, `Fitness*`, `TrainingLoadPanels`) |
 | One workout's distance, heart-rate and route samples, read when its page opens | `Health/WorkoutDetailReader.swift` |
 | Owned data the screens read; the preferences (week start, sleep target, bank spread, units, Health switches, rest mode, reminders); export and restore | `App/ScreenData.swift`, `Store/Preferences.swift`, `Store/Units.swift` |
 | One-tap saves and undo, Today's inputs and way back | `App/ScreenDataTaps.swift` |
@@ -100,15 +100,15 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Tabs, the running session full screen and above the tab bar, which page a tab tap shows | `Features/Root/` (`RootView`, `AppTab`, `LiveSession`, `SessionAccessory`, `TabPages`) |
 | A screen: its pure model and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Recovery, Strain, Sleep with `SleepTimeline`, Food, Body, Trends; Train's switch `TrainView`, Workouts with its detail page and `RecentWorkouts`) |
 | Today: sentence, scores, next and done, food line, week line, page and review, morning weight, way back after a break | `Features/Today/` (`TodaySentence`, `ScoreSummary`, `ScoreWeek`, `ScoreCharts`, `TodayNext`, `FoodHeadline`, `FuelLine`, `WeekLine`, `WeekView`, `WeekReview`, `StreaksModel`; `MorningWeightPanel`, `WeightStepper`; `WayBack`, `WayBackCard`) |
-| Add-food sheets, the goal, copying a meal or day (`CopyDayView`), barcode camera, calories burned (`CaloriesBurnedPanel`, `BurnedModel`), an amount and its picks (`AmountField`), a meal to fill in (`MealFillView`), label camera (`LabelScanView`) | `Features/Food/` |
+| Add-food sheets, the goal, copying a meal or day, barcode camera, calories burned (`CaloriesBurnedPanel`, `BurnedModel`), an amount and its picks, a meal to fill in, label camera | `Features/Food/` |
 | A typed meal's words, rows, one food's sheet; a recipe's words, editor, portions, pot; the fridge | `Features/Food/` (`MealSentenceModel`, `MealSentenceRows`, `MealItemView`; `RecipeModel`, `RecipeEditorView`, `RecipePortionView`, `RecipeSheet`, `FridgePanel`) |
-| Lift screens, wording (`LiftText`), rest alert (`RestAlerts`); next set (`NextSetBlock`), bottom strip (`RestStrip`), rep range and muscles (`ExerciseAimFields`), muscle and strength lists (`StrengthSections`) | `Features/Lifts/` |
+| Lift screens, wording (`LiftText`), rest alert, next set (`NextSetBlock`), bottom strip (`RestStrip`), rep range and muscles, muscle and strength lists | `Features/Lifts/` |
 | Where weight is heading, in words | `Features/Body/BodyHeading.swift` |
-| Body sheets and pages: weigh-in and list, tape, goal, progress camera and capture, photo compare, thumbnails | `Features/Body/` (`WeighInView`, `WeighInsView`, `MeasurementsView`, `BodyGoalView`, `ProgressCameraView`, `PhotoCamera`, `PhotoCompareView`, `PhotoThumbnail`) |
-| Settings: wording, page, the export shared with the reminder; the CSV spreadsheet, zip and sheet | `Features/Settings/` (`SettingsModel`, `SettingsView`, `BackupExport`; `Spreadsheet`, `SpreadsheetZip`, `SpreadsheetView`), `App/ScreenDataSpreadsheet.swift` |
+| Body sheets and pages: weigh-in and list, tape, goal, progress camera and capture, photo compare, thumbnails | `Features/Body/` (`WeighIn*`, `MeasurementsView`, `BodyGoalView`, `ProgressCameraView`, `Photo*`) |
+| Settings: wording, page, the export shared with the reminder; the CSV spreadsheet, zip and sheet | `Features/Settings/` (`Settings*`, `BackupExport`; `Spreadsheet*`), `App/ScreenDataSpreadsheet.swift` |
 | Automatic backup's setup | `Features/Settings/AutoBackupView.swift` |
 | A reminder's sheet and notifications; reminders that log | `Features/Settings/` (`ReminderView`, `ReminderAlerts`; `LogReminderPlan`, `LogReminders`) |
-| Asking for Health access (Today, diagnostics) | `Health/HealthProbe.swift` |
+| Asking for Health access, and again for a type added since (Today, diagnostics) | `Health/HealthProbe.swift` |
 | The diagnostic screen | `Probe/` |
 
 ## Sync and storage

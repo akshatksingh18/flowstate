@@ -167,6 +167,11 @@ struct TodayView: View {
     @ViewBuilder
     private func content(_ model: TodayModel) -> some View {
         if model.isToday && (HealthProbe.shared.isUnasked || DemoMode.isEmpty) { connectHealth }
+        if model.isToday, HealthProbe.shared.hasNewTypes, !HealthProbe.shared.isUnasked {
+            NoteRow(title: "Apple Health can share daylight", sub: "FlowState now reads time in daylight for the Sleep page. Tap to choose.") {
+                Task { if let message = await HealthProbe.shared.requestAccess() { data.report(message) } }
+            }
+        }
         sentence(model.sentence)
         if model.isToday, data.preferences.isResting {
             linkRow("Rest mode is on", sub: "Streaks are paused. Turn it off on your week.", symbol: "bed.double")
@@ -182,6 +187,13 @@ struct TodayView: View {
         // While the card offers a weigh-in or food, it carries them.
         if model.isToday, let weight, back?.lastWeighIn == nil {
             MorningWeightPanel(weight: weight) { weighIn($0, weight.unit) }
+        }
+        if model.isToday, !model.vitals.isEmpty {
+            NavigationLink(value: ScoreSummary.Kind.recovery) {
+                NoteLabel(title: "\(model.vitals.count) vitals outside your range", sub: TodayModel.vitalsWords(model.vitals))
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Opens Recovery")
         }
         scores(model)
         if !model.learning.isEmpty { learning(model) }

@@ -37,6 +37,7 @@ enum HealthReader {
         raw.activeEnergy = try await sum(.activeEnergyBurned, .kilocalorie(), dayInterval, store)
         raw.basalEnergy = try await sum(.basalEnergyBurned, .kilocalorie(), dayInterval, store)
         raw.exerciseMinutes = try await sum(.appleExerciseTime, .minute(), dayInterval, store)
+        raw.daylightMinutes = try await sum(.timeInDaylight, .minute(), dayInterval, store)
         raw.workouts = try await workouts(dayInterval, store)
         return raw
     }
