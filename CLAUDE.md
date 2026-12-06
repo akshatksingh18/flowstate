@@ -28,7 +28,7 @@ lock and a spreadsheet export; 0.24.0 (build 36) drop sets, supersets, 90 s rest
 meals to fill in, USDA foods and a label scan; 0.25.0 (build 37) Energy v2 calories burned, treadmill
 sessions and lift calories; 0.26.0 (build 38) weights from a smart scale;
 0.27.0 (build 39) a session full screen, short sessions, reminders that log, a week review,
-rest mode, Fitness; 0.28.0 (build 40) the cocoa look and Today's score weeks. Build 16 is installed
+rest mode, Fitness; 0.28.x (builds 40 to 42) the cocoa look and Today's score weeks. Build 16 is installed
 (Impactor, HealthKit). The phase 1 gate waits on the Watch (todo.md).
 
 ## Files
