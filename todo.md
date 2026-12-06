@@ -153,8 +153,9 @@ accepted mockup ideas.
 - [x] 0.29.0 (build 45): sleep regularity and daylight on Sleep, vitals on Recovery and Today, the
   week's exercise minutes and the next run's limit on Train, a run-jump note ([scores.md](scores.md));
   run 86, 521 tests, `flowstate-ipa-86`, shots reviewed.
-- [ ] 0.29.1 (build 46): How this works for the Watch parts, a faster Strain rebuild, one-decimal
-  wrist temperature, CI time limits on screenshots.
+- [x] 0.29.1 (build 46): How this works for the Watch parts, a faster Strain rebuild (Today 796 to
+  305 ms), one-decimal wrist temperature, CI time limits on screenshots; run 87, 525 tests,
+  `flowstate-ipa-87`, shots reviewed.
 - [ ] On the phone: Today's note to allow daylight in Health. With the Watch: regularity, vitals ranges,
   exercise minutes and daylight against Apple's Health and Vitals apps over two weeks of real nights.
 - [ ] On the phone: a meal reminder's Log it and a typed weight from the lock screen, a session hidden
