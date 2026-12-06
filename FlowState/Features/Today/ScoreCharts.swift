@@ -44,8 +44,7 @@ struct ScoreCharts: View {
     }
 }
 
-/// Recovery's card: the score and its band, then its week. Large figures are drawn a little tighter
-/// so a monospaced decimal point leaves no gap.
+/// Recovery's card: the score and its band, then its week.
 private struct RecoveryWeek: View {
     let score: ScoreSummary
     let week: ScoreWeek?
@@ -55,7 +54,7 @@ private struct RecoveryWeek: View {
             Text(score.kind.rawValue).font(Theme.font(13)).foregroundStyle(Theme.text2)
             SideBySide(alignment: .firstTextBaseline, spacing: 10) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(score.text).font(Theme.number(44, weight: .medium)).tracking(-2.5)
+                    Text(score.text).font(Theme.number(44, weight: .medium))
                     if !score.unit.isEmpty { Text(score.unit).font(Theme.font(14)).foregroundStyle(Theme.text2) }
                 }
                 Text(score.sub)
@@ -108,7 +107,7 @@ private struct ScoreWeekRow: View {
                 .font(Theme.font(13))
                 .foregroundStyle(Theme.text2)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(score.text).font(Theme.number(30, weight: .medium)).tracking(-1.8)
+                    Text(score.text).font(Theme.number(30, weight: .medium))
                     if !score.unit.isEmpty { Text(score.unit).font(Theme.font(13)).foregroundStyle(Theme.text2) }
                 }
             }

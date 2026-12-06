@@ -15,7 +15,8 @@ The accepted look and how the shared screens behave. Each feature's own rules ar
   with its colour (▲ High, ● Medium, ▼ Low), since colour-blind eyes can't part them.
 - **Panels:** 16 pt continuous corners, a hairline edge and a faint top light. Flat: the one
   gradient is the soft fill under Recovery's week line.
-- **Type:** SF Pro for text and page titles; SF Mono with tabular figures for numbers only.
+- **Type:** SF Pro throughout; numbers use even-width (tabular) digits so columns line up, and keep
+  points, commas, slashes and × narrow (SF Mono gave each a digit's width).
 - **Text size:** text follows the phone's setting up to about twice the standard size (`TextSize`).
   Rows stack at accessibility sizes; tables and rows of rings stop growing earlier. Rings, chart labels and
   page titles keep their size.

@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// The accepted look (design.md, Look): near-black cards on a cocoa page, flat, one terracotta
-/// accent, monospaced numbers and SF Pro text and titles.
+/// accent, SF Pro throughout with even-width digits in numbers.
 enum Theme {
     static let page = Color(hex: 0x2D2521)
     static let surface = Color(hex: 0x1A1915)
@@ -40,14 +40,15 @@ enum Theme {
         TextSize.font(size, weight: weight, design: .default)
     }
 
-    /// Numbers: the monospaced system face with tabular digits, following the phone's size.
+    /// Numbers: SF Pro with even-width digits, so columns line up and . , / : × stay narrow;
+    /// following the phone's size.
     static func number(_ size: CGFloat, weight: Font.Weight = .semibold) -> Font {
-        TextSize.font(size, weight: weight, design: .monospaced).monospacedDigit()
+        TextSize.font(size, weight: weight, design: .default).monospacedDigit()
     }
 
     /// A number inside a fixed shape or drawn at a fixed place.
     static func fixedNumber(_ size: CGFloat, weight: Font.Weight = .semibold) -> Font {
-        .system(size: size, weight: weight, design: .monospaced).monospacedDigit()
+        .system(size: size, weight: weight).monospacedDigit()
     }
 
     static func color(_ tone: Tone) -> Color {
