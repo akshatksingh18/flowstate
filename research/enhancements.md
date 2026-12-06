@@ -25,6 +25,39 @@ mode, short session, reminders that log), 25 (smart scale weights; a day's first
 and 27–31 (goal check-in, swap and notes, waist to height, a gentle way back, Face ID lock and CSV
 export) are built ([features.md](../features.md)).
 
+## Proposed next (Dec 2026, not yet picked)
+
+From a review of every screen in run 87 and the Watch types still unread. Visual items need a mockup.
+
+**A. Polish, no new data.**
+- A1 Touch a chart to read it (a value bubble while dragging): only `UsualChart` has it; Strain's heart
+  rate, Body's weight, Fitness, Train and Sleep times don't.
+- A2 Motion: rings fill and numbers count up on open, values roll when the day changes, light haptics
+  on the day control; none with Reduce Motion. The app has almost no animation now.
+- A3 The run page: the route coloured by pace (still no map tiles), start and finish dots, and a heart
+  rate and pace chart over the run with the climb shaded. It now shows only stats, splits and zones.
+- A4 Wording: Strain's headline is a count ("From 805 measured minutes, 40 in workouts"), not a
+  sentence; Sleep's Time asleep line wraps to four lines; This week's 241 of 150 has no met mark.
+
+**B. Watch data not read yet** (each adds a Health permission; Today's note asks).
+- B1 Apple's workout effort, 1–10 (`workoutEffortScore`, `estimatedWorkoutEffortScore`, iOS 18),
+  beside our strain on each workout.
+- B2 Breathing disturbances (`appleSleepingBreathingDisturbances`, iOS 18): Apple's elevated or not,
+  per night, on Sleep; context, not a diagnosis.
+- B3 Walking heart rate average on Fitness (lower over months reads fitter), and cadence per run from
+  steps in the run.
+- B4 Apple's high, low and irregular rhythm alerts on that day's Recovery, read only.
+- B5 Mindful minutes and State of Mind (item 14) on the day, later feeding tags.
+
+**C. Larger.**
+- C1 A morning note: when the night lands, one local notification ("Recovery 58, slept 7h 24m, HRV in
+  your usual"); background delivery already wakes the app.
+- C2 Tags (item 12): start collecting now so effects can show once enough real nights exist.
+- C3 A month in review: best night, hardest day, km, lifts, weight change and records on one page.
+- C4 Easy against hard running time by zone; check the 80/20 evidence before building.
+
+**Left out:** Apple's Activity rings (Fitness shows them), noise exposure, ECG, a stress score.
+
 ## Now: no Watch needed
 
 **23. Week plan.** Days for lifts and runs; a missed day moves, without a word. WorkoutKit puts up to 15
