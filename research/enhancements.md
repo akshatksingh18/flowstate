@@ -27,7 +27,8 @@ export) are built ([features.md](../features.md)).
 
 ## Proposed next (Dec 2026, not yet picked)
 
-From a review of every screen in run 87 and the Watch types still unread. Visual items need a mockup.
+From a review of every screen in run 87 and the Watch types still unread. A1–A4 and B1–B3 are mocked
+up with options in [mockups/polish.html](../mockups/polish.html), awaiting picks.
 
 **A. Polish, no new data.**
 - A1 Touch a chart to read it (a value bubble while dragging): only `UsualChart` has it; Strain's heart

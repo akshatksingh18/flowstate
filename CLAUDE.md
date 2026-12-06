@@ -6,10 +6,9 @@ body tracking and Progress, plus its own Recovery, Strain and Sleep scores compu
 data. No backend, account, telemetry or LLM calls.
 
 **Status:** Phase 4 features. 0.2.0 (build 2) added Health sync, per-day inputs and the
-encrypted backup engine; 0.3.0 (build 3) the owned-data engines (food diary and barcode lookup,
-lift log, body tracking, Health write-back); 0.4.0 (build 4) the accepted Recovery, Strain, Sleep
-and maintenance formulas; 0.5.0 (build 5) the first screens in the accepted design (Today,
-Recovery, Strain, Sleep, the dock); 0.6.0 (build 6) Workouts on the Train tab; 0.7.0 (build 7)
+encrypted backup engine; 0.3.0 (build 3) the food, lift, body and Health write-back engines;
+0.4.0 (build 4) the score formulas; 0.5.0 (build 5) the first screens in the accepted design
+(Today, Recovery, Strain, Sleep, the dock); 0.6.0 (build 6) Workouts on the Train tab; 0.7.0 (build 7)
 the Food page and weekly calorie bank; 0.8.0 (build 8) the add-food flows and the lift log;
 0.9.0 (build 9) Body and Progress, and Trends; 0.10.0 (build 10) Settings, opened
 from Today's gear, with backup export and restore; 0.11.0 (build 11) Today's streaks,
@@ -54,6 +53,7 @@ sleep regularity, vitals, exercise minutes, run jumps, daylight. Build 16 is ins
   do it, what guides new screens. Not accepted scope.
 - `mockups/today.html` — the accepted look and Today's scores (option 4) among their mixes.
 - `mockups/watch.html` — the Watch-data options; built as 1B, 2B, 3A+B, 4A+B, 5B.
+- `mockups/polish.html` — polish and B1–B3 options (research/enhancements.md); awaiting picks.
 - `mockups/phase3.html` — the phase 3 page mockups (synthetic data, switchable options); read
   before designing screens.
 - `README.md` — public overview.

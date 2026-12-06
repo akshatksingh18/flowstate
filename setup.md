@@ -12,7 +12,7 @@ gets no HealthKit.
 ## Toolchain
 
 - No local Mac. Windows for editing; GitHub Actions for everything else:
-  `.github/workflows/ios.yml` runs on every push except docs-only ones, on pull requests and on
+  `.github/workflows/ios.yml` runs on every push except docs- or mockup-only ones, on pull requests and on
   demand. It lints the workflow, then on `macos-26` with Xcode 26.6 and XcodeGen 2.46.0 (both
   pinned in the workflow) generates the project, runs the unit tests on a simulator, screenshots
   every tab (top and end), Settings, Lifts, the score pages, a run, the split, weigh-ins and pages in miles and kJ (`-FlowStateUnits mi-kJ`) from that simulator build in demo mode (`flowstate-screenshots-<run>`, kept 14 days;
