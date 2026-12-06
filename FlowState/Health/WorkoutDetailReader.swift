@@ -6,13 +6,16 @@ import HealthKit
 enum WorkoutDetailReader {
     private static let bpm = HKUnit.count().unitDivided(by: .minute())
 
-    /// The workout's distance, heart rate and route; empty parts when Health has none.
+    /// The workout's distance, heart rate, route, steps and effort; empty parts when Health has none.
     static func detail(_ record: WorkoutRecord, store: HKHealthStore = HealthCatalog.store) async throws -> WorkoutDetail {
         guard let workout = try await workout(record, store) else { return WorkoutDetail() }
         return WorkoutDetail(
             distance: try await distance(workout, store),
             heartRate: try await heartRate(workout, store),
-            route: try await route(workout, store)
+            route: try await route(workout, store),
+            steps: try await steps(workout, store),
+            // Effort is an extra: a failed read leaves it out rather than the whole page.
+            effort: try? await effort(workout, store)
         )
     }
 
@@ -62,6 +65,29 @@ enum WorkoutDetailReader {
         return points.count > 1 ? points : []
     }
 
+    /// The steps inside the workout from the device that recorded it; nil with none.
+    private static func steps(_ workout: HKWorkout, _ store: HKHealthStore) async throws -> Double? {
+        let parts = try await HealthSamples.values(samples(.stepCount, workout, store), .count(), store)
+        let total = parts.reduce(0) { $0 + $1.value }
+        return total > 0 ? total : nil
+    }
+
+    /// Your own effort rating if you gave one on the Watch, else the Watch's estimate; nil with neither.
+    private static func effort(_ workout: HKWorkout, _ store: HKHealthStore) async throws -> WorkoutEffort? {
+        let related = HKQuery.predicateForWorkoutEffortSamplesRelated(workout: workout, activity: nil)
+        for (id, isEstimate) in [(HKQuantityTypeIdentifier.workoutEffortScore, false), (.estimatedWorkoutEffortScore, true)] {
+            let descriptor = HKSampleQueryDescriptor(
+                predicates: [.quantitySample(type: HKQuantityType(id), predicate: related)],
+                sortDescriptors: [SortDescriptor(\.startDate, order: .reverse)],
+                limit: 1
+            )
+            if let sample = try await descriptor.result(for: store).first {
+                return WorkoutEffort(value: sample.quantity.doubleValue(for: .appleEffortScore()), isEstimate: isEstimate)
+            }
+        }
+        return nil
+    }
+
     private static func heartRate(_ workout: HKWorkout, _ store: HKHealthStore) async throws -> [HeartRateSample] {
         try await HealthSamples.values(samples(.heartRate, workout, store), bpm, store).map {
             HeartRateSample(time: $0.start, bpm: $0.value, end: $0.end)
@@ -77,7 +103,8 @@ enum WorkoutDetailReader {
         for route in try await descriptor.result(for: store) {
             for try await location in HKWorkoutRouteQueryDescriptor(route).results(for: store) {
                 points.append(RoutePoint(
-                    latitude: location.coordinate.latitude, longitude: location.coordinate.longitude, time: location.timestamp
+                    latitude: location.coordinate.latitude, longitude: location.coordinate.longitude, time: location.timestamp,
+                    altitude: location.verticalAccuracy >= 0 ? location.altitude : nil
                 ))
             }
         }

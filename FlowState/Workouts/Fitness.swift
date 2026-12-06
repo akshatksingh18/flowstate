@@ -1,7 +1,7 @@
 import Foundation
 
-/// One reading of Apple's cardio fitness (VO2 max, mL/kg/min) or of heart-rate recovery (bpm fallen
-/// in the minute after a workout).
+/// One reading of Apple's cardio fitness (VO2 max, mL/kg/min), of heart-rate recovery (bpm fallen
+/// in the minute after a workout) or of walking heart rate (Apple's daily average while walking, bpm).
 struct FitnessPoint: Equatable, Sendable {
     let date: Date
     let value: Double
@@ -21,6 +21,7 @@ enum Fitness {
     /// Changes smaller than these read as steady.
     static let steadyVO2 = 0.5
     static let steadyRecovery = 2.0
+    static let steadyWalking = 1.0
     /// A one-minute heart-rate recovery of 12 bpm or less is the slow band in the studies.
     static let slowRecovery = 12.0
 

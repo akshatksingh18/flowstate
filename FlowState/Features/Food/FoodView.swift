@@ -50,6 +50,8 @@ struct FoodView: View {
     @Environment(\.tabStarts) private var starts
     /// Nil is today.
     @State private var chosenDay: Day?
+    /// The day under a finger on the week's calorie chart, by its label.
+    @State private var chosenBar: String?
     @State private var model: FoodModel?
     @State private var diary: FoodDiary?
     @State private var adding: Adding? = .demo
@@ -488,7 +490,12 @@ struct FoodView: View {
                 .annotation(position: .top, alignment: .leading) {
                     Text("goal \(units.energyText(bank.goal))").font(.system(size: 11)).foregroundStyle(Theme.text2)
                 }
+            if let bar = bank.bars.first(where: { $0.label == chosenBar }), let eaten = bar.eaten {
+                readingRule(x: bar.label, ChartBubble(value: units.energyText(eaten), unit: units.energyName, when: bar.label))
+            }
         }
+        .chartXSelection(value: $chosenBar)
+        .sensoryFeedback(.selection, trigger: chosenBar)
         .chartXAxis {
             AxisMarks { _ in
                 AxisValueLabel().font(.system(size: 11)).foregroundStyle(Theme.text2)

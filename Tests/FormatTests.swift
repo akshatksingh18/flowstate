@@ -71,4 +71,21 @@ final class FormatTests: XCTestCase {
         XCTAssertEqual(Format.weekday(saturday, calendar: TestCalendar.utc, locale: posix), "Sat")
         XCTAssertEqual(Format.weekday(saturday, wide: true, calendar: TestCalendar.utc, locale: posix), "Saturday")
     }
+
+    func testShortDurationsLeaveOutAZeroPart() {
+        XCTAssertEqual(Format.shortDuration(8 * 3_600), "8h")
+        XCTAssertEqual(Format.shortDuration(4_320), "1h 12m")
+        XCTAssertEqual(Format.shortDuration(1_800), "30m")
+    }
+
+    func testCountedNumbersWriteLikeTheOriginal() throws {
+        XCTAssertEqual(try XCTUnwrap(CountedNumber("6,052")).text(at: 0.5), "3,026")
+        XCTAssertEqual(try XCTUnwrap(CountedNumber("9.6")).text(at: 0.5), "4.8")
+        XCTAssertEqual(try XCTUnwrap(CountedNumber("−2")).text(at: 0.5), "−1")
+        XCTAssertEqual(try XCTUnwrap(CountedNumber("72")).text(at: 0), "0")
+        XCTAssertEqual(try XCTUnwrap(CountedNumber("6,052")).text(at: 1), "6,052")
+        for text in ["—", "3/14", "7h 24m", "1.2.3", "", ".5"] {
+            XCTAssertNil(CountedNumber(text), text)
+        }
+    }
 }

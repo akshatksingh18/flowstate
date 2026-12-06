@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// A score ring: a track, the filled share and the value in the middle. It fills when it first
-/// shows, unless Reduce Motion is on.
+/// A score ring: a track, the filled share and the value in the middle. It fills and its number
+/// counts up when it first shows, and both move to a new day's value, unless Reduce Motion is on.
 struct ScoreRing: View {
     let fraction: Double
     let color: Color
@@ -26,7 +26,7 @@ struct ScoreRing: View {
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.5), value: isFilled)
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.5), value: share)
             VStack(spacing: 0) {
-                Text(text).font(Theme.fixedNumber(size * 0.27, weight: .bold)).lineLimit(1).minimumScaleFactor(0.5)
+                MotionNumber(text: text).font(Theme.fixedNumber(size * 0.27, weight: .bold)).lineLimit(1).minimumScaleFactor(0.5)
                 if let sub, !sub.isEmpty {
                     Text(sub).font(.system(size: max(11, size * 0.1))).foregroundStyle(Theme.text2).lineLimit(1).minimumScaleFactor(0.8)
                 }

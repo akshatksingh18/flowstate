@@ -25,10 +25,15 @@ final class HowItWorksTests: XCTestCase {
         XCTAssertTrue(text(how).contains("7–9 hours"))
     }
 
-    func testTheWatchPartsAreExplained() {
+    func testTheWatchPartsAreExplained() throws {
         XCTAssertTrue(text(HowItWorks.recovery(locale: us)).contains("when 2 or more are outside"))
         XCTAssertTrue(text(HowItWorks.sleep(range: 7...9, locale: us)).contains("over 14 nights"))
         XCTAssertTrue(text(HowItWorks.workouts(units: Units())).contains("against WHO's 150 a week"))
+        XCTAssertTrue(text(HowItWorks.sleep(range: 7...9, locale: us)).contains("once 14 are in"))
+        XCTAssertTrue(text(HowItWorks.fitness(locale: us)).contains("Under 1 bpm either way"))
+        XCTAssertTrue(text(.strain).contains("the middle of the 60 days before"))
+        let workout = HowItWorks.workout(zones: ["1", "2", "3", "4", "5"], anchors: Strain.Anchors(restingHeartRate: 50, maximumHeartRate: 190, sex: .male), locale: us)
+        XCTAssertTrue(text(try XCTUnwrap(workout)).contains("over each 60 seconds"))
     }
 
     func testFoodTextFollowsTheBankSpread() {

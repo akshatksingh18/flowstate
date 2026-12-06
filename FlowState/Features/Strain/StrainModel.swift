@@ -50,6 +50,23 @@ struct StrainModel: Equatable {
     /// Only for today: a past week has no "so far".
     let weekLoad: WeekLoad?
 
+    /// The day against your usual day, then where the number comes from. Today is still adding up,
+    /// so only a day already past your usual says so.
+    static func words(_ strain: Double, measured: Int, inWorkouts: Int, usual: UsualRange?, isToday: Bool) -> (headline: String, explanation: String) {
+        let minutes = "\(measured) minutes of heart rate, \(inWorkouts) in workouts."
+        guard let usual else {
+            return ("From \(measured) measured minutes, \(inWorkouts) in workouts",
+                    "How hard your heart \(isToday ? "has worked today" : "worked"), from 0 to 21.")
+        }
+        let headline: String
+        switch usual.place(strain) {
+        case .above: headline = isToday ? "Already harder than your usual day" : "Harder than your usual day"
+        case .inside: headline = isToday ? "In your usual day so far" : "A usual day for you"
+        case .below: headline = isToday ? "Lighter than your usual day so far" : "Lighter than your usual day"
+        }
+        return (headline, "Your usual \(Format.number(usual.low, digits: 1))–\(Format.number(usual.high, digits: 1)). From \(minutes)")
+    }
+
     static func make(
         history inputs: [DailyInputs], profile: Profile, day: Day, isToday: Bool = true, weekday: Int, calendar: Calendar = .current
     ) -> StrainModel {
@@ -65,8 +82,13 @@ struct StrainModel: Equatable {
         let explanation: String
         switch outcome {
         case .ready(let strain):
-            headline = "From \(strain.measuredMinutes) measured minutes, \(strain.workoutMinutes) in workouts"
-            explanation = "How hard your heart \(isToday ? "has worked today" : "worked"), from 0 to 21."
+            let usual = ScoreWeek.make(.strain, day: day, partial: isToday, calendar: calendar) {
+                Strain.compute($0, history: history, profile: profile).value?.strain
+            }.usual
+            let words = Self.words(strain.strain, measured: strain.measuredMinutes, inWorkouts: strain.workoutMinutes,
+                                   usual: usual, isToday: isToday)
+            headline = words.headline
+            explanation = words.explanation
         case .waiting(.calibrating(let what, _, let need)):
             headline = "Strain starts after \(need) \(Waiting.inSentence(what))"
             explanation = what == "Days with your Watch"

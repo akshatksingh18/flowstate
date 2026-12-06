@@ -54,7 +54,7 @@ private struct RecoveryWeek: View {
             Text(score.kind.rawValue).font(Theme.font(13)).foregroundStyle(Theme.text2)
             SideBySide(alignment: .firstTextBaseline, spacing: 10) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(score.text).font(Theme.number(44, weight: .medium))
+                    MotionNumber(text: score.text).font(Theme.number(44, weight: .medium))
                     if !score.unit.isEmpty { Text(score.unit).font(Theme.font(14)).foregroundStyle(Theme.text2) }
                 }
                 Text(score.sub)
@@ -107,7 +107,7 @@ private struct ScoreWeekRow: View {
                 .font(Theme.font(13))
                 .foregroundStyle(Theme.text2)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(score.text).font(Theme.number(30, weight: .medium))
+                    MotionNumber(text: score.text).font(Theme.number(30, weight: .medium))
                     if !score.unit.isEmpty { Text(score.unit).font(Theme.font(13)).foregroundStyle(Theme.text2) }
                 }
             }

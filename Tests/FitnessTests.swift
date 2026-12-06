@@ -48,6 +48,23 @@ final class FitnessTests: XCTestCase {
         let none = FitnessModel.make(FitnessReader.Readings(), now: now, calendar: calendar, locale: locale)
         XCTAssertEqual(none.vo2Max.headline, "No cardio fitness yet")
         XCTAssertNil(none.summary)
+        XCTAssertEqual(none.walking.headline, "No walking heart rate yet")
+    }
+
+    func testWalkingHeartRateReadsItsTrend() {
+        let falling = FitnessModel.make(FitnessReader.Readings(walking: [point(80, 106), point(50, 104), point(20, 102), point(1, 100)]),
+                                        now: now, calendar: calendar, locale: locale)
+        XCTAssertTrue(falling.walking.headline.hasPrefix("Walking heart rate down "), falling.walking.headline)
+        XCTAssertTrue(falling.walking.headline.hasSuffix(" bpm over 3 months"), falling.walking.headline)
+        XCTAssertTrue(falling.walking.detail.contains("100 bpm on"), falling.walking.detail)
+        XCTAssertEqual(falling.walking.points.count, 4)
+
+        let steady = FitnessModel.make(FitnessReader.Readings(walking: [point(80, 101), point(40, 101.3), point(1, 101)]),
+                                       now: now, calendar: calendar, locale: locale)
+        XCTAssertEqual(steady.walking.headline, "Walking heart rate steady over 3 months")
+
+        let one = FitnessModel.make(FitnessReader.Readings(walking: [point(1, 98)]), now: now, calendar: calendar, locale: locale)
+        XCTAssertEqual(one.walking.headline, "Walking heart rate 98 bpm")
     }
 
     @MainActor
@@ -57,5 +74,7 @@ final class FitnessTests: XCTestCase {
         XCTAssertGreaterThan(readings.recovery.count, 100)
         XCTAssertEqual(readings.vo2Max.map(\.date), readings.vo2Max.map(\.date).sorted())
         XCTAssertGreaterThan(try XCTUnwrap(Fitness.change(readings.vo2Max, now: now)), Fitness.steadyVO2)
+        XCTAssertGreaterThan(readings.walking.count, 300)
+        XCTAssertEqual(readings.walking.map(\.date), readings.walking.map(\.date).sorted())
     }
 }

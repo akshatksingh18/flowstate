@@ -14,14 +14,29 @@ struct DailyBarChart: View {
     var maximum: Double?
     /// Show every bar's label (a week) rather than a few dates.
     var labelEvery = 1
+    /// Decimals in the bubble a finger brings up.
+    var digits = 0
+
+    @State private var chosen: String?
+    @State private var grown = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        Chart(bars) { bar in
-            BarMark(x: .value("Day", bar.id), y: .value("Value", bar.value), width: .ratio(0.7))
-                .cornerRadius(2)
-                .foregroundStyle(bar.color)
-                .accessibilityLabel(bar.label)
+        let picked = bars.first { $0.id == chosen && $0.value > 0 }
+        Chart {
+            ForEach(bars) { bar in
+                BarMark(x: .value("Day", bar.id), y: .value("Value", grown || reduceMotion ? bar.value : 0), width: .ratio(0.7))
+                    .cornerRadius(2)
+                    .foregroundStyle(bar.color.opacity(picked == nil || picked?.id == bar.id ? 1 : 0.45))
+                    .accessibilityLabel(bar.label)
+            }
+            if let picked {
+                readingRule(x: picked.id, ChartBubble(value: Format.number(picked.value, digits: digits), when: picked.label))
+            }
         }
+        .chartXSelection(value: $chosen)
+        .sensoryFeedback(.selection, trigger: picked?.id)
+        .onAppear { withAnimation(.easeOut(duration: 0.5)) { grown = true } }
         .chartYScale(domain: 0...(maximum ?? max(1, bars.map(\.value).max() ?? 1)))
         .chartXScale(range: .plotDimension(endPadding: labelEvery > 1 ? lastLabelRoom : 0))
         .chartXAxis {

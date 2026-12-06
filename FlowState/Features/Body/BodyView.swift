@@ -26,6 +26,8 @@ struct BodyView: View {
     @State private var deletingPhoto: ProgressPhoto?
     /// Whether the measurements that didn't move are listed.
     @State private var showsUnchanged = false
+    /// Where a finger is on the weight chart.
+    @State private var chosenDate: Date?
     @State private var explainsWaist = false
     @State private var explainsCut = DemoMode.page == "cut-how"
 
@@ -181,6 +183,14 @@ struct BodyView: View {
         }
     }
 
+    /// The 7-day average nearest the finger.
+    private func chosenWeight(_ model: BodyModel) -> BodyModel.Point? {
+        guard let chosenDate else { return nil }
+        return ChartReading.nearest(model.mean, to: chosenDate.timeIntervalSinceReferenceDate) {
+            $0.day.start().timeIntervalSinceReferenceDate
+        }.map { model.mean[$0] }
+    }
+
     private func weightChart(_ model: BodyModel) -> some View {
         let calendar = Calendar.current
         return Chart {
@@ -200,7 +210,16 @@ struct BodyView: View {
                     .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
                     .foregroundStyle(Theme.text2)
             }
+            if let point = chosenWeight(model) {
+                PointMark(x: .value("Day", point.day.start(calendar: calendar)), y: .value("Mean", point.value))
+                    .symbolSize(50)
+                    .foregroundStyle(Theme.body)
+                readingRule(x: point.day.start(calendar: calendar),
+                            ChartBubble(value: Format.number(point.value, digits: 1), unit: model.unit.rawValue, when: Format.shortDate(point.day)))
+            }
         }
+        .chartXSelection(value: $chosenDate)
+        .sensoryFeedback(.selection, trigger: chosenWeight(model)?.day)
         .chartYScale(domain: .automatic(includesZero: false))
         .chartXScale(range: .plotDimension(endPadding: lastLabelRoom))
         .chartXAxis {

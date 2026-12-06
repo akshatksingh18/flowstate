@@ -1,7 +1,7 @@
 import Charts
 import SwiftUI
 
-/// Cardio fitness and heart-rate recovery from the Watch, read from Apple Health when the page opens:
+/// Cardio fitness, heart-rate recovery and walking heart rate from the Watch, read from Apple Health when the page opens:
 /// each one's trend in words and its year as a chart. Opens from Workouts.
 struct FitnessView: View {
     let data: ScreenData
@@ -15,6 +15,7 @@ struct FitnessView: View {
                 if let model {
                     card(model.vo2Max, color: Theme.strain)
                     card(model.recovery, color: Theme.heart)
+                    card(model.walking, color: Theme.heart)
                     HowLink(how: .fitness())
                 } else if let error {
                     Text(error).font(.caption).foregroundStyle(Theme.red)
@@ -43,9 +44,73 @@ struct FitnessView: View {
     /// Above this many readings, the line follows the weekly medians.
     static let dotsAbove = 40
 
+    private func card(_ card: FitnessModel.Card, color: Color) -> some View {
+        Panel(card.title, footer: card.detail) {
+            Text(card.headline).font(Theme.font(17, weight: .semibold))
+                .fixedSize(horizontal: false, vertical: true)
+            if card.points.count >= 2 { FitnessChart(card: card, color: color) }
+        }
+    }
+}
+
+/// A year of one Fitness reading; a finger on it reads the nearest one.
+private struct FitnessChart: View {
+    let card: FitnessModel.Card
+    let color: Color
+
+    @State private var chosenDate: Date?
+
+    var body: some View {
+        // Many readings show as faint dots under their weekly median's line.
+        let many = card.points.count > FitnessView.dotsAbove
+        let line = many ? Fitness.weekly(card.points) : card.points
+        let picked = chosenDate.flatMap { date in
+            ChartReading.nearest(card.points, to: date.timeIntervalSinceReferenceDate) { $0.date.timeIntervalSinceReferenceDate }
+        }.map { card.points[$0] }
+        Chart {
+            ForEach(line.indices, id: \.self) { index in
+                LineMark(x: .value("Date", line[index].date), y: .value(card.unit, line[index].value))
+                    .interpolationMethod(.monotone)
+                    .foregroundStyle(color)
+            }
+            ForEach(card.points.indices, id: \.self) { index in
+                PointMark(x: .value("Date", card.points[index].date), y: .value(card.unit, card.points[index].value))
+                    .symbolSize(many ? 8 : 14)
+                    .foregroundStyle(color.opacity(many ? 0.35 : 1))
+            }
+            if let picked {
+                PointMark(x: .value("Date", picked.date), y: .value(card.unit, picked.value))
+                    .symbolSize(50)
+                    .foregroundStyle(color)
+                readingRule(x: picked.date, ChartBubble(value: Format.number(picked.value, digits: card.digits), unit: card.unit,
+                                                        when: Format.shortDate(Day(picked.date))))
+            }
+        }
+        .chartXSelection(value: $chosenDate)
+        .sensoryFeedback(.selection, trigger: picked?.date)
+        .chartYScale(domain: .automatic(includesZero: false))
+        .chartXScale(range: .plotDimension(endPadding: lastLabelRoom))
+        .chartXAxis {
+            AxisMarks(values: Self.quarters(card.points)) { _ in
+                AxisGridLine().foregroundStyle(Theme.line)
+                AxisValueLabel(format: .dateTime.month(.abbreviated)).foregroundStyle(Theme.text2)
+            }
+        }
+        .chartYAxis {
+            AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { _ in
+                AxisGridLine().foregroundStyle(Theme.line)
+                AxisValueLabel().foregroundStyle(Theme.text2)
+            }
+        }
+        .frame(height: 150)
+        .padding(.top, 12)
+        .dynamicTypeSize(...TextSize.largestInCharts)
+        .accessibilityLabel("\(card.title) over the last year")
+    }
+
     /// The first days of March, June, September and December inside the readings, leaving the last
     /// three weeks free so the final label isn't cut off.
-    private func quarters(_ points: [FitnessPoint]) -> [Date] {
+    static func quarters(_ points: [FitnessPoint]) -> [Date] {
         guard let first = points.first?.date, let last = points.last?.date else { return [] }
         let calendar = Calendar.current
         var month = calendar.date(from: calendar.dateComponents([.year, .month], from: first)) ?? first
@@ -56,47 +121,5 @@ struct FitnessView: View {
             month = next
         }
         return dates
-    }
-
-    private func card(_ card: FitnessModel.Card, color: Color) -> some View {
-        Panel(card.title, footer: card.detail) {
-            Text(card.headline).font(Theme.font(17, weight: .semibold))
-                .fixedSize(horizontal: false, vertical: true)
-            if card.points.count >= 2 {
-                // Many readings show as faint dots under their weekly median's line.
-                let many = card.points.count > Self.dotsAbove
-                let line = many ? Fitness.weekly(card.points) : card.points
-                Chart {
-                    ForEach(line.indices, id: \.self) { index in
-                        LineMark(x: .value("Date", line[index].date), y: .value(card.unit, line[index].value))
-                            .interpolationMethod(.monotone)
-                            .foregroundStyle(color)
-                    }
-                    ForEach(card.points.indices, id: \.self) { index in
-                        PointMark(x: .value("Date", card.points[index].date), y: .value(card.unit, card.points[index].value))
-                            .symbolSize(many ? 8 : 14)
-                            .foregroundStyle(color.opacity(many ? 0.35 : 1))
-                    }
-                }
-                .chartYScale(domain: .automatic(includesZero: false))
-                .chartXScale(range: .plotDimension(endPadding: lastLabelRoom))
-                .chartXAxis {
-                    AxisMarks(values: quarters(card.points)) { _ in
-                        AxisGridLine().foregroundStyle(Theme.line)
-                        AxisValueLabel(format: .dateTime.month(.abbreviated)).foregroundStyle(Theme.text2)
-                    }
-                }
-                .chartYAxis {
-                    AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { _ in
-                        AxisGridLine().foregroundStyle(Theme.line)
-                        AxisValueLabel().foregroundStyle(Theme.text2)
-                    }
-                }
-                .frame(height: 150)
-                .padding(.top, 12)
-                .dynamicTypeSize(...TextSize.largestInCharts)
-                .accessibilityLabel("\(card.title) over the last year")
-            }
-        }
     }
 }

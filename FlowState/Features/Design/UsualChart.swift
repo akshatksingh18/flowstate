@@ -114,7 +114,7 @@ struct ChartHeadline: View {
             SideBySide(alignment: .firstTextBaseline, spacing: 5) {
                 if let value {
                     HStack(alignment: .firstTextBaseline, spacing: 5) {
-                        Text(value).font(Theme.number(26, weight: .bold))
+                        MotionNumber(text: value).font(Theme.number(26, weight: .bold))
                         if !unit.isEmpty { Text(unit).font(Theme.font(13)).foregroundStyle(Theme.text2) }
                     }
                     if let words { Text(words).font(Theme.font(13)).foregroundStyle(Theme.text2).lineLimit(1).minimumScaleFactor(0.8) }

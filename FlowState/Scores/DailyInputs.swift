@@ -79,6 +79,8 @@ struct RawDay: Equatable {
     var exerciseMinutes: Double?
     /// minutes in daylight, from the Watch's light sensor
     var daylightMinutes: Double?
+    /// Apple's breathing disturbances an hour, one value a night
+    var breathingDisturbances: [TimedValue] = []
     var workouts: [WorkoutRecord] = []
 }
 
@@ -116,6 +118,9 @@ struct DailyInputs: Equatable, Codable {
     let workouts: [WorkoutRecord]
     /// Minutes in daylight over the calendar day; nil on days stored before it was read.
     var daylightMinutes: Double? = nil
+    /// Apple's breathing disturbances an hour during the main sleep; nil on nights without one,
+    /// or stored before it was read.
+    var breathingDisturbances: Double? = nil
 
     var hasData: Bool {
         sleep != nil || heartRateSampleCount > 0 || steps != nil || activeEnergy != nil || !workouts.isEmpty
@@ -171,6 +176,10 @@ extension DailyInputs {
         basalEnergy = raw.basalEnergy
         exerciseMinutes = raw.exerciseMinutes
         daylightMinutes = raw.daylightMinutes
+        // One value a night, spanning the sleep, as wrist temperature.
+        breathingDisturbances = Statistics.mean(raw.breathingDisturbances
+            .filter { night?.intersects(DateInterval(start: $0.start, end: max($0.start, $0.end))) == true }
+            .map(\.value))
         workouts = raw.workouts.filter { dayInterval.contains($0.start) }.sorted { $0.start < $1.start }
     }
 }

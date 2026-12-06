@@ -48,6 +48,7 @@ extension HowItWorks {
         Part(title: "What adds strain", text: "Every measured minute your heart beats faster than when you're awake but resting. Harder minutes add much more, and time below that level adds nothing."),
         Part(title: "From 0 to 21", text: "The scale gets harder to climb as the day's strain grows, so workouts don't simply add up. It is FlowState's own number and won't match another app's."),
         Part(title: "Your heart-rate levels", text: "Resting is your middle sleeping heart rate over the last \(Strain.restingNights) nights. Maximum is estimated from your age, or your highest in a workout over the last \(Strain.maximumHeartRateDays) days if that is higher. Awake but resting is your usual over the last \(Strain.quietDays) days."),
+        Part(title: "Against your usual day", text: "The headline sets the day against your usual: the middle of the \(UsualRange.days) days before, one spread either side, about two days in three. Today says \"so far\" until it ends."),
         Part(title: "Against your usual week", text: "This week so far against the same days of up to \(StrainModel.comparedWeeks) earlier weeks."),
     ])
 
@@ -64,6 +65,7 @@ extension HowItWorks {
             Part(title: "Stages", text: "Your Watch estimates them from your wrist, so they don't change the score."),
             Part(title: "Regularity", text: "How often you're asleep or awake at the same clock time on days in a row, over \(SleepRegularity.nights) nights: 100 is the same every day. Naps count as awake. It isn't part of the score; steadier sleepers lived longer in a large study."),
             Part(title: "Daylight", text: "Time in daylight the day before, from your Watch's light sensor, beside your usual. Context only."),
+            Part(title: "Breathing disturbances", text: "Apple's count of brief pauses or shallow breaths an hour of sleep, beside your usual over \(UsualRange.days) nights once \(UsualRange.minimumCount) are in. Context, not a diagnosis; Apple's own sleep apnoea alert is the one to act on."),
         ])
     }
 
@@ -124,7 +126,8 @@ extension HowItWorks {
         HowItWorks(title: "How Fitness works", parts: [
             Part(title: "Cardio fitness", text: "Apple's VO2 max estimate, from outdoor walks, runs and hikes. Its level can read about 6 low for any one person, so the page shows how it moves over \(Fitness.trendDays) days: the straight line through the readings. Under \(Format.number(Fitness.steadyVO2, digits: 1, locale: locale)) either way reads as steady. Higher fitness goes with longer life in large studies."),
             Part(title: "Heart-rate recovery", text: "How far your heart rate falls in the minute after a workout, measured by the Watch. Faster is fitter. \(Format.number(Fitness.slowRecovery, locale: locale)) bpm or less is the slow band studies link with higher risk; one slow reading after an easy workout means little."),
-            Part(title: "Not a test", text: "Both come from the Watch during everyday workouts, not a lab. Read the trend, not a single number."),
+            Part(title: "Walking heart rate", text: "Apple's average heart rate while you walk, one a day. Lower at the same pace usually reads fitter; heat, illness and a brisker walk raise it. Under \(Format.number(Fitness.steadyWalking, locale: locale)) bpm either way over \(Fitness.trendDays) days reads as steady."),
+            Part(title: "Not a test", text: "All three come from the Watch during everyday life, not a lab. Read the trend, not a single number."),
         ])
     }
 
@@ -136,6 +139,8 @@ extension HowItWorks {
         return HowItWorks(title: "How zones work", parts: [
             Part(title: "Heart-rate zones", text: "How hard your heart worked, set by your resting (\(rest)) and maximum (\(most)) heart rate, in beats per minute.", rows: rows),
             Part(title: "Where they come from", text: "Resting is your usual while asleep. Maximum is estimated from your age, or your highest in a workout over the last \(Strain.maximumHeartRateDays) days if that is higher."),
+            Part(title: "Over the run", text: "Pace is read over each \(Format.number(RunTrace.window, locale: locale)) seconds, so a short stop doesn't spike it; slower than 20 minutes per km counts as stopped. The route's colours run from your own fastest stretch, green, to your slowest, orange."),
+            Part(title: "How hard it was", text: "Effort is Apple's 1 to 10: yours if you rated it on the Watch, its estimate otherwise. Strain is what your heart did; they can differ."),
         ])
     }
 

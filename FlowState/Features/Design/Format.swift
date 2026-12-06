@@ -10,6 +10,13 @@ enum Format {
         return "\(minutes / 60)h \(String(format: "%02d", minutes % 60))m"
     }
 
+    /// "8h", "1h 12m", "30m": hours and minutes, leaving out a zero part.
+    static func shortDuration(_ seconds: Double) -> String {
+        let minutes = max(0, Int((seconds / 60).rounded()))
+        if minutes < 60 { return "\(minutes)m" }
+        return minutes % 60 == 0 ? "\(minutes / 60)h" : hoursMinutes(seconds)
+    }
+
     /// "40 min", or "1h 10m" from an hour.
     static func duration(_ seconds: Double) -> String {
         let minutes = max(0, Int((seconds / 60).rounded()))

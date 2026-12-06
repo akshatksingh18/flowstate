@@ -10,7 +10,8 @@ enum HealthCatalog {
         .heartRate, .heartRateVariabilitySDNN, .restingHeartRate, .respiratoryRate,
         .appleSleepingWristTemperature, .oxygenSaturation, .vo2Max, .heartRateRecoveryOneMinute,
         .stepCount, .distanceWalkingRunning, .activeEnergyBurned, .basalEnergyBurned, .appleExerciseTime,
-        .timeInDaylight, .bodyMass, .height, .dietaryEnergyConsumed, .dietaryProtein, .dietaryCarbohydrates, .dietaryFatTotal, .dietaryFiber,
+        .timeInDaylight, .walkingHeartRateAverage, .appleSleepingBreathingDisturbances, .workoutEffortScore,
+        .estimatedWorkoutEffortScore, .bodyMass, .height, .dietaryEnergyConsumed, .dietaryProtein, .dietaryCarbohydrates, .dietaryFatTotal, .dietaryFiber,
     ]
 
     static let quantityWrites: [HKQuantityTypeIdentifier] = [
@@ -46,6 +47,7 @@ enum HealthCatalog {
         (HKQuantityType(.respiratoryRate), .immediate),
         (HKQuantityType(.appleSleepingWristTemperature), .immediate),
         (HKQuantityType(.oxygenSaturation), .immediate),
+        (HKQuantityType(.appleSleepingBreathingDisturbances), .immediate),
         (HKQuantityType(.bodyMass), .immediate),
         (HKQuantityType(.heartRate), .hourly),
         (HKQuantityType(.stepCount), .hourly),

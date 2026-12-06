@@ -46,6 +46,18 @@ final class DailyInputsTests: XCTestCase {
         XCTAssertEqual(inputs.respiratoryRate, 14)
         XCTAssertEqual(inputs.wristTemperature, -0.2)
         XCTAssertEqual(inputs.oxygenSaturation, 97)
+        XCTAssertNil(inputs.breathingDisturbances, "none read")
+    }
+
+    func testBreathingDisturbancesComeFromTheNightItself() {
+        var raw = fullDay
+        raw.breathingDisturbances = [
+            TimedValue(start: at(26, 23), end: at(27, 7), value: 9),
+            TimedValue(start: at(27, 23), end: at(28, 7), value: 4.2),
+        ]
+        XCTAssertEqual(DailyInputs(raw, calendar: calendar).breathingDisturbances, 4.2)
+        raw.sleep = []
+        XCTAssertNil(DailyInputs(raw, calendar: calendar).breathingDisturbances)
     }
 
     func testDayValuesComeFromTheCalendarDay() throws {

@@ -114,3 +114,28 @@ final class StrainMiddleTests: XCTestCase {
         XCTAssertNil(history.wakingMiddle(today))
     }
 }
+
+/// Strain's headline sets the day against your usual day.
+final class StrainWordsTests: XCTestCase {
+    private let usual = UsualRange(low: 5.1, high: 8.8)
+
+    func testAPastDayAgainstYourUsual() {
+        let words = StrainModel.words(9.6, measured: 805, inWorkouts: 40, usual: usual, isToday: false)
+        XCTAssertEqual(words.headline, "Harder than your usual day")
+        XCTAssertEqual(words.explanation, "Your usual 5.1–8.8. From 805 minutes of heart rate, 40 in workouts.")
+        XCTAssertEqual(StrainModel.words(6, measured: 805, inWorkouts: 40, usual: usual, isToday: false).headline, "A usual day for you")
+        XCTAssertEqual(StrainModel.words(3, measured: 805, inWorkouts: 40, usual: usual, isToday: false).headline, "Lighter than your usual day")
+    }
+
+    func testTodayIsStillAddingUp() {
+        XCTAssertEqual(StrainModel.words(9.6, measured: 500, inWorkouts: 0, usual: usual, isToday: true).headline, "Already harder than your usual day")
+        XCTAssertEqual(StrainModel.words(6, measured: 500, inWorkouts: 0, usual: usual, isToday: true).headline, "In your usual day so far")
+        XCTAssertEqual(StrainModel.words(3, measured: 500, inWorkouts: 0, usual: usual, isToday: true).headline, "Lighter than your usual day so far")
+    }
+
+    func testWithoutAUsualDayItSaysWhereTheNumberComesFrom() {
+        let words = StrainModel.words(4, measured: 300, inWorkouts: 0, usual: nil, isToday: true)
+        XCTAssertEqual(words.headline, "From 300 measured minutes, 0 in workouts")
+        XCTAssertEqual(words.explanation, "How hard your heart has worked today, from 0 to 21.")
+    }
+}

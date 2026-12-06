@@ -8,6 +8,8 @@ struct StrainView: View {
     @Binding var day: Day
 
     @State private var model: StrainModel?
+    /// Minutes after midnight under a finger on the heart-rate chart.
+    @State private var chosenMinute: Int?
 
     var body: some View {
         ScrollView {
@@ -22,6 +24,7 @@ struct StrainView: View {
         .navigationTitle("Strain")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: DayLoad(day: day, revision: sync.revision)) {
+            chosenMinute = nil
             model = StrainModel.make(history: sync.history, profile: sync.profile, day: day, isToday: day == Day(.now),
                                      weekday: data.preferences.weekday)
         }
@@ -52,7 +55,7 @@ struct StrainView: View {
             Panel(model.week.contains { $0.isToday } ? "This week" : "That week") {
                 DailyBarChart(bars: model.week.map { day in
                     DailyBarChart.Bar(id: day.day.key, label: day.label, value: day.strain ?? 0, color: Theme.strain)
-                }, maximum: 21)
+                }, maximum: 21, digits: 1)
             }
         }
 
@@ -76,6 +79,12 @@ struct StrainView: View {
         }
 
         HowLink(how: .strain)
+    }
+
+    /// The 5-minute point nearest the finger.
+    private func chosen(_ model: StrainModel) -> StrainModel.HeartRatePoint? {
+        guard let chosenMinute else { return nil }
+        return ChartReading.nearest(model.heartRate, to: Double(chosenMinute)) { Double($0.minute) }.map { model.heartRate[$0] }
     }
 
     private func footer(_ model: StrainModel) -> String {
@@ -107,7 +116,16 @@ struct StrainView: View {
                     .lineStyle(StrokeStyle(lineWidth: 1.6))
                     .foregroundStyle(Theme.strain)
             }
+            if let point = chosen(model) {
+                PointMark(x: .value("Time", point.minute), y: .value("bpm", point.bpm))
+                    .symbolSize(50)
+                    .foregroundStyle(Theme.strain)
+                readingRule(x: point.minute, ChartBubble(value: Format.number(point.bpm), unit: "bpm",
+                                                         when: String(format: "%02d:%02d", point.minute / 60, point.minute % 60)))
+            }
         }
+        .chartXSelection(value: $chosenMinute)
+        .sensoryFeedback(.selection, trigger: chosen(model)?.minute)
         .chartXScale(domain: first...last)
         .chartYScale(domain: ((shown.min() ?? 60) - 10)...((shown.max() ?? 120) + 10))
         .chartXAxis {

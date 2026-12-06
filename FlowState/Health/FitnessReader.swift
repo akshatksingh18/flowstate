@@ -1,6 +1,6 @@
 import HealthKit
 
-/// Reads Apple's cardio fitness (VO2 max) and heart-rate recovery samples when the Fitness page
+/// Reads Apple's cardio fitness (VO2 max), heart-rate recovery and walking heart rate when the Fitness page
 /// opens. Read, never stored: Health stays the source.
 enum FitnessReader {
     static let vo2Unit = HKUnit(from: "ml/kg*min")
@@ -9,13 +9,16 @@ enum FitnessReader {
     struct Readings: Equatable, Sendable {
         var vo2Max: [FitnessPoint] = []
         var recovery: [FitnessPoint] = []
+        /// Apple's daily average heart rate while walking.
+        var walking: [FitnessPoint] = []
     }
 
-    /// Both series since `start`, oldest first.
+    /// Each series since `start`, oldest first.
     static func read(since start: Date, store: HKHealthStore = HealthCatalog.store) async throws -> Readings {
         Readings(
             vo2Max: try await points(.vo2Max, unit: vo2Unit, since: start, store: store),
-            recovery: try await points(.heartRateRecoveryOneMinute, unit: bpm, since: start, store: store)
+            recovery: try await points(.heartRateRecoveryOneMinute, unit: bpm, since: start, store: store),
+            walking: try await points(.walkingHeartRateAverage, unit: bpm, since: start, store: store)
         )
     }
 

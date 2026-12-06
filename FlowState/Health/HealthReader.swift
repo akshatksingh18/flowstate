@@ -29,6 +29,7 @@ enum HealthReader {
         raw.restingHeartRate = try await values(.restingHeartRate, bpm, dayInterval, store)
         raw.respiratoryRate = try await values(.respiratoryRate, bpm, window, store)
         raw.wristTemperature = try await values(.appleSleepingWristTemperature, .degreeCelsius(), window, store)
+        raw.breathingDisturbances = try await values(.appleSleepingBreathingDisturbances, .count(), window, store)
         raw.oxygenSaturation = try await values(.oxygenSaturation, .percent(), window, store).map {
             TimedValue(start: $0.start, end: $0.end, value: $0.value * 100)
         }

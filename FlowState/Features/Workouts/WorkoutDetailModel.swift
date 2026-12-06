@@ -36,9 +36,25 @@ struct WorkoutDetailModel: Equatable {
         let sub: String
     }
 
+    /// Pace, heart rate and height along the workout; empty without a distance series.
+    var trace: [RunTrace.Point] = []
+    /// Each route segment's pace, from the fast end (0) to the slow (1).
+    var routeShares: [Double] = []
+    var effort: Effort? = nil
+
+    /// Apple's effort rating beside the workout's strain.
+    struct Effort: Equatable {
+        let value: Double
+        let word: String
+        /// Who rated it, and the band.
+        let sub: String
+        let strain: Double?
+        let footer: String
+    }
+
     static func make(
         record: WorkoutRecord, day: Day, today: Day, detail: WorkoutDetail, anchors: Strain.Anchors?,
-        units: Units = Units(), runs: [(day: Day, record: WorkoutRecord)] = [], calendar: Calendar = .current
+        units: Units = Units(), runs: [(day: Day, record: WorkoutRecord)] = [], strain: Double? = nil, calendar: Calendar = .current
     ) -> WorkoutDetailModel {
         let when = day == today ? "today" : Format.shortDate(day, calendar: calendar)
         let seconds = record.end.timeIntervalSince(record.start)
@@ -54,10 +70,13 @@ struct WorkoutDetailModel: Equatable {
         }
         if let maximum = record.maxHeartRate { stats.append(Stat(value: Format.number(maximum), label: "Max bpm")) }
         if let climb = record.elevationGain { stats.append(Stat(value: "\(Format.number(climb)) m", label: "Climb")) }
+        if metres != nil, let cadence = RunTrace.cadence(steps: detail.steps, seconds: seconds) {
+            stats.append(Stat(value: Format.number(cadence), label: "Cadence /min"))
+        }
         if let energy = record.activeEnergy { stats.append(Stat(value: units.energyText(energy), label: "\(units.energyName) (Apple)")) }
 
         let zones = anchors.map { WorkoutProgress.zones(detail.heartRate, end: record.end, anchors: $0) } ?? []
-        return WorkoutDetailModel(
+        var model = WorkoutDetailModel(
             title: "\(Format.activity(record.activity)) · \(when) \(Format.clock(record.start, calendar: calendar))",
             stats: stats,
             splits: WorkoutProgress.splits(detail.distance, every: units.distance.metres),
@@ -70,6 +89,22 @@ struct WorkoutDetailModel: Equatable {
                 return Note(title: "\(Format.number(jump.share * 100))% past your longest run in \(RunJump.days) days",
                             sub: "Your longest was \(longest) on \(Format.shortDate(jump.longest.day, calendar: calendar)). Jumps of 10–30% came with 1.64 times the injury rate in 5,205 runners. Keep the next few runs nearer \(longest).")
             }
+        )
+        model.trace = RunTrace.points(detail, start: record.start, end: record.end)
+        model.routeShares = RunTrace.shares(detail.route)
+        model.effort = detail.effort.map { Self.effort($0, strain: strain) }
+        return model
+    }
+
+    static func effort(_ effort: WorkoutEffort, strain: Double?) -> Effort {
+        Effort(
+            value: effort.value,
+            word: effort.word,
+            sub: "\(effort.isEstimate ? "The Watch's estimate" : "You rated it on the Watch") · \(effort.word)",
+            strain: strain,
+            footer: effort.isEstimate
+                ? "Strain is what your heart did; the Watch estimates effort from heart rate and pace. Rate it on the Watch after a workout and yours shows instead."
+                : "Strain is what your heart did; effort is how it felt. A workout that felt harder than its strain can mean tired legs."
         )
     }
 

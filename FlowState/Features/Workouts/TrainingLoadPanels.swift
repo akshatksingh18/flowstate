@@ -5,12 +5,25 @@ import SwiftUI
 struct ActivityWeekPanel: View {
     let week: ActivityWeek
 
+    @State private var chosen: String?
+    @State private var grown = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         Panel("This week", footer: footer) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(Format.number(week.total)).font(Theme.number(30, weight: .medium))
+                    MotionNumber(text: Format.number(week.total)).font(Theme.number(30, weight: .medium))
                     Text("of \(Format.number(ActivityWeek.target)) exercise minutes").font(Theme.font(13)).foregroundStyle(Theme.text2)
+                    if week.total >= ActivityWeek.target {
+                        Spacer(minLength: 4)
+                        Label("Met", systemImage: "checkmark")
+                            .font(Theme.font(13, weight: .semibold))
+                            .foregroundStyle(Theme.green)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 3)
+                            .background(Capsule().fill(Theme.green.opacity(0.12)))
+                    }
                 }
                 .accessibilityElement(children: .combine)
                 chart
@@ -28,9 +41,10 @@ struct ActivityWeekPanel: View {
     private var chart: some View {
         let pace = ActivityWeek.target / 7
         let top = max(pace * 1.6, (week.days.compactMap(\.minutes).max() ?? 0) * 1.15)
+        let picked = week.days.first { Format.weekday($0.day) == chosen && $0.minutes != nil }
         return Chart {
             ForEach(week.days, id: \.day) { day in
-                BarMark(x: .value("Day", Format.weekday(day.day)), y: .value("Minutes", day.minutes ?? 0), width: .fixed(18))
+                BarMark(x: .value("Day", Format.weekday(day.day)), y: .value("Minutes", grown || reduceMotion ? day.minutes ?? 0 : 0), width: .fixed(18))
                     .clipShape(RoundedRectangle(cornerRadius: 4))
                     .foregroundStyle(day.minutes == nil ? Theme.track : Theme.strain)
                 if day.isStrength {
@@ -42,7 +56,15 @@ struct ActivityWeekPanel: View {
             RuleMark(y: .value("Even pace", pace))
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                 .foregroundStyle(Theme.text2)
+            if let picked, let minutes = picked.minutes {
+                readingRule(x: Format.weekday(picked.day),
+                            ChartBubble(value: Format.number(minutes), unit: "min",
+                                        when: Format.weekday(picked.day) + (picked.isStrength ? ", lifted" : "")))
+            }
         }
+        .chartXSelection(value: $chosen)
+        .sensoryFeedback(.selection, trigger: picked?.day)
+        .onAppear { withAnimation(.easeOut(duration: 0.5)) { grown = true } }
         .chartYScale(domain: -top * 0.2...top)
         .chartYAxis(.hidden)
         .chartXAxis {

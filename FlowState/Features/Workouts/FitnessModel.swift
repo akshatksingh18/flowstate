@@ -1,6 +1,6 @@
 import Foundation
 
-/// The Fitness page in words: cardio fitness and heart-rate recovery, each a headline on its trend,
+/// The Fitness page in words: cardio fitness, heart-rate recovery and walking heart rate, each a headline on its trend,
 /// a line on the latest reading and the year's readings for the chart. Pure.
 struct FitnessModel: Equatable {
     struct Card: Equatable {
@@ -10,10 +10,13 @@ struct FitnessModel: Equatable {
         /// The last year, oldest first.
         let points: [FitnessPoint]
         let unit: String
+        /// Decimals in a reading.
+        var digits = 0
     }
 
     let vo2Max: Card
     let recovery: Card
+    let walking: Card
 
     /// A short line for the Workouts page; nil before any reading.
     var summary: String? {
@@ -38,7 +41,7 @@ struct FitnessModel: Equatable {
             }
             vo2Card = Card(title: "Cardio fitness", headline: headline,
                            detail: "Apple's estimate, \(number(latest.value, digits: 1)) mL/kg/min on \(date(latest)). Its level can read low; how it moves is what counts.",
-                           points: vo2, unit: "mL/kg/min")
+                           points: vo2, unit: "mL/kg/min", digits: 1)
         } else {
             vo2Card = Card(title: "Cardio fitness", headline: "No cardio fitness yet",
                            detail: "The Watch estimates it on outdoor walks, runs and hikes of 20 minutes or more.", points: [], unit: "mL/kg/min")
@@ -61,6 +64,23 @@ struct FitnessModel: Equatable {
             recoveryCard = Card(title: "Heart-rate recovery", headline: "No heart-rate recovery yet",
                                 detail: "The Watch measures it after a workout that raised your heart rate enough.", points: [], unit: "bpm")
         }
-        return FitnessModel(vo2Max: vo2Card, recovery: recoveryCard)
+        let walking = readings.walking.filter { $0.date >= year }
+        let walkingCard: Card
+        if let latest = walking.last {
+            let headline: String
+            if let change = Fitness.change(walking, now: now) {
+                headline = abs(change) < Fitness.steadyWalking ? "Walking heart rate steady over \(months)"
+                    : "Walking heart rate \(change > 0 ? "up" : "down") \(number(abs(change))) bpm over \(months)"
+            } else {
+                headline = "Walking heart rate \(number(latest.value)) bpm"
+            }
+            walkingCard = Card(title: "Walking heart rate", headline: headline,
+                               detail: "Apple's average while you walk, \(number(latest.value)) bpm on \(date(latest)). Lower at the same pace usually reads fitter; heat, illness and a brisker walk raise it.",
+                               points: walking, unit: "bpm")
+        } else {
+            walkingCard = Card(title: "Walking heart rate", headline: "No walking heart rate yet",
+                               detail: "The Watch records it on days you walk with it on.", points: [], unit: "bpm")
+        }
+        return FitnessModel(vo2Max: vo2Card, recovery: recoveryCard, walking: walkingCard)
     }
 }

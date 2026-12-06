@@ -76,9 +76,9 @@ final class SleepScoreTests: XCTestCase {
 
     func testTheSleepPageSaysWhyTheNeedIsOverTheTarget() {
         let catchUp = SleepScore.Need(target: 8 * 3_600, debt: 4.8 * 3_600, naps: 0, need: 9.2 * 3_600)
-        XCTAssertEqual(SleepModel.needWhy(catchUp), " (8h 00m target + 1h 12m to catch up)")
+        XCTAssertEqual(SleepModel.needWhy(catchUp), " · 8h target + 1h 12m owed")
         let napped = SleepScore.Need(target: 8 * 3_600, debt: 0, naps: 1_800, need: 7.5 * 3_600)
-        XCTAssertEqual(SleepModel.needWhy(napped), " (8h 00m target − 0h 30m napped)")
+        XCTAssertEqual(SleepModel.needWhy(napped), " · 8h target − 30m napped")
         XCTAssertEqual(SleepModel.needWhy(SleepScore.Need(target: 8 * 3_600, debt: 0, naps: 0, need: 8 * 3_600)), "")
     }
 }
@@ -140,5 +140,22 @@ final class SleepRegularityTests: XCTestCase {
         XCTAssertEqual(model.daylight, 31, "the day before the night, not the morning after")
         XCTAssertNotNil(model.daylightUsual)
         XCTAssertEqual(model.bedtimes.last?.wake ?? 0, (model.bedtimes.last?.onset ?? 0) + 480, accuracy: 0.01)
+    }
+
+    func testBreathingDisturbancesSitAgainstYourUsualNights() throws {
+        let days = (0..<40).map { back -> DailyInputs in
+            let day = today.adding(days: -back, calendar: calendar)
+            return storedDay(day, sleep: night(start: day.start(calendar: calendar).addingTimeInterval(-3_600), asleepHours: 8),
+                             breathing: back == 0 ? 9.5 : 3 + Double(back % 5) * 0.5)
+        }
+        let model = SleepModel.make(history: days, profile: Profile(), day: today, target: 8 * 3_600, calendar: calendar)
+        XCTAssertEqual(model.breathing, 9.5)
+        let usual = try XCTUnwrap(model.breathingUsual)
+        XCTAssertEqual(usual.place(9.5), .above)
+        XCTAssertEqual(model.breathingNights.count, SleepModel.breathingSparkNights)
+        XCTAssertEqual(model.breathingNights.last, 9.5, "tonight last")
+
+        let early = SleepModel.make(history: Array(days.prefix(10)), profile: Profile(), day: today, target: 8 * 3_600, calendar: calendar)
+        XCTAssertNil(early.breathingUsual, "fewer than 14 nights before")
     }
 }

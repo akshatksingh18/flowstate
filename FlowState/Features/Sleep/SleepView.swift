@@ -8,6 +8,8 @@ struct SleepView: View {
     @Binding var day: Day
 
     @State private var model: SleepModel?
+    /// The night under a finger on the sleep-times chart, by its day's key.
+    @State private var chosenNight: String?
 
     var body: some View {
         ScrollView {
@@ -69,6 +71,8 @@ struct SleepView: View {
             }
         }
 
+        if let breathing = model.breathing { breathingPanel(breathing, model: model) }
+
         if let daylight = model.daylight { daylightPanel(daylight, usual: model.daylightUsual) }
 
         HowLink(how: .sleep(range: model.needRange))
@@ -102,6 +106,18 @@ struct SleepView: View {
             return "Regular bedtimes count after \(SleepScore.minimumConsistencyNights) nights. " + regular
         }
         return "Dashed: your usual bedtime, \(Format.clock(minutesAfterNoon: usual)); shaded: full points. " + regular
+    }
+
+    /// Apple's breathing disturbances against your own usual, as context: never scored, and yellow
+    /// only above your usual.
+    private func breathingPanel(_ value: Double, model: SleepModel) -> some View {
+        let above = model.breathingUsual?.place(value) == .above
+        let sub = model.breathingUsual.map { UsualRange.sentence($0.place(value)) + " \(Format.number($0.low, digits: 1))–\(Format.number($0.high, digits: 1))" }
+            ?? "Your usual shows after \(UsualRange.minimumCount) nights"
+        let spark = model.breathingNights.count >= 2 ? AnyView(Sparkline(values: model.breathingNights, color: above ? Theme.yellow : Theme.sleep)) : nil
+        return RowsPanel("Breathing", footer: "Apple's count of brief pauses or shallow breaths an hour of sleep. Context, not a diagnosis; Apple's own sleep apnoea alert is the one to act on.",
+                         items: [RowItem("Breathing disturbances", sub: sub, value: Format.number(value, digits: 1), unit: "/h",
+                                         color: above ? Theme.yellow : nil, viz: spark)])
     }
 
     /// The day's daylight before the night, as context: it isn't scored.
@@ -150,9 +166,16 @@ struct SleepView: View {
                 BarMark(xStart: .value("Asleep", night.onset), xEnd: .value("Awake", night.wake),
                         y: .value("Night", night.day.key), height: .fixed(7))
                     .clipShape(Capsule())
-                    .foregroundStyle(night.isLast ? Theme.sleep : Theme.sleep.opacity(0.5))
+                    .foregroundStyle(night.day.key == chosenNight || (chosenNight == nil && night.isLast) ? Theme.sleep : Theme.sleep.opacity(0.5))
+            }
+            if let night = model.bedtimes.first(where: { $0.day.key == chosenNight }) {
+                readingRule(y: night.day.key, ChartBubble(
+                    value: "\(Format.clock(minutesAfterNoon: night.onset))–\(Format.clock(minutesAfterNoon: night.wake))",
+                    when: Format.shortDate(night.day)))
             }
         }
+        .chartYSelection(value: $chosenNight)
+        .sensoryFeedback(.selection, trigger: chosenNight)
         .chartXScale(domain: low...high)
         .chartYAxis(.hidden)
         .chartXAxis {

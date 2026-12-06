@@ -387,7 +387,8 @@ enum DemoData {
             basalEnergy: 1_760 * min(1, elapsed / 86_400), exerciseMinutes: hasWorkout ? Double(workoutMinutes) : 12,
             heartRateSampleCount: waking.count, meanHeartRate: nil, maxHeartRate: hasWorkout ? 162 + 6 * wave : nil,
             wakingHeartRate: waking, workouts: hasWorkout ? [workout] : [],
-            daylightMinutes: ((38 + 18 * slow + 9 * wave) * min(1, fraction)).rounded()
+            daylightMinutes: ((38 + 18 * slow + 9 * wave) * min(1, fraction)).rounded(),
+            breathingDisturbances: ((3.8 + 0.9 * wave + 0.4 * slow) * 10).rounded() / 10
         )
     }
 
@@ -419,8 +420,12 @@ enum DemoData {
             route: shares.map { share in
                 let turn = share * 2 * .pi
                 let radius = 0.011 * (1 + 0.18 * sin(3 * turn) + 0.08 * cos(5 * turn))
-                return RoutePoint(latitude: radius * sin(turn), longitude: -20 + 1.5 * radius * cos(turn), time: time(share))
-            }
+                // Two hills, about a quarter and two thirds of the way round.
+                let height = 12 + 14 * exp(-pow((share - 0.27) / 0.09, 2)) + 10 * exp(-pow((share - 0.69) / 0.08, 2))
+                return RoutePoint(latitude: radius * sin(turn), longitude: -20 + 1.5 * radius * cos(turn), time: time(share), altitude: height)
+            },
+            steps: (seconds / 60 * 168).rounded(),
+            effort: WorkoutEffort(value: 7, isEstimate: false)
         )
     }
 
@@ -456,6 +461,12 @@ extension DemoData {
             return FitnessPoint(date: now.addingTimeInterval(-Double(back) * day + 18 * 3_600),
                                 value: (23 + 4 * progress + 2.5 * sin(Double(back) * 1.7)).rounded())
         }
-        return FitnessReader.Readings(vo2Max: vo2, recovery: recovery)
+        let walking = stride(from: 364, through: 1, by: -1).compactMap { back -> FitnessPoint? in
+            guard back % 9 != 0 else { return nil }
+            let progress = 1 - Double(back) / 364
+            return FitnessPoint(date: now.addingTimeInterval(-Double(back) * day + 20 * 3_600),
+                                value: (103 - 5 * progress + 1.8 * sin(Double(back) * 1.3) + 0.8 * sin(Double(back) * 0.4)).rounded())
+        }
+        return FitnessReader.Readings(vo2Max: vo2, recovery: recovery, walking: walking)
     }
 }

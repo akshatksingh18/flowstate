@@ -27,6 +27,7 @@ struct SleepModel: Equatable {
     }
 
     static let bedtimeNights = 14
+    static let breathingSparkNights = 30
     /// Minutes either side of the usual bedtime that still score full consistency points.
     static let fullPointsWindow = 15.0
 
@@ -52,6 +53,11 @@ struct SleepModel: Equatable {
     /// Minutes in daylight the day before the night, and their usual range; nil without a reading.
     var daylight: Double? = nil
     var daylightUsual: UsualRange? = nil
+    /// The night's breathing disturbances an hour, their usual range and the last 30 nights'
+    /// values for a sparkline; nil without a reading.
+    var breathing: Double? = nil
+    var breathingUsual: UsualRange? = nil
+    var breathingNights: [Double] = []
 
     static func make(
         history inputs: [DailyInputs], profile: Profile, day: Day, isToday: Bool = true, target: TimeInterval,
@@ -95,6 +101,10 @@ struct SleepModel: Equatable {
             let earlier = before.adding(days: -offset, calendar: calendar)
             return history[earlier]?.daylightMinutes.map { DayValue(day: earlier, value: $0) }
         }
+        let disturbances = (0...UsualRange.days).reversed().compactMap { offset -> DayValue? in
+            let earlier = day.adding(days: -offset, calendar: calendar)
+            return history[earlier]?.breathingDisturbances.map { DayValue(day: earlier, value: $0) }
+        }
         let regularities = SleepRegularity.recent(day, count: UsualRange.days + 1, history: history)
             .map { DayValue(day: $0.day, value: $0.value) }
 
@@ -114,7 +124,10 @@ struct SleepModel: Equatable {
             regularity: regularities.last { $0.day == day }?.value,
             regularityUsual: UsualRange.make(regularities, before: day, calendar: calendar),
             daylight: history[before]?.daylightMinutes,
-            daylightUsual: UsualRange.make(daylight, before: before, calendar: calendar)
+            daylightUsual: UsualRange.make(daylight, before: before, calendar: calendar),
+            breathing: history[day]?.breathingDisturbances,
+            breathingUsual: UsualRange.make(disturbances, before: day, calendar: calendar),
+            breathingNights: disturbances.filter { $0.day > day.adding(days: -breathingSparkNights, calendar: calendar) }.map(\.value)
         )
     }
 
@@ -138,7 +151,7 @@ struct SleepModel: Equatable {
             )
         }
         return [
-            Part(label: "Time asleep", sub: "\(Format.hoursMinutes(asleep)) of the \(Format.hoursMinutes(sleep.need.need)) you needed" + needWhy(sleep.need),
+            Part(label: "Time asleep", sub: "\(Format.hoursMinutes(asleep)) of \(Format.hoursMinutes(sleep.need.need)) needed" + needWhy(sleep.need),
                  points: sleep.duration, maximum: 50),
             consistency,
             Part(label: "Interruptions", sub: "\(Format.number((night?.awakeSeconds ?? 0) / 60)) min awake after falling asleep",
@@ -146,14 +159,14 @@ struct SleepModel: Equatable {
         ]
     }
 
-    /// Why the need isn't the target: " (8h 00m target + 1h 12m to catch up)", or naps taken off;
+    /// Why the need isn't the target: " · 8h target + 1h 12m owed", or naps taken off;
     /// empty within a minute of the target.
     static func needWhy(_ need: SleepScore.Need) -> String {
         let extra = need.need - need.target
         guard abs(extra) >= 60 else { return "" }
-        let target = Format.hoursMinutes(need.target)
-        return extra > 0 ? " (\(target) target + \(Format.hoursMinutes(extra)) to catch up)"
-            : " (\(target) target − \(Format.hoursMinutes(-extra)) napped)"
+        let target = Format.shortDuration(need.target)
+        return extra > 0 ? " · \(target) target + \(Format.shortDuration(extra)) owed"
+            : " · \(target) target − \(Format.shortDuration(-extra)) napped"
     }
 
     /// Stage totals, awake last; empty when the night has no stages.

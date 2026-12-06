@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// One workout: route, stats, splits, heart-rate zones and its fastest 5 km.
+/// One workout: route by pace, stats, the run's heart rate and pace, effort, splits, heart-rate zones
+/// and its fastest 5 km.
 struct WorkoutDetailView: View {
     private struct Reload: Equatable {
         let revision: Int
@@ -40,10 +41,12 @@ struct WorkoutDetailView: View {
         }
         let history = ScoreHistory(sync.history)
         let anchors = Strain.anchors(ref.day, history: history, profile: sync.profile).value
+        let strain = Strain.compute(ref.day, history: history, profile: sync.profile).value?
+            .workouts.first { $0.record.start == record.start }?.strain
         do {
             let detail = try await DemoMode.isOn ? DemoData.detail(record) : WorkoutDetailReader.detail(record)
             model = WorkoutDetailModel.make(record: record, day: ref.day, today: Day(.now), detail: detail, anchors: anchors, units: units,
-                                            runs: RunJump.runs(sync.history))
+                                            runs: RunJump.runs(sync.history), strain: strain)
             error = nil
         } catch {
             model = WorkoutDetailModel.make(record: record, day: ref.day, today: Day(.now), detail: WorkoutDetail(), anchors: anchors,
@@ -56,7 +59,10 @@ struct WorkoutDetailView: View {
     private func content(_ model: WorkoutDetailModel) -> some View {
         Panel {
             VStack(alignment: .leading, spacing: 14) {
-                if model.route.count >= 2 { RouteView(points: model.route).frame(height: 160) }
+                if model.route.count >= 2 {
+                    RouteView(points: model.route, shares: model.routeShares).frame(height: 170)
+                    if !model.routeShares.isEmpty { RouteKey() }
+                }
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .leading), count: typeSize.isAccessibilitySize ? 2 : 3), alignment: .leading, spacing: 12) {
                     ForEach(model.stats.indices, id: \.self) { index in
                         VStack(alignment: .leading, spacing: 2) {
@@ -70,6 +76,18 @@ struct WorkoutDetailView: View {
         }
 
         if let jump = model.jump { NoteLabel(title: jump.title, sub: jump.sub, opens: false) }
+
+        if model.trace.count >= 4 {
+            Panel("Over the run", trailing: units.distanceName, footer: "Higher is faster for pace. Shaded: the route's height.") {
+                OverTheRunChart(trace: model.trace, units: units)
+            }
+        }
+
+        if let effort = model.effort {
+            RowsPanel("How hard it was", footer: effort.footer, items: [
+                RowItem("Effort", sub: effort.sub, value: Format.number(effort.value), unit: "of 10", viz: AnyView(EffortSteps(value: effort.value))),
+            ] + (effort.strain.map { [RowItem("Strain", sub: "From your heart rate", value: Format.number($0, digits: 1), unit: "of 21")] } ?? []))
+        }
 
         if !model.splits.isEmpty { splits(model) }
 
@@ -134,36 +152,5 @@ private struct ZoneRow: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Zone \(zone.number), \(zone.name), \(zone.time)")
-    }
-}
-
-/// The route as a line on the panel, no map: map tiles would be a network request.
-struct RouteView: View {
-    let points: [RoutePoint]
-
-    var body: some View {
-        Canvas { context, size in
-            let latitudes = points.map(\.latitude), longitudes = points.map(\.longitude)
-            guard let south = latitudes.min(), let north = latitudes.max(),
-                  let west = longitudes.min(), let east = longitudes.max() else { return }
-            // Longitude degrees shrink with latitude; scale both axes alike so the shape is true.
-            let squeeze = cos((south + north) / 2 * .pi / 180)
-            let width = max(1e-9, (east - west) * squeeze), height = max(1e-9, north - south)
-            let scale = min((size.width - 20) / width, (size.height - 20) / height)
-            let offsetX = (size.width - width * scale) / 2, offsetY = (size.height - height * scale) / 2
-            let mapped = points.map {
-                CGPoint(x: offsetX + ($0.longitude - west) * squeeze * scale, y: offsetY + (north - $0.latitude) * scale)
-            }
-            var path = Path()
-            path.addLines(mapped)
-            context.stroke(path, with: .color(Theme.strain), style: StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round))
-            if let start = mapped.first {
-                let dot = Path(ellipseIn: CGRect(x: start.x - 5, y: start.y - 5, width: 10, height: 10))
-                context.fill(dot, with: .color(Theme.page))
-                context.stroke(dot, with: .color(Theme.strain), lineWidth: 2.5)
-            }
-        }
-        .background(RoundedRectangle(cornerRadius: 10).fill(Theme.text.opacity(0.06)))
-        .accessibilityLabel("Route")
     }
 }
