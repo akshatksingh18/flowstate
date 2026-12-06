@@ -51,6 +51,20 @@ final class DemoDataTests: XCTestCase {
         XCTAssertEqual(newest.setCount, 12)
     }
 
+    /// Today rebuilds on the main thread after every sync; with 120 demo days (each a day of
+    /// heart-rate minutes) it must stay well under a second. Prints the time for the build log.
+    func testTodayRebuildsQuicklyOnAFullHistory() throws {
+        let container = try DemoData.makeContainer(today: today, now: now, calendar: calendar)
+        let days = try SummaryStore(context: container.mainContext).recent(limit: ScoreHistory.span)
+        let start = Date()
+        let model = TodayModel.make(history: days, profile: DemoMode.profile, day: today, now: now, sleepTarget: 8 * 3_600,
+                                    food: .empty, calendar: calendar)
+        let seconds = Date().timeIntervalSince(start)
+        print("Today rebuild on \(days.count) days: \(Int(seconds * 1_000)) ms")
+        XCTAssertTrue(model.weeks.allSatisfy { $0.values.count >= 6 })
+        XCTAssertLessThan(seconds, 1)
+    }
+
     /// Recovery's page names the fixed band Medium, so it can't be read as Today's usual range.
     func testRecoveryNamesItsBandMedium() throws {
         let container = try DemoData.makeContainer(today: today, now: now, calendar: calendar)
