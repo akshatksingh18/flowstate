@@ -149,7 +149,10 @@ accepted mockup ideas.
   insets, a share card's set keeps one line, the empty Strain card says what it needs; Today's plan, a
   year in review, this week's load, the Food ring and Strain caption reworded (F1, F2, F4–F6 in
   [research/enhancements.md](research/enhancements.md#end-to-end-review-after-033-dec-2026)); CI and
-  shots to review. Next: F3A, caffeine and the night, as 0.35.0.
+  shots to review.
+- [ ] 0.35.0 (build 52): caffeine on foods (mg), written to Apple Health, and the last caffeine against
+  bedtime on Today's evening card (F3A); CI and shots to review. On the phone: allow Caffeine in
+  Health's prompt.
 - [ ] On the phone: last month's review against Health and the lift log; easy and hard after real runs; Today's plan on a low morning.
 - [ ] On the phone: the morning note on an off night (and none on an ordinary one); a run and a lift
   session shared to Photos.

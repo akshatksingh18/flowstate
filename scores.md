@@ -239,6 +239,10 @@ yesterday for the current year.
 usual range. A suggestion: training adjusted to daily readiness did slightly better than fixed plans
 (pooled ES 0.40, [Granero-Gallegos 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7663087/)).
 
+**Caffeine and the night** (`TodayModel.caffeineWords`): the time of the day's last food with
+caffeine, how long before tonight's bedtime, and the day's mg; no limit is set. In a small lab study
+400 mg at 0, 3 and 6 hours before bed all disturbed sleep ([Drake 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3805807/)).
+
 **This week's load** (`StrainWeeks`): the mean scored day's Strain over 7 days ending yesterday (5
 scored days needed), 8 spans, against the lowest–highest of the 4 before. No risk zone: the
 acute-to-chronic ratio doesn't predict injury reliably ([Impellizzeri 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7534938/)).

@@ -15,6 +15,8 @@ struct FoodToday: Equatable {
     var byMidnight: Double?
     /// The logged sessions the calories counted, for their rows.
     var sessions: [Energy.Session] = []
+    /// When the day's last food with caffeine was eaten; nil without one.
+    var lastCaffeine: Date? = nil
 
     static let empty = FoodToday(eaten: Nutrients(), entryCount: 0, goal: nil, maintenance: nil, bank: nil)
 
@@ -78,6 +80,8 @@ struct TodayModel: Equatable {
         let title: String
         /// "For 8h 10m asleep before your usual 06:50 wake: 8h target, 25m owed, 15m napped."
         let sub: String
+        /// "Last caffeine 15:50, 6h 55m before bed · 290 mg today"; nil without caffeine logged.
+        var caffeine: String? = nil
     }
 
     static func make(
@@ -144,15 +148,25 @@ struct TodayModel: Equatable {
             week: isToday ? WeekLine.text(history: inputs, foodDays: foodDays, finishedLifts: finished, splitCount: splits.count,
                                           now: now, weekday: weekday, calendar: calendar) : nil,
             vitals: isToday ? vitalsNote(day, history: history) : [],
-            bedtime: isToday ? bedtime(day, history: history, profile: profile, target: sleepTarget, now: now, calendar: calendar) : nil,
+            bedtime: isToday ? bedtime(day, history: history, profile: profile, target: sleepTarget, now: now, food: food, calendar: calendar) : nil,
             plan: plan
         )
     }
 
-    static func bedtime(_ day: Day, history: ScoreHistory, profile: Profile, target: TimeInterval, now: Date, calendar: Calendar) -> Bedtime? {
+    static func bedtime(
+        _ day: Day, history: ScoreHistory, profile: Profile, target: TimeInterval, now: Date, food: FoodToday = .empty, calendar: Calendar
+    ) -> Bedtime? {
         guard let plan = BedtimePlan.tonight(day, history: history, profile: profile, target: target),
               plan.isShown(at: now, calendar: calendar) else { return nil }
-        return Bedtime(plan: plan, title: "In bed by \(Format.clock(plan.inBed, calendar: calendar))", sub: bedtimeWords(plan, calendar: calendar))
+        return Bedtime(plan: plan, title: "In bed by \(Format.clock(plan.inBed, calendar: calendar))", sub: bedtimeWords(plan, calendar: calendar),
+                       caffeine: food.lastCaffeine.map { caffeineWords(last: $0, total: food.eaten.caffeine ?? 0, inBed: plan.inBed, calendar: calendar) })
+    }
+
+    /// "Last caffeine 15:50, 6h 55m before bed · 290 mg today".
+    static func caffeineWords(last: Date, total: Double, inBed: Date, calendar: Calendar) -> String {
+        let gap = inBed.timeIntervalSince(last)
+        let when = gap > 0 ? ", \(Format.shortDuration(gap)) before bed" : ""
+        return "Last caffeine \(Format.clock(last, calendar: calendar))\(when) · \(Format.number(total)) mg today"
     }
 
     /// Why that time: the need's parts, each left out when zero.

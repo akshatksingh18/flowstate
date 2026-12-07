@@ -28,7 +28,7 @@ struct Spreadsheet: Equatable {
         let foodRows = food.sorted { $0.eatenAt < $1.eatenAt }.map { entry -> [String] in
             let n = entry.nutrients
             return [entry.day.key, time(entry.eatenAt), entry.slot.rawValue, entry.name, number(entry.amount), unitName(entry.unit),
-                    number(n.energy), number(n.protein), number(n.carbs), number(n.fat), number(n.fiber)]
+                    number(n.energy), number(n.protein), number(n.carbs), number(n.fat), number(n.fiber), number(n.caffeine)]
         }
 
         let weightRows = weights.sorted { $0.measuredAt < $1.measuredAt }.map { reading -> [String] in
@@ -57,7 +57,7 @@ struct Spreadsheet: Equatable {
         }
 
         return Spreadsheet(files: [
-            File(name: "food.csv", header: ["date", "time", "meal", "food", "amount", "unit", "kcal", "protein_g", "carbs_g", "fat_g", "fibre_g"],
+            File(name: "food.csv", header: ["date", "time", "meal", "food", "amount", "unit", "kcal", "protein_g", "carbs_g", "fat_g", "fibre_g", "caffeine_mg"],
                  rows: foodRows),
             File(name: "weights.csv", header: ["date", "time", "weight", "unit"], rows: weightRows),
             File(name: "measurements.csv", header: ["date", "site", "value", "unit"], rows: tapeRows),

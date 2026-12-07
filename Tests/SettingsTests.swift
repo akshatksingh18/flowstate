@@ -293,9 +293,9 @@ final class SettingsTests: XCTestCase {
         let files = spreadsheet().files
         XCTAssertEqual(files.map(\.name), ["food.csv", "weights.csv", "measurements.csv", "sets.csv"])
         XCTAssertEqual(try text(files[0]), """
-            date,time,meal,food,amount,unit,kcal,protein_g,carbs_g,fat_g,fibre_g\r
-            2026-11-27,08:05,breakfast,"Oats, rolled",80,g,303.2,13.6,,5.04,8\r
-            2026-11-27,09:05,snack,"'=Cake ""best\""\",1,piece,450,,,,\r
+            date,time,meal,food,amount,unit,kcal,protein_g,carbs_g,fat_g,fibre_g,caffeine_mg\r
+            2026-11-27,08:05,breakfast,"Oats, rolled",80,g,303.2,13.6,,5.04,8,\r
+            2026-11-27,09:05,snack,"'=Cake ""best\""\",1,piece,450,,,,,\r
 
             """)
         XCTAssertEqual(try text(files[1]), "date,time,weight,unit\r\n2026-11-23,07:00,78.6,kg\r\n2026-11-27,07:00,173.4,lb\r\n")

@@ -137,7 +137,8 @@ struct FoodAmountView: View {
     }
 
     private var macros: String {
-        [adds.protein, adds.carbs, adds.fat, adds.fiber].map { $0.map { "\(Format.number($0)) g" } ?? "—" }.joined(separator: " · ")
+        let grams = [adds.protein, adds.carbs, adds.fat, adds.fiber].map { $0.map { "\(Format.number($0)) g" } ?? "—" }.joined(separator: " · ")
+        return adds.caffeine.map { $0 > 0 ? "\(grams) · \(Format.number($0)) mg caffeine" : grams } ?? grams
     }
 
     /// "Leaves 812 kcal and 40 g protein for today.", for the day the caller shows.

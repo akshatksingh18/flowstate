@@ -2,14 +2,14 @@ import Foundation
 
 /// The Apple Health quantities FlowState writes. Food nutrients share `Nutrient`'s raw values.
 enum HealthField: String, CaseIterable, Codable {
-    case energy, protein, carbs, fat, fiber, bodyMass
+    case energy, protein, carbs, fat, fiber, caffeine, bodyMass
 }
 
 /// One quantity to write, described without HealthKit so feature models stay Foundation-only.
 /// `HealthWriteBack` turns it into an `HKQuantitySample`.
 struct HealthSample: Equatable {
     let field: HealthField
-    /// kcal for energy, grams for nutrients, kilograms for body mass.
+    /// kcal for energy, grams for nutrients, mg for caffeine, kilograms for body mass.
     let value: Double
     let date: Date
     let syncIdentifier: String

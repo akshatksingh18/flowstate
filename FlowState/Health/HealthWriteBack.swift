@@ -144,6 +144,7 @@ extension HealthField {
         case .carbs: .dietaryCarbohydrates
         case .fat: .dietaryFatTotal
         case .fiber: .dietaryFiber
+        case .caffeine: .dietaryCaffeine
         case .bodyMass: .bodyMass
         }
     }
@@ -152,6 +153,7 @@ extension HealthField {
         switch self {
         case .energy: .kilocalorie()
         case .protein, .carbs, .fat, .fiber: .gram()
+        case .caffeine: .gramUnit(with: .milli)
         case .bodyMass: .gramUnit(with: .kilo)
         }
     }

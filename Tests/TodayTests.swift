@@ -361,4 +361,13 @@ final class TodayTests: XCTestCase {
         let unknown = ScoreWeek(kind: .strain, first: values[0].day, last: today, values: values, usual: nil, partial: true)
         XCTAssertEqual(TodayPlan.hardDays(unknown, today: today, weekday: 2, calendar: calendar), [])
     }
+
+    func testTheEveningSaysWhenCaffeineEndedAgainstBedtime() {
+        let last = TestCalendar.date(2026, 11, 28, 15, 50)
+        let bed = TestCalendar.date(2026, 11, 28, 22, 45)
+        XCTAssertEqual(TodayModel.caffeineWords(last: last, total: 290, inBed: bed, calendar: calendar),
+                       "Last caffeine 15:50, 6h 55m before bed · 290 mg today")
+        XCTAssertEqual(TodayModel.caffeineWords(last: bed.addingTimeInterval(600), total: 80, inBed: bed, calendar: calendar),
+                       "Last caffeine 22:55 · 80 mg today")
+    }
 }

@@ -36,7 +36,8 @@ final class ScreenData {
         let energy = diary.energy?.value
         return FoodToday(eaten: totals.total, entryCount: totals.entryCount, goal: diary.goal,
                          maintenance: energy?.total, bank: diary.bank,
-                         appleEnergy: energy?.appleEnergy, byMidnight: energy?.byMidnight, sessions: energy?.sessions ?? [])
+                         appleEnergy: energy?.appleEnergy, byMidnight: energy?.byMidnight, sessions: energy?.sessions ?? [],
+                         lastCaffeine: diary.entries.filter { ($0.nutrients.caffeine ?? 0) > 0 }.map(\.eatenAt).max())
     }
 
     /// The days with food logged, for Today's food streak.

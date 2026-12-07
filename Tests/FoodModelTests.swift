@@ -60,6 +60,20 @@ final class FoodModelTests: XCTestCase {
         XCTAssertNil(model.burnedNote)
     }
 
+    func testCaffeineIsAFoodFieldInMilligramsButNotAGoal() {
+        XCTAssertEqual(FoodForm.foodFields.last?.0, .caffeine)
+        XCTAssertFalse(FoodForm.nutrientFields.contains { $0.0 == .caffeine })
+        XCTAssertEqual(FoodForm.unitName(.caffeine), "mg")
+        XCTAssertEqual(FoodForm.unitName(.protein), "g")
+        XCTAssertEqual(FoodForm.problems(name: "Espresso", fields: [.energy: "2", .caffeine: "x"]), [.badNumber("Caffeine")])
+        XCTAssertEqual(FoodForm.nutrients([.energy: "2", .caffeine: "63"]).caffeine, 63)
+        XCTAssertEqual(Nutrients(energy: 2, caffeine: 40).scaled(by: 2.4).caffeine ?? 0, 96, accuracy: 1e-9)
+        let entry = FoodEntry(id: UUID(), day: Day(year: 2026, month: 11, day: 28), slot: .breakfast, group: "", foodID: nil, name: "Coffee",
+                              amount: 240, unit: .milliliter, nutrients: Nutrients(energy: 2, caffeine: 96), eatenAt: .now, loggedAt: .now,
+                              revision: 1, healthRevision: nil)
+        XCTAssertTrue(entry.healthSamples.contains { $0.field == .caffeine && $0.value == 96 })
+    }
+
     func testSummaryWithoutAGoal() {
         let totals = NutrientTotals([Nutrients(energy: 500)])
         XCTAssertEqual(FoodModel.summary(totals, goal: nil), "You've eaten \(Format.number(500)) kcal. Tap Goal at the top to set a daily goal.")

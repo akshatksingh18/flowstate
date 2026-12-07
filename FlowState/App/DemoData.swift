@@ -231,7 +231,8 @@ enum DemoData {
             let day = today.adding(days: -back, calendar: calendar)
             let meals: [(Int, Double, MealSlot, Int)] = [(0, 110, .breakfast, 8), (1, 250, .breakfast, 8), (2, 250, .lunch, 13),
                                                           (3, 280, .lunch, 13), (5, 230, .dinner, 19), (3, 250, .dinner, 19),
-                                                          (4, 1, .snack, 16), (6, 60, .snack, 16)]
+                                                          (4, 1, .snack, 16), (6, 60, .snack, 16), (12, 240, .breakfast, 8),
+                                                          (12, 240, .lunch, 13)]
             for (index, (item, amount, slot, hour)) in meals.enumerated() {
                 let eatenAt = day.start(calendar: calendar).addingTimeInterval(Double(hour) * 3_600)
                 // Today stops at lunch, so the day reads as part-way through.
@@ -465,6 +466,7 @@ enum DemoData {
         ("Kidney beans, drained", .gram, Nutrients(energy: 110, protein: 7.1, carbs: 14, fat: 0.6, fiber: 7)),
         ("Chopped tomatoes", .gram, Nutrients(energy: 22, protein: 1.2, carbs: 3.6, fat: 0.1, fiber: 0.9)),
         ("Olive oil", .gram, Nutrients(energy: 884, protein: 0, carbs: 0, fat: 100, fiber: 0)),
+        ("Coffee, brewed", .milliliter, Nutrients(energy: 1, protein: 0.1, carbs: 0, fat: 0, fiber: 0, caffeine: 40)),
     ]
 }
 

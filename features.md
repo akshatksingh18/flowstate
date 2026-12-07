@@ -92,6 +92,8 @@ screen.
   ([design.md](design.md#workouts), [scores.md](scores.md)).
 - **0.34:** Today's plan from Recovery, a year in review, this week's load on Workouts, the Food ring
   and Strain caption reworded ([design.md](design.md#today), [scores.md](scores.md)).
+- **0.35:** caffeine on foods, written to Apple Health, and the day's last caffeine against bedtime on
+  Today's evening card ([design.md](design.md#food), [scores.md](scores.md)).
 
 ## Not at launch
 

@@ -2,7 +2,7 @@ import Foundation
 
 /// The nutrients FlowState tracks. Energy is kcal; the rest are grams.
 enum Nutrient: String, Codable, CaseIterable {
-    case energy, protein, carbs, fat, fiber
+    case energy, protein, carbs, fat, fiber, caffeine
 }
 
 /// An amount of each nutrient. A nil field means unknown, never zero: a food label that omits
@@ -13,6 +13,8 @@ struct Nutrients: Codable, Equatable {
     var carbs: Double?
     var fat: Double?
     var fiber: Double?
+    /// mg; the other nutrients are grams, energy kcal.
+    var caffeine: Double?
 
     static let unknown = Nutrients()
 
@@ -24,6 +26,7 @@ struct Nutrients: Codable, Equatable {
             case .carbs: carbs
             case .fat: fat
             case .fiber: fiber
+            case .caffeine: caffeine
             }
         }
         set {
@@ -33,6 +36,7 @@ struct Nutrients: Codable, Equatable {
             case .carbs: carbs = newValue
             case .fat: fat = newValue
             case .fiber: fiber = newValue
+            case .caffeine: caffeine = newValue
             }
         }
     }

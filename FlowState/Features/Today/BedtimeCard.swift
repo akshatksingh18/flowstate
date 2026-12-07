@@ -8,13 +8,21 @@ struct BedtimeCard: View {
 
     @State private var reminded = false
 
+    static let caffeineNote = "In a small lab study, 400 mg of caffeine even 6 hours before bed cut sleep by about an hour."
+
     var body: some View {
-        Panel("Tonight", footer: "Your usual wake and time awake in the night are from your last \(BedtimePlan.nights) nights.") {
+        Panel("Tonight", footer: "Your usual wake and time awake in the night are from your last \(BedtimePlan.nights) nights."
+              + (bedtime.caffeine == nil ? "" : " " + Self.caffeineNote)) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(bedtime.title).font(Theme.font(26, weight: .semibold))
                     .accessibilityAddTraits(.isHeader)
                 Text(bedtime.sub).font(Theme.font(14)).foregroundStyle(Theme.text2)
                     .fixedSize(horizontal: false, vertical: true)
+                if let caffeine = bedtime.caffeine {
+                    Label(caffeine, systemImage: "cup.and.saucer").font(Theme.font(14)).foregroundStyle(Theme.text2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 2)
+                }
                 Button {
                     Task { await toggle() }
                 } label: {

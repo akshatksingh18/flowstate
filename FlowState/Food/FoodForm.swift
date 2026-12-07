@@ -9,11 +9,23 @@ enum FoodForm {
         case badNumber(String)
     }
 
-    /// The fields' order on the forms, with their labels. Calories are typed in the energy unit,
+    /// The goal's fields in order, with their labels. Calories are typed in the energy unit,
     /// the rest in grams.
     static let nutrientFields: [(Nutrient, String)] = [
         (.energy, "Calories"), (.protein, "Protein"), (.carbs, "Carbs"), (.fat, "Fat"), (.fiber, "Fibre"),
     ]
+
+    /// A food's fields: the goal's, then caffeine in mg, which has no goal.
+    static let foodFields: [(Nutrient, String)] = nutrientFields + [(.caffeine, "Caffeine")]
+
+    /// The unit beside a field.
+    static func unitName(_ nutrient: Nutrient, units: Units = Units()) -> String {
+        switch nutrient {
+        case .energy: units.energyName
+        case .caffeine: "mg"
+        default: "g"
+        }
+    }
 
     /// A typed number: blank is nil; the locale's decimal mark or a point both work; negative or
     /// unreadable text is nil.
@@ -70,7 +82,7 @@ enum FoodForm {
     static func problems(name: String, fields: [Nutrient: String], others: [(label: String, text: String)] = [], locale: Locale = .current) -> [Problem] {
         var problems: [Problem] = []
         if name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { problems.append(.noName) }
-        for (nutrient, label) in nutrientFields where !isValid(fields[nutrient] ?? "", locale: locale) {
+        for (nutrient, label) in foodFields where !isValid(fields[nutrient] ?? "", locale: locale) {
             problems.append(.badNumber(label))
         }
         if number(fields[.energy] ?? "", locale: locale) == nil, isValid(fields[.energy] ?? "", locale: locale) {

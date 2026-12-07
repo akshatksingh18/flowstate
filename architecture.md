@@ -20,7 +20,7 @@ How FlowState is built and why. Accepted decisions are marked; open ones live in
 | Sleep stages | Apple Health | Read only; our Sleep score derives from them |
 | Steps, distance, active/basal energy, exercise minutes | Apple Health | Read with statistics queries, which deduplicate iPhone and Watch |
 | Workouts with routes (Apple Workout app) | Apple Health | Read only; we add our own analysis |
-| Food diary, My foods, saved meals, goals | FlowState | Written to Apple Health as dietary energy and macros (accepted) |
+| Food diary, My foods, saved meals, goals | FlowState | Written to Apple Health as energy, macros and caffeine (accepted) |
 | Body weight | FlowState | Written to Apple Health (accepted) |
 | Other apps' weights (smart scale) | Apple Health | Read; copied beside weigh-ins, not backed up |
 | Measurements, progress photos, treadmill sessions | FlowState | Stay in the app |
@@ -116,7 +116,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
   daily digests, other apps' weights from Health and one generic table of owned values (food,
   lifts, body, Health tombstones), each a JSON row keyed `<kind>/<uuid>`. A new kind or an optional field needs no migration; a
   renamed or removed field does.
-- **Health write-back:** food (energy, protein, carbs, fat, fiber) and weigh-ins are written after
+- **Health write-back:** food (energy, macros, fiber, caffeine) and weigh-ins are written after
   each save, on unlock and at opening, only for allowed types. Each sample carries the sync ID
   `flowstate.<kind>.<uuid>.<field>` and the revision; an edit replaces the samples, a deletion leaves a
   tombstone until Health confirms it. Only FlowState's own samples are deleted. A lift session reaches

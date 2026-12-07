@@ -104,6 +104,8 @@ enum OpenFoodFacts {
         }
         per100.energy = value(nutriments, "energy-kcal", servingGrams: servingGrams)
             ?? value(nutriments, "energy", servingGrams: servingGrams).map { $0 / 4.184 }
+        // Open Food Facts stores caffeine in grams.
+        per100.caffeine = value(nutriments, "caffeine", servingGrams: servingGrams).map { $0 * 1_000 }
 
         let gated = gate(per100)
         let name = text(product["product_name_en"]) ?? text(product["product_name"]) ?? "Unnamed product"
@@ -119,12 +121,17 @@ enum OpenFoodFacts {
         )
     }
 
-    /// Drops values no real food has, per 100 g: energy above 900 kcal; every macro when one is
+    /// mg per 100 g; ground coffee is about 1,000–2,000.
+    static let maximumCaffeine = 5_000.0
+
+    /// Drops values no real food has, per 100 g: energy above 900 kcal, caffeine above
+    /// `maximumCaffeine` mg; every macro when one is
     /// negative or above 100 g, or protein, carbs and fat sum above 105 g; and energy more than
     /// 25 % (at least 50 kcal) away from 4 kcal/g protein and carbs plus 9 kcal/g fat.
     static func gate(_ raw: Nutrients) -> Nutrients {
         var result = raw
         if let energy = result.energy, !(0...900).contains(energy) { result.energy = nil }
+        if let caffeine = result.caffeine, !(0...maximumCaffeine).contains(caffeine) { result.caffeine = nil }
         let macros: [Nutrient] = [.protein, .carbs, .fat, .fiber]
         let known = macros.compactMap { result[$0] }
         let sum = [Nutrient.protein, .carbs, .fat].compactMap { result[$0] }.reduce(0, +)

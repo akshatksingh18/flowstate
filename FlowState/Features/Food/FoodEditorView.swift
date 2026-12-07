@@ -75,8 +75,8 @@ struct FoodEditorView: View {
             .listRowBackground(Theme.surface)
 
             Section {
-                ForEach(FoodForm.nutrientFields.indices, id: \.self) { index in
-                    let field = FoodForm.nutrientFields[index]
+                ForEach(FoodForm.foodFields.indices, id: \.self) { index in
+                    let field = FoodForm.foodFields[index]
                     HStack {
                         Text(field.0 == .energy ? "\(field.1) (required)" : field.1)
                         TextField("—", text: binding(field.0))
@@ -84,7 +84,7 @@ struct FoodEditorView: View {
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                             .font(Theme.number(15, weight: .regular))
-                        Text(field.0 == .energy ? units.energyName : "g").foregroundStyle(Theme.text2).frame(minWidth: 34, alignment: .leading)
+                        Text(FoodForm.unitName(field.0, units: units)).foregroundStyle(Theme.text2).frame(minWidth: 34, alignment: .leading)
                     }
                 }
             } header: {

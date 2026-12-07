@@ -168,7 +168,7 @@ struct TodayView: View {
     private func content(_ model: TodayModel) -> some View {
         if model.isToday && (HealthProbe.shared.isUnasked || DemoMode.isEmpty) { connectHealth }
         if model.isToday, HealthProbe.shared.hasNewTypes, !HealthProbe.shared.isUnasked {
-            NoteRow(title: "Apple Health can share more", sub: "FlowState now reads daylight, breathing disturbances, walking heart rate and workout effort. Tap to choose.") {
+            NoteRow(title: "Apple Health can share more", sub: "FlowState now saves caffeine and reads daylight, breathing disturbances, walking heart rate and workout effort. Tap to choose.") {
                 Task { if let message = await HealthProbe.shared.requestAccess() { data.report(message) } }
             }
         }

@@ -119,7 +119,8 @@ and `FoodAddView` (658) break the one-job-per-file rule and are the next to spli
 **F. Gaps a user meets** (ranked). Options are in [mockups/review.html](../mockups/review.html); picked
 A for each. Built in 0.34.0: F1A, F2A (no VO2 line: VO2 max isn't in the daily inputs), F4A, F5A
 (the ring says "left of goal" and the line under it names the bank's number; the bank row kept its
-label), F6A. F3A is next; F7 and F8 have no mockup.
+label), F6A. Built in 0.35.0: F3A (caffeine is typed or comes from a barcode; the bundled USDA
+foods carry none). F7 and F8 have no mockup.
 - **F1 What to do today** (M): Today and Train answer it only indirectly. From Recovery's band and
   the week so far: "a hard session fits", "keep it easy" or "rest counts today", with the next lift
   or run. HRV-guided plans gave a small VO2max gain over fixed plans (ES 0.40,

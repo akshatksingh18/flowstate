@@ -90,4 +90,14 @@ final class OpenFoodFactsTests: XCTestCase {
             XCTAssertEqual($0 as? OpenFoodFacts.Failure, .unreadable)
         }
     }
+
+    func testCaffeineComesInGramsAndIsKeptInMilligrams() throws {
+        let json = """
+        {"status":1,"product":{"product_name":"Cold brew","data_quality_errors_tags":[],
+         "nutriments":{"energy-kcal_100g":2,"proteins_100g":0.1,"carbohydrates_100g":0,"fat_100g":0,"caffeine_100g":0.06}}}
+        """
+        let product = try OpenFoodFacts.parse(Data(json.utf8), barcode: "4006381333932")
+        XCTAssertEqual(product.per100.caffeine ?? 0, 60, accuracy: 1e-9)
+        XCTAssertNil(OpenFoodFacts.gate(Nutrients(energy: 2, caffeine: 9_000)).caffeine, "more than any real food")
+    }
 }

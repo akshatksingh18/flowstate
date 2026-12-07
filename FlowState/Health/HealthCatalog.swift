@@ -15,7 +15,7 @@ enum HealthCatalog {
     ]
 
     static let quantityWrites: [HKQuantityTypeIdentifier] = [
-        .dietaryEnergyConsumed, .dietaryProtein, .dietaryCarbohydrates, .dietaryFatTotal, .dietaryFiber, .bodyMass,
+        .dietaryEnergyConsumed, .dietaryProtein, .dietaryCarbohydrates, .dietaryFatTotal, .dietaryFiber, .dietaryCaffeine, .bodyMass,
     ]
 
     static var readTypes: Set<HKObjectType> {
