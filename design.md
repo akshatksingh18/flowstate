@@ -119,7 +119,8 @@ is next, waiting scores and the week.
 - Missing days are left out, never zero. Strain, steps, calories and protein build through the day,
   so they count finished days and end yesterday; the nightly metrics and weight include today.
 - A month calendar under the metrics shows Recovery in band colours, or Sleep and Strain shaded by
-  value; a tap reads a day, arrows change month.
+  value; a tap reads a day, arrows change month. A finished month has Read <month>, a page of its best
+  night, hardest day, Recovery average, running, lifting and weight change, each only with data.
   Weight is the 7-day mean on each weighed day; food metrics are the days with food logged.
 
 ## Workouts
@@ -133,7 +134,8 @@ Health when the page opens; a third card, walking heart rate (under 1 bpm is ste
 rows, a word and a bar each, cool to warm (`Theme.zones`): Easy, Steady, Brisk, Hard, All-out.
 After the last seven days: This week (exercise minutes by day in Strain's mint against a dashed even
 pace to 150, lift days as terracotta dots, strength days in the footer) and Next run (up to the
-30-day longest plus 10%, over those runs with the limit dashed). A run 10% past that longest gets a
+30-day longest plus 10%, over those runs with the limit dashed), then Easy and hard (4 weeks of run
+minutes stacked by week, zones 1–2 in blue under 3–5 in orange, the share as a headline). A run 10% past that longest gets a
 yellow note, without a chevron, above its splits. A run's route is coloured by pace, green fast to
 orange slow against its own 10th–90th percentile, with a key; Over the run then plots pace (higher is
 faster), heart rate and the route's height as shade against distance, touch to read; stats add cadence;
@@ -143,7 +145,8 @@ zone colours (touch to read) with the Watch's one-minute recovery after it. A li
 Your heart: strain, average and highest heart rate and a zone bar, read from Health when it opens. Fitness
 shades cardio fitness with the middle half of FRIEND treadmill tests for your sex and age decade. A
 workout page and a lift summary have a share button: one picture drawn on the phone (a run's route and
-first three numbers, or each exercise's sets and best set), at one size, sent only where you pick.
+first three numbers, or each exercise's sets and best set with a barbell's whole weight), at one size,
+sent only where you pick.
 
 ## Sleep and Recovery pages
 
@@ -163,7 +166,8 @@ outside), wrist temperature as a change from your middle, and "N of M outside".
 
 ## Food
 
-Meals, protein left for dinner and calories burned, then This week: the bank and the goal check-in.
+Meals, protein left for dinner, protein by meal (each meal against 0.4 g/kg, green once reached) and
+calories burned, then This week: the bank and the goal check-in.
 
 ## Calories burned
 

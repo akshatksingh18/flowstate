@@ -217,3 +217,16 @@ minutes, zones as for workouts; 5 samples needed.
 **Cardio fitness for your age**: the 25th–75th percentiles of measured treadmill VO2 max by sex and
 decade, 20–79, from 7,783 US tests ([10.1016/j.mayocp.2015.07.026](https://doi.org/10.1016/j.mayocp.2015.07.026)),
 shown as a band; no percentile is claimed for Apple's estimate.
+
+**Easy and hard running** (`Workouts/RunIntensity`): each stored waking minute inside a run in the 4
+weeks to today, under 70% of heart-rate reserve (zones 1–2, Strain's anchors) as easy, the rest harder;
+shown from 60 minutes. The 80/20 pattern is a pointer: one trial in 30 recreational runners, 5.0% against
+3.6% at 10 km, not significant ([Muñoz 2014](https://pubmed.ncbi.nlm.nih.gov/23752040/)).
+
+**Protein by meal** (`ProteinMeals`): each meal's logged protein against 0.4 g/kg of the 7-day mean
+weight, rounded to the gram ([Schoenfeld and Aragon 2018](https://pubmed.ncbi.nlm.nih.gov/29497353/));
+needs a weight. The day's total stays the goal.
+
+**Month in review** (`MonthReview`): a finished month's best Sleep score, highest Strain, mean Recovery
+with band counts, run distance, lift sets and records, and weight change (the mean of the first 7 days'
+weigh-ins against the last 7 days'); a line shows only with its data.

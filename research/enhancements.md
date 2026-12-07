@@ -53,11 +53,10 @@ B4, B5 and C stay proposals.
 - B5 Mindful minutes and State of Mind (item 14) on the day, later feeding tags.
 
 **C. Larger.**
-- C1 A morning note: when the night lands, one local notification ("Recovery 58, slept 7h 24m, HRV in
-  your usual"); background delivery already wakes the app.
+- C1 A morning note: built in 0.32.0 (D9B).
 - C2 Tags (item 12): start collecting now so effects can show once enough real nights exist.
-- C3 A month in review: best night, hardest day, km, lifts, weight change and records on one page.
-- C4 Easy against hard running time by zone; check the 80/20 evidence before building.
+- C3 A month in review: built in 0.33.0 (E1A).
+- C4 Easy against hard running time by zone: built in 0.33.0 (E2A).
 
 **Left out:** Apple's Activity rings (Fitness shows them), noise exposure, ECG, a stress score.
 
@@ -89,6 +88,24 @@ counts, not 14), D9B and D10B. D8 stays a proposal until real runs exist.
 **Recommended:** D1, D2, D4 and D5 first (no new permission, daily use), then D7 and D6; D8 once real
 runs exist. Gait speed from the iPhone was checked and left out: its survival evidence is in people
 over 65 ([JAMA 2011](https://jamanetwork.com/journals/jama/fullarticle/644554)).
+
+## Round after 0.32 (Dec 2026)
+
+Options are in [mockups/more.html](../mockups/more.html). Built in 0.33.0: E1A, E2A and E5A; E3 and E4
+stay proposals.
+
+- **E1 A month in review:** best night, hardest day, Recovery, running, lifting and the weight change
+  for a finished month, from stored data; a page from Trends (A) or a card on Today on the 1st (B).
+- **E2 Easy and hard running** (C4): zones 1–2 against 3–5 over 4 weeks of runs. Evidence is thin: in
+  30 recreational runners a polarized plan improved 10 km time 5.0% against 3.6%, not significant
+  ([Muñoz 2014](https://pubmed.ncbi.nlm.nih.gov/23752040/)); show it as a pointer.
+- **E3 Tags with their effects** (item 12): night-before tags, then your tagged nights against the rest
+  once each has 5. Alcohol's dose-related link to lower HRV and higher night heart rate is the best
+  evidenced ([Nutrients 17:1470](https://www.mdpi.com/2072-6643/17/9/1470)). Adds data you enter.
+- **E4 Mood from Health** (item 14): State of Mind logs beside the scores, never inferred. Needs a new
+  Health read permission.
+- **E5 Protein by meal:** each meal against about 0.4 g/kg, the spread a review suggests over 4 meals
+  ([Schoenfeld and Aragon 2018](https://pubmed.ncbi.nlm.nih.gov/29497353/)); the day's total matters more.
 
 ## Now: no Watch needed
 

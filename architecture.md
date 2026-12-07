@@ -84,22 +84,22 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Waist to height (its line: `Features/Body/BodyModel.swift`) | `Body/WaistToHeight.swift` |
 | Whether Today asks for the morning's weight | `Body/MorningWeight.swift` |
 | Photo re-encoding, metadata stripping | `Body/ProgressPhotoEncoder.swift` |
-| Splits, best efforts, zones, pace at a heart rate; treadmill sessions; Fitness; exercise minutes, run jumps, a run's trace, a lift session's heart | `Workouts/` (`WorkoutModels`, `WorkoutProgress`, `TreadmillLog`, `Fitness`, `ActivityWeek`, `RunJump`, `RunTrace`, `SessionHeart`), `Health/FitnessReader.swift`; `Features/Workouts/` (`Treadmill*`, `Fitness*`, `TrainingLoadPanels`, `RunPanels`) |
+| Splits, efforts, zones, pace at a heart rate; treadmill; Fitness; exercise minutes, run jumps, a run's trace, easy and hard, a lift's heart | `Workouts/` (`WorkoutModels`, `WorkoutProgress`, `TreadmillLog`, `Fitness`, `ActivityWeek`, `RunJump`, `RunTrace`, `RunIntensity`, `SessionHeart`), `Health/FitnessReader.swift`; `Features/Workouts/` (`Treadmill*`, `Fitness*`, `TrainingLoadPanels`, `RunPanels`) |
 | Samples read when a page opens: one workout's; heart rate over a night or lift session | `Health/WorkoutDetailReader.swift`, `HeartRateReader.swift` |
 | Owned data the screens read; the preferences (week start, sleep target, bank spread, units, Health switches, rest mode, reminders); export and restore | `App/ScreenData.swift`, `Store/Preferences.swift`, `Store/Units.swift` |
 | One-tap saves and undo, Today's inputs and way back | `App/ScreenDataTaps.swift` |
 | Logging a sentence, recipes and the fridge's data | `App/ScreenDataMeals.swift`, `Food/SentenceLog.swift` |
 | The icon's long press | `Shortcuts/` (`QuickAction` its items, `QuickActionItems` iOS's side, `LaunchRequest` what it opens) |
 | Siri and Shortcuts: what each does, what it says, its card | `Shortcuts/` (`LogUsualMealIntent`, `LogFoodIntent`, `DailyIntents`, `FlowShortcuts`; `ShortcutWords`; `MealCard`) |
-| Colours, type, panels, rings, meters, charts and touch reading, wording, counting numbers, vibrations, share picture | `Features/Design/` (`Theme`, `Tone`, `Panel`, `Ring`, `Charts`, `ChartReading`, `ZoneStack`, `ShareCard`, `Format`, `MotionNumber`, `Haptics`) |
+| Colours, type, panels, rings, charts and touch reading, wording, motion, vibrations, share picture | `Features/Design/` (`Theme`, `Tone`, `Panel`, `Ring`, `Charts`, `ChartReading`, `ZoneStack`, `ShareCard`, `Format`, `MotionNumber`, `Haptics`) |
 | What each page's explanation says, and the line and sheet that show it; a note that opens something | `Features/Design/` (`HowItWorks`, `HowLink`; `NoteRow`) |
 | The toast with Undo, a row with +, a − or + button, chips that wrap | `Features/Design/` (`UndoToast`, `AddRow`, `StepButton`, `ChipRow`) |
 | Text size, rows that stack at large sizes | `Features/Design/TextSize.swift` |
 | The day control and its month; the usual range and the charts that show it | `Features/Design/` (`DayControl`, `MonthGrid`; `UsualRange`, `UsualChart`, `WeekChart`) |
 | Tabs, the running session full screen and above the tab bar, which page a tab tap shows | `Features/Root/` (`RootView`, `AppTab`, `LiveSession`, `SessionAccessory`, `TabPages`) |
-| A screen: its pure model and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Recovery, Strain, Sleep with `SleepTimeline`, `NightHeartPanel`, `OwedSleepPanel`, Food, Body, Trends with `ScoreMonth*`; Train's switch `TrainView`, Workouts, its detail page and `RecentWorkouts`) |
-| Today: sentence, scores, next and done, food line, week, morning weight, way back, bedtime, morning note | `Features/Today/` (`TodaySentence`, `ScoreSummary`, `ScoreWeek`, `ScoreCharts`, `TodayNext`, `FoodHeadline`, `FuelLine`, `WeekLine`, `WeekView`, `WeekReview`, `StreaksModel`; `MorningWeightPanel`, `WeightStepper`; `WayBack`, `WayBackCard`; `BedtimeCard`; `MorningNote*`) |
-| Add-food sheets, the goal, copying a meal or day, barcode camera, calories burned (`CaloriesBurnedPanel`, `BurnedModel`), an amount and its picks, a meal to fill in, label camera | `Features/Food/` |
+| A screen: its pure model and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Recovery, Strain, Sleep with `SleepTimeline`, `NightHeartPanel`, `OwedSleepPanel`, Food, Body, Trends with `ScoreMonth*`, `MonthReview*`; Train's switch `TrainView`, Workouts, its detail page and `RecentWorkouts`) |
+| Today's parts | `Features/Today/` (`TodaySentence`, `ScoreSummary`, `ScoreWeek`, `ScoreCharts`, `TodayNext`, `FoodHeadline`, `FuelLine`, `WeekLine`, `WeekView`, `WeekReview`, `StreaksModel`; `MorningWeightPanel`, `WeightStepper`; `WayBack`, `WayBackCard`; `BedtimeCard`; `MorningNote*`) |
+| Add-food sheets, the goal, copying a meal or day, barcode and label cameras, calories burned (`CaloriesBurnedPanel`, `BurnedModel`), protein by meal (`ProteinMeals*`), an amount and its picks, a meal to fill in | `Features/Food/` |
 | A typed meal's words, rows, one food's sheet; a recipe's words, editor, portions, pot; the fridge | `Features/Food/` (`MealSentenceModel`, `MealSentenceRows`, `MealItemView`; `RecipeModel`, `RecipeEditorView`, `RecipePortionView`, `RecipeSheet`, `FridgePanel`) |
 | Lift screens, wording (`LiftText`), rest alert, next set (`NextSetBlock`), bottom strip (`RestStrip`), rep range and muscles, muscle and strength lists | `Features/Lifts/` |
 | Where weight is heading, in words | `Features/Body/BodyHeading.swift` |

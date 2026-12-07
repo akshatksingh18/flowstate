@@ -88,6 +88,8 @@ screen.
   Trends ([design.md](design.md#workouts), [scores.md](scores.md)).
 - **0.32:** where owed sleep comes from, a morning note only when last night was off, and sharing a
   run or lift session as an image ([design.md](design.md#sleep-and-recovery-pages)).
+- **0.33:** a month in review from Trends, easy and hard running over 4 weeks, protein by meal
+  ([design.md](design.md#workouts), [scores.md](scores.md)).
 
 ## Not at launch
 

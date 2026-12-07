@@ -141,8 +141,11 @@ accepted mockup ideas.
 - [x] 0.31.0 (build 48): tonight's bedtime, heart rate overnight, a lift session's heart, zone-coloured
   heart rate and recovery, cardio fitness for your age, a month of scores ([design.md](design.md)); run
   92, 546 tests, `flowstate-ipa-92`, shots reviewed.
-- [ ] 0.32.0 (build 49): where owed sleep comes from, a morning note when last night was off, a workout
-  shared as an image ([design.md](design.md)); CI and shots to review.
+- [x] 0.32.0 (build 49): where owed sleep comes from, a morning note when last night was off, a workout
+  shared as an image ([design.md](design.md)); run 93, 555 tests, shots reviewed.
+- [ ] 0.33.0 (build 50): a month in review, easy and hard running, protein by meal, a lift share's whole
+  bar weight ([design.md](design.md)); CI and shots to review.
+- [ ] On the phone: last month's review against Health and the lift log; easy and hard after real runs.
 - [ ] On the phone: the morning note on an off night (and none on an ordinary one); a run and a lift
   session shared to Photos.
 - [ ] On the phone: the bedtime reminder arrives; overnight heart rate and a lift session's heart
