@@ -53,7 +53,9 @@ struct ShareCardView: View {
                         HStack(alignment: .firstTextBaseline) {
                             Text(card.lines[index].label).font(Theme.font(15)).foregroundStyle(Theme.text)
                             Spacer(minLength: 12)
+                            // The set keeps one line; a long exercise name wraps instead.
                             Text(card.lines[index].value).font(Theme.number(15, weight: .regular)).foregroundStyle(Theme.text)
+                                .fixedSize(horizontal: true, vertical: false)
                         }
                     }
                 }

@@ -17,6 +17,10 @@ final class ScreenModelTests: XCTestCase {
         XCTAssertEqual(ScoreSummary.unit("Minutes of heart rate today"), "min")
         XCTAssertEqual(ScoreSummary.unit("Days with your Watch"), "days")
         XCTAssertEqual(Waiting.inSentence("Nights with your Watch"), "nights with your Watch")
+        XCTAssertEqual(summary.sub, "Nights with your Watch")
+        // Before the first night the card says what it needs, not just what it counts.
+        XCTAssertEqual(ScoreSummary.waiting(.strain, .calibrating("Nights with your Watch", have: 0, need: 14)).sub,
+                       "Needs 14 nights with your Watch")
     }
 
     func testRecoveryWithoutHistoryIsNotAScore() {

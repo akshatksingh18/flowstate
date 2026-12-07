@@ -25,8 +25,8 @@ meals to fill in, USDA foods and a label scan; 0.25.0 (build 37) Energy v2, trea
 and lift calories; 0.26.0 (build 38) weights from a smart scale;
 0.27.0 (build 39) a session full screen, short sessions, reminders that log, a week review,
 rest mode, Fitness; 0.28–0.32 (builds 40–49) the cocoa look, Watch-data panels, touch-read charts, the run page, bedtime, night
-and lift heart, a score month, owed nights, a morning note, share images; 0.33.0 (build 50) a month in
-review, easy and hard running, protein by meal. Build 16 is installed
+and lift heart, a score month, owed nights, a morning note, share images; 0.33.x (builds 50, 51) a month in
+review, easy and hard running, protein by meal, row fixes. Build 16 is installed
 (Impactor, HealthKit). The phase 1 gate waits on the Watch (todo.md).
 
 ## Files
@@ -52,7 +52,7 @@ review, easy and hard running, protein by meal. Build 16 is installed
   do it, what guides new screens. Not accepted scope.
 - `mockups/today.html` — the accepted look and Today's scores (option 4) among their mixes.
 - `mockups/watch.html`, `mockups/polish.html` — built options (picks in research/enhancements.md).
-- `mockups/next.html`, `mockups/more.html` — D1–D10 and E1–E5 options; picks in research/enhancements.md.
+- `mockups/next.html`, `more.html`, `review.html` — D1–D10, E1–E5, F1–F6 options; picks in research/enhancements.md.
 - `mockups/phase3.html` — the phase 3 page mockups (synthetic data, switchable options); read
   before designing screens.
 - `README.md` — public overview.

@@ -366,6 +366,7 @@ struct FoodAddView: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .listRowInsets(RowView.listInsets)
                     .accessibilityHint("Adds it to My foods and opens the amount")
                 }
                 .listRowBackground(Theme.surface)

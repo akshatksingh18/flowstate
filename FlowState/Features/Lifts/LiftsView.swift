@@ -108,6 +108,7 @@ struct LiftsView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .listRowInsets(RowView.listInsets)
             } header: {
                 Text("Now")
             }
@@ -225,6 +226,7 @@ struct LiftsView: View {
                         RowView(item: RowItem(Treadmill.title(walk.mode()), sub: treadmillLine(walk, now: now)))
                     }
                     .buttonStyle(.plain)
+                    .listRowInsets(RowView.listInsets)
                 }
             } header: {
                 Text("Treadmill")

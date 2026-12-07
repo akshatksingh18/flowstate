@@ -107,6 +107,45 @@ stay proposals.
 - **E5 Protein by meal:** each meal against about 0.4 g/kg, the spread a review suggests over 4 meals
   ([Schoenfeld and Aragon 2018](https://pubmed.ncbi.nlm.nih.gov/29497353/)); the day's total matters more.
 
+## End-to-end review after 0.33 (Dec 2026)
+
+Every screen in run 93 walked as a user, the code scanned, and the open questions checked against
+studies. Fixed in 0.33.1: rows in four lists (Lifts' Now and Treadmill, USDA results, a meal to fill
+in) sat in a button without the row insets, so they drew twice as tall; Today's empty Strain card read
+"Nights with your Watch" with no count, now "Needs 14 nights with your Watch". The code has no force
+unwraps or TODOs; `try?` is used for sleeps and optional reads only. `LiftSessionView` (756 lines)
+and `FoodAddView` (658) break the one-job-per-file rule and are the next to split.
+
+**F. Gaps a user meets** (ranked). F1–F6 options are in [mockups/review.html](../mockups/review.html),
+waiting for picks; F7 and F8 have none.
+- **F1 What to do today** (M): Today and Train answer it only indirectly. From Recovery's band and
+  the week so far: "a hard session fits", "keep it easy" or "rest counts today", with the next lift
+  or run. HRV-guided plans gave a small VO2max gain over fixed plans (ES 0.40,
+  [Granero-Gallegos 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7663087/)), small performance
+  effects and fewer non-responders ([Flatt and Moya-Ramón 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8507742/));
+  word it as a suggestion. Athlytic and WHOOP charge for this.
+- **F2 A year in review** (S): E1A's page over a calendar year, from Trends in December and
+  January: best month, totals, records, weight and cardio-fitness change.
+- **F3 Caffeine and the night** (M): a caffeine value on foods (USDA lists it), the day's last
+  caffeine against tonight's bedtime on Today's evening card, written to Health. 400 mg 6 h before bed
+  cut objective sleep by over an hour though sleepers didn't notice
+  ([Drake 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3805807/)); dose-timing priors are under item 12.
+- **F4 This week's load** (S–M): 7 days of Strain against your usual 4 weeks on Train, as context only.
+  The acute:chronic ratio as an injury predictor did no better with random denominators
+  ([Impellizzeri 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7534938/)), so no risk zone.
+- **F5 Two "left" numbers on Food** (S): the ring counts the daily goal (1,278 left) while the bank
+  says 3,109 can be eaten today. Name the ring's basis, or count the bank's allowance when one exists.
+- **F6 Strain's caption** (S): on Today it reads as a label ("Run 8.0", "60 min measured"); say what
+  the number is ("Run 8.0 of it", "from 60 min of heart rate").
+- **F7 Body fat from a smart scale** (S, a new permission): trend only; scales missed DXA fat mass by
+  2–4 kg ([JMIR 2021](https://mhealth.jmir.org/2021/4/e22487)).
+- **F8 Last meal before bed** (S): observational only (OR 1.43 for night waking within 3 h,
+  [PMC7215804](https://pmc.ncbi.nlm.nih.gov/articles/PMC7215804/)); a tag under item 12, not a rule.
+
+Checked, no action: Apple's watchOS 26 Sleep Score uses the same three factors as ours and no
+HealthKit read was found for it or for hypertension notifications; total protein against 1.6 g/kg
+([Morton 2018](https://pubmed.ncbi.nlm.nih.gov/28698222/)) is already the cut check's.
+
 ## Now: no Watch needed
 
 **23. Week plan.** Days for lifts and runs; a missed day moves, without a word. WorkoutKit puts up to 15

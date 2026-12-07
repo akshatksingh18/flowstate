@@ -210,6 +210,7 @@ private struct MealFoodPicker: View {
                     RowView(item: RowItem(food.name, sub: food.brand.isEmpty ? nil : food.brand)).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .listRowInsets(RowView.listInsets)
             }
             .listRowBackground(Theme.surface)
         }
