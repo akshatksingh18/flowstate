@@ -144,6 +144,7 @@ jobs:
             shot "$page-end" -FlowStateTab today -FlowStatePage "$page" -FlowStateScroll end
           done
           shot run -FlowStateTab train -FlowStatePage run
+          shot sleep-heart -FlowStateTab today -FlowStatePage sleep -FlowStateScroll 900
           shot fitness -FlowStateTab train -FlowStatePage fitness
           shot today-week-end -FlowStateTab today -FlowStatePage week -FlowStateScroll end
           shot run-end -FlowStateTab train -FlowStatePage run -FlowStateScroll end
