@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// A month of Recovery, Sleep or Strain as a calendar on Trends: Recovery in its band colours,
-/// Sleep and Strain shaded by value. A tap reads a day; the arrows change month.
+/// Sleep and Strain shaded by value. A tap reads a day; the arrows change month, and a finished
+/// month links to its review.
 struct ScoreMonthPanel: View {
     let history: [DailyInputs]
     let profile: Profile
@@ -37,6 +38,17 @@ struct ScoreMonthPanel: View {
                 .foregroundStyle(Theme.text2)
                 if let model { calendar(model) } else { ProgressView().frame(maxWidth: .infinity, minHeight: 200) }
                 Text(reading).font(Theme.font(13)).foregroundStyle(Theme.text2)
+                if Self.isFinished(month, today: today), let title = model?.grid.title {
+                    NavigationLink(value: MonthReviewRoute(month: month)) {
+                        HStack {
+                            Text("Read \(title)").font(Theme.font(15, weight: .semibold))
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Theme.text2)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
             }
         }
         .task(id: Load(kind: kind, month: month, days: history.count)) {
@@ -53,6 +65,11 @@ struct ScoreMonthPanel: View {
         guard let chosen else { return "Tap a day to read it." }
         let value = model?.values[chosen].map { Format.number($0, digits: kind == .strain ? 1 : 0) }
         return "\(Format.shortDate(chosen)) · \(kind.rawValue) \(value ?? "none")"
+    }
+
+    /// A month before this one: only those get a review.
+    static func isFinished(_ month: Day, today: Day) -> Bool {
+        month.year < today.year || (month.year == today.year && month.month < today.month)
     }
 
     private func step(_ months: Int) {

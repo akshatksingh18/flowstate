@@ -118,6 +118,8 @@ struct FoodModel: Equatable {
     /// Why the calories burned aren't shown; nil when they are.
     let burnedNote: String?
     let learned: Learned?
+    /// Protein meal by meal against 0.4 g/kg; nil without a weight or protein logged.
+    var proteinMeals: ProteinMeals? = nil
 
     static let macroNames: [(String, Nutrient)] = [("Protein", .protein), ("Carbs", .carbs), ("Fat", .fat), ("Fibre", .fiber)]
 
@@ -140,7 +142,8 @@ struct FoodModel: Equatable {
                                  isToday: diary.day == today, units: units)
             },
             burnedNote: burnedNote(diary),
-            learned: diary.learned.map { learned($0, goal: goal, mass: diary.mass, units: units) }
+            learned: diary.learned.map { learned($0, goal: goal, mass: diary.mass, units: units) },
+            proteinMeals: ProteinMeals.make(diary.entries, kilograms: diary.kilograms)
         )
     }
 

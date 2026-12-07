@@ -224,4 +224,23 @@ final class FoodModelTests: XCTestCase {
         XCTAssertEqual(goalOnly.eaten, 0)
         XCTAssertNil(goalOnly.burned)
     }
+
+    func testProteinByMealCountsTheMealsThatReachTheTarget() throws {
+        let entries = [
+            entry("Eggs", .breakfast, hour: 8, Nutrients(protein: 20)),
+            entry("Yogurt", .breakfast, hour: 8, Nutrients(protein: 14)),
+            entry("Apple", .snack, hour: 11, Nutrients(energy: 95)),
+            entry("Chicken", .lunch, hour: 13, Nutrients(protein: 28)),
+            entry("Salmon", .dinner, hour: 19, Nutrients(protein: 41)),
+        ]
+        // 0.4 g/kg of 78 kg is 31.2 g, read as 31 g.
+        let meals = try XCTUnwrap(ProteinMeals.make(entries, kilograms: 78))
+        XCTAssertEqual(meals.target, 31)
+        XCTAssertEqual(meals.meals.map(\.slot), [.breakfast, .lunch, .dinner])
+        XCTAssertEqual(meals.meals.map(\.grams), [34, 28, 41])
+        XCTAssertEqual(meals.headline(isToday: true), "2 meals reached 31 g today")
+        XCTAssertEqual(ProteinMeals.make(Array(entries[2...3]), kilograms: 78)?.headline(isToday: false), "No meal reached 31 g")
+        XCTAssertNil(ProteinMeals.make(entries, kilograms: nil))
+        XCTAssertNil(ProteinMeals.make([entries[2]], kilograms: 78))
+    }
 }

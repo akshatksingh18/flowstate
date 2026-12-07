@@ -197,7 +197,7 @@ enum LiftText {
     static func calories(_ energy: LiftEnergy, units: Units = Units(), locale: Locale = .current) -> (sub: String, value: String) {
         let rate = "\(Format.number(energy.met, digits: 1, locale: locale)) × your resting rate"
         let why = energy.dense ? "Most sets under a minute apart"
-            : energy.big.isEmpty ? "No sets for big muscles"
+            : energy.big.isEmpty ? "No leg, glute or back sets"
             : "\(Format.number(energy.bigShare * 100, locale: locale))% of sets for big muscles (\(list(energy.big.map(\.rawValue))))"
         var parts = [why, rate, "afterburn included"]
         if energy.longGaps > 0 {

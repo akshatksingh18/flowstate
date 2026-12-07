@@ -125,3 +125,63 @@ struct RunLimitPanel: View {
         .accessibilityHidden(true)
     }
 }
+
+/// Four weeks of running split into easy (zones 1–2) and harder (zones 3–5) minutes, stacked by week.
+struct RunIntensityPanel: View {
+    let intensity: RunIntensity
+
+    @State private var chosen: String?
+
+    static let footer = "Most endurance athletes run about 80% easy. In 30 recreational runners, a mostly easy plan beat a moderate one at 10 km by 5.0% to 3.6%, a gap too small to be sure of; read it as a pointer, not a rule."
+
+    var body: some View {
+        Panel("Easy and hard, \(RunIntensity.weekCount) weeks", trailing: "runs only", footer: Self.footer) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(intensity.headline).font(Theme.font(17, weight: .semibold))
+                chart
+                HStack(spacing: 14) {
+                    key(Theme.zones[1], "Zones 1–2 · \(Format.number(intensity.easy / 60)) min")
+                    key(Theme.zones[3], "Zones 3–5 · \(Format.number(intensity.hard / 60)) min")
+                }
+                .font(Theme.font(12))
+                .foregroundStyle(Theme.text2)
+            }
+        }
+    }
+
+    private func key(_ color: Color, _ text: String) -> some View {
+        HStack(spacing: 5) {
+            RoundedRectangle(cornerRadius: 2).fill(color).frame(width: 9, height: 9)
+            Text(text)
+        }
+    }
+
+    private var chart: some View {
+        let picked = intensity.weeks.first { Format.shortDate($0.start) == chosen }
+        return Chart {
+            ForEach(intensity.weeks, id: \.start) { week in
+                BarMark(x: .value("Week", Format.shortDate(week.start)), y: .value("Minutes", week.easy / 60), width: .fixed(36))
+                    .foregroundStyle(Theme.zones[1])
+                BarMark(x: .value("Week", Format.shortDate(week.start)), y: .value("Minutes", week.hard / 60), width: .fixed(36))
+                    .foregroundStyle(Theme.zones[3])
+            }
+            if let picked {
+                readingRule(x: Format.shortDate(picked.start),
+                            ChartBubble(value: Format.number((picked.easy + picked.hard) / 60), unit: "min",
+                                        when: "\(Format.number(picked.easy / 60)) easy · \(Format.number(picked.hard / 60)) harder"))
+            }
+        }
+        .chartXSelection(value: $chosen)
+        .sensoryFeedback(.selection, trigger: picked?.start)
+        .chartYAxis(.hidden)
+        .chartXAxis {
+            AxisMarks { _ in AxisValueLabel().font(.system(size: 11)).foregroundStyle(Theme.text2) }
+        }
+        .frame(height: 120)
+        .dynamicTypeSize(...TextSize.largestInCharts)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(intensity.weeks.map {
+            "Week of \(Format.shortDate($0.start)): \(Format.number($0.easy / 60)) easy minutes, \(Format.number($0.hard / 60)) harder"
+        }.joined(separator: "; "))
+    }
+}

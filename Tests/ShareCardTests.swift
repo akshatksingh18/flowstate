@@ -33,6 +33,14 @@ final class ShareCardTests: XCTestCase {
         XCTAssertEqual(card.foot, "50 min · 3 sets · 1 record")
     }
 
+    func testASharedSetShowsTheWholeBarAndMarksDumbbells() {
+        let squat = LiftExercise(name: "Squat", loadMode: .platesPerSide, sets: [LiftSet(reps: 8, load: 85, completedAt: start)])
+        let curl = LiftExercise(name: "Curl", loadMode: .perHand, sets: [LiftSet(reps: 10, load: 30, completedAt: start)])
+        // 85 lb a side on a 45 lb bar is 215 lb.
+        XCTAssertEqual(LiftShare.bestText(squat.sets[0], squat), "215 × 8 lb")
+        XCTAssertEqual(LiftShare.bestText(curl.sets[0], curl), "30 × 10 lb each")
+    }
+
     func testManyExercisesFoldIntoAMoreLine() {
         let exercises = (1...8).map { LiftExercise(name: "Lift \($0)", loadMode: .total, sets: [LiftSet(reps: 5, load: 100, completedAt: start)]) }
         let card = LiftShare.card(LiftWorkout(startedAt: start, exercises: exercises), minutes: 40, records: 0, calendar: calendar)

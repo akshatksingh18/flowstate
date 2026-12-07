@@ -85,6 +85,7 @@ extension HowItWorks {
             Part(title: "Typed meals", text: "Only your own foods and saved meals are used, and nothing leaves your phone. An amount you leave out is last time's, or one serving. A food you pick for a word is remembered."),
             Part(title: "Recipes", text: "The ingredients' numbers, divided by the cooked weight or the portions. Water lost in cooking is counted only if you weigh the pot. If one ingredient has no value for a nutrient, the dish has none either."),
             Part(title: "Protein left for dinner", text: "Saved meals that get you close to your protein goal and fit the calories left. It shows until you log dinner."),
+            Part(title: "Protein by meal", text: "Each meal's protein against \(Format.number(ProteinMeals.gramsPerKilogram, digits: 1, locale: locale)) g per kg of your weight, the amount a review suggests makes the most of a meal when spread over about 4. The day's total matters more."),
         ])
     }
 
@@ -123,6 +124,7 @@ extension HowItWorks {
             Part(title: "Pace at the same heart rate", text: "Each run's pace, scaled to your usual running heart rate and averaged by week. It is an estimate. Faster per \(units.distanceName) at the same heart rate means fitter."),
             Part(title: "This week", text: "Apple's exercise minutes, each a minute of brisk walking or harder, against WHO's \(Format.number(ActivityWeek.target)) a week, and days with a lift session or strength workout against \(ActivityWeek.strengthTarget)."),
             Part(title: "Next run", text: "Your longest run of the last \(RunJump.days) days plus 10%. Runs that jumped further than that came with more injuries in a study of 5,205 runners."),
+            Part(title: "Easy and hard", text: "The Watch's heart rate in each run over \(RunIntensity.weekCount) weeks, split at the top of zone 2 (70% of your heart-rate reserve). Most endurance athletes run about 80% easy; one trial in recreational runners favoured it, too small to be sure."),
         ])
     }
 

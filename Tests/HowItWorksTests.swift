@@ -29,6 +29,8 @@ final class HowItWorksTests: XCTestCase {
         XCTAssertTrue(text(HowItWorks.recovery(locale: us)).contains("when 2 or more are outside"))
         XCTAssertTrue(text(HowItWorks.sleep(range: 7...9, locale: us)).contains("over 14 nights"))
         XCTAssertTrue(text(HowItWorks.workouts(units: Units())).contains("against WHO's 150 a week"))
+        XCTAssertTrue(text(HowItWorks.workouts(units: Units())).contains("over 4 weeks, split at the top of zone 2"))
+        XCTAssertTrue(text(HowItWorks.food(spread: .even, locale: us)).contains("against 0.4 g per kg"))
         XCTAssertTrue(text(HowItWorks.sleep(range: 7...9, locale: us)).contains("once 14 are in"))
         XCTAssertTrue(text(HowItWorks.fitness(locale: us)).contains("Under 1 bpm either way"))
         XCTAssertTrue(text(.strain).contains("the middle of the 60 days before"))

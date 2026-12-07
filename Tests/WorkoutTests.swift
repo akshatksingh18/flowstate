@@ -114,6 +114,31 @@ final class WorkoutTests: XCTestCase {
         XCTAssertTrue(WorkoutProgress.runEfforts([storedDay(today, waking: full, workouts: [short])], calendar: calendar).isEmpty)
     }
 
+    func testRunningSplitsIntoEasyAndHarderMinutesByWeek() throws {
+        let anchors = Strain.Anchors(restingHeartRate: 50, maximumHeartRate: 190, sex: .male)
+        // Zone 2 ends at 70% of the 140 bpm reserve: 148 bpm.
+        func runDay(_ day: Day, _ bpms: [Double], activity: UInt = WorkoutRecord.running) -> DailyInputs {
+            let begin = day.start(calendar: calendar).addingTimeInterval(18 * 3_600)
+            let record = WorkoutRecord(activity: activity, start: begin, end: begin.addingTimeInterval(Double(bpms.count) * 60),
+                                       activeEnergy: nil, fromWatch: true, distance: 5_000)
+            let waking = bpms.indices.map { HeartRateMinute(minute: 18 * 60 + $0, bpm: bpms[$0]) }
+            return storedDay(day, waking: waking, workouts: [record])
+        }
+        let days = [
+            runDay(Day(year: 2026, month: 10, day: 30), Array(repeating: 160, count: 30)),
+            runDay(Day(year: 2026, month: 11, day: 10), Array(repeating: 130, count: 30)),
+            runDay(Day(year: 2026, month: 11, day: 12), Array(repeating: 160, count: 30), activity: WorkoutRecord.walking),
+            runDay(today, Array(repeating: 130, count: 30) + Array(repeating: 160, count: 10)),
+        ]
+        let split = try XCTUnwrap(RunIntensity.make(days, anchors: anchors, today: today, weekday: 2, calendar: calendar))
+        XCTAssertEqual(split.weeks.map(\.start), [2, 9, 16, 23].map { Day(year: 2026, month: 11, day: $0) })
+        XCTAssertEqual(split.weeks.map(\.easy), [0, 1_800, 0, 1_800])
+        XCTAssertEqual(split.weeks.map(\.hard), [0, 0, 0, 600])
+        XCTAssertEqual(split.runs, 2)
+        XCTAssertEqual(split.headline, "86% easy, 14% harder")
+        XCTAssertNil(RunIntensity.make([days[3]], anchors: anchors, today: today, weekday: 2, calendar: calendar))
+    }
+
     func testWeeklyPaceGroupsByTheChosenWeek() {
         let monday = Day(year: 2026, month: 11, day: 23), sunday = Day(year: 2026, month: 11, day: 22)
         let efforts = [

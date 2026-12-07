@@ -1,7 +1,7 @@
 import Foundation
 
 /// Everything the Workouts page shows from the stored history: the last seven days, the workouts
-/// week by week, record-based bests and the pace-at-heart-rate trend. A finished treadmill session
+/// week by week, record-based bests, the pace-at-heart-rate trend and easy and harder running. A finished treadmill session
 /// that no Health workout covers for half its time is a row of its own, as on Today.
 struct WorkoutsModel: Equatable {
     struct Item: Equatable {
@@ -66,6 +66,8 @@ struct WorkoutsModel: Equatable {
     var longestRun: RunJump.Longest? = nil
     /// The last 30 days' runs, oldest first, for the limit's chart.
     var recentRuns: [Bests.Run] = []
+    /// Easy and harder running time over 4 weeks; nil without an hour of running with heart rate.
+    var intensity: RunIntensity? = nil
 
     static func make(
         history inputs: [DailyInputs], profile: Profile, today: Day, weekday: Int, units: Units = Units(),
@@ -116,7 +118,10 @@ struct WorkoutsModel: Equatable {
             longestRun: RunJump.longest(allRuns, before: end),
             recentRuns: allRuns.filter { $0.record.start >= end.addingTimeInterval(-Double(RunJump.days) * 86_400) && $0.record.start < end }
                 .sorted { $0.record.start < $1.record.start }
-                .compactMap { run in run.record.distance.map { Bests.Run(metres: $0, day: run.day) } }
+                .compactMap { run in run.record.distance.map { Bests.Run(metres: $0, day: run.day) } },
+            intensity: Strain.anchors(today, history: history, profile: profile).value.flatMap {
+                RunIntensity.make(inputs, anchors: $0, today: today, weekday: weekday, calendar: calendar)
+            }
         )
     }
 

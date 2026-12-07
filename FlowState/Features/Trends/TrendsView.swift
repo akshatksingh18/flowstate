@@ -32,6 +32,8 @@ struct TrendsView: View {
             }
             .tabPage()
             .navigationTitle("Trends")
+            .navigationDestination(for: MonthReviewRoute.self) { MonthReviewView(sync: sync, data: data, month: $0.month) }
+            .demoPage("month-review") { MonthReviewView(sync: sync, data: data, month: Day(DemoMode.now).adding(days: -Day(DemoMode.now).day)) }
             .refreshable { await sync.sync(reason: "pulled to refresh") }
             .task(id: Reload(revision: sync.revision, writes: data.revision, days: range.modelDays)) { await load() }
         }

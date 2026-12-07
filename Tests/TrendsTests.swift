@@ -127,4 +127,38 @@ final class TrendsTests: XCTestCase {
         XCTAssertEqual(month.grid.first, day(11, 1))
         XCTAssertTrue(month.values.isEmpty)
     }
+
+    func testAMonthInReviewAddsUpItsNightsRunsSessionsAndWeight() {
+        let november = (1...30).map { date -> DailyInputs in
+            let current = self.day(11, date)
+            let start = current.start(calendar: calendar).addingTimeInterval(-3_600)
+            let runs = [10: 5_000.0, 20: 12_000.0][date].map { metres in
+                [WorkoutRecord(activity: WorkoutRecord.running, start: start.addingTimeInterval(18 * 3_600),
+                               end: start.addingTimeInterval(19 * 3_600), activeEnergy: nil, fromWatch: true, distance: metres)]
+            } ?? []
+            return storedDay(current, sleep: night(start: start, asleepHours: date == 14 ? 8.5 : 7), workouts: runs)
+        }
+        func session(_ month: Int, _ date: Int, _ name: String) -> LiftWorkout {
+            let start = TestCalendar.date(2026, month, date, 18)
+            return LiftWorkout(startedAt: start, endedAt: start.addingTimeInterval(3_000),
+                               exercises: [LiftExercise(name: name, loadMode: .total, sets: [LiftSet(reps: 5, load: 100, completedAt: start)])])
+        }
+        let lifts = [session(10, 30, "Squat"), session(11, 3, "Bench press"), session(11, 17, "Deadlift")]
+        let review = MonthReview.make(containing: day(11, 12), history: november, lifts: lifts,
+                                      weights: [reading(80, 2), reading(78.5, 28)], profile: Profile(), sleepTarget: 8 * 3_600,
+                                      units: Units(), massUnit: .kg, calendar: calendar, locale: us)
+        XCTAssertEqual(review.title, "November 2026")
+        XCTAssertEqual(review.sub, "30 days, 30 nights with your Watch")
+        let lines = Dictionary(uniqueKeysWithValues: review.lines.map { ($0.label, $0) })
+        XCTAssertEqual(lines["Best night"]?.sub.hasPrefix("Nov 14"), true)
+        XCTAssertEqual(lines["Running"]?.value, Units().distanceText(17_000, digits: 1, locale: us))
+        XCTAssertEqual(lines["Running"]?.sub.hasPrefix("2 runs · longest "), true)
+        XCTAssertEqual(lines["Lifting"]?.sub, "2 sessions")
+        XCTAssertEqual(lines["Lifting"]?.value, "2")
+        XCTAssertEqual(lines["Weight"]?.value, "\(Format.minus)1.5")
+        XCTAssertEqual(MonthReview.weightChange([reading(80, 2)], first: day(11, 1), last: day(11, 30), calendar: calendar), nil,
+                       "a weigh-in at one end only")
+        XCTAssertTrue(ScoreMonthPanel.isFinished(day(11, 1), today: day(12, 6)))
+        XCTAssertFalse(ScoreMonthPanel.isFinished(day(12, 1), today: day(12, 6)))
+    }
 }

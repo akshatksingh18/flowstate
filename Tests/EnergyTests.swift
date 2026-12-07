@@ -244,6 +244,14 @@ final class EnergyTests: XCTestCase {
         XCTAssertEqual(words.value, "204–391")
     }
 
+    func testASessionWithoutBigMusclesNamesThem() throws {
+        var arms = pull()
+        arms.exercises = arms.exercises.filter { $0.name == "Biceps curl" }
+        let energy = try XCTUnwrap(LiftEnergy.estimate(arms, book: MuscleBook(splits: [], finished: []), person: person))
+        XCTAssertTrue(energy.big.isEmpty)
+        XCTAssertTrue(LiftText.calories(energy).sub.hasPrefix("No leg, glute or back sets · "))
+    }
+
     func testALongGapCountsAsAwakeTime() throws {
         let energy = try XCTUnwrap(LiftEnergy.estimate(pull(gapAt: 9), book: MuscleBook(splits: [], finished: []), person: person))
         XCTAssertEqual(energy.longGaps, 1)

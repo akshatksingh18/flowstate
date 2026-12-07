@@ -217,6 +217,8 @@ struct FoodView: View {
             }
         }
 
+        if let protein = model.proteinMeals { ProteinMealsPanel(meals: protein, isToday: day == Day(.now)).id("protein") }
+
         CaloriesBurnedPanel(model: model, units: units).id("burned")
 
         // The week's parts after the day's: the bank and the goal check-in.

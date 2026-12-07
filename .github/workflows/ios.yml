@@ -137,6 +137,7 @@ jobs:
           shot settings -FlowStateTab today -FlowStatePage settings
           for page in reminder reminder-sheet; do shot "today-$page" -FlowStateTab today -FlowStatePage "$page"; done
           shot food-burned -FlowStateTab food -FlowStateScroll burned
+          shot food-protein -FlowStateTab food -FlowStateScroll protein
           for page in treadmill treadmill-done lift-summary lift-share; do shot "$page" -FlowStateTab train -FlowStateTrain lifts -FlowStatePage "$page"; done
           for page in cut cut-how; do shot "body-$page" -FlowStateTab body -FlowStatePage "$page"; done
           for page in recovery strain sleep; do
@@ -144,9 +145,11 @@ jobs:
             shot "$page-end" -FlowStateTab today -FlowStatePage "$page" -FlowStateScroll end
           done
           shot run -FlowStateTab train -FlowStatePage run
+          shot train-easy -FlowStateTab train -FlowStateScroll 700
           shot run-share -FlowStateTab train -FlowStatePage run-share
           shot sleep-heart -FlowStateTab today -FlowStatePage sleep -FlowStateScroll 900
           shot sleep-owed -FlowStateTab today -FlowStatePage sleep -FlowStateScroll 1400
+          shot month-review -FlowStateTab trends -FlowStatePage month-review
           shot fitness -FlowStateTab train -FlowStatePage fitness
           shot today-week-end -FlowStateTab today -FlowStatePage week -FlowStateScroll end
           shot run-end -FlowStateTab train -FlowStatePage run -FlowStateScroll end
