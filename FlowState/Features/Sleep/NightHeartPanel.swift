@@ -41,6 +41,7 @@ struct NightHeartPanel: View {
                 .chartXSelection(value: $chosen)
                 .sensoryFeedback(.selection, trigger: picked?.time)
                 .chartYScale(domain: low...high)
+                .chartXScale(range: .plotDimension(endPadding: lastLabelRoom))
                 .chartYAxis {
                     AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { value in
                         AxisGridLine().foregroundStyle(Theme.line)
@@ -52,8 +53,9 @@ struct NightHeartPanel: View {
                 .chartXAxis {
                     AxisMarks(values: .stride(by: .hour, count: 2)) { value in
                         AxisGridLine().foregroundStyle(Theme.line)
-                        AxisValueLabel {
-                            if let time = value.as(Date.self) { Text(Format.clock(time)).font(.system(size: 11)).foregroundStyle(Theme.text2) }
+                        // Fixed size, or a label near the chart's end is cut to "…".
+                        AxisValueLabel(collisionResolution: .disabled) {
+                            if let time = value.as(Date.self) { Text(Format.clock(time)).font(.system(size: 11)).foregroundStyle(Theme.text2).fixedSize() }
                         }
                     }
                 }
