@@ -158,10 +158,10 @@ accepted mockup ideas.
   `flowstate-ipa-87`, shots reviewed.
 - [x] 0.30.0 (build 47): touch-to-read charts, counting numbers, the run page (paced route, Over the
   run, cadence, effort), breathing disturbances, walking heart rate, Strain against your usual day
-  ([design.md](design.md#charts)); run 88 green, 540 tests; shots not yet reviewed.
-- [ ] 0.31.0 (build 48): tonight's bedtime, heart rate overnight, a lift session's heart, zone-coloured
-  heart rate and recovery, cardio fitness for your age, a month of scores ([design.md](design.md)); CI
-  and shots to review.
+  ([design.md](design.md#charts)); run 88, 540 tests, shots reviewed.
+- [x] 0.31.0 (build 48): tonight's bedtime, heart rate overnight, a lift session's heart, zone-coloured
+  heart rate and recovery, cardio fitness for your age, a month of scores ([design.md](design.md)); run
+  92, 546 tests, `flowstate-ipa-92`, shots reviewed.
 - [ ] On the phone: the bedtime reminder arrives; overnight heart rate and a lift session's heart
   against Health's heart-rate chart.
 - [ ] On the phone: reading a chart by touch, the run page on a real outdoor run (route colours, effort
