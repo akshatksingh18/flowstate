@@ -34,6 +34,8 @@ final class HealthSync {
     private var isDemo = false
 
     var lastSync: Date? { state.lastSync }
+    /// Run after each sync that finishes, in the background too: the morning note's check.
+    var afterSync: (@MainActor () async -> Void)?
 
     /// Called at every launch, including background launches with no scene: HealthKit only
     /// wakes the app for types with a running observer query.
@@ -145,6 +147,7 @@ final class HealthSync {
             state.markSynced()
             status = "Synced \(days.count) day\(days.count == 1 ? "" : "s") (\(reason))"
             loadHistory()
+            await afterSync?()
         } catch let error as HKError where error.code == .errorDatabaseInaccessible {
             status = "Waiting for the phone to unlock"
         } catch {

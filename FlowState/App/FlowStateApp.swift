@@ -78,6 +78,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         RestAlerts.shared.install()
         LogReminders.registerCategories()
         if let container = AppStore.container {
+            HealthSync.shared.afterSync = {
+                await MorningNoteAlert.check(ScreenData.shared, history: HealthSync.shared.history, profile: HealthSync.shared.profile)
+            }
             HealthSync.shared.start(container: container)
             HealthWriteBack.shared.start(container: container)
         }

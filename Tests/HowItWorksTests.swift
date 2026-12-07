@@ -34,6 +34,8 @@ final class HowItWorksTests: XCTestCase {
         XCTAssertTrue(text(.strain).contains("the middle of the 60 days before"))
         XCTAssertTrue(text(HowItWorks.sleep(range: 7...9, locale: us)).contains("From 18:00, Today gives a time to be in bed"))
         XCTAssertTrue(text(HowItWorks.fitness(locale: us)).contains("7,783 US tests"))
+        XCTAssertTrue(text(HowItWorks.sleep(range: 7...9, locale: us)).contains("a long night doesn't pay them back"))
+        XCTAssertTrue(text(HowItWorks.sleep(range: 7...9, locale: us)).contains("when 2 or more vitals sat outside your range"))
         let workout = HowItWorks.workout(zones: ["1", "2", "3", "4", "5"], anchors: Strain.Anchors(restingHeartRate: 50, maximumHeartRate: 190, sex: .male), locale: us)
         XCTAssertTrue(text(try XCTUnwrap(workout)).contains("over each 60 seconds"))
     }

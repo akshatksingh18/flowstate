@@ -50,6 +50,8 @@ struct Preferences: StoredValue {
     /// Reminders that log: the usual meal at its time, and the morning's weight; off unless set.
     var mealReminders: Bool?
     var weightReminder: Bool?
+    /// The morning note when last night was off; off unless set.
+    var morningNote: Bool?
 
     var date: Date { .distantPast }
 
@@ -62,6 +64,7 @@ struct Preferences: StoredValue {
     var isResting: Bool { restingSince != nil }
     var remindsMeals: Bool { mealReminders ?? false }
     var remindsWeight: Bool { weightReminder ?? false }
+    var sendsMorningNote: Bool { morningNote ?? false }
 
     /// Rest mode's days up to `today`: those kept from before and each one since it was turned on.
     func rest(through today: Day, calendar: Calendar = .current) -> Set<Day> {

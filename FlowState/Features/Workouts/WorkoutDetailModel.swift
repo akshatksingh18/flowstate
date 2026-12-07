@@ -46,6 +46,8 @@ struct WorkoutDetailModel: Equatable {
     var heartRuns: [HeartRun] = []
     /// The Watch's one-minute recovery after this workout.
     var recovery: Double? = nil
+    /// "Run · Dec 6": the title of a shared image, which outlives "today".
+    var shareTitle = ""
 
     struct HeartRun: Equatable {
         /// 0 for the easiest zone.
@@ -114,7 +116,16 @@ struct WorkoutDetailModel: Equatable {
         model.effort = detail.effort.map { Self.effort($0, strain: strain) }
         model.heartRuns = anchors.map { heartRuns(detail.heartRate, anchors: $0) } ?? []
         model.recovery = detail.recovery
+        model.shareTitle = "\(Format.activity(record.activity)) · \(Format.shortDate(day, calendar: calendar))"
         return model
+    }
+
+    /// The shared image: the route by pace, the first three numbers and the average heart rate.
+    var shareCard: ShareCard {
+        ShareCard(title: shareTitle,
+                  numbers: stats.prefix(3).map { ShareCard.Number(value: $0.value, label: $0.label) },
+                  foot: stats.first { $0.label == "Avg bpm" }.map { "Average \($0.value) bpm" } ?? "",
+                  route: route, routeShares: routeShares)
     }
 
     /// "Fell in the first minute, the Watch's reading", with the slow band named when inside it.

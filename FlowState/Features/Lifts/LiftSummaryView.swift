@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The finish summary before Done: the session's size and calories, its records, each exercise
-/// against last time, and the switch that saves it to Apple Health as a strength workout (off by default,
-/// remembered).
+/// The finish summary before Done: the session's size and calories, its heart, its records, each
+/// exercise against last time, a picture to share, and the switch that saves it to Apple Health as
+/// a strength workout (off by default, remembered).
 struct LiftSummaryView: View {
     static let saveToHealthKey = "liftsSaveToHealth"
 
@@ -94,6 +94,13 @@ struct LiftSummaryView: View {
             }
             .listStyle(.insetGrouped)
             .flowPage()
+            .overlay {
+                // Demo screenshots only: the shared image over the summary.
+                if DemoMode.page == "lift-share" {
+                    ScrollView { ShareCardView(card: LiftShare.card(preview, minutes: minutes, records: records.count)).frame(maxWidth: .infinity) }
+                        .background(Theme.page)
+                }
+            }
             .task {
                 energy = data.liftEnergy(preview, profile: profile, history: history)
                 heart = await readHeart(DateInterval(start: preview.startedAt, end: max(preview.startedAt, preview.endedAt ?? openedAt)))
@@ -102,6 +109,9 @@ struct LiftSummaryView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Keep going") { dismiss() } }
+                ToolbarItem(placement: .primaryAction) {
+                    ShareCardButton(card: LiftShare.card(preview, minutes: minutes, records: records.count))
+                }
             }
         }
     }

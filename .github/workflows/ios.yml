@@ -137,14 +137,16 @@ jobs:
           shot settings -FlowStateTab today -FlowStatePage settings
           for page in reminder reminder-sheet; do shot "today-$page" -FlowStateTab today -FlowStatePage "$page"; done
           shot food-burned -FlowStateTab food -FlowStateScroll burned
-          for page in treadmill treadmill-done lift-summary; do shot "$page" -FlowStateTab train -FlowStateTrain lifts -FlowStatePage "$page"; done
+          for page in treadmill treadmill-done lift-summary lift-share; do shot "$page" -FlowStateTab train -FlowStateTrain lifts -FlowStatePage "$page"; done
           for page in cut cut-how; do shot "body-$page" -FlowStateTab body -FlowStatePage "$page"; done
           for page in recovery strain sleep; do
             shot "$page" -FlowStateTab today -FlowStatePage "$page"
             shot "$page-end" -FlowStateTab today -FlowStatePage "$page" -FlowStateScroll end
           done
           shot run -FlowStateTab train -FlowStatePage run
+          shot run-share -FlowStateTab train -FlowStatePage run-share
           shot sleep-heart -FlowStateTab today -FlowStatePage sleep -FlowStateScroll 900
+          shot sleep-owed -FlowStateTab today -FlowStatePage sleep -FlowStateScroll 1400
           shot fitness -FlowStateTab train -FlowStatePage fitness
           shot today-week-end -FlowStateTab today -FlowStatePage week -FlowStateScroll end
           shot run-end -FlowStateTab train -FlowStatePage run -FlowStateScroll end
@@ -184,7 +186,7 @@ jobs:
           done
           shot lifts-large -FlowStateTab train -FlowStateTrain lifts
           shot session-large -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session
-          for page in treadmill treadmill-done lift-summary; do shot "$page-large" -FlowStateTab train -FlowStateTrain lifts -FlowStatePage "$page"; done
+          for page in treadmill treadmill-done lift-summary lift-share; do shot "$page-large" -FlowStateTab train -FlowStateTrain lifts -FlowStatePage "$page"; done
           shot food-burned-large -FlowStateTab food -FlowStateScroll burned
           for page in recovery sleep settings; do shot "$page-large" -FlowStateTab today -FlowStatePage "$page"; done
           for page in reminder reminder-sheet; do shot "today-$page-large" -FlowStateTab today -FlowStatePage "$page"; done

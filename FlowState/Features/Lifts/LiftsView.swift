@@ -67,9 +67,9 @@ struct LiftsView: View {
             treadmill = data.treadmillSessions()
             loaded = true
             // Demo mode's finish summaries, shown as a tap would.
-            if DemoMode.page == "treadmill-done" || DemoMode.page == "lift-summary", summary == nil, treadmillSummary == nil {
+            if DemoMode.page == "treadmill-done" || DemoMode.page == "lift-summary" || DemoMode.page == "lift-share", summary == nil, treadmillSummary == nil {
                 try? await Task.sleep(for: .seconds(1))
-                if DemoMode.page == "lift-summary" { summary = lifts.active } else { treadmillSummary = treadmill.last { !$0.isActive } }
+                if DemoMode.page == "lift-summary" || DemoMode.page == "lift-share" { summary = lifts.active } else { treadmillSummary = treadmill.last { !$0.isActive } }
             }
         }
         .sheet(item: $summary) { workout in

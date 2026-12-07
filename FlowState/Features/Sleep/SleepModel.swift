@@ -26,6 +26,14 @@ struct SleepModel: Equatable {
         let isLast: Bool
     }
 
+    /// One of the nights behind tonight's sleep debt: what you slept against your target.
+    struct OwedNight: Equatable {
+        let day: Day
+        let asleep: TimeInterval
+        /// Asleep minus the target: below zero adds to the debt; above it adds nothing.
+        let difference: TimeInterval
+    }
+
     static let bedtimeNights = 14
     static let breathingSparkNights = 30
     /// Minutes either side of the usual bedtime that still score full consistency points.
@@ -61,6 +69,8 @@ struct SleepModel: Equatable {
     /// The main sleep, for reading its heart rate; and your usual sleeping heart rate before it.
     var night: DateInterval? = nil
     var sleepingHeartUsual: UsualRange? = nil
+    /// The nights tonight's debt is counted over, oldest first; nights without sleep are left out.
+    var owedNights: [OwedNight] = []
 
     static func make(
         history inputs: [DailyInputs], profile: Profile, day: Day, isToday: Bool = true, target: TimeInterval,
@@ -136,8 +146,23 @@ struct SleepModel: Equatable {
             breathingUsual: UsualRange.make(disturbances, before: day, calendar: calendar),
             breathingNights: disturbances.filter { $0.day > day.adding(days: -breathingSparkNights, calendar: calendar) }.map(\.value),
             night: night?.window,
-            sleepingHeartUsual: UsualRange.make(sleepingHeart, before: day, calendar: calendar)
+            sleepingHeartUsual: UsualRange.make(sleepingHeart, before: day, calendar: calendar),
+            owedNights: owedNights(before: tomorrow, history: history, target: target)
         )
+    }
+
+    /// The nights `SleepScore.need` counts the debt over for the night ending `day`, oldest first.
+    static func owedNights(before day: Day, history: ScoreHistory, target: TimeInterval) -> [OwedNight] {
+        (1...SleepScore.debtNights).reversed().compactMap { offset -> OwedNight? in
+            let earlier = day.adding(days: -offset, calendar: history.calendar)
+            return history[earlier]?.sleep.map { OwedNight(day: earlier, asleep: $0.asleepSeconds, difference: $0.asleepSeconds - target) }
+        }
+    }
+
+    /// "4 of 7 nights short", "No short nights": the panel's headline.
+    static func owedHeadline(_ nights: [OwedNight]) -> String {
+        let short = nights.filter { $0.difference <= -60 }.count
+        return short == 0 ? "No short nights" : "\(short) of \(nights.count) nights short"
     }
 
     static func scoreParts(_ sleep: SleepScore, night: SleepNight?, usual: Double?, calendar: Calendar) -> [Part] {

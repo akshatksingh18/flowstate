@@ -11,6 +11,8 @@ struct WorkoutDetailView: View {
     let sync: HealthSync
     let data: ScreenData
     let ref: WorkoutRef
+    /// Demo screenshots only: the shared image in place of the page.
+    var showsShareCard = false
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var model: WorkoutDetailModel?
@@ -19,7 +21,8 @@ struct WorkoutDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                if let model { content(model) } else if error == nil { ProgressView().frame(maxWidth: .infinity).padding(.top, 80) }
+                if let model, showsShareCard { ShareCardView(card: model.shareCard).frame(maxWidth: .infinity) }
+                else if let model { content(model) } else if error == nil { ProgressView().frame(maxWidth: .infinity).padding(.top, 80) }
                 if let error { Text(error).font(.caption).foregroundStyle(Theme.red) }
             }
             .padding(.horizontal, Theme.gutter)
@@ -28,6 +31,9 @@ struct WorkoutDetailView: View {
         .tabPage()
         .navigationTitle(model?.title ?? "Workout")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if let model { ToolbarItem(placement: .topBarTrailing) { ShareCardButton(card: model.shareCard) } }
+        }
         .task(id: Reload(revision: sync.revision, units: units)) { await load() }
     }
 

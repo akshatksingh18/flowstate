@@ -109,6 +109,18 @@ final class SleepScoreTests: XCTestCase {
         XCTAssertEqual(heart.lowest.time, start.addingTimeInterval(58.5 * 300))
         XCTAssertNil(NightHeart.make(Array(samples.prefix(5)), window: window))
     }
+
+    func testTheOwedNightsAreTheOnesTheDebtCounts() {
+        let history = ScoreHistory(prior(7) + [tonight()], calendar: calendar)
+        let tomorrow = today.adding(days: 1, calendar: calendar)
+        let nights = SleepModel.owedNights(before: tomorrow, history: history, target: 8 * 3_600)
+        XCTAssertEqual(nights.map(\.day), (0..<7).reversed().map { today.adding(days: -$0, calendar: calendar) }, "oldest first, ending last night")
+        XCTAssertEqual(nights.last?.difference ?? 0, 3_600, accuracy: 1e-6, "a long night rises above the line")
+        let debt = SleepScore.need(tomorrow, history: history, profile: thirty, target: 8 * 3_600).debt
+        XCTAssertEqual(nights.reduce(0.0) { $0 + max(0, -$1.difference) }, debt, accuracy: 1e-6, "short nights add up to the debt")
+        XCTAssertEqual(SleepModel.owedHeadline(nights), "6 of 7 nights short")
+        XCTAssertEqual(SleepModel.owedHeadline([]), "No short nights")
+    }
 }
 
 /// The Sleep Regularity Index from the stored nights.

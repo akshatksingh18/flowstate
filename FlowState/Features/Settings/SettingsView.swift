@@ -183,13 +183,23 @@ struct SettingsView: View {
     /// Reminders that log, off until turned on; turning one on asks for notifications.
     private var reminders: some View {
         let preferences = data.preferences
-        return Panel("Reminders", footer: "Each comes only when the thing isn't logged yet, a while after your usual time.", flush: true) {
+        return Panel("Reminders", footer: "Meals and weight come only when not logged yet, a while after your usual time. The morning note comes once the night reaches the phone, before noon, and is silent on ordinary nights.", flush: true) {
             ToggleRow(label: "Usual meals", sub: "Log breakfast, lunch or dinner from the notification",
                       isOn: reminderBinding(\.mealReminders, on: preferences.remindsMeals))
             Hairline()
             ToggleRow(label: "Morning weigh-in", sub: "Type your weight into the notification",
                       isOn: reminderBinding(\.weightReminder, on: preferences.remindsWeight))
+            Hairline()
+            ToggleRow(label: "Morning note", sub: "Only when vitals sat outside your range or you slept an hour short",
+                      isOn: morningNoteBinding(on: preferences.sendsMorningNote))
         }
+    }
+
+    private func morningNoteBinding(on: Bool) -> Binding<Bool> {
+        Binding(get: { on }, set: { value in
+            guard data.setPreferences({ $0.morningNote = value }), value else { return }
+            Task { if let failure = await MorningNoteAlert.allow() { data.report(failure) } }
+        })
     }
 
     private func reminderBinding(_ field: WritableKeyPath<Preferences, Bool?>, on: Bool) -> Binding<Bool> {

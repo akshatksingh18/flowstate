@@ -41,6 +41,9 @@ struct TrainView: View {
             .demoPage("run") {
                 if let ref = DemoData.newestRun(sync.history) { WorkoutDetailView(sync: sync, data: data, ref: ref) }
             }
+            .demoPage("run-share") {
+                if let ref = DemoData.newestRun(sync.history) { WorkoutDetailView(sync: sync, data: data, ref: ref, showsShareCard: true) }
+            }
             .demoPage("split") { SplitEditorView(data: data) }
         }
     }

@@ -1,7 +1,7 @@
 import Charts
 import SwiftUI
 
-/// Sleep: the score and its parts, stages, tonight's need, and recent sleep times with their regularity.
+/// Sleep: the score and its parts, stages, heart rate overnight, tonight's need and the nights behind it, and recent sleep times with their regularity.
 struct SleepView: View {
     let sync: HealthSync
     let data: ScreenData
@@ -67,7 +67,10 @@ struct SleepView: View {
 
         if let nightHeart { NightHeartPanel(heart: nightHeart, usual: model.sleepingHeartUsual) }
 
-        if day == Day(.now) { needPanel(model) }
+        if day == Day(.now) {
+            needPanel(model)
+            if model.owedNights.count >= 2 { OwedSleepPanel(nights: model.owedNights, need: model.need) }
+        }
 
         if model.bedtimes.count >= 2 {
             Panel("Sleep times, \(SleepModel.bedtimeNights) nights", footer: bedtimeFooter(model)) {

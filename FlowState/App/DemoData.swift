@@ -127,7 +127,7 @@ enum DemoData {
         if !DemoMode.isEmpty { try seed(container.mainContext, today: today, now: now, calendar: calendar) }
         if DemoMode.page?.hasPrefix("session") == true { try startSession(container.mainContext, now: now) }
         if DemoMode.page == "muscles" { try finishSession(container.mainContext, now: now) }
-        if DemoMode.page == "lift-summary" { try fullSession(container.mainContext, now: now) }
+        if DemoMode.page == "lift-summary" || DemoMode.page == "lift-share" { try fullSession(container.mainContext, now: now) }
         if DemoMode.page == "treadmill" { try startTreadmill(container.mainContext, now: now) }
         try DemoMode.preferences.save(container.mainContext)
         return container
