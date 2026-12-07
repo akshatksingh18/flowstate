@@ -64,7 +64,8 @@ B4, B5 and C stay proposals.
 ## Round after 0.30 (Dec 2026)
 
 Options for each are in [mockups/next.html](../mockups/next.html). Built in 0.31.0: D1A, D2A, D4A, D5A,
-D6B and D7A (D2 sits after Stages rather than over them). D3 and D8–D10 stay proposals.
+D6B and D7A (D2 sits after Stages rather than over them); in 0.32.0: D3A (over the 7 nights the debt
+counts, not 14), D9B and D10B. D8 stays a proposal until real runs exist.
 
 - **D1 Tonight's bedtime:** tomorrow's sleep need and your usual wake give a time to be in bed, with
   an optional local reminder. Regularity is what the index already rewards.

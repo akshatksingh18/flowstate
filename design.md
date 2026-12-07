@@ -141,7 +141,9 @@ How hard it was puts Apple's effort (ten steps, yours or the Watch's estimate) b
 Strain. This week shows a green Met at 150 minutes. Every workout's Heart rate panel draws its line in the
 zone colours (touch to read) with the Watch's one-minute recovery after it. A lift session's summary adds
 Your heart: strain, average and highest heart rate and a zone bar, read from Health when it opens. Fitness
-shades cardio fitness with the middle half of FRIEND treadmill tests for your sex and age decade.
+shades cardio fitness with the middle half of FRIEND treadmill tests for your sex and age decade. A
+workout page and a lift summary have a share button: one picture drawn on the phone (a run's route and
+first three numbers, or each exercise's sets and best set), at one size, sent only where you pick.
 
 ## Sleep and Recovery pages
 
@@ -149,7 +151,9 @@ Sleep ends with Sleep times, 14 nights: the regularity index and where it sits i
 bar per night from falling asleep to waking, newest at the bottom, over the usual bedtime (dashed)
 and its full-points band; then Breathing, the night's breathing disturbances an hour against your usual
 (yellow above it) with 30 nights as a sparkline, then the day before's time in daylight, as context.
-Time asleep's line says why the need is what it is (target plus debt, or minus naps). After Stages,
+Time asleep's line says why the need is what it is (target plus debt, or minus naps); under Sleep you
+need tonight, Where it comes from draws the 7 nights the debt counts, each against the target (short ones
+below in the sleep colour, long ones muted above). After Stages,
 Heart rate overnight charts the night's five-minute medians, the low marked, over your usual sleeping heart
 rate. From 18:00 until then, Today shows Tonight: a time to be in bed, why, and a one-tap reminder 30
 minutes before (a local notification). Strain's headline
@@ -197,7 +201,8 @@ signing row is green, amber at 2 days left and red at 1.
   Each comes 45 min after its usual time (the middle of each day's first time over 14 days, from 3 days),
   only while not logged, today and tomorrow, set again after each change. A meal's Log it logs its usual
   meal and Something else opens the add sheet; the weigh-in takes a typed number. Both need the phone
-  unlocked.
+  unlocked. Morning note, also off until turned on, comes after a sync before noon, once, only when last
+  night was off ([scores.md](scores.md)); Health is readable only while the phone is unlocked.
 - **Privacy, Lock with Face ID:** off until turned on, which asks for Face ID once. The whole app locks
   at launch and after 1 minute away ("FlowState is locked", Unlock with Face ID, the passcode as
   fallback); the app switcher shows the cover. Siri and the icon's long press still log.

@@ -86,6 +86,8 @@ screen.
 - **Next round (0.31):** tonight's bedtime with a reminder, heart rate overnight, a lift session's heart,
   a workout's zone-coloured heart rate and recovery, cardio fitness for your age, a month of scores on
   Trends ([design.md](design.md#workouts), [scores.md](scores.md)).
+- **0.32:** where owed sleep comes from, a morning note only when last night was off, and sharing a
+  run or lift session as an image ([design.md](design.md#sleep-and-recovery-pages)).
 
 ## Not at launch
 

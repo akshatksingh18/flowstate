@@ -123,31 +123,10 @@ accepted mockup ideas.
   strength, learned calories, the cut check ([scores.md](scores.md), [lifts](architecture.md#lifts))
   (commit `5a18158`, run `46645648517`, 347 tests green, artifact `flowstate-ipa-51`, shots reviewed
   at the normal and a large size).
-- [x] 0.20.0 (build 32): the usual meal, morning weight, copied day, dinner +, next set block, automatic
-  backup, icon long press, Siri and Shortcuts ([design.md](design.md#one-tap)); `404b846`, run `46687449473` green, 368 tests,
-  `flowstate-ipa-55`, shots reviewed at both text sizes.
-- [x] 0.21.0 (build 33): meals as one sentence, recipes, the fridge, Siri's Log food
-  ([architecture.md](architecture.md#food)); `3384c5e`, run `46751894753` green, 410 tests, `flowstate-ipa-60`,
-  shots reviewed at both text sizes.
-- [x] 0.22.0 (build 34): the weekly goal check-in, swap for today, exercise notes, waist to height
-  ([scores.md](scores.md), [lifts](architecture.md#lifts)); `1f5d440`, run `46809330614` green, 432 tests,
-  `flowstate-ipa-61`, shots reviewed.
-- [x] 0.23.0 (build 35): a gentle way back on Today, the Face ID lock, the spreadsheet export
-  ([design.md](design.md#settings)); `9564cff`, run `46912705202` green, 443 tests, `flowstate-ipa-63`,
-  shots reviewed at both text sizes.
-- [x] 0.24.0 (build 36): drop sets, supersets, 90 s rest for small lifts, a meal to fill in, USDA foods,
-  label scan ([architecture.md](architecture.md#food)); `2c87c9e`, run `46975786096` green, 463 tests,
-  `flowstate-ipa-69`, shots reviewed at both text sizes.
-- [x] 0.25.0 (build 37): Energy v2 calories burned, treadmill sessions and lift calories
-  ([scores.md](scores.md), [design.md](design.md#calories-burned)); `4a529f9`, run `47089929098` green,
-  481 tests, `flowstate-ipa-74`, shots reviewed at both text sizes.
-- [x] 0.26.0 (build 38): weights another app (a smart scale) wrote to Apple Health join the weigh-ins
-  and every weight use ([architecture.md](architecture.md#body)); `aed2051`, run `47122627567` green,
-  483 tests, `flowstate-ipa-75`, shots reviewed at both text sizes.
-- [x] 0.27.0 (build 39): SF Pro titles, a running session full screen, Today's food line against the goal,
-  Food's This week, treadmill rows in Workouts, short sessions, reminders that log, last week's review,
-  rest mode and the Fitness page ([design.md](design.md)); `5198484`, run `47154757985` green, 497 tests,
-  `flowstate-ipa-79`, shots reviewed at both text sizes.
+- [x] 0.20.0–0.27.0 (builds 32–39): one-tap logging and Siri, sentence meals and recipes, the goal
+  check-in and swaps, a way back and the Face ID lock, drop sets and USDA foods, Energy v2, smart-scale
+  weights, the session full screen and Fitness ([features.md](features.md)); each run green (368 to 497
+  tests), shots reviewed at both text sizes.
 - [x] 0.28.x (builds 40 to 43): the cocoa look, Today's score weeks, SF Pro numbers; run 84, 506
   tests, `flowstate-ipa-84`, shots reviewed.
 - [x] 0.29.0 (build 45): sleep regularity and daylight on Sleep, vitals on Recovery and Today, the
@@ -162,6 +141,10 @@ accepted mockup ideas.
 - [x] 0.31.0 (build 48): tonight's bedtime, heart rate overnight, a lift session's heart, zone-coloured
   heart rate and recovery, cardio fitness for your age, a month of scores ([design.md](design.md)); run
   92, 546 tests, `flowstate-ipa-92`, shots reviewed.
+- [ ] 0.32.0 (build 49): where owed sleep comes from, a morning note when last night was off, a workout
+  shared as an image ([design.md](design.md)); CI and shots to review.
+- [ ] On the phone: the morning note on an off night (and none on an ordinary one); a run and a lift
+  session shared to Photos.
 - [ ] On the phone: the bedtime reminder arrives; overnight heart rate and a lift session's heart
   against Health's heart-rate chart.
 - [ ] On the phone: reading a chart by touch, the run page on a real outdoor run (route colours, effort

@@ -204,6 +204,13 @@ the last 14 Watch nights (5 needed), minus the median time awake in those nights
 the main sleep (12 needed) and the lowest. Drinking raised nocturnal resting heart rate about 3 bpm
 ([Nutrients 17:1470](https://www.mdpi.com/2072-6643/17/9/1470)); nothing is inferred from it.
 
+**Where owed sleep comes from** (`SleepModel.owedNights`): the 7 nights the sleep debt counts, each
+asleep minus the target; only shortfalls add up, so the bars below the line sum to the debt.
+
+**Morning note** (`MorningNote`): one local notification for last night, before noon and once a day,
+when 2 or more vitals sit outside your range (Today's rule) or sleep fell 1 h or more short of the
+night's need; nothing on other nights.
+
 **A lift session's heart** (`Workouts/SessionHeart`): Strain's own load and scale over the session's
 minutes, zones as for workouts; 5 samples needed.
 

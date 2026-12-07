@@ -18,15 +18,15 @@ open, usual-range charts, Apple's tab bar; 0.17.0 (build 26) Workouts by
 week, numbered zones, where weight is heading, and How this works on each page; 0.18.x (builds 27, 28) text size; 0.19.x (builds 29–31) backup and install reminders, reps left, warm-ups and rep ranges, sets per
 muscle and strength, learned calories and a cut check; 0.20.0 (build 32) one-tap meals, weight and
 sets, automatic backup, Siri; 0.21.0 (build 33) one-sentence meals,
-recipes, the fridge; 0.22.0 (build 34) a weekly goal check-in, swapping an exercise for
-today, exercise notes and waist to height; 0.23.0 (build 35) a way back, Face ID
+recipes, the fridge; 0.22.0 (build 34) a goal check-in, swaps, exercise notes,
+waist to height; 0.23.0 (build 35) a way back, Face ID
 lock, CSV export; 0.24.0 (build 36) drop sets, supersets,
-meals to fill in, USDA foods and a label scan; 0.25.0 (build 37) Energy v2 calories burned, treadmill
-sessions and lift calories; 0.26.0 (build 38) weights from a smart scale;
+meals to fill in, USDA foods and a label scan; 0.25.0 (build 37) Energy v2, treadmill
+and lift calories; 0.26.0 (build 38) weights from a smart scale;
 0.27.0 (build 39) a session full screen, short sessions, reminders that log, a week review,
 rest mode, Fitness; 0.28.x (builds 40–43) the cocoa look, Today's score weeks, SF Pro numbers; 0.29.x (builds 45, 46) Watch-data
 sleep regularity, vitals, exercise minutes, run jumps, daylight; 0.30.0 (build 47) touch-read charts, motion,
-the run page, breathing, walking heart rate; 0.31.0 (build 48) bedtime, night and lift heart, a score month. Build 16 is installed
+the run page, breathing, walking heart rate; 0.31.0 (build 48) bedtime, night and lift heart, a score month; 0.32.0 (build 49) owed nights, a morning note, share images. Build 16 is installed
 (Impactor, HealthKit). The phase 1 gate waits on the Watch (todo.md).
 
 ## Files
@@ -52,7 +52,7 @@ the run page, breathing, walking heart rate; 0.31.0 (build 48) bedtime, night an
   do it, what guides new screens. Not accepted scope.
 - `mockups/today.html` — the accepted look and Today's scores (option 4) among their mixes.
 - `mockups/watch.html`, `mockups/polish.html` — built options (picks in research/enhancements.md).
-- `mockups/next.html` — D1–D10 options; built as D1A, D2A, D4A, D5A, D6B, D7A.
+- `mockups/next.html` — D1–D10 options; built: D1A–D7A (D6B), D9B, D10B; D8 waits.
 - `mockups/phase3.html` — the phase 3 page mockups (synthetic data, switchable options); read
   before designing screens.
 - `README.md` — public overview.
