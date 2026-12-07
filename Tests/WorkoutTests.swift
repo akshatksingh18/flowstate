@@ -295,9 +295,10 @@ final class TrainingLoadTests: XCTestCase {
 
     func testSevenDayStrainSitsAgainstTheFourSpansBefore() throws {
         let us = Locale(identifier: "en_US")
+        let today = Day(year: 2026, month: 11, day: 28)
         // Every day 8 until the last 7 days (Nov 21–27), which are 11; today itself is left out.
         let strain: (Day) -> Double? = { day in
-            if day == self.today { return 20 }
+            if day == today { return 20 }
             return day >= Day(year: 2026, month: 11, day: 21) ? 11 : day.day % 2 == 0 ? 8 : 9
         }
         let weeks = try XCTUnwrap(StrainWeeks.make(today: today, calendar: calendar, strain: strain))

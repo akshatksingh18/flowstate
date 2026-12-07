@@ -60,7 +60,8 @@ struct Nutrients: Codable, Equatable {
 }
 
 /// A sum of entries that keeps unknowns visible: `total` adds the known values, and `missing`
-/// counts, per nutrient, the entries that had no value for it.
+/// counts, per nutrient, the entries that had no value for it. Caffeine is the exception: labels
+/// rarely list it, so a food without it counts as none rather than unknown.
 struct NutrientTotals: Equatable {
     let total: Nutrients
     let missing: [Nutrient: Int]
@@ -73,7 +74,7 @@ struct NutrientTotals: Equatable {
             for nutrient in Nutrient.allCases {
                 if let value = item[nutrient] {
                     total[nutrient] = (total[nutrient] ?? 0) + value
-                } else {
+                } else if nutrient != .caffeine {
                     missing[nutrient, default: 0] += 1
                 }
             }

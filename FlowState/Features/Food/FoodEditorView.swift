@@ -90,7 +90,7 @@ struct FoodEditorView: View {
             } header: {
                 Text("Per \(FoodModel.amount(unit.baseAmount, unit))")
             } footer: {
-                Text("Leave a value blank when the label doesn't give it: blank stays unknown, never zero.").foregroundStyle(Theme.text2)
+                Text("Leave a value blank when the label doesn't give it: blank stays unknown, never zero. Blank caffeine counts as none.").foregroundStyle(Theme.text2)
             }
             .listRowBackground(Theme.surface)
 

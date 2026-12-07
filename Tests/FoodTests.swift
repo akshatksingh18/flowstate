@@ -14,6 +14,9 @@ final class FoodTests: XCTestCase {
         XCTAssertEqual(totals.missing, [.fiber: 1])
         XCTAssertFalse(totals.isComplete(.fiber))
         XCTAssertTrue(totals.isComplete(.protein))
+        // A food without caffeine adds none; a recipe with coffee keeps its caffeine.
+        XCTAssertTrue(totals.isComplete(.caffeine))
+        XCTAssertEqual(NutrientTotals([Nutrients(energy: 2, caffeine: 96), Nutrients(energy: 60)]).total.caffeine, 96)
     }
 
     @MainActor

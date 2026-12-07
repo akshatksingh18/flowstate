@@ -177,7 +177,7 @@ outside), wrist temperature as a change from your middle, and "N of M outside".
 
 The ring says what is left of the goal ("left of goal"); when the week's bank changes today, the line
 under it says so ("This week's savings raise today to 3,109 kcal"). A food can carry caffeine (mg,
-typed or from a barcode; USDA's Foundation Foods don't list it); Today's Tonight card then adds the
+typed or from a barcode, blank counting as none; USDA's Foundation Foods don't list it); Today's Tonight card then adds the
 day's last caffeine against bedtime and the total. Then meals, protein left for dinner, protein by meal (each meal against 0.4 g/kg, green once reached) and
 calories burned, then This week: the bank and the goal check-in.
 
