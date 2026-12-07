@@ -26,7 +26,7 @@ and lift calories; 0.26.0 (build 38) weights from a smart scale;
 0.27.0 (build 39) a session full screen, short sessions, reminders that log, a week review,
 rest mode, Fitness; 0.28–0.32 (builds 40–49) the cocoa look, Watch-data panels, touch-read charts, the run page, bedtime, night
 and lift heart, a score month, owed nights, a morning note, share images; 0.33.0 (build 50) a month in
-review, easy and hard running, protein by meal; 0.34.0 (build 51) Today's plan, a year in review, the week's load; 0.35.0 (build 52) caffeine. Build 16 is installed
+review, easy and hard running, protein by meal; 0.34.0 (build 51) Today's plan, a year in review, the week's load; 0.35.x (builds 52–53) caffeine. Build 16 is installed
 (Impactor, HealthKit). The phase 1 gate waits on the Watch (todo.md).
 
 ## Files

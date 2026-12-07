@@ -145,14 +145,16 @@ accepted mockup ideas.
   shared as an image ([design.md](design.md)); run 93, 555 tests, shots reviewed.
 - [x] 0.33.0 (build 50): a month in review, easy and hard running, protein by meal, a lift share's whole
   bar weight ([design.md](design.md)); run 94: 560 tests pass, shots reviewed.
-- [ ] 0.34.0 (build 51, with 0.33.1's fixes, which never built): list rows in buttons get the row
+- [x] 0.34.0 (build 51, with 0.33.1's fixes, which never built): list rows in buttons get the row
   insets, a share card's set keeps one line, the empty Strain card says what it needs; Today's plan, a
   year in review, this week's load, the Food ring and Strain caption reworded (F1, F2, F4–F6 in
-  [research/enhancements.md](research/enhancements.md#end-to-end-review-after-033-dec-2026)); CI and
-  shots to review.
-- [ ] 0.35.0 (build 52): caffeine on foods (mg), written to Apple Health, and the last caffeine against
-  bedtime on Today's evening card (F3A); CI and shots to review. On the phone: allow Caffeine in
+  [research/enhancements.md](research/enhancements.md#end-to-end-review-after-033-dec-2026)); run 98:
+  567 tests pass, shots reviewed.
+- [x] 0.35.0 (build 52): caffeine on foods (mg), written to Apple Health, and the last caffeine against
+  bedtime on Today's evening card (F3A); run 98 passed, shots reviewed. On the phone: allow Caffeine in
   Health's prompt.
+- [ ] 0.35.1 (build 53): a demo shot scrolled to Today's plan; "mg" stays beside its number. CI and
+  shots to review.
 - [ ] On the phone: last month's review against Health and the lift log; easy and hard after real runs; Today's plan on a low morning.
 - [ ] On the phone: the morning note on an off night (and none on an ordinary one); a run and a lift
   session shared to Photos.

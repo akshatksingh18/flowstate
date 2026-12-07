@@ -366,8 +366,8 @@ final class TodayTests: XCTestCase {
         let last = TestCalendar.date(2026, 11, 28, 15, 50)
         let bed = TestCalendar.date(2026, 11, 28, 22, 45)
         XCTAssertEqual(TodayModel.caffeineWords(last: last, total: 290, inBed: bed, calendar: calendar),
-                       "Last caffeine 15:50, 6h 55m before bed · 290 mg today")
+                       "Last caffeine 15:50, 6h 55m before bed · 290\u{00A0}mg today")
         XCTAssertEqual(TodayModel.caffeineWords(last: bed.addingTimeInterval(600), total: 80, inBed: bed, calendar: calendar),
-                       "Last caffeine 22:55 · 80 mg today")
+                       "Last caffeine 22:55 · 80\u{00A0}mg today")
     }
 }

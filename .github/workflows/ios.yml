@@ -121,6 +121,7 @@ jobs:
           shot lifts-muscles -FlowStateTab train -FlowStateTrain lifts -FlowStatePage muscles
           shot lifts-strength -FlowStateTab train -FlowStateTrain lifts -FlowStatePage muscles -FlowStateScroll 640
           shot today-morning -FlowStateTab today -FlowStateHour 8
+          shot today-plan -FlowStateTab today -FlowStateHour 8 -FlowStateScroll plan
           for page in past month week; do shot "today-$page" -FlowStateTab today -FlowStatePage "$page"; done
           shot today-early -FlowStateTab today -FlowStateHour 7
           shot today-evening -FlowStateTab today -FlowStateHour 18 -FlowStateScroll 320

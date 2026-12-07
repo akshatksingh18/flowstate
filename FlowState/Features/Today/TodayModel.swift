@@ -162,11 +162,11 @@ struct TodayModel: Equatable {
                        caffeine: food.lastCaffeine.map { caffeineWords(last: $0, total: food.eaten.caffeine ?? 0, inBed: plan.inBed, calendar: calendar) })
     }
 
-    /// "Last caffeine 15:50, 6h 55m before bed · 290 mg today".
+    /// "Last caffeine 15:50, 6h 55m before bed · 290 mg today"; the amount and its unit keep one line.
     static func caffeineWords(last: Date, total: Double, inBed: Date, calendar: Calendar) -> String {
         let gap = inBed.timeIntervalSince(last)
         let when = gap > 0 ? ", \(Format.shortDuration(gap)) before bed" : ""
-        return "Last caffeine \(Format.clock(last, calendar: calendar))\(when) · \(Format.number(total)) mg today"
+        return "Last caffeine \(Format.clock(last, calendar: calendar))\(when) · \(Format.number(total))\u{00A0}mg today"
     }
 
     /// Why that time: the need's parts, each left out when zero.
