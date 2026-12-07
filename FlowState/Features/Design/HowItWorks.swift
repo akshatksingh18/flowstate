@@ -125,6 +125,7 @@ extension HowItWorks {
             Part(title: "This week", text: "Apple's exercise minutes, each a minute of brisk walking or harder, against WHO's \(Format.number(ActivityWeek.target)) a week, and days with a lift session or strength workout against \(ActivityWeek.strengthTarget)."),
             Part(title: "Next run", text: "Your longest run of the last \(RunJump.days) days plus 10%. Runs that jumped further than that came with more injuries in a study of 5,205 runners."),
             Part(title: "Easy and hard", text: "The Watch's heart rate in each run over \(RunIntensity.weekCount) weeks, split at the top of zone 2 (70% of your heart-rate reserve). Most endurance athletes run about 80% easy; one trial in recreational runners favoured it, too small to be sure."),
+            Part(title: "This week's load", text: "The average day's Strain over each 7 days, the last ending yesterday, against the \(StrainWeeks.compared) spans before it. A span needs \(StrainWeeks.minimumDays) scored days. It is context: a week against the month before doesn't predict injury reliably."),
         ])
     }
 
@@ -157,5 +158,6 @@ extension HowItWorks {
         Part(title: "Missing days", text: "A day with nothing recorded is a gap, never zero."),
         Part(title: "Today", text: "Steps, Strain, calories and protein build through the day, so they end yesterday. The rest include today."),
         Part(title: "The month", text: "Each day's Recovery in its band colour, or Sleep and Strain shaded by how high they were. Today's Strain waits until the day ends."),
+        Part(title: "The year", text: "Recovery averaged by month, once a month has \(YearReview.minimumDays) scored days, with the year's running, lifting, sleep and weight change. This year counts to yesterday."),
     ])
 }

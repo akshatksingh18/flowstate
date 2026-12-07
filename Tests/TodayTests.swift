@@ -340,4 +340,25 @@ final class TodayTests: XCTestCase {
         XCTAssertEqual(WayBack.slots(at: TestCalendar.date(2026, 12, 2, 13), calendar: calendar), [.lunch, .breakfast])
         XCTAssertEqual(WayBack.slots(at: TestCalendar.date(2026, 12, 2, 22), calendar: calendar), [.dinner, .lunch, .breakfast])
     }
+
+    // MARK: Plan
+
+    func testPlanFollowsRecoveryAndNamesTheWeeksHarderDays() {
+        XCTAssertEqual(TodayPlan.make(recovery: recovery(.green), hardDays: [], calendar: calendar, locale: us),
+                       TodayPlan(band: .green, title: "A hard session fits", sub: "Recovery 50 is high."))
+        XCTAssertEqual(TodayPlan.make(recovery: recovery(.red), hardDays: [], calendar: calendar, locale: us).title, "Rest counts today")
+        // The week starts Monday Nov 23; Tue and Thu went above the usual range, Sunday the 22nd is last week.
+        let values = [(22, 15.0), (23, 8.0), (24, 14.5), (25, 9.0), (26, 13.9), (27, 7.0), (28, 16.0)].map {
+            DayValue(day: Day(year: 2026, month: 11, day: $0.0), value: $0.1)
+        }
+        let week = ScoreWeek(kind: .strain, first: values[0].day, last: today, values: values, usual: UsualRange(low: 6, high: 12), partial: true)
+        let hard = TodayPlan.hardDays(week, today: today, weekday: 2, calendar: calendar)
+        XCTAssertEqual(hard, [Day(year: 2026, month: 11, day: 24), Day(year: 2026, month: 11, day: 26)])
+        XCTAssertEqual(TodayPlan.make(recovery: recovery(.yellow), hardDays: hard, calendar: calendar, locale: us).sub,
+                       "Recovery 50 is medium. 2 days this week were harder than your usual (Tue, Thu).")
+        XCTAssertEqual(TodayPlan.make(recovery: recovery(.yellow), hardDays: [hard[0]], calendar: calendar, locale: us).sub,
+                       "Recovery 50 is medium. 1 day this week was harder than your usual (Tue).")
+        let unknown = ScoreWeek(kind: .strain, first: values[0].day, last: today, values: values, usual: nil, partial: true)
+        XCTAssertEqual(TodayPlan.hardDays(unknown, today: today, weekday: 2, calendar: calendar), [])
+    }
 }

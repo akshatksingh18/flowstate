@@ -18,7 +18,7 @@ struct WorkoutLine: Equatable {
                 : Format.clock(record.start, calendar: calendar)
             var parts: [String] = []
             if detailed {
-                if let scored { parts.append("\(scored.minutes) min measured") }
+                if let scored { parts.append("\(scored.minutes) min of heart rate") }
                 if let maximum = record.maxHeartRate { parts.append("max \(Format.number(maximum)) bpm") }
             } else {
                 let seconds = record.end.timeIntervalSince(record.start)

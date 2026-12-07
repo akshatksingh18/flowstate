@@ -23,6 +23,22 @@ final class ScreenModelTests: XCTestCase {
                        "Needs 14 nights with your Watch")
     }
 
+    func testStrainCaptionSaysWhatTheNumberIsMadeOf() {
+        let anchors = Strain.Anchors(restingHeartRate: 50, maximumHeartRate: 190, sex: .male)
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        func workout(_ activity: UInt, _ strain: Double) -> Strain.Workout {
+            Strain.Workout(record: WorkoutRecord(activity: activity, start: start, end: start.addingTimeInterval(1_800), activeEnergy: 300, fromWatch: true),
+                           minutes: 30, netLoad: 0, strain: strain)
+        }
+        func day(_ workouts: [Strain.Workout]) -> Strain {
+            Strain(strain: 9.7, netLoad: 0, anchors: anchors, quietIntensity: 0.1, measuredMinutes: 60, workoutMinutes: 30, workouts: workouts)
+        }
+        XCTAssertEqual(ScoreSummary.strain(.ready(day([]))).sub, "from 60 min of heart rate")
+        XCTAssertEqual(ScoreSummary.strain(.ready(day([workout(WorkoutRecord.running, 8)]))).sub, "Run 8.0 of it")
+        XCTAssertEqual(ScoreSummary.strain(.ready(day([workout(WorkoutRecord.running, 8), workout(WorkoutRecord.walking, 1.1)]))).sub,
+                       "Run 8.0 and \(Format.activity(WorkoutRecord.walking)) 1.1 of it")
+    }
+
     func testRecoveryWithoutHistoryIsNotAScore() {
         let model = RecoveryModel.make(history: [], day: today, calendar: calendar)
         XCTAssertFalse(model.summary.isReady)

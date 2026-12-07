@@ -161,4 +161,33 @@ final class TrendsTests: XCTestCase {
         XCTAssertTrue(ScoreMonthPanel.isFinished(day(11, 1), today: day(12, 6)))
         XCTAssertFalse(ScoreMonthPanel.isFinished(day(12, 1), today: day(12, 6)))
     }
+
+    func testAYearInReviewCountsUpToYesterday() {
+        let november = (1...30).map { date -> DailyInputs in
+            let current = self.day(11, date)
+            let start = current.start(calendar: calendar).addingTimeInterval(-3_600)
+            let runs = [10: 5_000.0, 20: 21_300.0][date].map { metres in
+                [WorkoutRecord(activity: WorkoutRecord.running, start: start.addingTimeInterval(18 * 3_600),
+                               end: start.addingTimeInterval(19 * 3_600), activeEnergy: nil, fromWatch: true, distance: metres)]
+            } ?? []
+            return storedDay(current, sleep: night(start: start, asleepHours: date == 14 ? 8.5 : 7), workouts: runs)
+        }
+        let start = TestCalendar.date(2026, 3, 4, 18)
+        let lift = LiftWorkout(startedAt: start, endedAt: start.addingTimeInterval(3_000),
+                               exercises: [LiftExercise(name: "Squat", loadMode: .total, sets: [LiftSet(reps: 5, load: 100, completedAt: start)])])
+        let review = YearReview.make(year: 2026, today: day(12, 7), history: november, lifts: [lift],
+                                     weights: [reading(80, 2), reading(78.5, 28)], profile: Profile(), units: Units(), massUnit: .kg,
+                                     calendar: calendar, locale: us)
+        XCTAssertEqual(review.title, "2026 so far")
+        XCTAssertEqual(review.sub, "340 days, 30 nights with your Watch")
+        XCTAssertEqual(review.months.count, 12)
+        XCTAssertEqual(review.months[5].name, "June")
+        let lines = Dictionary(uniqueKeysWithValues: review.lines.map { ($0.label, $0) })
+        XCTAssertEqual(lines["Running"]?.sub, "2 runs · longest \(Units().distanceText(21_300, digits: 1, locale: us)) \(Units().distanceName) on Nov 20")
+        XCTAssertEqual(lines["Lifting"]?.sub, "1 session")
+        XCTAssertEqual(lines["Sleep"]?.value, Format.hoursMinutes((29 * 7 + 8.5) / 30 * 3_600))
+        XCTAssertNil(lines["Weight"], "the year's first week has no weigh-in")
+        XCTAssertEqual(YearReview.offered(today: Day(year: 2027, month: 1, day: 5)), 2026)
+        XCTAssertEqual(YearReview.offered(today: day(12, 7)), 2026)
+    }
 }

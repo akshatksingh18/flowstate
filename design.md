@@ -32,7 +32,7 @@ The accepted look and how the shared screens behave. Each feature's own rules ar
 In order: the day control, one sentence, the way back after a break, a yellow note when a
 [reminder](architecture.md#sync-and-storage) is due, Rest mode is on, Last week in review (the week's
 first 2 days), the morning's weight, a yellow note when 2 or more of last night's vitals sit outside
-your range (it opens Recovery), the scores, what is next, Food, what is done, the week
+your range (it opens Recovery), the scores, Today's plan, what is next, Food, what is done, the week
 and the Watch's values.
 
 - **The sentence** comes from fixed rules, never AI. It names the Recovery band and what is next;
@@ -49,6 +49,11 @@ and the Watch's values.
   with a small grey week line over its usual range, so Recovery leads. Each opens its page. A line
   needs 2 days and a band the usual range's 14 ([Charts](#charts)). An empty score shows —; a
   learning one its days so far ("3/14 nights"); the footer explains them only while one is learning.
+  Strain's caption names what it is made of ("Run 8.0 of it") or, with no workout, "from 60 min of
+  heart rate".
+- **Today's plan** (until 17:00, once Recovery is scored): the suggestion in the band's mark ("A hard
+  session fits", "Keep it easy or moderate", "Rest counts today"), Recovery's number and the week's
+  days above your usual Strain; marked as a suggestion.
 - **Food** is one panel: what is left of the goal; one bar of eaten against the goal (yellow when over,
   "Eaten 1,450 of 2,300 kcal"), then burned in words ("Burned 1,620 so far · about 2,650 by midnight");
   the week's bank.
@@ -121,6 +126,8 @@ is next, waiting scores and the week.
 - A month calendar under the metrics shows Recovery in band colours, or Sleep and Strain shaded by
   value; a tap reads a day, arrows change month. A finished month has Read <month>, a page of its best
   night, hardest day, Recovery average, running, lifting and weight change, each only with data.
+  Below it a row opens the year (last year in January, this year so far after): Recovery by month as
+  bars, then the best month, running, lifting, average night and weight change.
   Weight is the 7-day mean on each weighed day; food metrics are the days with food logged.
 
 ## Workouts
@@ -135,7 +142,9 @@ rows, a word and a bar each, cool to warm (`Theme.zones`): Easy, Steady, Brisk, 
 After the last seven days: This week (exercise minutes by day in Strain's mint against a dashed even
 pace to 150, lift days as terracotta dots, strength days in the footer) and Next run (up to the
 30-day longest plus 10%, over those runs with the limit dashed), then Easy and hard (4 weeks of run
-minutes stacked by week, zones 1–2 in blue under 3–5 in orange, the share as a headline). A run 10% past that longest gets a
+minutes stacked by week, zones 1–2 in blue under 3–5 in orange, the share as a headline), then This
+week's load (8 bars of the average day's Strain over 7 days ending yesterday, the latest full mint,
+over a grey band of the 4 spans before; no risk colours). A run 10% past that longest gets a
 yellow note, without a chevron, above its splits. A run's route is coloured by pace, green fast to
 orange slow against its own 10th–90th percentile, with a key; Over the run then plots pace (higher is
 faster), heart rate and the route's height as shade against distance, touch to read; stats add cadence;
@@ -166,7 +175,8 @@ outside), wrist temperature as a change from your middle, and "N of M outside".
 
 ## Food
 
-Meals, protein left for dinner, protein by meal (each meal against 0.4 g/kg, green once reached) and
+The ring says what is left of the goal ("left of goal"); when the week's bank changes today, the line
+under it says so ("This week's savings raise today to 3,109 kcal"). Then meals, protein left for dinner, protein by meal (each meal against 0.4 g/kg, green once reached) and
 calories burned, then This week: the bank and the goal check-in.
 
 ## Calories burned

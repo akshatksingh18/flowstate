@@ -185,3 +185,64 @@ struct RunIntensityPanel: View {
         }.joined(separator: "; "))
     }
 }
+
+/// The average day's Strain over the last 8 seven-day spans, with the 4 before the latest as a
+/// shaded usual band. Context only: no colours for risk.
+struct StrainWeeksPanel: View {
+    let weeks: StrainWeeks
+
+    @State private var chosen: String?
+
+    static let footer = "Each bar is the average day's Strain over 7 days, the last ending yesterday. Context only: a week against the weeks before doesn't predict injury reliably, so there is no danger zone."
+
+    var body: some View {
+        Panel("This week's load", trailing: "Strain, 7 days", footer: Self.footer) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(weeks.headline()).font(Theme.font(17, weight: .semibold))
+                chart
+                if weeks.usual != nil {
+                    HStack(spacing: 5) {
+                        RoundedRectangle(cornerRadius: 2).fill(Theme.text.opacity(0.12)).frame(width: 9, height: 9)
+                        Text("Your previous \(StrainWeeks.compared) weeks")
+                    }
+                    .font(Theme.font(12))
+                    .foregroundStyle(Theme.text2)
+                }
+            }
+        }
+    }
+
+    private var chart: some View {
+        let picked = weeks.spans.first { Format.shortDate($0.end) == chosen }
+        let top = max(10, (weeks.spans.map(\.average).max() ?? 0) * 1.15)
+        return Chart {
+            if let usual = weeks.usual {
+                RectangleMark(yStart: .value("Usual low", usual.lowerBound), yEnd: .value("Usual high", usual.upperBound))
+                    .foregroundStyle(Theme.text.opacity(0.08))
+            }
+            ForEach(weeks.spans, id: \.end) { span in
+                BarMark(x: .value("Span", Format.shortDate(span.end)), y: .value("Strain", span.average), width: .ratio(0.6))
+                    .cornerRadius(3)
+                    .foregroundStyle(Theme.color(.strain).opacity(span == weeks.latest ? 1 : 0.45))
+            }
+            if let picked {
+                readingRule(x: Format.shortDate(picked.end),
+                            ChartBubble(value: Format.number(picked.average, digits: 1), unit: "a day",
+                                        when: "7 days to \(Format.shortDate(picked.end))"))
+            }
+        }
+        .chartXSelection(value: $chosen)
+        .sensoryFeedback(.selection, trigger: picked?.end)
+        .chartYScale(domain: 0...top)
+        .chartYAxis(.hidden)
+        .chartXAxis {
+            AxisMarks { _ in AxisValueLabel(collisionResolution: .disabled).font(.system(size: 10)).foregroundStyle(Theme.text2) }
+        }
+        .frame(height: 120)
+        .dynamicTypeSize(...TextSize.largestInCharts)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(weeks.spans.map {
+            "7 days to \(Format.shortDate($0.end)): \(Format.number($0.average, digits: 1)) a day"
+        }.joined(separator: "; "))
+    }
+}

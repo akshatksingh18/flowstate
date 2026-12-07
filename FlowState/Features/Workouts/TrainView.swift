@@ -18,12 +18,15 @@ struct TrainView: View {
             Group {
                 switch page {
                 case .workouts:
-                    ScrollView {
-                        WorkoutsView(sync: sync, data: data)
-                            .padding(.horizontal, Theme.gutter)
-                            .padding(.bottom, 24)
+                    ScrollViewReader { proxy in
+                        ScrollView {
+                            WorkoutsView(sync: sync, data: data)
+                                .padding(.horizontal, Theme.gutter)
+                                .padding(.bottom, 24)
+                        }
+                        .refreshable { await sync.sync(reason: "pulled to refresh") }
+                        .task { await DemoMode.scrollToMarker(proxy) }
                     }
-                    .refreshable { await sync.sync(reason: "pulled to refresh") }
                 case .lifts:
                     LiftsView(sync: sync, data: data)
                 }

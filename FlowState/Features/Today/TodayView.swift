@@ -196,6 +196,7 @@ struct TodayView: View {
             .accessibilityHint("Opens Recovery")
         }
         scores(model)
+        if let plan = model.plan { TodayPlanPanel(plan: plan).id("plan") }
         if let bedtime = model.bedtime { BedtimeCard(bedtime: bedtime) { data.report($0) } }
         if !model.learning.isEmpty { learning(model) }
         if model.leadsWithNext, let next = model.next { nextPanel(next) }

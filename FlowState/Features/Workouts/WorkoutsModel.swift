@@ -68,6 +68,8 @@ struct WorkoutsModel: Equatable {
     var recentRuns: [Bests.Run] = []
     /// Easy and harder running time over 4 weeks; nil without an hour of running with heart rate.
     var intensity: RunIntensity? = nil
+    /// The average day's Strain over 7-day spans against the 4 before; nil without the last 7 days scored.
+    var load: StrainWeeks? = nil
 
     static func make(
         history inputs: [DailyInputs], profile: Profile, today: Day, weekday: Int, units: Units = Units(),
@@ -121,7 +123,8 @@ struct WorkoutsModel: Equatable {
                 .compactMap { run in run.record.distance.map { Bests.Run(metres: $0, day: run.day) } },
             intensity: Strain.anchors(today, history: history, profile: profile).value.flatMap {
                 RunIntensity.make(inputs, anchors: $0, today: today, weekday: weekday, calendar: calendar)
-            }
+            },
+            load: StrainWeeks.make(today: today, calendar: calendar) { Strain.compute($0, history: history, profile: profile).value?.strain }
         )
     }
 

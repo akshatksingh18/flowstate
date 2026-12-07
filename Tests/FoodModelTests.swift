@@ -64,6 +64,13 @@ final class FoodModelTests: XCTestCase {
         let totals = NutrientTotals([Nutrients(energy: 500)])
         XCTAssertEqual(FoodModel.summary(totals, goal: nil), "You've eaten \(Format.number(500)) kcal. Tap Goal at the top to set a daily goal.")
         XCTAssertEqual(FoodModel.summary(totals, goal: 2_300), "You've eaten \(Format.number(500)) of your \(Format.number(2_300)) kcal goal.")
+        // With a weekly bank the line names today's bigger or smaller number, so it can't read as a
+        // second "left" against the ring.
+        XCTAssertEqual(FoodModel.summary(totals, goal: 2_300, allowance: 3_100),
+                       "You've eaten \(Format.number(500)) of your \(Format.number(2_300)) kcal goal. This week's savings raise today to \(Format.number(3_100)) kcal.")
+        XCTAssertEqual(FoodModel.summary(totals, goal: 2_300, allowance: 2_000),
+                       "You've eaten \(Format.number(500)) of your \(Format.number(2_300)) kcal goal. Going over earlier this week lowers today to \(Format.number(2_000)) kcal.")
+        XCTAssertEqual(FoodModel.summary(totals, goal: 2_300, allowance: 2_300), FoodModel.summary(totals, goal: 2_300))
     }
 
     func testEachMealSaysWhereFoodGoes() {

@@ -65,6 +65,7 @@ struct WorkoutsView: View {
         if let activity = model.activity { ActivityWeekPanel(week: activity) }
         if let longest = model.longestRun { RunLimitPanel(longest: longest, runs: model.recentRuns, units: units) }
         if let intensity = model.intensity { RunIntensityPanel(intensity: intensity) }
+        if let load = model.load { StrainWeeksPanel(weeks: load).id("load") }
         ForEach(model.weeks, id: \.title) { week in list(week) }
         fitnessRow
         bests(model)

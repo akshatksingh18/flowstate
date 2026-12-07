@@ -292,4 +292,28 @@ final class TrainingLoadTests: XCTestCase {
                                            runs: runs, calendar: calendar)
         XCTAssertNil(calm.jump)
     }
+
+    func testSevenDayStrainSitsAgainstTheFourSpansBefore() throws {
+        let us = Locale(identifier: "en_US")
+        // Every day 8 until the last 7 days (Nov 21–27), which are 11; today itself is left out.
+        let strain: (Day) -> Double? = { day in
+            if day == self.today { return 20 }
+            return day >= Day(year: 2026, month: 11, day: 21) ? 11 : day.day % 2 == 0 ? 8 : 9
+        }
+        let weeks = try XCTUnwrap(StrainWeeks.make(today: today, calendar: calendar, strain: strain))
+        XCTAssertEqual(weeks.spans.count, StrainWeeks.count)
+        XCTAssertEqual(weeks.latest, StrainWeeks.Span(end: Day(year: 2026, month: 11, day: 27), average: 11))
+        let usual = try XCTUnwrap(weeks.usual)
+        XCTAssertGreaterThanOrEqual(usual.lowerBound, 8)
+        XCTAssertLessThanOrEqual(usual.upperBound, 9)
+        XCTAssertTrue(weeks.headline(locale: us).hasPrefix("11.0 a day, above your usual "))
+        // Fewer than 5 scored days in the last 7 shows nothing.
+        let sparse: (Day) -> Double? = { day in day >= Day(year: 2026, month: 11, day: 21) && day.day % 3 != 0 ? nil : 8 }
+        XCTAssertNil(StrainWeeks.make(today: today, calendar: calendar, strain: sparse))
+        // Without earlier spans there is no usual band, and the headline says so.
+        let recent: (Day) -> Double? = { day in day >= Day(year: 2026, month: 11, day: 21) ? 8 : nil }
+        let alone = try XCTUnwrap(StrainWeeks.make(today: today, calendar: calendar, strain: recent))
+        XCTAssertNil(alone.usual)
+        XCTAssertEqual(alone.headline(locale: us), "8.0 a day over the last 7 days")
+    }
 }

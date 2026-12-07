@@ -435,7 +435,7 @@ struct FoodView: View {
         return SideBySide(spacing: 16, from: .xxLarge) {
             ScoreRing(fraction: model.goal.map { $0 > 0 ? model.eaten / $0 : 0 } ?? 0, color: Theme.food, size: 104,
                       text: units.energyText(left.map { abs($0) } ?? model.eaten),
-                      sub: "\(units.energyName) \(left.map { $0 >= 0 ? "left" : "over" } ?? "eaten")")
+                      sub: left.map { $0 >= 0 ? "left of goal" : "over goal" } ?? "\(units.energyName) eaten")
             Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 8) {
                 ForEach(model.macros.indices, id: \.self) { index in
                     let macro = model.macros[index]

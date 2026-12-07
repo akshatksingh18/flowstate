@@ -8,6 +8,8 @@ struct DailyBarChart: View {
         let label: String
         let value: Double
         let color: Color
+        /// What the bubble names when the axis label is too short ("June" for "J").
+        var when: String? = nil
     }
 
     let bars: [Bar]
@@ -31,7 +33,7 @@ struct DailyBarChart: View {
                     .accessibilityLabel(bar.label)
             }
             if let picked {
-                readingRule(x: picked.id, ChartBubble(value: Format.number(picked.value, digits: digits), when: picked.label))
+                readingRule(x: picked.id, ChartBubble(value: Format.number(picked.value, digits: digits), when: picked.when ?? picked.label))
             }
         }
         .chartXSelection(value: $chosen)

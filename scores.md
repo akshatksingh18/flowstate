@@ -229,4 +229,16 @@ needs a weight. The day's total stays the goal.
 
 **Month in review** (`MonthReview`): a finished month's best Sleep score, highest Strain, mean Recovery
 with band counts, run distance, lift sets and records, and weight change (the mean of the first 7 days'
-weigh-ins against the last 7 days'); a line shows only with its data.
+weigh-ins against the last 7 days'); a line shows only with its data. **Year in review**
+(`YearReview`): Recovery's mean by month (a month needs 10 scored days), the best of those months,
+runs, lift sessions and records, the mean night asleep with the Watch and the weight change, to
+yesterday for the current year.
+
+**Today's plan** (`TodayPlan`): green "A hard session fits", yellow "Keep it easy or moderate", red
+"Rest counts today", with the days from the week's start to yesterday whose Strain was above your
+usual range. A suggestion: training adjusted to daily readiness did slightly better than fixed plans
+(pooled ES 0.40, [Granero-Gallegos 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7663087/)).
+
+**This week's load** (`StrainWeeks`): the mean scored day's Strain over 7 days ending yesterday (5
+scored days needed), 8 spans, against the lowest–highest of the 4 before. No risk zone: the
+acute-to-chronic ratio doesn't predict injury reliably ([Impellizzeri 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7534938/)).

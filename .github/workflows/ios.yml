@@ -146,10 +146,12 @@ jobs:
           done
           shot run -FlowStateTab train -FlowStatePage run
           shot train-easy -FlowStateTab train -FlowStateScroll 700
+          shot train-load -FlowStateTab train -FlowStateScroll load
           shot run-share -FlowStateTab train -FlowStatePage run-share
           shot sleep-heart -FlowStateTab today -FlowStatePage sleep -FlowStateScroll 900
           shot sleep-owed -FlowStateTab today -FlowStatePage sleep -FlowStateScroll 1400
           shot month-review -FlowStateTab trends -FlowStatePage month-review
+          shot year-review -FlowStateTab trends -FlowStatePage year-review
           shot fitness -FlowStateTab train -FlowStatePage fitness
           shot today-week-end -FlowStateTab today -FlowStatePage week -FlowStateScroll end
           shot run-end -FlowStateTab train -FlowStatePage run -FlowStateScroll end

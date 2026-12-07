@@ -69,6 +69,8 @@ struct TodayModel: Equatable {
     var vitals: [Vitals.Reading] = []
     /// Tonight's bedtime, on today's evening until it passes; nil otherwise.
     var bedtime: Bedtime? = nil
+    /// What Recovery suggests for training; today only, until evening.
+    var plan: TodayPlan? = nil
 
     struct Bedtime: Equatable {
         let plan: BedtimePlan
@@ -108,6 +110,13 @@ struct TodayModel: Equatable {
         facts.done = done.map(\.name)
         facts.strain = strain.value?.strain
         let hour = calendar.component(.hour, from: now)
+        let strainWeek = ScoreWeek.make(.strain, day: day, partial: isToday, calendar: calendar) {
+            Strain.compute($0, history: history, profile: profile).value?.strain
+        }
+        let plan = isToday && hour < TodaySentence.eveningHour ? recovery.value.map {
+            TodayPlan.make(recovery: $0, hardDays: TodayPlan.hardDays(strainWeek, today: day, weekday: weekday, calendar: calendar),
+                           calendar: calendar, locale: locale)
+        } : nil
 
         return TodayModel(
             day: day,
@@ -120,7 +129,7 @@ struct TodayModel: Equatable {
             ],
             weeks: [
                 ScoreWeek.make(.recovery, day: day, calendar: calendar) { Recovery.compute($0, history: history).value?.score },
-                ScoreWeek.make(.strain, day: day, partial: isToday, calendar: calendar) { Strain.compute($0, history: history, profile: profile).value?.strain },
+                strainWeek,
                 ScoreWeek.make(.sleep, day: day, calendar: calendar) {
                     SleepScore.compute($0, history: history, profile: profile, target: sleepTarget).value?.score
                 },
@@ -135,7 +144,8 @@ struct TodayModel: Equatable {
             week: isToday ? WeekLine.text(history: inputs, foodDays: foodDays, finishedLifts: finished, splitCount: splits.count,
                                           now: now, weekday: weekday, calendar: calendar) : nil,
             vitals: isToday ? vitalsNote(day, history: history) : [],
-            bedtime: isToday ? bedtime(day, history: history, profile: profile, target: sleepTarget, now: now, calendar: calendar) : nil
+            bedtime: isToday ? bedtime(day, history: history, profile: profile, target: sleepTarget, now: now, calendar: calendar) : nil,
+            plan: plan
         )
     }
 

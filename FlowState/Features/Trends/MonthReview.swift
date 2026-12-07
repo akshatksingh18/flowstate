@@ -89,7 +89,7 @@ struct MonthReview: Equatable {
         return end - start
     }
 
-    private static func count(_ value: Int, _ one: String, _ many: String) -> String {
+    static func count(_ value: Int, _ one: String, _ many: String) -> String {
         "\(value) \(value == 1 ? one : many)"
     }
 }

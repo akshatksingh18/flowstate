@@ -90,6 +90,8 @@ screen.
   run or lift session as an image ([design.md](design.md#sleep-and-recovery-pages)).
 - **0.33:** a month in review from Trends, easy and hard running over 4 weeks, protein by meal
   ([design.md](design.md#workouts), [scores.md](scores.md)).
+- **0.34:** Today's plan from Recovery, a year in review, this week's load on Workouts, the Food ring
+  and Strain caption reworded ([design.md](design.md#today), [scores.md](scores.md)).
 
 ## Not at launch
 

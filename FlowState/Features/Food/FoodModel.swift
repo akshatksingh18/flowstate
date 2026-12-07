@@ -133,7 +133,7 @@ struct FoodModel: Equatable {
             macros: macroNames.map { name, nutrient in
                 Macro(name: name, eaten: totals.total[nutrient] ?? 0, goal: diary.goal?[nutrient])
             },
-            summary: summary(totals, goal: goal, units: units),
+            summary: summary(totals, goal: goal, allowance: diary.day == today ? diary.bank?.todayAllowance : nil, units: units),
             meals: MealSlot.allCases.map { meal($0, diary.entries) },
             bank: diary.day == today ? diary.bank.map { bank($0, spread: diary.spread, units: units, calendar: calendar) } : nil,
             dinner: diary.day == today ? dinner(diary, totals: totals, units: units) : nil,
@@ -208,11 +208,17 @@ struct FoodModel: Equatable {
         banked < 0 ? "\(units.energyText(-banked)) over" : "\(units.signedEnergy(banked)) saved"
     }
 
-    static func summary(_ totals: NutrientTotals, goal: Double?, units: Units = Units()) -> String {
+    /// `allowance` is today's goal with the week's bank, so the line links the ring's "left of
+    /// goal" to the bank's bigger or smaller number.
+    static func summary(_ totals: NutrientTotals, goal: Double?, allowance: Double? = nil, units: Units = Units()) -> String {
         let eaten = units.energyText(totals.total.energy ?? 0)
         let name = units.energyName
         var text = goal.map { "You've eaten \(eaten) of your \(units.energyText($0)) \(name) goal." }
             ?? "You've eaten \(eaten) \(name). Tap Goal at the top to set a daily goal."
+        if let goal, let allowance, abs(allowance - goal) >= 0.5 {
+            let day = "\(units.energyText(allowance)) \(name)"
+            text += allowance > goal ? " This week's savings raise today to \(day)." : " Going over earlier this week lowers today to \(day)."
+        }
         if let missing = totals.missing[.energy] {
             text += missing == 1 ? " 1 item has no calories, so this is a little low." : " \(missing) items have no calories, so this is a little low."
         }

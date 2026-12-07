@@ -27,7 +27,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.akshat.personal.flowstate
         PRODUCT_NAME: FlowState
-        MARKETING_VERSION: "0.33.1"
+        MARKETING_VERSION: "0.34.0"
         CURRENT_PROJECT_VERSION: "51"
         GENERATE_INFOPLIST_FILE: "YES"
         INFOPLIST_KEY_CFBundleDisplayName: FlowState
