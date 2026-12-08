@@ -1,0 +1,173 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FlowState, daily tags as options</title><style>:root{color-scheme:dark;--page:#141210;--muted:#a8a294;--rule:#3a3631;--bg:#2D2521;--card:#1A1915;--ink:#FAF9F5;--ink2:#B7B5A9;--line:rgba(250,249,245,.08);--track:#33322E;--accent:#D97757;--green:#2EE59D;--yellow:#FFC23D;--orange:#FF8C42;
+--sys:-apple-system,"SF Pro Text",system-ui,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font-family:var(--sys);line-height:1.45;-webkit-font-smoothing:antialiased}
+h1,h2,p{margin:0}.num{font-variant-numeric:tabular-nums}button{font:inherit;color:inherit}
+.page{max-width:1100px;margin:auto;padding:24px 16px 64px;display:grid;gap:56px}
+.intro{display:grid;gap:10px;max-width:72ch}.intro h1{font-size:1.5rem}.intro p{color:var(--muted);font-size:.9rem}
+.feature{display:grid;gap:16px}.feature h2{font-size:1.3rem}.feature>p{color:var(--muted);font-size:.9rem;max-width:72ch}
+.pick{position:absolute;opacity:0;pointer-events:none}
+.switch{display:flex;flex-wrap:wrap;gap:8px}.switch label{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;border:1px solid var(--rule);cursor:pointer;font-size:.875rem}
+.opt{display:none;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.why{flex:1 1 260px;max-width:52ch;color:var(--muted);font-size:.9rem;display:grid;gap:10px}.why strong{color:var(--ink)}
+.phone{width:390px;max-width:100%;border-radius:44px;background:var(--bg);position:relative;overflow:clip}
+.scroll{padding:24px 16px 104px;display:grid;gap:20px}
+.big{font-size:2.1rem;font-weight:700;letter-spacing:-.02em;padding-top:28px}
+.nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-top:20px;font-size:1rem}.back{color:var(--accent);font-size:1.6rem;line-height:1}.navt{font-weight:600}.navr{justify-self:end;color:var(--accent);font-size:.9rem}
+.day{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:rgba(250,249,245,.06);color:var(--ink2)}.day b{color:var(--ink)}
+section{display:grid;gap:8px}.cardhead{display:flex;justify-content:space-between;font-weight:600;padding:0 4px}.trail{color:var(--ink2);font-weight:400;font-size:.8rem}
+.card{background:var(--card);border-radius:16px;padding:16px;display:grid;gap:12px;border:1px solid var(--line)}
+.foot{color:var(--ink2);font-size:.8rem;padding:0 4px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}.row+.row{border-top:1px solid var(--line);padding-top:12px}
+.rn{font-weight:600;display:block}.sub{display:block;color:var(--ink2);font-size:.82rem}.rv{font-weight:600;font-size:1.05rem;text-align:right}.rv small{color:var(--ink2);font-weight:400;font-size:.8rem}
+.chev{color:var(--ink2);margin-left:6px}
+.hl2{font-size:1.05rem}.split{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.svg{width:100%;height:auto;display:block;overflow:visible}
+.tabs{position:absolute;left:16px;right:16px;bottom:16px;display:grid;grid-template-columns:repeat(5,1fr);padding:6px;border-radius:999px;background:rgba(26,25,21,.92);border:1px solid var(--line)}
+.tabs span{text-align:center;font-size:.72rem;padding:10px 0;border-radius:999px;color:var(--ink2)}.tabs .on{color:var(--accent);background:rgba(250,249,245,.08)}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{min-height:40px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);font-size:.85rem;background:none}
+.tag.on{background:var(--accent);color:#141210;border-color:var(--accent);font-weight:600}
+.tag.auto{border:1px dashed var(--accent);color:var(--ink)}.tag.auto small{color:var(--ink2);font-size:.72rem}
+.stepper{display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--ink2)}.stepper button{width:40px;height:40px;border-radius:999px;border:1px solid var(--rule);background:rgba(250,249,245,.06);font-size:1.1rem}.stepper b{color:var(--ink);font-size:1rem;min-width:5ch;text-align:center}
+.band{font-weight:600;font-size:.8rem;padding:2px 10px;border-radius:99px}
+.b-high{color:var(--green);background:rgba(46,229,157,.12)}.b-med{color:var(--yellow);background:rgba(255,194,61,.12)}
+.score{display:flex;align-items:baseline;gap:10px}.score b{font-size:2rem;font-weight:600}
+.diff{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline}.diff+.diff{border-top:1px solid var(--line);padding-top:12px}
+.diff .rv{font-size:1rem}.diff .sub{grid-column:1/-1}
+.unclear{color:var(--ink2);font-weight:500}
+.prog{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.prog i{height:8px;border-radius:3px;background:var(--track)}.prog i.on{background:var(--accent)}
+.toggle{width:46px;height:28px;border-radius:99px;background:var(--track);position:relative}.toggle::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--ink)}.toggle.on{background:var(--green)}.toggle.on::after{left:21px}
+.add{color:var(--accent);font-weight:600}
+.stages{display:flex;height:18px;border-radius:6px;overflow:hidden}.stages i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.75rem;color:var(--ink2)}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.decide{border-left:3px solid var(--accent);padding:2px 0 2px 12px}
+body:has(#t10:checked) label[for="t10"],body:has(#t11:checked) label[for="t11"],body:has(#t12:checked) label[for="t12"],body:has(#t20:checked) label[for="t20"],body:has(#t21:checked) label[for="t21"],body:has(#t30:checked) label[for="t30"],body:has(#t31:checked) label[for="t31"]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+body:has(#t10:checked) #ot10,body:has(#t11:checked) #ot11,body:has(#t12:checked) #ot12,body:has(#t20:checked) #ot20,body:has(#t21:checked) #ot21,body:has(#t30:checked) #ot30,body:has(#t31:checked) #ot31{display:flex}
+.pick:focus-visible+label{outline:2px solid var(--ink);outline-offset:2px}
+</style></head><body><main class="page">
+
+<header class="intro"><h1>Daily tags, as options</h1>
+<p>Item 12 in research/enhancements.md (with C2, E3 and F8): tag what might show in a night, then, once there are enough tagged and untagged nights, see how your own nights differed. Synthetic data on an example profile, in the accepted look. Pick one option per question.</p>
+<p>Fixed in every option: tags are FlowState's own data (saved in the backup and the spreadsheet export, never written to Health); nothing is inferred from your body data; a difference shows only after 5 tagged and 5 untagged nights, with the count and a likely range, and says "no clear difference" when the range crosses zero.</p></header>
+
+<article class="feature"><h2>1. Where you tag</h2>
+<p>A tag belongs to a night: what happened that evening and what might show in that night's Sleep and the next morning's Recovery.</p>
+<div class="switch"><input class="pick" type="radio" name="t1" id="t10" checked><label for="t10">A: Today, in the morning</label><input class="pick" type="radio" name="t1" id="t11"><label for="t11">B: Today's Tonight card, before bed</label><input class="pick" type="radio" name="t1" id="t12"><label for="t12">C: On each night in Sleep</label></div>
+<div class="stage">
+
+<div class="opt" id="ot10"><div class="phone"><div class="scroll">
+<div class="big">Today</div><div class="day"><span>‹</span><b>Today, 07:40</b><span>›</span></div>
+<section><div class="cardhead"><span>Last night</span><span class="trail">until noon</span></div><div class="card">
+<span class="sub">Anything that might show in last night's numbers?</span>
+<div class="tags"><button class="tag on">Alcohol</button><button class="tag">Late meal</button><button class="tag">Late caffeine</button><button class="tag">Ill</button><button class="tag">Travel</button><button class="tag">Stress</button></div>
+<div class="stepper"><span>Drinks</span><button aria-label="One fewer">−</button><b class="num">2</b><button aria-label="One more">+</button></div>
+</div><p class="foot">Optional. A tap saves with Undo; tap again to remove.</p></section>
+<section><div class="cardhead"><span>Recovery</span><span class="trail"></span></div><div class="card"><div class="score"><b class="num">54</b><span class="band b-med">Medium</span></div><span class="sub">HRV 49 ms, sleeping heart rate 58 bpm · as before</span></div></section>
+</div><div class="tabs"><span class="on">Today</span><span>Train</span><span>Food</span><span>Body</span><span>Trends</span></div></div>
+<div class="why"><p><strong>When you see the result.</strong> The card sits above Recovery each morning until noon or until you tag, so tagging happens beside the number it might explain.</p><p>Risk: by morning you may forget a detail (how many drinks, when you ate). Earlier nights are tagged from the night's Sleep page.</p></div></div>
+
+<div class="opt" id="ot11"><div class="phone"><div class="scroll">
+<div class="big">Today</div><div class="day"><span>‹</span><b>Today, 21:30</b><span>›</span></div>
+<section><div class="cardhead"><span>Tonight</span><span class="trail"></span></div><div class="card">
+<div class="row"><span><span class="rn">Bed by 23:10</span><span class="sub">For 7h 50m of sleep before your usual 07:00</span></span><span class="rv num">23:10</span></div>
+<div class="row"><span><span class="rn">Last caffeine 15:20</span><span class="sub">7h 50m before bed · 95&nbsp;mg today</span></span><span></span></div>
+<div class="row"><span style="display:grid;gap:10px"><span class="rn">Tag tonight</span>
+<span class="tags"><button class="tag on">Alcohol</button><button class="tag">Late meal</button><button class="tag">Late caffeine</button><button class="tag">Ill</button><button class="tag">Travel</button><button class="tag">Stress</button></span>
+<span class="stepper"><span>Drinks</span><button aria-label="One fewer">−</button><b class="num">2</b><button aria-label="One more">+</button></span></span><span></span></div>
+</div><p class="foot">Tonight's tags can change until noon tomorrow; the night's Sleep page edits any earlier night.</p></section>
+</div><div class="tabs"><span class="on">Today</span><span>Train</span><span>Food</span><span>Body</span><span>Trends</span></div></div>
+<div class="why"><p><strong>While you remember.</strong> The Tonight card (from 18:00) already holds bedtime and caffeine; the tags join it, so the evening is logged in the evening.</p><p>Risk: you tag before the night happens, and only if you open the app in the evening.</p></div></div>
+
+<div class="opt" id="ot12"><div class="phone"><div class="scroll">
+<div class="nav"><span class="back">‹</span><span class="navt">Night of Dec 7</span><span></span></div>
+<section><div class="card"><div class="split"><span><span class="rn">7h 12m asleep</span><span class="sub">23:48 to 07:21 · 33 min awake</span></span><span class="rv num">81 <small>sleep</small></span></div>
+<div class="stages"><i style="width:8%;background:#B7B5A9"></i><i style="width:22%;background:#57A9CC"></i><i style="width:14%;background:#3E6FD8"></i><i style="width:10%;background:#9C7CF4"></i><i style="width:4%;background:#B7B5A9"></i><i style="width:25%;background:#57A9CC"></i><i style="width:17%;background:#9C7CF4"></i></div></div></section>
+<section><div class="cardhead"><span>Tags</span><span class="trail">this night</span></div><div class="card">
+<div class="tags"><button class="tag on">Alcohol · 2</button><button class="tag">Late meal</button><button class="tag">Late caffeine</button><button class="tag">Ill</button><button class="tag">Travel</button><button class="tag">Stress</button></div>
+</div><p class="foot">Any night can be tagged from its page; Today stays as it is.</p></section>
+<section><div class="cardhead"><span>Heart rate overnight</span><span class="trail">lowest 52 at 04:10</span></div><div class="card"><span class="sub">as before</span></div></section>
+</div><div class="tabs"><span class="on">Today</span><span>Train</span><span>Food</span><span>Body</span><span>Trends</span></div></div>
+<div class="why"><p><strong>Out of the way.</strong> Tags live with the night they describe. Nothing new on Today.</p><p>Risk: few nights get tagged when you have to go looking for the page, and the effects need many.</p></div></div>
+</div></article>
+
+<article class="feature"><h2>2. Which tags</h2>
+<p>Late caffeine, a late meal, a late workout and being ill are already in what you log. Evidence for the rules: about 107 mg caffeine wants 8.8 h before bed (Sleep Med Rev 2023); food within 3 h of bed went with more night waking (OR 1.43, observational); exercise ending 4 h or more before sleep showed no effect in 4 million nights (Nat Commun 2025).</p>
+<div class="switch"><input class="pick" type="radio" name="t2" id="t20" checked><label for="t20">A: Your own tags, all tapped</label><input class="pick" type="radio" name="t2" id="t21"><label for="t21">B: Tapped tags plus what you logged</label></div>
+<div class="stage">
+
+<div class="opt" id="ot20"><div class="phone"><div class="scroll">
+<div class="nav"><span class="back">‹</span><span class="navt">Tags</span><span class="navr">Edit</span></div>
+<section><div class="cardhead"><span>On the card</span><span class="trail">up to 8</span></div><div class="card">
+<div class="row"><span><span class="rn">Alcohol</span><span class="sub">With a drinks count</span></span><span class="toggle on"></span></div>
+<div class="row"><span><span class="rn">Late meal</span><span class="sub">Food within 3 h of bed</span></span><span class="toggle on"></span></div>
+<div class="row"><span><span class="rn">Late caffeine</span><span class="sub">Within 8 h of bed</span></span><span class="toggle on"></span></div>
+<div class="row"><span><span class="rn">Ill</span></span><span class="toggle on"></span></div>
+<div class="row"><span><span class="rn">Travel</span></span><span class="toggle on"></span></div>
+<div class="row"><span><span class="rn">Stress</span></span><span class="toggle on"></span></div>
+<div class="row"><span><span class="rn">Late workout</span><span class="sub">Ending within 4 h of bed</span></span><span class="toggle"></span></div>
+<div class="row"><span class="add">Add a tag</span><span></span></div>
+</div><p class="foot">Every tag is one you tap. Your own tags (a new supplement, a hot room) work the same way.</p></section>
+</div><div class="tabs"><span class="on">Today</span><span>Train</span><span>Food</span><span>Body</span><span>Trends</span></div></div>
+<div class="why"><p><strong>Simple and yours.</strong> One list, opened from Settings or the card; every tag means you tapped it.</p><p>Cost: late caffeine and a late meal are typed twice, once in Food and once as a tag, and an untapped night counts as "not tagged" even if it was a late meal.</p></div></div>
+
+<div class="opt" id="ot21"><div class="phone"><div class="scroll">
+<div class="big">Today</div><div class="day"><span>‹</span><b>Today, 07:40</b><span>›</span></div>
+<section><div class="cardhead"><span>Last night</span><span class="trail">until noon</span></div><div class="card">
+<span class="sub">From what you logged</span>
+<div class="tags"><button class="tag auto">Late caffeine <small>15:20 · 95 mg</small></button><button class="tag auto">Late meal <small>21:40</small></button></div>
+<span class="sub">Anything else?</span>
+<div class="tags"><button class="tag on">Alcohol · 2</button><button class="tag">Travel</button><button class="tag">Stress</button></div>
+</div><p class="foot">From Food: caffeine within 8 h of bed, food within 3 h. From Workouts: a workout ending within 4 h. Rest mode counts as Ill. Tap one to drop it for that night.</p></section>
+<section><div class="cardhead"><span>Recovery</span><span class="trail"></span></div><div class="card"><div class="score"><b class="num">54</b><span class="band b-med">Medium</span></div><span class="sub">HRV 49 ms, sleeping heart rate 58 bpm · as before</span></div></section>
+</div><div class="tabs"><span class="on">Today</span><span>Train</span><span>Food</span><span>Body</span><span>Trends</span></div></div>
+<div class="why"><p><strong>Less to tap, more honest counts.</strong> Logged facts tag themselves by a stated rule (dashed, with the time), and they count on every night you logged food, not only the nights you remembered to tap.</p><p>Caveat: a night counts as "no late meal" only on days with food logged; days without food are left out of that tag.</p></div></div>
+</div></article>
+
+<article class="feature"><h2>3. Where the effects show</h2>
+<p>For each tag: your tagged nights against your other nights in the last 90 days, by median, with a likely range. It's your pattern, not proof of a cause. Alcohol's link to lower HRV and higher night heart rate is the best evidenced, more with more drinks (Nutrients 17:1470).</p>
+<div class="switch"><input class="pick" type="radio" name="t3" id="t30" checked><label for="t30">A: A Tags card on Recovery</label><input class="pick" type="radio" name="t3" id="t31"><label for="t31">B: A Tags page from Trends</label></div>
+<div class="stage">
+
+<div class="opt" id="ot30"><div class="phone"><div class="scroll">
+<div class="nav"><span class="back">‹</span><span class="navt">Recovery</span><span></span></div>
+<section><div class="card"><div class="score"><b class="num">54</b><span class="band b-med">Medium</span></div><span class="sub">Last night: Alcohol · 2, Late meal</span></div></section>
+<section><div class="cardhead"><span>Your tags</span><span class="trail">90 days</span></div><div class="card">
+<div class="row"><span><span class="rn">Alcohol <span class="trail">8 nights</span></span><span class="sub">Recovery −9, HRV −6 ms, sleeping heart rate +3 bpm</span></span><span class="chev">›</span></div>
+<div class="row"><span><span class="rn">Late caffeine <span class="trail">11 nights</span></span><span class="sub">18 min less asleep</span></span><span class="chev">›</span></div>
+<div class="row"><span><span class="rn">Late meal <span class="trail">6 nights</span></span><span class="sub unclear">No clear difference yet</span></span><span class="chev">›</span></div>
+<div class="row"><span style="display:grid;gap:6px"><span class="rn">Travel <span class="trail">2 of 5 nights</span></span><span class="prog"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></span><span></span></div>
+</div><p class="foot">Each line names only what is clearly different; a row opens the detail in B.</p></section>
+</div><div class="tabs"><span class="on">Today</span><span>Train</span><span>Food</span><span>Body</span><span>Trends</span></div></div>
+<div class="why"><p><strong>Beside the score it explains.</strong> One card on the Recovery page, a line per tag; the morning's own tags sit under the score.</p></div></div>
+
+<div class="opt" id="ot31"><div class="phone"><div class="scroll">
+<div class="nav"><span class="back">‹</span><span class="navt">Tags</span><span></span></div>
+<section><div class="cardhead"><span>Alcohol</span><span class="trail">8 nights against 41 others</span></div><div class="card">
+<div class="diff"><span class="rn">Recovery</span><span class="rv num">−9</span><span class="sub">Likely −15 to −3</span></div>
+<div class="diff"><span class="rn">HRV</span><span class="rv num">−6 <small>ms</small></span><span class="sub">52 against 58 ms · likely −10 to −2</span></div>
+<div class="diff"><span class="rn">Sleeping heart rate</span><span class="rv num">+3 <small>bpm</small></span><span class="sub">Likely +1 to +5</span></div>
+<div class="diff"><span class="rn">Time asleep</span><span class="rv num unclear">No clear difference</span><span class="sub">Likely −51 to +4 min</span></div>
+<svg viewBox="0 0 340 92" class="svg" role="img" aria-label="HRV on each night: other nights around 58 ms, nights after alcohol around 52 ms">
+<text x="0" y="26" font-size="10" fill="#B7B5A9">Others</text><text x="0" y="66" font-size="10" fill="#B7B5A9">Alcohol</text>
+<line x1="199.6" x2="199.6" y1="8" y2="36" stroke="#FAF9F5" stroke-width="1.5"/><line x1="152.8" x2="152.8" y1="48" y2="76" stroke="#FAF9F5" stroke-width="1.5"/>
+<circle cx="136.0" cy="24.8" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="141.0" cy="23.0" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="142.1" cy="27.3" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="164.5" cy="19.0" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="165.5" cy="16.7" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="170.5" cy="25.6" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="169.4" cy="21.8" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="169.0" cy="24.4" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="179.1" cy="23.0" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="179.5" cy="19.4" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="178.8" cy="23.3" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="178.3" cy="21.4" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="186.6" cy="28.2" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="185.1" cy="24.3" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="183.4" cy="24.8" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="185.8" cy="28.9" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="193.7" cy="19.0" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="191.9" cy="24.4" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="190.5" cy="21.5" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="191.1" cy="16.6" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="197.8" cy="25.8" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="205.3" cy="18.5" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="206.4" cy="27.2" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="205.1" cy="21.3" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="214.2" cy="27.4" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="215.3" cy="27.1" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="213.1" cy="20.8" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="213.4" cy="27.4" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="215.8" cy="17.1" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="212.7" cy="18.2" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="220.1" cy="21.8" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="221.6" cy="18.7" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="219.2" cy="20.9" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="220.7" cy="22.9" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="223.0" cy="24.7" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="228.5" cy="23.6" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="236.3" cy="15.8" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="244.4" cy="25.9" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="244.3" cy="26.2" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="242.4" cy="20.6" r="3" fill="#B7B5A9" opacity=".55"/><circle cx="262.8" cy="23.9" r="3" fill="#B7B5A9" opacity=".55"/>
+<circle cx="154.6" cy="56.8" r="3.5" fill="#D97757"/><circle cx="119.2" cy="57.9" r="3.5" fill="#D97757"/><circle cx="177.4" cy="56.6" r="3.5" fill="#D97757"/><circle cx="140.0" cy="57.8" r="3.5" fill="#D97757"/><circle cx="162.0" cy="60.4" r="3.5" fill="#D97757"/><circle cx="132.9" cy="66.5" r="3.5" fill="#D97757"/><circle cx="192.9" cy="57.8" r="3.5" fill="#D97757"/><circle cx="148.2" cy="60.2" r="3.5" fill="#D97757"/>
+<text x="106" y="90" font-size="10" fill="#B7B5A9" text-anchor="middle">45</text><text x="178" y="90" font-size="10" fill="#B7B5A9" text-anchor="middle">55</text><text x="250" y="90" font-size="10" fill="#B7B5A9" text-anchor="middle">65 ms HRV</text>
+</svg>
+</div></section>
+<section><div class="cardhead"><span>Late caffeine</span><span class="trail">11 nights against 38</span></div><div class="card">
+<div class="diff"><span class="rn">Time asleep</span><span class="rv num">−18 <small>min</small></span><span class="sub">Likely −35 to −2</span></div>
+<div class="diff"><span class="rn">Recovery, HRV, sleeping heart rate</span><span class="rv unclear">No clear difference</span></div>
+</div></section>
+<section><div class="cardhead"><span>Late meal</span><span class="trail">6 nights against 43</span></div><div class="card"><span class="sub unclear">No clear difference yet in Recovery, HRV, sleeping heart rate or time asleep.</span></div></section>
+<section><div class="cardhead"><span>Travel</span><span class="trail">2 of 5 nights</span></div><div class="card"><div class="prog"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div><span class="sub">Shows once 5 tagged nights have Watch data.</span></div>
+<p class="foot">Medians of your tagged nights against your other nights in 90 days. "Likely" is where the difference falls in 4 of 5 reshuffles of those nights; a range crossing zero reads "no clear difference". A pattern in your nights, not proof of a cause.</p></section>
+</div><div class="tabs"><span>Today</span><span>Train</span><span>Food</span><span>Body</span><span class="on">Trends</span></div></div>
+<div class="why"><p><strong>Everything in one place.</strong> A Tags row on Trends opens this page: each tag with its counts, what differs with a likely range, the nights as dots against your others, and the ones still waiting.</p><p>Not exclusive: A's card can link here, so the choice is where the summary lives.</p></div></div>
+</div></article>
+
+<article class="feature"><h2>Recommended</h2>
+<p class="decide">1A or 1B (tag where you'll remember it; C alone gets too few nights), 2B (logged facts count on every night, so effects come sooner and are less biased by what you remember to tap), and 3B with A's card linking to it. It is one build; tags start collecting before the Watch's nights exist.</p>
+</article>
+
+</main></body></html>

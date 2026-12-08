@@ -32,6 +32,8 @@ data. No backend, account, telemetry or LLM calls.
 - `mockups/watch.html`, `mockups/polish.html` — built options; what was built is in features.md.
 - `mockups/next.html`, `more.html`, `review.html` — D1–D10, E1–E5, F1–F6 options; what was built is
   in features.md, and D8, E3, E4, F7 and F8 stay open in research/enhancements.md.
+- `mockups/tags.html` — daily tags options (item 12 in research/enhancements.md): where to tag,
+  which tags, where the effects show.
 - `mockups/phase3.html` — the phase 3 page mockups (synthetic data, switchable options); read
   before designing screens.
 - `README.md` — public overview.

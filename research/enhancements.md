@@ -68,7 +68,7 @@ heart-rate drift inside a long run (weak evidence) and Riegel race prediction up
 only ([PMC5000509](https://pmc.ncbi.nlm.nih.gov/articles/PMC5000509/)).
 
 **12. Tags.** One tap a day; an effect shows only after enough tagged and untagged nights, with the
-count and range. Priors: ~107 mg caffeine wants 8.8 h before bed, 217 mg 13.2 h
+count and range. Options in [mockups/tags.html](../mockups/tags.html), waiting on Akshat's picks. Priors: ~107 mg caffeine wants 8.8 h before bed, 217 mg 13.2 h
 ([10.1016/j.smrv.2023.101764](https://doi.org/10.1016/j.smrv.2023.101764)), though a trial found
 100 mg fine at 4 h ([10.1093/sleep/zsae230](https://doi.org/10.1093/sleep/zsae230)); ~2 drinks cut
 REM ([10.1016/j.smrv.2024.102030](https://doi.org/10.1016/j.smrv.2024.102030)); exercise ending
