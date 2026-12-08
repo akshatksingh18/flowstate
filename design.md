@@ -8,7 +8,7 @@ The accepted look and how the shared screens behave. Each feature's own rules ar
 
 - **Claude cards on cocoa:** a flat cocoa page (21st.dev's Mocha Mousse theme), near-black cards
   and cream text (21st.dev's Claude theme), one terracotta accent. Akshat's pick from the
-  site-built trials ([research/ui.md](research/ui.md#design-tools)). Every text colour clears 4.5:1
+  site-built trials ([ui.md](ui.md#design-tools)). Every text colour clears 4.5:1
   on its surface.
 - **Colour roles:** terracotta is controls and Recovery; Strain and steps mint, Sleep periwinkle,
   and food, heart and body one hue each (`Theme`). A Recovery band is always its word and symbol
@@ -113,7 +113,8 @@ is next, waiting scores and the week.
   in the line.
 - **Touch to read:** every chart shows a bubble at the finger (value, unit, when) with a rule and a
   selection tick (`ChartReading.swift`); bar charts dim the other bars.
-- **Motion:** score and total numbers count up on appear and roll on a day change; bars rise on appear
+- **Motion:** rings fill, score and total numbers count up on appear and roll when the day changes, with
+  light haptics on the day control; bars rise on appear
   (`MotionNumber.swift`). Reduce Motion shows them still.
 
 ## Trends
@@ -146,7 +147,7 @@ minutes stacked by week, zones 1–2 in blue under 3–5 in orange, the share as
 week's load (8 bars of the average day's Strain over 7 days ending yesterday, the latest full mint,
 over a grey band of the 4 spans before; no risk colours). A run 10% past that longest gets a
 yellow note, without a chevron, above its splits. A run's route is coloured by pace, green fast to
-orange slow against its own 10th–90th percentile, with a key; Over the run then plots pace (higher is
+orange slow against its own 10th–90th percentile, with a key and start and finish dots; Over the run then plots pace (higher is
 faster), heart rate and the route's height as shade against distance, touch to read; stats add cadence;
 How hard it was puts Apple's effort (ten steps, yours or the Watch's estimate) beside the workout's
 Strain. This week shows a green Met at 150 minutes. Every workout's Heart rate panel draws its line in the

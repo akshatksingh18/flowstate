@@ -28,7 +28,10 @@ gets no HealthKit.
 
 ## Signing and install
 
-- Free Apple Personal Team. **Sideloadly does not work for FlowState:** it never enables
+- Free Apple Personal Team. Apple's
+  [capability table](https://developer.apple.com/help/account/reference/supported-capabilities-ios/)
+  lists HealthKit for free "Apple Developer" accounts; push notifications, Time Sensitive
+  Notifications and HealthKit Estimate Recalibration are not. **Sideloadly does not work for FlowState:** it never enables
   HealthKit on the App ID, so its profile carries only `get-task-allow` (probe result, build 1).
 - Signer: Impactor (open source, native Windows ARM64 build), with default options: no custom
   entitlements file, Mode Install, Signing Apple ID, Auto Refresh off. It reads the binary's

@@ -1,7 +1,7 @@
 # Calorie burn research
 
 The evidence and worked numbers behind Energy v2, FlowState's calories burned. Akshat accepted the proposal
-below (option A on every mockup line); [scores.md](../scores.md) owns the formulas as built. Worked numbers use a
+below (option A on every mockup line); [scores.md](scores.md) owns the formulas as built. Worked numbers use a
 synthetic 80 kg, 178 cm, 30-year-old man; sources checked Dec 2026.
 
 ## What decides accuracy

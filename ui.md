@@ -1,9 +1,8 @@
 # UI research
 
 How FlowState's screens should read, with the evidence. Nothing here is accepted scope:
-Akshat picks, then mockups, then code. New features live in [enhancements.md](enhancements.md).
-All 13 items of the first review are built (0.14.0 to 0.18.0). What stays is the evidence that guides
-new screens.
+Akshat picks, then mockups, then code. This is the evidence that guides new screens.
+New features live in [research/enhancements.md](research/enhancements.md).
 
 Evidence: **A** controlled study or Apple guideline, **B** documented behaviour of another app,
 **C** user complaints or a vendor's own claim. Effort: **S** under a day, **M** one build, **L**
@@ -65,7 +64,7 @@ anyone; speed of logging and useful feedback must come with it.
 
 ## Fewer taps
 
-The one-tap list (0.20.0) rests on this; what it does is in [design.md](../design.md#one-tap).
+The one-tap list rests on this; what it does is in [design.md](design.md#one-tap).
 
 - Logging took 23.2 minutes a day in month 1 of a 24-week programme and 14.6 in month 6 (A,
   observational: [10.1002/oby.22382](https://doi.org/10.1002/oby.22382)).
@@ -107,8 +106,8 @@ The one-tap list (0.20.0) rests on this; what it does is in [design.md](../desig
   with rounded figures. Akshat liked the labels, the usual range and every score charted, so six
   mixes combine them: the labelled Recovery chart over its usual band with range tracks or banded
   small lines for Strain and Sleep, in one or two cards, and three stacked charts on one shared
-  weekday axis. Akshat picked mix 4 (All three) for the whole app; [design.md](../design.md#look) owns
-  it and [mockups/today.html](../mockups/today.html) keeps the mixes. The earlier trials' mockups are not kept.
+  weekday axis. Akshat picked mix 4 (All three) for the whole app; [design.md](design.md#look) owns
+  it and [mockups/today.html](mockups/today.html) keeps the mixes. The earlier trials' mockups are not kept.
 - 21st.dev and Hairline are web-only components and drawings, and Astryx's SwiftUI port is
   experimental: take tokens and patterns from them, adopt no code.
 

@@ -17,20 +17,36 @@ How FlowState is built and why. Accepted decisions are marked; open ones live in
 | Data | Owner | Notes |
 |---|---|---|
 | Heart rate, HRV, resting HR, respiratory rate, wrist temperature, SpO2, VO2 max | Apple Health | Read only |
-| Sleep stages | Apple Health | Read only; our Sleep score derives from them |
-| Steps, distance, active/basal energy, exercise minutes | Apple Health | Read with statistics queries, which deduplicate iPhone and Watch |
+| Sleep stages | Apple Health | Read only (`sleepAnalysis`: core, deep, REM, awake); our Sleep score derives from them |
+| Steps, distance, active/basal energy, exercise minutes | Apple Health | Read with statistics queries, which deduplicate iPhone and Watch; summing raw samples would double count |
 | Workouts with routes (Apple Workout app) | Apple Health | Read only; we add our own analysis |
 | Food diary, My foods, saved meals, goals | FlowState | Written to Apple Health as energy, macros and caffeine (accepted) |
 | Body weight | FlowState | Written to Apple Health (accepted) |
 | Other apps' weights (smart scale) | Apple Health | Read; copied beside weigh-ins, not backed up |
 | Measurements, progress photos, treadmill sessions | FlowState | Stay in the app |
-| Lift log (sets, reps, load, rest) | FlowState | Optionally a strength workout in Health (accepted, [Lifts](#lifts)) |
+| Lift log (sets, reps, load, rest) | FlowState | Optionally a strength workout in Health (accepted, [Lifts](features.md#lifts)) |
 | Daily inputs (a digest per day of the values the scores use) | FlowState | Computed, versioned, recomputable from Health |
 | Recovery, Strain, Sleep scores and calories burned | FlowState | Computed on the fly from the stored digests ([Scores](#scores)) |
 | Date of birth, biological sex, height | Apple Health | Read only, for Strain, Sleep need, BMR, waist to height |
 
-- **Scores are our own** (accepted). Apple's Readiness, Sleep Score, Training Load and Vitals aren't
-  exposed to apps ([research](research/healthkit-data.md#what-apple-keeps-to-itself)).
+- **Scores are our own** (accepted). Apple's Readiness (Series 12 and Ultra 4,
+  [Tom's Guide](https://www.tomsguide.com/wellness/smartwatches/apple-watch-series-12),
+  [Sahha](https://sahha.ai/blog/apple-event-2026-health-readiness-labs/)), Sleep Score, Training
+  Load, Vitals and Health Age aren't exposed to apps; Apple keeps them to itself, so FlowState
+  computes its own (Sleep Score: an Apple engineer, [forum thread](https://developer.apple.com/forums/thread/800403)).
+- **What the Watch records:** heart rate every few minutes at rest (more often on a Series 12, by
+  [Apple's account](https://apple.com/newsroom/2026/09/introducing-apple-watch-series-12-with-the-all-new-health-sensing-system/))
+  and about every second in workouts.
+  HRV comes only as SDNN, a different measure from WHOOP's RMSSD, so RMSSD is computed from the
+  beat-to-beat series (`HKHeartbeatSeriesSample`).
+  Resting heart rate and walking heart rate come once a day from Apple, breathing disturbances once a
+  night (Apple doesn't publish its elevated threshold).
+  Respiratory rate, wrist temperature and SpO2 are overnight values; VO2 max and one-minute
+  heart-rate recovery are occasional values.
+  Apple's Workout app records workouts with their routes and altitude, and Apple's effort score is
+  related to its workout.
+  Each type read or written is in `Health/HealthCatalog.swift`; for write back we need write
+  permission per type.
 - **Starts empty** (accepted). No WHOOP history, food or body data is imported.
 - **Recompute, don't copy:** every score stores its algorithm version; a formula change
   recomputes history from Health.
@@ -209,73 +225,5 @@ Formulas and their sources, run pace included: [scores.md](scores.md).
   stays unknown for the dish. Weighed with the pot it is a food per 100 g, else per portion. Cooking
   again keeps ingredients and the pot's weight. Portions logged before an edit keep their numbers.
 
-## Lifts
-
-- **Between sessions:** the next workout in the split's order, when it was last done, its
-  exercises, its length (40 s per planned set plus rest) and this morning's Recovery; the week's
-  sessions and sets against last week's same days; recent sessions; a treadmill session. Short on time
-  (20, 30 or 40 min) keeps the first exercises at 2 sets each and skips the rest.
-- **The session:** one table per exercise (set, last time, load, reps, ✓). Grey fields repeat
-  the set before, else the same set last time; ✓ logs, a tap corrects a logged set, a swipe
-  deletes. A bar over the keyboard steps the number (5 lb, 2.5 kg, 1 rep), names a barbell's
-  plates and logs the set. The screen stays on; changes apply to the stored session. An
-  exercise's ••• shows its history.
-- **Swap for today:** before an exercise's first set, swap offers past ones with its main muscle (up to
-  8, with last time), then all; the split stays, and Undo returns it.
-- **Notes:** one per exercise name, up to 200 characters, under the name in any workout.
-- **Rest:** a bottom strip counts down the exercise's rest after each set (unset: 1:30 for only biceps,
-  triceps, shoulders, calves or abs, as past 90 s adds no growth
-  ([2024](https://doi.org/10.3389/fspor.2024.1429789)); else 2:30), with −15 s,
-  +15 s and Skip; an alert marks its end. It asks how many more reps the set had in it (0 to 4+),
-  optional: 1–3 left does about as well as failure
-  ([2026](https://doi.org/10.3390/muscles5030061), [2024](https://doi.org/10.1007/s40279-024-02069-2)).
-- **Drop sets:** Log and drop opens a set about 20% lighter with no rest; it counts in the week's sets,
-  never in a comparison or record.
-- **Supersets:** two paired exercises alternate with no rest between, then the longer rest; volume and
-  gains hold in less time ([2025](https://doi.org/10.1007/s40279-025-02176-8)).
-- **Warm-ups:** a tap on the next set's number makes it a warm-up. They are kept and compared with
-  last time's, start no rest, and count in no total, record or estimate.
-- **Rep range:** an exercise may aim for one. Every planned set at its top, on the heaviest load, says
-  to go up one step next time.
-- **Adding an exercise:** one form, past exercises above it; loads compare only within the same
-  name, load type and setup.
-- **The split:** workouts in rotation order, each a page of exercises (drag, swipe to remove)
-  with their sets and rest.
-- **Sets per muscle:** this week's sets (drop sets too) beside a usual week (the mean of the lifted weeks in
-  the last 8, from 2). A main muscle counts one, a helper half, the best-fitting count in 67 studies
-  ([2025](https://doi.org/10.1007/s40279-025-02344-w)); no target is set. The muscles are guessed from
-  the name, changed where the exercise is edited, and hold for every past session.
-- **Strength:** the line through each session's best estimate (Epley, sets of 10 reps or fewer:
-  [2023](https://doi.org/10.1007/s40279-023-01937-7)) over 8 weeks, from 4 sessions over 3 weeks, the
-  five most done. A 1-rep max shows only where the whole load is known. Under 2% is no clear change, as
-  a real test varies 4.2% ([2020](https://doi.org/10.1186/s40798-020-00260-z)).
-- **Finishing:** the summary shows the calories (a range), records, each
-  exercise's best set against last time, and the Save to Apple Health switch (off by default, remembered).
-
-## Body
-
-- **The page:** the 7-day mean with the 4-week trend (the least-squares slope of the daily
-  weights, needing four weighed days over two weeks) and the body goal; the 12-week chart of
-  daily weights, the mean and the goal's target line; the weekly change, accented on target; the
-  latest tape with each site's change over four weeks; the newest two photo sets; the scale
-  against the food log. Weights read in the Settings unit, else as weighed (the page
-  in the latest weigh-in's); tape in inches or cm.
-- **Weighing in:** the hero's Log weight opens a sheet starting at the last weigh-in, with ±0.1 steps,
-  kg or lb and the time; it saves to Apple Health. The day's first weigh-in is its weight; later
-  ones are listed as not counted. The list under the chart groups them by week with the week's
-  mean; a tap corrects one, a swipe deletes it, and Health follows. Another app's weights (a smart
-  scale) join every use, marked with the app, and change only there.
-- **Tape:** one form with every site, last time's value in grey; a blank site is skipped; again the
-  same day edits that day's session.
-- **Photos:** front, side and back in turn with last time's same-pose photo faint on top, a
-  10-second timer and the camera switch; each is checked before it is kept. Comparing shows two
-  days side by side for one pose, each with that day's 7-day mean.
-- **The body goal:** cut, maintain or bulk, an optional goal weight, a rate per week (up to 1.5 kg)
-  and an optional end date, with where the rate ends near. It starts today; earlier days keep
-  their phase. Without a goal weight, where the rate leads by the end date is one. The arrival date
-  extends the 4-week trend in a line (none under 0.05 kg a week, away from the goal or past 104
-  weeks). A cut or bulk week is on target when it changes at least the rate; a maintain week within 0.25 kg. The
-  food goal changes only by a tap on the weekly check-in ([scores.md](scores.md)).
-- **Scale against the food log:** over the last four finished weeks, the days with food logged
-  and a calories-burned estimate (at least seven) predict a weekly change at 7,700 kcal per kg
-  ([Food](#food) explains why it is rough), shown beside the scale's 4-week trend.
+What the lift log and the Body page do, rest rules and their sources included:
+[features.md](features.md#lifts) and [features.md](features.md#body).

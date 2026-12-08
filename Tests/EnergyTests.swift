@@ -1,7 +1,7 @@
 import XCTest
 @testable import FlowState
 
-/// Energy v2 with the synthetic person of research/calories.md: 80 kg, 178 cm, 30, male.
+/// Energy v2 with the synthetic person of calories.md: 80 kg, 178 cm, 30, male.
 final class EnergyTests: XCTestCase {
     private let calendar = TestCalendar.utc
     private let day = Day(year: 2026, month: 12, day: 2)

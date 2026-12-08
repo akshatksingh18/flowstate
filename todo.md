@@ -21,9 +21,14 @@ Developer membership; the question is which free signer enables it on the App ID
 
 - [ ] With the Watch: real nights fill the daily inputs; sleep totals match Apple's Health app
   and overnight RMSSD is plausible next to Apple's SDNN.
+- [ ] With the Watch: how often a Series 12 records HRV and heart rate at rest; background delivery
+  frequency on the real phone; SpO2 and wrist temperature availability on Akshat's watch;
+  Apple's RMSSD type and the first iOS that has it (item 15 in [research/enhancements.md](research/enhancements.md)).
 
 ## 3. Features: checks on the phone and with the Watch
 
+- [ ] Split `LiftSessionView` (756 lines) and `FoodAddView` (659) by subject when next changed: they
+  break the one-job-per-file rule (CI warns on Swift files over 500 lines).
 - [ ] With the Watch: the scores' waiting states clear on schedule (14 nights, 7 quiet days)
   and the 10 min heart-rate cover holds on Akshat's Watch.
 - [ ] With the Watch: the four screens read right on the phone (rings, charts, waiting states).
@@ -58,7 +63,7 @@ Developer membership; the question is which free signer enables it on the App ID
 - [ ] On the phone: a reminder's notification at 9:00, and its permission question.
 - [ ] With the Watch: a real run's splits, zones and route match Apple's Fitness app.
 - [ ] With the Watch: read `physicalEffort` and flights climbed against the 1.3 awake factor
-  ([research/calories.md](research/calories.md)); read and add nothing until compared on real days.
+  ([calories.md](calories.md)); read and add nothing until compared on real days.
 - [ ] On the phone: a barcode scan and lookup, the rest alert with the screen locked, and a
   session saved to Health as a strength workout.
 - [ ] On the phone: the camera's outline lines up, the timer, a photo saved without metadata and

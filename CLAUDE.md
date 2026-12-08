@@ -10,7 +10,8 @@ data. No backend, account, telemetry or LLM calls.
 
 ## Files
 
-- `architecture.md` — read before any design or code choice: the accepted decisions and why.
+- `architecture.md` — read before any design or code choice: the accepted decisions and why, and
+  what the Watch records through HealthKit and how often.
 - `scores.md` — read before changing a score, calories burned, the cut check, the goal check-in,
   waist to height or run pace: the accepted formulas with their sources.
 - `design.md` — read before changing a screen: the accepted look, Today, day control, charts,
@@ -20,18 +21,17 @@ data. No backend, account, telemetry or LLM calls.
 - `todo.md` — read before planning work: ordered phases, their gates and open decisions.
 - `setup.md` — read before building, signing or installing: identity, toolchain, CI, sideload,
   WHOOP fallback.
-- `research/healthkit-data.md` — read before score or data work: what the Watch records through
-  HealthKit, how often, and the checks still open. Temporary; fold its conclusions into
-  `architecture.md`.
-- `research/enhancements.md` — read before proposing or planning a new feature: ranked ideas with
-  evidence, signing limits and what not to build. Not accepted scope.
-- `research/calories.md` — read before changing calories burned: the evidence and worked numbers
-  behind Energy v2.
-- `research/ui.md` — read before proposing or mocking a screen change: how other apps
-  do it, what guides new screens. Not accepted scope.
+- `research/enhancements.md` — read before proposing or planning a new feature: the ideas not built
+  yet, ranked with evidence, signing limits and what not to build. Not accepted scope; an idea
+  leaves when it is built or ruled out.
+- `calories.md` — read before changing calories burned: the evidence and worked numbers behind
+  Energy v2 (`scores.md` owns the formulas).
+- `ui.md` — read before proposing or mocking a screen change: the evidence that guides new screens
+  and how the look was chosen (`design.md` owns the accepted look).
 - `mockups/today.html` — the accepted look and Today's scores (option 4) among their mixes.
-- `mockups/watch.html`, `mockups/polish.html` — built options (picks in research/enhancements.md).
-- `mockups/next.html`, `more.html`, `review.html` — D1–D10, E1–E5, F1–F6 options; picks in research/enhancements.md.
+- `mockups/watch.html`, `mockups/polish.html` — built options; what was built is in features.md.
+- `mockups/next.html`, `more.html`, `review.html` — D1–D10, E1–E5, F1–F6 options; what was built is
+  in features.md, and D8, E3, E4, F7 and F8 stay open in research/enhancements.md.
 - `mockups/phase3.html` — the phase 3 page mockups (synthetic data, switchable options); read
   before designing screens.
 - `README.md` — public overview.

@@ -80,7 +80,7 @@ called illness.
 
 **Calories burned (Energy v2, kcal)**, a labelled estimate, so far today and about where today ends; it
 moves no goal. Every minute counts once at one rate; evidence and worked numbers:
-[research/calories.md](research/calories.md).
+[calories.md](calories.md).
 
 - Resting rate: Mifflin–St Jeor (closest to measured in adults:
   [Frankenfield 2005](https://pubmed.ncbi.nlm.nih.gov/15883556/)) from the seven-day mean weigh-in and
@@ -203,6 +203,7 @@ the last 14 Watch nights (5 needed), minus the median time awake in those nights
 **Heart rate overnight** (`Scores/NightHeart`): five-minute medians of the Watch's heart rate inside
 the main sleep (12 needed) and the lowest. Drinking raised nocturnal resting heart rate about 3 bpm
 ([Nutrients 17:1470](https://www.mdpi.com/2072-6643/17/9/1470)); nothing is inferred from it.
+No study was found on the low's timing.
 
 **Where owed sleep comes from** (`SleepModel.owedNights`): the 7 nights the sleep debt counts, each
 asleep minus the target; only shortfalls add up, so the bars below the line sum to the debt.
@@ -236,12 +237,15 @@ yesterday for the current year.
 
 **Today's plan** (`TodayPlan`): green "A hard session fits", yellow "Keep it easy or moderate", red
 "Rest counts today", with the days from the week's start to yesterday whose Strain was above your
-usual range. A suggestion: training adjusted to daily readiness did slightly better than fixed plans
-(pooled ES 0.40, [Granero-Gallegos 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7663087/)).
+usual range. Word it as a suggestion: HRV-guided plans gave a small VO2max gain over fixed plans
+(pooled ES 0.40, [Granero-Gallegos 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7663087/)),
+with small performance effects and fewer non-responders
+([Flatt and Moya-Ramón 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8507742/)).
 
 **Caffeine and the night** (`TodayModel.caffeineWords`): the time of the day's last food with
 caffeine, how long before tonight's bedtime, and the day's mg; no limit is set. In a small lab study
 400 mg at 0, 3 and 6 hours before bed all disturbed sleep ([Drake 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3805807/)).
+At 6 hours before bed it still cut objective sleep by over an hour though sleepers didn't notice.
 
 **This week's load** (`StrainWeeks`): the mean scored day's Strain over 7 days ending yesterday (5
 scored days needed), 8 spans, against the lowest–highest of the 4 before. No risk zone: the
