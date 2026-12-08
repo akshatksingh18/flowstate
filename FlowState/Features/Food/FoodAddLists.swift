@@ -1,0 +1,176 @@
+import SwiftUI
+
+/// The add-food sheet's lists: recent and usual foods, My foods, saved meals, offline USDA foods,
+/// and the row each uses with its + and count.
+extension FoodAddView {
+    @ViewBuilder
+    var recentSections: some View {
+        let usual = recent.filter(\.usual)
+        let others = recent.filter { !$0.usual }
+        if query.isEmpty, slot != .snack {
+            Section {
+                Button { path.append(.fill(slot)) } label: {
+                    Label("Fill in your \(slot.title.lowercased())", systemImage: "list.bullet.rectangle")
+                }
+                .listRowBackground(Theme.surface)
+            } footer: {
+                Text("The foods you have at \(slot.title.lowercased()) lately, to type each amount and log them together.")
+                    .foregroundStyle(Theme.text2)
+            }
+        }
+        if !usual.isEmpty {
+            Section(FoodModel.usualTitle(slot)) { recentRows(usual) }
+        }
+        if !others.isEmpty {
+            Section("Recent") { recentRows(others) }
+        }
+        if query.isEmpty {
+            Section {
+                newFoodRow
+                newRecipeRow
+            } footer: {
+                if recent.isEmpty {
+                    Text("Foods you log show up here, one tap away. Scan a barcode, or add a food once.").foregroundStyle(Theme.text2)
+                } else {
+                    Text("+ adds the amount shown to \(slot.title.lowercased()). Tap a name to change the amount first. Or type a whole meal, like “2 eggs, toast”.").foregroundStyle(Theme.text2)
+                }
+            }
+        }
+    }
+
+    private func recentRows(_ items: [FoodPicker.Recent]) -> some View {
+        ForEach(items, id: \.food.id) { item in foodRow(item.food, amount: item.amount) }
+    }
+
+    var foodSection: some View {
+        Section("My foods") {
+            if foods.isEmpty {
+                Text(choices.foods.isEmpty ? "Nothing here yet. Scan a barcode or add a food once, and it's here to pick next time."
+                    : "Nothing called “\(query)” yet.")
+                    .foregroundStyle(Theme.text2).listRowBackground(Theme.surface)
+            }
+            newFoodRow
+            if query.isEmpty { newRecipeRow }
+            // A search already lists its recent matches above.
+            ForEach(foods.filter { food in query.isEmpty || !recent.contains { $0.food.id == food.id } }, id: \.id) { food in
+                foodRow(food, amount: FoodPicker.defaultAmount(food, last: choices.lastAmounts[food.id]))
+                    .swipeActions {
+                        Button("Delete", role: .destructive) { data.deleteFood(food.id) }
+                    }
+            }
+        }
+    }
+
+    private var newFoodRow: some View {
+        Button {
+            path.append(.newFood(query.isEmpty ? nil : Food(name: query, nutrientsPerBase: Nutrients()), .manual))
+        } label: {
+            Label(query.isEmpty ? "New food" : "Add “\(query)” as a new food", systemImage: "plus")
+        }
+        .listRowBackground(Theme.surface)
+    }
+
+    private var newRecipeRow: some View {
+        Button { path.append(.recipe(nil, again: false)) } label: { Label("New recipe", systemImage: "frying.pan") }
+            .listRowBackground(Theme.surface)
+    }
+
+    var mealSection: some View {
+        Section("Saved meals") {
+            if meals.isEmpty {
+                Text(choices.meals.isEmpty ? "None yet. Log a meal, then tap ••• beside it on the Food page to save it for next time."
+                    : "No saved meal matches.")
+                    .foregroundStyle(Theme.text2).listRowBackground(Theme.surface)
+            }
+            ForEach(meals, id: \.meal.id) { item in
+                row(RowItem(item.meal.name, sub: item.meal.items.count == 1 ? "1 item" : "\(item.meal.items.count) items",
+                            value: energy(item.nutrients), unit: data.preferences.units.energyName),
+                    times: added.times(item.meal), open: .meal(item.meal)) {
+                    data.log(item.meal, slot: slot, on: day)
+                }
+            }
+        }
+    }
+
+    private func foodRow(_ food: Food, amount: Double) -> some View {
+        let recipe = choices.recipe(food)
+        let portion = recipe.map { RecipeModel.oneLine($0) } ?? FoodModel.amount(amount, food.unit)
+        let brand = food.source == .usda ? "USDA" : food.brand
+        return row(RowItem(food.name, sub: brand.isEmpty ? portion : "\(brand) · \(portion)",
+                           value: energy(food.nutrients(amount: amount)), unit: data.preferences.units.energyName),
+                   times: added.times(food), open: recipe.map { Route.portion($0) } ?? .amount(food)) {
+            data.log(food, amount: amount, slot: slot, on: day)
+        }
+    }
+
+    /// USDA's foods matching the search, stored on the phone. Picking one copies it into My foods.
+    @ViewBuilder
+    var usdaSection: some View {
+        let found = USDAFoods.search(query, excluding: Set(choices.foods.map(\.name)))
+        if !found.isEmpty {
+            Section {
+                ForEach(found) { item in
+                    Button { copy(item) } label: {
+                        RowView(item: RowItem(item.name, sub: "USDA · per 100 g", value: energy(item.nutrients),
+                                              unit: data.preferences.units.energyName))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .listRowInsets(RowView.listInsets)
+                    .accessibilityHint("Adds it to My foods and opens the amount")
+                }
+                .listRowBackground(Theme.surface)
+            } header: {
+                Text("USDA")
+            } footer: {
+                Text(USDAFoods.attribution).foregroundStyle(Theme.text2)
+            }
+        } else if let problem = USDAFoods.problem {
+            Section {
+                Text(problem).font(.caption).foregroundStyle(Theme.red)
+            }
+            .listRowBackground(Color.clear)
+        }
+    }
+
+    private func copy(_ item: USDAFood) {
+        guard let saved = data.save(item.food) else {
+            Haptics.refused()
+            return
+        }
+        path.append(.amount(saved))
+    }
+
+    /// A row whose name opens the amount and whose + logs it as shown, counting the times it did.
+    private func row(_ item: RowItem, times: Int, open route: Route, log: @escaping () -> Bool) -> some View {
+        HStack(spacing: 4) {
+            Button { path.append(route) } label: { RowView(item: item).contentShape(Rectangle()) }
+                .buttonStyle(.plain)
+                .accessibilityHint("Opens the amount")
+            Button {
+                if log() { Haptics.saved() } else { Haptics.refused() }
+            } label: {
+                addMark(times).frame(width: 48, height: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Add \(item.label)")
+            .accessibilityValue(times == 0 ? "" : "Added \(times == 1 ? "once" : "\(times) times")")
+        }
+        .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 4))
+        .listRowBackground(Theme.surface)
+    }
+
+    @ViewBuilder
+    private func addMark(_ times: Int) -> some View {
+        switch times {
+        case 0:
+            Image(systemName: "plus.circle.fill").font(Theme.font(26)).symbolRenderingMode(.hierarchical).foregroundStyle(Theme.accent)
+        case 1:
+            Image(systemName: "checkmark.circle.fill").font(Theme.font(26)).foregroundStyle(Theme.accent)
+        default:
+            Text("×\(times)").font(Theme.number(15, weight: .bold)).foregroundStyle(Theme.page)
+                .frame(minWidth: 28, minHeight: 28)
+                .background(Capsule().fill(Theme.accent))
+        }
+    }
+}

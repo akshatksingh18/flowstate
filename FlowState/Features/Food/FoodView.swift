@@ -51,8 +51,8 @@ struct FoodView: View {
     /// Nil is today.
     @State private var chosenDay: Day?
     /// The day under a finger on the week's calorie chart, by its label.
-    @State private var chosenBar: String?
-    @State private var model: FoodModel?
+    @State var chosenBar: String?
+    @State var model: FoodModel?
     @State private var diary: FoodDiary?
     @State private var adding: Adding? = .demo
     /// The cooked dishes with portions left; only today's page shows them.
@@ -172,12 +172,12 @@ struct FoodView: View {
         }
     }
 
-    private var day: Day { chosenDay ?? Day(.now) }
+    var day: Day { chosenDay ?? Day(.now) }
 
-    private var units: Units { data.preferences.units }
+    var units: Units { data.preferences.units }
 
     /// The day's kcal and protein left against its goal.
-    private var left: (kcal: Double?, protein: Double?) {
+    var left: (kcal: Double?, protein: Double?) {
         data.left(on: day)
     }
 
@@ -428,84 +428,5 @@ struct FoodView: View {
         }
         .foregroundStyle(Theme.text2)
         .accessibilityLabel("\(meal.title) options")
-    }
-
-    private func top(_ model: FoodModel) -> some View {
-        let left = model.goal.map { $0 - model.eaten }
-        return SideBySide(spacing: 16, from: .xxLarge) {
-            ScoreRing(fraction: model.goal.map { $0 > 0 ? model.eaten / $0 : 0 } ?? 0, color: Theme.food, size: 104,
-                      text: units.energyText(left.map { abs($0) } ?? model.eaten),
-                      sub: left.map { $0 >= 0 ? "left of goal" : "over goal" } ?? "\(units.energyName) eaten")
-            Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 8) {
-                ForEach(model.macros.indices, id: \.self) { index in
-                    let macro = model.macros[index]
-                    GridRow {
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(macro.name).font(Theme.font(13))
-                            Text("\(Format.number(macro.eaten))\(macro.goal.map { " / \(Format.number($0))" } ?? "") g")
-                                .font(Theme.number(11.5, weight: .regular)).foregroundStyle(Theme.text2)
-                        }
-                        MeterBar(fraction: macro.goal.map { $0 > 0 ? macro.eaten / $0 : 0 } ?? 0, color: Theme.food, width: 96, height: 6)
-                    }
-                }
-            }
-        }
-    }
-
-    private func bank(_ bank: FoodModel.Bank) -> some View {
-        Panel("This week's calories", trailing: bank.range) {
-            SideBySide(alignment: .firstTextBaseline) {
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(units.energyText(bank.weekLeft)).font(Theme.number(26, weight: .bold))
-                    Text("\(units.energyName) left this week").font(Theme.font(13)).foregroundStyle(Theme.text2)
-                }
-                SideGap()
-                Text(FoodModel.bankText(bank.banked, units: units)).font(.caption).foregroundStyle(Theme.text2)
-            }
-            weekChart(bank).padding(.vertical, 10)
-            ForEach(bank.rows.indices, id: \.self) { index in
-                let row = bank.rows[index]
-                Rectangle().fill(Theme.line).frame(height: 1)
-                RowView(item: RowItem(row.label, sub: row.sub, value: row.value, emphasised: row.emphasised))
-            }
-        }
-    }
-
-    /// Each day's food against the goal line; today's bar shows the room left to its allowance.
-    private func weekChart(_ bank: FoodModel.Bank) -> some View {
-        Chart {
-            ForEach(bank.bars.indices, id: \.self) { index in
-                let bar = bank.bars[index]
-                let eaten = bar.eaten ?? 0
-                if bar.isToday && bank.allowance > eaten {
-                    BarMark(x: .value("Day", bar.label), yStart: .value("kcal", eaten), yEnd: .value("kcal", bank.allowance), width: .ratio(0.64))
-                        .cornerRadius(3)
-                        .foregroundStyle(Theme.food.opacity(0.18))
-                }
-                BarMark(x: .value("Day", bar.label), yStart: .value("kcal", 0), yEnd: .value("kcal", eaten), width: .ratio(0.64))
-                    .cornerRadius(3)
-                    .foregroundStyle((eaten > bank.goal ? Theme.yellow : Theme.food).opacity(bar.isToday ? 0.55 : 1))
-            }
-            RuleMark(y: .value("Goal", bank.goal))
-                .foregroundStyle(Theme.text2)
-                .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
-                .annotation(position: .top, alignment: .leading) {
-                    Text("goal \(units.energyText(bank.goal))").font(.system(size: 11)).foregroundStyle(Theme.text2)
-                }
-            if let bar = bank.bars.first(where: { $0.label == chosenBar }), let eaten = bar.eaten {
-                readingRule(x: bar.label, ChartBubble(value: units.energyText(eaten), unit: units.energyName, when: bar.label))
-            }
-        }
-        .chartXSelection(value: $chosenBar)
-        .sensoryFeedback(.selection, trigger: chosenBar)
-        .chartXAxis {
-            AxisMarks { _ in
-                AxisValueLabel().font(.system(size: 11)).foregroundStyle(Theme.text2)
-            }
-        }
-        .chartYAxis(.hidden)
-        .frame(height: 120)
-        .dynamicTypeSize(...TextSize.largestInCharts)
-        .accessibilityLabel("Calories each day this week against the goal")
     }
 }

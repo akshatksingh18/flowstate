@@ -36,9 +36,11 @@ struct Day: Hashable, Comparable, Codable, CustomStringConvertible {
     }
 
     /// The interval a day's summary reads from Apple Health: from noon the day before (so the
-    /// night that ends this morning is included) to the end of the day.
+    /// night that ends this morning is included) to the end of the day. Noon is the clock's, as in
+    /// `affected(by:)`, also on a day the clocks change.
     func readWindow(calendar: Calendar = .current) -> DateInterval {
-        let start = adding(days: -1, calendar: calendar).start(calendar: calendar).addingTimeInterval(12 * 3600)
+        let before = adding(days: -1, calendar: calendar).start(calendar: calendar)
+        let start = calendar.date(bySettingHour: 12, minute: 0, second: 0, of: before) ?? before.addingTimeInterval(12 * 3600)
         return DateInterval(start: start, end: adding(days: 1, calendar: calendar).start(calendar: calendar))
     }
 

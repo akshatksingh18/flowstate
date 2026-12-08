@@ -11,6 +11,8 @@ struct SleepSegment: Equatable {
     let end: Date
     let stage: Stage
     let fromWatch: Bool
+    /// Where it was slept, when Health recorded it; nil reads it in the phone's own zone.
+    var timeZone: TimeZone?
 
     var interval: DateInterval { DateInterval(start: start, end: max(start, end)) }
 }
@@ -52,13 +54,14 @@ enum SleepNights {
 
     /// Groups samples into sessions, keeps only Watch samples in a session that has any (other
     /// sources overlap the Watch and would double count), merges overlaps, and assigns each
-    /// session to the day it ends on. `inBed` never counts as sleep.
+    /// session to the day it ends on, in the zone it was slept in when Health says (so a flight
+    /// never moves a night to another morning), else in `calendar`'s. `inBed` never counts as sleep.
     static func group(_ segments: [SleepSegment], calendar: Calendar = .current) -> Result {
         var main: [Day: SleepNight] = [:]
         var naps: [Day: [SleepNight]] = [:]
         for session in sessions(segments) {
             guard let night = summarize(session) else { continue }
-            let day = Day(night.end, calendar: calendar)
+            let day = Day(night.end, calendar: zoned(calendar, session))
             if let current = main[day] {
                 if night.asleepSeconds > current.asleepSeconds {
                     naps[day, default: []].append(current)
@@ -71,6 +74,14 @@ enum SleepNights {
             }
         }
         return Result(main: main, naps: naps.mapValues { $0.sorted { $0.start < $1.start } })
+    }
+
+    /// `calendar` in the zone of the session's last asleep segment, when Health recorded one.
+    private static func zoned(_ calendar: Calendar, _ session: [SleepSegment]) -> Calendar {
+        guard let zone = session.filter(\.stage.isAsleep).max(by: { $0.end < $1.end })?.timeZone else { return calendar }
+        var zoned = calendar
+        zoned.timeZone = zone
+        return zoned
     }
 
     /// Clusters asleep segments by gap, then attaches the awake segments that fall inside each.

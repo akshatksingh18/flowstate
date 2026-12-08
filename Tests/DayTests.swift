@@ -77,4 +77,37 @@ final class DayTests: XCTestCase {
         for (previous, next) in zip(slices, slices.dropFirst()) { XCTAssertEqual(previous.end, next.start) }
         XCTAssertEqual(HealthSamples.slices(window, length: 30 * 3600).map(\.duration), [30 * 3600, 6 * 3600])
     }
+
+    /// Every zone steps one calendar day at a time, also where the clocks change at midnight
+    /// (Santiago) or by half an hour (Lord Howe), so a trip never skips or repeats a day.
+    func testDaysStepOneAtATimeInEveryZone() throws {
+        for zone in ["America/Santiago", "Asia/Kathmandu", "America/New_York", "Australia/Lord_Howe", "Pacific/Apia", "Asia/Tokyo"] {
+            var calendar = TestCalendar.utc
+            calendar.timeZone = try XCTUnwrap(TimeZone(identifier: zone))
+            var day = Day(year: 2026, month: 1, day: 1)
+            var expected = TestCalendar.date(2026, 1, 1)
+            for _ in 0..<800 {
+                let next = day.adding(days: 1, calendar: calendar)
+                expected = try XCTUnwrap(TestCalendar.utc.date(byAdding: .day, value: 1, to: expected))
+                XCTAssertEqual(next, Day(expected, calendar: TestCalendar.utc), zone)
+                XCTAssertEqual(Day(next.start(calendar: calendar), calendar: calendar), next, zone)
+                day = next
+            }
+        }
+    }
+
+    /// The read window starts at the clock's noon, as `affected(by:)` counts it, on the days the
+    /// clocks go back and forward.
+    func testTheReadWindowStartsAtTheClocksNoonWhenTheyChange() throws {
+        var newYork = TestCalendar.utc
+        newYork.timeZone = try XCTUnwrap(TimeZone(identifier: "America/New_York"))
+        for (month, day) in [(3, 8), (11, 1)] {
+            let window = Day(year: 2026, month: month, day: day + 1).readWindow(calendar: newYork)
+            XCTAssertEqual(window.start, newYork.date(from: DateComponents(year: 2026, month: month, day: day, hour: 12)))
+            let lateMorning = try XCTUnwrap(newYork.date(from: DateComponents(year: 2026, month: month, day: day, hour: 11, minute: 30)))
+            XCTAssertFalse(window.contains(lateMorning))
+            XCTAssertFalse(Day.affected(by: DateInterval(start: lateMorning, duration: 0), calendar: newYork)
+                .contains(Day(year: 2026, month: month, day: day + 1)))
+        }
+    }
 }
