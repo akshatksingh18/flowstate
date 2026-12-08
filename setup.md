@@ -19,6 +19,8 @@ gets no HealthKit.
   synthetic data only, see `App/DemoData.swift`), builds the device app, ad-hoc signs it with `Support/FlowState.entitlements`, checks the bundle and IPA
   with `scripts/check-app.py` and uploads `flowstate-ipa-<run>` (IPA, `SHA256SUMS`,
   `build-info.txt`; kept 14 days).
+- `.github/workflows/docs.yml` runs `scripts/check-docs.py` on Linux on every push, docs-only ones
+  included; run it locally with `python -I scripts/check-docs.py` before committing doc edits.
 - The ad-hoc signature is there so the signer can see which capabilities to request: an
   unsigned binary carries no entitlements.
 - `origin` is the public <https://github.com/akshatksingh18/flowstate> (public, so macOS minutes

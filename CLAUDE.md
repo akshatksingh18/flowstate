@@ -48,6 +48,8 @@ data. No backend, account, telemetry or LLM calls.
   profile or extensions); runs in CI.
 - `.github/workflows/ios.yml` — workflow lint, then macOS: generate, test, demo-mode
   screenshots, build, ad-hoc sign, package and upload the IPA and screenshots.
+- `scripts/check-docs.py`, run by `.github/workflows/docs.yml` on every push — fails on doc history,
+  ticked TODO items, a long Status or an over-budget doc; warns near budget and on long Swift files.
 
 ## Code rules
 
