@@ -4,7 +4,7 @@ import SwiftUI
 struct TagsRoute: Hashable {}
 
 /// Tags: each tag's nights against your other nights over 90 days, what is clearly different with a
-/// likely range, HRV's nights as dots, and the tags still collecting nights.
+/// likely range, HRV's nights as dots, what usually came with it, and the tags still collecting nights.
 struct TagsView: View {
     let sync: HealthSync
     let data: ScreenData
@@ -59,6 +59,9 @@ struct TagsView: View {
                 if effect.differences.contains(where: { $0.metric == .hrv }) {
                     TagDots(name: effect.name, tagged: effect.taggedHRV, others: effect.otherHRV).padding(.top, 14)
                 }
+            }
+            if let companions = effect.companions {
+                TagCompanionPanel(name: effect.name, companions: companions) { AnyView(row($0)) }
             }
         } else {
             let progress = TagWords.progress(effect)

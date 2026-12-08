@@ -44,6 +44,8 @@ struct TagEffect: Equatable {
         /// Tags this night can't speak for, such as a food tag without food logged.
         let skips: Set<String>
         let values: [Metric: Double]
+        /// The evening before was a Friday or Saturday.
+        var isWeekend = false
     }
 
     let name: String
@@ -55,6 +57,8 @@ struct TagEffect: Equatable {
     /// ms, HRV on each tagged night and on each other night, for the dots.
     let taggedHRV: [Double]
     let otherHRV: [Double]
+    /// What else was usually true on its nights; only once the tag is ready.
+    let companions: TagCompanions?
 
     var isReady: Bool { tagged >= Self.minimumNights && others >= Self.minimumNights }
 
@@ -77,9 +81,10 @@ struct TagEffect: Equatable {
             difference(metric, tagged: tagged.compactMap { $0.values[metric] }, others: others.compactMap { $0.values[metric] },
                        seed: seed(name, metric))
         }
-        return TagEffect(name: name, tagged: tagged.count, others: others.count,
-                         differences: tagged.count >= minimumNights && others.count >= minimumNights ? differences : [],
-                         taggedHRV: tagged.compactMap { $0.values[.hrv] }, otherHRV: others.compactMap { $0.values[.hrv] })
+        let ready = tagged.count >= minimumNights && others.count >= minimumNights
+        return TagEffect(name: name, tagged: tagged.count, others: others.count, differences: ready ? differences : [],
+                         taggedHRV: tagged.compactMap { $0.values[.hrv] }, otherHRV: others.compactMap { $0.values[.hrv] },
+                         companions: ready ? TagCompanions.make(name, nights) : nil)
     }
 
     /// Medians and the likely range; nil unless both groups have `minimumNights` values.
@@ -111,8 +116,10 @@ struct TagEffect: Equatable {
             let night = logs.night(day, history: history)
             let tags = Set(logs.onNight(day, history: history).effective)
             let names = tags.union(TagName.automatic)
+            let evening = day.adding(days: -1, calendar: history.calendar).start(calendar: history.calendar)
             return Night(day: day, tags: tags, skips: Set(names.filter { !AutoTags.counts($0, on: night) }),
-                         values: values(day, history: history))
+                         values: values(day, history: history),
+                         isWeekend: [6, 7].contains(history.calendar.component(.weekday, from: evening)))
         }
     }
 
@@ -132,7 +139,7 @@ struct TagEffect: Equatable {
     }
 
     /// The same reshuffles for the same tag and metric every time, so a page reads the same on each open.
-    private static func seed(_ name: String, _ metric: Metric) -> UInt64 {
+    static func seed(_ name: String, _ metric: Metric) -> UInt64 {
         var hash: UInt64 = 0xCBF2_9CE4_8422_2325
         for byte in name.utf8 { hash = (hash ^ UInt64(byte)) &* 0x0000_0100_0000_01B3 }
         return hash ^ UInt64(Metric.allCases.firstIndex(of: metric) ?? 0)

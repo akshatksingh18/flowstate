@@ -59,7 +59,10 @@ Developer membership; the question is which free signer enables it on the App ID
   line with Health's height.
 - [ ] On the phone: dictating a meal, and Siri's Log food with a known and an unknown food.
 - [ ] On the phone: the Last night card on real mornings (taps, drinks, Undo, a tag of your own, a
-  dropped late meal), and Siri's "Tag last night Alcohol" with its drinks and a tag of your own. With the Watch: the Tags page once 5 tagged nights exist, checked against Recovery.
+  dropped late meal), and Siri's "Tag last night Alcohol" with its drinks and a tag of your own. With the Watch:
+  the Tags page once 5 tagged nights exist, checked against Recovery, and its companions on real nights.
+- [ ] On the phone: a problem report arrives after a relaunch (a freeze, or a crash if one happens),
+  with Today's note, Share and Dismiss.
 - [ ] On the phone: automatic backup's folder still works after a relaunch and a re-install; the icon's
   long press; each Siri phrase, and the usual meal from the Action button, under free signing.
 - [ ] On the phone: a reminder's notification at 9:00, and its permission question.

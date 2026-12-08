@@ -31,6 +31,7 @@ struct TodayView: View {
     @State private var reminder: Reminder? = ReminderAlerts.current()
     @State private var reminding = DemoMode.page == "reminder-sheet"
     @State private var lastNight: LastNightTags?
+    @State private var problemNote: ProblemReport?
     /// The night whose card stays open after a tap, until Today opens again.
     @State private var keptNight: Day?
 
@@ -107,6 +108,7 @@ struct TodayView: View {
             .demoPage("settings") { SettingsView(sync: sync, data: data) }
             .demoPage("backup") { SettingsView(sync: sync, data: data) }
             .demoPage("backup-password") { SettingsView(sync: sync, data: data) }
+            .demoPage("problems") { SettingsView(sync: sync, data: data) }
             .demoPage("spreadsheet") { SettingsView(sync: sync, data: data) }
             .demoPage("meal-fill") { MealFillView(data: data, slot: .breakfast, day: Day(DemoMode.now)) { _ in } }
             .demoPage("siri-card") {
@@ -157,6 +159,26 @@ struct TodayView: View {
         model = data.today(sync: sync, day: day, now: DemoMode.now)
         lastNight = LastNightTags.make(day: day, logs: data.tagLogs(endingOn: day, days: 1), history: ScoreHistory(sync.history),
                                        own: data.preferences.ownTags ?? [])
+        problemNote = findProblemNote()
+    }
+
+    /// The report's JSON to share; none in demo mode.
+    private func problemFile(_ report: ProblemReport) -> URL? {
+        guard !DemoMode.isOn else { return nil }
+        do { return try ProblemLog.standard().file(report) } catch { return nil }
+    }
+
+    /// The crash Today's note is about; the demo's "problem-note" page makes one up.
+    private func findProblemNote() -> ProblemReport? {
+        if DemoMode.isOn {
+            return DemoMode.page == "problem-note" ? DemoData.problems(now: DemoMode.now).first : nil
+        }
+        do {
+            return ProblemLog.noteReport(try ProblemLog.standard().all(), dismissed: ProblemLog.noteDismissed(), now: .now)
+        } catch {
+            data.report("Problem reports couldn't be read: \(error.localizedDescription)")
+            return nil
+        }
     }
 
     /// The card's way back, found again each time Today opens; the demo's "way-back" page makes one up.
@@ -179,6 +201,12 @@ struct TodayView: View {
         if model.isToday, HealthProbe.shared.hasNewTypes, !HealthProbe.shared.isUnasked {
             NoteRow(title: "Apple Health can share more", sub: "FlowState now saves caffeine and reads daylight, breathing disturbances, walking heart rate and workout effort. Tap to choose.") {
                 Task { if let message = await HealthProbe.shared.requestAccess() { data.report(message) } }
+            }
+        }
+        if model.isToday, let problemNote {
+            ProblemNoteCard(report: problemNote, file: problemFile(problemNote)) {
+                ProblemLog.dismissNote()
+                self.problemNote = nil
             }
         }
         sentence(model.sentence)

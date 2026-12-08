@@ -228,6 +228,7 @@ final class TagsTests: XCTestCase {
         XCTAssertEqual(alcohol.tagged, 10)
         XCTAssertLessThan(try XCTUnwrap(alcohol.differences.first { $0.metric == .hrv }).change, 0)
         XCTAssertEqual(effects.first { $0.name == TagName.travel }?.tagged, 2)
+        XCTAssertTrue(alcohol.companions?.companions.contains { $0.name == TagName.lateMeal } ?? false, "three of four Alcohol evenings had a late snack")
         let card = LastNightTags.make(day: today, logs: data.tagLogs(endingOn: today, days: 1, calendar: calendar), history: history, own: [])
         XCTAssertEqual(card.autos.map(\.name), [TagName.lateCaffeine, TagName.lateMeal])
     }
@@ -304,5 +305,48 @@ final class TagsTests: XCTestCase {
         XCTAssertNotNil(data.changeTags(on: morning, now: bed) { change = $0.turnOn(TagName.alcohol, drinks: 2) })
         XCTAssertEqual(change, .tagged)
         XCTAssertEqual(data.tagLogs(endingOn: morning, days: 1, calendar: calendar).tags[morning]?.drinks, 2)
+    }
+
+    // MARK: Companions
+
+    private func companionNight(_ index: Int, _ tags: Set<String>, weekend: Bool = false, skips: Set<String> = []) -> TagEffect.Night {
+        TagEffect.Night(day: morning.adding(days: -index, calendar: calendar), tags: tags, skips: skips,
+                        values: [.recovery: 50 + Double(index % 3), .hrv: 45], isWeekend: weekend)
+    }
+
+    func testACompanionShowsWhenItIsFarMoreCommonOnTheTagsNights() throws {
+        var nights = (0..<10).map { companionNight($0, $0 < 6 ? [TagName.alcohol, TagName.lateMeal] : [TagName.alcohol], weekend: $0 == 0) }
+        nights += (10..<20).map { companionNight($0, $0 < 12 ? [TagName.lateMeal] : [], skips: $0 == 19 ? [TagName.lateMeal] : []) }
+        let companions = try XCTUnwrap(TagCompanions.make(TagName.alcohol, nights))
+        XCTAssertEqual(companions.companions.map(\.name), [TagName.lateMeal])
+        let meal = companions.companions[0]
+        XCTAssertEqual([meal.withTag, meal.tagNights, meal.withOthers, meal.otherNights], [6, 10, 2, 9], "a night without food logged can't say")
+        XCTAssertEqual(companions.alone.without, TagName.lateMeal)
+        XCTAssertEqual(companions.alone.nights, 4)
+        XCTAssertFalse(companions.alone.isReady)
+        XCTAssertTrue(companions.alone.differences.isEmpty)
+        XCTAssertEqual(TagWords.aloneSub(companions.alone, tag: TagName.alcohol), "1 more night to compare it on its own")
+        XCTAssertEqual(TagWords.alone(TagName.alcohol, without: TagName.lateMeal), "Alcohol without late meal")
+        XCTAssertEqual(TagWords.alone(TagName.alcohol, without: TagCompanions.weekend), "Alcohol, not on a Friday or Saturday")
+        XCTAssertEqual(TagWords.companionLabel(meal, tag: TagName.alcohol), "Late meal: 6 of 10 Alcohol nights, 2 of 9 other nights")
+        XCTAssertEqual(TagEffect.effect(TagName.alcohol, nights).companions, companions)
+    }
+
+    func testTheTagOnItsOwnIsComparedOnceItHasFiveNights() throws {
+        var nights = (0..<12).map { companionNight($0, [TagName.alcohol], weekend: $0 < 7) }
+        nights += (12..<24).map { companionNight($0, [], weekend: $0 == 12) }
+        let companions = try XCTUnwrap(TagCompanions.make(TagName.alcohol, nights))
+        XCTAssertEqual(companions.companions.map(\.name), [TagCompanions.weekend])
+        XCTAssertEqual(companions.alone.nights, 5)
+        XCTAssertTrue(companions.alone.isReady)
+        XCTAssertEqual(companions.alone.differences.map(\.metric), [.recovery, .hrv])
+        XCTAssertEqual(TagWords.aloneCount(companions.alone), "5 nights against 12 others")
+    }
+
+    func testNothingUnevenShowsNoCompanion() {
+        let even = (0..<20).map { companionNight($0, $0 % 2 == 0 ? [TagName.travel, TagName.stress] : [TagName.stress]) }
+        XCTAssertNil(TagCompanions.make(TagName.travel, even), "Stress is on every night, tagged or not")
+        let few = (0..<20).map { companionNight($0, $0 < 4 ? [TagName.travel] : []) }
+        XCTAssertNil(TagEffect.effect(TagName.travel, few).companions, "only once the tag is ready")
     }
 }

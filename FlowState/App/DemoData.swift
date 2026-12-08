@@ -53,7 +53,8 @@ enum DemoMode {
     /// recipe (a dish's recipe) or portion (its portions), siri-food (a spoken meal's card),
     /// siri-card (the usual meal's card), usual.breakfast, weight or scan (as the icon's long press opens them),
     /// way-back (Today after a break from logging), lock (the Face ID cover), spreadsheet (Settings' export)
-    /// meal-fill (the usual breakfast to fill in) or tags (Trends' Tags page).
+    /// meal-fill (the usual breakfast to fill in), tags (Trends' Tags page), problems (Settings' problem
+    /// reports) or problem-note (Today's note after a crash).
     static var page: String? {
         isOn ? UserDefaults.standard.string(forKey: "FlowStatePage")?.lowercased() : nil
     }

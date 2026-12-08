@@ -29,7 +29,8 @@ The accepted look and how the shared screens behave. Each feature's own rules ar
 
 ## Today
 
-In order: the day control, one sentence, the way back after a break, a yellow note when a
+In order: the day control, a crash note (6B: once after a crash, until dismissed, with the
+report to share), one sentence, the way back after a break, a yellow note when a
 [reminder](architecture.md#sync-and-storage) is due, Rest mode is on, Last week in review (the week's
 first 2 days), the morning's weight, a yellow note when 2 or more of last night's vitals sit outside
 your range (it opens Recovery), Last night's tags, the scores, Today's plan, what is next, Food, what is done, the week
@@ -141,6 +142,10 @@ is next, waiting scores and the week.
   Recovery, HRV, sleeping heart rate and time asleep with the change, both medians and "likely" range,
   or "No clear difference" (all four unclear: one line). HRV's nights as dots, tagged in the accent,
   others grey, a tick at each median. A tag still collecting shows 5 steps ("2 of 5 nights").
+  Under a ready tag, "Alcohol came with" (4C): each tag or Friday or Saturday evening far more common
+  on its nights ([scores.md](scores.md)), two bars (its nights in the accent, the others grey) with
+  "6 of 10" and "8 of 41"; then the tag without the main one, compared like the tag once it has 5
+  nights, else 5 steps.
 
 ## Workouts
 
@@ -233,6 +238,10 @@ signing row is green, amber at 2 days left and red at 1.
   meal and Something else opens the add sheet; the weigh-in takes a typed number. Both need the phone
   unlocked. Morning note, also off until turned on, comes after a sync before noon, once, only when last
   night was off ([scores.md](scores.md)); Health is readable only while the phone is unlocked.
+- **This install, Problem reports:** each crash and freeze Apple's MetricKit reported on this iPhone,
+  newest first: what happened in words and Apple's names, when, the build, the tab on screen (or in the
+  background), each report's JSON to share or Share all. The newest 20 within 90 days stay as files,
+  outside the backup and the spreadsheet; nothing is sent unless shared.
 - **Privacy, Lock with Face ID:** off until turned on, which asks for Face ID once. The whole app locks
   at launch and after 1 minute away ("FlowState is locked", Unlock with Face ID, the passcode as
   fallback); the app switcher shows the cover. Siri and the icon's long press still log.

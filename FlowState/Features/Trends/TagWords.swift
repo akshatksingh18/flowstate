@@ -68,6 +68,42 @@ enum TagWords {
     /// "No clear difference yet in Recovery, HRV, sleeping heart rate or time asleep."
     static let unclear = "No clear difference yet in Recovery, HRV, sleeping heart rate or time asleep."
 
+    static let cameWithFoot = "These were far more common on its nights than on the others, so part of the difference may be theirs."
+
+    /// "Alcohol came with".
+    static func cameWith(_ name: String) -> String { "\(name) came with" }
+
+    /// "6 of 10".
+    static func share(_ count: Int, of total: Int) -> String { "\(count) of \(total)" }
+
+    /// "Late meal: 6 of 10 Alcohol nights, 8 of 41 other nights".
+    static func companionLabel(_ companion: TagCompanions.Companion, tag: String) -> String {
+        "\(companion.name): \(companion.withTag) of \(companion.tagNights) \(tag) nights, "
+            + "\(companion.withOthers) of \(companion.otherNights) other nights"
+    }
+
+    /// "Alcohol without late meal"; "Alcohol, not on a Friday or Saturday".
+    static func alone(_ name: String, without: String) -> String {
+        without == TagCompanions.weekend ? "\(name), not on a Friday or Saturday" : "\(name) without \(without.lowercased())"
+    }
+
+    /// "4 nights"; "6 nights against 41 others" once it can be compared.
+    static func aloneCount(_ alone: TagCompanions.Alone) -> String {
+        let nights = "\(alone.nights) night\(alone.nights == 1 ? "" : "s")"
+        return alone.isReady ? "\(nights) against \(alone.others) other\(alone.others == 1 ? "" : "s")" : nights
+    }
+
+    /// What it waits for, or how it was compared.
+    static func aloneSub(_ alone: TagCompanions.Alone, tag: String) -> String {
+        let need = TagEffect.minimumNights
+        if alone.nights < need {
+            let more = need - alone.nights
+            return "\(more) more night\(more == 1 ? "" : "s") to compare it on its own"
+        }
+        if alone.others < need { return "Shows once \(need) nights without \(tag) have Watch data." }
+        return "Against the nights without \(tag), by the same medians and likely range."
+    }
+
     /// "Last night: Alcohol · 2, Late meal"; nil without tags.
     static func night(_ tags: [String], drinks: Int?, isToday: Bool) -> String? {
         guard !tags.isEmpty else { return nil }

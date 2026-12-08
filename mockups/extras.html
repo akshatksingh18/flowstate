@@ -1,0 +1,138 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FlowState, tag companions and problem reports as options</title><style>:root{color-scheme:dark;--page:#141210;--muted:#a8a294;--rule:#3a3631;--bg:#2D2521;--card:#1A1915;--ink:#FAF9F5;--ink2:#B7B5A9;--line:rgba(250,249,245,.08);--track:#33322E;--accent:#D97757;--green:#2EE59D;--yellow:#FFC23D;--orange:#FF8C42;
+--sys:-apple-system,"SF Pro Text",system-ui,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font-family:var(--sys);line-height:1.45;-webkit-font-smoothing:antialiased}
+h1,h2,p{margin:0}.num{font-variant-numeric:tabular-nums}button{font:inherit;color:inherit}
+.page{max-width:1100px;margin:auto;padding:24px 16px 64px;display:grid;gap:56px}
+.intro{display:grid;gap:10px;max-width:72ch}.intro h1{font-size:1.5rem}.intro p{color:var(--muted);font-size:.9rem}
+.feature{display:grid;gap:16px}.feature h2{font-size:1.3rem}.feature>p{color:var(--muted);font-size:.9rem;max-width:72ch}
+.pick{position:absolute;opacity:0;pointer-events:none}
+.switch{display:flex;flex-wrap:wrap;gap:8px}.switch label{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;border:1px solid var(--rule);cursor:pointer;font-size:.875rem}
+.opt{display:none;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.why{flex:1 1 260px;max-width:52ch;color:var(--muted);font-size:.9rem;display:grid;gap:10px}.why strong{color:var(--ink)}
+.phone{width:390px;max-width:100%;border-radius:44px;background:var(--bg);position:relative;overflow:clip}
+.scroll{padding:24px 16px 104px;display:grid;gap:20px}
+.big{font-size:2.1rem;font-weight:700;letter-spacing:-.02em;padding-top:28px}
+.nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-top:20px;font-size:1rem}.back{color:var(--accent);font-size:1.6rem;line-height:1}.navt{font-weight:600}.navr{justify-self:end;color:var(--accent);font-size:.9rem}
+.day{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:rgba(250,249,245,.06);color:var(--ink2)}.day b{color:var(--ink)}
+section{display:grid;gap:8px}.cardhead{display:flex;justify-content:space-between;font-weight:600;padding:0 4px}.trail{color:var(--ink2);font-weight:400;font-size:.8rem}
+.card{background:var(--card);border-radius:16px;padding:16px;display:grid;gap:12px;border:1px solid var(--line)}
+.foot{color:var(--ink2);font-size:.8rem;padding:0 4px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}.row+.row{border-top:1px solid var(--line);padding-top:12px}
+.rn{font-weight:600;display:block}.sub{display:block;color:var(--ink2);font-size:.82rem}.rv{font-weight:600;font-size:1.05rem;text-align:right}.rv small{color:var(--ink2);font-weight:400;font-size:.8rem}
+.chev{color:var(--ink2);margin-left:6px}
+.hl2{font-size:1.05rem}.split{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.svg{width:100%;height:auto;display:block;overflow:visible}
+.tabs{position:absolute;left:16px;right:16px;bottom:16px;display:grid;grid-template-columns:repeat(5,1fr);padding:6px;border-radius:999px;background:rgba(26,25,21,.92);border:1px solid var(--line)}
+.tabs span{text-align:center;font-size:.72rem;padding:10px 0;border-radius:999px;color:var(--ink2)}.tabs .on{color:var(--accent);background:rgba(250,249,245,.08)}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{min-height:40px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);font-size:.85rem;background:none}
+.tag.on{background:var(--accent);color:#141210;border-color:var(--accent);font-weight:600}
+.tag.auto{border:1px dashed var(--accent);color:var(--ink)}.tag.auto small{color:var(--ink2);font-size:.72rem}
+.stepper{display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--ink2)}.stepper button{width:40px;height:40px;border-radius:999px;border:1px solid var(--rule);background:rgba(250,249,245,.06);font-size:1.1rem}.stepper b{color:var(--ink);font-size:1rem;min-width:5ch;text-align:center}
+.band{font-weight:600;font-size:.8rem;padding:2px 10px;border-radius:99px}
+.b-high{color:var(--green);background:rgba(46,229,157,.12)}.b-med{color:var(--yellow);background:rgba(255,194,61,.12)}
+.score{display:flex;align-items:baseline;gap:10px}.score b{font-size:2rem;font-weight:600}
+.diff{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline}.diff+.diff{border-top:1px solid var(--line);padding-top:12px}
+.diff .rv{font-size:1rem}.diff .sub{grid-column:1/-1}
+.unclear{color:var(--ink2);font-weight:500}
+.prog{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.prog i{height:8px;border-radius:3px;background:var(--track)}.prog i.on{background:var(--accent)}
+.toggle{width:46px;height:28px;border-radius:99px;background:var(--track);position:relative}.toggle::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--ink)}.toggle.on{background:var(--green)}.toggle.on::after{left:21px}
+.add{color:var(--accent);font-weight:600}
+.stages{display:flex;height:18px;border-radius:6px;overflow:hidden}.stages i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.75rem;color:var(--ink2)}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.decide{border-left:3px solid var(--accent);padding:2px 0 2px 12px}
+.pick:focus-visible+label{outline:2px solid var(--ink);outline-offset:2px}
+
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:10px;align-items:center;font-size:.85rem}.bar+.bar{margin-top:8px}
+.meter{height:8px;border-radius:4px;background:var(--track);position:relative;overflow:hidden}.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.m-tag{background:var(--accent)}.m-other{background:var(--ink2);opacity:.6}
+.pair{display:grid;gap:4px}.note{background:rgba(250,249,245,.05);border-radius:12px;padding:12px;display:grid;gap:8px}
+.btns{display:flex;gap:8px}.btn{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--rule);background:none;font-size:.85rem}.btn.main{background:var(--accent);border-color:var(--accent);color:#141210;font-weight:600}
+.red{color:#FF6B6B}.mono{font-family:ui-monospace,Menlo,monospace;font-size:.75rem;color:var(--ink2)}
+body:has(#t40:checked) label[for="t40"],body:has(#t41:checked) label[for="t41"],body:has(#t42:checked) label[for="t42"],body:has(#t60:checked) label[for="t60"],body:has(#t61:checked) label[for="t61"],body:has(#t62:checked) label[for="t62"]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+body:has(#t40:checked) #ot40,body:has(#t41:checked) #ot41,body:has(#t42:checked) #ot42,body:has(#t60:checked) #ot60,body:has(#t61:checked) #ot61,body:has(#t62:checked) #ot62{display:flex}
+</style></head><body><main class="page">
+
+<header class="intro"><h1>Tag companions and problem reports, as options</h1>
+<p>Two follow-ups to the night tags and to daily use. Synthetic data on an example profile, in the accepted look. Pick one option per question.</p>
+<p>Fixed in both: nothing leaves the phone unless you share it, and nothing is inferred from body data; weekdays come from the calendar.</p></header>
+
+<article class="feature"><h2>4. Tags that come together</h2>
+<p>If Alcohol nights are usually also late-meal or weekend nights, Alcohol's difference may partly be theirs. Each option adds to the tag's panel on the Tags page; the panel itself stays as built.</p>
+<div class="switch"><input class="pick" type="radio" name="t4" id="t40" checked><label for="t40">A: One line when it matters</label><input class="pick" type="radio" name="t4" id="t41"><label for="t41">B: What came with it, both sides</label><input class="pick" type="radio" name="t4" id="t42"><label for="t42">C: B, and the tag on its own</label></div>
+<div class="stage">
+<div class="opt" id="ot40"><div class="phone"><div class="scroll">
+<div class="nav"><span class="back">‹</span><span class="navt">Tags</span><span></span></div>
+<section><div class="cardhead"><span>Alcohol</span><span class="trail">90 days</span></div><div class="card">
+<span class="sub">10 nights against 41 others</span>
+<div class="diff"><span class="rn">Recovery</span><span class="rv num">−9</span><span class="sub">47 against 56 · likely −14 to −4</span></div>
+<div class="diff"><span class="rn">HRV</span><span class="rv num">−6 ms</span><span class="sub">43 against 49 ms · likely −10 to −2</span></div>
+<div class="diff"><span class="rn">Sleeping heart rate</span><span class="rv num">+3 bpm</span><span class="sub">61 against 58 · likely +1 to +5</span></div>
+<div class="diff"><span class="rn">Time asleep</span><span class="rv unclear">No clear difference</span><span class="sub">7h 02m against 7h 15m · likely −31 to +6 min</span></div>
+<div class="note"><span class="rn">Often on the same nights</span><span class="sub">Late meal on 6 of these 10 nights; Friday or Saturday 7 of 10. Some of the difference may be theirs.</span></div>
+</div><p class="foot">A tag or weekday shows here when it is on at least half of this tag's nights.</p></section>
+</div><div class="tabs"><span>Today</span><span>Train</span><span>Food</span><span>Body</span><span class="on">Trends</span></div></div>
+<div class="why"><p><strong>One sentence, only when it matters.</strong> A line under the numbers names what else was usually true on those nights. Nothing shows for a tag that comes alone.</p><p>Plain, but it doesn't say how common the companion is on the other nights, so "6 of 10" can't be weighed.</p></div></div>
+<div class="opt" id="ot41"><div class="phone"><div class="scroll">
+<div class="nav"><span class="back">‹</span><span class="navt">Tags</span><span></span></div>
+<section><div class="cardhead"><span>Alcohol</span><span class="trail">90 days</span></div><div class="card">
+<span class="sub">10 nights against 41 others</span>
+<div class="diff"><span class="rn">Recovery</span><span class="rv num">−9</span><span class="sub">47 against 56 · likely −14 to −4</span></div>
+<div class="diff"><span class="rn">HRV</span><span class="rv num">−6 ms</span><span class="sub">43 against 49 ms · likely −10 to −2</span></div>
+<div class="diff"><span class="rn">Sleeping heart rate</span><span class="rv num">+3 bpm</span><span class="sub">61 against 58 · likely +1 to +5</span></div>
+<div class="diff"><span class="rn">Time asleep</span><span class="rv unclear">No clear difference</span><span class="sub">7h 02m against 7h 15m · likely −31 to +6 min</span></div>
+</div></section>
+<section><div class="cardhead"><span>Alcohol came with</span><span class="trail">its nights · others</span></div><div class="card">
+<div class="bar"><span>Late meal</span><span class="pair"><span class="meter"><i class="m-tag" style="width:60%"></i></span><span class="meter"><i class="m-other" style="width:20%"></i></span></span><span class="num sub">6 of 10<br>8 of 41</span></div><div class="bar"><span>Friday or Saturday</span><span class="pair"><span class="meter"><i class="m-tag" style="width:70%"></i></span><span class="meter"><i class="m-other" style="width:20%"></i></span></span><span class="num sub">7 of 10<br>8 of 41</span></div><div class="bar"><span>Late caffeine</span><span class="pair"><span class="meter"><i class="m-tag" style="width:20%"></i></span><span class="meter"><i class="m-other" style="width:29%"></i></span></span><span class="num sub">2 of 10<br>12 of 41</span></div>
+<div class="legend"><span><i style="background:var(--accent)"></i>Alcohol nights</span><span><i style="background:var(--ink2)"></i>Other nights</span></div>
+</div><p class="foot">Late meal and weekends were far more common on Alcohol nights, so part of the difference may be theirs.</p></section>
+</div><div class="tabs"><span>Today</span><span>Train</span><span>Food</span><span>Body</span><span class="on">Trends</span></div></div>
+<div class="why"><p><strong>Both sides at once.</strong> Each other tag (and Friday or Saturday) as a share of this tag's nights against the other nights. A wide gap is the warning sign.</p><p>Shows every companion, also the ones that don't differ (late caffeine here), so it reads more like a table.</p></div></div>
+<div class="opt" id="ot42"><div class="phone"><div class="scroll">
+<div class="nav"><span class="back">‹</span><span class="navt">Tags</span><span></span></div>
+<section><div class="cardhead"><span>Alcohol</span><span class="trail">90 days</span></div><div class="card">
+<span class="sub">10 nights against 41 others</span>
+<div class="diff"><span class="rn">Recovery</span><span class="rv num">−9</span><span class="sub">47 against 56 · likely −14 to −4</span></div>
+<div class="diff"><span class="rn">HRV</span><span class="rv num">−6 ms</span><span class="sub">43 against 49 ms · likely −10 to −2</span></div>
+<div class="diff"><span class="rn">Sleeping heart rate</span><span class="rv num">+3 bpm</span><span class="sub">61 against 58 · likely +1 to +5</span></div>
+<div class="diff"><span class="rn">Time asleep</span><span class="rv unclear">No clear difference</span><span class="sub">7h 02m against 7h 15m · likely −31 to +6 min</span></div>
+</div></section>
+<section><div class="cardhead"><span>Alcohol came with</span><span class="trail">its nights · others</span></div><div class="card">
+<div class="bar"><span>Late meal</span><span class="pair"><span class="meter"><i class="m-tag" style="width:60%"></i></span><span class="meter"><i class="m-other" style="width:20%"></i></span></span><span class="num sub">6 of 10<br>8 of 41</span></div><div class="bar"><span>Friday or Saturday</span><span class="pair"><span class="meter"><i class="m-tag" style="width:70%"></i></span><span class="meter"><i class="m-other" style="width:20%"></i></span></span><span class="num sub">7 of 10<br>8 of 41</span></div>
+<div class="diff"><span class="rn">Alcohol without a late meal</span><span class="rv unclear num">4 nights</span><span class="sub">1 more night to compare it on its own</span></div>
+<div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+</div><p class="foot">Once 5 Alcohol nights have no late meal, their difference shows on its own, with its likely range.</p></section>
+</div><div class="tabs"><span>Today</span><span>Train</span><span>Food</span><span>Body</span><span class="on">Trends</span></div></div>
+<div class="why"><p><strong>Separates them when it can.</strong> As B for companions that differ clearly, plus the tag's nights without the main companion, compared once there are 5, by the same median and likely range.</p><p>Most honest, and most to read; with tags that nearly always come together it may wait for a long time.</p></div></div>
+</div></article>
+
+<article class="feature"><h2>6. Problem reports kept on the phone</h2>
+<p>A sideloaded app gets no crash reports from TestFlight or the App Store. Apple's MetricKit gives the app its own crash and freeze reports on the phone, after its next launch; nothing is sent anywhere.</p>
+<div class="switch"><input class="pick" type="radio" name="t6" id="t60" checked><label for="t60">A: A list in Diagnostics</label><input class="pick" type="radio" name="t6" id="t61"><label for="t61">B: A, plus a note on Today</label><input class="pick" type="radio" name="t6" id="t62"><label for="t62">C: Only a Share button</label></div>
+<div class="stage">
+<div class="opt" id="ot60"><div class="phone"><div class="scroll">
+<div class="nav"><span class="back">‹</span><span class="navt">Problems</span><span class="navr">Share all</span></div>
+<section><div class="cardhead"><span>Last 90 days</span><span class="trail">2 reports</span></div><div class="card">
+<div class="row"><span><span class="rn red">Closed unexpectedly</span><span class="sub">Dec 6, 21:14 · build 56 · on the Lifts tab</span><span class="mono">EXC_BREAKPOINT · main thread · FlowState +0x1a2f4</span></span><span class="chev">›</span></div>
+<div class="row"><span><span class="rn">Stopped responding for 4 s</span><span class="sub">Dec 2, 07:41 · build 55</span></span><span class="chev">›</span></div>
+</div><p class="foot">Apple hands these to FlowState on this iPhone after the next launch. They stay here and leave only if you share one.</p></section>
+</div><div class="tabs"><span class="on">Today</span><span>Train</span><span>Food</span><span>Body</span><span>Trends</span></div></div>
+<div class="why"><p><strong>A list in Settings → Diagnostics.</strong> Each report: what happened, when, which build and the tab in front. A tap shows the report, with Share.</p><p>You see a problem only when you go looking. The phone can't name code lines; a shared report gets matched to them later.</p></div></div>
+<div class="opt" id="ot61"><div class="phone"><div class="scroll">
+<div class="big">Today</div><div class="day"><span>‹</span><b>Today, 07:40</b><span>›</span></div>
+<section><div class="card"><div class="note"><span class="rn">FlowState closed unexpectedly last night</span><span class="sub">21:14, on the Lifts tab. What you had saved is kept. The report is in Settings → Diagnostics.</span>
+<div class="btns"><button class="btn main">Share the report</button><button class="btn">Dismiss</button></div></div></div></section>
+<section><div class="cardhead"><span>Recovery</span><span class="trail"></span></div><div class="card"><div class="score"><b class="num">54</b><span class="band b-med">Medium</span></div></div></section>
+</div><div class="tabs"><span class="on">Today</span><span>Train</span><span>Food</span><span>Body</span><span>Trends</span></div></div>
+<div class="why"><p><strong>A's list, plus one note on Today</strong> after a crash (not after a freeze), once, until dismissed.</p><p>You hear about it the next morning, while you still remember what you were doing. It adds a card to Today, rarely.</p></div></div>
+<div class="opt" id="ot62"><div class="phone"><div class="scroll">
+<div class="nav"><span class="back">‹</span><span class="navt">Diagnostics</span><span></span></div>
+<section><div class="card">
+<div class="row"><span><span class="rn">Health access</span><span class="sub">14 of 16 types allowed</span></span><span class="chev">›</span></div>
+<div class="row"><span><span class="rn">Problem reports</span><span class="sub">2 in the last 90 days, newest Dec 6</span></span><span class="add">Share</span></div>
+</div><p class="foot">Crashes and freezes Apple reports to FlowState on this iPhone, in one file to share.</p></section>
+</div><div class="tabs"><span class="on">Today</span><span>Train</span><span>Food</span><span>Body</span><span>Trends</span></div></div>
+<div class="why"><p><strong>Just a count and a Share button.</strong> No list, no note; the reports are only for sending when something feels wrong.</p><p>Least to build and to look at, but you can't tell one problem from another on the phone.</p></div></div>
+</div></article>
+
+</main></body></html>

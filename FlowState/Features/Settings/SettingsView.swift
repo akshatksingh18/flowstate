@@ -5,7 +5,7 @@ import SwiftUI
 /// and this install's signing and diagnostics.
 struct SettingsView: View {
     private enum Sheet: String, Identifiable {
-        case goal, autoBackup, restorePassword, diagnostics, spreadsheet
+        case goal, autoBackup, restorePassword, diagnostics, spreadsheet, problems
         var id: String { rawValue }
     }
 
@@ -18,12 +18,13 @@ struct SettingsView: View {
     @State private var barcodeLookup = OpenFoodFacts.isAllowed()
     @State private var goal: Nutrients?
     @State private var sheet: Sheet? = DemoMode.page?.hasPrefix("backup") == true ? .autoBackup
-        : DemoMode.page == "spreadsheet" ? .spreadsheet : nil
+        : DemoMode.page == "spreadsheet" ? .spreadsheet : DemoMode.page == "problems" ? .problems : nil
     @State private var exporting = false
     @State private var importing = false
     @State private var restoreFile: Data?
     @State private var lastExport = Backup.lastExport()
     @State private var notice: String?
+    @State private var problemReports: [ProblemReport] = []
     @State private var working = false
     private let profile = ProvisioningProfile.installed()
     private let lock = AppLock.shared
@@ -51,6 +52,7 @@ struct SettingsView: View {
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: data.revision) { goal = data.goal(on: Day(.now)) }
+        .task(id: sheet) { loadProblemReports() }
         .onChange(of: barcodeLookup) { _, allowed in OpenFoodFacts.setAllowed(allowed) }
         .sheet(item: $sheet) { sheet in
             if sheet == .diagnostics {
@@ -59,12 +61,14 @@ struct SettingsView: View {
                 AutoBackupView(data: data)
             } else if sheet == .spreadsheet {
                 SpreadsheetView(data: data)
+            } else if sheet == .problems {
+                ProblemReportsView()
             } else {
                 NavigationStack {
                     switch sheet {
                     case .goal:
                         GoalEditorView(data: data, current: goal, maintenance: nil) { self.sheet = nil }
-                    case .restorePassword, .autoBackup, .diagnostics, .spreadsheet:
+                    case .restorePassword, .autoBackup, .diagnostics, .spreadsheet, .problems:
                         RestorePasswordView(working: working, error: data.error, onCancel: cancelRestore, onRestore: restore)
                     }
                 }
@@ -271,6 +275,22 @@ struct SettingsView: View {
             RowView(item: RowItem("Version", value: Bundle.main.versionString))
             Hairline()
             LinkRow(item: RowItem("Diagnostics", sub: "For checking problems: signing and Apple Health")) { sheet = .diagnostics }
+            Hairline()
+            LinkRow(item: RowItem("Problem reports", sub: "Crashes and freezes on this iPhone", value: ProblemWords.count(problemReports))) {
+                sheet = .problems
+            }
+        }
+    }
+
+    private func loadProblemReports() {
+        guard !DemoMode.isOn else {
+            problemReports = DemoData.problems(now: DemoMode.now)
+            return
+        }
+        do {
+            problemReports = try ProblemLog.standard().all()
+        } catch {
+            notice = "Problem reports couldn't be read: \(error.localizedDescription)"
         }
     }
 
