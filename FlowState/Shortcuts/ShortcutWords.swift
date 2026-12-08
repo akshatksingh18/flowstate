@@ -46,7 +46,7 @@ enum ShortcutWords {
     static func tagged(_ name: String, drinks: Int?, _ change: NightTags.Change) -> String {
         let count = drinks.map { $0 == 1 ? "1 drink" : "\($0) drinks" }
         switch change {
-        case .tagged: return [name, count].compactMap { $0 }.joined(separator: ", ") + ", tagged for last night."
+        case .tagged: return count.map { "\(name), \($0), tagged for last night." } ?? "\(name) tagged for last night."
         case .drinks: return "\(name) is now \(count ?? "changed") for last night."
         case .already: return "\(name) was already tagged for last night."
         }
