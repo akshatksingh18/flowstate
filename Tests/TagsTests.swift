@@ -200,8 +200,8 @@ final class TagsTests: XCTestCase {
         XCTAssertEqual(TagEffect.make(ready + waiting).map(\.name), [TagName.alcohol, TagName.travel])
     }
 
-    func testQuantileInterpolates() {
-        XCTAssertEqual(TagEffect.quantile([1, 2, 3, 4, 5], 0.1), 1.4, accuracy: 1e-9)
+    func testQuantileInterpolates() throws {
+        XCTAssertEqual(try XCTUnwrap(TagEffect.quantile([1, 2, 3, 4, 5], 0.1)), 1.4, accuracy: 1e-9)
         XCTAssertEqual(TagEffect.quantile([1, 2, 3, 4, 5], 0.5), 3)
         XCTAssertNil(TagEffect.quantile([], 0.5))
     }
