@@ -105,7 +105,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Photo re-encoding, metadata stripping | `Body/ProgressPhotoEncoder.swift` |
 | Splits, efforts, zones, pace at a heart rate; treadmill; Fitness; exercise minutes, run jumps, a run's trace, easy and hard, a lift's heart | `Workouts/` (`WorkoutModels`, `WorkoutProgress`, `TreadmillLog`, `Fitness`, `ActivityWeek`, `RunJump`, `RunTrace`, `RunIntensity`, `SessionHeart`), `Health/FitnessReader.swift`; `Features/Workouts/` (`Treadmill*`, `Fitness*`, `TrainingLoadPanels`, `RunPanels`) |
 | Samples read when a page opens: one workout's; heart rate over a night or lift session | `Health/WorkoutDetailReader.swift`, `HeartRateReader.swift` |
-| Owned data the screens read; the preferences (week start, sleep target, bank spread, units, Health switches, rest mode, reminders); export and restore | `App/ScreenData.swift`, `Store/Preferences.swift`, `Store/Units.swift` |
+| Owned data the screens read; the preferences (week start, sleep target, bank spread, units, Health switches, rest mode, reminders); export and restore; the Body page's data | `App/ScreenData.swift`, `ScreenDataBody.swift`, `Store/Preferences.swift`, `Store/Units.swift` |
 | One-tap saves and undo, Today's inputs and way back | `App/ScreenDataTaps.swift` |
 | Logging a sentence, recipes and the fridge's data | `App/ScreenDataMeals.swift`, `Food/SentenceLog.swift` |
 | The icon's long press | `Shortcuts/` (`QuickAction` its items, `QuickActionItems` iOS's side, `LaunchRequest` what it opens) |
@@ -118,9 +118,9 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Tabs, the running session full screen and above the tab bar, which page a tab tap shows | `Features/Root/` (`RootView`, `AppTab`, `LiveSession`, `SessionAccessory`, `TabPages`) |
 | A screen: its pure model and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Recovery, Strain, Sleep with `SleepTimeline`, `NightHeartPanel`, `OwedSleepPanel`, Food, Body, Trends with `ScoreMonth*`, `MonthReview*`, `YearReview*`; Train's switch `TrainView`, Workouts with `StrainWeeks`, its detail page and `RecentWorkouts`) |
 | Today's parts | `Features/Today/` (`TodaySentence`, `ScoreSummary`, `ScoreWeek`, `ScoreCharts`, `TodayNext`, `TodayPlan*`, `FoodHeadline`, `FuelLine`, `WeekLine`, `WeekView`, `WeekReview`, `StreaksModel`; `MorningWeightPanel`, `WeightStepper`; `WayBack`, `WayBackCard`; `BedtimeCard`; `MorningNote*`) |
-| Add-food sheets, the goal, copying a meal or day, barcode and label cameras, calories burned (`CaloriesBurnedPanel`, `BurnedModel`), protein by meal (`ProteinMeals*`), an amount and its picks, a meal to fill in | `Features/Food/` |
+| Food tab and its ring and week (`FoodView`, `FoodViewPanels`); add-food sheet, its lists and barcode (`FoodAddView`, `FoodAddLists`, `FoodAddBarcode`), the goal, copying a meal or day, barcode and label cameras, calories burned (`CaloriesBurnedPanel`, `BurnedModel`), protein by meal (`ProteinMeals*`), an amount and its picks, a meal to fill in | `Features/Food/` |
 | A typed meal's words, rows, one food's sheet; a recipe's words, editor, portions, pot; the fridge | `Features/Food/` (`MealSentenceModel`, `MealSentenceRows`, `MealItemView`; `RecipeModel`, `RecipeEditorView`, `RecipePortionView`, `RecipeSheet`, `FridgePanel`) |
-| Lift screens, wording (`LiftText`), rest alert, next set (`NextSetBlock`), bottom strip (`RestStrip`), rep range and muscles, muscle and strength lists | `Features/Lifts/` |
+| Lift screens; the session, its rows and taps (`LiftSessionView`, `LiftSessionRows`, `LiftSessionActions`), wording (`LiftText`), rest alert, next set (`NextSetBlock`), bottom strip (`RestStrip`), rep range and muscles, muscle and strength lists | `Features/Lifts/` |
 | Where weight is heading, in words | `Features/Body/BodyHeading.swift` |
 | Body sheets and pages: weigh-in and list, tape, goal, progress camera and capture, photo compare, thumbnails | `Features/Body/` (`WeighIn*`, `MeasurementsView`, `BodyGoalView`, `ProgressCameraView`, `Photo*`) |
 | Settings: wording, page, the export shared with the reminder; the CSV spreadsheet, zip and sheet | `Features/Settings/` (`Settings*`, `BackupExport`; `Spreadsheet*`), `App/ScreenDataSpreadsheet.swift` |
@@ -155,8 +155,9 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
   yesterday; a locked phone waits.
 - **Merged samples:** Health [condenses](https://developer.apple.com/documentation/healthkit/accessing-condensed-workout-samples)
   workouts a few months old; heart rate and distance read each entry.
-- **A day** is the calendar day; it reads from noon the day before. Its main sleep is the longest
-  session ending that day (asleep samples over 2 h apart split sessions), from Watch samples
+- **A day** is the calendar day; it reads from the clock's noon the day before. Its main sleep is the longest
+  session ending that day in the zone Health recorded it in, else the phone's, so a flight never
+  moves a night (asleep samples over 2 h apart split sessions), from Watch samples
   when the session has any, overlaps counted once; the rest are naps. Overnight values come only
   from inside the main sleep and stay empty without one.
 - **RMSSD:** beat intervals outside 0.3 to 2.0 s, after a Watch gap, or over 20% from the previous
@@ -216,7 +217,7 @@ Formulas and their sources, run pace included: [scores.md](scores.md).
   last time's amount to tap in; Same as last time fills all. One button logs, with Undo.
 - **USDA foods**: 321 generic foods per 100 g from FoodData Central's Foundation Foods (April 2026,
   CC0), bundled, so a search sends nothing; foods without energy are left out. Logging one, marked
-  USDA, copies it into My foods.
+  USDA, copies it into My foods. If the file is missing or unreadable, the search says so.
 - **Label scan**: VisionKit's live text, on the phone, reads energy, protein, carbs, fat and fibre per
   100 g, else per serving scaled by its printed weight, else per serving, into the new-food form to check.
 - **A meal as one sentence** ("2 eggs, 80 g oats, toast"): the search field, or Siri's Log food, reads it

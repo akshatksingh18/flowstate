@@ -282,4 +282,17 @@ final class TagsTests: XCTestCase {
         XCTAssertEqual(file.rows, [["2026-12-08", "Alcohol", "tapped", "2"], ["2026-12-08", "Travel", "tapped", ""],
                                    ["2026-12-08", "Late meal", "dropped", ""]])
     }
+
+    /// A night tagged at home is found, on the same morning, with the phone in Tokyo or Los Angeles.
+    func testATaggedNightIsFoundFromAnotherTimeZone() throws {
+        let container = try Persistence.makeContainer(inMemory: true)
+        try TagLog(context: container.mainContext, calendar: calendar).change(morning, now: bed) { $0.toggle(TagName.travel) }
+        for zone in ["Asia/Tokyo", "America/Los_Angeles"] {
+            var away = calendar
+            away.timeZone = try XCTUnwrap(TimeZone(identifier: zone))
+            let log = TagLog(context: container.mainContext, calendar: away)
+            XCTAssertEqual(try log.night(morning)?.tapped, [TagName.travel], zone)
+            XCTAssertEqual(Array(try log.nights(endingOn: morning, days: 1).keys), [morning], zone)
+        }
+    }
 }

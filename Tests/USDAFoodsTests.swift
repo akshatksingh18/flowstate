@@ -32,6 +32,15 @@ final class USDAFoodsTests: XCTestCase {
         XCTAssertEqual(oats.nutrients.energy ?? 0, 379, accuracy: 1)
     }
 
+    func testAMissingOrBrokenFileIsSaidNotHidden() {
+        XCTAssertNil(USDAFoods.problem)
+        let missing = USDAFoods.load(from: Bundle(for: NSString.self))
+        XCTAssertEqual(USDAFoods.problem(missing),
+                       "The offline USDA foods are missing from this install, so only your own foods are searched.")
+        let broken = Result<[USDAFood], Error> { try USDAFoods.decode(Data("[]".utf8)) }
+        XCTAssertTrue(USDAFoods.problem(broken)?.hasPrefix("The offline USDA foods couldn't be read") ?? false)
+    }
+
     func testSearchNeedsEveryWordAndLeavesOutMyFoods() throws {
         let foods = try USDAFoods.decode(sample)
         XCTAssertEqual(USDAFoods.search("chicken raw", in: foods).map(\.id), [2])
