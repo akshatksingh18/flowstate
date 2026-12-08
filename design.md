@@ -33,8 +33,8 @@ In order: the day control, a crash note (6B: once after a crash, until dismissed
 report to share), one sentence, the way back after a break, a yellow note when a
 [reminder](architecture.md#sync-and-storage) is due, Rest mode is on, Last week in review (the week's
 first 2 days), the morning's weight, a yellow note when 2 or more of last night's vitals sit outside
-your range (it opens Recovery), Last night's tags, the scores, Today's plan, what is next, Food, what is done, the week
-and the Watch's values.
+your range (it opens Recovery), Last night's tags, the scores, Felt, Today's plan, what is next, Food, what is
+done, the week and the Watch's values.
 
 - **The sentence** comes from fixed rules, never AI. It names the Recovery band and what is next;
   a low score names its largest negative input, a medium one only when that input took at least
@@ -67,10 +67,15 @@ and the Watch's values.
   in a streak nor break it, and Today says it is on.
 - **Last night** (tags, [mockups/tags.html](mockups/tags.html) 1A, 2B): above the scores until noon,
   only while nothing was tapped when Today opened (an earlier day shows That night, within 90 days).
-  "From what you logged" chips are dashed with their time (caffeine with its mg); a tap drops one
+  "From what you logged" chips are dashed with their time (caffeine with its mg, Low mood with its
+  feeling); a tap drops one
   for that night (struck through) or brings it back. Then Alcohol, Travel, Stress, your own and Add a
   tag (it joins the card and tags the night; a long press takes yours off). Alcohol adds a Drinks
   − / + row from 1. Each tap saves with Undo; the footer states the rules.
+- **Felt** (E4, [mockups/more.html](mockups/more.html) B): one row under the scores, only on a day with
+  a State of Mind logged in Health: the latest log's feeling in Apple's seven steps ("Pleasant"), when
+  it was logged and up to three of its words ("Logged 08:10 in Health · calm, content"; a day's mood
+  reads "Your day, logged 21:00"). Read only; nothing is inferred and no score uses it.
 - **Your usual** under a Watch value is the usual range below.
 
 ## One tap

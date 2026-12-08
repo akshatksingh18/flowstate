@@ -391,7 +391,7 @@ enum DemoData {
             heartRateSampleCount: waking.count, meanHeartRate: nil, maxHeartRate: hasWorkout ? 162 + 6 * wave : nil,
             wakingHeartRate: waking, workouts: hasWorkout ? [workout] : [],
             daylightMinutes: ((38 + 18 * slow + 9 * wave) * min(1, fraction)).rounded(),
-            breathingDisturbances: ((3.8 + 0.9 * wave + 0.4 * slow) * 10).rounded() / 10
+            breathingDisturbances: ((3.8 + 0.9 * wave + 0.4 * slow) * 10).rounded() / 10, moods: moods(day, back: back, now: now, calendar: calendar)
         )
     }
 

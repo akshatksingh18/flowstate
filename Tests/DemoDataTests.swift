@@ -90,6 +90,8 @@ final class DemoDataTests: XCTestCase {
         let todays = try XCTUnwrap(days.first)
         XCTAssertEqual(todays.day, today)
         XCTAssertTrue(todays.wakingHeartRate.allSatisfy { $0.minute < 15 * 60 })
+        XCTAssertEqual(todays.moods?.map(\.feeling), [.pleasant], "this morning's moment; tonight's mood not yet")
+        XCTAssertEqual(days.filter { $0.moods?.contains(where: \.isLow) == true }.count, DemoData.days / 5, "Low mood has nights to compare")
         let workouts = days.flatMap(\.workouts)
         XCTAssertTrue(workouts.contains(where: \.isRun))
         XCTAssertTrue(workouts.contains { !$0.isRun })

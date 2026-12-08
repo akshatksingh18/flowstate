@@ -58,6 +58,8 @@ Developer membership; the question is which free signer enables it on the App ID
 - [ ] On the phone: the check-in's Use and Undo, a swap mid-session and its Undo, a note, and the waist
   line with Health's height.
 - [ ] On the phone: dictating a meal, and Siri's Log food with a known and an unknown food.
+- [ ] On the phone: allow State of Mind from Today's note, log a mood in Health, then Felt shows it;
+  an unpleasant day's mood shows Low mood on the next morning's card.
 - [ ] On the phone: the Last night card on real mornings (taps, drinks, Undo, a tag of your own, a
   dropped late meal), and Siri's "Tag last night Alcohol" with its drinks and a tag of your own. With the Watch:
   the Tags page once 5 tagged nights exist, checked against Recovery, and its companions on real nights.

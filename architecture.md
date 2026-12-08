@@ -30,6 +30,7 @@ How FlowState is built and why. Accepted decisions are marked; open ones live in
 | Daily inputs (a digest per day of the values the scores use) | FlowState | Computed, versioned, recomputable from Health |
 | Recovery, Strain, Sleep scores and calories burned | FlowState | Computed on the fly from the stored digests ([Scores](#scores)) |
 | Date of birth, biological sex, height | Apple Health | Read only, for Strain, Sleep need, BMR, waist to height |
+| State of Mind (moods you log) | Apple Health | Read into the daily digest for Felt and Low mood; never written |
 
 - **Scores are our own** (accepted). Apple's Readiness (Series 12 and Ultra 4,
   [Tom's Guide](https://www.tomsguide.com/wellness/smartwatches/apple-watch-series-12),
@@ -63,14 +64,14 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | To change | Go to (`FlowState/`) |
 |---|---|
 | Launch, the one container (built before any scene), foreground refresh; the Face ID lock and cover | `App/` (`FlowStateApp`, `AppLock`), `Features/Root/LockCover.swift` |
-| Debug-only demo launch for CI screenshots (no HealthKit) | `App/DemoData.swift`, `DemoTags.swift`, `DemoProblems.swift`, `Features/Root/DemoPage.swift` |
+| Debug-only demo launch for CI screenshots (no HealthKit) | `App/DemoData.swift`, `DemoTags.swift`, `DemoProblems.swift`, `DemoMoods.swift`, `Features/Root/DemoPage.swift` |
 | Which Health types are read, written or observed | `Health/HealthCatalog.swift` |
 | One day's raw Health values | `Health/HealthReader.swift` |
 | Observers, anchors, which days recompute | `Health/HealthSync.swift`, `SyncState.swift`, `HealthChanges.swift`, `Scores/AffectedDays.swift` |
 | Samples as plain values, Apple's merged samples | `Health/HealthSamples.swift` |
 | What an owned value writes to Health, tombstones | `Health/HealthWritable.swift` |
 | How and when writes reach Health | `Health/HealthWriteBack.swift` |
-| Sleep nights, RMSSD, waking heart-rate minutes, the daily digest | `Scores/SleepNights.swift`, `HeartRateVariability.swift`, `HeartRateMinutes.swift`, `DailyInputs.swift` |
+| Sleep nights, RMSSD, waking heart-rate minutes, the daily digest, logged moods | `Scores/SleepNights.swift`, `HeartRateVariability.swift`, `HeartRateMinutes.swift`, `DailyInputs.swift`, `MoodLog.swift` |
 | Baselines, the score history, age/sex/height | `Scores/Baseline.swift`, `Statistics.swift`, `ScoreHistory.swift`, `ScoreOutcome.swift`, `Profile.swift` |
 | Recovery, Strain, Sleep; sleep regularity, vitals, tonight's bedtime, the night's heart rate | `Scores/` (`Recovery`, `Strain`, `SleepScore`, `SleepRegularity`, `Vitals`, `BedtimePlan`, `NightHeart`) |
 | Calories burned (Energy v2), learned calories | `Scores/Energy.swift`, `LearnedMaintenance.swift`, `Lifts/LiftEnergy.swift`, `Workouts/Treadmill.swift`, `App/ScreenDataEnergy.swift` (digestion: `Food/Nutrients`) |
@@ -119,7 +120,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | The day control and its month; the usual range and the charts that show it | `Features/Design/` (`DayControl`, `MonthGrid`; `UsualRange`, `UsualChart`, `WeekChart`) |
 | Tabs, the running session full screen and above the tab bar, which page a tab tap shows | `Features/Root/` (`RootView`, `AppTab`, `LiveSession`, `SessionAccessory`, `TabPages`) |
 | A screen: its pure model and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Recovery, Strain, Sleep with `SleepTimeline`, `NightHeartPanel`, `OwedSleepPanel`, Food, Body, Trends with `ScoreMonth*`, `MonthReview*`, `YearReview*`; Train's switch `TrainView`, Workouts with `StrainWeeks`, its detail page and `RecentWorkouts`) |
-| Today's parts | `Features/Today/` (`TodaySentence`, `ScoreSummary`, `ScoreWeek`, `ScoreCharts`, `TodayNext`, `TodayPlan*`, `FoodHeadline`, `FuelLine`, `WeekLine`, `WeekView`, `WeekReview`, `StreaksModel`; `MorningWeightPanel`, `WeightStepper`; `WayBack`, `WayBackCard`; `BedtimeCard`; `MorningNote*`) |
+| Today's parts | `Features/Today/` (`TodaySentence`, `ScoreSummary`, `ScoreWeek`, `ScoreCharts`, `TodayNext`, `TodayPlan*`, `FoodHeadline`, `FuelLine`, `WeekLine`, `WeekView`, `WeekReview`, `StreaksModel`; `MorningWeightPanel`, `WeightStepper`; `WayBack`, `WayBackCard`; `BedtimeCard`; `MorningNote*`; `FeltLine`) |
 | Add-food sheets, the goal, copying a meal or day, barcode and label cameras, calories burned (`CaloriesBurnedPanel`, `BurnedModel`), protein by meal (`ProteinMeals*`), an amount and its picks, a meal to fill in | `Features/Food/` |
 | A typed meal's words, rows, one food's sheet; a recipe's words, editor, portions, pot; the fridge | `Features/Food/` (`MealSentenceModel`, `MealSentenceRows`, `MealItemView`; `RecipeModel`, `RecipeEditorView`, `RecipePortionView`, `RecipeSheet`, `FridgePanel`) |
 | Lift screens, wording (`LiftText`), rest alert, next set (`NextSetBlock`), bottom strip (`RestStrip`), rep range and muscles, muscle and strength lists | `Features/Lifts/` |

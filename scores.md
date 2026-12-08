@@ -258,6 +258,9 @@ when the night's sleep began, never from body data, so a night counts whether or
   4 million nights ([10.1038/s41467-025-58271-x](https://doi.org/10.1038/s41467-025-58271-x)).
 - Ill: Rest mode on the day before or the day. A food tag counts, tagged or not, only on nights with
   food logged the day before; a dropped tag leaves that night.
+- Low mood: the day before's State of Mind from Health (its daily mood, else its latest moment) was
+  slightly unpleasant or worse in Apple's seven steps (FlowState's own line). It counts only on nights
+  whose day before has a log; nothing is inferred.
 - Tapped: Alcohol with drinks (~2 drinks cut REM, [10.1016/j.smrv.2024.102030](https://doi.org/10.1016/j.smrv.2024.102030);
   the dose-related link to lower HRV and higher night heart rate is the best evidenced,
   [Nutrients 17:1470](https://www.mdpi.com/2072-6643/17/9/1470)), Travel, Stress and your own.
