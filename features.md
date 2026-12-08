@@ -1,7 +1,7 @@
 # Features
 
-Accepted scope for the first daily-use build; what is built so far is the status in
-[CLAUDE.md](CLAUDE.md).
+Accepted scope for the first daily-use build. All of it is built; its phone and Watch checks are in
+[todo.md](todo.md).
 
 ## At launch
 
@@ -72,27 +72,27 @@ screen.
   ([design.md](design.md#today), [design.md](design.md#settings)).
 - **Lifts:** drop sets, supersets and shorter rest for small lifts; **Food:** a meal to fill in, offline
   USDA foods and a nutrition label scan ([architecture.md](architecture.md#food)).
-- **Ease of use (0.27):** a running session full screen, a 20, 30 or 40 min short session, reminders
+- **Ease of use:** a running session full screen, a 20, 30 or 40 min short session, reminders
   that log a usual meal or a typed weight from the notification, last week in review, rest mode that
   pauses streaks, treadmill sessions among Workouts, and a Fitness page with cardio fitness and
   heart-rate recovery trends ([design.md](design.md#look), [design.md](design.md#workouts)).
-- **From the Watch's data (0.29):** sleep regularity and the day's daylight on Sleep, last night's vitals
+- **From the Watch's data:** sleep regularity and the day's daylight on Sleep, last night's vitals
   against your range on Recovery (a note on Today when 2 or more are out), the week's exercise minutes and
   strength days against WHO's advice and the next run's limit on Train, and a note after a run that jumps
   past your recent longest ([scores.md](scores.md), [design.md](design.md#sleep-and-recovery-pages)).
-- **Polish (0.30):** touch-to-read charts, counting numbers, a run page with a pace-coloured route, Over
+- **Polish:** touch-to-read charts, counting numbers, a run page with a pace-coloured route, Over
   the run, cadence and Apple's effort beside Strain, breathing disturbances on Sleep, walking heart rate
   on Fitness, Strain's headline against your usual day ([design.md](design.md#charts)).
-- **Next round (0.31):** tonight's bedtime with a reminder, heart rate overnight, a lift session's heart,
+- **Watch detail:** tonight's bedtime with a reminder, heart rate overnight, a lift session's heart,
   a workout's zone-coloured heart rate and recovery, cardio fitness for your age, a month of scores on
   Trends ([design.md](design.md#workouts), [scores.md](scores.md)).
-- **0.32:** where owed sleep comes from, a morning note only when last night was off, and sharing a
+- **Sleep and sharing:** where owed sleep comes from, a morning note only when last night was off, and sharing a
   run or lift session as an image ([design.md](design.md#sleep-and-recovery-pages)).
-- **0.33:** a month in review from Trends, easy and hard running over 4 weeks, protein by meal
+- **Reviews and running:** a month in review from Trends, easy and hard running over 4 weeks, protein by meal
   ([design.md](design.md#workouts), [scores.md](scores.md)).
-- **0.34:** Today's plan from Recovery, a year in review, this week's load on Workouts, the Food ring
+- **Planning:** Today's plan from Recovery, a year in review, this week's load on Workouts, the Food ring
   and Strain caption reworded ([design.md](design.md#today), [scores.md](scores.md)).
-- **0.35:** caffeine on foods, written to Apple Health, and the day's last caffeine against bedtime on
+- **Caffeine:** caffeine on foods, written to Apple Health, and the day's last caffeine against bedtime on
   Today's evening card ([design.md](design.md#food), [scores.md](scores.md)).
 
 ## Not at launch

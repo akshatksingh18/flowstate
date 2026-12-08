@@ -48,12 +48,12 @@ gets no HealthKit.
   push notifications or iCloud.
 - Candidate IPAs go to `../final-ipas/flowstate/testing/` (its README owns promotion). Installed
   with Impactor on Nov 30, 2026 (profile expires Dec 7, 2026): 0.13.0 build 16 from
-  `7ac7bb9`, run `46430730685`, SHA-256
+  `7ac7bb9`, SHA-256
   `0a4aa4933bf68facfb32425006befb1e8f6f971146fce4338b52a6154a5b7a82`. Installing the
   same IPA over itself kept the data (Akshat, Nov 30): Impactor v2.7.3 signs as the source ID plus
   the team ID and sends an upgrade. Build 1's First launch did not reach build 16; cause unknown.
-  Next candidate, downloaded Dec 3, 2026, not installed: 0.27.0 build 39 from `5198484`, run
-  `47154757985`, SHA-256 `79df3f59da85ec8cdf492e97d4a80cd36c7ee088f6f1e0677fe493edec5705e8`.
+  Next candidate, downloaded Dec 3, 2026, not installed: 0.27.0 build 39 from `5198484`,
+  SHA-256 `79df3f59da85ec8cdf492e97d4a80cd36c7ee088f6f1e0677fe493edec5705e8`.
 
 ## Probe test
 

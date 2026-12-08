@@ -1,29 +1,13 @@
 # FlowState open work
 
-Phases run in order; each ends at a gate Akshat confirms.
+Phases run in order; each ends at a gate Akshat confirms. Open work only: a finished item is
+deleted (Git keeps it) once its result is in its owning doc.
 
 ## 1. HealthKit sideload probe (gate open, waits on the Watch)
 
 The make-or-break check. Apple's supported-capabilities table lists HealthKit for the free Apple
 Developer membership; the question is which free signer enables it on the App ID.
 
-- [x] A minimal SwiftUI app: request read access (heart rate, HRV, resting HR, sleep, steps,
-  body weight, workouts) and write access (dietary energy, body mass), show the latest value of
-  each, write, read back and delete a test weight, and register heart-rate background delivery.
-  Its Signing section shows whether the installed profile grants HealthKit.
-- [x] macOS workflow: generate the project, run unit tests, build, ad-hoc sign with the HealthKit
-  entitlements, check bundle and IPA, upload the artifact. First green run: `46210445699`.
-- [x] Sideloadly route: **failed.** It installed into the free third slot, but its profile holds
-  only `get-task-allow`; every Health call fails with the missing-HealthKit-entitlement error.
-- [x] Impactor route signs it with HealthKit: the profile grants HealthKit and background
-  delivery, the permission sheet appears, both write types are allowed, body weight and steps
-  read, and heart-rate background delivery registers ([setup.md](setup.md#probe-test)).
-- [x] Build 16 on the phone (Nov 30, 2026): profile grants HealthKit and background delivery, all
-  seven write types are allowed, delivery registers for 14 types, a sync runs, the test weight
-  writes, reads back and deletes, steps, distance, body weight and the profile read, and write-back
-  reports removing one value it had written.
-- [x] The app keeps its data through an Impactor re-install of the same IPA: First launch and a
-  logged food both stayed (Akshat, Nov 30, 2026; [setup.md](setup.md#signing-and-install)).
 - [ ] Rest of the gate: Watch heart rate, HRV, resting HR, sleep and workouts read (all showed
   No data on first run); background wakes rise (0 so far).
 - [ ] With the Watch: the first 35-day sync (a few hundred thousand samples) finishes, shows today
@@ -33,128 +17,19 @@ Developer membership; the question is which free signer enables it on the App ID
 - [ ] If the gate still fails: the paid Apple Developer Program (one-year profiles), bought by
   Akshat.
 
-## 2. Foundations (current, alongside the phase 1 gate)
+## 2. Foundations (alongside the phase 1 gate)
 
-- [x] Decisions that block code: SwiftData, XcodeGen in CI, iOS 26 with computed RMSSD
-  ([architecture.md](architecture.md)).
-- [x] 0.2.0 (build 2): source layout, Health sync with background delivery, per-day daily inputs
-  (sleep nights, overnight RMSSD and vitals, activity) in a versioned SwiftData store, the probe
-  screen showing sync state and stored days, 51 unit tests green in CI (commit `29b7925`, run
-  `46214371992`, artifact `flowstate-ipa-3`).
-- [x] 0.3.0 (build 3): owned-data engines without UI: the record store (schema v2), food diary
-  with saved meals and goals, Open Food Facts lookup, lift log and progress, body weight,
-  measurements, photos and goal phases, Health write-back for food and weight, backup format 2
-  (commit `dcd6b62`, run `46216532080`, 86 tests green, artifact `flowstate-ipa-4`).
-- [x] Encrypted export/restore engine, tested; Settings exports to and restores from Files
-  (0.10.0).
-- [x] Build 16 installed with Impactor and the new Health types allowed.
 - [ ] With the Watch: real nights fill the daily inputs; sleep totals match Apple's Health app
   and overnight RMSSD is plausible next to Apple's SDNN.
-- [x] Simulator screenshots in CI: every tab and Train's Lifts page in demo mode
-  ([setup.md](setup.md#toolchain)) (commit `0011891`, run `46332128582`, artifact `flowstate-screenshots-23`).
 
-## 3. Design
+## 3. Features: checks on the phone and with the Watch
 
-- [x] Full-page mockups drafted in [mockups/phase3.html](mockups/phase3.html): every page with
-  synthetic data beside the probe; thirteen looks (presets) over switchable style, palette, Today
-  layout, score visual, glow, background, type and tab bar, plus idea cards outside the scope.
-  Default: the "Accepted" look; Jewel night, Jewel black, Forest night and Earth day (WHOOP
-  light) sit beside it for comparison.
-- [x] Design accepted: the "Accepted" look in the mockups (the default), recorded in
-  [design.md](design.md#look); seven idea cards and the weekly calorie bank
-  joined the scope ([features.md](features.md#added-from-the-mockups)).
-- [x] Settings page mocked (week start, calorie bank spread, goals, sleep target, units, Health
-  writes, barcode lookup, backup, signing, diagnostics) and accepted.
-- [x] Look changed to Claude cards on cocoa ([design.md](design.md#look), [mockups/today.html](mockups/today.html)).
-
-## 4. Features, in order
-
-The food, lift and body engines exist (0.3.0); each feature adds its designed screens, with its
-accepted mockup ideas.
-
-- [x] Recovery, Strain, Sleep and maintenance formulas accepted, source-checked and coded with
-  tests in 0.4.0 ([scores.md](scores.md)); the probe shows them per day
-  (commit `6a51d9f`, run `46265967795`, 118 tests green, artifact `flowstate-ipa-5`).
 - [ ] With the Watch: the scores' waiting states clear on schedule (14 nights, 7 quiet days)
   and the 10 min heart-rate cover holds on Akshat's Watch.
-- [x] Today, Recovery, Strain, Sleep screens in 0.5.0, in the accepted look: the dock with
-  placeholder Train, Food, Body and Trends tabs, the probe as Today's diagnostics sheet, and the
-  week's first day (Monday by default) and sleep target read from stored preferences (commit
-  `ae01d22`, run `46277846218`, 131 tests green, artifact `flowstate-ipa-14`).
 - [ ] With the Watch: the four screens read right on the phone (rings, charts, waiting states).
-- [x] Today's streaks, records and milestones in 0.11.0 ([design.md](design.md#look))
-  (commit `c43ded2`, run `46346254700`, 230 tests green, artifact `flowstate-ipa-25`).
-  The `today-end.png` shot shows both panels.
-- [x] Page ends clear of the dock in 0.11.1 (`dockPage` on every tab and the pages pushed from them;
-  `today-end.png` and `lifts-end.png` checked) (commit `583640e`, run `46356491719`, 230 tests green,
-  artifact `flowstate-ipa-30`).
-- [x] Today's calorie line in 0.12.0, with demo shots of every page (commit `44be37a`, run
-  `46405499925`, 234 tests green, artifact `flowstate-ipa-31`).
-- [x] Sleep's stage timeline in 0.12.1, with the layout faults those shots showed fixed (commit
-  `e0adc7e`, run `46409543101`, 238 tests green, artifact `flowstate-ipa-32`).
-- [x] Room for the last date on charts in 0.12.2, and a demo page push that retries (commit
-  `9e8fde4`, run `46416142556`, 238 tests green, artifact `flowstate-ipa-34`, all 26 shots right).
-- [x] Distance (km or mi) and energy (kcal or kJ) units in 0.13.0, and demo page pushes that survive
-  a slow simulator (commit `7ac7bb9`, run `46430730685`, 246 tests green, artifact
-  `flowstate-ipa-36`, all 33 shots right).
-- [x] Friendlier pages in 0.14.0 (build 18): food logged into each meal, plain wording and empty
-  pages, lift session fixes, vibrations (commit `d1b4323`, run `46527539542`, 253 tests green,
-  artifact `flowstate-ipa-38`, all 42 shots reviewed).
-- [x] 0.14.0 (builds 19 to 21): Connect Apple Health on Today, simpler waiting words, every tab tap
-  opens that tab's main page, plainer Trends, zone and Strain words, a Workouts/Lifts switch that
-  text no longer runs under (commit `d8887b8`, run `46537733224`, 257 tests green, artifact
-  `flowstate-ipa-41`, shots reviewed). Tab taps are unit-tested; on the phone they wait on its install.
-- [x] 0.15.0 (builds 22 to 24): VoiceOver names for number fields and charts; add-food list that
-  stays open with usual foods first, copying an earlier meal, the lift session's number bar, plates,
-  rest strip and history (commit `47060a4`, run `46566779217`, 274 tests green, artifact
-  `flowstate-ipa-43`, shots reviewed).
 - [ ] On the phone: a lift session logged with the number bar, and a meal copied.
-- [x] 0.16.0 (build 25): Today in one sentence, next, done and any earlier day; one day control;
-  charts with the usual range; Trends groups and a year; colour roles; Apple's tab bar with the
-  running session ([design.md](design.md)) (commit `34d95a6`, run `46570572810`, 303 tests green, artifact
-  `flowstate-ipa-45`, shots reviewed).
-- [x] 0.17.0 (build 26): Workouts by week with the last seven days, numbered zones, Body's heading,
-  goal weight and folded measurements, How this works ([design.md](design.md#workouts)) (commit
-  `3fe6574`, run `46603315874`, 311 tests green, artifact `flowstate-ipa-46`, shots reviewed).
-- [x] 0.18.1 (build 28): text follows the phone's text size, rows stack at large sizes
-  ([design.md](design.md)) (run `46613502586`, 313 tests green, artifact `flowstate-ipa-48`, shots
-  reviewed at the normal and a large size).
-- [x] 0.19.1 (build 31): reminders, reps left with warm-ups and rep ranges, sets per muscle and
-  strength, learned calories, the cut check ([scores.md](scores.md), [lifts](architecture.md#lifts))
-  (commit `5a18158`, run `46645648517`, 347 tests green, artifact `flowstate-ipa-51`, shots reviewed
-  at the normal and a large size).
-- [x] 0.20.0–0.27.0 (builds 32–39): one-tap logging and Siri, sentence meals and recipes, the goal
-  check-in and swaps, a way back and the Face ID lock, drop sets and USDA foods, Energy v2, smart-scale
-  weights, the session full screen and Fitness ([features.md](features.md)); each run green (368 to 497
-  tests), shots reviewed at both text sizes.
-- [x] 0.28.x (builds 40 to 43): the cocoa look, Today's score weeks, SF Pro numbers; run 84, 506
-  tests, `flowstate-ipa-84`, shots reviewed.
-- [x] 0.29.0 (build 45): sleep regularity and daylight on Sleep, vitals on Recovery and Today, the
-  week's exercise minutes and the next run's limit on Train, a run-jump note ([scores.md](scores.md));
-  run 86, 521 tests, `flowstate-ipa-86`, shots reviewed.
-- [x] 0.29.1 (build 46): How this works for the Watch parts, a faster Strain rebuild (Today 796 to
-  305 ms), one-decimal wrist temperature, CI time limits on screenshots; run 87, 525 tests,
-  `flowstate-ipa-87`, shots reviewed.
-- [x] 0.30.0 (build 47): touch-to-read charts, counting numbers, the run page (paced route, Over the
-  run, cadence, effort), breathing disturbances, walking heart rate, Strain against your usual day
-  ([design.md](design.md#charts)); run 88, 540 tests, shots reviewed.
-- [x] 0.31.0 (build 48): tonight's bedtime, heart rate overnight, a lift session's heart, zone-coloured
-  heart rate and recovery, cardio fitness for your age, a month of scores ([design.md](design.md)); run
-  92, 546 tests, `flowstate-ipa-92`, shots reviewed.
-- [x] 0.32.0 (build 49): where owed sleep comes from, a morning note when last night was off, a workout
-  shared as an image ([design.md](design.md)); run 93, 555 tests, shots reviewed.
-- [x] 0.33.0 (build 50): a month in review, easy and hard running, protein by meal, a lift share's whole
-  bar weight ([design.md](design.md)); run 94: 560 tests pass, shots reviewed.
-- [x] 0.34.0 (build 51, with 0.33.1's fixes, which never built): list rows in buttons get the row
-  insets, a share card's set keeps one line, the empty Strain card says what it needs; Today's plan, a
-  year in review, this week's load, the Food ring and Strain caption reworded (F1, F2, F4–F6 in
-  [research/enhancements.md](research/enhancements.md#end-to-end-review-after-033-dec-2026)); run 98:
-  567 tests pass, shots reviewed.
-- [x] 0.35.0 (build 52): caffeine on foods (mg), written to Apple Health, and the last caffeine against
-  bedtime on Today's evening card (F3A); run 98 passed, shots reviewed. On the phone: allow Caffeine in
+- [ ] On the phone: each tab tap opens that tab's main page (unit-tested only); allow Caffeine in
   Health's prompt.
-- [ ] 0.35.1 (build 53): a demo shot scrolled to Today's plan; "mg" stays beside its number. CI and
-  shots to review.
 - [ ] On the phone: last month's review against Health and the lift log; easy and hard after real runs; Today's plan on a low morning.
 - [ ] On the phone: the morning note on an off night (and none on an ordinary one); a run and a lift
   session shared to Photos.
@@ -191,7 +66,7 @@ accepted mockup ideas.
 - [ ] On the phone: export a backup to Files and restore it into the app; the Health switches
   stop and resume writes.
 
-## 5. Daily use
+## 4. Daily use
 
 - [ ] Phone checks per feature, the seven-day refresh, restore from export, then WHOOP's slot is
   formally retired (its IPA stays cached).

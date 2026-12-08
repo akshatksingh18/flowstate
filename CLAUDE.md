@@ -5,29 +5,8 @@ Apple Health (HealthKit). The app adds what Apple's own apps don't have: a food 
 body tracking and Progress, plus its own Recovery, Strain and Sleep scores computed from the Watch
 data. No backend, account, telemetry or LLM calls.
 
-**Status:** Phase 4 features. 0.2.0–0.4.0 (builds 2–4) added Health sync, per-day
-inputs, the backup, food, lift, body and write-back engines, and the score formulas; 0.5.0 (build 5) the first screens in the accepted design
-(Today, Recovery, Strain, Sleep, dock); 0.6.0 (build 6) Workouts on the Train tab; 0.7.0 (build 7)
-the Food page and weekly calorie bank; 0.8.0 (build 8) the add-food flows and the lift log;
-0.9.0 (build 9) Body and Progress, and Trends; 0.10.0 (build 10) Settings, opened
-from Today's gear, with backup export; 0.11.0 (build 11) Today's streaks,
-records and milestones; 0.11.1–0.12.2 (builds 12–15) layout, sleep stages; 0.13.x–0.14.0 (builds 16–18) units,
-food in each meal; builds 19–23 sync fixes; 0.15.0 (build 24) one-tap food, copied meals, the lift
-number bar, plates, rest strip; 0.16.0 (build 25) Today in one sentence, any day
-open, usual-range charts, Apple's tab bar; 0.17.0 (build 26) Workouts by
-week, numbered zones, where weight is heading, and How this works on each page; 0.18.x (builds 27, 28) text size; 0.19.x (builds 29–31) backup and install reminders, reps left, warm-ups and rep ranges, sets per
-muscle and strength, learned calories and a cut check; 0.20.0 (build 32) one-tap meals, weight and
-sets, automatic backup, Siri; 0.21.0 (build 33) one-sentence meals,
-recipes, the fridge; 0.22.0 (build 34) a goal check-in, swaps, exercise notes,
-waist to height; 0.23.0 (build 35) a way back, Face ID
-lock, CSV export; 0.24.0 (build 36) drop sets, supersets,
-meals to fill in, USDA foods and a label scan; 0.25.0 (build 37) Energy v2, treadmill
-and lift calories; 0.26.0 (build 38) weights from a smart scale;
-0.27.0 (build 39) a session full screen, short sessions, reminders that log, a week review,
-rest mode, Fitness; 0.28–0.32 (builds 40–49) the cocoa look, Watch-data panels, touch-read charts, the run page, bedtime, night
-and lift heart, a score month, owed nights, a morning note, share images; 0.33.0 (build 50) a month in
-review, easy and hard running, protein by meal; 0.34.0 (build 51) Today's plan, a year in review, the week's load; 0.35.x (builds 52–53) caffeine. Build 16 is installed
-(Impactor, HealthKit). The phase 1 gate waits on the Watch (todo.md).
+**Status:** Phase 4 features: everything in features.md is built and passes CI; build 16 is installed
+(Impactor, HealthKit). The phase 1 gate waits on the Watch, phone checks on a newer install (todo.md).
 
 ## Files
 
