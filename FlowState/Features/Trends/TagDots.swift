@@ -37,6 +37,7 @@ struct TagDots: View {
             }
         }
         .chartYScale(domain: [TagDots.otherRow, name])
+        .chartXScale(domain: .automatic(includesZero: false))
         .chartXAxisLabel("HRV, ms")
         .frame(height: 110)
         .accessibilityElement(children: .ignore)
