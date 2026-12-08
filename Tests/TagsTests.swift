@@ -45,7 +45,9 @@ final class TagsTests: XCTestCase {
     }
 
     func testTheLogKeepsOneRecordANightAndRemovesAnEmptyOne() throws {
-        let log = TagLog(context: try Persistence.makeContainer(inMemory: true).mainContext, calendar: calendar)
+        // The container is kept for the whole test: its context stops working once it is freed.
+        let container = try Persistence.makeContainer(inMemory: true)
+        let log = TagLog(context: container.mainContext, calendar: calendar)
         let before = try log.change(morning, now: bed) { $0.toggle(TagName.stress) }
         XCTAssertNil(before)
         let second = try log.change(morning, now: bed) { $0.toggle(TagName.travel) }
