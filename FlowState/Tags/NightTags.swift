@@ -40,6 +40,21 @@ struct NightTags: StoredValue {
         }
     }
 
+    /// What `turnOn` changed.
+    enum Change: Equatable {
+        case tagged, drinks, already
+    }
+
+    /// Turns `name` on, never off, with Alcohol's drinks when given (Siri's way to tag).
+    mutating func turnOn(_ name: String, drinks count: Int? = nil) -> Change {
+        let had = tapped.contains(name)
+        let before = drinks
+        if !had { toggle(name) }
+        if name == TagName.alcohol, let count { setDrinks(count) }
+        if !had { return .tagged }
+        return drinks == before ? .already : .drinks
+    }
+
     /// Drops an automatic tag for this night, or brings it back.
     mutating func toggleDropped(_ name: String) {
         if let index = dropped.firstIndex(of: name) { dropped.remove(at: index) } else { dropped.append(name) }
@@ -67,6 +82,11 @@ enum TagName {
     static let automatic = [lateCaffeine, lateMeal, lateWorkout, ill]
     /// Tags from the food diary, which say nothing about a night without food logged.
     static let fromFood: Set<String> = [lateCaffeine, lateMeal]
+
+    /// The tags one can tap: the offered ones, then your own.
+    static func tappable(own: [String]) -> [String] {
+        offered + own.filter { !offered.contains($0) }
+    }
 
     /// The Tags page's row for the nights without a tag.
     static let reserved = "Other nights"

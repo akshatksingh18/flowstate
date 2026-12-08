@@ -52,4 +52,12 @@ final class ShortcutTests: XCTestCase {
                        "You're recovered. Pull day is next.")
         XCTAssertEqual(ShortcutWords.today(TodaySentence(title: "Good morning.", detail: nil)), "Good morning.")
     }
+
+    func testTaggingLastNightSaysWhatChanged() {
+        XCTAssertEqual(ShortcutWords.tagged(TagName.alcohol, drinks: 2, .tagged), "Alcohol, 2 drinks, tagged for last night.")
+        XCTAssertEqual(ShortcutWords.tagged(TagName.alcohol, drinks: 1, .drinks), "Alcohol is now 1 drink for last night.")
+        XCTAssertEqual(ShortcutWords.tagged(TagName.travel, drinks: nil, .tagged), "Travel tagged for last night.")
+        XCTAssertEqual(ShortcutWords.tagged(TagName.travel, drinks: nil, .already), "Travel was already tagged for last night.")
+        XCTAssertEqual(ShortcutWords.all.last?.title, "Tag last night")
+    }
 }
