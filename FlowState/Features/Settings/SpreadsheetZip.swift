@@ -5,7 +5,7 @@ import Foundation
 enum SpreadsheetZip {
     static var folder: URL { FileManager.default.temporaryDirectory.appendingPathComponent("Spreadsheet", isDirectory: true) }
 
-    /// "<name>.zip" holding a folder of the four CSV files.
+    /// "<name>.zip" holding a folder of the five CSV files.
     static func make(_ sheet: Spreadsheet, named name: String) throws -> URL {
         let manager = FileManager.default
         clear()

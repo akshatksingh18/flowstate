@@ -1,0 +1,83 @@
+import Foundation
+
+/// The tags tapped for one night, kept on the morning it ended (the day its Recovery belongs to).
+/// Automatic tags are worked out from the logs each time; one dropped for this night is kept in
+/// `dropped`. FlowState's own data: in the backup and the spreadsheet, never written to Health.
+struct NightTags: StoredValue {
+    static let kind = "nightTags"
+
+    let id: UUID
+    let day: Day
+    /// Tag names tapped for this night, in the order tapped.
+    var tapped: [String]
+    /// Drinks that night, when Alcohol is tapped.
+    var drinks: Int?
+    /// Automatic tags dropped for this night.
+    var dropped: [String]
+    var updatedAt: Date
+
+    var date: Date { day.start() }
+
+    init(id: UUID = UUID(), day: Day, tapped: [String] = [], drinks: Int? = nil, dropped: [String] = [], updatedAt: Date) {
+        self.id = id
+        self.day = day
+        self.tapped = tapped
+        self.drinks = drinks
+        self.dropped = dropped
+        self.updatedAt = updatedAt
+    }
+
+    var isEmpty: Bool { tapped.isEmpty && dropped.isEmpty }
+
+    /// Taps `name` on, or off when it is on; Alcohol starts at one drink and loses its count when off.
+    mutating func toggle(_ name: String) {
+        if let index = tapped.firstIndex(of: name) {
+            tapped.remove(at: index)
+            if name == TagName.alcohol { drinks = nil }
+        } else {
+            tapped.append(name)
+            if name == TagName.alcohol { drinks = drinks ?? 1 }
+        }
+    }
+
+    /// Drops an automatic tag for this night, or brings it back.
+    mutating func toggleDropped(_ name: String) {
+        if let index = dropped.firstIndex(of: name) { dropped.remove(at: index) } else { dropped.append(name) }
+    }
+
+    /// Drinks between 1 and `TagName.maximumDrinks`.
+    mutating func setDrinks(_ count: Int) {
+        drinks = min(max(count, 1), TagName.maximumDrinks)
+    }
+}
+
+/// The tags FlowState names, and the rules for one you type.
+enum TagName {
+    static let alcohol = "Alcohol"
+    static let travel = "Travel"
+    static let stress = "Stress"
+    static let lateCaffeine = "Late caffeine"
+    static let lateMeal = "Late meal"
+    static let lateWorkout = "Late workout"
+    static let ill = "Ill"
+
+    /// Offered on the card to tap, before your own.
+    static let offered = [alcohol, travel, stress]
+    /// Worked out from the logs, never tapped.
+    static let automatic = [lateCaffeine, lateMeal, lateWorkout, ill]
+    /// Tags from the food diary, which say nothing about a night without food logged.
+    static let fromFood: Set<String> = [lateCaffeine, lateMeal]
+
+    /// The Tags page's row for the nights without a tag.
+    static let reserved = "Other nights"
+    static let maximumLength = 24
+    static let maximumDrinks = 20
+
+    /// A typed tag, trimmed; nil when empty, too long, or one that already exists in any case.
+    static func cleaned(_ text: String, existing: [String]) -> String? {
+        let name = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty, name.count <= maximumLength else { return nil }
+        let taken = (offered + automatic + existing + [reserved]).map { $0.lowercased() }
+        return taken.contains(name.lowercased()) ? nil : name
+    }
+}

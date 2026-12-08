@@ -31,9 +31,8 @@ data. No backend, account, telemetry or LLM calls.
 - `mockups/today.html` — the accepted look and Today's scores (option 4) among their mixes.
 - `mockups/watch.html`, `mockups/polish.html` — built options; what was built is in features.md.
 - `mockups/next.html`, `more.html`, `review.html` — D1–D10, E1–E5, F1–F6 options; what was built is
-  in features.md, and D8, E3, E4, F7 and F8 stay open in research/enhancements.md.
-- `mockups/tags.html` — daily tags options (item 12 in research/enhancements.md): where to tag,
-  which tags, where the effects show.
+  in features.md, and D8, E4 and F7 stay open in research/enhancements.md.
+- `mockups/tags.html` — daily tags options; 1A, 2B and 3B were built (features.md).
 - `mockups/phase3.html` — the phase 3 page mockups (synthetic data, switchable options); read
   before designing screens.
 - `README.md` — public overview.
@@ -41,7 +40,7 @@ data. No backend, account, telemetry or LLM calls.
   Xcode project from it; never commit a generated `.xcodeproj`.
 - `FlowState/` — app source: `App/`, `Health/` (HealthKit reads, sync, write-back), `Scores/`
   (pure daily-input and score math), `Food/`, `Lifts/`, `Body/` (owned data and its rules),
-  `Workouts/` (pure workout analysis), `Store/` (SwiftData, backup, preferences), `Shortcuts/`
+  `Workouts/` (pure workout analysis), `Tags/` (night tags and their effects), `Store/` (SwiftData, backup, preferences), `Shortcuts/`
   (icon long press, Siri), `Features/` (design system and screens), `Probe/` (diagnostic screen); where each change goes is the
   [code map](architecture.md#code-map). `Support/FlowState.entitlements` — HealthKit
   capabilities, applied by the CI ad-hoc signature.
@@ -57,7 +56,7 @@ data. No backend, account, telemetry or LLM calls.
 
 - One job per file, folders by domain. A new file joins the [code map](architecture.md#code-map)
   in the same change.
-- Dependencies point down only: screens and `Shortcuts/` → `Food/`, `Lifts/`, `Body/`, `Workouts/`, `Scores/` →
+- Dependencies point down only: screens and `Shortcuts/` → `Food/`, `Lifts/`, `Body/`, `Workouts/`, `Tags/`, `Scores/` →
   `Health/`, `Store/` → Foundation.
 - HealthKit only in `Health/` and `Probe/`. SwiftData only in `App/`, `Store/`, the `*Log.swift`
   files, `HealthSync` and `HealthWriteBack`. Models, `*Progress.swift` and `Scores/` import only

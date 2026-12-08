@@ -52,6 +52,8 @@ struct Preferences: StoredValue {
     var weightReminder: Bool?
     /// The morning note when last night was off; off unless set.
     var morningNote: Bool?
+    /// Tags you added to the Last night card, after Alcohol, Travel and Stress.
+    var ownTags: [String]?
 
     var date: Date { .distantPast }
 

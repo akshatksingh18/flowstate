@@ -120,9 +120,10 @@ final class DemoDataTests: XCTestCase {
         let container = try DemoData.makeContainer(today: today, now: now, calendar: calendar)
         let context = container.mainContext
         let food = FoodLog(context: context, calendar: calendar)
-        // Breakfast and lunch today, each with a coffee; a whole day yesterday.
+        // Breakfast and lunch today, each with a coffee; a whole day yesterday, with a late coffee and
+        // snack for the tags.
         XCTAssertEqual(try food.entries(on: today).count, 6)
-        XCTAssertEqual(try food.entries(on: today.adding(days: -1, calendar: calendar)).count, 10)
+        XCTAssertEqual(try food.entries(on: today.adding(days: -1, calendar: calendar)).count, 12)
         XCTAssertEqual(try food.goal(on: today)?.targets.energy, 2_700)
         XCTAssertEqual(try food.meals().map(\.name).sorted(), ["Chicken bowl", "Salmon and rice"])
         let recipes = try RecipeLog(context: context).recipes()

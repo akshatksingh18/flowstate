@@ -247,6 +247,27 @@ caffeine, how long before tonight's bedtime, and the day's mg; no limit is set. 
 400 mg at 0, 3 and 6 hours before bed all disturbed sleep ([Drake 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3805807/)).
 At 6 hours before bed it still cut objective sleep by over an hour though sleepers didn't notice.
 
+**Night tags** (`Tags/`): a night's tags belong to the morning it ended. Automatic tags count back from
+when the night's sleep began, never from body data, so a night counts whether or not you tapped:
+- Late caffeine: caffeine logged within 8 h of bed; ~107 mg wants 8.8 h before bed, 217 mg 13.2 h
+  ([10.1016/j.smrv.2023.101764](https://doi.org/10.1016/j.smrv.2023.101764)), though a trial found 100 mg
+  fine at 4 h ([10.1093/sleep/zsae230](https://doi.org/10.1093/sleep/zsae230)).
+- Late meal: 50 kcal or more (FlowState's own line, so coffee or tea isn't a meal) within 3 h of bed;
+  observational only, OR 1.43 for night waking ([PMC7215804](https://pmc.ncbi.nlm.nih.gov/articles/PMC7215804/)).
+- Late workout: a workout ending within 4 h of bed; ending 4 h or more before sleep had no effect in
+  4 million nights ([10.1038/s41467-025-58271-x](https://doi.org/10.1038/s41467-025-58271-x)).
+- Ill: Rest mode on the day before or the day. A food tag counts, tagged or not, only on nights with
+  food logged the day before; a dropped tag leaves that night.
+- Tapped: Alcohol with drinks (~2 drinks cut REM, [10.1016/j.smrv.2024.102030](https://doi.org/10.1016/j.smrv.2024.102030);
+  the dose-related link to lower HRV and higher night heart rate is the best evidenced,
+  [Nutrients 17:1470](https://www.mdpi.com/2072-6643/17/9/1470)), Travel, Stress and your own.
+
+Effects (`TagEffect`): over 90 nights, the median of tagged nights with Watch data minus the median of
+the other nights, for Recovery, HRV, sleeping heart rate and minutes asleep (Watch nights). Each side
+needs 5 nights. "Likely" is the 10th–90th percentile of the difference over 1,000 bootstrap
+reshuffles with a fixed seed; a range crossing zero reads "no clear difference". A pattern, not a cause.
+Bedtime-to-HRV pairs stay out.
+
 **This week's load** (`StrainWeeks`): the mean scored day's Strain over 7 days ending yesterday (5
 scored days needed), 8 spans, against the lowest–highest of the 4 before. No risk zone: the
 acute-to-chronic ratio doesn't predict injury reliably ([Impellizzeri 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7534938/)).

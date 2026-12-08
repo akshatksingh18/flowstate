@@ -289,9 +289,10 @@ final class SettingsTests: XCTestCase {
         return try XCTUnwrap(String(data: data.dropFirst(3), encoding: .utf8))
     }
 
-    func testTheSpreadsheetHasFourFilesWithUnits() throws {
+    func testTheSpreadsheetHasFiveFilesWithUnits() throws {
         let files = spreadsheet().files
-        XCTAssertEqual(files.map(\.name), ["food.csv", "weights.csv", "measurements.csv", "sets.csv"])
+        XCTAssertEqual(files.map(\.name), ["food.csv", "weights.csv", "measurements.csv", "sets.csv", "tags.csv"])
+        XCTAssertEqual(try text(files[4]), "date,tag,kind,drinks\r\n")
         XCTAssertEqual(try text(files[0]), """
             date,time,meal,food,amount,unit,kcal,protein_g,carbs_g,fat_g,fibre_g,caffeine_mg\r
             2026-11-27,08:05,breakfast,"Oats, rolled",80,g,303.2,13.6,,5.04,8,\r
@@ -320,14 +321,14 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(Spreadsheet.name(on: Day(year: 2026, month: 12, day: 2)), "FlowState 2026-12-02")
     }
 
-    func testTheSpreadsheetZipsAllFourFiles() throws {
+    func testTheSpreadsheetZipsAllFiveFiles() throws {
         let zip = try SpreadsheetZip.make(spreadsheet(), named: "FlowState 2026-12-02")
         defer { SpreadsheetZip.clear() }
         XCTAssertEqual(zip.lastPathComponent, "FlowState 2026-12-02.zip")
         let bytes = try Data(contentsOf: zip)
         XCTAssertEqual(Array(bytes.prefix(2)), [0x50, 0x4B], "a zip starts with PK")
         let listing = String(decoding: bytes, as: UTF8.self)
-        for name in ["food.csv", "weights.csv", "measurements.csv", "sets.csv"] { XCTAssertTrue(listing.contains(name), name) }
+        for name in ["food.csv", "weights.csv", "measurements.csv", "sets.csv", "tags.csv"] { XCTAssertTrue(listing.contains(name), name) }
         SpreadsheetZip.clear()
         XCTAssertFalse(FileManager.default.fileExists(atPath: zip.path))
     }

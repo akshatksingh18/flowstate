@@ -30,6 +30,9 @@ struct TodayView: View {
     @State private var backReading: WeightReading?
     @State private var reminder: Reminder? = ReminderAlerts.current()
     @State private var reminding = DemoMode.page == "reminder-sheet"
+    @State private var lastNight: LastNightTags?
+    /// The night whose card stays open after a tap, until Today opens again.
+    @State private var keptNight: Day?
 
     private var day: Day { chosenDay ?? Day(.now) }
     private var units: Units { data.preferences.units }
@@ -120,6 +123,7 @@ struct TodayView: View {
             .demoPage("sleep") { SleepView(sync: sync, data: data, day: $chosenDay.orToday) }
             .refreshable { await sync.sync(reason: "pulled to refresh") }
             .onChange(of: starts) { chosenDay = nil }
+            .navigationDestination(for: TagsRoute.self) { _ in TagsView(sync: sync, data: data) }
             .onChange(of: LaunchRequest.shared.onScreen, initial: true) { logAsked() }
             // The words turn from the plan to the day behind you, so they are made again on return.
             .onChange(of: scenePhase) {
@@ -151,6 +155,8 @@ struct TodayView: View {
         weight = MorningWeight.current(data.weighIns(), preferred: data.preferences.massUnit, now: DemoMode.now)
         usual = data.usualMeal(now: DemoMode.now)
         model = data.today(sync: sync, day: day, now: DemoMode.now)
+        lastNight = LastNightTags.make(day: day, logs: data.tagLogs(endingOn: day, days: 1), history: ScoreHistory(sync.history),
+                                       own: data.preferences.ownTags ?? [])
     }
 
     /// The card's way back, found again each time Today opens; the demo's "way-back" page makes one up.
@@ -197,6 +203,9 @@ struct TodayView: View {
             }
             .buttonStyle(.plain)
             .accessibilityHint("Opens Recovery")
+        }
+        if let lastNight, LastNightTags.isShown(lastNight, today: Day(DemoMode.now), now: DemoMode.now, kept: keptNight == lastNight.day) {
+            LastNightCard(data: data, tags: lastNight, isToday: model.isToday, toast: $toast) { keptNight = lastNight.day }
         }
         scores(model)
         if let plan = model.plan { TodayPlanPanel(plan: plan).id("plan") }

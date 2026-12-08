@@ -1,6 +1,6 @@
 import Foundation
 
-/// The owned logs as four CSV files for a spreadsheet: food, weights, tape and sets, oldest first.
+/// The owned logs as five CSV files for a spreadsheet: food, weights, tape, sets and tags, oldest first.
 /// Every value has a unit column, in the unit it was typed in (tape in the unit Body shows). Not
 /// encrypted, can't be restored from, and photos are left out. Pure.
 struct Spreadsheet: Equatable {
@@ -19,7 +19,7 @@ struct Spreadsheet: Equatable {
     let files: [File]
 
     static func make(food: [FoodEntry], weights: [WeightReading], measurements: [BodyMeasurement], workouts: [LiftWorkout],
-                     length: Preferences.LengthUnit, calendar: Calendar = .current) -> Spreadsheet {
+                     tags: [NightTags] = [], length: Preferences.LengthUnit, calendar: Calendar = .current) -> Spreadsheet {
         func time(_ date: Date) -> String {
             let parts = calendar.dateComponents([.hour, .minute], from: date)
             return String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
@@ -56,12 +56,19 @@ struct Spreadsheet: Equatable {
             }
         }
 
+        // A night's tags under the morning it ended: each tapped one, then each automatic one dropped.
+        let tagRows = tags.sorted { $0.day < $1.day }.flatMap { night -> [[String]] in
+            night.tapped.map { [night.day.key, $0, "tapped", $0 == TagName.alcohol ? number(night.drinks.map(Double.init)) : ""] }
+                + night.dropped.map { [night.day.key, $0, "dropped", ""] }
+        }
+
         return Spreadsheet(files: [
             File(name: "food.csv", header: ["date", "time", "meal", "food", "amount", "unit", "kcal", "protein_g", "carbs_g", "fat_g", "fibre_g", "caffeine_mg"],
                  rows: foodRows),
             File(name: "weights.csv", header: ["date", "time", "weight", "unit"], rows: weightRows),
             File(name: "measurements.csv", header: ["date", "site", "value", "unit"], rows: tapeRows),
             File(name: "sets.csv", header: ["date", "session", "exercise", "set", "weight", "unit", "reps", "warm_up", "drop"], rows: setRows),
+            File(name: "tags.csv", header: ["date", "tag", "kind", "drinks"], rows: tagRows),
         ])
     }
 

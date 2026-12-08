@@ -11,34 +11,26 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 
 | # | Item | Why | Effort | Needs |
 |---|---|---|---|---|
-| 12 | Daily tags with honest effects | alcohol, caffeine, late meal, sick | M | Watch for effects |
 | 14 | Mood | readable from Health, cheap | S | Watch |
 | 15 | iOS 27: Apple's RMSSD and zones | may replace our own beat-to-beat work | M | iOS 27, Xcode 27 |
 | 16 | Widgets, Live Activity rest timer | daily convenience | M–L | signing probe |
 | 23 | Week plan, runs sent to the Watch | one answer to "what today?" | L | partly Watch |
 | 26 | Keep-it-off mode | the months after a cut | S–M | after a cut |
 
-Recommended next: 12 once real nights fill in; 26 after a cut. A built idea leaves this file:
+Recommended next: 14 once real nights fill in; 26 after a cut. A built idea leaves this file:
 [features.md](../features.md) says what the app does and [scores.md](../scores.md) holds the evidence.
 
 ## Open ideas
 
 - B4 Apple's high, low and irregular rhythm alerts on that day's Recovery, read only.
 - B5 Mindful minutes and State of Mind (item 14) on the day, later feeding tags.
-- C2 Tags (item 12): start collecting now so effects can show once enough real nights exist.
 - **D8 Running form:** power, stride length, ground contact time and vertical oscillation on the run
   page against your last 12 runs; no validation of Apple's figures was found. Waits until real runs
   exist; options in [mockups/next.html](../mockups/next.html).
-- **E3 Tags with their effects** (item 12): night-before tags, then your tagged nights against the rest
-  once each has 5. Alcohol's dose-related link to lower HRV and higher night heart rate is the best
-  evidenced ([Nutrients 17:1470](https://www.mdpi.com/2072-6643/17/9/1470)). Adds data you enter.
 - **E4 Mood from Health** (item 14): State of Mind logs beside the scores, never inferred. Needs a new
-  Health read permission. Options for E3 and E4 are in [mockups/more.html](../mockups/more.html).
+  Health read permission. Options are in [mockups/more.html](../mockups/more.html).
 - **F7 Body fat from a smart scale** (S, a new permission): trend only; scales missed DXA fat mass by
   2–4 kg ([JMIR 2021](https://mhealth.jmir.org/2021/4/e22487)). No mockup yet.
-- **F8 Last meal before bed** (S): observational only (OR 1.43 for night waking within 3 h,
-  [PMC7215804](https://pmc.ncbi.nlm.nih.gov/articles/PMC7215804/)); a tag under item 12, not a rule.
-  No mockup yet.
 
 Checked, no action: Apple's watchOS 26 Sleep Score uses the same three factors as ours and no
 HealthKit read was found for it or for hypertension notifications; total protein against 1.6 g/kg
@@ -66,15 +58,6 @@ mortality (7,000 against 2,000 a day, 47% lower,
 [10.1016/S2468-2667(25)00164-1](https://doi.org/10.1016/S2468-2667%2825%2900164-1), observational),
 heart-rate drift inside a long run (weak evidence) and Riegel race prediction up to the half marathon
 only ([PMC5000509](https://pmc.ncbi.nlm.nih.gov/articles/PMC5000509/)).
-
-**12. Tags.** One tap a day; an effect shows only after enough tagged and untagged nights, with the
-count and range. Options in [mockups/tags.html](../mockups/tags.html), waiting on Akshat's picks. Priors: ~107 mg caffeine wants 8.8 h before bed, 217 mg 13.2 h
-([10.1016/j.smrv.2023.101764](https://doi.org/10.1016/j.smrv.2023.101764)), though a trial found
-100 mg fine at 4 h ([10.1093/sleep/zsae230](https://doi.org/10.1093/sleep/zsae230)); ~2 drinks cut
-REM ([10.1016/j.smrv.2024.102030](https://doi.org/10.1016/j.smrv.2024.102030)); exercise ending
-≥4 h before sleep had no effect in 4 million nights
-([10.1038/s41467-025-58271-x](https://doi.org/10.1038/s41467-025-58271-x)). Bedtime-to-HRV pairs
-stay out.
 
 **14. Mood.** `HKStateOfMind`, logged in the Health app or on the Watch; readable, not yet weighed.
 

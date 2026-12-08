@@ -32,7 +32,7 @@ The accepted look and how the shared screens behave. Each feature's own rules ar
 In order: the day control, one sentence, the way back after a break, a yellow note when a
 [reminder](architecture.md#sync-and-storage) is due, Rest mode is on, Last week in review (the week's
 first 2 days), the morning's weight, a yellow note when 2 or more of last night's vitals sit outside
-your range (it opens Recovery), the scores, Today's plan, what is next, Food, what is done, the week
+your range (it opens Recovery), Last night's tags, the scores, Today's plan, what is next, Food, what is done, the week
 and the Watch's values.
 
 - **The sentence** comes from fixed rules, never AI. It names the Recovery band and what is next;
@@ -64,6 +64,12 @@ and the Watch's values.
   month, green week, runs this month).
 - **Rest mode** (for rest or illness): on from today until turned off, with Undo. Its days neither count
   in a streak nor break it, and Today says it is on.
+- **Last night** (tags, [mockups/tags.html](mockups/tags.html) 1A, 2B): above the scores until noon,
+  only while nothing was tapped when Today opened (an earlier day shows That night, within 90 days).
+  "From what you logged" chips are dashed with their time (caffeine with its mg); a tap drops one
+  for that night (struck through) or brings it back. Then Alcohol, Travel, Stress, your own and Add a
+  tag (it joins the card and tags the night; a long press takes yours off). Alcohol adds a Drinks
+  − / + row from 1. Each tap saves with Undo; the footer states the rules.
 - **Your usual** under a Watch value is the usual range below.
 
 ## One tap
@@ -130,6 +136,10 @@ is next, waiting scores and the week.
   Below it a row opens the year (last year in January, this year so far after): Recovery by month as
   bars, then the best month, running, lifting, average night and weight change.
   Weight is the 7-day mean on each weighed day; food metrics are the days with food logged.
+- A Tags row after it opens Tags (3B): a panel a tag, ready ones first, "8 nights against 41 others";
+  Recovery, HRV, sleeping heart rate and time asleep with the change, both medians and "likely" range,
+  or "No clear difference" (all four unclear: one line). HRV's nights as dots, tagged in the accent,
+  others grey, a tick at each median. A tag still collecting shows 5 steps ("2 of 5 nights").
 
 ## Workouts
 
@@ -172,7 +182,9 @@ rate. From 18:00 until then, Today shows Tonight: a time to be in bed, why, and 
 minutes before (a local notification). Strain's headline
 sets the day against your usual day ("so far" today). Recovery's Last
 night's vitals lists each vital with your range, a small band with the value as a dot (yellow
-outside), wrist temperature as a change from your middle, and "N of M outside".
+outside), wrist temperature as a change from your middle, and "N of M outside". The night's tags sit
+under Recovery's score ("Last night: Alcohol · 2, Late meal"); Your tags, 90 days, near the end, has a
+row a tag naming only what is clearly different, each opening Tags.
 
 ## Food
 
@@ -223,6 +235,7 @@ signing row is green, amber at 2 days left and red at 1.
 - **Privacy, Lock with Face ID:** off until turned on, which asks for Face ID once. The whole app locks
   at launch and after 1 minute away ("FlowState is locked", Unlock with Face ID, the passcode as
   fallback); the app switcher shows the cover. Siri and the icon's long press still log.
-- **Backup, Export as spreadsheet:** a sheet lists food.csv, weights.csv, measurements.csv and sets.csv
-  with row counts and shares all 4 as "FlowState 2026-12-02.zip". Each value has a unit column, as
+- **Backup, Export as spreadsheet:** a sheet lists food.csv, weights.csv, measurements.csv, sets.csv
+  and tags.csv (each night's tapped and dropped tags, by its morning) with row counts and shares all 5
+  as "FlowState 2026-12-02.zip". Each value has a unit column, as
   typed (tape in the unit shown); not encrypted, no photos, and never a restore path.

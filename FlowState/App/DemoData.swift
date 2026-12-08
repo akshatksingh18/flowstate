@@ -53,7 +53,7 @@ enum DemoMode {
     /// recipe (a dish's recipe) or portion (its portions), siri-food (a spoken meal's card),
     /// siri-card (the usual meal's card), usual.breakfast, weight or scan (as the icon's long press opens them),
     /// way-back (Today after a break from logging), lock (the Face ID cover), spreadsheet (Settings' export)
-    /// or meal-fill (the usual breakfast to fill in).
+    /// meal-fill (the usual breakfast to fill in) or tags (Trends' Tags page).
     static var page: String? {
         isOn ? UserDefaults.standard.string(forKey: "FlowStatePage")?.lowercased() : nil
     }
@@ -314,6 +314,7 @@ enum DemoData {
         }
         let afternoon = today.start(calendar: calendar).addingTimeInterval(15.5 * 3_600)
         if afternoon.addingTimeInterval(30 * 60) <= now { try self.treadmill(treadmill, at: afternoon, grade: 5) }
+        try seedTags(context, today: today, now: now, calendar: calendar)
     }
 
     /// Five sleep cycles that add up to the night's stage totals: deep sleep early, REM late, and a

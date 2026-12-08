@@ -156,6 +156,9 @@ jobs:
           shot sleep-owed -FlowStateTab today -FlowStatePage sleep -FlowStateScroll 1400
           shot month-review -FlowStateTab trends -FlowStatePage month-review
           shot year-review -FlowStateTab trends -FlowStatePage year-review
+          shot tags -FlowStateTab trends -FlowStatePage tags
+          shot tags-end -FlowStateTab trends -FlowStatePage tags -FlowStateScroll end
+          shot today-tagged -FlowStateTab today -FlowStateHour 8 -FlowStateScroll 320
           shot fitness -FlowStateTab train -FlowStatePage fitness
           shot today-week-end -FlowStateTab today -FlowStatePage week -FlowStateScroll end
           shot run-end -FlowStateTab train -FlowStatePage run -FlowStateScroll end

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Recovery: the score, what moved it, HRV and Recovery over 30 days.
+/// Recovery: the score with the night's tags, what moved it, HRV and Recovery over 30 days, and your tags.
 struct RecoveryView: View {
     let sync: HealthSync
     let data: ScreenData
@@ -9,6 +9,9 @@ struct RecoveryView: View {
     @State private var model: RecoveryModel?
     /// The night a finger rests on in the HRV chart.
     @State private var selected: Day?
+    /// "Last night: Alcohol · 2, Late meal"; nil without tags.
+    @State private var tagLine: String?
+    @State private var effects: [TagEffect] = []
 
     var body: some View {
         ScrollView {
@@ -22,8 +25,12 @@ struct RecoveryView: View {
         .tabPage()
         .navigationTitle("Recovery")
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: DayLoad(day: day, revision: sync.revision)) {
+        .task(id: DayLoad(day: day, revision: sync.revision, writes: data.revision)) {
             model = RecoveryModel.make(history: sync.history, day: day, isToday: day == Day(.now))
+            let logs = data.tagLogs(endingOn: day, days: 1)
+            tagLine = TagWords.night(logs.onNight(day, history: ScoreHistory(sync.history)).effective, drinks: logs.tags[day]?.drinks,
+                                     isToday: day == Day(.now))
+            effects = await TagsView.effects(data: data, history: sync.history, through: day)
         }
     }
 
@@ -33,6 +40,11 @@ struct RecoveryView: View {
         HeroPanel(name: "Recovery", fraction: summary.fraction, tone: summary.tone, text: summary.text,
                   unit: summary.isReady ? "of 100" : summary.unit, tag: summary.isReady ? summary.sub : nil,
                   title: model.headline, sub: model.explanation)
+        if let tagLine {
+            Text(tagLine).font(Theme.font(14)).foregroundStyle(Theme.text2)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, -10)
+        }
 
         if !model.drivers.isEmpty {
             RowsPanel("What moved it", items: model.drivers.map { driver in
@@ -74,7 +86,29 @@ struct RecoveryView: View {
             }
         }
 
+        if !effects.isEmpty { tags }
         HowLink(how: .recovery())
+    }
+
+    /// A line per tag naming only what is clearly different; each opens the Tags page.
+    private var tags: some View {
+        Panel("Your tags", trailing: "\(TagEffect.days) days",
+              footer: "A pattern in your nights, not proof of a cause. Late caffeine, meals and workouts tag themselves from your logs.",
+              flush: true) {
+            ForEach(Array(effects.enumerated()), id: \.element.name) { index, effect in
+                if index > 0 { Rectangle().fill(Theme.line).frame(height: 1) }
+                NavigationLink(value: TagsRoute()) {
+                    RowView(item: RowItem(
+                        effect.name, sub: TagWords.summary(effect),
+                        value: effect.isReady ? "\(effect.tagged)" : nil, unit: effect.isReady ? (effect.tagged == 1 ? "night" : "nights") : nil,
+                        viz: AnyView(Image(systemName: "chevron.right").font(Theme.font(13, weight: .semibold)).foregroundStyle(Theme.text2))
+                    ))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Opens your tags")
+            }
+        }
     }
 
     private func usualWords(_ usual: UsualRange, _ value: Double) -> String {

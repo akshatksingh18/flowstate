@@ -36,6 +36,8 @@ struct TrendsView: View {
             .demoPage("month-review") { MonthReviewView(sync: sync, data: data, month: Day(DemoMode.now).adding(days: -Day(DemoMode.now).day)) }
             .navigationDestination(for: YearReviewRoute.self) { YearReviewView(sync: sync, data: data, year: $0.year) }
             .demoPage("year-review") { YearReviewView(sync: sync, data: data, year: YearReview.offered(today: Day(DemoMode.now))) }
+            .navigationDestination(for: TagsRoute.self) { _ in TagsView(sync: sync, data: data) }
+            .demoPage("tags") { TagsView(sync: sync, data: data) }
             .refreshable { await sync.sync(reason: "pulled to refresh") }
             .task(id: Reload(revision: sync.revision, writes: data.revision, days: range.modelDays)) { await load() }
         }
@@ -59,6 +61,23 @@ struct TrendsView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint("Opens the year in review")
+    }
+
+    private var tagsLink: some View {
+        NavigationLink(value: TagsRoute()) {
+            Panel(flush: true) {
+                HStack(spacing: 12) {
+                    Image(systemName: "tag").font(Theme.font(17)).foregroundStyle(Theme.accent).accessibilityHidden(true)
+                    RowView(item: RowItem(
+                        "Tags", sub: "Your tagged nights against your others, over \(TagEffect.days) days",
+                        viz: AnyView(Image(systemName: "chevron.right").font(Theme.font(13, weight: .semibold)).foregroundStyle(Theme.text2))
+                    ))
+                }
+                .contentShape(Rectangle())
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Opens your tags")
     }
 
     /// The scores behind a metric take time over many days, so the model is made off the main thread.
@@ -101,6 +120,7 @@ struct TrendsView: View {
         ScoreMonthPanel(history: sync.history, profile: sync.profile, sleepTarget: data.preferences.sleepTarget,
                         weekday: data.preferences.weekday)
         yearLink
+        tagsLink
         HowLink(how: .trends)
     }
 
