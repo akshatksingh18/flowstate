@@ -79,6 +79,7 @@ final class ProblemReportTests: XCTestCase {
         XCTAssertEqual(ProblemWords.count([crash, hang]), "2 in the last 90 days")
     }
 
+    @MainActor
     func testTheDemoHasLastNightsCrashAndAFreeze() {
         let reports = DemoData.problems(now: now, calendar: calendar)
         XCTAssertEqual(reports.map(\.kind), [.crash, .hang])
