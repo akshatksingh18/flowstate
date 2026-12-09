@@ -17,7 +17,8 @@ concurrency:
 jobs:
   probe:
     name: iOS SDK HealthKit symbols
-    runs-on: macos-26
+    # Xcode 27 ships on its own image; macos-26 stops at Xcode 26.6.
+    runs-on: xcode-27
     timeout-minutes: 20
     steps:
       - name: List installed Xcodes
@@ -28,7 +29,7 @@ jobs:
       - name: Select the newest Xcode 27
         run: |
           set -uo pipefail
-          newest=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
+          newest=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1 || true)
           if [ -z "$newest" ]; then
             echo "No Xcode 27 on this runner; probing the newest Xcode installed instead."
             newest=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
@@ -47,7 +48,7 @@ jobs:
           fw="$sdk/System/Library/Frameworks"
           for name in HealthKit WorkoutKit; do
             echo "::group::$name files"
-            find "$fw/$name.framework" -name '*.h' -o -name '*.swiftinterface' | sort
+            find "$fw/$name.framework" -name '*.h' -o -name '*.swiftinterface' | sort || true
             echo "::endgroup::"
           done
           echo "===== RMSSD (case-insensitive) ====="
