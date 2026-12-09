@@ -13,8 +13,9 @@ gets no HealthKit.
 
 - No local Mac. Windows for editing; GitHub Actions for everything else:
   `.github/workflows/ios.yml` runs on every push except docs- or mockup-only ones, on pull requests and on
-  demand. It lints the workflow, then on `macos-26` with Xcode 26.6 and XcodeGen 2.46.0 (both
-  pinned in the workflow) generates the project, runs the unit tests on a simulator, screenshots
+  demand. It lints the workflow, then on GitHub's `xcode-27` image with Xcode 27.2 (iOS SDK 27.2)
+  and XcodeGen 2.46.0 (both pinned in the workflow; `.github/actionlint.yaml` names the image's label,
+  which actionlint 1.7.12 doesn't know) generates the project; the app still targets iOS 26. It runs the unit tests on a simulator, screenshots
   every tab (top and end), Settings, Lifts, the score pages, a run, the split, weigh-ins and pages in miles and kJ (`-FlowStateUnits mi-kJ`) from that simulator build in demo mode (`flowstate-screenshots-<run>`, kept 14 days;
   synthetic data only, see `App/DemoData.swift`), builds the device app, ad-hoc signs it with `Support/FlowState.entitlements`, checks the bundle and IPA
   with `scripts/check-app.py` and uploads `flowstate-ipa-<run>` (IPA, `SHA256SUMS`,

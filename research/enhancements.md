@@ -11,7 +11,7 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 
 | # | Item | Why | Effort | Needs |
 |---|---|---|---|---|
-| 15 | iOS 27: Apple's RMSSD and zones | may replace our own beat-to-beat work | M | Xcode 27 runner, iOS 27 |
+| 15 | iOS 27: Apple's RMSSD and zones | may replace our own beat-to-beat work | S–M | iOS 27, real nights |
 | 16 | Widgets, Live Activity rest timer | daily convenience | M–L | signing probe |
 | 23 | Week plan, runs sent to the Watch | one answer to "what today?" | L | partly Watch |
 | 26 | Keep-it-off mode | the months after a cut | S–M | after a cut |
@@ -70,10 +70,18 @@ only ([PMC5000509](https://pmc.ncbi.nlm.nih.gov/articles/PMC5000509/)).
   All iOS 27.0. HealthKit computes zones for any workout with heart-rate or power samples
   ([Apple](https://developer.apple.com/documentation/healthkit/accessing-workout-zone-data)), so
   the Workout app's runs should carry them; a real run confirms it.
-- What it takes: CI builds on the `xcode-27` runner image (`macos-26` stops at Xcode 26.6); the app
-  stays on iOS 26 and reads both behind `if #available(iOS 27, *)`, without which neither compiles
-  for iOS 26; RMSSD needs a new read permission in `HealthCatalog`, zones only the workout and heart
-  rate reads already asked for. Values appear only on iOS 27 with watchOS 27.
+- **Built:** CI builds with Xcode 27.2 on the `xcode-27` image ([setup.md](../setup.md)); the app
+  stays on iOS 26. On iOS 27 it asks for Apple's RMSSD and keeps the mean of its readings inside
+  the main sleep as `appleOvernightRMSSD` in the daily digest (nil on iOS 26); Diagnostics lists
+  ours beside it for 14 nights with the median difference once 5 nights have both. No score,
+  baseline or Recovery input reads it. Values appear only on iOS 27 with watchOS 27.
+- **Open:** whether Recovery switches to Apple's value, decided after comparing real nights
+  (todo.md phase 2); zones are not read.
+- Reading zones would take: in `WorkoutDetailReader`, behind `#available(iOS 27, *)`, the heart-rate
+  zone group of the `HKWorkout` it already fetches, mapped to plain zone bounds and seconds on an
+  optional `WorkoutDetail` field (no new permission); then a comparison with our five
+  heart-rate-reserve zones (`WorkoutProgress.zones`) on real runs, since Apple's count and bounds
+  may differ, before any screen uses them.
 
 Our RMSSD stays until the two agree on real nights: Watch beat-to-beat intervals carry 1.15% error
 ([10.3390/s25082380](https://doi.org/10.3390/s25082380)), its ready SDNN 28.9%

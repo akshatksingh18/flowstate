@@ -27,6 +27,8 @@ Accepted scope for the first daily-use build. All of it is built; its phone and 
   used by the calorie bank, Strain's week and Body's week blocks, the bank's spread, goals, sleep
   target, weight, tape, distance and energy units, the Health write switches, barcode lookup, reminders that log, a Face ID
   lock, encrypted backup and restore, a spreadsheet export, signing and diagnostics ([design.md](design.md#settings)).
+  On iOS 27, Diagnostics lists our overnight RMSSD beside Apple's for 14 nights, with their median
+  difference once 5 nights have both; no score reads Apple's.
 
 ## Added from the mockups
 

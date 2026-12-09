@@ -23,8 +23,8 @@ Developer membership; the question is which free signer enables it on the App ID
   and overnight RMSSD is plausible next to Apple's SDNN.
 - [ ] With the Watch: how often a Series 12 records HRV and heart rate at rest; background delivery
   frequency on the real phone; SpO2 and wrist temperature availability on Akshat's watch;
-  whether Apple's RMSSD (`heartRateVariabilityRMSSD`, iOS and watchOS 27) fills on real nights and
-  agrees with ours (item 15 in [research/enhancements.md](research/enhancements.md)).
+  whether Apple's RMSSD (iOS and watchOS 27) fills on real nights and agrees with ours (3.9), then
+  whether Recovery switches to it (item 15 in [research/enhancements.md](research/enhancements.md)).
 
 ## 3. Features: the walkthrough on the phone and with the Watch
 
@@ -114,6 +114,8 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
   over two weeks of real nights.
 - [ ] The Tags page once 5 tagged nights exist, checked against Recovery, and its companions and
   next-day rows on real nights.
+- [ ] With the phone on iOS 27 and the Watch on watchOS 27, after allowing Today's new Health types:
+  Diagnostics shows Apple's RMSSD beside ours for real nights, and the median difference after 5.
 - [ ] Read `physicalEffort` and flights climbed against the 1.3 awake factor
   ([calories.md](calories.md)); read and add nothing until compared on real days.
 

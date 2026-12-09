@@ -10,13 +10,14 @@ How FlowState is built and why. Accepted decisions are marked; open ones live in
 - **No own Watch app at launch** (accepted). Sideloaders break a Watch companion's
   bundle-ID link, and Apple's Workout app already records runs.
 - **Fresh repository** (accepted). WHOOP stays the untouched fallback.
-- **iOS 26.0 minimum** (accepted), since CI builds with Xcode 26.6.
+- **iOS 26.0 minimum** (accepted); iOS 27 APIs sit behind `#available`.
 
 ## Data ownership
 
 | Data | Owner | Notes |
 |---|---|---|
 | Heart rate, HRV, resting HR, respiratory rate, wrist temperature, SpO2, VO2 max | Apple Health | Read only |
+| Apple's overnight RMSSD (iOS 27) | Apple Health | Read into the digest, not observed; beside ours on Diagnostics, in no score |
 | Sleep stages | Apple Health | Read only (`sleepAnalysis`: core, deep, REM, awake); our Sleep score derives from them |
 | Steps, distance, active/basal energy, exercise minutes | Apple Health | Read with statistics queries, which deduplicate iPhone and Watch; summing raw samples would double count |
 | Workouts with routes (Apple Workout app) | Apple Health | Read only; we add our own analysis |
@@ -131,7 +132,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Automatic backup's setup | `Features/Settings/AutoBackupView.swift` |
 | A reminder's sheet and notifications; reminders that log | `Features/Settings/` (`ReminderView`, `ReminderAlerts`; `LogReminderPlan`, `LogReminders`) |
 | Asking for Health access, and again for a type added since (Today, diagnostics) | `Health/HealthProbe.swift` |
-| The diagnostic screen; its check that a planned workout reaches the Watch's Workout app | `Probe/` (`ProbeView`; `PlannedWorkout`, `PlannedWorkoutProbe`) |
+| The diagnostic screen; its check that a planned workout reaches the Watch's Workout app; RMSSD against Apple's | `Probe/` (`ProbeView`; `PlannedWorkout`, `PlannedWorkoutProbe`; `RMSSDComparisonSection`), `Scores/RMSSDComparison.swift` |
 
 ## Sync and storage
 
