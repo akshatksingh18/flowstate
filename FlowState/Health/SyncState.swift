@@ -18,6 +18,9 @@ struct SyncState {
     private static let pendingKey = "sync.pending"
     private static func anchorKey(_ type: HKSampleType) -> String { "sync.anchor.\(type.identifier)" }
 
+    /// Whether a sync has started on this phone: the epoch is set by the first one.
+    var hasStarted: Bool { defaults.object(forKey: Self.epochKey) != nil }
+
     /// Fixed at the first sync so the anchored queries keep one stable predicate.
     func epoch(now: Date = .now, calendar: Calendar = .current) -> Date {
         if let stored = defaults.object(forKey: Self.epochKey) as? Date { return stored }

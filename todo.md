@@ -78,6 +78,8 @@ Developer membership; the question is which free signer enables it on the App ID
   absent from the photo library, a weigh-in and its correction reaching Health.
 - [ ] On the phone: export a backup to Files and restore it into the app; the Health switches
   stop and resume writes.
+- [ ] On the phone: after installing over build 16, Today shows What's new once; its sheet reads well,
+  and after Done or ✕ it stays gone through a relaunch.
 
 ## 4. Daily use
 

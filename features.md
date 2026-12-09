@@ -109,6 +109,9 @@ screen.
   Strain and calories eaten ([design.md](design.md#food), [scores.md](scores.md)).
 - **Problem reports:** crashes and freezes Apple reports to FlowState on the phone, listed in Settings,
   with a note on Today after a crash; nothing leaves the phone unless shared ([design.md](design.md#settings)).
+- **What's new** (B, [mockups/whats-new.html](mockups/whats-new.html)): after an update to a build with
+  news, one row on Today opens that build's changes in plain words, newest first, with every skipped
+  build's too; never on a first install, and hidden once read or dismissed. The words live in the app.
   Tags stay in FlowState: in the backup and the spreadsheet, never in Health, and nothing is inferred
   from body data ([design.md](design.md#today), [scores.md](scores.md)).
 

@@ -1,0 +1,72 @@
+import Foundation
+
+/// What each build changed, in plain words, for Today's note after an update: it shows once a build
+/// with news replaces an older one, never on a first install, until dismissed. The app is
+/// sideloaded, so nothing else says what an update brought.
+enum WhatsNew {
+    struct Entry: Equatable {
+        /// The first build that had these changes.
+        let build: Int
+        /// One change each, in Markdown with the lead words in bold.
+        let lines: [String]
+    }
+
+    /// The build whose news was last seen or dismissed.
+    static let seenKey = "whatsNewSeenBuild"
+
+    /// Newest first: a build with news adds its entry at the top.
+    static let entries: [Entry] = [
+        Entry(build: 59, lines: [
+            "**Eating window** on Food: your first meal to your last, beside the week before.",
+            "**How you felt** on Trends: 30 days of moods as dots. Each tag also shows the day after: Strain and calories eaten.",
+        ]),
+        Entry(build: 58, lines: [
+            "**Felt** on Today: your latest mood logged in Apple Health, in its own words, and a low mood tags the night. FlowState asks once to read moods.",
+        ]),
+        Entry(build: 57, lines: [
+            "**What came with a tag** on the Tags page, and the tag on its own once there are enough nights.",
+            "**After a crash**, Today says so once. Reports stay on the phone, in Settings.",
+        ]),
+        Entry(build: 56, lines: [
+            "Say **“Tag last night”** to Siri to tag hands-free.",
+        ]),
+        Entry(build: 54, lines: [
+            "**Last night** card in the morning: tap Alcohol, Travel, Stress or your own tags, beside tags from your logs. The **Tags** page on Trends compares each tag's nights with the others.",
+        ]),
+        Entry(build: 52, lines: [
+            "**Earlier updates** brought one-tap logging, Siri meals, automatic backups, Face ID, USDA foods, calories burned minute by minute, caffeine and more.",
+        ]),
+    ]
+
+    /// The lines of every entry after the build last seen, up to this one, newest first; none when
+    /// nothing newer was seen.
+    static func lines(current: Int, seen: Int, entries: [Entry] = entries) -> [String] {
+        guard seen < current else { return [] }
+        return entries.filter { $0.build > seen && $0.build <= current }.sorted { $0.build > $1.build }.flatMap(\.lines)
+    }
+
+    /// The build last seen, settled at launch before the first sync. With none stored, a phone that
+    /// has synced before ran a build from before this note, so it counts as build 0 and sees every
+    /// entry; one that hasn't is a first install, which counts as this build and sees nothing.
+    static func seenAtLaunch(stored: Int?, current: Int, hasSynced: Bool) -> Int {
+        stored ?? (hasSynced ? 0 : current)
+    }
+
+    static func recordLaunch(current: Int, hasSynced: Bool, defaults: UserDefaults = .standard) {
+        let stored = defaults.object(forKey: seenKey) as? Int
+        guard stored == nil else { return }
+        defaults.set(seenAtLaunch(stored: stored, current: current, hasSynced: hasSynced), forKey: seenKey)
+    }
+
+    /// Today's lines now; none before the launch has settled the build last seen.
+    static func pending(current: Int?, defaults: UserDefaults = .standard) -> [String] {
+        guard let current, let seen = defaults.object(forKey: seenKey) as? Int else { return [] }
+        return lines(current: current, seen: seen)
+    }
+
+    /// Dismissed or read: this build's news is seen.
+    static func dismiss(current: Int?, defaults: UserDefaults = .standard) {
+        guard let current else { return }
+        defaults.set(current, forKey: seenKey)
+    }
+}

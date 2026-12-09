@@ -93,6 +93,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Night tags: a night's record, the automatic rules, effects with their likely range; what the rules read and Undo | `Tags/` (`NightTags`, `TagLog`, `AutoTags`, `TagEffect`, `TagCompanions`), `App/ScreenDataTags.swift` |
 | Tags on screen: Today's Last night card, the Tags page, its words and dots (Recovery's card and line use them) | `Features/Today/` (`LastNightTags`, `LastNightCard`), `Features/Trends/` (`TagsView`, `TagWords`, `TagDots`, `TagCompanionPanel`) |
 | Problem reports: kept files and the tab on screen; MetricKit's hand-over; the list, words and Today's note | `Store/ProblemLog.swift`, `App/ProblemReceiver.swift`, `Features/Settings/` (`ProblemReportsView`, `ProblemWords`), `Features/Today/ProblemNoteCard.swift` |
+| What's new: each build's changes; the build last seen, set at launch (none stored: an update if a sync ran before, else a first install); Today's row and its sheet | `Features/Today/WhatsNew.swift`, `WhatsNewRow.swift` |
 | Splits, workouts, sets; supersets | `Lifts/LiftModels.swift`, `LiftLog.swift`, `Superset.swift` |
 | Best set, trend, records; a barbell's plates | `Lifts/LiftProgress.swift`, `LiftPlates.swift` |
 | Rep ranges and when to go up | `Lifts/RepRange.swift` |

@@ -162,6 +162,7 @@ jobs:
           shot tags-middle -FlowStateTab trends -FlowStatePage tags -FlowStateScroll 560
           shot problems -FlowStateTab today -FlowStatePage problems
           shot today-problem -FlowStateTab today -FlowStateHour 8 -FlowStatePage problem-note
+          for page in whats-new whats-new-sheet; do shot "today-$page" -FlowStateTab today -FlowStateHour 8 -FlowStatePage "$page"; done
           shot fitness -FlowStateTab train -FlowStatePage fitness
           shot today-week-end -FlowStateTab today -FlowStatePage week -FlowStateScroll end
           shot run-end -FlowStateTab train -FlowStatePage run -FlowStateScroll end
@@ -210,6 +211,7 @@ jobs:
           for page in backup backup-password siri-card; do shot "$page-large" -FlowStateTab today -FlowStateHour 7 -FlowStatePage "$page"; done
           shot body-cut-large -FlowStateTab body -FlowStatePage cut
           shot today-way-back-large -FlowStateTab today -FlowStateHour 8 -FlowStatePage way-back
+          shot today-whats-new-large -FlowStateTab today -FlowStateHour 8 -FlowStatePage whats-new
           for page in lock spreadsheet; do shot "$page-large" -FlowStateTab today -FlowStatePage "$page"; done
           shot lifts-strength-large -FlowStateTab train -FlowStateTrain lifts -FlowStatePage muscles -FlowStateScroll 640
           shot run-large-end -FlowStateTab train -FlowStatePage run -FlowStateScroll end
