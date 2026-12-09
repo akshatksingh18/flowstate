@@ -82,9 +82,13 @@ final class BackupRestoreTests: XCTestCase {
 
     private func assertSame<Value: StoredValue>(_ type: Value.Type, _ source: ModelContext, _ target: ModelContext,
                                                 file: StaticString = #filePath, line: UInt = #line) throws {
-        let before = try RecordStore<Value>(context: source).all()
+        // By ID: values sharing a date (foods saved together) have no fixed order between stores.
+        func values(_ context: ModelContext) throws -> [Value] {
+            try RecordStore<Value>(context: context).all().sorted { $0.id.uuidString < $1.id.uuidString }
+        }
+        let before = try values(source)
         XCTAssertFalse(before.isEmpty, "\(Value.kind) was not seeded", file: file, line: line)
-        XCTAssertEqual(try RecordStore<Value>(context: target).all(), before, "\(Value.kind) changed in the restore", file: file, line: line)
+        XCTAssertEqual(try values(target), before, "\(Value.kind) changed in the restore", file: file, line: line)
     }
 
     func testARestoreBringsBackEverythingTheAppOwns() throws {
