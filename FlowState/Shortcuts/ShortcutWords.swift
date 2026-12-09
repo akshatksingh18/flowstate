@@ -12,7 +12,8 @@ enum ShortcutWords {
         Shortcut(title: "Log food", phrase: "“Log food in FlowState”"),
         Shortcut(title: "Log my weight", phrase: "“Log my weight in FlowState”"),
         Shortcut(title: "How am I today", phrase: "“How am I today in FlowState”"),
-        Shortcut(title: "Start my session", phrase: "“Start my session in FlowState”")
+        Shortcut(title: "Start my session", phrase: "“Start my session in FlowState”"),
+        Shortcut(title: "Tag last night", phrase: "“Tag last night Alcohol in FlowState”")
     ]
 
     static let noUsualMeal = "There's no usual meal to log right now. It shows up once you've eaten the same foods at a meal on \(UsualMeal.days) days."
@@ -38,6 +39,17 @@ enum ShortcutWords {
     static func leftAfter(_ meal: Nutrients, left: (kcal: Double?, protein: Double?), units: Units = Units()) -> String? {
         FoodModel.leftLine(kcal: left.kcal, protein: left.protein, added: meal, isToday: true, units: units)
             .map { $0.hasSuffix(" left today") ? "\($0.dropLast(" today".count)) after it" : $0 }
+    }
+
+    /// "Alcohol, 2 drinks, tagged for last night."; "Alcohol is now 3 drinks for last night.";
+    /// "Travel was already tagged for last night."
+    static func tagged(_ name: String, drinks: Int?, _ change: NightTags.Change) -> String {
+        let count = drinks.map { $0 == 1 ? "1 drink" : "\($0) drinks" }
+        switch change {
+        case .tagged: return count.map { "\(name), \($0), tagged for last night." } ?? "\(name) tagged for last night."
+        case .drinks: return "\(name) is now \(count ?? "changed") for last night."
+        case .already: return "\(name) was already tagged for last night."
+        }
     }
 
     /// Today's sentence as one spoken line.

@@ -103,7 +103,8 @@ Every one-tap save shows a short toast with Undo (`UndoToast`) and a vibration.
   the items from the last time the app was open, so none names a day.
 - **Siri, Shortcuts, Action button:** log the usual meal or a spoken one (a card asks first, then offers Undo; an unknown food opens the
   app on it), log a weight
-  (Siri asks for it), how am I today (needs an unlocked phone), start my session. Settings lists the phrases.
+  (Siri asks for it), how am I today (needs an unlocked phone), start my session, and tag last night (Alcohol,
+  Travel, Stress or your own; Alcohol asks how many drinks; a tag already on stays on). Settings lists the phrases.
 
 ## Days
 

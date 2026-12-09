@@ -109,7 +109,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | One-tap saves and undo, Today's inputs and way back | `App/ScreenDataTaps.swift` |
 | Logging a sentence, recipes and the fridge's data | `App/ScreenDataMeals.swift`, `Food/SentenceLog.swift` |
 | The icon's long press | `Shortcuts/` (`QuickAction` its items, `QuickActionItems` iOS's side, `LaunchRequest` what it opens) |
-| Siri and Shortcuts: what each does, what it says, its card | `Shortcuts/` (`LogUsualMealIntent`, `LogFoodIntent`, `DailyIntents`, `FlowShortcuts`; `ShortcutWords`; `MealCard`) |
+| Siri and Shortcuts: what each does, what it says, its card | `Shortcuts/` (`LogUsualMealIntent`, `LogFoodIntent`, `DailyIntents`, `TagLastNightIntent`, `FlowShortcuts`; `ShortcutWords`; `MealCard`) |
 | Colours, type, panels, rings, charts and touch reading, wording, motion, vibrations, share picture | `Features/Design/` (`Theme`, `Tone`, `Panel`, `Ring`, `Charts`, `ChartReading`, `ZoneStack`, `ShareCard`, `Format`, `MotionNumber`, `Haptics`) |
 | What each page's explanation says, and the line and sheet that show it; a note that opens something | `Features/Design/` (`HowItWorks`, `HowLink`; `NoteRow`) |
 | The toast with Undo, a row with +, a − or + button, chips that wrap | `Features/Design/` (`UndoToast`, `AddRow`, `StepButton`, `ChipRow`) |

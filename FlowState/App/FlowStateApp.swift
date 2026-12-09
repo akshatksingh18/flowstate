@@ -29,7 +29,11 @@ struct FlowStateApp: App {
             if phase == .active {
                 if lock.returned() { Task { await lock.unlock() } }
             }
-            if phase == .background { QuickActionItems.refresh(data) }
+            if phase == .background {
+                QuickActionItems.refresh(data)
+                // Siri's phrases name your own tags as they are now.
+                FlowShortcuts.updateAppShortcutParameters()
+            }
             guard phase == .active else { return }
             Task {
                 await sync.sync(reason: "app opened")

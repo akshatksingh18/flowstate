@@ -96,7 +96,8 @@ screen.
   Today's evening card ([design.md](design.md#food), [scores.md](scores.md)).
 - **Night tags:** a Last night card on Today's morning to tap Alcohol (with drinks), Travel, Stress or
   your own, beside tags from your logs (late caffeine, a late meal, a late workout, Rest mode as Ill);
-  a Tags page from Trends with each tag's nights against the others over 90 days, and Recovery's tags.
+  a Tags page from Trends with each tag's nights against the others over 90 days, and Recovery's tags;
+  Siri's "Tag last night" tags it hands-free.
   Tags stay in FlowState: in the backup and the spreadsheet, never in Health, and nothing is inferred
   from body data ([design.md](design.md#today), [scores.md](scores.md)).
 

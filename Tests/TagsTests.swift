@@ -295,4 +295,27 @@ final class TagsTests: XCTestCase {
             XCTAssertEqual(Array(try log.nights(endingOn: morning, days: 1).keys), [morning], zone)
         }
     }
+
+    /// Siri turns a tag on, never off, and changes Alcohol's drinks.
+    func testSiriTurnsATagOnAndNeverOff() {
+        var night = NightTags(day: morning, updatedAt: bed)
+        XCTAssertEqual(night.turnOn(TagName.travel), .tagged)
+        XCTAssertEqual(night.turnOn(TagName.travel), .already)
+        XCTAssertEqual(night.tapped, [TagName.travel])
+        XCTAssertEqual(night.turnOn(TagName.alcohol, drinks: 2), .tagged)
+        XCTAssertEqual(night.drinks, 2)
+        XCTAssertEqual(night.turnOn(TagName.alcohol, drinks: 2), .already)
+        XCTAssertEqual(night.turnOn(TagName.alcohol, drinks: 3), .drinks)
+        XCTAssertEqual(night.drinks, 3)
+        XCTAssertEqual(night.tapped, [TagName.travel, TagName.alcohol])
+        XCTAssertEqual(TagName.tappable(own: ["Late screen", TagName.stress]), [TagName.alcohol, TagName.travel, TagName.stress, "Late screen"])
+    }
+
+    func testSiriTagsLastNightThroughScreenData() throws {
+        let data = ScreenData(container: try Persistence.makeContainer(inMemory: true), storeError: nil)
+        var change = NightTags.Change.already
+        XCTAssertNotNil(data.changeTags(on: morning, now: bed) { change = $0.turnOn(TagName.alcohol, drinks: 2) })
+        XCTAssertEqual(change, .tagged)
+        XCTAssertEqual(data.tagLogs(endingOn: morning, days: 1, calendar: calendar).tags[morning]?.drinks, 2)
+    }
 }

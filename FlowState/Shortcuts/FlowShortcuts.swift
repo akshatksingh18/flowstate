@@ -23,5 +23,9 @@ struct FlowShortcuts: AppShortcutsProvider {
             "Start my session in \(.applicationName)",
             "Start my workout in \(.applicationName)"
         ], shortTitle: "Start my session", systemImageName: "dumbbell")
+        AppShortcut(intent: TagLastNightIntent(), phrases: [
+            "Tag last night \(\.$tag) in \(.applicationName)",
+            "Tag last night in \(.applicationName)"
+        ], shortTitle: "Tag last night", systemImageName: "tag")
     }
 }
