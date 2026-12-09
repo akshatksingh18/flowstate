@@ -26,6 +26,7 @@ enum HealthCatalog {
         types.insert(HKSeriesType.heartbeat())
         types.insert(HKCharacteristicType(.dateOfBirth))
         types.insert(HKCharacteristicType(.biologicalSex))
+        types.insert(HKObjectType.stateOfMindType())
         return types
     }
 
@@ -49,6 +50,7 @@ enum HealthCatalog {
         (HKQuantityType(.oxygenSaturation), .immediate),
         (HKQuantityType(.appleSleepingBreathingDisturbances), .immediate),
         (HKQuantityType(.bodyMass), .immediate),
+        (HKObjectType.stateOfMindType(), .immediate),
         (HKQuantityType(.heartRate), .hourly),
         (HKQuantityType(.stepCount), .hourly),
         (HKQuantityType(.distanceWalkingRunning), .hourly),

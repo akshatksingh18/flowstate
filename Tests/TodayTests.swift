@@ -341,6 +341,20 @@ final class TodayTests: XCTestCase {
         XCTAssertEqual(WayBack.slots(at: TestCalendar.date(2026, 12, 2, 22), calendar: calendar), [.dinner, .lunch, .breakfast])
     }
 
+    // MARK: Felt
+
+    func testFeltShowsTheDaysLatestMoodInItsWords() {
+        let morning = TestCalendar.date(2026, 11, 28, 8, 10)
+        let moment = MoodLog(time: morning, kind: .momentary, valence: 0.5, feeling: .pleasant, labels: ["calm", "content"])
+        let earlier = MoodLog(time: morning.addingTimeInterval(-3_600), kind: .momentary, valence: -0.5, feeling: .unpleasant, labels: [])
+        XCTAssertEqual(FeltLine.make([moment, earlier], calendar: calendar),
+                       FeltLine(sub: "Logged 08:10 in Health · calm, content", value: "Pleasant"))
+        let day = MoodLog(time: TestCalendar.date(2026, 11, 28, 21), kind: .daily, valence: -0.1, feeling: .neutral, labels: [])
+        XCTAssertEqual(FeltLine.make([day], calendar: calendar), FeltLine(sub: "Your day, logged 21:00 in Health", value: "Neutral"))
+        XCTAssertNil(FeltLine.make([], calendar: calendar))
+        XCTAssertNil(FeltLine.make(nil, calendar: calendar), "a day stored before moods were read")
+    }
+
     // MARK: Plan
 
     func testPlanFollowsRecoveryAndNamesTheWeeksHarderDays() {

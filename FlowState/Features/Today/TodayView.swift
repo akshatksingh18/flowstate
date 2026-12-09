@@ -31,6 +31,7 @@ struct TodayView: View {
     @State private var reminder: Reminder? = ReminderAlerts.current()
     @State private var reminding = DemoMode.page == "reminder-sheet"
     @State private var lastNight: LastNightTags?
+    @State private var felt: FeltLine?
     @State private var problemNote: ProblemReport?
     /// The night whose card stays open after a tap, until Today opens again.
     @State private var keptNight: Day?
@@ -159,6 +160,7 @@ struct TodayView: View {
         model = data.today(sync: sync, day: day, now: DemoMode.now)
         lastNight = LastNightTags.make(day: day, logs: data.tagLogs(endingOn: day, days: 1), history: ScoreHistory(sync.history),
                                        own: data.preferences.ownTags ?? [])
+        felt = FeltLine.make(ScoreHistory(sync.history)[day]?.moods)
         problemNote = findProblemNote()
     }
 
@@ -199,7 +201,7 @@ struct TodayView: View {
     private func content(_ model: TodayModel) -> some View {
         if model.isToday && (HealthProbe.shared.isUnasked || DemoMode.isEmpty) { connectHealth }
         if model.isToday, HealthProbe.shared.hasNewTypes, !HealthProbe.shared.isUnasked {
-            NoteRow(title: "Apple Health can share more", sub: "FlowState now saves caffeine and reads daylight, breathing disturbances, walking heart rate and workout effort. Tap to choose.") {
+            NoteRow(title: "Apple Health can share more", sub: "FlowState reads more than when you last chose, such as the moods you log in Health. Tap to choose.") {
                 Task { if let message = await HealthProbe.shared.requestAccess() { data.report(message) } }
             }
         }
@@ -236,6 +238,7 @@ struct TodayView: View {
             LastNightCard(data: data, tags: lastNight, isToday: model.isToday, toast: $toast) { keptNight = lastNight.day }
         }
         scores(model)
+        if let felt { RowsPanel(nil, items: [RowItem("Felt", sub: felt.sub, value: felt.value)]) }
         if let plan = model.plan { TodayPlanPanel(plan: plan).id("plan") }
         if let bedtime = model.bedtime { BedtimeCard(bedtime: bedtime) { data.report($0) } }
         if !model.learning.isEmpty { learning(model) }

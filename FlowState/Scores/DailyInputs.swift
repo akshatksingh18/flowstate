@@ -82,12 +82,14 @@ struct RawDay: Equatable {
     /// Apple's breathing disturbances an hour, one value a night
     var breathingDisturbances: [TimedValue] = []
     var workouts: [WorkoutRecord] = []
+    /// State of Mind logs over the calendar day.
+    var moods: [MoodLog] = []
 }
 
 /// The day's score inputs, computed from Apple Health and stored with `version` so a change here
 /// recomputes history instead of mixing methods. Missing data stays nil; nothing is estimated.
 struct DailyInputs: Equatable, Codable {
-    static let version = 2
+    static let version = 3
 
     let day: Day
     /// The main sleep that ended this day; overnight values below come from inside it.
@@ -121,6 +123,8 @@ struct DailyInputs: Equatable, Codable {
     /// Apple's breathing disturbances an hour during the main sleep; nil on nights without one,
     /// or stored before it was read.
     var breathingDisturbances: Double? = nil
+    /// State of Mind logs over the calendar day, oldest first; nil on days stored before they were read.
+    var moods: [MoodLog]? = nil
 
     var hasData: Bool {
         sleep != nil || heartRateSampleCount > 0 || steps != nil || activeEnergy != nil || !workouts.isEmpty
@@ -181,5 +185,6 @@ extension DailyInputs {
             .filter { night?.intersects(DateInterval(start: $0.start, end: max($0.start, $0.end))) == true }
             .map(\.value))
         workouts = raw.workouts.filter { dayInterval.contains($0.start) }.sorted { $0.start < $1.start }
+        moods = raw.moods.filter { dayInterval.contains($0.time) }.sorted { $0.time < $1.time }
     }
 }

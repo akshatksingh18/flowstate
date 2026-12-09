@@ -40,6 +40,7 @@ enum HealthReader {
         raw.exerciseMinutes = try await sum(.appleExerciseTime, .minute(), dayInterval, store)
         raw.daylightMinutes = try await sum(.timeInDaylight, .minute(), dayInterval, store)
         raw.workouts = try await workouts(dayInterval, store)
+        raw.moods = try await moods(dayInterval, store)
         return raw
     }
 
@@ -160,6 +161,31 @@ enum HealthReader {
             series.append(BeatSeries(start: sample.startDate, beats: beats))
         }
         return series
+    }
+
+    private static func moods(_ interval: DateInterval, _ store: HKHealthStore) async throws -> [MoodLog] {
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.sample(type: HKObjectType.stateOfMindType(), predicate: overlapping(interval))],
+            sortDescriptors: [SortDescriptor(\.startDate)]
+        )
+        return try await descriptor.result(for: store).compactMap { sample in
+            guard let mood = sample as? HKStateOfMind, let feeling = feeling(mood.valenceClassification) else { return nil }
+            return MoodLog(time: mood.startDate, kind: mood.kind == .dailyMood ? .daily : .momentary, valence: mood.valence,
+                           feeling: feeling, labels: mood.labels.compactMap { MoodLog.labelWord($0.rawValue) })
+        }
+    }
+
+    private static func feeling(_ classification: HKStateOfMind.ValenceClassification) -> MoodLog.Feeling? {
+        switch classification {
+        case .veryUnpleasant: .veryUnpleasant
+        case .unpleasant: .unpleasant
+        case .slightlyUnpleasant: .slightlyUnpleasant
+        case .neutral: .neutral
+        case .slightlyPleasant: .slightlyPleasant
+        case .pleasant: .pleasant
+        case .veryPleasant: .veryPleasant
+        @unknown default: nil
+        }
     }
 
     private static func workouts(_ interval: DateInterval, _ store: HKHealthStore) async throws -> [WorkoutRecord] {

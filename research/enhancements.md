@@ -11,24 +11,21 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 
 | # | Item | Why | Effort | Needs |
 |---|---|---|---|---|
-| 14 | Mood | readable from Health, cheap | S | Watch |
 | 15 | iOS 27: Apple's RMSSD and zones | may replace our own beat-to-beat work | M | iOS 27, Xcode 27 |
 | 16 | Widgets, Live Activity rest timer | daily convenience | M–L | signing probe |
 | 23 | Week plan, runs sent to the Watch | one answer to "what today?" | L | partly Watch |
 | 26 | Keep-it-off mode | the months after a cut | S–M | after a cut |
 
-Recommended next: 14 once real nights fill in; 26 after a cut. A built idea leaves this file:
+Recommended next: 26 after a cut. A built idea leaves this file:
 [features.md](../features.md) says what the app does and [scores.md](../scores.md) holds the evidence.
 
 ## Open ideas
 
 - B4 Apple's high, low and irregular rhythm alerts on that day's Recovery, read only.
-- B5 Mindful minutes and State of Mind (item 14) on the day, later feeding tags.
+- B5 Mindful minutes on the day.
 - **D8 Running form:** power, stride length, ground contact time and vertical oscillation on the run
   page against your last 12 runs; no validation of Apple's figures was found. Waits until real runs
   exist; options in [mockups/next.html](../mockups/next.html).
-- **E4 Mood from Health** (item 14): State of Mind logs beside the scores, never inferred. Needs a new
-  Health read permission. Options are in [mockups/more.html](../mockups/more.html).
 - **F7 Body fat from a smart scale** (S, a new permission): trend only; scales missed DXA fat mass by
   2–4 kg ([JMIR 2021](https://mhealth.jmir.org/2021/4/e22487)). No mockup yet.
 
@@ -58,8 +55,6 @@ mortality (7,000 against 2,000 a day, 47% lower,
 [10.1016/S2468-2667(25)00164-1](https://doi.org/10.1016/S2468-2667%2825%2900164-1), observational),
 heart-rate drift inside a long run (weak evidence) and Riegel race prediction up to the half marathon
 only ([PMC5000509](https://pmc.ncbi.nlm.nih.gov/articles/PMC5000509/)).
-
-**14. Mood.** `HKStateOfMind`, logged in the Health app or on the Watch; readable, not yet weighed.
 
 **15. iOS 27.** `heartRateVariabilityRMSSD` and `HKWorkoutZone`.
 iOS 27 reportedly adds both, in third-party reports only, so check the SDK

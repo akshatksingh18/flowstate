@@ -106,8 +106,20 @@ final class DailyInputsTests: XCTestCase {
         XCTAssertEqual(inputs?.wakingHeartRate.count, 17 * 60)
     }
 
+    func testMoodsComeFromTheCalendarDayInOrder() {
+        var raw = fullDay
+        let late = MoodLog(time: at(28, 21), kind: .daily, valence: -0.5, feeling: .unpleasant, labels: ["stressed"])
+        let early = MoodLog(time: at(28, 8), kind: .momentary, valence: 0.5, feeling: .pleasant, labels: ["calm"])
+        let before = MoodLog(time: at(27, 22), kind: .daily, valence: 0.2, feeling: .slightlyPleasant, labels: [])
+        raw.moods = [late, before, early]
+        XCTAssertEqual(DailyInputs(raw, calendar: calendar).moods, [early, late])
+        XCTAssertEqual(DailyInputs(RawDay(day: saturday), calendar: calendar).moods, [], "read, none logged")
+    }
+
     func testRoundTripsThroughJSON() throws {
-        let inputs = DailyInputs(fullDay, calendar: calendar)
+        var raw = fullDay
+        raw.moods = [MoodLog(time: at(28, 8), kind: .momentary, valence: 0.5, feeling: .pleasant, labels: ["calm"])]
+        let inputs = DailyInputs(raw, calendar: calendar)
         let decoded = try JSONDecoder().decode(DailyInputs.self, from: JSONEncoder().encode(inputs))
         XCTAssertEqual(decoded, inputs)
     }
