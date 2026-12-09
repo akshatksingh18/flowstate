@@ -171,7 +171,8 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
   Format 2 carries the owned values; format 1 still restores. Settings exports to Files (password
   typed twice, 8+ characters) and restores after a warning; the last export's date lives outside the
   store. The spreadsheet export (5 CSV files in a zip, deleted when its sheet closes) is not encrypted
-  and never restores.
+  and never restores. A restore drill (`BackupRestoreTests`) restores a full demo store and compares
+  every owned kind field by field on each CI run.
 - **Automatic backup** (off until turned on in Settings): a Files folder and a password once; the app then
   writes the same encrypted file there when opened, at most daily and only after a change, and deletes its
   own past the newest 5. The password stays in this phone's Keychain. A folder in iCloud Drive leaves the
