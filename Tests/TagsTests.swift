@@ -245,10 +245,10 @@ final class TagsTests: XCTestCase {
         XCTAssertNil(TagEffect.quantile([], 0.5))
     }
 
-    func testFoodTagsSkipNightsWithoutFoodLogged() {
+    func testFoodAndMoodTagsSkipNightsWithoutTheirLogs() {
         let history = ScoreHistory([storedDay(morning, sleep: night(start: bed, asleepHours: 7))], calendar: calendar)
         let built = TagEffect.nights(today: morning, history: history, logs: TagLogs(), days: 1)
-        XCTAssertEqual(built.first?.skips, [TagName.lateCaffeine, TagName.lateMeal, TagName.lowMood], "no mood logged either")
+        XCTAssertEqual(built.first?.skips, [TagName.lateCaffeine, TagName.lateMeal, TagName.lowMood])
         XCTAssertEqual(built.first?.values[.asleep], 420)
     }
 
