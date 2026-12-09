@@ -20,7 +20,8 @@ concurrency:
 
 env:
   XCODEGEN_VERSION: "2.46.0"
-  XCODE_PATH: /Applications/Xcode_26.6.app/Contents/Developer
+  # The iOS 27 SDK, for Apple's RMSSD behind `#available`; the app still targets iOS 26.
+  XCODE_PATH: /Applications/Xcode_27.2.app/Contents/Developer
   PROJECT_PATH: FlowState.xcodeproj
   SCHEME: FlowState
 
@@ -41,7 +42,8 @@ jobs:
   build:
     name: Build, test and package
     needs: lint
-    runs-on: macos-26
+    # Xcode 27 ships on its own image; macos-26 stops at Xcode 26.6.
+    runs-on: xcode-27
     timeout-minutes: 90
     steps:
       - name: Check out source
