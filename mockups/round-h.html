@@ -1,0 +1,185 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FlowState, round H as options</title><style>:root{color-scheme:dark;--page:#141210;--muted:#a8a294;--rule:#3a3631;--bg:#2D2521;--card:#1A1915;--ink:#FAF9F5;--ink2:#B7B5A9;--line:rgba(250,249,245,.08);--track:#33322E;--accent:#D97757;--green:#2EE59D;--yellow:#FFC23D;--orange:#FF8C42;--water:#57A9CC;
+--sys:-apple-system,"SF Pro Text",system-ui,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font-family:var(--sys);line-height:1.45;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}.num{font-variant-numeric:tabular-nums}button{font:inherit;color:inherit}a{color:var(--ink)}
+.page{max-width:1100px;margin:auto;padding:24px 16px 64px;display:grid;gap:56px}
+.intro{display:grid;gap:10px;max-width:72ch}.intro h1{font-size:1.5rem}.intro p{color:var(--muted);font-size:.9rem}
+.feature{display:grid;gap:16px}.feature h2{font-size:1.3rem}.feature>p,.feature>ul{color:var(--muted);font-size:.9rem;max-width:72ch}.feature>ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.feature h3{font-size:.95rem}
+.pick{position:absolute;opacity:0;pointer-events:none}
+.switch{display:flex;flex-wrap:wrap;gap:8px}.switch label{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;border:1px solid var(--rule);cursor:pointer;font-size:.875rem}
+.opt{display:none;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.why{flex:1 1 260px;max-width:52ch;color:var(--muted);font-size:.9rem;display:grid;gap:10px}.why strong{color:var(--ink)}
+.phone{width:390px;max-width:100%;border-radius:44px;background:var(--bg);position:relative;overflow:clip}
+.scroll{padding:24px 16px 104px;display:grid;gap:20px}
+.big{font-size:2.1rem;font-weight:700;letter-spacing:-.02em;padding-top:28px}
+.nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-top:20px;font-size:1rem}.back{color:var(--accent);font-size:1.6rem;line-height:1}.navt{font-weight:600}.navr{justify-self:end;color:var(--accent);font-size:.9rem}
+.day{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:rgba(250,249,245,.06);color:var(--ink2)}.day b{color:var(--ink)}
+section{display:grid;gap:8px}.cardhead{display:flex;justify-content:space-between;font-weight:600;padding:0 4px}.trail{color:var(--ink2);font-weight:400;font-size:.8rem}
+.card{background:var(--card);border-radius:16px;padding:16px;display:grid;gap:12px;border:1px solid var(--line)}
+.foot{color:var(--ink2);font-size:.8rem;padding:0 4px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}.row+.row{border-top:1px solid var(--line);padding-top:12px}
+.rn{font-weight:600;display:block}.sub{display:block;color:var(--ink2);font-size:.82rem}.rv{font-weight:600;font-size:1.05rem;text-align:right}.rv small{color:var(--ink2);font-weight:400;font-size:.8rem}
+.chev{color:var(--ink2);margin-left:6px}
+.hl2{font-size:1.05rem}.split{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.svg{width:100%;height:auto;display:block;overflow:visible}
+.tabs{position:absolute;left:16px;right:16px;bottom:16px;display:grid;grid-template-columns:repeat(5,1fr);padding:6px;border-radius:999px;background:rgba(26,25,21,.92);border:1px solid var(--line)}
+.tabs span{text-align:center;font-size:.72rem;padding:10px 0;border-radius:999px;color:var(--ink2)}.tabs .on{color:var(--accent);background:rgba(250,249,245,.08)}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{min-height:40px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);font-size:.85rem;background:none}
+.tag.auto{border:1px dashed var(--accent);color:var(--ink)}.tag.auto small{color:var(--ink2);font-size:.72rem}
+.band{font-weight:600;font-size:.8rem;padding:2px 10px;border-radius:99px}
+.b-high{color:var(--green);background:rgba(46,229,157,.12)}
+.score{display:flex;align-items:baseline;gap:10px}.score b{font-size:2rem;font-weight:600}
+.diff{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline}.diff+.diff{border-top:1px solid var(--line);padding-top:12px}
+.diff .rv{font-size:1rem}.diff .sub{grid-column:1/-1}
+.unclear{color:var(--ink2);font-weight:500}
+.prog{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.prog i{height:8px;border-radius:3px;background:var(--track)}.prog i.on{background:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.75rem;color:var(--ink2)}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.decide{border-left:3px solid var(--accent);padding:2px 0 2px 12px;color:var(--ink);font-size:.9rem;max-width:72ch}
+.pick:focus-visible+label{outline:2px solid var(--ink);outline-offset:2px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:10px;align-items:center;font-size:.85rem}.bar+.bar{margin-top:8px}
+.meter{height:8px;border-radius:4px;background:var(--track);position:relative;overflow:hidden}.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.m-tag{background:var(--accent)}.m-other{background:var(--ink2);opacity:.6}.m-food{background:#E8A87C}
+.pair{display:grid;gap:4px}.note{background:rgba(250,249,245,.05);border-radius:12px;padding:12px;display:grid;gap:8px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}.btn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--rule);background:rgba(250,249,245,.06);font-size:.9rem}.btn.main{background:var(--accent);border-color:var(--accent);color:#141210;font-weight:600}
+.btn.sel{border-color:var(--accent);color:var(--ink);background:rgba(217,119,87,.16)}
+.toast{position:absolute;left:24px;right:24px;bottom:88px;display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 16px;border-radius:14px;background:#3B3530;border:1px solid var(--line);font-size:.88rem}.toast b{color:var(--accent)}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--rule);margin:10px auto 0}
+.field{min-height:44px;display:flex;align-items:center;padding:0 14px;border-radius:12px;background:rgba(250,249,245,.08);color:var(--ink)}.field span{color:var(--ink2);margin-right:8px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--water);margin-right:6px;vertical-align:0}
+.sources{color:var(--muted);font-size:.82rem;max-width:72ch;display:grid;gap:6px}.sources p{margin:0}
+.oz{display:none}
+body:has(#uoz:checked) .ml{display:none}body:has(#uoz:checked) .oz{display:inline}
+body:has(#h10:checked) label[for="h10"],body:has(#h11:checked) label[for="h11"],body:has(#h12:checked) label[for="h12"],body:has(#h20:checked) label[for="h20"],body:has(#h21:checked) label[for="h21"],body:has(#h22:checked) label[for="h22"],body:has(#uml:checked) label[for="uml"],body:has(#uoz:checked) label[for="uoz"]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+body:has(#h10:checked) #oh10,body:has(#h11:checked) #oh11,body:has(#h12:checked) #oh12,body:has(#h20:checked) #oh20,body:has(#h21:checked) #oh21,body:has(#h22:checked) #oh22{display:flex}
+</style></head><body><main class="page">
+
+<header class="intro"><h1>Round H, as options</h1>
+<p>Two ideas that each need a new Apple Health permission: mindful minutes (read) and water (read and write). Synthetic data on an example profile, in the accepted look; the example day is Wed, Dec 9. Pick one option per idea, or skip it.</p>
+<p>Fixed in all: nothing inferred, no score uses either, no targets, no reminders. Each permission is asked the first time its row would show, as caffeine and moods were.</p></header>
+
+<article class="feature"><h2>1. Mindful minutes</h2>
+<p>Apple Health keeps mindful sessions (<code>mindfulSession</code>) from the Watch's Mindfulness app (Reflect, Breathe) and from apps such as Headspace or Calm. FlowState would read them; it never writes or times one. Minutes are the sessions' length, with an overlap from two apps counted once.</p>
+<div class="switch"><input class="pick" type="radio" name="h1" id="h10" checked><label for="h10">A: A row under Felt on Today</label><input class="pick" type="radio" name="h1" id="h11"><label for="h11">B: An automatic Mindful tag</label><input class="pick" type="radio" name="h1" id="h12"><label for="h12">C: A row in Your week</label></div>
+<div class="stage">
+
+<div class="opt" id="oh10"><div class="phone"><div class="scroll">
+<div class="big">Today</div><div class="day"><span>‹</span><b>Today, Wed Dec 9</b><span>›</span></div>
+<section><div class="cardhead"><span>Recovery</span><span class="trail">Strain 6.2 so far · Sleep 84</span></div><div class="card">
+<div class="score"><b class="num">71</b><span class="band b-high">▲ High</span></div>
+<span class="sub">Your usual 52 to 70 · HRV 52 ms, sleeping heart rate 56 bpm</span>
+</div></section>
+<section><div class="card">
+<div class="row"><span><span class="rn">Felt</span><span class="sub">Logged 08:10 in Health · calm, content</span></span><span class="rv">Pleasant</span></div>
+<div class="row"><span><span class="rn">Mindful</span><span class="sub">2 sessions · 07:15 Reflect, 13:40 Headspace</span></span><span class="rv num">12 <small>min</small></span></div>
+</div><p class="foot">Both from Apple Health; read only, no score uses them. Mindful shows on a day with a session.</p></section>
+<section><div class="cardhead"><span>Today's plan</span><span class="trail">a suggestion</span></div><div class="card"><span class="rn">▲ A hard session fits</span><span class="sub">Recovery 71 · 2 days above your usual Strain this week</span></div></section>
+</div><div class="tabs"><span class="on">Today</span><span>Train</span><span>Food</span><span>Body</span><span>Trends</span></div></div>
+<div class="why"><p><strong>One row beside Felt.</strong> The day's minutes and where they came from, only on a day with a session; stepping back a day shows that day's.</p><p>Least to build and read. It says what happened, nothing about what it did, so it never tests a pattern.</p></div></div>
+
+<div class="opt" id="oh11"><div class="phone"><div class="scroll">
+<div class="big">Today</div><div class="day"><span>‹</span><b>Today, Wed Dec 9</b><span>›</span></div>
+<section><div class="cardhead"><span>Last night</span><span class="trail">Tue into Wed</span></div><div class="card">
+<span class="sub">From what you logged</span>
+<div class="tags"><span class="tag auto">Mindful <small>14 min</small></span><span class="tag auto">Late caffeine <small>15:30 · 95 mg</small></span></div>
+<span class="sub">Anything else?</span>
+<div class="tags"><span class="tag">Alcohol</span><span class="tag">Travel</span><span class="tag">Stress</span><span class="tag">+ Add a tag</span></div>
+</div><p class="foot">Mindful: 5 min or more of sessions in Health the day before, up to bed. Tap a dashed tag to drop it for this night.</p></section>
+</div><div class="tabs"><span class="on">Today</span><span>Train</span><span>Food</span><span>Body</span><span>Trends</span></div></div>
+<div class="phone"><div class="scroll">
+<div class="nav"><span class="back">‹</span><span class="navt">Tags</span><span></span></div>
+<section><div class="cardhead"><span>Mindful</span><span class="trail">90 days</span></div><div class="card">
+<span class="sub">9 nights against 38 others</span>
+<div class="diff"><span class="rn">Recovery</span><span class="rv unclear">No clear difference</span><span class="sub">58 against 57 · likely −3 to +5</span></div>
+<div class="diff"><span class="rn">HRV</span><span class="rv unclear">No clear difference</span><span class="sub">49 against 47 ms · likely −2 to +6</span></div>
+<div class="diff"><span class="rn">Sleeping heart rate</span><span class="rv unclear">No clear difference</span><span class="sub">57 against 57 bpm · likely −2 to +1</span></div>
+<div class="diff"><span class="rn">Time asleep</span><span class="rv num">+16 min</span><span class="sub">7h 22m against 7h 06m · likely +3 to +29 min</span></div>
+<div class="diff"><span class="rn">Next day's Strain, calories eaten</span><span class="rv unclear">No clear difference</span></div>
+</div></section>
+<section><div class="cardhead"><span>Mindful came with</span><span class="trail"></span></div><div class="card">
+<div class="pair"><span class="rn">Stress</span>
+<div class="bar"><span class="sub">Mindful nights</span><span class="meter"><i class="m-tag" style="width:56%"></i></span><span class="num">5 of 9</span></div>
+<div class="bar"><span class="sub">Other nights</span><span class="meter"><i class="m-other" style="width:18%"></i></span><span class="num">7 of 38</span></div></div>
+<div class="note"><span class="rn">Mindful without Stress</span><span class="sub">4 of 5 nights to compare</span><div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+</div><p class="foot">A pattern, not a cause: you may reach for a session on hard days, so Mindful nights are not like the others.</p></section>
+</div><div class="tabs"><span>Today</span><span>Train</span><span>Food</span><span>Body</span><span class="on">Trends</span></div></div>
+<div class="why"><p><strong>A tag like Late caffeine.</strong> Set from your logs, dashed on Last night, compared on Tags by the same rules (5 nights a side, 1,000 reshuffles, companions).</p><p>Answers "does it show in my nights?" with what is already built. Most rows will likely read "No clear difference", which is the honest answer; the 5 min line is FlowState's own, so a single one-minute Breathe doesn't tag a night.</p></div></div>
+
+<div class="opt" id="oh12"><div class="phone"><div class="scroll">
+<div class="nav"><span class="back">‹</span><span class="navt">Your week</span><span></span></div>
+<section><div class="cardhead"><span>Last week · Nov 30 to Dec 6</span><span class="trail"></span></div><div class="card">
+<div class="row"><span><span class="rn">Recovery</span><span class="sub">a day on average · 58 the week before</span></span><span class="rv num">61</span></div>
+<div class="row"><span><span class="rn">Sleep</span><span class="sub">a day on average · 7h 02m the week before</span></span><span class="rv num">7h 14m</span></div>
+<div class="row"><span><span class="rn">Mood logged</span><span class="sub">2 slightly unpleasant or below · 1 the week before</span></span><span class="rv num">5 of 7 days</span></div>
+<div class="row"><span><span class="rn">Mindful</span><span class="sub">on 5 of 7 days · 41 min on 3 days the week before</span></span><span class="rv num">64 <small>min</small></span></div>
+</div><p class="foot">Mindful: sessions in Apple Health from any app; FlowState doesn't time them.</p></section>
+</div><div class="tabs"><span class="on">Today</span><span>Train</span><span>Food</span><span>Body</span><span>Trends</span></div></div>
+<div class="why"><p><strong>Once a week, beside the week before.</strong> A row in the review after Mood logged: for reading, no verdict.</p><p>Quietest; no daily line and no comparison with your nights.</p></div></div>
+</div>
+
+<section class="sources"><h3>What the studies say</h3>
+<p>In 18 trials (1,654 people), mindfulness courses improved self-rated sleep quality against general comparison groups, but not against sleep-specific treatments (<a href="https://pubmed.ncbi.nlm.nih.gov/30575050/">Rusch 2019, Ann N Y Acad Sci</a>).</p>
+<p>In 19 trials, mindfulness courses did not clearly raise resting HRV over control groups; the authors found the evidence insufficient (<a href="https://pubmed.ncbi.nlm.nih.gov/33395216/">Brown 2021, Psychosom Med</a>).</p>
+<p>Both test courses over weeks, mostly with self-rated sleep; neither tests one session the evening before a night. So the page claims no effect, and B only shows your own pattern.</p></section>
+<p class="decide"><strong>Suggested: B.</strong> It reuses the tag rules and companions already built, and it is the only option that checks your own nights instead of repeating what Health already shows.</p>
+</article>
+
+<article class="feature"><h2>2. Water</h2>
+<p>A one-tap add, written to Apple Health as water (<code>dietaryWater</code>) like caffeine is today, and read back so water other apps log counts too. Each add saves with Undo. <code>research/enhancements.md</code> lists a water count under Not recommended (the Watch already reminds you to move); this round asks again, without reminders or a goal.</p>
+<ul><li><strong>Units:</strong> Settings has no volume unit yet. Suggested: follow the distance unit (km: ml and L; mi: fl oz, buttons +8 and +16 fl oz, saved as 237 and 473 ml), or a new Volume row. Switch to see both:</li></ul>
+<div class="switch"><input class="pick" type="radio" name="hu" id="uml" checked><label for="uml">Show ml</label><input class="pick" type="radio" name="hu" id="uoz"><label for="uoz">Show fl oz</label></div>
+<div class="switch"><input class="pick" type="radio" name="h2" id="h20" checked><label for="h20">A: A water row on Food's day</label><input class="pick" type="radio" name="h2" id="h21"><label for="h21">B: Water in the add sheet</label><input class="pick" type="radio" name="h2" id="h22"><label for="h22">C: A line in Today's Food panel</label></div>
+<div class="stage">
+
+<div class="opt" id="oh20"><div class="phone"><div class="scroll" style="padding-bottom:160px">
+<div class="big">Food</div><div class="day"><span>‹</span><b>Today, Wed Dec 9</b><span>›</span></div>
+<section><div class="card"><div class="split"><span><b class="hl2 num">1,140 kcal</b><span class="sub">left of goal · eaten 1,160 of 2,300</span></span><span class="sub">Protein 74 g</span></div></div></section>
+<section><div class="cardhead"><span>Meals</span><span class="trail">1,160 kcal</span></div><div class="card">
+<div class="row"><span><span class="rn">Breakfast</span><span class="sub">08:00 · oats, yoghurt, coffee</span></span><span class="rv num">520</span></div>
+<div class="row"><span><span class="rn">Lunch</span><span class="sub">13:05 · rice, chicken</span></span><span class="rv num">640</span></div>
+<div class="row"><span><span class="rn">Dinner</span><span class="sub">nothing yet</span></span><span class="rv add">+</span></div>
+</div></section>
+<section><div class="cardhead"><span>Water</span><span class="trail">in Apple Health</span></div><div class="card">
+<div class="split"><span><b class="hl2 num"><span class="ml">1.25 L</span><span class="oz">42 fl oz</span></b><span class="sub">5 adds · last 14:20</span></span><span class="btns"><button class="btn num"><span class="ml">+250 ml</span><span class="oz">+8 fl oz</span></button><button class="btn num"><span class="ml">+500 ml</span><span class="oz">+16 fl oz</span></button></span></div>
+</div><p class="foot">Includes water other apps logged in Health. A tap on the total lists the adds; drag one away to remove it.</p></section>
+</div><div class="toast"><span>Added <span class="ml">250 ml</span><span class="oz">8 fl oz</span> of water</span><b>Undo</b></div><div class="tabs"><span>Today</span><span>Train</span><span class="on">Food</span><span>Body</span><span>Trends</span></div></div>
+<div class="why"><p><strong>Its own panel under the meals.</strong> The day's total and two buttons where you already log food; one tap, a toast with Undo.</p><p>Fastest; on any day you step to, so a forgotten glass goes on yesterday. One more panel on Food.</p></div></div>
+
+<div class="opt" id="oh21"><div class="phone"><div class="grab"></div><div class="scroll" style="padding-top:8px">
+<div class="nav" style="padding-top:8px"><span class="navr" style="justify-self:start">Cancel</span><span class="navt">Add to Lunch</span><span></span></div>
+<div class="field"><span>⌕</span>water</div>
+<section><div class="cardhead"><span>Water</span><span class="trail">0 kcal · to Health as water</span></div><div class="card">
+<div class="btns"><button class="btn num"><span class="ml">250 ml</span><span class="oz">8 fl oz</span></button><button class="btn sel num"><span class="ml">330 ml</span><span class="oz">11 fl oz</span></button><button class="btn num"><span class="ml">500 ml</span><span class="oz">16 fl oz</span></button><button class="btn">Other</button></div>
+<span class="sub">Last time: <span class="ml">330 ml</span><span class="oz">11 fl oz</span> at breakfast</span>
+</div></section>
+<section><div class="cardhead"><span>Other matches</span><span class="trail"></span></div><div class="card">
+<div class="row"><span><span class="rn">Sparkling water, lemon</span><span class="sub">My foods · <span class="ml">330 ml</span><span class="oz">11 fl oz</span> can</span></span><span class="rv num">4 <small>kcal</small></span></div>
+<div class="row"><span><span class="rn">Coconut water</span><span class="sub">USDA · <span class="ml">240 ml</span><span class="oz">8 fl oz</span></span></span><span class="rv num">45 <small>kcal</small></span></div>
+</div><p class="foot">Plain water logs as a row in the meal and in Health as water. Foods aren't counted as water.</p></section>
+<button class="btn main">Log <span class="ml">330 ml</span><span class="oz">11 fl oz</span></button>
+</div><div class="tabs" style="visibility:hidden"><span></span><span></span><span></span><span></span><span></span></div></div>
+<div class="why"><p><strong>Water is a food you add.</strong> Search "water" in any meal's add sheet; it sits in the meal's list beside what you ate, and the day's total shows under the meals.</p><p>Nothing new on screen until used; each glass is several taps, and drinks between meals have to pick a meal.</p></div></div>
+
+<div class="opt" id="oh22"><div class="phone"><div class="scroll">
+<div class="big">Today</div><div class="day"><span>‹</span><b>Today, Wed Dec 9</b><span>›</span></div>
+<section><div class="cardhead"><span>Food</span><span class="trail">›</span></div><div class="card">
+<b class="hl2 num">1,140 kcal left</b>
+<div class="meter"><i class="m-food" style="width:50%"></i></div>
+<span class="sub num">Eaten 1,160 of 2,300 kcal</span>
+<span class="sub num">Burned 1,480 so far · about 2,640 by midnight</span>
+<div class="row"><span><span class="rn"><i class="dot"></i>Water</span><span class="sub num"><span class="ml">1.25 L</span><span class="oz">42 fl oz</span> · last 14:20</span></span><button class="btn num"><span class="ml">+250 ml</span><span class="oz">+8 fl oz</span></button></div>
+</div><p class="foot">This week's bank: 410 kcal saved.</p></section>
+<section><div class="cardhead"><span>Done</span><span class="trail"></span></div><div class="card"><div class="row"><span><span class="rn">Upper A</span><span class="sub">07:30 · 18 sets</span></span><span class="rv num">310 <small>kcal</small></span></div></div></section>
+</div><div class="tabs"><span class="on">Today</span><span>Train</span><span>Food</span><span>Body</span><span>Trends</span></div></div>
+<div class="why"><p><strong>One line in Today's Food panel,</strong> with one + for a glass; the Food tab stays as it is.</p><p>Seen every time Today opens; one size only, and Today gets one more line.</p></div></div>
+</div>
+
+<section class="sources"><h3>Why no target</h3>
+<p>EFSA's adequate intake, about 2.5 L a day for men and 2.0 L for women, counts water from food as well as drinks and assumes moderate heat and activity (<a href="https://doi.org/10.2903/j.efsa.2010.1459">EFSA 2010</a>).</p>
+<p>Measured with labelled water in 5,604 people from 26 countries, daily water turnover ran from about 1 to 6 L, with size, activity, climate and age (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9764345/">Yamada 2022, Science</a>).</p>
+<p>A count of logged drinks can't be set against either, so the page states the total and nothing else.</p></section>
+<p class="decide"><strong>Suggested: A.</strong> The place you read is the place you act: two sizes, one tap each, on the Food tab where drinks already get logged, without adding to Today.</p>
+</article>
+
+</main></body></html>
