@@ -88,6 +88,8 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
 - [ ] The lock after a minute away and in the app switcher.
 - [ ] The Health switches stop and resume writes.
 - [ ] A reminder's notification at 9:00, and its permission question.
+- [ ] Diagnostics → Planned workouts: allowed? "FlowState test" in the Watch's Workout app tomorrow
+  at 07:00? Removed by Remove? (decides item 23 in [research/enhancements.md](research/enhancements.md))
 - [ ] A problem report arrives after a relaunch (a freeze, or a crash if one happens), with Today's
   note, Share and Dismiss.
 

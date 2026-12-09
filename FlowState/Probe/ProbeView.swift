@@ -6,6 +6,7 @@ struct ProbeView: View {
     let probe: HealthProbe
     let sync: HealthSync
     let storeError: String?
+    private let planned = PlannedWorkoutProbe.shared
     private let profile = ProvisioningProfile.installed()
 
     var body: some View {
@@ -15,6 +16,7 @@ struct ProbeView: View {
                 access
                 values
                 writing
+                plannedWorkouts
                 syncing
                 daily
             }
@@ -72,6 +74,24 @@ struct ProbeView: View {
             Text(probe.writeResult)
             Button("Write, read back and delete a test weight") { Task { await probe.writeTestWeight() } }
                 .disabled(probe.isBusy)
+        }
+    }
+
+    private var plannedWorkouts: some View {
+        Section("Planned workouts") {
+            LabeledContent("Watch scheduling", value: planned.support)
+            LabeledContent("Permission", value: planned.authorization)
+            LabeledContent("Schedule", value: planned.scheduling)
+            LabeledContent("Read back", value: planned.readBack)
+            LabeledContent("Remove", value: planned.removal)
+            Button("Ask, schedule tomorrow 07:00 and read back") { Task { await planned.run() } }
+                .disabled(planned.isBusy)
+            Button("Read back again") { Task { await planned.read() } }
+                .disabled(planned.isBusy)
+            if !planned.found.isEmpty {
+                Button("Remove the FlowState test", role: .destructive) { Task { await planned.removeTests() } }
+                    .disabled(planned.isBusy)
+            }
         }
     }
 

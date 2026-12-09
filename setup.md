@@ -49,6 +49,8 @@ gets no HealthKit.
   developer portal, and profiles last a year.
 - Free signing allows three apps. FlowState takes one free slot and WHOOP stays installed while
   FlowState is tested.
+- WorkoutKit scheduling adds no entitlement or Info.plist key (Apple's docs name none); whether
+  free signing allows it is Diagnostics → Planned workouts (todo.md 3.7).
 - Capabilities: HealthKit (read and write, background delivery). No App Groups, extensions,
   push notifications or iCloud.
 - Candidate IPAs go to `../final-ipas/flowstate/testing/` (its README owns promotion). Installed

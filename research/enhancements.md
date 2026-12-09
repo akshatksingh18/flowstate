@@ -37,7 +37,9 @@ HealthKit read was found for it or for hypertension notifications; total protein
 
 **23. Week plan.** Days for lifts and runs; a missed day moves, without a word. WorkoutKit puts up to 15
 planned workouts in the Watch's Workout app with permission
-([WWDC23](https://developer.apple.com/videos/play/wwdc2023/10016/)); free signing untested. Plans of
+([WWDC23](https://developer.apple.com/videos/play/wwdc2023/10016/)). Apple's `WorkoutScheduler` docs
+name no entitlement or Info.plist key; Diagnostics → Planned workouts settles whether a free-signed
+build gets the permission, the Watch shows the planned run and Remove takes it off again. Plans of
 when and where had a small effect on activity, 0.31
 ([10.1080/17437199.2011.560095](https://doi.org/10.1080/17437199.2011.560095)).
 
