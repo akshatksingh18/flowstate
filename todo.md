@@ -23,7 +23,8 @@ Developer membership; the question is which free signer enables it on the App ID
   and overnight RMSSD is plausible next to Apple's SDNN.
 - [ ] With the Watch: how often a Series 12 records HRV and heart rate at rest; background delivery
   frequency on the real phone; SpO2 and wrist temperature availability on Akshat's watch;
-  Apple's RMSSD type and the first iOS that has it (item 15 in [research/enhancements.md](research/enhancements.md)).
+  whether Apple's RMSSD (`heartRateVariabilityRMSSD`, iOS and watchOS 27) fills on real nights and
+  agrees with ours (item 15 in [research/enhancements.md](research/enhancements.md)).
 
 ## 3. Features: the walkthrough on the phone and with the Watch
 

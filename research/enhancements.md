@@ -11,7 +11,7 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 
 | # | Item | Why | Effort | Needs |
 |---|---|---|---|---|
-| 15 | iOS 27: Apple's RMSSD and zones | may replace our own beat-to-beat work | M | iOS 27, Xcode 27 |
+| 15 | iOS 27: Apple's RMSSD and zones | may replace our own beat-to-beat work | M | Xcode 27 runner, iOS 27 |
 | 16 | Widgets, Live Activity rest timer | daily convenience | M–L | signing probe |
 | 23 | Week plan, runs sent to the Watch | one answer to "what today?" | L | partly Watch |
 | 26 | Keep-it-off mode | the months after a cut | S–M | after a cut |
@@ -56,11 +56,24 @@ mortality (7,000 against 2,000 a day, 47% lower,
 heart-rate drift inside a long run (weak evidence) and Riegel race prediction up to the half marathon
 only ([PMC5000509](https://pmc.ncbi.nlm.nih.gov/articles/PMC5000509/)).
 
-**15. iOS 27.** `heartRateVariabilityRMSSD` and `HKWorkoutZone`.
-iOS 27 reportedly adds both, in third-party reports only, so check the SDK
-([Momentum](https://www.themomentum.ai/blog/apple-watch-series-12-ios-27-rmssd-healthkit),
-[Blake Crosley](https://blakecrosley.com/blog/healthkit-ios-27-workout-zones)). Our RMSSD stays until the two agree
-on real nights: Watch beat-to-beat intervals carry 1.15% error
+**15. iOS 27.** Both are in the iOS 27 SDK (Xcode 27.2, iOS SDK 27.2, read in CI):
+- `HKQuantityTypeIdentifier.heartRateVariabilityRMSSD`: milliseconds, discrete, averaged like
+  SDNN; iOS and watchOS 27.0
+  ([Apple](https://developer.apple.com/documentation/healthkit/hkquantitytypeidentifier/heartratevariabilityrmssd)).
+  Neither the SDK nor Apple's page names a Watch model or how often it records.
+- Zones: `HKWorkout.zoneGroupsByType` and `zoneGroup(for:)` (also on `HKWorkoutActivity`) give an
+  `HKWorkoutZoneGroup`: its `configuration` (`HKWorkoutZoneConfiguration`, source system, user or
+  app, `zones` of `HKWorkoutZone` with index, minimum and maximum) and `zoneDurations`, the time in
+  each zone. `HKHealthStore.preferredWorkoutZoneConfiguration(for:)` gives the person's own zones.
+  All iOS 27.0. HealthKit computes zones for any workout with heart-rate or power samples
+  ([Apple](https://developer.apple.com/documentation/healthkit/accessing-workout-zone-data)), so
+  the Workout app's runs should carry them; a real run confirms it.
+- What it takes: CI builds on the `xcode-27` runner image (`macos-26` stops at Xcode 26.6); the app
+  stays on iOS 26 and reads both behind `if #available(iOS 27, *)`, without which neither compiles
+  for iOS 26; RMSSD needs a new read permission in `HealthCatalog`, zones only the workout and heart
+  rate reads already asked for. Values appear only on iOS 27 with watchOS 27.
+
+Our RMSSD stays until the two agree on real nights: Watch beat-to-beat intervals carry 1.15% error
 ([10.3390/s25082380](https://doi.org/10.3390/s25082380)), its ready SDNN 28.9%
 ([10.3390/s24196220](https://doi.org/10.3390/s24196220)).
 
