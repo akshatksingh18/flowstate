@@ -93,6 +93,7 @@ struct ProbeView: View {
                     .disabled(planned.isBusy)
             }
         }
+        .task { await planned.readPermission() }
     }
 
     private var syncing: some View {

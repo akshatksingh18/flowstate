@@ -12,7 +12,7 @@ final class PlannedWorkoutProbe {
     static let shared = PlannedWorkoutProbe()
 
     private(set) var support = PlannedWorkoutProbe.supportText()
-    private(set) var authorization = PlannedWorkoutProbe.text(WorkoutScheduler.shared.authorizationState)
+    private(set) var authorization = "Not read yet"
     private(set) var scheduling = "Not tried yet"
     private(set) var readBack = "Not read yet"
     private(set) var removal = "Not tried yet"
@@ -21,6 +21,12 @@ final class PlannedWorkoutProbe {
     private(set) var isBusy = false
 
     private let scheduler = WorkoutScheduler.shared
+
+    /// Reads the permission without asking, for when the section appears.
+    func readPermission() async {
+        let state = await scheduler.authorizationState
+        authorization = Self.text(state)
+    }
 
     /// Asks permission, schedules the test workout and reads the schedule back.
     func run(now: Date = .now, calendar: Calendar = .current) async {
