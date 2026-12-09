@@ -41,6 +41,7 @@ final class BackupRestoreTests: XCTestCase {
         let updatedAt: Date
     }
 
+    // Each test holds its containers: a context alone does not keep its container alive.
     private func rows(_ context: ModelContext) throws -> [Row] {
         try context.fetch(FetchDescriptor<StoredRecord>(sortBy: [SortDescriptor(\.key)])).map {
             Row(key: $0.key, kind: $0.kind, date: $0.date, payload: $0.payload, updatedAt: $0.updatedAt)
@@ -87,12 +88,14 @@ final class BackupRestoreTests: XCTestCase {
     }
 
     func testARestoreBringsBackEverythingTheAppOwns() throws {
-        let source = try fullStore().mainContext
+        let sourceStore = try fullStore()
+        let source = sourceStore.mainContext
         XCTAssertEqual(Set(try rows(source).map(\.kind)), ownedKinds, "the drill must seed and name every owned kind")
         XCTAssertFalse(try HealthWeightStore(context: source).all().isEmpty)
 
         let file = try Backup.export(source, passphrase: passphrase, iterations: 1_000, now: now)
-        let target = try Persistence.makeContainer(inMemory: true).mainContext
+        let targetStore = try Persistence.makeContainer(inMemory: true)
+        let target = targetStore.mainContext
         let summary = try Backup.restore(file, passphrase: passphrase, into: target)
 
         XCTAssertEqual(summary.createdAt, now)
@@ -126,9 +129,10 @@ final class BackupRestoreTests: XCTestCase {
     }
 
     func testAWrongPassphraseFailsWithTheMessageShownAndChangesNothing() throws {
-        let source = try fullStore().mainContext
-        let file = try Backup.export(source, passphrase: passphrase, iterations: 1_000, now: now)
-        let target = try Persistence.makeContainer(inMemory: true).mainContext
+        let sourceStore = try fullStore()
+        let file = try Backup.export(sourceStore.mainContext, passphrase: passphrase, iterations: 1_000, now: now)
+        let targetStore = try Persistence.makeContainer(inMemory: true)
+        let target = targetStore.mainContext
         let kept = Food(name: "Kept", nutrientsPerBase: .unknown)
         try RecordStore<Food>(context: target).save(kept, now: now)
 
