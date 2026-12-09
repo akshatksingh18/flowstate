@@ -190,4 +190,33 @@ final class TrendsTests: XCTestCase {
         XCTAssertEqual(YearReview.offered(today: Day(year: 2027, month: 1, day: 5)), 2026)
         XCTAssertEqual(YearReview.offered(today: day(12, 7)), 2026)
     }
+
+    // MARK: How you felt
+
+    private func mood(_ day: Day, _ hour: Int, _ feeling: MoodLog.Feeling, kind: MoodLog.Kind = .momentary,
+                      labels: [String] = []) -> MoodLog {
+        MoodLog(time: TestCalendar.date(day.year, day.month, day.day, hour), kind: kind, valence: Double(feeling.rawValue - 4) / 3,
+                feeling: feeling, labels: labels)
+    }
+
+    func testMoodDaysKeepEachLoggedDaysDecidingFeeling() throws {
+        let early = day(10, 31)
+        let history = ScoreHistory([
+            storedDay(day(10, 30), moods: [mood(day(10, 30), 9, .veryUnpleasant)]),
+            storedDay(early, moods: [mood(early, 9, .pleasant)]),
+            storedDay(day(11, 20), moods: [mood(day(11, 20), 21, .slightlyUnpleasant, kind: .daily), mood(day(11, 20), 22, .pleasant)]),
+            storedDay(day(11, 28), moods: [mood(day(11, 28), 8, .pleasant, labels: ["calm", "content", "grateful", "happy"])]),
+            storedDay(today, moods: [mood(today, 8, .slightlyPleasant)]),
+            storedDay(day(11, 27)),
+        ], calendar: calendar)
+        let moods = try XCTUnwrap(MoodDays.make(history: history, today: today))
+        XCTAssertEqual(moods.first, early, "30 days ending today")
+        XCTAssertEqual(moods.points.map(\.day), [early, day(11, 20), day(11, 28), today], "days without a log are left out")
+        XCTAssertEqual(moods.points[1].feeling, .slightlyUnpleasant, "the day's mood speaks over a later moment, as for Low mood")
+        XCTAssertEqual(moods.lowDays, 1)
+        XCTAssertEqual(moods.middle, .slightlyPleasant)
+        XCTAssertEqual(moods.headline, "Usually slightly pleasant · 4 of 30 days logged")
+        XCTAssertEqual(MoodDays.words(moods.points[2]), "Pleasant · calm, content, grateful")
+        XCTAssertNil(MoodDays.make(history: ScoreHistory([storedDay(today)], calendar: calendar), today: today))
+    }
 }

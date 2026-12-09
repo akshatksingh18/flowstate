@@ -120,6 +120,7 @@ struct TrendsView: View {
         ScoreMonthPanel(history: sync.history, profile: sync.profile, sleepTarget: data.preferences.sleepTarget,
                         weekday: data.preferences.weekday)
         yearLink
+        if let moods = MoodDays.make(history: ScoreHistory(sync.history), today: model.today) { MoodPanel(moods: moods) }
         tagsLink
         HowLink(how: .trends)
     }

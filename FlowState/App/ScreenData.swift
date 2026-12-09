@@ -98,7 +98,9 @@ final class ScreenData {
                              kilograms: kilograms, profile: profile, bank: bank,
                              spread: preferences.spread == .whole ? .whole : .even, meals: meals,
                              learned: learned, mass: BodyProgress.displayUnit(readings, preferred: preferences.massUnit),
-                             checkIn: checkIn)
+                             checkIn: checkIn,
+                             window: EatingWindow.week(try log.entries(endingOn: day, days: EatingWindow.weekDays + 1), day: day,
+                                                       calendar: calendar))
         } catch {
             self.error = "Food couldn't be read: \(error.localizedDescription)"
             return .empty(day)

@@ -40,7 +40,7 @@ struct TagCompanions: Equatable {
 
     /// Nil when nothing came with the tag.
     static func make(_ name: String, _ nights: [TagEffect.Night]) -> TagCompanions? {
-        let counted = nights.filter { !$0.skips.contains(name) && !$0.values.isEmpty }
+        let counted = nights.filter { !$0.skips.contains(name) && $0.hasWatchNight }
         let tagged = counted.filter { $0.tags.contains(name) }
         let others = counted.filter { !$0.tags.contains(name) }
         let names = Set(counted.flatMap(\.tags)).subtracting([name]).sorted() + [weekend]

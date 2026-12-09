@@ -266,8 +266,9 @@ when the night's sleep began, never from body data, so a night counts whether or
   [Nutrients 17:1470](https://www.mdpi.com/2072-6643/17/9/1470)), Travel, Stress and your own.
 
 Effects (`TagEffect`): over 90 nights, the median of tagged nights with Watch data minus the median of
-the other nights, for Recovery, HRV, sleeping heart rate and minutes asleep (Watch nights). Each side
-needs 5 nights. "Likely" is the 10th–90th percentile of the difference over 1,000 bootstrap
+the other nights, for Recovery, HRV, sleeping heart rate and minutes asleep (Watch nights), and for the
+day after (the night's own morning), once it is over: its Strain and the kcal logged on a day with food.
+Only a night with Watch data counts; the day after alone doesn't. Each side needs 5 nights. "Likely" is the 10th–90th percentile of the difference over 1,000 bootstrap
 reshuffles with a fixed seed; a range crossing zero reads "no clear difference". A pattern, not a cause.
 Bedtime-to-HRV pairs stay out.
 

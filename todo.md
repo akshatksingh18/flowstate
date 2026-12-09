@@ -62,7 +62,8 @@ Developer membership; the question is which free signer enables it on the App ID
   an unpleasant day's mood shows Low mood on the next morning's card.
 - [ ] On the phone: the Last night card on real mornings (taps, drinks, Undo, a tag of your own, a
   dropped late meal), and Siri's "Tag last night Alcohol" with its drinks and a tag of your own. With the Watch:
-  the Tags page once 5 tagged nights exist, checked against Recovery, and its companions on real nights.
+  the Tags page once 5 tagged nights exist, checked against Recovery, and its companions and next-day rows on real nights.
+- [ ] On the phone: Food's eating window on real days, and How you felt on Trends after a few mood logs.
 - [ ] On the phone: a problem report arrives after a relaunch (a freeze, or a crash if one happens),
   with Today's note, Share and Dismiss.
 - [ ] On the phone: automatic backup's folder still works after a relaunch and a re-install; the icon's

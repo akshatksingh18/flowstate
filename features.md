@@ -102,7 +102,11 @@ screen.
   compares the tag without it once it can.
 - **Mood:** State of Mind logs read from Apple Health (a new read permission): Today's Felt row with the
   day's latest log and its words, and the Low mood tag; nothing is inferred and no score uses it
-  ([design.md](design.md#today), [scores.md](scores.md)).
+  ([design.md](design.md#today), [scores.md](scores.md)). Trends adds How you felt, 30 days of moods
+  as dots (round G 2A).
+- **Eating window and the day after** (round G 1A, 3A): Food's day shows its first to last meal with
+  the 7 days before's average, stated without a target; each tag on the Tags page adds the next day's
+  Strain and calories eaten ([design.md](design.md#food), [scores.md](scores.md)).
 - **Problem reports:** crashes and freezes Apple reports to FlowState on the phone, listed in Settings,
   with a note on Today after a crash; nothing leaves the phone unless shared ([design.md](design.md#settings)).
   Tags stay in FlowState: in the backup and the spreadsheet, never in Health, and nothing is inferred
