@@ -1,0 +1,128 @@
+name: SDK probe
+
+# Throwaway: checks whether the iOS 27 SDK has HealthKit's RMSSD type and workout zones.
+# Deleted before the branch is merged, so it never runs on main.
+on:
+  push:
+    branches: [research/ios27-sdk]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sdk-probe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    name: iOS SDK HealthKit symbols
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - name: List installed Xcodes
+        run: |
+          ls -d /Applications/Xcode*.app || true
+          xcode-select -p
+
+      - name: Select the newest Xcode 27
+        run: |
+          set -uo pipefail
+          newest=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$newest" ]; then
+            echo "No Xcode 27 on this runner; probing the newest Xcode installed instead."
+            newest=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          fi
+          echo "Selecting $newest"
+          sudo xcode-select --switch "$newest/Contents/Developer"
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i ios || true
+          echo "iOS SDK version: $(xcrun --sdk iphoneos --show-sdk-version)"
+          echo "iOS SDK path: $(xcrun --sdk iphoneos --show-sdk-path)"
+
+      - name: Grep HealthKit and WorkoutKit
+        run: |
+          set -uo pipefail
+          sdk=$(xcrun --sdk iphoneos --show-sdk-path)
+          fw="$sdk/System/Library/Frameworks"
+          for name in HealthKit WorkoutKit; do
+            echo "::group::$name files"
+            find "$fw/$name.framework" -name '*.h' -o -name '*.swiftinterface' | sort
+            echo "::endgroup::"
+          done
+          echo "===== RMSSD (case-insensitive) ====="
+          grep -rn -i -B4 -A2 'rmssd' "$fw/HealthKit.framework" "$fw/WorkoutKit.framework" \
+            --include='*.h' --include='*.swiftinterface' || echo "no RMSSD match"
+          echo "===== heartRateVariability (all) ====="
+          grep -rn -i -B3 -A1 'heartRateVariability' "$fw/HealthKit.framework" \
+            --include='*.h' --include='*.swiftinterface' || echo "no match"
+          echo "===== HKWorkoutZone ====="
+          grep -rn -B3 -A6 'HKWorkoutZone' "$fw/HealthKit.framework" "$fw/WorkoutKit.framework" \
+            --include='*.h' --include='*.swiftinterface' || echo "no HKWorkoutZone match"
+          echo "===== zone (not time zone) ====="
+          grep -rn -i 'zone' "$fw/HealthKit.framework" "$fw/WorkoutKit.framework" \
+            --include='*.h' --include='*.swiftinterface' \
+            | grep -v -i -E 'timezone|time zone|time_zone' || echo "no zone match"
+          echo "===== HealthKit availability in 27.0 ====="
+          grep -rn -E 'ios\(27|iOS 27|watchos\(27|watchOS 27' "$fw/HealthKit.framework" \
+            --include='*.h' --include='*.swiftinterface' | head -200 || echo "no 27.0 annotations"
+
+      - name: Typecheck snippets
+        run: |
+          set -uo pipefail
+          sdk=$(xcrun --sdk iphoneos --show-sdk-path)
+          ver=$(xcrun --sdk iphoneos --show-sdk-version)
+          dir="$RUNNER_TEMP/snippets"
+          mkdir -p "$dir"
+          cat > "$dir/rmssd.swift" <<'EOF'
+          import HealthKit
+          func probeRMSSD() -> HKQuantityType {
+              HKQuantityType(.heartRateVariabilityRMSSD)
+          }
+          EOF
+          cat > "$dir/zone.swift" <<'EOF'
+          import HealthKit
+          func probeZone() -> Any.Type {
+              HKWorkoutZone.self
+          }
+          EOF
+          for f in rmssd zone; do
+            for target in "arm64-apple-ios$ver" "arm64-apple-ios26.0"; do
+              echo "===== $f.swift, target $target ====="
+              if xcrun --sdk iphoneos swiftc -typecheck -sdk "$sdk" -target "$target" "$dir/$f.swift"; then
+                echo "TYPECHECK OK: $f on $target"
+              else
+                echo "TYPECHECK FAILED: $f on $target"
+              fi
+            done
+          done
+
+      - name: Symbol graph for the found symbols
+        run: |
+          set -uo pipefail
+          sdk=$(xcrun --sdk iphoneos --show-sdk-path)
+          ver=$(xcrun --sdk iphoneos --show-sdk-version)
+          out="$RUNNER_TEMP/symbols"
+          mkdir -p "$out"
+          for m in HealthKit WorkoutKit; do
+            xcrun swift-symbolgraph-extract -module-name "$m" -target "arm64-apple-ios$ver" \
+              -sdk "$sdk" -output-dir "$out" -minimum-access-level public >/dev/null 2>&1 \
+              || echo "symbol graph failed for $m"
+          done
+          python3 - "$out" <<'EOF'
+          import json, pathlib, sys
+          for path in sorted(pathlib.Path(sys.argv[1]).glob("*.symbols.json")):
+              graph = json.loads(path.read_text())
+              for s in graph.get("symbols", []):
+                  title = " ".join(s.get("pathComponents", []))
+                  low = title.lower()
+                  if "rmssd" in low or ("zone" in low and "timezone" not in low):
+                      decl = "".join(f.get("spelling", "") for f in s.get("declarationFragments", []))
+                      doc = " ".join(l.get("text", "") for l in (s.get("docComment") or {}).get("lines", []))
+                      print(f"{path.name}: {title}")
+                      print(f"  kind: {s['kind']['identifier']}")
+                      print(f"  decl: {decl}")
+                      print(f"  availability: {json.dumps(s.get('availability', []))}")
+                      if doc:
+                          print(f"  doc: {doc[:400]}")
+          EOF
