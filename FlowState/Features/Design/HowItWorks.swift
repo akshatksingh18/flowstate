@@ -85,6 +85,7 @@ extension HowItWorks {
             Part(title: "Typed meals", text: "Only your own foods and saved meals are used, and nothing leaves your phone. An amount you leave out is last time's, or one serving. A food you pick for a word is remembered."),
             Part(title: "Recipes", text: "The ingredients' numbers, divided by the cooked weight or the portions. Water lost in cooking is counted only if you weigh the pot. If one ingredient has no value for a nutrient, the dish has none either."),
             Part(title: "Protein left for dinner", text: "Saved meals that get you close to your protein goal and fit the calories left. It shows until you log dinner."),
+            Part(title: "Water", text: "Each button saves a glass to Apple Health as water, and water other apps logged there is added. There is no daily target: what people need varies with size, activity and heat, and food brings water too."),
             Part(title: "Protein by meal", text: "Each meal's protein against \(Format.number(ProteinMeals.gramsPerKilogram, digits: 1, locale: locale)) g per kg of your weight, the amount a review suggests makes the most of a meal when spread over about 4. The day's total matters more."),
         ])
     }

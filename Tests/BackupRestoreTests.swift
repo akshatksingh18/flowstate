@@ -23,7 +23,7 @@ final class BackupRestoreTests: XCTestCase {
         Food.kind, FoodEntry.kind, SavedMeal.kind, NutritionGoal.kind, FoodWord.kind, MealList.kind, Recipe.kind,
         LiftSplit.kind, LiftWorkout.kind, ExerciseNote.kind,
         WeightReading.kind, BodyMeasurement.kind, ProgressPhoto.kind, GoalPhase.kind,
-        TreadmillSession.kind, NightTags.kind, Preferences.kind, HealthTombstone.kind,
+        TreadmillSession.kind, NightTags.kind, WaterDrink.kind, Preferences.kind, HealthTombstone.kind,
     ]
 
     private struct Row: Equatable {
@@ -124,6 +124,7 @@ final class BackupRestoreTests: XCTestCase {
         try assertSame(GoalPhase.self, source, target)
         try assertSame(TreadmillSession.self, source, target)
         try assertSame(NightTags.self, source, target)
+        try assertSame(WaterDrink.self, source, target)
         try assertSame(HealthTombstone.self, source, target)
         try assertSame(Preferences.self, source, target)
         XCTAssertEqual(try Preferences.load(target), try Preferences.load(source))

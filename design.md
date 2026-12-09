@@ -68,7 +68,7 @@ done, the week and the Watch's values.
 - **Last night** (tags, [mockups/tags.html](mockups/tags.html) 1A, 2B): above the scores until noon,
   only while nothing was tapped when Today opened (an earlier day shows That night, within 90 days).
   "From what you logged" chips are dashed with their time (caffeine with its mg, Low mood with its
-  feeling); a tap drops one
+  feeling; Mindful with its minutes alone); a tap drops one
   for that night (struck through) or brings it back. Then Alcohol, Travel, Stress, your own and Add a
   tag (it joins the card and tags the night; a long press takes yours off). Alcohol adds a Drinks
   − / + row from 1. Each tap saves with Undo; the footer states the rules.
@@ -208,7 +208,9 @@ under it says so ("This week's savings raise today to 3,109 kcal"). A food can c
 typed or from a barcode, blank counting as none; USDA's Foundation Foods don't list it); Today's Tonight card then adds the
 day's last caffeine against bedtime and the total. Then meals, the eating window (first to last food of
 50 kcal or more, the Late meal line, with the 7 days before's average from 3 days; only with two meals;
-"so far" today; no target, no verdict), protein left for dinner, protein by meal (each meal against 0.4 g/kg, green once reached) and
+"so far" today; no target, no verdict), Water (round H 2A: the day's total with other apps' water
+from Health, "4 added · last 14:20", and +250 ml and +500 ml, or +8 and +16 fl oz with miles, each a
+tap with Undo; a tap on the total lists the glasses to delete one; no target), protein left for dinner, protein by meal (each meal against 0.4 g/kg, green once reached) and
 calories burned, then This week: the bank and the goal check-in.
 
 ## Calories burned
@@ -256,7 +258,7 @@ signing row is green, amber at 2 days left and red at 1.
 - **Privacy, Lock with Face ID:** off until turned on, which asks for Face ID once. The whole app locks
   at launch and after 1 minute away ("FlowState is locked", Unlock with Face ID, the passcode as
   fallback); the app switcher shows the cover. Siri and the icon's long press still log.
-- **Backup, Export as spreadsheet:** a sheet lists food.csv, weights.csv, measurements.csv, sets.csv
-  and tags.csv (each night's tapped and dropped tags, by its morning) with row counts and shares all 5
+- **Backup, Export as spreadsheet:** a sheet lists food.csv, water.csv (in ml), weights.csv, measurements.csv, sets.csv
+  and tags.csv (each night's tapped and dropped tags, by its morning) with row counts and shares all 6
   as "FlowState 2026-12-02.zip". Each value has a unit column, as
   typed (tape in the unit shown); not encrypted, no photos, and never a restore path.

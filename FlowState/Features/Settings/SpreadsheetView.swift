@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Settings' spreadsheet export: the five CSV files with their row counts, shared together as one
+/// Settings' spreadsheet export: the six CSV files with their row counts, shared together as one
 /// zip. The zip is removed when the sheet closes.
 struct SpreadsheetView: View {
     let data: ScreenData
@@ -28,7 +28,7 @@ struct SpreadsheetView: View {
                     }
                     if let zip {
                         ShareLink(item: zip) {
-                            Label("Share all 5 as a zip", systemImage: "square.and.arrow.up").font(Theme.font(16, weight: .semibold))
+                            Label("Share all \(sheet?.files.count ?? 0) as a zip", systemImage: "square.and.arrow.up").font(Theme.font(16, weight: .semibold))
                                 .frame(maxWidth: .infinity, minHeight: 48)
                                 .background(Capsule().fill(Theme.accent))
                                 .contentShape(Capsule())
@@ -75,6 +75,7 @@ struct SpreadsheetView: View {
         case "weights.csv": "Every weigh-in, in the unit typed"
         case "measurements.csv": "Tape, one row per site"
         case "tags.csv": "Each night's tags you tapped or dropped"
+        case "water.csv": "Every glass of water added, in ml"
         default: "Every set, warm-ups marked"
         }
     }

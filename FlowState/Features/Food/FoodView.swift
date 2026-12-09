@@ -4,7 +4,8 @@ import SwiftUI
 /// The Food tab: one day's diary against the goal, the ways to add food and the calories burned,
 /// then under This week the calorie bank and the goal check-in. Each meal's + adds food to it, its ••• copies an earlier day's, saves,
 /// edits or deletes it, and tapping a logged line edits that line. Cooked dishes with portions left show
-/// above the meals. An empty day offers an earlier one to copy, and what one tap logged can be undone.
+/// above the meals, and water with its two buttons below them. An empty day offers an earlier one to copy,
+/// and what one tap logged can be undone.
 struct FoodView: View {
     private struct EntrySheet: Identifiable {
         let id = UUID()
@@ -196,6 +197,8 @@ struct FoodView: View {
         ForEach(model.meals.indices, id: \.self) { index in
             mealPanel(model.meals[index])
         }
+
+        WaterPanel(data: data, day: day, units: units, toast: $toast)
 
         if let window = diary?.window { EatingWindowPanel(week: window, isToday: day == Day(.now)) }
 

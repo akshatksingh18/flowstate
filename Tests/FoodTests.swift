@@ -183,4 +183,62 @@ final class FoodTests: XCTestCase {
         XCTAssertEqual(EatingWindowPanel.sub(few, isToday: false, calendar: calendar), "08:00 to 13:05")
         XCTAssertNil(EatingWindow.week(before, day: day, calendar: calendar), "no row on a day without a window")
     }
+
+    // MARK: Water
+
+    @MainActor
+    func testWaterIsAddedOnItsDayAndLeavesHealthWhenDeleted() throws {
+        let container = try Persistence.makeContainer(inMemory: true)
+        let context = container.mainContext
+        let log = WaterLog(context: context, calendar: TestCalendar.utc)
+        let now = TestCalendar.date(2026, 11, 28, 14, 20)
+        let glass = try log.add(250, on: day, now: now)
+        XCTAssertEqual(glass.drankAt, now)
+        let yesterday = try log.add(500, on: day.adding(days: -1, calendar: TestCalendar.utc), now: now)
+        XCTAssertEqual(yesterday.drankAt, TestCalendar.date(2026, 11, 27, 12), "another day's water counts at its noon")
+        XCTAssertEqual(try log.drinks(on: day).map(\.millilitres), [250])
+        XCTAssertTrue(glass.needsHealthWrite)
+        XCTAssertEqual(glass.healthSamples.map(\.field), [.water])
+        XCTAssertEqual(glass.healthSamples.first?.value, 250)
+        XCTAssertEqual(glass.healthSamples.first?.syncIdentifier, "flowstate.water.\(glass.id.uuidString).water")
+
+        try log.delete(glass.id)
+        XCTAssertTrue(try RecordStore<HealthTombstone>(context: context).all().isEmpty, "never written, nothing to remove")
+        var written = yesterday
+        written.healthRevision = written.revision
+        try RecordStore<WaterDrink>(context: context).save(written)
+        try log.delete(written.id)
+        XCTAssertEqual(try RecordStore<HealthTombstone>(context: context).all().first?.syncIdentifiers, WaterDrink.syncIdentifiers(written.id))
+    }
+
+    @MainActor
+    func testAddingWaterOffersUndo() throws {
+        let container = try Persistence.makeContainer(inMemory: true)
+        let data = ScreenData(container: container, storeError: nil)
+        let now = TestCalendar.date(2026, 11, 28, 9)
+        let undo = try XCTUnwrap(data.addWater(330, on: day, now: now, calendar: TestCalendar.utc))
+        XCTAssertEqual(data.water(on: day, calendar: TestCalendar.utc).map(\.millilitres), [330])
+        XCTAssertTrue(undo())
+        XCTAssertTrue(data.water(on: day, calendar: TestCalendar.utc).isEmpty)
+    }
+
+    func testWaterReadsInTheDistanceUnit() {
+        XCTAssertEqual(WaterAmounts.buttons(.km), [250, 500])
+        XCTAssertEqual(WaterAmounts.buttons(.mi).map { ($0 * 10).rounded() / 10 }, [236.6, 473.2], "8 and 16 fl oz")
+        let locale = Locale(identifier: "en_US")
+        XCTAssertEqual(WaterWords.amount(250, .km, locale: locale), "250\u{00A0}ml")
+        XCTAssertEqual(WaterWords.amount(1_250, .km, locale: locale), "1.25\u{00A0}L")
+        XCTAssertEqual(WaterWords.amount(1_500, .km, locale: locale), "1.5\u{00A0}L")
+        XCTAssertEqual(WaterWords.amount(1_250, .mi, locale: locale), "42\u{00A0}fl oz")
+        XCTAssertEqual(WaterWords.amount(WaterAmounts.buttons(.mi)[0], .mi, locale: locale), "8\u{00A0}fl oz")
+
+        let glasses = [WaterDrink(drankAt: TestCalendar.date(2026, 11, 28, 8), millilitres: 250),
+                       WaterDrink(drankAt: TestCalendar.date(2026, 11, 28, 14, 20), millilitres: 500)]
+        let water = WaterDay(drinks: glasses, others: 300)
+        XCTAssertEqual(water.total, 1_050)
+        XCTAssertEqual(WaterWords.detail(water, .km, calendar: TestCalendar.utc, locale: locale),
+                       "2 added · last 14:20 · 300\u{00A0}ml from other apps")
+        XCTAssertEqual(WaterWords.detail(WaterDay(drinks: []), .km, calendar: TestCalendar.utc, locale: locale), "None added yet")
+        XCTAssertFalse(WaterWords.footer.contains("goal"), "no target")
+    }
 }

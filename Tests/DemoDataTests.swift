@@ -92,6 +92,9 @@ final class DemoDataTests: XCTestCase {
         XCTAssertTrue(todays.wakingHeartRate.allSatisfy { $0.minute < 15 * 60 })
         XCTAssertEqual(todays.moods?.map(\.feeling), [.pleasant], "this morning's moment; tonight's mood not yet")
         XCTAssertEqual(days.filter { $0.moods?.contains(where: \.isLow) == true }.count, DemoData.days / 5, "Low mood has nights to compare")
+        XCTAssertTrue(days.allSatisfy { $0.mindfulMinutes != nil }, "every demo day was read for mindful sessions")
+        XCTAssertTrue(days.contains { ($0.mindfulMinutes ?? 0) > 0 && ($0.mindfulMinutes ?? 0) < AutoTags.mindfulMinimum },
+                      "a one-minute Breathe stays under Mindful's line")
         let workouts = days.flatMap(\.workouts)
         XCTAssertTrue(workouts.contains(where: \.isRun))
         XCTAssertTrue(workouts.contains { !$0.isRun })

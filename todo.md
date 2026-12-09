@@ -64,6 +64,8 @@ Developer membership; the question is which free signer enables it on the App ID
   dropped late meal), and Siri's "Tag last night Alcohol" with its drinks and a tag of your own. With the Watch:
   the Tags page once 5 tagged nights exist, checked against Recovery, and its companions and next-day rows on real nights.
 - [ ] On the phone: Food's eating window on real days, and How you felt on Trends after a few mood logs.
+- [ ] On the phone: allow mindful sessions and water from Today's note; a Mindfulness sit shows Mindful
+  the next morning; Food's water buttons, Undo and a delete reach Health, with another app's water counted.
 - [ ] On the phone: a problem report arrives after a relaunch (a freeze, or a crash if one happens),
   with Today's note, Share and Dismiss.
 - [ ] On the phone: automatic backup's folder still works after a relaunch and a re-install; the icon's
