@@ -18,6 +18,7 @@ struct ProbeView: View {
                 writing
                 plannedWorkouts
                 syncing
+                RMSSDComparisonSection(history: sync.history)
                 daily
             }
             .navigationTitle("Diagnostics")
