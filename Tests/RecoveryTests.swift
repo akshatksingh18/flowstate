@@ -46,6 +46,19 @@ final class RecoveryTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(recovery.hrvSevenDayMean), 50 * exp(0.14826 / 7), accuracy: 1e-9)
     }
 
+    func testIgnoresApplesRMSSD() {
+        let history = prior(20) + [tonight]
+        let withApple = history.map { day -> DailyInputs in
+            var day = day
+            day.appleOvernightRMSSD = 120
+            return day
+        }
+        XCTAssertEqual(
+            Recovery.compute(today, history: ScoreHistory(withApple, calendar: calendar)),
+            Recovery.compute(today, history: ScoreHistory(history, calendar: calendar))
+        )
+    }
+
     func testHRVNeedsTwoSeries() {
         let one = storedDay(today, rmssd: 50, series: 1, sleepingHeartRate: 55)
         XCTAssertEqual(

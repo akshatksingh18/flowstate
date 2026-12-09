@@ -27,6 +27,7 @@ enum HealthCatalog {
         types.insert(HKCharacteristicType(.dateOfBirth))
         types.insert(HKCharacteristicType(.biologicalSex))
         types.insert(HKObjectType.stateOfMindType())
+        if #available(iOS 27, *) { types.insert(HKQuantityType(.heartRateVariabilityRMSSD)) }
         return types
     }
 
@@ -38,7 +39,8 @@ enum HealthCatalog {
     }
 
     /// Types that change a day's inputs. Frequent types wake the app at most hourly; sparse ones
-    /// (a night's sleep, a workout, a daily value) as soon as iOS allows.
+    /// (a night's sleep, a workout, a daily value) as soon as iOS allows. Apple's RMSSD (iOS 27) is
+    /// left out: it is only compared on Diagnostics, and every sync rereads today and yesterday.
     static let observed: [(type: HKSampleType, frequency: HKUpdateFrequency)] = [
         (HKCategoryType(.sleepAnalysis), .immediate),
         (HKObjectType.workoutType(), .immediate),

@@ -59,6 +59,8 @@ struct RawDay: Equatable {
     var heartRate: [TimedValue] = []
     /// ms
     var sdnn: [TimedValue] = []
+    /// ms, Apple's own RMSSD readings (iOS 27); empty on iOS 26
+    var appleRMSSD: [TimedValue] = []
     var beatSeries: [BeatSeries] = []
     /// bpm, Apple's daily value
     var restingHeartRate: [TimedValue] = []
@@ -89,7 +91,7 @@ struct RawDay: Equatable {
 /// The day's score inputs, computed from Apple Health and stored with `version` so a change here
 /// recomputes history instead of mixing methods. Missing data stays nil; nothing is estimated.
 struct DailyInputs: Equatable, Codable {
-    static let version = 3
+    static let version = 4
 
     let day: Day
     /// The main sleep that ended this day; overnight values below come from inside it.
@@ -125,6 +127,9 @@ struct DailyInputs: Equatable, Codable {
     var breathingDisturbances: Double? = nil
     /// State of Mind logs over the calendar day, oldest first; nil on days stored before they were read.
     var moods: [MoodLog]? = nil
+    /// ms, Apple's own RMSSD readings during the main sleep (iOS 27), averaged as SDNN is. Shown
+    /// beside ours on Diagnostics only; no score or baseline reads it. Nil on iOS 26.
+    var appleOvernightRMSSD: Double? = nil
 
     var hasData: Bool {
         sleep != nil || heartRateSampleCount > 0 || steps != nil || activeEnergy != nil || !workouts.isEmpty
@@ -158,6 +163,7 @@ extension DailyInputs {
         overnightRMSSD = Statistics.median(rmssds)
         rmssdSeriesCount = rmssds.count
         overnightSDNN = Statistics.mean(inNight(raw.sdnn))
+        appleOvernightRMSSD = Statistics.mean(inNight(raw.appleRMSSD))
         sleepingHeartRate = Statistics.mean(inNight(raw.heartRate))
         respiratoryRate = Statistics.mean(inNight(raw.respiratoryRate))
         oxygenSaturation = Statistics.mean(inNight(raw.oxygenSaturation))

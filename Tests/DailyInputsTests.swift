@@ -49,6 +49,24 @@ final class DailyInputsTests: XCTestCase {
         XCTAssertNil(inputs.breathingDisturbances, "none read")
     }
 
+    func testAppleRMSSDComesFromInsideTheMainSleep() throws {
+        var raw = fullDay
+        raw.appleRMSSD = [value(at(27, 22), 99), value(at(28, 2), 40), value(at(28, 5), 50), value(at(28, 12), 90)]
+        let inputs = DailyInputs(raw, calendar: calendar)
+        XCTAssertEqual(inputs.appleOvernightRMSSD, 45)
+        XCTAssertEqual(try XCTUnwrap(inputs.overnightRMSSD), 25, accuracy: 1e-6, "ours stays from the beat-to-beat series")
+        let decoded = try JSONDecoder().decode(DailyInputs.self, from: JSONEncoder().encode(inputs))
+        XCTAssertEqual(decoded.appleOvernightRMSSD, 45)
+    }
+
+    func testAppleRMSSDIsMissingWithoutSamplesOrSleep() {
+        XCTAssertNil(DailyInputs(fullDay, calendar: calendar).appleOvernightRMSSD, "none read, as on iOS 26")
+        var raw = fullDay
+        raw.appleRMSSD = [value(at(28, 2), 40)]
+        raw.sleep = []
+        XCTAssertNil(DailyInputs(raw, calendar: calendar).appleOvernightRMSSD)
+    }
+
     func testBreathingDisturbancesComeFromTheNightItself() {
         var raw = fullDay
         raw.breathingDisturbances = [

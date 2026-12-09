@@ -22,6 +22,7 @@ enum HealthReader {
         raw.sleep = try await sleep(window, store)
         raw.heartRate = try await heartRate(window, store)
         raw.sdnn = try await values(.heartRateVariabilitySDNN, .secondUnit(with: .milli), window, store)
+        raw.appleRMSSD = try await appleRMSSD(window, store)
         // Each series takes its own query, and only the main sleep's are used.
         if let night = SleepNights.group(raw.sleep, calendar: calendar).main[day] {
             raw.beatSeries = try await beatSeries(night.window, store)
@@ -92,6 +93,18 @@ enum HealthReader {
         )
         return try await descriptor.result(for: store).map {
             TimedValue(start: $0.startDate, end: $0.endDate, value: $0.quantity.doubleValue(for: unit))
+        }
+    }
+
+    /// Apple's own RMSSD readings, iOS 27 only. Empty on iOS 26, and while Health has not yet been
+    /// asked for the type: an update adds it before the person answers Today's note, and the rest
+    /// of the day must still read. Any other error is thrown.
+    private static func appleRMSSD(_ interval: DateInterval, _ store: HKHealthStore) async throws -> [TimedValue] {
+        guard #available(iOS 27, *) else { return [] }
+        do {
+            return try await values(.heartRateVariabilityRMSSD, .secondUnit(with: .milli), interval, store)
+        } catch let error as HKError where error.code == .errorAuthorizationNotDetermined {
+            return []
         }
     }
 
