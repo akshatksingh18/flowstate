@@ -25,59 +25,92 @@ Developer membership; the question is which free signer enables it on the App ID
   frequency on the real phone; SpO2 and wrist temperature availability on Akshat's watch;
   Apple's RMSSD type and the first iOS that has it (item 15 in [research/enhancements.md](research/enhancements.md)).
 
-## 3. Features: checks on the phone and with the Watch
+## 3. Features: the walkthrough on the phone and with the Watch
 
-- [ ] With the Watch: a night slept in another time zone stays on the morning it ended (it needs
-  Health's time zone on the Watch's sleep samples; without one, the phone's zone is used).
-- [ ] With the Watch: the scores' waiting states clear on schedule (14 nights, 7 quiet days)
-  and the 10 min heart-rate cover holds on Akshat's Watch.
-- [ ] With the Watch: the four screens read right on the phone (rings, charts, waiting states).
-- [ ] On the phone: a lift session logged with the number bar, and a meal copied.
-- [ ] On the phone: each tab tap opens that tab's main page (unit-tested only); allow Caffeine in
-  Health's prompt.
-- [ ] On the phone: last month's review against Health and the lift log; easy and hard after real runs; Today's plan on a low morning.
-- [ ] On the phone: the morning note on an off night (and none on an ordinary one); a run and a lift
-  session shared to Photos.
-- [ ] On the phone: the bedtime reminder arrives; overnight heart rate and a lift session's heart
-  against Health's heart-rate chart.
-- [ ] On the phone: reading a chart by touch, the run page on a real outdoor run (route colours, effort
-  after rating it on the Watch), breathing disturbances against Health's Sleep, walking heart rate.
-- [ ] On the phone: Today's note to allow the new Health types (daylight, breathing, walking heart
-  rate, effort). With the Watch: regularity, vitals ranges, exercise minutes and daylight against
-  Apple's Health and Vitals apps over two weeks of real nights.
-- [ ] On the phone: a meal reminder's Log it and a typed weight from the lock screen, a session hidden
-  and reopened from the tab bar, and Fitness against Health's cardio fitness.
-- [ ] On the phone: a smart scale's weigh-in shows in Weigh-ins with its app, and FlowState's own
-  weigh-ins don't show twice.
-- [ ] On the phone: a treadmill walk logged beside the Watch's Indoor Walk, a lift session's calories,
-  and Food's calories so far against Apple's on a real day.
-- [ ] On the phone: a label scan of a real European and US label, a drop set, a superset's rest, and the
-  meal to fill in from Today's usual row.
-- [ ] On the phone: the way-back card after a real break, the lock after a minute away and in the app
-  switcher, and the zip opened in Numbers.
-- [ ] On the phone: the check-in's Use and Undo, a swap mid-session and its Undo, a note, and the waist
-  line with Health's height.
-- [ ] On the phone: dictating a meal, and Siri's Log food with a known and an unknown food.
-- [ ] On the phone: allow State of Mind from Today's note, log a mood in Health, then Felt shows it;
-  an unpleasant day's mood shows Low mood on the next morning's card.
-- [ ] On the phone: the Last night card on real mornings (taps, drinks, Undo, a tag of your own, a
-  dropped late meal), and Siri's "Tag last night Alcohol" with its drinks and a tag of your own. With the Watch:
-  the Tags page once 5 tagged nights exist, checked against Recovery, and its companions and next-day rows on real nights.
-- [ ] On the phone: Food's eating window on real days, and How you felt on Trends after a few mood logs.
-- [ ] On the phone: a problem report arrives after a relaunch (a freeze, or a crash if one happens),
-  with Today's note, Share and Dismiss.
-- [ ] On the phone: automatic backup's folder still works after a relaunch and a re-install; the icon's
-  long press; each Siri phrase, and the usual meal from the Action button, under free signing.
-- [ ] On the phone: a reminder's notification at 9:00, and its permission question.
+One pass, in order, on build 59 (0.40.0) or later; 3.9 needs days of real Watch nights. Where each
+screen's facts live: [design.md](design.md), [features.md](features.md).
+
+### 3.1 Install and Health permissions
+
+- [ ] Health's prompt: allow Caffeine. Today's note: allow the new types (daylight, breathing,
+  walking heart rate, effort) and State of Mind.
+- [ ] Each tab tap opens that tab's main page (unit-tested only).
+
+### 3.2 Today
+
+- [ ] The morning note on an off night, and none on an ordinary one.
+- [ ] Today's plan on a low morning; the way-back card after a real break.
+- [ ] The Last night card on real mornings: taps, drinks, Undo, a tag of your own, a dropped late meal.
+- [ ] The meal to fill in from Today's usual row; reading a chart by touch.
+- [ ] Tonight's bedtime reminder arrives.
+- [ ] After a Watch night: overnight heart rate against Health's heart-rate chart, and breathing
+  disturbances against Health's Sleep.
+
+### 3.3 Food
+
+- [ ] A meal copied, and a meal dictated.
+- [ ] A barcode scan and lookup; a label scan of a real European and a real US label.
+- [ ] The weekly check-in's Use and Undo.
+- [ ] The eating window on real days; calories so far against Apple's on a real day.
+
+### 3.4 Train, lifts and runs
+
+- [ ] A lift session logged with the number bar: a drop set, a superset's rest, a swap mid-session and
+  its Undo, an exercise note.
+- [ ] The rest alert with the screen locked; a session hidden and reopened from the tab bar.
+- [ ] The session saved to Health as a strength workout; its calories, and its heart against
+  Health's heart-rate chart.
+- [ ] A run and a lift session shared to Photos.
+- [ ] A treadmill walk logged beside the Watch's Indoor Walk.
+- [ ] The run page on a real outdoor run: route colours, effort after rating it on the Watch.
 - [ ] With the Watch: a real run's splits, zones and route match Apple's Fitness app.
-- [ ] With the Watch: read `physicalEffort` and flights climbed against the 1.3 awake factor
+- [ ] Easy and hard after real runs; Fitness against Health's cardio fitness, and its walking heart rate.
+
+### 3.5 Body
+
+- [ ] A weigh-in and its correction reach Health; a smart scale's weigh-in shows in Weigh-ins with
+  its app, and FlowState's own weigh-ins don't show twice.
+- [ ] The camera's outline lines up, the timer, a photo saved without metadata and absent from the
+  photo library.
+- [ ] The waist line with Health's height.
+
+### 3.6 Trends, Tags and moods
+
+- [ ] Last month's review against Health and the lift log.
+- [ ] Log a mood in Health, then Felt shows it; an unpleasant day's mood shows Low mood on the next
+  morning's card.
+- [ ] How you felt on Trends after a few mood logs.
+
+### 3.7 Settings, backup and problem reports
+
+- [ ] Export a backup to Files and restore it into the app; the CSV zip opened in Numbers.
+- [ ] Automatic backup's folder still works after a relaunch and a re-install.
+- [ ] The lock after a minute away and in the app switcher.
+- [ ] The Health switches stop and resume writes.
+- [ ] A reminder's notification at 9:00, and its permission question.
+- [ ] A problem report arrives after a relaunch (a freeze, or a crash if one happens), with Today's
+  note, Share and Dismiss.
+
+### 3.8 Siri, shortcuts and the lock screen (under free signing)
+
+- [ ] From the lock screen: a meal reminder's Log it, and a typed weight.
+- [ ] The icon's long press, and the usual meal from the Action button.
+- [ ] Each Siri phrase; Log food with a known and an unknown food; "Tag last night Alcohol" with its
+  drinks and a tag of your own.
+
+### 3.9 With the Watch, over days of real nights
+
+- [ ] A night slept in another time zone stays on the morning it ended (it needs Health's time zone
+  on the Watch's sleep samples; without one, the phone's zone is used).
+- [ ] The scores' waiting states clear on schedule (14 nights, 7 quiet days) and the 10 min
+  heart-rate cover holds on Akshat's Watch.
+- [ ] The four screens read right on the phone (rings, charts, waiting states).
+- [ ] Regularity, vitals ranges, exercise minutes and daylight against Apple's Health and Vitals apps
+  over two weeks of real nights.
+- [ ] The Tags page once 5 tagged nights exist, checked against Recovery, and its companions and
+  next-day rows on real nights.
+- [ ] Read `physicalEffort` and flights climbed against the 1.3 awake factor
   ([calories.md](calories.md)); read and add nothing until compared on real days.
-- [ ] On the phone: a barcode scan and lookup, the rest alert with the screen locked, and a
-  session saved to Health as a strength workout.
-- [ ] On the phone: the camera's outline lines up, the timer, a photo saved without metadata and
-  absent from the photo library, a weigh-in and its correction reaching Health.
-- [ ] On the phone: export a backup to Files and restore it into the app; the Health switches
-  stop and resume writes.
 
 ## 4. Daily use
 
