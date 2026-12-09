@@ -1,0 +1,176 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FlowState, round G as options</title><style>:root{color-scheme:dark;--page:#141210;--muted:#a8a294;--rule:#3a3631;--bg:#2D2521;--card:#1A1915;--ink:#FAF9F5;--ink2:#B7B5A9;--line:rgba(250,249,245,.08);--track:#33322E;--accent:#D97757;--green:#2EE59D;--yellow:#FFC23D;--orange:#FF8C42;
+--sys:-apple-system,"SF Pro Text",system-ui,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font-family:var(--sys);line-height:1.45;-webkit-font-smoothing:antialiased}
+h1,h2,p{margin:0}.num{font-variant-numeric:tabular-nums}button{font:inherit;color:inherit}
+.page{max-width:1100px;margin:auto;padding:24px 16px 64px;display:grid;gap:56px}
+.intro{display:grid;gap:10px;max-width:72ch}.intro h1{font-size:1.5rem}.intro p{color:var(--muted);font-size:.9rem}
+.feature{display:grid;gap:16px}.feature h2{font-size:1.3rem}.feature>p{color:var(--muted);font-size:.9rem;max-width:72ch}
+.pick{position:absolute;opacity:0;pointer-events:none}
+.switch{display:flex;flex-wrap:wrap;gap:8px}.switch label{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;border:1px solid var(--rule);cursor:pointer;font-size:.875rem}
+.opt{display:none;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.why{flex:1 1 260px;max-width:52ch;color:var(--muted);font-size:.9rem;display:grid;gap:10px}.why strong{color:var(--ink)}
+.phone{width:390px;max-width:100%;border-radius:44px;background:var(--bg);position:relative;overflow:clip}
+.scroll{padding:24px 16px 104px;display:grid;gap:20px}
+.big{font-size:2.1rem;font-weight:700;letter-spacing:-.02em;padding-top:28px}
+.nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-top:20px;font-size:1rem}.back{color:var(--accent);font-size:1.6rem;line-height:1}.navt{font-weight:600}.navr{justify-self:end;color:var(--accent);font-size:.9rem}
+.day{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:rgba(250,249,245,.06);color:var(--ink2)}.day b{color:var(--ink)}
+section{display:grid;gap:8px}.cardhead{display:flex;justify-content:space-between;font-weight:600;padding:0 4px}.trail{color:var(--ink2);font-weight:400;font-size:.8rem}
+.card{background:var(--card);border-radius:16px;padding:16px;display:grid;gap:12px;border:1px solid var(--line)}
+.foot{color:var(--ink2);font-size:.8rem;padding:0 4px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}.row+.row{border-top:1px solid var(--line);padding-top:12px}
+.rn{font-weight:600;display:block}.sub{display:block;color:var(--ink2);font-size:.82rem}.rv{font-weight:600;font-size:1.05rem;text-align:right}.rv small{color:var(--ink2);font-weight:400;font-size:.8rem}
+.chev{color:var(--ink2);margin-left:6px}
+.hl2{font-size:1.05rem}.split{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.svg{width:100%;height:auto;display:block;overflow:visible}
+.tabs{position:absolute;left:16px;right:16px;bottom:16px;display:grid;grid-template-columns:repeat(5,1fr);padding:6px;border-radius:999px;background:rgba(26,25,21,.92);border:1px solid var(--line)}
+.tabs span{text-align:center;font-size:.72rem;padding:10px 0;border-radius:999px;color:var(--ink2)}.tabs .on{color:var(--accent);background:rgba(250,249,245,.08)}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{min-height:40px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);font-size:.85rem;background:none}
+.tag.on{background:var(--accent);color:#141210;border-color:var(--accent);font-weight:600}
+.tag.auto{border:1px dashed var(--accent);color:var(--ink)}.tag.auto small{color:var(--ink2);font-size:.72rem}
+.stepper{display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--ink2)}.stepper button{width:40px;height:40px;border-radius:999px;border:1px solid var(--rule);background:rgba(250,249,245,.06);font-size:1.1rem}.stepper b{color:var(--ink);font-size:1rem;min-width:5ch;text-align:center}
+.band{font-weight:600;font-size:.8rem;padding:2px 10px;border-radius:99px}
+.b-high{color:var(--green);background:rgba(46,229,157,.12)}.b-med{color:var(--yellow);background:rgba(255,194,61,.12)}
+.score{display:flex;align-items:baseline;gap:10px}.score b{font-size:2rem;font-weight:600}
+.diff{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline}.diff+.diff{border-top:1px solid var(--line);padding-top:12px}
+.diff .rv{font-size:1rem}.diff .sub{grid-column:1/-1}
+.unclear{color:var(--ink2);font-weight:500}
+.prog{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.prog i{height:8px;border-radius:3px;background:var(--track)}.prog i.on{background:var(--accent)}
+.toggle{width:46px;height:28px;border-radius:99px;background:var(--track);position:relative}.toggle::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--ink)}.toggle.on{background:var(--green)}.toggle.on::after{left:21px}
+.add{color:var(--accent);font-weight:600}
+.stages{display:flex;height:18px;border-radius:6px;overflow:hidden}.stages i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.75rem;color:var(--ink2)}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.decide{border-left:3px solid var(--accent);padding:2px 0 2px 12px}
+.pick:focus-visible+label{outline:2px solid var(--ink);outline-offset:2px}
+
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:10px;align-items:center;font-size:.85rem}.bar+.bar{margin-top:8px}
+.meter{height:8px;border-radius:4px;background:var(--track);position:relative;overflow:hidden}.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.m-tag{background:var(--accent)}.m-other{background:var(--ink2);opacity:.6}
+.pair{display:grid;gap:4px}.note{background:rgba(250,249,245,.05);border-radius:12px;padding:12px;display:grid;gap:8px}
+.btns{display:flex;gap:8px}.btn{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--rule);background:none;font-size:.85rem}.btn.main{background:var(--accent);border-color:var(--accent);color:#141210;font-weight:600}
+.red{color:#FF6B6B}.mono{font-family:ui-monospace,Menlo,monospace;font-size:.75rem;color:var(--ink2)}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:.72rem;color:var(--ink2)}
+body:has(#g10:checked) label[for="g10"],body:has(#g11:checked) label[for="g11"],body:has(#g12:checked) label[for="g12"],body:has(#g20:checked) label[for="g20"],body:has(#g21:checked) label[for="g21"],body:has(#g22:checked) label[for="g22"],body:has(#g30:checked) label[for="g30"],body:has(#g31:checked) label[for="g31"],body:has(#g32:checked) label[for="g32"]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+body:has(#g10:checked) #og10,body:has(#g11:checked) #og11,body:has(#g12:checked) #og12,body:has(#g20:checked) #og20,body:has(#g21:checked) #og21,body:has(#g22:checked) #og22,body:has(#g30:checked) #og30,body:has(#g31:checked) #og31,body:has(#g32:checked) #og32{display:flex}
+</style></head><body><main class="page">
+
+<header class="intro"><h1>Round G, as options</h1>
+<p>Three ideas built from data FlowState already stores: food times, State of Mind logs and night tags. Synthetic data on an example profile, in the accepted look. Pick one option per idea, or skip it.</p>
+<p>Fixed in all: no targets, no "good" or "bad", nothing inferred from body data.</p></header>
+
+<article class="feature"><h2>1. Eating window</h2>
+<p>From the first to the last logged meal of each day (50 kcal or more, as for the Late meal tag), with the week's average. Only days with food logged count. Stated, never judged: there is no fasting target.</p>
+<div class="switch"><input class="pick" type="radio" name="g1" id="g10" checked><label for="g10">A: A line on Food's day</label><input class="pick" type="radio" name="g1" id="g11"><label for="g11">B: 7 days of windows on Food</label><input class="pick" type="radio" name="g1" id="g12"><label for="g12">C: A row in Your week</label></div>
+<div class="stage">
+<div class="opt" id="og10"><div class="phone"><div class="scroll">
+<div class="big">Food</div><div class="day"><span>‹</span><b>Yesterday, Thu Dec 3</b><span>›</span></div>
+<section><div class="cardhead"><span>Meals</span><span class="trail">2,410 kcal</span></div><div class="card">
+<div class="row"><span><span class="rn">Breakfast</span><span class="sub">08:00 · oats, yoghurt</span></span><span class="rv num">520</span></div>
+<div class="row"><span><span class="rn">Lunch</span><span class="sub">13:05 · rice, chicken</span></span><span class="rv num">780</span></div>
+<div class="row"><span><span class="rn">Dinner</span><span class="sub">22:40 · pasta</span></span><span class="rv num">1,110</span></div>
+<div class="row"><span><span class="rn">Eating window</span><span class="sub">08:00 to 22:40 · your week averages 12h 39m</span></span><span class="rv num">14h 40m</span></div>
+</div><p class="foot">First to last meal of 50 kcal or more. Dinner was within 3 h of bed, so last night has Late meal.</p></section>
+</div><div class="tabs"><span>Today</span><span>Train</span><span class="on">Food</span><span>Body</span><span>Trends</span></div></div>
+<div class="why"><p><strong>One row under the meals.</strong> The day's window and the week's average beside it, on any day you step to.</p><p>Least to read; you see one day at a time, so a pattern across the week is up to you.</p></div></div>
+<div class="opt" id="og11"><div class="phone"><div class="scroll">
+<div class="big">Food</div>
+<section><div class="cardhead"><span>Eating window</span><span class="trail">last 7 days</span></div><div class="card">
+<b class="hl2 num">12h 39m on average</b>
+<svg viewBox="0 0 340 150" class="svg"><g font-size="10" fill="#B7B5A9"><text x="0" y="19">Mon</text><text x="0" y="37">Tue</text><text x="0" y="55">Wed</text><text x="0" y="73">Thu</text><text x="0" y="91">Fri</text><text x="0" y="109">Sat</text><text x="0" y="127">Sun</text><text x="60" y="146" text-anchor="middle">06</text><text x="150" y="146" text-anchor="middle">12</text><text x="240" y="146" text-anchor="middle">18</text><text x="330" y="146" text-anchor="middle">24</text></g>
+<g stroke="rgba(250,249,245,.08)"><line x1="60" x2="60" y1="6" y2="134"/><line x1="150" x2="150" y1="6" y2="134"/><line x1="240" x2="240" y1="6" y2="134"/><line x1="330" x2="330" y1="6" y2="134"/></g>
+<g fill="#E8A87C" opacity=".75"><rect x="92.5" y="10" width="185" height="10" rx="5"/><rect x="87.5" y="28" width="200" height="10" rx="5"/><rect x="97.5" y="46" width="168.75" height="10" rx="5"/><rect x="90" y="64" width="220" height="10" rx="5"/><rect x="108.75" y="82" width="207.5" height="10" rx="5"/><rect x="125" y="100" width="177.5" height="10" rx="5"/><rect x="105" y="118" width="168.75" height="10" rx="5"/></g>
+<g fill="#D97757" stroke="#1A1915" stroke-width="2"><circle cx="310" cy="69" r="5.5"/><circle cx="316.25" cy="87" r="5.5"/></g></svg>
+<div class="legend"><span><i style="background:#E8A87C"></i>First to last meal</span><span><i style="background:#D97757"></i>Late meal that night</span></div>
+</div><p class="foot">Days with food logged; touch a bar to read its times. Thu 08:00 to 22:40 was the longest, Wed and Sun the shortest at 11h 15m.</p></section>
+</div><div class="tabs"><span>Today</span><span>Train</span><span class="on">Food</span><span>Body</span><span>Trends</span></div></div>
+<div class="why"><p><strong>The week at a glance.</strong> One bar a day on the clock, Late meal nights marked at the bar's end, the average as headline.</p><p>Shows drift (later weekends) clearly; one more chart on Food.</p></div></div>
+<div class="opt" id="og12"><div class="phone"><div class="scroll">
+<div class="nav"><span class="back">‹</span><span class="navt">Your week</span><span></span></div>
+<section><div class="cardhead"><span>Last week · Nov 30 to Dec 6</span><span class="trail"></span></div><div class="card">
+<div class="row"><span><span class="rn">Food logged</span><span class="sub">about 2,340 kcal a day and 128 g protein</span></span><span class="rv num">7 of 7 days</span></div>
+<div class="row"><span><span class="rn">Eating window</span><span class="sub">a day on average · 12h 05m the week before</span></span><span class="rv num">12h 39m</span></div>
+<div class="row"><span><span class="rn">Weight</span><span class="sub">7-day average · down 0.2 from the week before</span></span><span class="rv num">74.1 kg</span></div>
+</div><p class="foot">Eating window: first to last meal, on days with food logged.</p></section>
+</div><div class="tabs"><span class="on">Today</span><span>Train</span><span>Food</span><span>Body</span><span>Trends</span></div></div>
+<div class="why"><p><strong>Once a week, beside the week before.</strong> A row in the review after Food logged, like the other rows: for reading, no verdict.</p><p>Quietest; you won't see it on the day itself.</p></div></div>
+</div></article>
+
+<article class="feature"><h2>2. Moods on Trends</h2>
+<p>State of Mind logs are stored per day (Today's Felt row, the Low mood tag). These show them over time, in Apple's seven steps from very unpleasant to very pleasant. Context beside the scores, never part of them.</p>
+<div class="switch"><input class="pick" type="radio" name="g2" id="g20" checked><label for="g20">A: 30-day chart on Trends</label><input class="pick" type="radio" name="g2" id="g21"><label for="g21">B: A count in Your week</label><input class="pick" type="radio" name="g2" id="g22"><label for="g22">C: Both</label></div>
+<div class="stage">
+<div class="opt" id="og20"><div class="phone"><div class="scroll">
+<div class="nav"><span class="back">‹</span><span class="navt">Trends</span><span></span></div>
+<section><div class="cardhead"><span>How you felt</span><span class="trail">30 days</span></div><div class="card">
+<b class="hl2">Mostly pleasant · 21 days logged</b>
+<svg viewBox="0 0 340 84" class="svg"><g font-size="9" fill="#B7B5A9"><text x="0" y="13">Pleasant</text><text x="0" y="73">Unpleasant</text></g><line x1="60" x2="335" y1="40" y2="40" stroke="rgba(250,249,245,.15)" stroke-dasharray="3 3"/>
+<g fill="#B7B5A9"><circle cx="64" cy="30" r="3.5"/><circle cx="73" cy="20" r="3.5"/><circle cx="91" cy="30" r="3.5"/><circle cx="100" cy="40" r="3.5"/><circle cx="118" cy="20" r="3.5"/><circle cx="127" cy="30" r="3.5"/><circle cx="145" cy="10" r="3.5"/><circle cx="163" cy="30" r="3.5"/><circle cx="172" cy="40" r="3.5"/><circle cx="190" cy="20" r="3.5"/><circle cx="208" cy="30" r="3.5"/><circle cx="226" cy="30" r="3.5"/><circle cx="244" cy="20" r="3.5"/><circle cx="271" cy="40" r="3.5"/><circle cx="289" cy="30" r="3.5"/><circle cx="307" cy="20" r="3.5"/><circle cx="334" cy="30" r="3.5"/></g>
+<g fill="#D97757"><circle cx="82" cy="50" r="3.5"/><circle cx="154" cy="60" r="3.5"/><circle cx="235" cy="50" r="3.5"/><circle cx="262" cy="50" r="3.5"/></g></svg>
+<div class="legend"><span><i style="background:#B7B5A9"></i>Day's mood</span><span><i style="background:#D97757"></i>Slightly unpleasant or below (Low mood the night after)</span></div>
+</div><p class="foot">The day's mood, else its latest moment, from Apple Health. Days without a log are gaps; touch a dot to read its words.</p></section>
+</div><div class="tabs"><span>Today</span><span>Train</span><span>Food</span><span>Body</span><span class="on">Trends</span></div></div>
+<div class="why"><p><strong>Over weeks.</strong> A Mood chip in Trends' Heart group: a dot a day, the days that set Low mood in the accent.</p><p>Shows runs of hard days; one more metric among the chips.</p></div></div>
+<div class="opt" id="og21"><div class="phone"><div class="scroll">
+<div class="nav"><span class="back">‹</span><span class="navt">Your week</span><span></span></div>
+<section><div class="cardhead"><span>Last week · Nov 30 to Dec 6</span><span class="trail"></span></div><div class="card">
+<div class="row"><span><span class="rn">Sleep</span><span class="sub">a day on average · 7h 02m the week before</span></span><span class="rv num">7h 14m</span></div>
+<div class="row"><span><span class="rn">Mood logged</span><span class="sub">2 slightly unpleasant or below · 1 the week before</span></span><span class="rv num">5 of 7 days</span></div>
+</div><p class="foot">From State of Mind in Apple Health; FlowState doesn't ask.</p></section>
+</div><div class="tabs"><span class="on">Today</span><span>Train</span><span>Food</span><span>Body</span><span>Trends</span></div></div>
+<div class="why"><p><strong>One number a week.</strong> Days logged, and how many were slightly unpleasant or below, beside the week before.</p><p>Small and plain; no chart, so a single hard day carries no shape.</p></div></div>
+<div class="opt" id="og22"><div class="phone"><div class="scroll">
+<div class="nav"><span class="back">‹</span><span class="navt">Trends</span><span></span></div>
+<section><div class="cardhead"><span>How you felt</span><span class="trail">30 days</span></div><div class="card">
+<b class="hl2">Mostly pleasant · 21 days logged</b>
+<svg viewBox="0 0 340 84" class="svg"><g font-size="9" fill="#B7B5A9"><text x="0" y="13">Pleasant</text><text x="0" y="73">Unpleasant</text></g><line x1="60" x2="335" y1="40" y2="40" stroke="rgba(250,249,245,.15)" stroke-dasharray="3 3"/>
+<g fill="#B7B5A9"><circle cx="64" cy="30" r="3.5"/><circle cx="73" cy="20" r="3.5"/><circle cx="91" cy="30" r="3.5"/><circle cx="100" cy="40" r="3.5"/><circle cx="118" cy="20" r="3.5"/><circle cx="127" cy="30" r="3.5"/><circle cx="145" cy="10" r="3.5"/><circle cx="163" cy="30" r="3.5"/><circle cx="172" cy="40" r="3.5"/><circle cx="190" cy="20" r="3.5"/><circle cx="208" cy="30" r="3.5"/><circle cx="226" cy="30" r="3.5"/><circle cx="244" cy="20" r="3.5"/><circle cx="271" cy="40" r="3.5"/><circle cx="289" cy="30" r="3.5"/><circle cx="307" cy="20" r="3.5"/><circle cx="334" cy="30" r="3.5"/></g>
+<g fill="#D97757"><circle cx="82" cy="50" r="3.5"/><circle cx="154" cy="60" r="3.5"/><circle cx="235" cy="50" r="3.5"/><circle cx="262" cy="50" r="3.5"/></g></svg>
+</div></section>
+<section><div class="cardhead"><span>And in Your week</span><span class="trail"></span></div><div class="card">
+<div class="row"><span><span class="rn">Mood logged</span><span class="sub">2 slightly unpleasant or below · 1 the week before</span></span><span class="rv num">5 of 7 days</span></div>
+</div></section>
+</div><div class="tabs"><span>Today</span><span>Train</span><span>Food</span><span>Body</span><span class="on">Trends</span></div></div>
+<div class="why"><p><strong>A and B.</strong> The chart on Trends for the shape, the weekly count in the review.</p><p>Most complete; the same logs show in three places (with Felt).</p></div></div>
+</div></article>
+
+<article class="feature"><h2>3. Tags against the next day</h2>
+<p>The Tags page compares tagged nights for Recovery, HRV, sleeping heart rate and time asleep. This adds the day after: its Strain and calories eaten, by the same rules (5 nights a side, a likely range from 1,000 bootstrap reshuffles, "No clear difference" when it crosses zero). A pattern, not a cause.</p>
+<div class="switch"><input class="pick" type="radio" name="g3" id="g30" checked><label for="g30">A: Two more rows</label><input class="pick" type="radio" name="g3" id="g31"><label for="g31">B: A "The day after" section</label><input class="pick" type="radio" name="g3" id="g32"><label for="g32">C: One line</label></div>
+<div class="stage">
+<div class="opt" id="og30"><div class="phone"><div class="scroll">
+<div class="nav"><span class="back">‹</span><span class="navt">Tags</span><span></span></div>
+<section><div class="cardhead"><span>Late meal</span><span class="trail">90 days</span></div><div class="card">
+<span class="sub">12 nights against 39 others</span>
+<div class="diff"><span class="rn">Recovery</span><span class="rv num">−6</span><span class="sub">50 against 56 · likely −11 to −2</span></div>
+<div class="diff"><span class="rn">HRV</span><span class="rv unclear">No clear difference</span><span class="sub">46 against 48 ms · likely −6 to +2</span></div>
+<div class="diff"><span class="rn">Sleeping heart rate</span><span class="rv num">+2 bpm</span><span class="sub">60 against 58 · likely +1 to +4</span></div>
+<div class="diff"><span class="rn">Time asleep</span><span class="rv unclear">No clear difference</span><span class="sub">7h 05m against 7h 12m · likely −28 to +9 min</span></div>
+<div class="diff"><span class="rn">Next day's Strain</span><span class="rv unclear">No clear difference</span><span class="sub">10.8 against 11.2 · likely −1.6 to +0.9</span></div>
+<div class="diff"><span class="rn">Next day's calories eaten</span><span class="rv num">+240 kcal</span><span class="sub">2,560 against 2,320 · likely +60 to +410</span></div>
+</div><p class="foot">Next-day rows count days with a scored Strain or food logged. A pattern, not a cause.</p></section>
+</div><div class="tabs"><span>Today</span><span>Train</span><span>Food</span><span>Body</span><span class="on">Trends</span></div></div>
+<div class="why"><p><strong>Same panel, two more rows.</strong> Read like the four above, so nothing new to learn.</p><p>The panel gets longer, and night and day measures mix in one list.</p></div></div>
+<div class="opt" id="og31"><div class="phone"><div class="scroll">
+<div class="nav"><span class="back">‹</span><span class="navt">Tags</span><span></span></div>
+<section><div class="cardhead"><span>Late meal</span><span class="trail">90 days</span></div><div class="card"><span class="sub">12 nights against 39 others · Recovery −6, sleeping heart rate +2 bpm</span></div></section>
+<section><div class="cardhead"><span>The day after</span><span class="trail">tagged · others</span></div><div class="card">
+<div class="diff"><span class="rn">After Late meal: calories eaten</span><span class="rv num">+240 kcal</span><span class="sub">12 days · 2,560 against 2,320 · likely +60 to +410</span></div>
+<div class="diff"><span class="rn">After Late meal: Strain</span><span class="rv unclear">No clear difference</span><span class="sub">10.8 against 11.2 · likely −1.6 to +0.9</span></div>
+<div class="diff"><span class="rn">After Low mood: Strain</span><span class="rv num">−1.4</span><span class="sub">6 days · 9.6 against 11.0 · likely −2.9 to −0.2</span></div>
+<div class="diff"><span class="rn">After Low mood: calories eaten</span><span class="rv unclear">No clear difference</span><span class="sub">2,380 against 2,330 · likely −150 to +260</span></div>
+</div><p class="foot">Each tag's next days against the days after other nights, 5 a side. A pattern, not a cause.</p></section>
+</div><div class="tabs"><span>Today</span><span>Train</span><span>Food</span><span>Body</span><span class="on">Trends</span></div></div>
+<div class="why"><p><strong>Its own section after the tag panels.</strong> Every ready tag's next day in one place, so the night panels stay as built.</p><p>Easy to compare tags; the night and the day after are in two places.</p></div></div>
+<div class="opt" id="og32"><div class="phone"><div class="scroll">
+<div class="nav"><span class="back">‹</span><span class="navt">Tags</span><span></span></div>
+<section><div class="cardhead"><span>Low mood</span><span class="trail">90 days</span></div><div class="card">
+<span class="sub">6 nights against 31 others</span>
+<div class="diff"><span class="rn">Recovery</span><span class="rv num">−7</span><span class="sub">49 against 56 · likely −13 to −1</span></div>
+<div class="diff"><span class="rn">HRV, heart rate, time asleep</span><span class="rv unclear">No clear difference</span></div>
+<div class="note"><span class="rn">The day after</span><span class="sub">Strain 1.4 lower (likely −2.9 to −0.2); calories eaten no clear difference.</span></div>
+</div><p class="foot">A pattern, not a cause.</p></section>
+</div><div class="tabs"><span>Today</span><span>Train</span><span>Food</span><span>Body</span><span class="on">Trends</span></div></div>
+<div class="why"><p><strong>One sentence under the panel,</strong> only when a tag's next days have 5 a side.</p><p>Shortest; the medians are left out, so a difference is harder to weigh.</p></div></div>
+</div></article>
+
+</main></body></html>
