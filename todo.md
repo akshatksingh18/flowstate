@@ -38,6 +38,8 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
 
 ### 3.2 Today
 
+- [ ] After installing over build 16, Today shows What's new once; its sheet reads well, and after
+  Done or ✕ it stays gone through a relaunch.
 - [ ] The morning note on an off night, and none on an ordinary one.
 - [ ] Today's plan on a low morning; the way-back card after a real break.
 - [ ] The Last night card on real mornings: taps, drinks, Undo, a tag of your own, a dropped late meal.

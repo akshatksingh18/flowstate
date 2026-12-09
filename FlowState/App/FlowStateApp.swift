@@ -79,6 +79,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             return true
         }
         ProbeLog.markFirstLaunch()
+        // Before the first sync, which would make a first install look like an update.
+        if let build = Bundle.main.build { WhatsNew.recordLaunch(current: build, hasSynced: SyncState().hasStarted) }
         ProblemReceiver.shared.start()
         RestAlerts.shared.install()
         LogReminders.registerCategories()
@@ -103,6 +105,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 }
 
 extension Bundle {
+    var version: String { object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?" }
+    var build: Int? { (object(forInfoDictionaryKey: "CFBundleVersion") as? String).flatMap { Int($0) } }
+
     var versionString: String {
         let version = object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
         let build = object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"

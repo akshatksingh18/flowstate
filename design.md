@@ -29,13 +29,15 @@ The accepted look and how the shared screens behave. Each feature's own rules ar
 
 ## Today
 
-In order: the day control, a crash note (6B: once after a crash, until dismissed, with the
-report to share), one sentence, the way back after a break, a yellow note when a
+In order: the day control, a crash note (6B: once, until dismissed, with the report to share),
+What's new, one sentence, the way back after a break, a yellow note when a
 [reminder](architecture.md#sync-and-storage) is due, Rest mode is on, Last week in review (the week's
 first 2 days), the morning's weight, a yellow note when 2 or more of last night's vitals sit outside
 your range (it opens Recovery), Last night's tags, the scores, Felt, Today's plan, what is next, Food, what is
 done, the week and the Watch's values.
 
+- **What's new** ([mockups/whats-new.html](mockups/whats-new.html) B): a row after an update; a tap
+  opens the changes, and Done or ✕ hides it until the next build with news ([features.md](features.md)).
 - **The sentence** comes from fixed rules, never AI. It names the Recovery band and what is next;
   a low score names its largest negative input, a medium one only when that input took at least
   0.15 off the composite. From 17:00 it looks back on training done. Food left is the Food panel's
@@ -251,8 +253,7 @@ signing row is green, amber at 2 days left and red at 1.
   night was off ([scores.md](scores.md)); Health is readable only while the phone is unlocked.
 - **This install, Problem reports:** each crash and freeze Apple's MetricKit reported on this iPhone,
   newest first: what happened in words and Apple's names, when, the build, the tab on screen (or in the
-  background), each report's JSON to share or Share all. The newest 20 within 90 days stay as files,
-  outside the backup and the spreadsheet; nothing is sent unless shared.
+  background), each report's JSON to share or Share all (storage: [architecture.md](architecture.md)).
 - **Privacy, Lock with Face ID:** off until turned on, which asks for Face ID once. The whole app locks
   at launch and after 1 minute away ("FlowState is locked", Unlock with Face ID, the passcode as
   fallback); the app switcher shows the cover. Siri and the icon's long press still log.

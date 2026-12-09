@@ -35,6 +35,7 @@ data. No backend, account, telemetry or LLM calls.
 - `mockups/tags.html` — daily tags options; 1A, 2B and 3B were built (features.md).
 - `mockups/extras.html` — tag companions and problem reports options; 4C and 6B were built (features.md).
 - `mockups/round-g.html` — eating window, moods on Trends, tags against the next day; 1A, 2A and 3A were built (features.md).
+- `mockups/whats-new.html` — a note on Today after an update; B, a row and a sheet, was built (features.md).
 - `mockups/phase3.html` — the phase 3 page mockups (synthetic data, switchable options); read
   before designing screens.
 - `README.md` — public overview.

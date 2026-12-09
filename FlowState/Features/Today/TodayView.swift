@@ -33,6 +33,7 @@ struct TodayView: View {
     @State private var lastNight: LastNightTags?
     @State private var felt: FeltLine?
     @State private var problemNote: ProblemReport?
+    @State private var news: [String] = []
     /// The night whose card stays open after a tap, until Today opens again.
     @State private var keptNight: Day?
 
@@ -162,6 +163,13 @@ struct TodayView: View {
                                        own: data.preferences.ownTags ?? [])
         felt = FeltLine.make(ScoreHistory(sync.history)[day]?.moods)
         problemNote = findProblemNote()
+        news = findNews()
+    }
+
+    /// What the update brought; the demo's "whats-new" pages show the jump from build 16.
+    private func findNews() -> [String] {
+        guard DemoMode.isOn else { return WhatsNew.pending(current: Bundle.main.build) }
+        return DemoMode.page?.hasPrefix("whats-new") == true ? WhatsNew.lines(current: Bundle.main.build ?? 0, seen: 16) : []
     }
 
     /// The report's JSON to share; none in demo mode.
@@ -209,6 +217,12 @@ struct TodayView: View {
             ProblemNoteCard(report: problemNote, file: problemFile(problemNote)) {
                 ProblemLog.dismissNote()
                 self.problemNote = nil
+            }
+        }
+        if model.isToday, !news.isEmpty {
+            WhatsNewRow(lines: news, version: Bundle.main.version) {
+                if !DemoMode.isOn { WhatsNew.dismiss(current: Bundle.main.build) }
+                news = []
             }
         }
         sentence(model.sentence)
