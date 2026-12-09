@@ -61,7 +61,7 @@ data. No backend, account, telemetry or LLM calls.
   in the same change.
 - Dependencies point down only: screens and `Shortcuts/` → `Food/`, `Lifts/`, `Body/`, `Workouts/`, `Tags/`, `Scores/` →
   `Health/`, `Store/` → Foundation.
-- HealthKit only in `Health/` and `Probe/`. SwiftData only in `App/`, `Store/`, the `*Log.swift`
+- HealthKit only in `Health/` and `Probe/`; WorkoutKit only in `Probe/`. SwiftData only in `App/`, `Store/`, the `*Log.swift`
   files, `HealthSync` and `HealthWriteBack`. Models, `*Progress.swift` and `Scores/` import only
   Foundation and stay pure.
 - Owned values are `StoredValue` structs saved through `RecordStore`; fields added later are

@@ -131,7 +131,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Automatic backup's setup | `Features/Settings/AutoBackupView.swift` |
 | A reminder's sheet and notifications; reminders that log | `Features/Settings/` (`ReminderView`, `ReminderAlerts`; `LogReminderPlan`, `LogReminders`) |
 | Asking for Health access, and again for a type added since (Today, diagnostics) | `Health/HealthProbe.swift` |
-| The diagnostic screen | `Probe/` |
+| The diagnostic screen; its check that a planned workout reaches the Watch's Workout app | `Probe/` (`ProbeView`; `PlannedWorkout`, `PlannedWorkoutProbe`) |
 
 ## Sync and storage
 
