@@ -57,12 +57,35 @@ enum USDAFoods {
         }
     }
 
-    /// The bundled foods; empty when the file is missing or unreadable.
-    static let all: [USDAFood] = {
-        guard let url = Bundle(for: BundleMarker.self).url(forResource: resource, withExtension: "json"),
-              let data = try? Data(contentsOf: url) else { return [] }
-        return (try? decode(data)) ?? []
-    }()
+    enum Failure: Error, Equatable {
+        case missing
+    }
+
+    /// The bundled foods, or why they couldn't be read.
+    static let loaded = load(from: Bundle(for: BundleMarker.self))
+
+    /// The bundled foods; empty when the file is missing or unreadable, which `problem` says.
+    static var all: [USDAFood] {
+        if case .success(let foods) = loaded { foods } else { [] }
+    }
+
+    /// Words for the search list when the bundled foods couldn't be read; nil when they were.
+    static var problem: String? { problem(loaded) }
+
+    static func load(from bundle: Bundle) -> Result<[USDAFood], Error> {
+        Result {
+            guard let url = bundle.url(forResource: resource, withExtension: "json") else { throw Failure.missing }
+            return try decode(Data(contentsOf: url))
+        }
+    }
+
+    static func problem(_ loaded: Result<[USDAFood], Error>) -> String? {
+        switch loaded {
+        case .success: nil
+        case .failure(Failure.missing): "The offline USDA foods are missing from this install, so only your own foods are searched."
+        case .failure(let error): "The offline USDA foods couldn't be read (\(error.localizedDescription)), so only your own foods are searched."
+        }
+    }
 
     /// Foods whose name has every typed word, shortest name first, leaving out names already in My foods.
     static func search(_ query: String, in foods: [USDAFood] = all, excluding names: Set<String> = []) -> [USDAFood] {

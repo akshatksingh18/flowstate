@@ -245,10 +245,10 @@ final class TagsTests: XCTestCase {
         XCTAssertNil(TagEffect.quantile([], 0.5))
     }
 
-    func testFoodTagsSkipNightsWithoutFoodLogged() {
+    func testFoodAndMoodTagsSkipNightsWithoutTheirLogs() {
         let history = ScoreHistory([storedDay(morning, sleep: night(start: bed, asleepHours: 7))], calendar: calendar)
         let built = TagEffect.nights(today: morning, history: history, logs: TagLogs(), days: 1)
-        XCTAssertEqual(built.first?.skips, [TagName.lateCaffeine, TagName.lateMeal])
+        XCTAssertEqual(built.first?.skips, [TagName.lateCaffeine, TagName.lateMeal, TagName.lowMood])
         XCTAssertEqual(built.first?.values[.asleep], 420)
     }
 
@@ -386,5 +386,18 @@ final class TagsTests: XCTestCase {
         XCTAssertNil(TagCompanions.make(TagName.travel, even), "Stress is on every night, tagged or not")
         let few = (0..<20).map { companionNight($0, $0 < 4 ? [TagName.travel] : []) }
         XCTAssertNil(TagEffect.effect(TagName.travel, few).companions, "only once the tag is ready")
+    }
+
+    /// A night tagged at home is found, on the same morning, with the phone in Tokyo or Los Angeles.
+    func testATaggedNightIsFoundFromAnotherTimeZone() throws {
+        let container = try Persistence.makeContainer(inMemory: true)
+        try TagLog(context: container.mainContext, calendar: calendar).change(morning, now: bed) { $0.toggle(TagName.travel) }
+        for zone in ["Asia/Tokyo", "America/Los_Angeles"] {
+            var away = calendar
+            away.timeZone = try XCTUnwrap(TimeZone(identifier: zone))
+            let log = TagLog(context: container.mainContext, calendar: away)
+            XCTAssertEqual(try log.night(morning)?.tapped, [TagName.travel], zone)
+            XCTAssertEqual(Array(try log.nights(endingOn: morning, days: 1).keys), [morning], zone)
+        }
     }
 }

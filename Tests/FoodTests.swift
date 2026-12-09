@@ -128,4 +128,22 @@ final class FoodTests: XCTestCase {
         XCTAssertEqual(HealthSample.field(of: samples[1].syncIdentifier), .protein)
         XCTAssertNil(HealthSample.field(of: "com.other.app.energy"))
     }
+
+    /// A late snack logged in London stays on its day when the phone is in Tokyo or Los Angeles.
+    @MainActor
+    func testEntriesKeepTheirDayInAnotherTimeZone() throws {
+        let container = try Persistence.makeContainer(inMemory: true)
+        var london = TestCalendar.utc
+        london.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/London"))
+        let evening = day.adding(days: -1, calendar: london)
+        _ = try FoodLog(context: container.mainContext, calendar: london)
+            .log(oats, amount: 40, slot: .snack, on: evening, now: TestCalendar.date(2026, 11, 27, 23, 30))
+        for zone in ["Asia/Tokyo", "America/Los_Angeles"] {
+            var away = london
+            away.timeZone = try XCTUnwrap(TimeZone(identifier: zone))
+            let log = FoodLog(context: container.mainContext, calendar: away)
+            XCTAssertEqual(try log.entries(on: evening).map(\.name), ["Oats"], zone)
+            XCTAssertTrue(try log.entries(on: day).isEmpty, zone)
+        }
+    }
 }

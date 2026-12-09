@@ -27,8 +27,8 @@ Developer membership; the question is which free signer enables it on the App ID
 
 ## 3. Features: checks on the phone and with the Watch
 
-- [ ] Split `LiftSessionView` (756 lines) and `FoodAddView` (659) by subject when next changed: they
-  break the one-job-per-file rule (CI warns on Swift files over 500 lines).
+- [ ] With the Watch: a night slept in another time zone stays on the morning it ended (it needs
+  Health's time zone on the Watch's sleep samples; without one, the phone's zone is used).
 - [ ] With the Watch: the scores' waiting states clear on schedule (14 nights, 7 quiet days)
   and the 10 min heart-rate cover holds on Akshat's Watch.
 - [ ] With the Watch: the four screens read right on the phone (rings, charts, waiting states).

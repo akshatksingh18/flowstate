@@ -122,4 +122,39 @@ final class SleepNightsTests: XCTestCase {
         XCTAssertEqual(SleepNights.unionSeconds(intervals), 160)
         XCTAssertEqual(SleepNights.unionSeconds([]), 0)
     }
+
+    /// 23:00 to 07:00 in `zone` on the night before the 28th, marked with that zone when `marked`.
+    private func night(in zone: String, marked: Bool) throws -> [SleepSegment] {
+        var local = calendar
+        local.timeZone = try XCTUnwrap(TimeZone(identifier: zone))
+        let start = try XCTUnwrap(local.date(from: DateComponents(year: 2026, month: 11, day: 27, hour: 23)))
+        return [SleepSegment(start: start, end: start.addingTimeInterval(8 * 3600), stage: .core, fromWatch: true,
+                             timeZone: marked ? local.timeZone : nil)]
+    }
+
+    private func zoned(_ zone: String) throws -> Calendar {
+        var zoned = calendar
+        zoned.timeZone = try XCTUnwrap(TimeZone(identifier: zone))
+        return zoned
+    }
+
+    /// A night slept in Tokyo ends at 22:00 the evening before in London; Health's zone keeps it
+    /// on the morning it ended, and the day's summary keeps its sleep.
+    func testANightKeepsItsMorningAfterFlyingWest() throws {
+        let london = try zoned("Europe/London")
+        XCTAssertNotNil(SleepNights.group(try night(in: "Asia/Tokyo", marked: false), calendar: london).main[saturday.adding(days: -1)],
+                        "without Health's zone it lands on the evening before")
+        let result = SleepNights.group(try night(in: "Asia/Tokyo", marked: true), calendar: london)
+        XCTAssertNotNil(result.main[saturday])
+        XCTAssertNil(result.main[saturday.adding(days: -1)])
+        let summary = DailyInputs(RawDay(day: saturday, sleep: try night(in: "Asia/Tokyo", marked: true)), calendar: london)
+        XCTAssertEqual(summary.sleep?.asleepSeconds, 8 * 3600)
+    }
+
+    /// A night slept in Los Angeles ends after midnight in Tokyo; it stays on the same morning.
+    func testANightKeepsItsMorningAfterFlyingEast() throws {
+        let tokyo = try zoned("Asia/Tokyo")
+        XCTAssertNotNil(SleepNights.group(try night(in: "America/Los_Angeles", marked: false), calendar: tokyo).main[saturday.adding(days: 1)])
+        XCTAssertNotNil(SleepNights.group(try night(in: "America/Los_Angeles", marked: true), calendar: tokyo).main[saturday])
+    }
 }

@@ -129,7 +129,9 @@ enum HealthReader {
         )
         return try await descriptor.result(for: store).compactMap { sample in
             guard let stage = stage(sample.value) else { return nil }
-            return SleepSegment(start: sample.startDate, end: sample.endDate, stage: stage, fromWatch: HealthCatalog.isWatch(sample))
+            let zone = (sample.metadata?[HKMetadataKeyTimeZone] as? String).flatMap(TimeZone.init(identifier:))
+            return SleepSegment(start: sample.startDate, end: sample.endDate, stage: stage, fromWatch: HealthCatalog.isWatch(sample),
+                                timeZone: zone)
         }
     }
 
