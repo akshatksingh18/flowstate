@@ -400,4 +400,53 @@ final class TagsTests: XCTestCase {
         let few = (0..<20).map { companionNight($0, $0 < 4 ? [TagName.travel] : []) }
         XCTAssertNil(TagEffect.effect(TagName.travel, few).companions, "only once the tag is ready")
     }
+
+    // MARK: The day after
+
+    func testTheDayAfterCountsOnceItIsOverAndOnlyWithFood() throws {
+        let profile = Profile()
+        let yesterday = morning.adding(days: -1, calendar: calendar)
+        let history = ScoreHistory([storedDay(yesterday, sleep: night(start: TestCalendar.date(2026, 12, 6, 23), asleepHours: 7)),
+                                    storedDay(morning, sleep: night(start: bed, asleepHours: 7))], calendar: calendar)
+        let logs = TagLogs(intake: [yesterday: [AutoTags.Intake(time: TestCalendar.date(2026, 12, 7, 13), energy: 700, caffeine: nil),
+                                                AutoTags.Intake(time: TestCalendar.date(2026, 12, 7, 19), energy: 900, caffeine: nil)],
+                                    morning: [AutoTags.Intake(time: TestCalendar.date(2026, 12, 8, 8), energy: 500, caffeine: nil)]])
+        let after = TagEffect.nextDay(yesterday, today: morning, history: history, logs: logs, profile: profile)
+        XCTAssertEqual(after[.nextEaten], 1_600)
+        XCTAssertTrue(TagEffect.nextDay(morning, today: morning, history: history, logs: logs, profile: profile).isEmpty,
+                      "today isn't over")
+        XCTAssertNil(TagEffect.nextDay(yesterday, today: morning, history: history, logs: TagLogs(), profile: nil)[.nextEaten],
+                     "no food logged, no calories")
+        let built = TagEffect.nights(today: morning, history: history, logs: logs, profile: profile, days: 2)
+        XCTAssertEqual(built.first?.values[.nextEaten], 1_600)
+        XCTAssertEqual(built.first?.values[.asleep], 420)
+    }
+
+    func testTheDayAfterAloneDoesntCountANight() {
+        var all = nights(tagged: [50, 51, 52, 53, 54], others: [57, 58, 59, 58, 60])
+        all.append(TagEffect.Night(day: morning.adding(days: -30, calendar: calendar), tags: [TagName.alcohol], skips: [],
+                                   values: [.nextEaten: 2_400]))
+        let effect = TagEffect.effect(TagName.alcohol, all)
+        XCTAssertEqual(effect.tagged, 5, "a night without Watch data stays out though its day after has food")
+    }
+
+    func testTheDayAfterReadsLikeTheNight() throws {
+        let days = (0..<11).map { morning.adding(days: -$0, calendar: calendar) }
+        let all = days.enumerated().map { index, day in
+            let tagged = index < 5
+            return TagEffect.Night(day: day, tags: tagged ? [TagName.lateMeal] : [], skips: [],
+                                   values: [.hrv: 55, .nextEaten: (tagged ? 2_560 : 2_320) + Double(index % 3) * 10,
+                                            .nextStrain: tagged ? 9.6 + Double(index % 2) * 0.2 : 11.0 + Double(index % 2) * 0.2])
+        }
+        let effect = TagEffect.effect(TagName.lateMeal, all)
+        let eaten = try XCTUnwrap(effect.differences.first { $0.metric == .nextEaten })
+        XCTAssertTrue(eaten.isClear)
+        XCTAssertEqual(TagWords.change(eaten), "+240 kcal")
+        XCTAssertEqual(TagWords.change(eaten, units: Units(energy: .kJ)), "+1,004 kJ")
+        XCTAssertTrue(TagWords.sub(eaten).hasPrefix("2,570 against 2,330 kcal · likely +"), TagWords.sub(eaten))
+        let strain = try XCTUnwrap(effect.differences.first { $0.metric == .nextStrain })
+        XCTAssertEqual(TagWords.change(strain), "−1.5", "9.6 against 11.1")
+        XCTAssertEqual(TagWords.name(strain.metric), "Next day's Strain")
+        XCTAssertEqual(TagWords.summary(effect), "No clear difference yet", "Recovery's card names only the night")
+    }
 }

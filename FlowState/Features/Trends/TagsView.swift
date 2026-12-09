@@ -4,7 +4,8 @@ import SwiftUI
 struct TagsRoute: Hashable {}
 
 /// Tags: each tag's nights against your other nights over 90 days, what is clearly different with a
-/// likely range, HRV's nights as dots, what usually came with it, and the tags still collecting nights.
+/// likely range, HRV's nights as dots, the day after's Strain and calories eaten, what usually came with
+/// it, and the tags still collecting nights.
 struct TagsView: View {
     let sync: HealthSync
     let data: ScreenData
@@ -33,15 +34,16 @@ struct TagsView: View {
         .navigationTitle("Tags")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: DayLoad(day: Day(DemoMode.now), revision: sync.revision, writes: data.revision)) {
-            effects = await Self.effects(data: data, history: sync.history, through: Day(DemoMode.now))
+            effects = await Self.effects(data: data, history: sync.history, profile: sync.profile, through: Day(DemoMode.now))
         }
     }
 
-    /// The 90 days' effects, worked out off the main thread: Recovery for each night and the reshuffles.
-    static func effects(data: ScreenData, history inputs: [DailyInputs], through day: Day) async -> [TagEffect] {
+    /// The 90 days' effects, worked out off the main thread: Recovery for each night, Strain for each day after
+    /// (with `profile`; Recovery's card leaves it out) and the reshuffles.
+    static func effects(data: ScreenData, history inputs: [DailyInputs], profile: Profile? = nil, through day: Day) async -> [TagEffect] {
         let logs = data.tagLogs(endingOn: day, days: TagEffect.days)
         return await Task.detached(priority: .userInitiated) {
-            TagEffect.make(TagEffect.nights(today: day, history: ScoreHistory(inputs), logs: logs))
+            TagEffect.make(TagEffect.nights(today: day, history: ScoreHistory(inputs), logs: logs, profile: profile))
         }.value
     }
 
@@ -76,11 +78,11 @@ struct TagsView: View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(TagWords.name(difference.metric)).font(Theme.font(15, weight: .semibold))
-                Text(TagWords.sub(difference)).font(Theme.font(12.5)).foregroundStyle(Theme.text2)
+                Text(TagWords.sub(difference, units: data.preferences.units)).font(Theme.font(12.5)).foregroundStyle(Theme.text2)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            Text(difference.isClear ? TagWords.change(difference) : "No clear difference")
+            Text(difference.isClear ? TagWords.change(difference, units: data.preferences.units) : "No clear difference")
                 .font(Theme.font(difference.isClear ? 17 : 13.5, weight: .semibold)).monospacedDigit()
                 .foregroundStyle(difference.isClear ? Theme.text : Theme.text2)
                 .multilineTextAlignment(.trailing)

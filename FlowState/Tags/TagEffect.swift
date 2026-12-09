@@ -2,7 +2,8 @@ import Foundation
 
 /// One tag's nights against your other nights over the last 90 days: each group's median, and
 /// where the difference likely falls, the middle 80% of differences over 1,000 reshuffles of
-/// those nights (a bootstrap). A pattern in your nights, not proof of a cause. Pure.
+/// those nights (a bootstrap), for the night and for the day after it. A pattern in your nights,
+/// not proof of a cause. Pure.
 struct TagEffect: Equatable {
     static let days = 90
     /// Tagged nights and other nights each need this many with Watch data.
@@ -20,6 +21,13 @@ struct TagEffect: Equatable {
         case sleepingHeartRate
         /// minutes asleep, from a Watch night
         case asleep
+        /// The day after the night: its Strain, once the day is over.
+        case nextStrain
+        /// The day after the night: kcal eaten, once the day is over and only with food logged.
+        case nextEaten
+
+        /// Read from the day after, not from the night.
+        var isNextDay: Bool { self == .nextStrain || self == .nextEaten }
     }
 
     struct Difference: Equatable {
@@ -46,6 +54,9 @@ struct TagEffect: Equatable {
         let values: [Metric: Double]
         /// The evening before was a Friday or Saturday.
         var isWeekend = false
+
+        /// The night has Watch data, so it counts; the day after alone doesn't make it count.
+        var hasWatchNight: Bool { values.keys.contains { !$0.isNextDay } }
     }
 
     let name: String
@@ -74,7 +85,7 @@ struct TagEffect: Equatable {
     }
 
     static func effect(_ name: String, _ nights: [Night]) -> TagEffect {
-        let counted = nights.filter { !$0.skips.contains(name) && !$0.values.isEmpty }
+        let counted = nights.filter { !$0.skips.contains(name) && $0.hasWatchNight }
         let tagged = counted.filter { $0.tags.contains(name) }
         let others = counted.filter { !$0.tags.contains(name) }
         let differences = Metric.allCases.compactMap { metric in
@@ -109,16 +120,18 @@ struct TagEffect: Equatable {
         return values[below] + (values[above] - values[below]) * (place - Double(below))
     }
 
-    /// The nights ending on `today` over `days`, with what the logs and stored days hold.
-    static func nights(today: Day, history: ScoreHistory, logs: TagLogs, days: Int = TagEffect.days) -> [Night] {
+    /// The nights ending on `today` over `days`, with what the logs and stored days hold; the day after's
+    /// Strain needs `profile`.
+    static func nights(today: Day, history: ScoreHistory, logs: TagLogs, profile: Profile? = nil, days: Int = TagEffect.days) -> [Night] {
         (0..<days).reversed().map { back in
             let day = today.adding(days: -back, calendar: history.calendar)
             let night = logs.night(day, history: history)
             let tags = Set(logs.onNight(day, history: history).effective)
             let names = tags.union(TagName.automatic)
             let evening = day.adding(days: -1, calendar: history.calendar).start(calendar: history.calendar)
+            let after = nextDay(day, today: today, history: history, logs: logs, profile: profile)
             return Night(day: day, tags: tags, skips: Set(names.filter { !AutoTags.counts($0, on: night) }),
-                         values: values(day, history: history),
+                         values: values(day, history: history).merging(after) { measured, _ in measured },
                          isWeekend: [6, 7].contains(history.calendar.component(.weekday, from: evening)))
         }
     }
@@ -131,6 +144,16 @@ struct TagEffect: Equatable {
         values[.hrv] = Recovery.Input.hrv.value(stored).map { exp($0) }
         values[.sleepingHeartRate] = stored.sleepingHeartRate
         if let sleep = stored.sleep, sleep.fromWatch { values[.asleep] = sleep.asleepSeconds / 60 }
+        return values
+    }
+
+    /// The day after the night that ended on `day` (that same day): its Strain with `profile`, and
+    /// the kcal logged when food was; nothing for a day not yet over.
+    static func nextDay(_ day: Day, today: Day, history: ScoreHistory, logs: TagLogs, profile: Profile?) -> [Metric: Double] {
+        guard day < today else { return [:] }
+        var values: [Metric: Double] = [:]
+        if let profile { values[.nextStrain] = Strain.compute(day, history: history, profile: profile).value?.strain }
+        if let intake = logs.intake[day], !intake.isEmpty { values[.nextEaten] = intake.compactMap(\.energy).reduce(0, +) }
         return values
     }
 

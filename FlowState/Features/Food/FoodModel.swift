@@ -28,6 +28,8 @@ struct FoodDiary: Equatable {
     var mass: MassUnit = .kg
     /// This week's goal check-in; only on today, until answered.
     var checkIn: GoalCheckIn?
+    /// The day's first to last meal, with the 7 days before's average; nil without two meals.
+    var window: EatingWindow.Week?
 
     static func empty(_ day: Day) -> FoodDiary {
         FoodDiary(day: day, entries: [], goal: nil, energy: nil, kilograms: nil, profile: Profile(), bank: nil,

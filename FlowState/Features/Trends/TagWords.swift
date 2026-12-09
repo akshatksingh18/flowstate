@@ -4,7 +4,8 @@ import Foundation
 enum TagWords {
     static let footer = "Medians of your tagged nights against your other nights in 90 days. \"Likely\" is where the difference "
         + "falls in 4 of 5 reshuffles of those nights; a range crossing zero reads \"no clear difference\". Late caffeine and "
-        + "Late meal count only nights with food logged the evening before. A pattern in your nights, not proof of a cause."
+        + "Late meal count only nights with food logged the evening before. The day after counts once it is over: its Strain, "
+        + "and calories on days with food logged. A pattern in your nights, not proof of a cause."
     static let empty = "No tags yet. Tag a night on Today's Last night card in the morning; late caffeine, late meals and "
         + "late workouts tag themselves from what you log."
 
@@ -14,30 +15,34 @@ enum TagWords {
         case .hrv: "HRV"
         case .sleepingHeartRate: "Sleeping heart rate"
         case .asleep: "Time asleep"
+        case .nextStrain: "Next day's Strain"
+        case .nextEaten: "Next day's calories eaten"
         }
     }
 
-    static func unit(_ metric: TagEffect.Metric) -> String {
+    static func unit(_ metric: TagEffect.Metric, units: Units = Units()) -> String {
         switch metric {
-        case .recovery: ""
+        case .recovery, .nextStrain: ""
         case .hrv: "ms"
         case .sleepingHeartRate: "bpm"
         case .asleep: "min"
+        case .nextEaten: units.energyName
         }
     }
 
-    /// "−9", "−6 ms", "+18 min".
-    static func change(_ difference: TagEffect.Difference) -> String {
-        withUnit(Format.signed(difference.change), difference.metric)
+    /// "−9", "−6 ms", "+18 min", "−1.4", "+240 kcal".
+    static func change(_ difference: TagEffect.Difference, units: Units = Units()) -> String {
+        withUnit(signed(difference.change, difference.metric, units), difference.metric, units)
     }
 
     /// "48 against 57 · likely −15 to −3"; time asleep reads as hours: "6h 52m against 7h 10m · likely −35 to −2 min".
-    static func sub(_ difference: TagEffect.Difference) -> String {
+    static func sub(_ difference: TagEffect.Difference, units: Units = Units()) -> String {
         let metric = difference.metric
         let medians = metric == .asleep
             ? "\(Format.hoursMinutes(difference.tagged * 60)) against \(Format.hoursMinutes(difference.others * 60))"
-            : withUnit("\(Format.number(difference.tagged)) against \(Format.number(difference.others))", metric)
-        return "\(medians) · likely \(withUnit("\(Format.signed(difference.low)) to \(Format.signed(difference.high))", metric))"
+            : withUnit("\(number(difference.tagged, metric, units)) against \(number(difference.others, metric, units))", metric, units)
+        let range = "\(signed(difference.low, metric, units)) to \(signed(difference.high, metric, units))"
+        return "\(medians) · likely \(withUnit(range, metric, units))"
     }
 
     /// "8 nights against 41 others".
@@ -54,10 +59,10 @@ enum TagWords {
         return (effect.others, "\(effect.others) of \(need) other nights", "Shows once \(need) nights without it have Watch data.")
     }
 
-    /// Only what is clearly different: "Recovery −9, HRV −6 ms, sleeping heart rate +3 bpm".
+    /// Only what is clearly different in the night: "Recovery −9, HRV −6 ms, sleeping heart rate +3 bpm".
     static func summary(_ effect: TagEffect) -> String {
         guard effect.isReady else { return progress(effect).title }
-        let clear = effect.differences.filter(\.isClear)
+        let clear = effect.differences.filter { $0.isClear && !$0.metric.isNextDay }
         guard !clear.isEmpty else { return "No clear difference yet" }
         return clear.enumerated().map { index, difference in
             let label = name(difference.metric)
@@ -65,8 +70,8 @@ enum TagWords {
         }.joined(separator: ", ")
     }
 
-    /// "No clear difference yet in Recovery, HRV, sleeping heart rate or time asleep."
-    static let unclear = "No clear difference yet in Recovery, HRV, sleeping heart rate or time asleep."
+    /// None of the night's or the day after's measures differs clearly.
+    static let unclear = "No clear difference yet in the night or the day after."
 
     static let cameWithFoot = "These were far more common on its nights than on the others, so part of the difference may be theirs."
 
@@ -111,7 +116,24 @@ enum TagWords {
         return "\(isToday ? "Last night" : "That night"): \(names.joined(separator: ", "))"
     }
 
-    private static func withUnit(_ text: String, _ metric: TagEffect.Metric) -> String {
-        unit(metric).isEmpty ? text : "\(text) \(unit(metric))"
+    private static func withUnit(_ text: String, _ metric: TagEffect.Metric, _ units: Units = Units()) -> String {
+        unit(metric, units: units).isEmpty ? text : "\(text) \(unit(metric, units: units))"
+    }
+
+    /// Strain keeps one decimal; calories read in the chosen energy unit.
+    private static func number(_ value: Double, _ metric: TagEffect.Metric, _ units: Units) -> String {
+        switch metric {
+        case .nextStrain: Format.number(value, digits: 1)
+        case .nextEaten: units.energyText(value)
+        default: Format.number(value)
+        }
+    }
+
+    private static func signed(_ value: Double, _ metric: TagEffect.Metric, _ units: Units) -> String {
+        switch metric {
+        case .nextStrain: Format.signed(value, digits: 1)
+        case .nextEaten: units.signedEnergy(value)
+        default: Format.signed(value)
+        }
     }
 }

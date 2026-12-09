@@ -143,9 +143,13 @@ is next, waiting scores and the week.
   Below it a row opens the year (last year in January, this year so far after): Recovery by month as
   bars, then the best month, running, lifting, average night and weight change.
   Weight is the 7-day mean on each weighed day; food metrics are the days with food logged.
+- After it, How you felt (round G 2A, only with a log in 30 days): each day's State of Mind from
+  unpleasant to pleasant as a dot, the Low mood days in the accent, "Usually pleasant · 21 of 30 days
+  logged"; a touch reads the day and its words.
 - A Tags row after it opens Tags (3B): a panel a tag, ready ones first, "8 nights against 41 others";
-  Recovery, HRV, sleeping heart rate and time asleep with the change, both medians and "likely" range,
-  or "No clear difference" (all four unclear: one line). HRV's nights as dots, tagged in the accent,
+  Recovery, HRV, sleeping heart rate, time asleep, next day's Strain and next day's calories eaten
+  (round G 3A) with the change, both medians and "likely" range, or "No clear difference" (all
+  unclear: one line). Recovery's card names only the night's. HRV's nights as dots, tagged in the accent,
   others grey, a tick at each median. A tag still collecting shows 5 steps ("2 of 5 nights").
   Under a ready tag, "Alcohol came with" (4C): each tag or Friday or Saturday evening far more common
   on its nights ([scores.md](scores.md)), two bars (its nights in the accent, the others grey) with
@@ -202,7 +206,9 @@ row a tag naming only what is clearly different, each opening Tags.
 The ring says what is left of the goal ("left of goal"); when the week's bank changes today, the line
 under it says so ("This week's savings raise today to 3,109 kcal"). A food can carry caffeine (mg,
 typed or from a barcode, blank counting as none; USDA's Foundation Foods don't list it); Today's Tonight card then adds the
-day's last caffeine against bedtime and the total. Then meals, protein left for dinner, protein by meal (each meal against 0.4 g/kg, green once reached) and
+day's last caffeine against bedtime and the total. Then meals, the eating window (first to last food of
+50 kcal or more, the Late meal line, with the 7 days before's average from 3 days; only with two meals;
+"so far" today; no target, no verdict), protein left for dinner, protein by meal (each meal against 0.4 g/kg, green once reached) and
 calories burned, then This week: the bank and the goal check-in.
 
 ## Calories burned

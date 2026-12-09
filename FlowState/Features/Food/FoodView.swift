@@ -197,6 +197,8 @@ struct FoodView: View {
             mealPanel(model.meals[index])
         }
 
+        if let window = diary?.window { EatingWindowPanel(week: window, isToday: day == Day(.now)) }
+
         if let dinner = model.dinner {
             Panel("Protein left for dinner") {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {

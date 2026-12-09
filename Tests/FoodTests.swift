@@ -146,4 +146,41 @@ final class FoodTests: XCTestCase {
             XCTAssertTrue(try log.entries(on: day).isEmpty, zone)
         }
     }
+
+    // MARK: Eating window
+
+    private func meal(_ day: Day, _ hour: Int, _ minute: Int = 0, kcal: Double) -> FoodEntry {
+        FoodEntry(id: UUID(), day: day, slot: .lunch, group: "", foodID: nil, name: "Food", amount: 1, unit: .piece,
+                  nutrients: Nutrients(energy: kcal), eatenAt: TestCalendar.date(day.year, day.month, day.day, hour, minute),
+                  loggedAt: .now, revision: 1, healthRevision: nil)
+    }
+
+    func testTheEatingWindowRunsFromTheFirstToTheLastMeal() throws {
+        let window = try XCTUnwrap(EatingWindow.day([meal(day, 7, kcal: 5), meal(day, 8, kcal: 520), meal(day, 13, 5, kcal: 780),
+                                                     meal(day, 22, 40, kcal: 1_110), meal(day, 23, kcal: 20)]))
+        XCTAssertEqual(window.first, TestCalendar.date(2026, 11, 28, 8), "a black coffee before breakfast doesn't open it")
+        XCTAssertEqual(window.last, TestCalendar.date(2026, 11, 28, 22, 40), "nor does a tea after dinner close it")
+        XCTAssertEqual(window.seconds, 14 * 3_600 + 40 * 60)
+        XCTAssertEqual(EatingWindow.mealMinimum, AutoTags.mealMinimum, "the same line as Late meal")
+        XCTAssertNil(EatingWindow.day([meal(day, 8, kcal: 520)]), "one meal is no window")
+        XCTAssertNil(EatingWindow.day([]))
+    }
+
+    func testTheWeekAveragesTheSevenDaysBefore() throws {
+        let calendar = TestCalendar.utc
+        let before = (1...4).flatMap { back -> [FoodEntry] in
+            let other = day.adding(days: -back, calendar: calendar)
+            return [meal(other, 8, kcal: 400), meal(other, 8 + 10 + back, kcal: 600)]
+        }
+        let today = [meal(day, 8, kcal: 520), meal(day, 13, 5, kcal: 780)]
+        let week = try XCTUnwrap(EatingWindow.week(before + today, day: day, calendar: calendar))
+        XCTAssertEqual(week.days, 4)
+        XCTAssertEqual(try XCTUnwrap(week.average), 12.5 * 3_600, accuracy: 0.001, "11, 12, 13 and 14 hours")
+        XCTAssertEqual(EatingWindowPanel.sub(week, isToday: true, calendar: calendar),
+                       "08:00 to 13:05 so far · the 7 days before averaged 12h 30m")
+        let few = try XCTUnwrap(EatingWindow.week(Array(before.prefix(4)) + today, day: day, calendar: calendar))
+        XCTAssertNil(few.average, "2 days are too few to average")
+        XCTAssertEqual(EatingWindowPanel.sub(few, isToday: false, calendar: calendar), "08:00 to 13:05")
+        XCTAssertNil(EatingWindow.week(before, day: day, calendar: calendar), "no row on a day without a window")
+    }
 }
