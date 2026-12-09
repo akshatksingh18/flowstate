@@ -268,6 +268,12 @@ needs 5 nights. "Likely" is the 10th–90th percentile of the difference over 1,
 reshuffles with a fixed seed; a range crossing zero reads "no clear difference". A pattern, not a cause.
 Bedtime-to-HRV pairs stay out.
 
+Companions (`TagCompanions`), for a ready tag: another tag, or a Friday or Saturday evening, shows when
+it was on at least half of the tag's nights and at least 20 points more often than on the other nights
+(FlowState's own lines; a night that can't say, such as a food tag without food logged, counts on
+neither side). The tag's nights without the most uneven one are then compared with the other nights by
+the same medians and range once they number 5.
+
 **This week's load** (`StrainWeeks`): the mean scored day's Strain over 7 days ending yesterday (5
 scored days needed), 8 spans, against the lowest–highest of the 4 before. No risk zone: the
 acute-to-chronic ratio doesn't predict injury reliably ([Impellizzeri 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7534938/)).

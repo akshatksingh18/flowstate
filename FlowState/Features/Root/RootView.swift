@@ -8,6 +8,7 @@ struct RootView: View {
     let sync: HealthSync
     let data: ScreenData
 
+    @Environment(\.scenePhase) private var scenePhase
     @State private var pages = TabPages(current: DemoMode.tab ?? .today)
     @State private var trainPage: TrainView.Page = DemoMode.opensLifts ? .lifts : .workouts
     @State private var live: LiveSession?
@@ -42,8 +43,16 @@ struct RootView: View {
         .task(id: data.revision) { findLive() }
         .task(id: data.revision) { await LogReminders.schedule(data) }
         .onChange(of: LaunchRequest.shared.asked, initial: true) { openAsked() }
+        .onChange(of: pages.current, initial: true) { recordScreen() }
+        .onChange(of: scenePhase) { recordScreen() }
         .preferredColorScheme(.dark)
         .dynamicTypeSize(...TextSize.largest)
+    }
+
+    /// The tab on screen, or none in the background, so a crash report can say where it happened.
+    private func recordScreen() {
+        guard !DemoMode.isOn else { return }
+        ProblemLog.recordScreen(scenePhase == .active ? pages.current.rawValue : nil)
     }
 
     private func openAsked() {

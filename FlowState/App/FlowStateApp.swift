@@ -79,6 +79,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             return true
         }
         ProbeLog.markFirstLaunch()
+        ProblemReceiver.shared.start()
         RestAlerts.shared.install()
         LogReminders.registerCategories()
         if let container = AppStore.container {

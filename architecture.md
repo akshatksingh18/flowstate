@@ -25,6 +25,7 @@ How FlowState is built and why. Accepted decisions are marked; open ones live in
 | Other apps' weights (smart scale) | Apple Health | Read; copied beside weigh-ins, not backed up |
 | Measurements, progress photos, treadmill sessions | FlowState | Stay in the app |
 | Night tags (tapped, drinks, dropped automatic tags) | FlowState | Stay in the app; in the backup and spreadsheet, never written to Health |
+| Problem reports (crashes and freezes from MetricKit) | Apple, on the phone | Files in Application Support, newest 20 in 90 days; not in the backup or spreadsheet; leave only when shared |
 | Lift log (sets, reps, load, rest) | FlowState | Optionally a strength workout in Health (accepted, [Lifts](features.md#lifts)) |
 | Daily inputs (a digest per day of the values the scores use) | FlowState | Computed, versioned, recomputable from Health |
 | Recovery, Strain, Sleep scores and calories burned | FlowState | Computed on the fly from the stored digests ([Scores](#scores)) |
@@ -62,7 +63,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | To change | Go to (`FlowState/`) |
 |---|---|
 | Launch, the one container (built before any scene), foreground refresh; the Face ID lock and cover | `App/` (`FlowStateApp`, `AppLock`), `Features/Root/LockCover.swift` |
-| Debug-only demo launch for CI screenshots (no HealthKit) | `App/DemoData.swift`, `DemoTags.swift`, `Features/Root/DemoPage.swift` |
+| Debug-only demo launch for CI screenshots (no HealthKit) | `App/DemoData.swift`, `DemoTags.swift`, `DemoProblems.swift`, `Features/Root/DemoPage.swift` |
 | Which Health types are read, written or observed | `Health/HealthCatalog.swift` |
 | One day's raw Health values | `Health/HealthReader.swift` |
 | Observers, anchors, which days recompute | `Health/HealthSync.swift`, `SyncState.swift`, `HealthChanges.swift`, `Scores/AffectedDays.swift` |
@@ -88,8 +89,9 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | The weekly calorie bank | `Food/CalorieBank.swift` |
 | Weekly goal check-in: rules, Use and Undo, words, card | `Food/GoalCheckIn`, `App/ScreenDataCheckIn`, `Features/Food/` (`CheckInWords`, `CheckInPanel`) |
 | A stretch of days' totals, and which look whole | `Food/FoodDays.swift` |
-| Night tags: a night's record, the automatic rules, effects with their likely range; what the rules read and Undo | `Tags/` (`NightTags`, `TagLog`, `AutoTags`, `TagEffect`), `App/ScreenDataTags.swift` |
-| Tags on screen: Today's Last night card, the Tags page, its words and dots (Recovery's card and line use them) | `Features/Today/` (`LastNightTags`, `LastNightCard`), `Features/Trends/` (`TagsView`, `TagWords`, `TagDots`) |
+| Night tags: a night's record, the automatic rules, effects with their likely range; what the rules read and Undo | `Tags/` (`NightTags`, `TagLog`, `AutoTags`, `TagEffect`, `TagCompanions`), `App/ScreenDataTags.swift` |
+| Tags on screen: Today's Last night card, the Tags page, its words and dots (Recovery's card and line use them) | `Features/Today/` (`LastNightTags`, `LastNightCard`), `Features/Trends/` (`TagsView`, `TagWords`, `TagDots`, `TagCompanionPanel`) |
+| Problem reports: kept files and the tab on screen; MetricKit's hand-over; the list, words and Today's note | `Store/ProblemLog.swift`, `App/ProblemReceiver.swift`, `Features/Settings/` (`ProblemReportsView`, `ProblemWords`), `Features/Today/ProblemNoteCard.swift` |
 | Splits, workouts, sets; supersets | `Lifts/LiftModels.swift`, `LiftLog.swift`, `Superset.swift` |
 | Best set, trend, records; a barbell's plates | `Lifts/LiftProgress.swift`, `LiftPlates.swift` |
 | Rep ranges and when to go up | `Lifts/RepRange.swift` |

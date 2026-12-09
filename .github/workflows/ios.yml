@@ -159,6 +159,9 @@ jobs:
           shot tags -FlowStateTab trends -FlowStatePage tags
           shot tags-end -FlowStateTab trends -FlowStatePage tags -FlowStateScroll end
           shot today-tagged -FlowStateTab today -FlowStateHour 8 -FlowStateScroll 320
+          shot tags-middle -FlowStateTab trends -FlowStatePage tags -FlowStateScroll 560
+          shot problems -FlowStateTab today -FlowStatePage problems
+          shot today-problem -FlowStateTab today -FlowStateHour 8 -FlowStatePage problem-note
           shot fitness -FlowStateTab train -FlowStatePage fitness
           shot today-week-end -FlowStateTab today -FlowStatePage week -FlowStateScroll end
           shot run-end -FlowStateTab train -FlowStatePage run -FlowStateScroll end
