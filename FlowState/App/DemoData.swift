@@ -317,6 +317,7 @@ enum DemoData {
         let afternoon = today.start(calendar: calendar).addingTimeInterval(15.5 * 3_600)
         if afternoon.addingTimeInterval(30 * 60) <= now { try self.treadmill(treadmill, at: afternoon, grade: 5) }
         try seedTags(context, today: today, now: now, calendar: calendar)
+        try seedWater(context, today: today, now: now, calendar: calendar)
     }
 
     /// Five sleep cycles that add up to the night's stage totals: deep sleep early, REM late, and a
@@ -392,7 +393,8 @@ enum DemoData {
             heartRateSampleCount: waking.count, meanHeartRate: nil, maxHeartRate: hasWorkout ? 162 + 6 * wave : nil,
             wakingHeartRate: waking, workouts: hasWorkout ? [workout] : [],
             daylightMinutes: ((38 + 18 * slow + 9 * wave) * min(1, fraction)).rounded(),
-            breathingDisturbances: ((3.8 + 0.9 * wave + 0.4 * slow) * 10).rounded() / 10, moods: moods(day, back: back, now: now, calendar: calendar)
+            breathingDisturbances: ((3.8 + 0.9 * wave + 0.4 * slow) * 10).rounded() / 10, moods: moods(day, back: back, now: now, calendar: calendar),
+            mindfulMinutes: mindfulMinutes(back: back)
         )
     }
 
@@ -471,30 +473,4 @@ enum DemoData {
         ("Olive oil", .gram, Nutrients(energy: 884, protein: 0, carbs: 0, fat: 100, fiber: 0)),
         ("Coffee, brewed", .milliliter, Nutrients(energy: 1, protein: 0.1, carbs: 0, fat: 0, fiber: 0, caffeine: 40)),
     ]
-}
-
-extension DemoData {
-    /// A year of synthetic Watch readings for the Fitness page: cardio fitness about weekly, rising
-    /// from 42 to about 44.5, and heart-rate recovery after about three workouts a week.
-    static func fitness(now: Date) -> FitnessReader.Readings {
-        let day = 86_400.0
-        let vo2 = stride(from: 364, through: 2, by: -7).map { back -> FitnessPoint in
-            let progress = 1 - Double(back) / 364
-            return FitnessPoint(date: now.addingTimeInterval(-Double(back) * day),
-                                value: ((42 + 2.5 * progress + 0.4 * sin(Double(back) / 9)) * 10).rounded() / 10)
-        }
-        let recovery = stride(from: 360, through: 1, by: -2).compactMap { back -> FitnessPoint? in
-            guard back % 7 != 0 else { return nil }
-            let progress = 1 - Double(back) / 360
-            return FitnessPoint(date: now.addingTimeInterval(-Double(back) * day + 18 * 3_600),
-                                value: (23 + 4 * progress + 2.5 * sin(Double(back) * 1.7)).rounded())
-        }
-        let walking = stride(from: 364, through: 1, by: -1).compactMap { back -> FitnessPoint? in
-            guard back % 9 != 0 else { return nil }
-            let progress = 1 - Double(back) / 364
-            return FitnessPoint(date: now.addingTimeInterval(-Double(back) * day + 20 * 3_600),
-                                value: (103 - 5 * progress + 1.8 * sin(Double(back) * 1.3) + 0.8 * sin(Double(back) * 0.4)).rounded())
-        }
-        return FitnessReader.Readings(vo2Max: vo2, recovery: recovery, walking: walking)
-    }
 }

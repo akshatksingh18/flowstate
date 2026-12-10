@@ -134,9 +134,24 @@ final class DailyInputsTests: XCTestCase {
         XCTAssertEqual(DailyInputs(RawDay(day: saturday), calendar: calendar).moods, [], "read, none logged")
     }
 
+    func testMindfulMinutesCountOverlapsOnceInsideTheDay() {
+        var raw = fullDay
+        raw.mindful = [
+            DateInterval(start: at(28, 7), end: at(28, 7, 10)),
+            // Two apps logging one sit: 07:05 to 07:15 adds only 5 minutes.
+            DateInterval(start: at(28, 7, 5), end: at(28, 7, 15)),
+            DateInterval(start: at(28, 21), end: at(28, 21, 1)),
+            // From 23:58 the evening before: only the first 2 minutes of the day count.
+            DateInterval(start: at(27, 23, 58), end: at(28, 0, 2)),
+        ]
+        XCTAssertEqual(DailyInputs(raw, calendar: calendar).mindfulMinutes ?? 0, 18, accuracy: 0.001)
+        XCTAssertEqual(DailyInputs(RawDay(day: saturday), calendar: calendar).mindfulMinutes, 0, "read, none logged")
+    }
+
     func testRoundTripsThroughJSON() throws {
         var raw = fullDay
         raw.moods = [MoodLog(time: at(28, 8), kind: .momentary, valence: 0.5, feeling: .pleasant, labels: ["calm"])]
+        raw.mindful = [DateInterval(start: at(28, 7), end: at(28, 7, 12))]
         let inputs = DailyInputs(raw, calendar: calendar)
         let decoded = try JSONDecoder().decode(DailyInputs.self, from: JSONEncoder().encode(inputs))
         XCTAssertEqual(decoded, inputs)

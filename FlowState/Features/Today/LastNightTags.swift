@@ -8,7 +8,7 @@ struct LastNightTags: Equatable {
 
     struct Auto: Equatable {
         let name: String
-        /// "15:20 · 95 mg", "21:40", "21:05 · unpleasant"; nil for Ill.
+        /// "15:20 · 95 mg", "21:40", "21:05 · unpleasant", "14 min"; nil for Ill.
         let detail: String?
         let isDropped: Bool
     }
@@ -43,6 +43,7 @@ struct LastNightTags: Equatable {
     }
 
     static func detail(_ found: AutoTags.Found, calendar: Calendar) -> String? {
+        if let minutes = found.minutes { return "\(Format.number(minutes))\u{00A0}min" }
         guard let time = found.time else { return nil }
         let clock = Format.clock(time, calendar: calendar)
         if let feeling = found.feeling { return "\(clock) · \(feeling.words.lowercased())" }
@@ -65,7 +66,8 @@ struct LastNightTags: Equatable {
         autos.isEmpty ? "Optional. A tap saves with Undo; tap again to remove."
             : "From Food: caffeine within \(hours(AutoTags.caffeineWindow)) h of bed, food within \(hours(AutoTags.mealWindow)) h. "
             + "From Workouts: a workout ending within \(hours(AutoTags.workoutWindow)) h. Rest mode counts as Ill. "
-            + "From Health: an unpleasant mood logged the day before. Tap one to drop it for this night."
+            + "From Health: an unpleasant mood, or \(Format.number(AutoTags.mindfulMinimum)) min or more of mindful sessions, "
+            + "logged the day before. Tap one to drop it for this night."
     }
 
     private func hours(_ seconds: TimeInterval) -> String { Format.number(seconds / 3_600) }

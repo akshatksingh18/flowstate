@@ -20,4 +20,15 @@ extension DemoData {
         }
         return logs.filter { $0.time <= now }
     }
+
+    /// Synthetic mindful minutes: a 10 to 14 minute sit every fourth day, yesterday's among them so
+    /// today's card shows Mindful, a one-minute Breathe two days after each (under Mindful's line),
+    /// none on the others.
+    static func mindfulMinutes(back: Int) -> Double {
+        switch back % 4 {
+        case 1: Double(10 + 2 * (back % 3))
+        case 3: 1
+        default: 0
+        }
+    }
 }

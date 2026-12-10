@@ -28,13 +28,13 @@ Developer membership; the question is which free signer enables it on the App ID
 
 ## 3. Features: the walkthrough on the phone and with the Watch
 
-One pass, in order, on build 59 (0.40.0) or later; 3.9 needs days of real Watch nights. Where each
+One pass, in order, on build 60 (0.41.0) or later; 3.9 needs days of real Watch nights. Where each
 screen's facts live: [design.md](design.md), [features.md](features.md).
 
 ### 3.1 Install and Health permissions
 
 - [ ] Health's prompt: allow Caffeine. Today's note: allow the new types (daylight, breathing,
-  walking heart rate, effort) and State of Mind.
+  walking heart rate, effort), State of Mind, mindful sessions and water.
 - [ ] Each tab tap opens that tab's main page (unit-tested only).
 
 ### 3.2 Today
@@ -55,6 +55,7 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
 - [ ] A barcode scan and lookup; a label scan of a real European and a real US label.
 - [ ] The weekly check-in's Use and Undo.
 - [ ] The eating window on real days; calories so far against Apple's on a real day.
+- [ ] Water's buttons, Undo and a delete reach Health, with another app's water counted.
 
 ### 3.4 Train, lifts and runs
 
@@ -83,6 +84,7 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
 - [ ] Log a mood in Health, then Felt shows it; an unpleasant day's mood shows Low mood on the next
   morning's card.
 - [ ] How you felt on Trends after a few mood logs.
+- [ ] A Mindfulness sit shows Mindful on the next morning's card.
 
 ### 3.7 Settings, backup and problem reports
 

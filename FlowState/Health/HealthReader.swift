@@ -42,6 +42,7 @@ enum HealthReader {
         raw.daylightMinutes = try await sum(.timeInDaylight, .minute(), dayInterval, store)
         raw.workouts = try await workouts(dayInterval, store)
         raw.moods = try await moods(dayInterval, store)
+        raw.mindful = try await mindful(dayInterval, store)
         return raw
     }
 
@@ -78,6 +79,18 @@ enum HealthReader {
             HealthWeight(id: $0.uuid, measuredAt: $0.startDate, kilograms: $0.quantity.doubleValue(for: .gramUnit(with: .kilo)),
                          source: $0.sourceRevision.source.name)
         }
+    }
+
+    /// ml of water other apps logged in Health on `day`; FlowState's own drinks are left out, since
+    /// the app has them. Nil when none was logged or water can't be read.
+    static func otherWater(on day: Day, store: HKHealthStore = HealthCatalog.store, calendar: Calendar = .current) async throws -> Double? {
+        let interval = DateInterval(start: day.start(calendar: calendar), end: day.adding(days: 1, calendar: calendar).start(calendar: calendar))
+        let others = NSCompoundPredicate(andPredicateWithSubpredicates: [
+            overlapping(interval), NSCompoundPredicate(notPredicateWithSubpredicate: HKQuery.predicateForObjects(from: HKSource.default())),
+        ])
+        let descriptor = HKStatisticsQueryDescriptor(predicate: .quantitySample(type: HKQuantityType(.dietaryWater), predicate: others),
+                                                     options: .cumulativeSum)
+        return try await descriptor.result(for: store)?.sumQuantity()?.doubleValue(for: .literUnit(with: .milli))
     }
 
     private static func overlapping(_ interval: DateInterval) -> NSPredicate {
@@ -186,6 +199,15 @@ enum HealthReader {
             return MoodLog(time: mood.startDate, kind: mood.kind == .dailyMood ? .daily : .momentary, valence: mood.valence,
                            feeling: feeling, labels: mood.labels.compactMap { MoodLog.labelWord($0.rawValue) })
         }
+    }
+
+    /// Mindful sessions (the Watch's Mindfulness app, Headspace and others) as their time spans.
+    private static func mindful(_ interval: DateInterval, _ store: HKHealthStore) async throws -> [DateInterval] {
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.categorySample(type: HKCategoryType(.mindfulSession), predicate: overlapping(interval))],
+            sortDescriptors: [SortDescriptor(\.startDate)]
+        )
+        return try await descriptor.result(for: store).map { DateInterval(start: $0.startDate, end: max($0.startDate, $0.endDate)) }
     }
 
     private static func feeling(_ classification: HKStateOfMind.ValenceClassification) -> MoodLog.Feeling? {

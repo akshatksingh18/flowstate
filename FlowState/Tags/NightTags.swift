@@ -76,11 +76,12 @@ enum TagName {
     static let lateWorkout = "Late workout"
     static let ill = "Ill"
     static let lowMood = "Low mood"
+    static let mindful = "Mindful"
 
     /// Offered on the card to tap, before your own.
     static let offered = [alcohol, travel, stress]
     /// Worked out from the logs, never tapped.
-    static let automatic = [lateCaffeine, lateMeal, lateWorkout, ill, lowMood]
+    static let automatic = [lateCaffeine, lateMeal, lateWorkout, ill, lowMood, mindful]
     /// Tags from the food diary, which say nothing about a night without food logged.
     static let fromFood: Set<String> = [lateCaffeine, lateMeal]
 

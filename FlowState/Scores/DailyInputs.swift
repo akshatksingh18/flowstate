@@ -86,6 +86,8 @@ struct RawDay: Equatable {
     var workouts: [WorkoutRecord] = []
     /// State of Mind logs over the calendar day.
     var moods: [MoodLog] = []
+    /// Mindful sessions overlapping the calendar day, from any app.
+    var mindful: [DateInterval] = []
 }
 
 /// The day's score inputs, computed from Apple Health and stored with `version` so a change here
@@ -127,6 +129,9 @@ struct DailyInputs: Equatable, Codable {
     var breathingDisturbances: Double? = nil
     /// State of Mind logs over the calendar day, oldest first; nil on days stored before they were read.
     var moods: [MoodLog]? = nil
+    /// Minutes of mindful sessions in the calendar day, overlaps counted once; 0 when read and none
+    /// logged, nil on days stored before they were read.
+    var mindfulMinutes: Double? = nil
     /// ms, Apple's own RMSSD readings during the main sleep (iOS 27), averaged as SDNN is. Shown
     /// beside ours on Diagnostics only; no score or baseline reads it. Nil on iOS 26.
     var appleOvernightRMSSD: Double? = nil
@@ -192,5 +197,19 @@ extension DailyInputs {
             .map(\.value))
         workouts = raw.workouts.filter { dayInterval.contains($0.start) }.sorted { $0.start < $1.start }
         moods = raw.moods.filter { dayInterval.contains($0.time) }.sorted { $0.time < $1.time }
+        mindfulMinutes = Self.minutes(raw.mindful, in: dayInterval)
+    }
+
+    /// Minutes covered by `sessions` inside `day`: two apps logging one sit count it once.
+    static func minutes(_ sessions: [DateInterval], in day: DateInterval) -> Double {
+        let clipped = sessions.compactMap { $0.intersection(with: day) }.sorted { $0.start < $1.start }
+        var total: TimeInterval = 0
+        var covered: Date?
+        for session in clipped {
+            let start = max(session.start, covered ?? session.start)
+            if session.end > start { total += session.end.timeIntervalSince(start) }
+            covered = max(covered ?? session.end, session.end)
+        }
+        return total / 60
     }
 }

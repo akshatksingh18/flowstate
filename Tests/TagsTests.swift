@@ -167,6 +167,26 @@ final class TagsTests: XCTestCase {
         XCTAssertNil(TagName.cleaned("low MOOD", existing: []))
     }
 
+    func testFiveMindfulMinutesTheDayBeforeIsMindful() throws {
+        let history = ScoreHistory([storedDay(morning, sleep: night(start: bed, asleepHours: 7)), storedDay(evening, mindful: 14)],
+                                   calendar: calendar)
+        let built = TagLogs().night(morning, history: history)
+        XCTAssertEqual(built.mindfulMinutes, 14)
+        let found = AutoTags.find(built)
+        XCTAssertEqual(found, [AutoTags.Found(name: TagName.mindful, time: nil, minutes: 14)])
+        XCTAssertEqual(LastNightTags.detail(try XCTUnwrap(found.first), calendar: calendar), "14\u{00A0}min")
+        XCTAssertTrue(AutoTags.counts(TagName.mindful, on: built))
+
+        let breathe = AutoTags.Night(day: morning, bed: bed, intake: [], foodLogged: false, workouts: [], resting: false, mindfulMinutes: 4)
+        XCTAssertTrue(AutoTags.find(breathe).isEmpty, "under 5 minutes is not Mindful")
+        XCTAssertTrue(AutoTags.counts(TagName.mindful, on: breathe), "a read day counts against Mindful")
+        let none = AutoTags.Night(day: morning, bed: nil, intake: [], foodLogged: false, workouts: [], resting: false, mindfulMinutes: 0)
+        XCTAssertTrue(AutoTags.counts(TagName.mindful, on: none), "no session, no bedtime needed")
+        XCTAssertFalse(AutoTags.counts(TagName.mindful, on: autoNight(bed: bed)), "a day stored before sessions were read says nothing")
+        XCTAssertTrue(TagName.automatic.contains(TagName.mindful))
+        XCTAssertNil(TagName.cleaned("mindful", existing: []))
+    }
+
     func testAppleLabelsBecomeWords() {
         XCTAssertEqual(MoodLog.labelWord(1), "amazed")
         XCTAssertEqual(MoodLog.labelWord(7), "calm")
@@ -248,7 +268,7 @@ final class TagsTests: XCTestCase {
     func testFoodAndMoodTagsSkipNightsWithoutTheirLogs() {
         let history = ScoreHistory([storedDay(morning, sleep: night(start: bed, asleepHours: 7))], calendar: calendar)
         let built = TagEffect.nights(today: morning, history: history, logs: TagLogs(), days: 1)
-        XCTAssertEqual(built.first?.skips, [TagName.lateCaffeine, TagName.lateMeal, TagName.lowMood])
+        XCTAssertEqual(built.first?.skips, [TagName.lateCaffeine, TagName.lateMeal, TagName.lowMood, TagName.mindful])
         XCTAssertEqual(built.first?.values[.asleep], 420)
     }
 
@@ -267,7 +287,10 @@ final class TagsTests: XCTestCase {
         XCTAssertEqual(effects.first { $0.name == TagName.travel }?.tagged, 2)
         XCTAssertTrue(alcohol.companions?.companions.contains { $0.name == TagName.lateMeal } ?? false, "three of four Alcohol evenings had a late snack")
         let card = LastNightTags.make(day: today, logs: data.tagLogs(endingOn: today, days: 1, calendar: calendar), history: history, own: [])
-        XCTAssertEqual(card.autos.map(\.name), [TagName.lateCaffeine, TagName.lateMeal])
+        XCTAssertEqual(card.autos.map(\.name), [TagName.lateCaffeine, TagName.lateMeal, TagName.mindful])
+        XCTAssertEqual(card.autos.last?.detail, "12\u{00A0}min", "yesterday's sit")
+        let mindful = try XCTUnwrap(effects.first { $0.name == TagName.mindful })
+        XCTAssertTrue(mindful.isReady, "a sit every fourth day gives Mindful nights to compare")
     }
 
     // MARK: The card and the words
@@ -290,7 +313,8 @@ final class TagsTests: XCTestCase {
         XCTAssertEqual(card.chips.filter(\.isOn).map(\.name), [TagName.alcohol, "Sauna"])
         XCTAssertEqual(card.label(card.chips[0]), "Alcohol · 2")
         XCTAssertTrue(card.footer.contains("caffeine within 8 h of bed, food within 3 h"), card.footer)
-        XCTAssertTrue(card.footer.contains("From Health: an unpleasant mood logged the day before."), card.footer)
+        XCTAssertTrue(card.footer.contains("From Health: an unpleasant mood, or 5 min or more of mindful sessions, logged the day before."),
+                      card.footer)
         XCTAssertEqual(TagWords.night([TagName.alcohol, TagName.lateMeal], drinks: 2, isToday: true), "Last night: Alcohol · 2, Late meal")
         XCTAssertNil(TagWords.night([], drinks: nil, isToday: false))
     }

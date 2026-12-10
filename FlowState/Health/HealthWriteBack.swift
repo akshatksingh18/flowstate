@@ -3,7 +3,7 @@ import Observation
 import SwiftData
 import UIKit
 
-/// Writes FlowState's own values (food entries, weight readings) to Apple Health and removes
+/// Writes FlowState's own values (food entries, water, weight readings) to Apple Health and removes
 /// them when they are deleted here. It runs after every save of the app's store, at each unlock
 /// and when the app opens, and only writes fields the user allowed in the permission sheet.
 /// Each value is replaced whole: its old samples are deleted by sync identifier, then the
@@ -58,7 +58,10 @@ final class HealthWriteBack {
             // already in Health stays, and deletes still follow.
             let preferences = try Preferences.load(context)
             var written = 0
-            if preferences.writesFood { written += try await write(FoodEntry.self, context) }
+            if preferences.writesFood {
+                written += try await write(FoodEntry.self, context)
+                written += try await write(WaterDrink.self, context)
+            }
             if preferences.writesWeight { written += try await write(WeightReading.self, context) }
             if removed + written > 0 {
                 status = "Wrote \(written), removed \(removed) at \(Date.now.formatted(date: .omitted, time: .shortened))"
@@ -146,6 +149,7 @@ extension HealthField {
         case .fiber: .dietaryFiber
         case .caffeine: .dietaryCaffeine
         case .bodyMass: .bodyMass
+        case .water: .dietaryWater
         }
     }
 
@@ -155,6 +159,7 @@ extension HealthField {
         case .protein, .carbs, .fat, .fiber: .gram()
         case .caffeine: .gramUnit(with: .milli)
         case .bodyMass: .gramUnit(with: .kilo)
+        case .water: .literUnit(with: .milli)
         }
     }
 }

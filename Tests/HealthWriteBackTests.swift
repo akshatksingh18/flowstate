@@ -31,6 +31,16 @@ final class HealthWriteBackTests: XCTestCase {
         XCTAssertNil(sample.metadata?[HKMetadataKeyFoodType])
     }
 
+    @MainActor
+    func testWaterSampleIsMillilitres() {
+        let sample = HealthWriteBack.quantitySample(HealthSample(
+            field: .water, value: 250, date: .now, syncIdentifier: "flowstate.water.x.water", version: 1, foodName: nil
+        ))
+        XCTAssertEqual(sample.quantityType, HKQuantityType(.dietaryWater))
+        XCTAssertEqual(sample.quantity.doubleValue(for: .literUnit(with: .milli)), 250, accuracy: 0.000_1)
+        XCTAssertTrue(HealthCatalog.quantityReads.contains(.dietaryWater), "other apps' water is read")
+    }
+
     func testEveryWrittenFieldIsInTheSharePermission() {
         let shared = Set(HealthCatalog.quantityWrites)
         for field in HealthField.allCases {

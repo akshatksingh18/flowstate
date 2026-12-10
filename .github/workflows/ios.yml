@@ -144,6 +144,7 @@ jobs:
           for page in reminder reminder-sheet; do shot "today-$page" -FlowStateTab today -FlowStatePage "$page"; done
           shot food-burned -FlowStateTab food -FlowStateScroll burned
           shot food-protein -FlowStateTab food -FlowStateScroll protein
+          shot food-water -FlowStateTab food -FlowStateScroll water
           for page in treadmill treadmill-done lift-summary lift-share; do shot "$page" -FlowStateTab train -FlowStateTrain lifts -FlowStatePage "$page"; done
           for page in cut cut-how; do shot "body-$page" -FlowStateTab body -FlowStatePage "$page"; done
           for page in recovery strain sleep; do
@@ -192,6 +193,7 @@ jobs:
           for tab in today food; do shot "$tab-middle-units" -FlowStateTab "$tab" -FlowStateScroll 640 "${other[@]}"; done
           shot food-units -FlowStateTab food "${other[@]}"
           shot food-burned-units -FlowStateTab food -FlowStateScroll burned "${other[@]}"
+          shot food-water-units -FlowStateTab food -FlowStateScroll water "${other[@]}"
           shot treadmill-units -FlowStateTab train -FlowStateTrain lifts -FlowStatePage treadmill "${other[@]}"
           shot today-end-units -FlowStateTab today -FlowStateScroll end "${other[@]}"
           shot train-end-units -FlowStateTab train -FlowStateScroll end "${other[@]}"
