@@ -1,6 +1,7 @@
 import Foundation
 import Observation
-import WorkoutKit
+// WorkoutKit's AuthorizationState is a plain enum not yet marked Sendable.
+@preconcurrency import WorkoutKit
 
 /// Whether this signed build may put a planned workout in the Watch's Workout app (WorkoutKit's
 /// `WorkoutScheduler`): asks permission, schedules `PlannedWorkout` for tomorrow at 07:00, reads

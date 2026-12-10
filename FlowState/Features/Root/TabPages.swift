@@ -46,8 +46,16 @@ extension EnvironmentValues {
     @Entry var tabIsCurrent = true
     /// Changes when the tab is tapped while its main page is showing.
     @Entry var tabStarts = 0
-    /// Opens Train on Lifts, and the running session full screen when there is one.
-    @Entry var openLifts: () -> Void = {}
+    /// Opens Train on Lifts, and the running session full screen when there is one. A plain key, not
+    /// `@Entry`, which warns that a closure can't be compared; dependents update as before.
+    var openLifts: () -> Void {
+        get { self[OpenLiftsKey.self] }
+        set { self[OpenLiftsKey.self] = newValue }
+    }
+}
+
+private struct OpenLiftsKey: EnvironmentKey {
+    static var defaultValue: () -> Void { {} }
 }
 
 extension View {
