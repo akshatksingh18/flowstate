@@ -113,7 +113,12 @@ jobs:
             fi
             # A pushed page gets time for a retried push.
             case "$*" in *FlowStatePage*) sleep 14 ;; *) sleep 8 ;; esac
-            limit 60 xcrun simctl io "$DEVICE_ID" screenshot "$out/$name.png"
+            # Xcode 27's simulator now and then never answers a capture; one retry after a short wait.
+            if ! limit 60 xcrun simctl io "$DEVICE_ID" screenshot "$out/$name.png"; then
+              echo "::warning::Capturing $name stalled; trying once more"
+              sleep 5
+              limit 60 xcrun simctl io "$DEVICE_ID" screenshot "$out/$name.png"
+            fi
           }
           for tab in today train food body trends; do shot "$tab" -FlowStateTab "$tab"; done
           # The app's own errors and faults from these launches (demo data only), to explain a blank shot.
