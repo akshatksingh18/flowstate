@@ -34,6 +34,8 @@ struct WaterPanel: View {
                     ForEach(WaterAmounts.buttons(units.distance), id: \.self) { millilitres in
                         Button("+" + WaterWords.amount(millilitres, units.distance)) { add(millilitres) }
                             .font(Theme.number(15, weight: .semibold))
+                            .lineLimit(1)
+                            .fixedSize()
                             .buttonStyle(.bordered)
                             .tint(Theme.accent)
                             .frame(minHeight: 44)
