@@ -113,11 +113,22 @@ jobs:
             fi
             # A pushed page gets time for a retried push.
             case "$*" in *FlowStatePage*) sleep 14 ;; *) sleep 8 ;; esac
-            # Xcode 27's simulator now and then never answers a capture; one retry after a short wait.
+            # Xcode 27's simulator can stop answering captures on a page (the weigh-in sheet so far): one
+            # retry, then the shot is skipped with a warning so the device build and IPA check still run.
             if ! limit 60 xcrun simctl io "$DEVICE_ID" screenshot "$out/$name.png"; then
               echo "::warning::Capturing $name stalled; trying once more"
               sleep 5
-              limit 60 xcrun simctl io "$DEVICE_ID" screenshot "$out/$name.png"
+              if ! limit 60 xcrun simctl io "$DEVICE_ID" screenshot "$out/$name.png"; then
+                echo "::warning::No screenshot of $name: the simulator never answered the capture"
+                limit 60 xcrun simctl spawn "$DEVICE_ID" log show --last 2m --style compact \
+                  --predicate 'process == "FlowState" AND messageType >= 16' | tail -20 || true
+                # A fresh boot, so one stuck capture doesn't stall every shot after it.
+                limit 60 xcrun simctl shutdown "$DEVICE_ID" || true
+                limit 180 xcrun simctl boot "$DEVICE_ID" || true
+                limit 180 xcrun simctl bootstatus "$DEVICE_ID" -b || true
+                xcrun simctl status_bar "$DEVICE_ID" override --time 20:41 --batteryState charged \
+                  --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+              fi
             fi
           }
           for tab in today train food body trends; do shot "$tab" -FlowStateTab "$tab"; done
