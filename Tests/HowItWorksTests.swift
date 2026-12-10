@@ -46,6 +46,7 @@ final class HowItWorksTests: XCTestCase {
         XCTAssertTrue(text(HowItWorks.food(spread: .even)).contains("shared over the days left"))
         XCTAssertTrue(text(HowItWorks.food(spread: .whole)).contains("ready to use today"))
         XCTAssertTrue(text(HowItWorks.food(spread: .even)).contains("Your goal changes only when you tap Use."))
+        XCTAssertTrue(text(HowItWorks.food(spread: .even)).contains("There is no daily target"))
     }
 
     func testEveryPageSaysSomething() {

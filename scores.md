@@ -247,6 +247,12 @@ caffeine, how long before tonight's bedtime, and the day's mg; no limit is set. 
 400 mg at 0, 3 and 6 hours before bed all disturbed sleep ([Drake 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3805807/)).
 At 6 hours before bed it still cut objective sleep by over an hour though sleepers didn't notice.
 
+**Water** (`Food/Water.swift`): the day's glasses added on Food plus other apps' water in Health; no
+target. EFSA's adequate intake (about 2.5 L for men, 2.0 L for women) counts water from food too and
+assumes moderate heat and activity ([EFSA 2010](https://doi.org/10.2903/j.efsa.2010.1459)), and
+measured daily turnover in 5,604 people ran from about 1 to 6 L
+([Yamada 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9764345/)), so logged drinks can't be set against either.
+
 **Night tags** (`Tags/`): a night's tags belong to the morning it ended. Automatic tags count back from
 when the night's sleep began, never from body data, so a night counts whether or not you tapped:
 - Late caffeine: caffeine logged within 8 h of bed; ~107 mg wants 8.8 h before bed, 217 mg 13.2 h
@@ -261,6 +267,12 @@ when the night's sleep began, never from body data, so a night counts whether or
 - Low mood: the day before's State of Mind from Health (its daily mood, else its latest moment) was
   slightly unpleasant or worse in Apple's seven steps (FlowState's own line). It counts only on nights
   whose day before has a log; nothing is inferred.
+- Mindful: 5 min or more of mindful sessions in Health the day before (any app; two apps logging one
+  sit count it once; FlowState's own line, so a one-minute Breathe doesn't count). It counts only on
+  nights whose day before was read. No effect is claimed: mindfulness courses improved self-rated
+  sleep against general controls but not sleep-specific treatments in 18 trials
+  ([Rusch 2019](https://pubmed.ncbi.nlm.nih.gov/30575050/)) and didn't clearly raise resting HRV in 19
+  ([Brown 2021](https://pubmed.ncbi.nlm.nih.gov/33395216/)); neither tests one evening's session.
 - Tapped: Alcohol with drinks (~2 drinks cut REM, [10.1016/j.smrv.2024.102030](https://doi.org/10.1016/j.smrv.2024.102030);
   the dose-related link to lower HRV and higher night heart rate is the best evidenced,
   [Nutrients 17:1470](https://www.mdpi.com/2072-6643/17/9/1470)), Travel, Stress and your own.

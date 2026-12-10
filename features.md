@@ -96,7 +96,7 @@ screen.
   Today's evening card ([design.md](design.md#food), [scores.md](scores.md)).
 - **Night tags:** a Last night card on Today's morning to tap Alcohol (with drinks), Travel, Stress or
   your own, beside tags from your logs (late caffeine, a late meal, a late workout, Rest mode as Ill,
-  an unpleasant mood logged in Health as Low mood);
+  an unpleasant mood logged in Health as Low mood, mindful sessions as Mindful);
   a Tags page from Trends with each tag's nights against the others over 90 days, and Recovery's tags;
   Siri's "Tag last night" tags it hands-free; the Tags page says what usually came with a tag and
   compares the tag without it once it can.
@@ -107,6 +107,11 @@ screen.
 - **Eating window and the day after** (round G 1A, 3A): Food's day shows its first to last meal with
   the 7 days before's average, stated without a target; each tag on the Tags page adds the next day's
   Strain and calories eaten ([design.md](design.md#food), [scores.md](scores.md)).
+- **Mindful and water** (round H 1B, 2A; new Health permissions): mindful sessions from any app are
+  read, and 5 min or more the day before tags a night Mindful, compared like the other tags; Food's
+  Water panel adds 250 or 500 ml (8 or 16 fl oz with miles) with Undo, written to Health as water
+  under Food's write switch, and counts other apps' water; no target ([design.md](design.md#food),
+  [scores.md](scores.md)).
 - **Problem reports:** crashes and freezes Apple reports to FlowState on the phone, listed in Settings,
   with a note on Today after a crash; nothing leaves the phone unless shared ([design.md](design.md#settings)).
 - **What's new** (B, [mockups/whats-new.html](mockups/whats-new.html)): after an update to a build with

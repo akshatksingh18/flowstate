@@ -1,6 +1,6 @@
 import Foundation
 
-/// The owned logs as five CSV files for a spreadsheet: food, weights, tape, sets and tags, oldest first.
+/// The owned logs as six CSV files for a spreadsheet: food, water, weights, tape, sets and tags, oldest first.
 /// Every value has a unit column, in the unit it was typed in (tape in the unit Body shows). Not
 /// encrypted, can't be restored from, and photos are left out. Pure.
 struct Spreadsheet: Equatable {
@@ -19,7 +19,7 @@ struct Spreadsheet: Equatable {
     let files: [File]
 
     static func make(food: [FoodEntry], weights: [WeightReading], measurements: [BodyMeasurement], workouts: [LiftWorkout],
-                     tags: [NightTags] = [], length: Preferences.LengthUnit, calendar: Calendar = .current) -> Spreadsheet {
+                     tags: [NightTags] = [], water: [WaterDrink] = [], length: Preferences.LengthUnit, calendar: Calendar = .current) -> Spreadsheet {
         func time(_ date: Date) -> String {
             let parts = calendar.dateComponents([.hour, .minute], from: date)
             return String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
@@ -29,6 +29,10 @@ struct Spreadsheet: Equatable {
             let n = entry.nutrients
             return [entry.day.key, time(entry.eatenAt), entry.slot.rawValue, entry.name, number(entry.amount), unitName(entry.unit),
                     number(n.energy), number(n.protein), number(n.carbs), number(n.fat), number(n.fiber), number(n.caffeine)]
+        }
+
+        let waterRows = water.sorted { $0.drankAt < $1.drankAt }.map { drink -> [String] in
+            [Day(drink.drankAt, calendar: calendar).key, time(drink.drankAt), number(drink.millilitres), "ml"]
         }
 
         let weightRows = weights.sorted { $0.measuredAt < $1.measuredAt }.map { reading -> [String] in
@@ -65,6 +69,7 @@ struct Spreadsheet: Equatable {
         return Spreadsheet(files: [
             File(name: "food.csv", header: ["date", "time", "meal", "food", "amount", "unit", "kcal", "protein_g", "carbs_g", "fat_g", "fibre_g", "caffeine_mg"],
                  rows: foodRows),
+            File(name: "water.csv", header: ["date", "time", "amount", "unit"], rows: waterRows),
             File(name: "weights.csv", header: ["date", "time", "weight", "unit"], rows: weightRows),
             File(name: "measurements.csv", header: ["date", "site", "value", "unit"], rows: tapeRows),
             File(name: "sets.csv", header: ["date", "session", "exercise", "set", "weight", "unit", "reps", "warm_up", "drop"], rows: setRows),

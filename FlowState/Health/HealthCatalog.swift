@@ -12,10 +12,12 @@ enum HealthCatalog {
         .stepCount, .distanceWalkingRunning, .activeEnergyBurned, .basalEnergyBurned, .appleExerciseTime,
         .timeInDaylight, .walkingHeartRateAverage, .appleSleepingBreathingDisturbances, .workoutEffortScore,
         .estimatedWorkoutEffortScore, .bodyMass, .height, .dietaryEnergyConsumed, .dietaryProtein, .dietaryCarbohydrates, .dietaryFatTotal, .dietaryFiber,
+        .dietaryWater,
     ]
 
     static let quantityWrites: [HKQuantityTypeIdentifier] = [
         .dietaryEnergyConsumed, .dietaryProtein, .dietaryCarbohydrates, .dietaryFatTotal, .dietaryFiber, .dietaryCaffeine, .bodyMass,
+        .dietaryWater,
     ]
 
     static var readTypes: Set<HKObjectType> {
@@ -27,10 +29,11 @@ enum HealthCatalog {
         types.insert(HKCharacteristicType(.dateOfBirth))
         types.insert(HKCharacteristicType(.biologicalSex))
         types.insert(HKObjectType.stateOfMindType())
+        types.insert(HKCategoryType(.mindfulSession))
         return types
     }
 
-    /// Food, body weight, and lift sessions as strength workouts.
+    /// Food, water, body weight, and lift sessions as strength workouts.
     static var shareTypes: Set<HKSampleType> {
         var types: Set<HKSampleType> = Set(quantityWrites.map { HKQuantityType($0) })
         types.insert(HKObjectType.workoutType())
@@ -51,6 +54,7 @@ enum HealthCatalog {
         (HKQuantityType(.appleSleepingBreathingDisturbances), .immediate),
         (HKQuantityType(.bodyMass), .immediate),
         (HKObjectType.stateOfMindType(), .immediate),
+        (HKCategoryType(.mindfulSession), .immediate),
         (HKQuantityType(.heartRate), .hourly),
         (HKQuantityType(.stepCount), .hourly),
         (HKQuantityType(.distanceWalkingRunning), .hourly),

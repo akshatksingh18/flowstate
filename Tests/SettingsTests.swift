@@ -280,7 +280,10 @@ final class SettingsTests: XCTestCase {
             LiftSet(reps: 8, load: 62.5, completedAt: start.addingTimeInterval(300)),
         ])
         let workout = LiftWorkout(startedAt: start, endedAt: start.addingTimeInterval(3_600), exercises: [bench], splitName: "Push")
-        return Spreadsheet.make(food: food, weights: weights, measurements: [tape], workouts: [workout], length: .cm, calendar: calendar)
+        let water = [WaterDrink(drankAt: at.addingTimeInterval(1_800), millilitres: 250),
+                     WaterDrink(drankAt: at.addingTimeInterval(-600), millilitres: 8 * WaterAmounts.millilitresPerFluidOunce)]
+        return Spreadsheet.make(food: food, weights: weights, measurements: [tape], workouts: [workout], water: water, length: .cm,
+                                calendar: calendar)
     }
 
     private func text(_ file: Spreadsheet.File) throws -> String {
@@ -289,10 +292,13 @@ final class SettingsTests: XCTestCase {
         return try XCTUnwrap(String(data: data.dropFirst(3), encoding: .utf8))
     }
 
-    func testTheSpreadsheetHasFiveFilesWithUnits() throws {
-        let files = spreadsheet().files
-        XCTAssertEqual(files.map(\.name), ["food.csv", "weights.csv", "measurements.csv", "sets.csv", "tags.csv"])
-        XCTAssertEqual(try text(files[4]), "date,tag,kind,drinks\r\n")
+    func testTheSpreadsheetHasSixFilesWithUnits() throws {
+        let all = spreadsheet().files
+        XCTAssertEqual(all.map(\.name), ["food.csv", "water.csv", "weights.csv", "measurements.csv", "sets.csv", "tags.csv"])
+        XCTAssertEqual(try text(all[5]), "date,tag,kind,drinks\r\n")
+        XCTAssertEqual(try text(all[1]), "date,time,amount,unit\r\n2026-11-27,07:55,236.59,ml\r\n2026-11-27,08:35,250,ml\r\n")
+        // Food first, then the files after water, as before.
+        let files = Array(all.prefix(1) + all.dropFirst(2))
         XCTAssertEqual(try text(files[0]), """
             date,time,meal,food,amount,unit,kcal,protein_g,carbs_g,fat_g,fibre_g,caffeine_mg\r
             2026-11-27,08:05,breakfast,"Oats, rolled",80,g,303.2,13.6,,5.04,8,\r

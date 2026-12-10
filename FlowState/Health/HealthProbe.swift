@@ -212,6 +212,7 @@ final class HealthProbe {
         case HKQuantityTypeIdentifier.dietaryFatTotal.rawValue: "Fat"
         case HKQuantityTypeIdentifier.dietaryFiber.rawValue: "Fiber"
         case HKQuantityTypeIdentifier.dietaryCaffeine.rawValue: "Caffeine"
+        case HKQuantityTypeIdentifier.dietaryWater.rawValue: "Water"
         case HKObjectType.workoutType().identifier: "Workouts"
         default: type.identifier
         }

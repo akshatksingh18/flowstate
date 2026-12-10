@@ -22,7 +22,6 @@ Recommended next: 26 after a cut. A built idea leaves this file:
 ## Open ideas
 
 - B4 Apple's high, low and irregular rhythm alerts on that day's Recovery, read only.
-- B5 Mindful minutes on the day.
 - **D8 Running form:** power, stride length, ground contact time and vertical oscillation on the run
   page against your last 12 runs; no validation of Apple's figures was found. Waits until real runs
   exist; options in [mockups/next.html](../mockups/next.html).
@@ -124,8 +123,8 @@ vitals.
 - **Planning tomorrow's food, shopping list:** mocked up, and Akshat doesn't want it.
 - **Apple's on-device model for meals or summaries:** offline and free, but it breaks the no-LLM rule, needs
   an Apple Intelligence iPhone, and the typed-meal rules already read sentences.
-- **Water count, movement reminders, SideStore:** the Watch already reminds to stand; SideStore adds
-  a second signing setup.
+- **Movement reminders, SideStore:** the Watch already reminds to stand; SideStore adds a second
+  signing setup.
 - **Watch energy as maintenance:** 28% mean error over 56 studies
   ([Ole Miss](https://olemiss.edu/news/2025/06/apple-watch-accuracy-study/index.html)); what to do
   instead is in [calories.md](../calories.md).
