@@ -198,7 +198,7 @@ struct FoodView: View {
             mealPanel(model.meals[index])
         }
 
-        WaterPanel(data: data, day: day, units: units, toast: $toast)
+        WaterPanel(data: data, day: day, units: units, toast: $toast).id("water")
 
         if let window = diary?.window { EatingWindowPanel(week: window, isToday: day == Day(.now)) }
 
