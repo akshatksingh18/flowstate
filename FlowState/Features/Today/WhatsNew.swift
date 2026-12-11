@@ -16,6 +16,9 @@ enum WhatsNew {
 
     /// Newest first: a build with news adds its entry at the top.
     static let entries: [Entry] = [
+        Entry(build: 60, lines: [
+            "**Water** on Food: tap to add a glass, saved to Apple Health. **Mindful** tags a night after 5 minutes of mindfulness the day before. FlowState asks once to read both.",
+        ]),
         Entry(build: 59, lines: [
             "**Eating window** on Food: your first meal to your last, beside the week before.",
             "**How you felt** on Trends: 30 days of moods as dots. Each tag also shows the day after: Strain and calories eaten.",
@@ -27,11 +30,8 @@ enum WhatsNew {
             "**What came with a tag** on the Tags page, and the tag on its own once there are enough nights.",
             "**After a crash**, Today says so once. Reports stay on the phone, in Settings.",
         ]),
-        Entry(build: 56, lines: [
-            "Say **“Tag last night”** to Siri to tag hands-free.",
-        ]),
         Entry(build: 54, lines: [
-            "**Last night** card in the morning: tap Alcohol, Travel, Stress or your own tags, beside tags from your logs. The **Tags** page on Trends compares each tag's nights with the others.",
+            "**Last night** card in the morning: tap Alcohol, Travel, Stress or your own tags, or say **“Tag last night”** to Siri. The **Tags** page on Trends compares each tag's nights with the others.",
         ]),
         Entry(build: 52, lines: [
             "**Earlier updates** brought one-tap logging, Siri meals, automatic backups, Face ID, USDA foods, calories burned minute by minute, caffeine and more.",

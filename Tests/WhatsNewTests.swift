@@ -34,22 +34,24 @@ final class WhatsNewTests: XCTestCase {
         WhatsNew.recordLaunch(current: 59, hasSynced: false, defaults: fresh)
         XCTAssertEqual(WhatsNew.pending(current: 59, defaults: fresh), [])
 
+        let newest = try XCTUnwrap(WhatsNew.entries.first?.build)
         let updated = try temporaryDefaults()
-        WhatsNew.recordLaunch(current: 59, hasSynced: true, defaults: updated)
-        XCTAssertEqual(WhatsNew.pending(current: 59, defaults: updated), WhatsNew.entries.flatMap(\.lines))
-        WhatsNew.recordLaunch(current: 59, hasSynced: false, defaults: updated)
-        XCTAssertFalse(WhatsNew.pending(current: 59, defaults: updated).isEmpty, "a later launch changes nothing")
+        WhatsNew.recordLaunch(current: newest, hasSynced: true, defaults: updated)
+        XCTAssertEqual(WhatsNew.pending(current: newest, defaults: updated), WhatsNew.entries.flatMap(\.lines))
+        WhatsNew.recordLaunch(current: newest, hasSynced: false, defaults: updated)
+        XCTAssertFalse(WhatsNew.pending(current: newest, defaults: updated).isEmpty, "a later launch changes nothing")
     }
 
     func testDismissingStoresThisBuildUntilTheNextWithNews() throws {
+        let newest = try XCTUnwrap(WhatsNew.entries.first?.build)
         let defaults = try temporaryDefaults()
-        WhatsNew.recordLaunch(current: 58, hasSynced: true, defaults: defaults)
-        WhatsNew.dismiss(current: 58, defaults: defaults)
-        XCTAssertEqual(defaults.object(forKey: WhatsNew.seenKey) as? Int, 58)
-        XCTAssertEqual(WhatsNew.pending(current: 58, defaults: defaults), [])
-        XCTAssertEqual(WhatsNew.pending(current: 59, defaults: defaults), WhatsNew.entries.first?.lines)
+        WhatsNew.recordLaunch(current: newest - 1, hasSynced: true, defaults: defaults)
+        WhatsNew.dismiss(current: newest - 1, defaults: defaults)
+        XCTAssertEqual(defaults.object(forKey: WhatsNew.seenKey) as? Int, newest - 1)
+        XCTAssertEqual(WhatsNew.pending(current: newest - 1, defaults: defaults), [])
+        XCTAssertEqual(WhatsNew.pending(current: newest, defaults: defaults), WhatsNew.entries.first?.lines)
         WhatsNew.dismiss(current: nil, defaults: defaults)
-        XCTAssertEqual(defaults.object(forKey: WhatsNew.seenKey) as? Int, 58, "no build number, nothing stored")
+        XCTAssertEqual(defaults.object(forKey: WhatsNew.seenKey) as? Int, newest - 1, "no build number, nothing stored")
     }
 
     func testTheEntriesAreNewestFirstWithWordsThatRead() {
