@@ -90,7 +90,7 @@ final class DemoDataTests: XCTestCase {
         XCTAssertEqual(ready.running, 1)
         ready.end()
         await watching.value
-        XCTAssertTrue(FileManager.default.fileExists(atPath: file.path))
+        XCTAssertTrue(String(decoding: try Data(contentsOf: file), as: UTF8.self).hasPrefix("seed ?s, settle "))
         XCTAssertEqual(ready.running, 0)
         ready.end()
         XCTAssertEqual(ready.running, 0)

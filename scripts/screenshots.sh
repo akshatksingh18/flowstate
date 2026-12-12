@@ -17,13 +17,13 @@ mkdir -p "$out"
 # A simulator call that hangs is stopped after its limit, so one stuck launch can't take the whole job.
 limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
 
-boot() {
-  limit 180 xcrun simctl boot "$DEVICE_ID" || true
-  limit 180 xcrun simctl bootstatus "$DEVICE_ID" -b
+bar() {
   xcrun simctl status_bar "$DEVICE_ID" override --time 20:41 --batteryState charged --batteryLevel 100 \
     --cellularBars 4 --wifiBars 3
 }
-boot
+# The first boot on a fresh runner can take several minutes, so it has no limit.
+xcrun simctl bootstatus "$DEVICE_ID" -b
+bar
 xcrun simctl install "$DEVICE_ID" "$APP"
 # The app writes this once a launch has settled (DemoReady in DemoPage.swift).
 # Without a container path every shot falls back to the fixed wait.
@@ -64,6 +64,8 @@ shot() {
   index=$((index + 1))
   [ $(( (index - 1) % shards + 1 )) -eq "$shard" ] || return 0
   taken=$((taken + 1))
+  local t0 t1 t2
+  t0=$(date +%s)
   limit 30 xcrun simctl terminate "$DEVICE_ID" "$bundle_id" || true
   rm -f "$ready"
   if ! launch "$@"; then
@@ -72,7 +74,9 @@ shot() {
     rm -f "$ready"
     launch "$@"
   fi
+  t1=$(date +%s)
   settle "$@"
+  t2=$(date +%s)
   # Xcode 27's simulator can stop answering captures on a page (the weigh-in sheet so far): one
   # retry, then the shot is skipped with a warning so the other shots still run.
   if ! limit 60 xcrun simctl io "$DEVICE_ID" screenshot "$out/$name.png"; then
@@ -84,9 +88,12 @@ shot() {
         --predicate 'process == "FlowState" AND messageType >= 16' | tail -20 || true
       # A fresh boot, so one stuck capture doesn't stall every shot after it.
       limit 60 xcrun simctl shutdown "$DEVICE_ID" || true
-      boot || true
+      limit 180 xcrun simctl boot "$DEVICE_ID" || true
+      limit 300 xcrun simctl bootstatus "$DEVICE_ID" -b || true
+      bar || true
     fi
   fi
+  echo "$name: launch $((t1 - t0))s, ready $((t2 - t1))s ($(cat "$ready" 2>/dev/null || echo none)), capture $(( $(date +%s) - t2 ))s"
 }
 
 for tab in today train food body trends; do shot "$tab" -FlowStateTab "$tab"; done

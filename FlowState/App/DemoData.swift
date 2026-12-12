@@ -129,6 +129,8 @@ enum DemoData {
     static let days = 120
 
     static func makeContainer(today: Day = Day(.now), now: Date = .now, calendar: Calendar = .current) throws -> ModelContainer {
+        let started = Date.now
+        defer { DemoReady.shared.seedSeconds = Date.now.timeIntervalSince(started) }
         let container = try Persistence.makeContainer(inMemory: true)
         if !DemoMode.isEmpty { try seed(container.mainContext, today: today, now: now, calendar: calendar) }
         if DemoMode.page?.hasPrefix("session") == true { try startSession(container.mainContext, now: now) }

@@ -76,12 +76,15 @@ private struct DemoScroll: ViewModifier {
 /// When a demo launch has settled, for CI's screenshot script: no demo push or scroll running, and
 /// none for 2 seconds, so a sheet or page opened at launch has drawn too. It then writes
 /// `tmp/demo-ready` in the app's container; the script waits for that file instead of a fixed time,
-/// and falls back to the fixed time if it never comes.
+/// and falls back to the fixed time if it never comes. The file says how long the demo data took
+/// to build and how long the launch took to settle after the first screen, for the script's log.
 @MainActor
 final class DemoReady {
     static let shared = DemoReady()
 
     private(set) var running = 0
+    /// How long the demo store took to build, in seconds.
+    var seedSeconds: Double?
     private var lastChange = Date.now
     private var written = false
 
@@ -101,11 +104,14 @@ final class DemoReady {
     func watch(isOn: Bool = DemoMode.isOn, file: URL = DemoReady.file, quiet: TimeInterval = 2) async {
         guard isOn, !written else { return }
         if running == 0 { lastChange = .now }
+        let started = Date.now
         while !Task.isCancelled {
             try? await Task.sleep(for: .milliseconds(250))
             guard running == 0, Date.now.timeIntervalSince(lastChange) >= quiet else { continue }
             do {
-                try Data().write(to: file)
+                let seed = seedSeconds.map { String(format: "%.1f", $0) } ?? "?"
+                let settle = String(format: "%.1f", Date.now.timeIntervalSince(started))
+                try Data("seed \(seed)s, settle \(settle)s".utf8).write(to: file)
                 written = true
             } catch {
                 print("Demo: could not mark the launch ready: \(error.localizedDescription)")
