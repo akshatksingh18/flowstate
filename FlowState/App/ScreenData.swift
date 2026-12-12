@@ -165,6 +165,13 @@ final class ScreenData {
         return write("Saving \(saved.name)") { try FoodLog(context: $0).save(saved) } ? saved : nil
     }
 
+    /// Stars or unstars a food in My foods.
+    func setFavorite(_ food: Food, _ favorite: Bool) -> Bool {
+        var changed = food
+        changed.favorite = favorite ? true : nil
+        return write(favorite ? "Starring \(food.name)" : "Unstarring \(food.name)") { try FoodLog(context: $0).save(changed) }
+    }
+
     func deleteFood(_ id: UUID) {
         write("Deleting the food") { try FoodLog(context: $0).deleteFood(id) }
     }

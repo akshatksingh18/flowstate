@@ -11,9 +11,20 @@ struct QuickAddView: View {
     let onDone: () -> Void
 
     @State private var name = ""
-    @State private var fields: [Nutrient: String] = [:]
+    @State private var fields: [Nutrient: String]
     @State private var tried = false
     @FocusState private var focused: Nutrient?
+
+    /// `energy` is kcal typed in the search field, filled in.
+    init(data: ScreenData, day: Day, slot: MealSlot, energy: Double? = nil, left: (kcal: Double?, protein: Double?),
+         onDone: @escaping () -> Void) {
+        self.data = data
+        self.day = day
+        self.slot = slot
+        self.left = left
+        self.onDone = onDone
+        _fields = State(initialValue: energy.map { [.energy: FoodForm.text(data.preferences.units.energy.value(fromKilocalories: $0))] } ?? [:])
+    }
 
     var body: some View {
         Form {
@@ -66,9 +77,9 @@ struct QuickAddView: View {
         .navigationTitle("Quick add")
         .navigationBarTitleDisplayMode(.inline)
         .task {
-            // The calories field takes focus once the page has settled.
+            // The first empty field takes focus once the page has settled.
             try? await Task.sleep(for: .milliseconds(400))
-            focused = .energy
+            focused = (fields[.energy] ?? "").isEmpty ? .energy : .protein
         }
     }
 

@@ -77,7 +77,10 @@ struct FoodAmountView: View {
                     Text(isEditing ? "Save" : FoodModel.addTitle(slot)).font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity)
                 }
                 .disabled(amount == nil)
-                if isEditing {
+                if case .edit(let entry) = mode {
+                    // Logs it once more as it was eaten, into the same meal today: the way back to a
+                    // quick add, which has no food to find.
+                    Button("Add again today") { addAgain(entry) }.frame(maxWidth: .infinity)
                     Button("Delete \(name)", role: .destructive) { confirmDelete = true }.frame(maxWidth: .infinity)
                 }
             }
@@ -161,6 +164,15 @@ struct FoodAmountView: View {
             }
         }
         return sentences.isEmpty ? nil : sentences.joined(separator: " ")
+    }
+
+    private func addAgain(_ entry: FoodEntry) {
+        guard data.copy([entry], to: entry.slot, on: Day(.now)) else {
+            Haptics.refused()
+            return
+        }
+        Haptics.saved()
+        onDone()
     }
 
     private func save() {

@@ -27,6 +27,7 @@ struct FoodEditorView: View {
     @State private var servingLabel: String
     @State private var category: String
     @State private var barcode: String
+    @State private var favorite: Bool
     @State private var tried = false
 
     init(data: ScreenData, draft: Food?, lookup: Lookup, onSaved: @escaping (Food) -> Void) {
@@ -42,6 +43,7 @@ struct FoodEditorView: View {
         _servingLabel = State(initialValue: draft?.servingLabel ?? "")
         _category = State(initialValue: draft?.category ?? "")
         _barcode = State(initialValue: draft?.barcode ?? "")
+        _favorite = State(initialValue: draft?.isFavorite ?? false)
     }
 
     var body: some View {
@@ -66,6 +68,7 @@ struct FoodEditorView: View {
             Section("Food") {
                 TextField("Name (required)", text: $name)
                 TextField("Brand", text: $brand)
+                Toggle("Favorite", isOn: $favorite)
                 Picker("Measured in", selection: $unit) {
                     Text("Grams").tag(FoodUnit.gram)
                     Text("Millilitres").tag(FoodUnit.milliliter)
@@ -195,7 +198,7 @@ struct FoodEditorView: View {
             barcode: trimmedBarcode.isEmpty ? nil : trimmedBarcode, unit: unit, nutrientsPerBase: FoodForm.nutrients(fields, units: units, prefill: draft?.nutrientsPerBase),
             servingAmount: FoodForm.number(servingAmount).flatMap { $0 > 0 ? $0 : nil },
             servingLabel: servingLabel.trimmingCharacters(in: .whitespacesAndNewlines),
-            source: draft?.source ?? .label, createdAt: draft?.createdAt ?? .now
+            source: draft?.source ?? .label, createdAt: draft?.createdAt ?? .now, favorite: favorite ? true : nil
         )
         if let saved = data.save(food) { onSaved(saved) }
     }

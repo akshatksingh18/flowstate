@@ -168,6 +168,34 @@ final class FoodFormTests: XCTestCase {
         XCTAssertEqual(choices.lastAmounts[oats.id], 40)
     }
 
+    func testFavoritesLeadByNameAndLeaveRecent() {
+        var yogurt = food("yogurt", serving: 170)
+        yogurt.favorite = true
+        var bread = food("Bread")
+        bread.favorite = true
+        let oats = food("Oats")
+        let entries = [entry(yogurt, amount: 200, hour: 8), entry(oats, amount: 40, hour: 9)]
+        let choices = FoodPicker.choices(entries: entries, foods: [yogurt, oats, bread], meals: [])
+        XCTAssertEqual(choices.favorites.map(\.food.name), ["Bread", "yogurt"])
+        // At the amount last logged, else the serving, else the base amount.
+        XCTAssertEqual(choices.favorites.map(\.amount), [100, 200])
+        XCTAssertEqual(choices.recent.map(\.food.name), ["Oats"], "a favorite isn't listed twice")
+        XCTAssertFalse(oats.isFavorite)
+        XCTAssertTrue(FoodPicker.choices(entries: entries, foods: [oats], meals: []).favorites.isEmpty)
+    }
+
+    func testOnlyCaloriesTypedInTheSearchAreAQuickAdd() {
+        XCTAssertEqual(QuickAddForm.typedEnergy("450", locale: us), 450)
+        XCTAssertEqual(QuickAddForm.typedEnergy(" 450 kcal ", locale: us), 450)
+        XCTAssertEqual(QuickAddForm.typedEnergy("450cal", locale: us), 450)
+        XCTAssertEqual(QuickAddForm.typedEnergy("1,200 Calories", locale: us), 1_200)
+        XCTAssertEqual(QuickAddForm.typedEnergy("4184 kJ", locale: us) ?? 0, 1_000, accuracy: 0.001)
+        XCTAssertEqual(QuickAddForm.typedEnergy("4184", units: Units(energy: .kJ), locale: us) ?? 0, 1_000, accuracy: 0.001)
+        for text in ["", "0", "kcal", "2 eggs", "eggs 450", "-450", "450 g", "½"] {
+            XCTAssertNil(QuickAddForm.typedEnergy(text, locale: us), text)
+        }
+    }
+
     func testSearchMatchesEveryWordIgnoringCaseAndAccents() {
         XCTAssertTrue(FoodPicker.matches("greek yog", "Greek Yogurt", "Fage"))
         XCTAssertTrue(FoodPicker.matches("fage", "Greek Yogurt", "Fage"))

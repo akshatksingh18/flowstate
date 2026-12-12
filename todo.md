@@ -53,6 +53,8 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
   Health works.
 - [ ] Quick add (build 63): calories with and without macros log into the chosen meal, show in
   Health's nutrition, and edit and delete like a food.
+- [ ] Favorites (build 64): a starred food leads the add sheet; "450 kcal" typed in search offers a
+  quick add; Add again today copies an entry.
 
 ### 3.3 Food
 

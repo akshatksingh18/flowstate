@@ -18,7 +18,8 @@ struct FoodAddView: View {
         case portion(Recipe)
         case recipe(Recipe?, again: Bool)
         case fill(MealSlot)
-        case quick
+        /// Quick add, with kcal typed in the search field.
+        case quick(Double?)
     }
 
     /// The list shown while nothing is searched for.
@@ -162,6 +163,16 @@ struct FoodAddView: View {
                 }
                 .listRowBackground(Theme.surface)
             }
+            if let typedEnergy {
+                Section {
+                    Button { path.append(.quick(typedEnergy)) } label: {
+                        Label("Quick add \(data.preferences.units.energyText(typedEnergy)) \(data.preferences.units.energyName)", systemImage: "bolt")
+                    }
+                } footer: {
+                    Text("Logs the calories without a food; protein, carbs and fat can be added next.").foregroundStyle(Theme.text2)
+                }
+                .listRowBackground(Theme.surface)
+            }
             if let reading {
                 sentenceSection(reading)
             } else {
@@ -254,9 +265,14 @@ struct FoodAddView: View {
 
     // MARK: A typed meal
 
-    /// The search text read as a meal; nil while it is a plain search.
+    /// The search text read as a meal; nil while it is a plain search or only calories.
     private var reading: MealSentence.Reading? {
-        MealSentence.read(query, choices, answers: answers)
+        typedEnergy == nil ? MealSentence.read(query, choices, answers: answers) : nil
+    }
+
+    /// kcal when the search is only an energy, offered as a quick add.
+    private var typedEnergy: Double? {
+        QuickAddForm.typedEnergy(query, units: data.preferences.units)
     }
 
     private func sentenceSection(_ reading: MealSentence.Reading) -> some View {
@@ -435,8 +451,8 @@ struct FoodAddView: View {
             RecipeEditorView(data: data, recipe: recipe, again: again) { saved in path = [.portion(saved)] }
         case .fill(let slot):
             MealFillView(data: data, slot: slot, day: day) { _ in back() }
-        case .quick:
-            QuickAddView(data: data, day: day, slot: slot, left: leftNow) { back() }
+        case .quick(let energy):
+            QuickAddView(data: data, day: day, slot: slot, energy: energy, left: leftNow) { back() }
         }
     }
 }

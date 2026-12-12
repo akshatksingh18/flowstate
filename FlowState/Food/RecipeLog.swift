@@ -34,7 +34,7 @@ struct RecipeLog {
         if let old = try foods.value(recipe.foodID) {
             food = Food(id: old.id, name: recipe.name, brand: old.brand, category: old.category, barcode: old.barcode, unit: food.unit,
                         nutrientsPerBase: food.nutrientsPerBase, servingAmount: food.servingAmount, servingLabel: food.servingLabel,
-                        source: old.source, createdAt: old.createdAt)
+                        source: old.source, createdAt: old.createdAt, favorite: old.favorite)
             if let before = try store.value(recipe.id), before.unit != recipe.unit {
                 try convertMeals(recipe.foodID, by: recipe.portionAmount / before.portionAmount)
             }

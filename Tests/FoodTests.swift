@@ -99,6 +99,24 @@ final class FoodTests: XCTestCase {
         XCTAssertTrue(try log.foods().isEmpty, "no food is made")
         XCTAssertThrowsError(try log.quickAdd(Nutrients(protein: 20), slot: .lunch, on: day)) { XCTAssertEqual($0 as? FoodLog.Failure, .invalidAmount) }
         XCTAssertThrowsError(try log.quickAdd(Nutrients(energy: 0), slot: .lunch, on: day))
+        // Add again today logs it once more as eaten, still without a food.
+        let tomorrow = day.adding(days: 1, calendar: TestCalendar.utc)
+        let again = try XCTUnwrap(log.copy([lunch], to: lunch.slot, on: tomorrow, now: TestCalendar.date(2026, 11, 29, 13)).first)
+        XCTAssertNil(again.foodID)
+        XCTAssertEqual(again.nutrients, lunch.nutrients)
+        XCTAssertEqual(try log.entries(on: tomorrow).map(\.name), ["Quick add"])
+    }
+
+    @MainActor
+    func testAStarIsSavedWithTheFood() throws {
+        let container = try Persistence.makeContainer(inMemory: true)
+        let log = FoodLog(context: container.mainContext, calendar: TestCalendar.utc)
+        try log.save(oats)
+        XCTAssertEqual(try log.foods().first?.favorite, nil)
+        var starred = oats
+        starred.favorite = true
+        try log.save(starred)
+        XCTAssertEqual(try log.foods().map(\.isFavorite), [true])
     }
 
     func testQuickAddFormNeedsCaloriesAndReadsTheRest() {

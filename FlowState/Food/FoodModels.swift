@@ -43,12 +43,14 @@ struct Food: StoredValue {
     var servingLabel: String
     var source: FoodSource
     var createdAt: Date
+    /// Starred: pinned at the top of the add sheet. nil is not starred.
+    var favorite: Bool?
 
     var date: Date { createdAt }
 
     init(id: UUID = UUID(), name: String, brand: String = "", category: String = "", barcode: String? = nil,
          unit: FoodUnit = .gram, nutrientsPerBase: Nutrients, servingAmount: Double? = nil,
-         servingLabel: String = "", source: FoodSource = .label, createdAt: Date = .now) {
+         servingLabel: String = "", source: FoodSource = .label, createdAt: Date = .now, favorite: Bool? = nil) {
         self.id = id
         self.name = name
         self.brand = brand
@@ -60,7 +62,10 @@ struct Food: StoredValue {
         self.servingLabel = servingLabel
         self.source = source
         self.createdAt = createdAt
+        self.favorite = favorite
     }
+
+    var isFavorite: Bool { favorite == true }
 
     func nutrients(amount: Double) -> Nutrients {
         nutrientsPerBase.scaled(by: amount / unit.baseAmount)

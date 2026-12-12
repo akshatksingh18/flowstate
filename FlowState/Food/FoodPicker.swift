@@ -28,6 +28,8 @@ enum FoodPicker {
         var words: [FoodWord] = []
         /// The foods that are dishes of yours.
         var recipes: [Recipe] = []
+        /// Starred foods, by name, at the amount last logged; never repeated in `recent`.
+        var favorites: [Recent] = []
 
         func recipe(_ food: Food) -> Recipe? { recipes.first { $0.foodID == food.id } }
 
@@ -43,10 +45,14 @@ enum FoodPicker {
         for entry in entries.sorted(by: { $0.loggedAt < $1.loggedAt }) {
             if let id = entry.foodID, units[id] == entry.unit, !dishes.contains(id) { last[id] = entry.amount }
         }
-        let recent = self.recent(entries, foods: foods, slot: slot).map { item in
+        let recent = self.recent(entries, foods: foods.filter { !$0.isFavorite }, slot: slot).map { item in
             dishes.contains(item.food.id) ? Recent(food: item.food, amount: defaultAmount(item.food, last: nil), usual: item.usual) : item
         }
-        return Choices(recent: recent, foods: foods, meals: self.meals(meals, foods: foods), lastAmounts: last, words: words, recipes: recipes)
+        let favorites = foods.filter(\.isFavorite)
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            .map { Recent(food: $0, amount: defaultAmount($0, last: dishes.contains($0.id) ? nil : last[$0.id])) }
+        return Choices(recent: recent, foods: foods, meals: self.meals(meals, foods: foods), lastAmounts: last, words: words, recipes: recipes,
+                       favorites: favorites)
     }
 
     static let recentLimit = 8

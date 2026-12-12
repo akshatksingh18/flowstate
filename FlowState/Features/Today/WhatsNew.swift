@@ -16,6 +16,9 @@ enum WhatsNew {
 
     /// Newest first: a build with news adds its entry at the top.
     static let entries: [Entry] = [
+        Entry(build: 64, lines: [
+            "**Favorites:** swipe right on a food to star it, and it waits at the top of the add-food sheet. Typing only a number there, like “450 kcal”, offers a quick add.",
+        ]),
         Entry(build: 63, lines: [
             "**Quick add** on the add-food sheet: calories, and protein, carbs and fat if you know them, without making a food first. Today now sets your goal against what you'll burn by midnight.",
         ]),
@@ -35,10 +38,7 @@ enum WhatsNew {
             "**What came with a tag** on the Tags page, and the tag on its own once there are enough nights. **After a crash**, Today says so once; reports stay on the phone, in Settings.",
         ]),
         Entry(build: 54, lines: [
-            "**Last night** card in the morning: tap Alcohol, Travel, Stress or your own tags, or say **“Tag last night”** to Siri. The **Tags** page on Trends compares each tag's nights with the others.",
-        ]),
-        Entry(build: 52, lines: [
-            "**Earlier updates** brought one-tap logging, Siri meals, automatic backups, Face ID, USDA foods, calories burned minute by minute, caffeine and more.",
+            "**Earlier updates** brought night tags (the **Last night** card and the **Tags** page), one-tap logging, Siri meals, automatic backups, Face ID, USDA foods, calories burned minute by minute, caffeine and more.",
         ]),
     ]
 

@@ -105,7 +105,12 @@ Every one-tap save shows a short toast with Undo (`UndoToast`) and a vibration.
 - **Typed meal:** the add sheet's search field takes a whole meal; each food is a row, a question is yellow
   with chips, one button logs all. **Quick add calories** (on Recent) logs calories, and protein, carbs
   and fat if typed, as one portion named "Quick add" or a typed name; no food is made, so it never
-  joins Recent, and the footer adds up the macros' calories to check against a label.
+  joins Recent, and the footer adds up the macros' calories to check against a label. A search of
+  only an energy ("450", "450 kcal", "1900 kJ") offers the same quick add, filled in, instead of
+  reading a meal. **Favorites:** a leading swipe on any food, or the food form's Favorite switch,
+  stars it; starred foods lead the Recent page by name, at the amount last logged, leave the Recent
+  list below and carry a ★ in My foods. A logged entry's amount page has **Add again today**, the
+  same food as eaten into that meal today, the way back to a quick add.
 - **The fridge** on the Food page: each pot cooked in the last 4 days with portions left, counted from
   what was logged since. + logs one portion, Someone ate one takes one off unlogged, Finished ends the
   pot; its name opens the portions, the recipe and Cook it again.

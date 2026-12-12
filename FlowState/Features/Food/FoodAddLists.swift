@@ -7,6 +7,11 @@ extension FoodAddView {
     var recentSections: some View {
         let usual = recent.filter(\.usual)
         let others = recent.filter { !$0.usual }
+        if query.isEmpty, !choices.favorites.isEmpty {
+            Section("Favorites") {
+                ForEach(choices.favorites, id: \.food.id) { item in foodRow(item.food, amount: item.amount) }
+            }
+        }
         if query.isEmpty, slot != .snack {
             Section {
                 Button { path.append(.fill(slot)) } label: {
@@ -33,7 +38,7 @@ extension FoodAddView {
                 if recent.isEmpty {
                     Text("Foods you log show up here, one tap away. Scan a barcode, or add a food once.").foregroundStyle(Theme.text2)
                 } else {
-                    Text("+ adds the amount shown to \(slot.title.lowercased()). Tap a name to change the amount first. Or type a whole meal, like “2 eggs, toast”.").foregroundStyle(Theme.text2)
+                    Text("+ adds the amount shown to \(slot.title.lowercased()). Tap a name to change the amount first. Swipe right on a food to star it as a favorite. Or type a whole meal, like “2 eggs, toast”.").foregroundStyle(Theme.text2)
                 }
             }
         }
@@ -64,7 +69,7 @@ extension FoodAddView {
 
     /// Calories, and macros if known, logged without making a food.
     private var quickAddRow: some View {
-        Button { path.append(.quick) } label: {
+        Button { path.append(.quick(nil)) } label: {
             Label("Quick add calories", systemImage: "bolt")
         }
         .listRowBackground(Theme.surface)
@@ -105,10 +110,19 @@ extension FoodAddView {
         let recipe = choices.recipe(food)
         let portion = recipe.map { RecipeModel.oneLine($0) } ?? FoodModel.amount(amount, food.unit)
         let brand = food.source == .usda ? "USDA" : food.brand
-        return row(RowItem(food.name, sub: brand.isEmpty ? portion : "\(brand) · \(portion)",
+        let sub = brand.isEmpty ? portion : "\(brand) · \(portion)"
+        return row(RowItem(food.name, sub: food.isFavorite ? "★ \(sub)" : sub,
                            value: energy(food.nutrients(amount: amount)), unit: data.preferences.units.energyName),
                    times: added.times(food), open: recipe.map { Route.portion($0) } ?? .amount(food)) {
             data.log(food, amount: amount, slot: slot, on: day)
+        }
+        .swipeActions(edge: .leading) {
+            Button {
+                if data.setFavorite(food, !food.isFavorite) { Haptics.tick() } else { Haptics.refused() }
+            } label: {
+                Label(food.isFavorite ? "Unstar" : "Favorite", systemImage: food.isFavorite ? "star.slash" : "star")
+            }
+            .tint(Theme.yellow)
         }
     }
 

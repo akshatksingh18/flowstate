@@ -23,6 +23,23 @@ enum QuickAddForm {
         return result
     }
 
+    /// kcal from a search typed as only an energy ("450", "450 kcal", "1900 kJ"), offered as a quick
+    /// add; nil for anything else, which stays a search or a meal. A bare number is in the energy unit.
+    static func typedEnergy(_ text: String, units: Units = Units(), locale: Locale = .current) -> Double? {
+        let words = text.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+        // "kcal" before "cal", which it ends with.
+        let unit = ["kcal", "calories", "cals", "cal", "kj"].first { words.hasSuffix($0) }
+        let digits = String(words.dropLast(unit?.count ?? 0)).trimmingCharacters(in: .whitespaces)
+        guard let first = digits.first, first.isASCII, first.isNumber,
+              digits.allSatisfy({ ($0.isASCII && $0.isNumber) || $0 == "." || $0 == "," }),
+              let value = FoodForm.number(digits, locale: locale), value > 0 else { return nil }
+        switch unit {
+        case nil: return units.energy.kilocalories(value)
+        case "kj": return value / Units.EnergyUnit.kilojoulesPerKilocalorie
+        default: return value
+        }
+    }
+
     /// "Protein, carbs and fat make about 540 kcal." once a macro is typed, so a label's numbers can
     /// be checked against its calories; nil without one.
     static func macroNote(_ fields: [Nutrient: String], units: Units = Units(), locale: Locale = .current) -> String? {
