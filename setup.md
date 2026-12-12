@@ -19,7 +19,11 @@ gets no HealthKit.
   every tab (top and end), Settings, Lifts, the score pages, a run, the split, weigh-ins and pages in miles and kJ (`-FlowStateUnits mi-kJ`) from that simulator build in demo mode (`flowstate-screenshots-<run>`, kept 14 days;
   synthetic data only, see `App/DemoData.swift`), builds the device app, ad-hoc signs it with `Support/FlowState.entitlements`, checks the bundle and IPA
   with `scripts/check-app.py` and uploads `flowstate-ipa-<run>` (IPA, `SHA256SUMS`,
-  `build-info.txt`; kept 14 days).
+  `build-info.txt`; kept 14 days). On `probe/` branches and on demand, its `widget-check` job
+  tests and builds the separate Widget Check app (scheme `WidgetCheck`), ad-hoc signs its widget
+  extension and app with `Support/WidgetCheck.entitlements`, checks them with
+  `scripts/check-widget-check.py` and uploads `flowstate-widget-check-<run>`
+  (`FlowState-widget-check.ipa`; todo.md 3.10).
 - `.github/workflows/docs.yml` runs `scripts/check-docs.py` on Linux on every push, docs-only ones
   included; run it locally with `python -I scripts/check-docs.py` before committing doc edits.
 - The ad-hoc signature is there so the signer can see which capabilities to request: an
@@ -53,7 +57,8 @@ gets no HealthKit.
 - WorkoutKit scheduling adds no entitlement or Info.plist key (Apple's docs name none); whether
   free signing allows it is Diagnostics → Planned workouts (todo.md 3.7).
 - Capabilities: HealthKit (read and write, background delivery). No App Groups, extensions,
-  push notifications or iCloud.
+  push notifications or iCloud. Widget Check, a separate app with a widget extension and an App
+  Group, is installed as a new app, never over FlowState (todo.md 3.10).
 - Candidate IPAs go to `../final-ipas/flowstate/testing/` (its README owns promotion). Installed
   with Impactor on Nov 30, 2026 (profile expires Dec 7, 2026): 0.13.0 build 16 from
   `7ac7bb9`, SHA-256

@@ -58,7 +58,74 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.akshat.personal.flowstate.tests
         GENERATE_INFOPLIST_FILE: "YES"
 
+  # Signing probe (todo.md): a separate app with its own bundle ID, so it never installs over
+  # FlowState. CI builds it only in the widget-check job; the FlowState scheme leaves it out.
+  WidgetCheck:
+    type: application
+    platform: iOS
+    sources:
+      - path: WidgetCheck/App
+      - path: WidgetCheck/Shared
+    dependencies:
+      - target: WidgetCheckWidget
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.akshat.personal.widgetcheck
+        PRODUCT_NAME: WidgetCheck
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_KEY_CFBundleDisplayName: Widget Check
+        INFOPLIST_KEY_NSSupportsLiveActivities: "YES"
+        INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: "YES"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+        CODE_SIGN_ENTITLEMENTS: Support/WidgetCheck.entitlements
+        CODE_SIGN_STYLE: Automatic
+        SUPPORTS_MACCATALYST: "NO"
+
+  WidgetCheckWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: WidgetCheck/Widget
+      - path: WidgetCheck/Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.akshat.personal.widgetcheck.widget
+        PRODUCT_NAME: WidgetCheckWidget
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_FILE: Support/WidgetCheckWidget-Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Widget Check
+        CODE_SIGN_ENTITLEMENTS: Support/WidgetCheck.entitlements
+        CODE_SIGN_STYLE: Automatic
+        SKIP_INSTALL: "YES"
+
+  WidgetCheckTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: WidgetCheck/Tests
+    dependencies:
+      - target: WidgetCheck
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.akshat.personal.widgetcheck.tests
+        GENERATE_INFOPLIST_FILE: "YES"
+
 schemes:
+  WidgetCheck:
+    build:
+      targets:
+        WidgetCheck: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - WidgetCheckTests
   FlowState:
     build:
       targets:
