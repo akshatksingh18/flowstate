@@ -43,6 +43,7 @@ enum HealthReader {
         raw.workouts = try await workouts(dayInterval, store)
         raw.moods = try await moods(dayInterval, store)
         raw.mindful = try await mindful(dayInterval, store)
+        raw.heartAlerts = try await heartAlerts(window, store)
         return raw
     }
 
@@ -208,6 +209,24 @@ enum HealthReader {
             sortDescriptors: [SortDescriptor(\.startDate)]
         )
         return try await descriptor.result(for: store).map { DateInterval(start: $0.startDate, end: max($0.startDate, $0.endDate)) }
+    }
+
+    /// Apple Watch's high, low and irregular rhythm notifications, with the bpm setting high and
+    /// low carry in their metadata.
+    private static func heartAlerts(_ interval: DateInterval, _ store: HKHealthStore) async throws -> [HeartAlert] {
+        var alerts: [HeartAlert] = []
+        for (identifier, kind) in HealthCatalog.heartAlerts {
+            let descriptor = HKSampleQueryDescriptor(
+                predicates: [.categorySample(type: HKCategoryType(identifier), predicate: overlapping(interval))],
+                sortDescriptors: [SortDescriptor(\.startDate)]
+            )
+            alerts += try await descriptor.result(for: store).map { sample in
+                let threshold = sample.metadata?[HKMetadataKeyHeartRateEventThreshold] as? HKQuantity
+                return HeartAlert(kind: kind, time: sample.startDate,
+                                  threshold: threshold.flatMap { $0.is(compatibleWith: bpm) ? $0.doubleValue(for: bpm) : nil })
+            }
+        }
+        return alerts.sorted { $0.time < $1.time }
     }
 
     private static func feeling(_ classification: HKStateOfMind.ValenceClassification) -> MoodLog.Feeling? {

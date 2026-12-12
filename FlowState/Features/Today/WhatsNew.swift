@@ -16,12 +16,14 @@ enum WhatsNew {
 
     /// Newest first: a build with news adds its entry at the top.
     static let entries: [Entry] = [
+        Entry(build: 62, lines: [
+            "**Heart alerts** on Recovery: when Apple Watch sends a high, low or irregular rhythm notification, a line under the score says so, on that day. Read from Apple Health; no score uses it. FlowState asks once to read them.",
+        ]),
         Entry(build: 60, lines: [
             "**Water** on Food: tap to add a glass, saved to Apple Health. **Mindful** tags a night after 5 minutes of mindfulness the day before. FlowState asks once to read both.",
         ]),
         Entry(build: 59, lines: [
-            "**Eating window** on Food: your first meal to your last, beside the week before.",
-            "**How you felt** on Trends: 30 days of moods as dots. Each tag also shows the day after: Strain and calories eaten.",
+            "**Eating window** on Food, your first meal to your last; **How you felt** on Trends, 30 days of moods as dots; each tag also shows the day after.",
         ]),
         Entry(build: 58, lines: [
             "**Felt** on Today: your latest mood logged in Apple Health, in its own words, and a low mood tags the night. FlowState asks once to read moods.",

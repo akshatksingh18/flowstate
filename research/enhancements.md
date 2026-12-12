@@ -21,16 +21,6 @@ Recommended next: 26 after a cut. A built idea leaves this file:
 
 ## Open ideas
 
-- **B4 Heart alerts** (S, a new read permission): Apple Watch's high, low and irregular rhythm
-  notifications on that day's Recovery, read only; no score uses them. HealthKit has three read-only
-  category types since iOS 12.2 (`highHeartRateEvent`, `lowHeartRateEvent`,
-  `irregularHeartRhythmEvent`), one sample per notification; high and low carry the chosen bpm as
-  `HKMetadataKeyHeartRateEventThreshold`, irregular rhythm no threshold
-  ([Apple](https://developer.apple.com/documentation/healthkit/hkcategorytypeidentifier/highheartrateevent)).
-  Each needs its setting on (Watch app for high and low, Health app for irregular rhythm, 22+, some
-  regions); none in Low Power Mode ([Apple Support](https://support.apple.com/en-us/120276)). Options
-  in [mockups/rhythm.html](../mockups/rhythm.html), waiting for Akshat's pick; suggested A, a line in
-  Recovery's card.
 - **D8 Running form:** power, stride length, ground contact time and vertical oscillation on the run
   page against your last 12 runs; no validation of Apple's figures was found. Waits until real runs
   exist; options in [mockups/next.html](../mockups/next.html).

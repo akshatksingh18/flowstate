@@ -95,6 +95,8 @@ final class DemoDataTests: XCTestCase {
         XCTAssertTrue(days.allSatisfy { $0.mindfulMinutes != nil }, "every demo day was read for mindful sessions")
         XCTAssertTrue(days.contains { ($0.mindfulMinutes ?? 0) > 0 && ($0.mindfulMinutes ?? 0) < AutoTags.mindfulMinimum },
                       "a one-minute Breathe stays under Mindful's line")
+        XCTAssertEqual(todays.heartAlerts?.map(\.kind), [.low], "last night's low heart rate alert shows on today's Recovery")
+        XCTAssertEqual(days.flatMap { $0.heartAlerts ?? [] }.count, 2, "most days have none")
         let workouts = days.flatMap(\.workouts)
         XCTAssertTrue(workouts.contains(where: \.isRun))
         XCTAssertTrue(workouts.contains { !$0.isRun })

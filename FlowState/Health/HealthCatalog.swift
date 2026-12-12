@@ -20,6 +20,11 @@ enum HealthCatalog {
         .dietaryWater,
     ]
 
+    /// Apple Watch's heart notifications: read only, Health lets no app write them.
+    static let heartAlerts: [(HKCategoryTypeIdentifier, HeartAlert.Kind)] = [
+        (.highHeartRateEvent, .high), (.lowHeartRateEvent, .low), (.irregularHeartRhythmEvent, .irregular),
+    ]
+
     static var readTypes: Set<HKObjectType> {
         var types: Set<HKObjectType> = Set(quantityReads.map { HKQuantityType($0) })
         types.insert(HKCategoryType(.sleepAnalysis))
@@ -30,6 +35,7 @@ enum HealthCatalog {
         types.insert(HKCharacteristicType(.biologicalSex))
         types.insert(HKObjectType.stateOfMindType())
         types.insert(HKCategoryType(.mindfulSession))
+        for (identifier, _) in heartAlerts { types.insert(HKCategoryType(identifier)) }
         if #available(iOS 27, *) { types.insert(HKQuantityType(.heartRateVariabilityRMSSD)) }
         return types
     }
@@ -57,6 +63,9 @@ enum HealthCatalog {
         (HKQuantityType(.bodyMass), .immediate),
         (HKObjectType.stateOfMindType(), .immediate),
         (HKCategoryType(.mindfulSession), .immediate),
+        (HKCategoryType(.highHeartRateEvent), .immediate),
+        (HKCategoryType(.lowHeartRateEvent), .immediate),
+        (HKCategoryType(.irregularHeartRhythmEvent), .immediate),
         (HKQuantityType(.heartRate), .hourly),
         (HKQuantityType(.stepCount), .hourly),
         (HKQuantityType(.distanceWalkingRunning), .hourly),

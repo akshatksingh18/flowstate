@@ -31,4 +31,17 @@ extension DemoData {
         default: 0
         }
     }
+
+    /// Synthetic heart alerts from Apple Watch: a low heart rate alert at 03:40 last night (below
+    /// 40 bpm) so today's Recovery shows its line, and a high one at 14:05 (above 120 bpm) three
+    /// days ago; none on the other days. Only alerts already past `now`.
+    static func heartAlerts(_ day: Day, back: Int, now: Date, calendar: Calendar) -> [HeartAlert] {
+        let start = day.start(calendar: calendar)
+        let alerts: [HeartAlert] = switch back {
+        case 0: [HeartAlert(kind: .low, time: start.addingTimeInterval(3 * 3_600 + 40 * 60), threshold: 40)]
+        case 3: [HeartAlert(kind: .high, time: start.addingTimeInterval(14 * 3_600 + 5 * 60), threshold: 120)]
+        default: []
+        }
+        return alerts.filter { $0.time <= now }
+    }
 }

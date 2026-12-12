@@ -32,6 +32,7 @@ struct TodayView: View {
     @State private var reminding = DemoMode.page == "reminder-sheet"
     @State private var lastNight: LastNightTags?
     @State private var felt: FeltLine?
+    @State private var heartAlerts: [HeartAlert]?
     @State private var problemNote: ProblemReport?
     @State private var news: [String] = []
     /// The night whose card stays open after a tap, until Today opens again.
@@ -125,6 +126,7 @@ struct TodayView: View {
             .demoPage("recovery") { RecoveryView(sync: sync, data: data, day: $chosenDay.orToday) }
             .demoPage("strain") { StrainView(sync: sync, data: data, day: $chosenDay.orToday) }
             .demoPage("sleep") { SleepView(sync: sync, data: data, day: $chosenDay.orToday) }
+            .demoPage("heart-alerts") { HeartAlertView(day: day, alerts: heartAlerts ?? []) }
             .refreshable { await sync.sync(reason: "pulled to refresh") }
             .onChange(of: starts) { chosenDay = nil }
             .navigationDestination(for: TagsRoute.self) { _ in TagsView(sync: sync, data: data) }
@@ -161,7 +163,9 @@ struct TodayView: View {
         model = data.today(sync: sync, day: day, now: DemoMode.now)
         lastNight = LastNightTags.make(day: day, logs: data.tagLogs(endingOn: day, days: 1), history: ScoreHistory(sync.history),
                                        own: data.preferences.ownTags ?? [])
-        felt = FeltLine.make(ScoreHistory(sync.history)[day]?.moods)
+        let inputs = ScoreHistory(sync.history)[day]
+        felt = FeltLine.make(inputs?.moods)
+        heartAlerts = inputs?.heartAlerts
         problemNote = findProblemNote()
         news = findNews()
     }
@@ -251,7 +255,7 @@ struct TodayView: View {
         if let lastNight, LastNightTags.isShown(lastNight, today: Day(DemoMode.now), now: DemoMode.now, kept: keptNight == lastNight.day) {
             LastNightCard(data: data, tags: lastNight, isToday: model.isToday, toast: $toast) { keptNight = lastNight.day }
         }
-        scores(model)
+        scores(model, alerts: heartAlerts)
         if let felt { RowsPanel(nil, items: [RowItem("Felt", sub: felt.sub, value: felt.value)]) }
         if let plan = model.plan { TodayPlanPanel(plan: plan).id("plan") }
         if let bedtime = model.bedtime { BedtimeCard(bedtime: bedtime) { data.report($0) } }

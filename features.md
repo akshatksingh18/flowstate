@@ -114,6 +114,10 @@ screen.
   Water panel adds 250 or 500 ml (8 or 16 fl oz with miles) with Undo, written to Health as water
   under Food's write switch, and counts other apps' water; no target ([design.md](design.md#food),
   [scores.md](scores.md)).
+- **Heart alerts** (B4 option A, a new read permission): Apple Watch's high, low and irregular rhythm
+  notifications from Health, as a line in Recovery's card on Today and under the score on its page,
+  on the day they came (asleep, the morning that night ended); a tap explains them and opens Health.
+  No score uses them, and no alert is never read as all clear ([design.md](design.md#today)).
 - **Problem reports:** crashes and freezes Apple reports to FlowState on the phone, listed in Settings,
   with a note on Today after a crash; nothing leaves the phone unless shared ([design.md](design.md#settings)).
 - **What's new** (B, [mockups/whats-new.html](mockups/whats-new.html)): after an update to a build with

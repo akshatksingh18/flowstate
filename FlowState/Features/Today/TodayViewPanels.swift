@@ -15,11 +15,12 @@ extension TodayView {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    func scores(_ model: TodayModel) -> some View {
+    func scores(_ model: TodayModel, alerts: [HeartAlert]?) -> some View {
         // The scores explain themselves while one is still learning; after that, How this works does.
         ScoreCharts(scores: model.scores, weeks: model.weeks,
                     footer: model.isToday && model.scores.contains { !$0.isReady }
-                        ? "How ready your body is, how hard it has worked and how well you slept. Tap one to see why." : nil)
+                        ? "How ready your body is, how hard it has worked and how well you slept. Tap one to see why." : nil,
+                    day: model.day, alerts: alerts)
     }
 
     func learning(_ model: TodayModel) -> some View {

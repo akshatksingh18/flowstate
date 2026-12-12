@@ -32,6 +32,7 @@ extension HowItWorks {
             Part(title: "High, Medium, Low", text: "Above \(high) is High and below \(low) is Low. Between them is Medium, a usual night. Today's shaded band is different: where your own scores sat over the last 60 days."),
             Part(title: "HRV", text: "Heart-rate variability is the small change in time from one heartbeat to the next. It tends to drop when you are tired or unwell."),
             Part(title: "Vitals", text: "Each of last night's vitals against your range: the middle of your last \(Vitals.nights) nights, wide enough to hold about 19 nights in 20, from \(Vitals.minimumNights) nights. Today mentions it when \(Vitals.todayCount) or more are outside. Outside means unusual for you, never ill. Blood oxygen is read to ±4%, so it shows but never counts."),
+            Part(title: "Heart alerts", text: "When Apple Watch sends a high, low or irregular rhythm notification, a line under the score says so, on the day it came. It is read from Apple Health and never counts."),
         ])
     }
 

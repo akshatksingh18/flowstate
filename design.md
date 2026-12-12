@@ -53,7 +53,9 @@ done, the week and the Watch's values.
   needs 2 days and a band the usual range's 14 ([Charts](#charts)). An empty score shows —; a
   learning one its days so far ("3/14 nights"); the footer explains them only while one is learning.
   Strain's caption names what it is made of ("Run 8.0 of it") or, with no workout, "from 60 min of
-  heart rate".
+  heart rate". On a day Apple Watch sent a heart alert, Recovery's card ends with a line ("Apple Watch
+  sent a high heart rate alert at 14:05", the bpm setting under it) opening a sheet: the day's alerts,
+  what they are and Open Health; nothing on a day without one.
 - **Today's plan** (until 17:00, once Recovery is scored): the suggestion in the band's mark ("A hard
   session fits", "Keep it easy or moderate", "Rest counts today"), Recovery's number and the week's
   days above your usual Strain; marked as a suggestion.
@@ -200,7 +202,8 @@ minutes before (a local notification). Strain's headline
 sets the day against your usual day ("so far" today). Recovery's Last
 night's vitals lists each vital with your range, a small band with the value as a dot (yellow
 outside), wrist temperature as a change from your middle, and "N of M outside". The night's tags sit
-under Recovery's score ("Last night: Alcohol · 2, Late meal"); Your tags, 90 days, near the end, has a
+under Recovery's score ("Last night: Alcohol · 2, Late meal"), then the day's heart alerts ("Apple
+Watch: low heart rate alert 03:40", What this is opens the same sheet); Your tags, 90 days, near the end, has a
 row a tag naming only what is clearly different, each opening Tags.
 
 ## Food

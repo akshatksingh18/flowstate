@@ -74,7 +74,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Samples as plain values, Apple's merged samples | `Health/HealthSamples.swift` |
 | What an owned value writes to Health, tombstones | `Health/HealthWritable.swift` |
 | How and when writes reach Health | `Health/HealthWriteBack.swift` |
-| Sleep nights, RMSSD, waking heart-rate minutes, the daily digest, logged moods | `Scores/SleepNights.swift`, `HeartRateVariability.swift`, `HeartRateMinutes.swift`, `DailyInputs.swift`, `MoodLog.swift` |
+| Sleep nights, RMSSD, waking heart-rate minutes, the daily digest, logged moods | `Scores/SleepNights.swift`, `HeartRateVariability.swift`, `HeartRateMinutes.swift`, `DailyInputs.swift`, `MoodLog.swift`, `HeartAlert.swift` (Watch alerts, their day) |
 | Baselines, the score history, age/sex/height | `Scores/Baseline.swift`, `Statistics.swift`, `ScoreHistory.swift`, `ScoreOutcome.swift`, `Profile.swift` |
 | Recovery, Strain, Sleep; sleep regularity, vitals, tonight's bedtime, the night's heart rate | `Scores/` (`Recovery`, `Strain`, `SleepScore`, `SleepRegularity`, `Vitals`, `BedtimePlan`, `NightHeart`) |
 | Calories burned (Energy v2), learned calories | `Scores/Energy.swift`, `LearnedMaintenance.swift`, `Lifts/LiftEnergy.swift`, `Workouts/Treadmill.swift`, `App/ScreenDataEnergy.swift` (digestion: `Food/Nutrients`) |
@@ -95,6 +95,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | A stretch of days' totals, and which look whole; a day's eating window and the week's average | `Food/FoodDays.swift`, `EatingWindow.swift` |
 | Water: a drink, its buttons and day; saving it; the panel and its words | `Food/Water.swift`, `WaterLog.swift`, `App/ScreenDataWater.swift`, `Features/Food/WaterPanel.swift` |
 | Night tags: a night's record, the automatic rules, effects with their likely range; what the rules read and Undo | `Tags/` (`NightTags`, `TagLog`, `AutoTags`, `TagEffect`, `TagCompanions`), `App/ScreenDataTags.swift` |
+| Heart alerts on Today's Recovery card and page, their sheet and words | `Features/Recovery/` (`HeartAlertView`, `HeartAlertWords`) |
 | Tags on screen: Today's Last night card, the Tags page, its words and dots (Recovery's card and line use them) | `Features/Today/` (`LastNightTags`, `LastNightCard`), `Features/Trends/` (`TagsView`, `TagWords`, `TagDots`, `TagCompanionPanel`) |
 | Problem reports: kept files and the tab on screen; MetricKit's hand-over; the list, words and Today's note | `Store/ProblemLog.swift`, `App/ProblemReceiver.swift`, `Features/Settings/` (`ProblemReportsView`, `ProblemWords`), `Features/Today/ProblemNoteCard.swift` |
 | What's new: each build's changes; the build last seen, set at launch (none stored: an update if a sync ran before, else a first install); Today's row and its sheet | `Features/Today/WhatsNew.swift`, `WhatsNewRow.swift` |
