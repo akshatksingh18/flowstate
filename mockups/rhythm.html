@@ -1,0 +1,150 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FlowState, heart alerts as options</title><style>:root{color-scheme:dark;--page:#141210;--muted:#a8a294;--rule:#3a3631;--bg:#2D2521;--card:#1A1915;--ink:#FAF9F5;--ink2:#B7B5A9;--line:rgba(250,249,245,.08);--track:#33322E;--accent:#D97757;--green:#2EE59D;--yellow:#FFC23D;--red:#FF6B6B;
+--sys:-apple-system,"SF Pro Text",system-ui,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font-family:var(--sys);line-height:1.45;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}.num{font-variant-numeric:tabular-nums}button{font:inherit;color:inherit}a{color:var(--ink)}
+.page{max-width:1100px;margin:auto;padding:24px 16px 64px;display:grid;gap:40px}
+.intro{display:grid;gap:10px;max-width:72ch}.intro h1{font-size:1.5rem}.intro p,.intro ul{color:var(--muted);font-size:.9rem}.intro ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.feature{display:grid;gap:16px}.feature h2{font-size:1.3rem}.feature>p{color:var(--muted);font-size:.9rem;max-width:72ch}
+.feature h3{font-size:.95rem}
+.pick{position:absolute;opacity:0;pointer-events:none}
+.switch{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.switch>span{color:var(--muted);font-size:.85rem;margin-right:4px}.switch label{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;border:1px solid var(--rule);cursor:pointer;font-size:.875rem}
+.opt{display:none;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.why{flex:1 1 260px;max-width:52ch;color:var(--muted);font-size:.9rem;display:grid;gap:10px}.why strong{color:var(--ink)}
+.score-note{border:1px solid var(--rule);border-radius:12px;padding:8px 12px;color:var(--ink);font-size:.85rem}
+.phone{width:390px;max-width:100%;border-radius:44px;background:var(--bg);position:relative;overflow:clip}
+.scroll{padding:24px 16px 104px;display:grid;gap:20px}
+.big{font-size:2.1rem;font-weight:700;letter-spacing:-.02em;padding-top:28px}
+.nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-top:20px;font-size:1rem}.back{color:var(--accent);font-size:1.6rem;line-height:1}.navt{font-weight:600}.navr{justify-self:end;color:var(--accent);font-size:.9rem}
+.day{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:rgba(250,249,245,.06);color:var(--ink2)}.day b{color:var(--ink)}
+section{display:grid;gap:8px}.cardhead{display:flex;justify-content:space-between;font-weight:600;padding:0 4px}.trail{color:var(--ink2);font-weight:400;font-size:.8rem}
+.card{background:var(--card);border-radius:16px;padding:16px;display:grid;gap:12px;border:1px solid var(--line)}
+.foot{color:var(--ink2);font-size:.8rem;padding:0 4px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}.row+.row{border-top:1px solid var(--line);padding-top:12px}
+.rn{font-weight:600;display:block}.sub{display:block;color:var(--ink2);font-size:.82rem}.rv{font-weight:600;font-size:1.05rem;text-align:right}.rv small{color:var(--ink2);font-weight:400;font-size:.8rem}
+.chev{color:var(--ink2);margin-left:6px}.link{color:var(--accent);font-size:.85rem;font-weight:400}
+.tabs{position:absolute;left:16px;right:16px;bottom:16px;display:grid;grid-template-columns:repeat(5,1fr);padding:6px;border-radius:999px;background:rgba(26,25,21,.92);border:1px solid var(--line)}
+.tabs span{text-align:center;font-size:.72rem;padding:10px 0;border-radius:999px;color:var(--ink2)}.tabs .on{color:var(--accent);background:rgba(250,249,245,.08)}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{min-height:40px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);font-size:.85rem;background:none}
+.tag.auto{border:1px dashed var(--accent)}.tag small{color:var(--ink2);font-size:.72rem}
+.tag.watch{border:1px solid var(--rule);background:rgba(250,249,245,.06)}
+.band{font-weight:600;font-size:.8rem;padding:2px 10px;border-radius:99px}
+.b-high{color:var(--green);background:rgba(46,229,157,.12)}.b-med{color:var(--yellow);background:rgba(255,194,61,.12)}.b-low{color:var(--red);background:rgba(255,107,107,.12)}
+.score{display:flex;align-items:baseline;gap:10px}.score b{font-size:2rem;font-weight:600}
+.alert{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:12px;font-size:.85rem;color:var(--ink)}
+.alert .ic{color:var(--ink2);font-size:.95rem}
+.vital{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:10px;align-items:center;font-size:.85rem}
+.meter{height:8px;border-radius:4px;background:var(--track);position:relative}.meter i{position:absolute;top:0;bottom:0;border-radius:4px;background:rgba(250,249,245,.18)}.meter b{position:absolute;top:-2px;width:12px;height:12px;border-radius:50%;background:var(--ink);margin-left:-6px}.meter b.out{background:var(--yellow)}
+.btn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--rule);background:rgba(250,249,245,.06);font-size:.9rem}.btn.main{background:var(--accent);border-color:var(--accent);color:#141210;font-weight:600}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--rule);margin:10px auto 0}
+.sheet p{color:var(--ink2);font-size:.88rem}.sheet p b{color:var(--ink);font-weight:600}
+.decide{border-left:3px solid var(--accent);padding:2px 0 2px 12px;color:var(--ink);font-size:.9rem;max-width:72ch}
+.sources{color:var(--muted);font-size:.82rem;max-width:72ch;display:grid;gap:6px}
+.pick:focus-visible+label{outline:2px solid var(--ink);outline-offset:2px}
+.v0,.v1,.v2{display:none}
+body:has(#d0:checked) .v0,body:has(#d1:checked) .v1,body:has(#d2:checked) .v2{display:contents}
+body:has(#d0:checked) label[for="d0"],body:has(#d1:checked) label[for="d1"],body:has(#d2:checked) label[for="d2"],body:has(#oa:checked) label[for="oa"],body:has(#ob:checked) label[for="ob"],body:has(#oc:checked) label[for="oc"]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+body:has(#oa:checked) #opa,body:has(#ob:checked) #opb,body:has(#oc:checked) #opc{display:flex}
+</style></head><body><main class="page">
+
+<header class="intro"><h1>Heart alerts, as options</h1>
+<p>Open idea B4: the high, low and irregular rhythm notifications Apple Watch sends, read from Apple Health and shown on that day's Recovery, so an odd morning or day has its context. Synthetic data on an example profile, in the accepted look; the example day is Wed, Dec 9. Pick one option, or skip the idea.</p>
+<p>Fixed in all options:</p>
+<ul>
+<li><strong>Read only.</strong> No alert changes Recovery or any other score, starts a note, a tag or a notification of FlowState's own, or is compared on Tags.</li>
+<li><strong>Apple's words, nothing added.</strong> Each alert says Apple Watch sent it, when, and for high and low the threshold from your Watch setting. Neutral colour: yellow stays for a vital outside your range.</li>
+<li><strong>Which day:</strong> an alert during the main sleep belongs to the morning that sleep ended (Recovery's day); any other to its calendar day.</li>
+<li><strong>Most days have none</strong>, so the empty state matters most. Switch the example day to see it.</li>
+<li><strong>Permission:</strong> one read request for the three types, asked the first time Recovery's page opens after the update.</li>
+</ul></header>
+
+<div class="switch"><span>Example day</span><input class="pick" type="radio" name="d" id="d0" checked><label for="d0">No alert (most days)</label><input class="pick" type="radio" name="d" id="d1"><label for="d1">High heart rate at 14:05</label><input class="pick" type="radio" name="d" id="d2"><label for="d2">Low and irregular overnight</label></div>
+
+<article class="feature"><h2>Where an alert shows</h2>
+<div class="switch"><input class="pick" type="radio" name="o" id="oa" checked><label for="oa">A: A line in Recovery's card</label><input class="pick" type="radio" name="o" id="ob"><label for="ob">B: A chip on Last night</label><input class="pick" type="radio" name="o" id="oc"><label for="oc">C: A panel on the Recovery page</label></div>
+<div class="stage">
+
+<div class="opt" id="opa"><div class="phone"><div class="scroll">
+<div class="big">Today</div><div class="day"><span>‹</span><b>Today, Wed Dec 9</b><span>›</span></div>
+<section><div class="cardhead"><span>Recovery</span><span class="trail">Strain <span class="v0">7.4</span><span class="v1">11.8</span><span class="v2">3.1</span> so far · Sleep <span class="v0">82</span><span class="v1">88</span><span class="v2">71</span></span></div><div class="card">
+<div class="v0"><div class="score"><b class="num">56</b><span class="band b-med">● Medium</span></div><span class="sub">Your usual 48 to 66 · HRV 49 ms, sleeping heart rate 57 bpm</span></div>
+<div class="v1"><div class="score"><b class="num">68</b><span class="band b-high">▲ High</span></div><span class="sub">Your usual 48 to 66 · HRV 55 ms, sleeping heart rate 55 bpm</span>
+<div class="alert"><span class="ic">♡</span><span>Apple Watch sent a high heart rate alert at 14:05 <span class="sub">above 120 bpm, your setting</span></span><span class="chev">›</span></div></div>
+<div class="v2"><div class="score"><b class="num">34</b><span class="band b-low">▼ Low</span></div><span class="sub">Your usual 48 to 66 · HRV 41 ms, sleeping heart rate 61 bpm</span>
+<div class="alert"><span class="ic">♡</span><span>Apple Watch sent 2 alerts overnight <span class="sub">low heart rate 03:40 · irregular rhythm 04:12</span></span><span class="chev">›</span></div></div>
+</div><p class="foot v0">No line on a day without an alert from Apple Watch.</p><p class="foot v1">From Apple Health, read only; Recovery doesn't use it. A tap opens What this is.</p><p class="foot v2">From Apple Health, read only; Recovery doesn't use them. A tap opens What this is.</p></section>
+<section><div class="cardhead"><span>Today's plan</span><span class="trail">a suggestion</span></div><div class="card"><span class="v0"><span class="rn">● Keep it easy or moderate</span><span class="sub">Recovery 56 · 1 day above your usual Strain this week</span></span><span class="v1"><span class="rn">▲ A hard session fits</span><span class="sub">Recovery 68 · 1 day above your usual Strain this week</span></span><span class="v2"><span class="rn">▼ Rest counts today</span><span class="sub">Recovery 34 · 1 day above your usual Strain this week</span></span></div></section>
+</div><div class="tabs"><span class="on">Today</span><span>Train</span><span>Food</span><span>Body</span><span>Trends</span></div></div>
+<div class="phone"><div class="scroll">
+<div class="nav"><span class="back">‹</span><span class="navt">Recovery</span><span></span></div><div class="day"><span>‹</span><b>Today, Wed Dec 9</b><span>›</span></div>
+<section><div class="card">
+<div class="v0"><div class="score"><b class="num">56</b><span class="band b-med">● Medium</span></div><span class="sub">Last night: Late caffeine</span></div>
+<div class="v1"><div class="score"><b class="num">68</b><span class="band b-high">▲ High</span></div><span class="sub">Last night: no tags</span><span class="sub">Apple Watch: high heart rate alert 14:05 <span class="link">What this is ›</span></span></div>
+<div class="v2"><div class="score"><b class="num">34</b><span class="band b-low">▼ Low</span></div><span class="sub">Last night: Alcohol · 2</span><span class="sub">Apple Watch: low heart rate alert 03:40, irregular rhythm alert 04:12 <span class="link">What this is ›</span></span></div>
+</div></section>
+<section><div class="cardhead"><span>What moved it</span><span class="trail">against your usual</span></div><div class="card">
+<div class="v0"><div class="row"><span class="rn">Sleeping heart rate</span><span class="rv num">−0.2</span></div><div class="row"><span class="rn">HRV</span><span class="rv num">+0.1</span></div></div>
+<div class="v1"><div class="row"><span class="rn">HRV</span><span class="rv num">+0.5</span></div><div class="row"><span class="rn">Time asleep</span><span class="rv num">+0.3</span></div></div>
+<div class="v2"><div class="row"><span class="rn">HRV</span><span class="rv num">−0.9</span></div><div class="row"><span class="rn">Sleeping heart rate</span><span class="rv num">−0.7</span></div></div>
+</div><p class="foot">Alerts are not an input, so they never appear here.</p></section>
+</div><div class="tabs"><span class="on">Today</span><span>Train</span><span>Food</span><span>Body</span><span>Trends</span></div></div>
+<div class="why"><p><strong>One quiet line inside the Recovery card</strong>, under the score, only on a day with an alert; the same words under Recovery's score on its page, beside the night's tags. A tap opens What this is.</p><p>Seen where the day's score is read, morning or evening, for night and day alerts alike. Most days nothing changes on screen. Stepping back a day shows that day's.</p><p class="score-note">Recovery score: unchanged. Read only.</p></div></div>
+
+<div class="opt" id="opb"><div class="phone"><div class="scroll">
+<div class="big">Today</div><div class="day"><span>‹</span><b>Today, Wed Dec 9</b><span>›</span></div>
+<section><div class="cardhead"><span>Last night</span><span class="trail">Tue into Wed</span></div><div class="card">
+<div class="v2"><span class="sub">From Apple Watch</span><div class="tags"><span class="tag watch">♡ Low heart rate <small>03:40</small></span><span class="tag watch">♡ Irregular rhythm <small>04:12</small></span></div></div>
+<span class="sub">From what you logged</span>
+<div class="tags"><span class="v0"><span class="tag auto">Late caffeine <small>15:30 · 95 mg</small></span></span><span class="v1"><span class="tag auto">Mindful <small>12 min</small></span></span><span class="v2"><span class="tag auto">Late meal <small>21:50</small></span></span></div>
+<span class="sub">Anything else?</span>
+<div class="tags"><span class="tag">Alcohol</span><span class="tag">Travel</span><span class="tag">Stress</span><span class="tag">+ Add a tag</span></div>
+</div><p class="foot v0">No Apple Watch row on a night without an alert.</p><p class="foot v1">No Apple Watch row: the 14:05 alert came after noon, when this card has gone. It shows only on Recovery's page.</p><p class="foot v2">Apple Watch's chips are read only: not tags, a tap opens What this is.</p></section>
+<section><div class="cardhead"><span>Recovery</span><span class="trail">Sleep <span class="v0">82</span><span class="v1">88</span><span class="v2">71</span></span></div><div class="card">
+<span class="v0"><span class="score"><b class="num">56</b><span class="band b-med">● Medium</span></span></span><span class="v1"><span class="score"><b class="num">68</b><span class="band b-high">▲ High</span></span></span><span class="v2"><span class="score"><b class="num">34</b><span class="band b-low">▼ Low</span></span></span>
+</div></section>
+</div><div class="tabs"><span class="on">Today</span><span>Train</span><span>Food</span><span>Body</span><span>Trends</span></div></div>
+<div class="why"><p><strong>A solid chip on Last night</strong>, in its own "From Apple Watch" row above your tags; unlike a dashed tag it can't be dropped, and a tap opens What this is.</p><p>Sits beside the night's other context. But Last night shows only until noon and only while nothing was tapped, so a daytime alert, or a night you already tagged, needs a second place (Recovery's page). Nights only, in practice.</p><p class="score-note">Recovery score: unchanged. Read only; never a tag.</p></div></div>
+
+<div class="opt" id="opc"><div class="phone"><div class="scroll">
+<div class="nav"><span class="back">‹</span><span class="navt">Recovery</span><span></span></div><div class="day"><span>‹</span><b>Today, Wed Dec 9</b><span>›</span></div>
+<section><div class="card">
+<span class="v0"><span class="score"><b class="num">56</b><span class="band b-med">● Medium</span></span></span><span class="v1"><span class="score"><b class="num">68</b><span class="band b-high">▲ High</span></span></span><span class="v2"><span class="score"><b class="num">34</b><span class="band b-low">▼ Low</span></span></span>
+</div></section>
+<section><div class="cardhead"><span>Last night's vitals</span><span class="trail"><span class="v0">0</span><span class="v1">0</span><span class="v2">2</span> of 4 outside</span></div><div class="card">
+<div class="vital"><span>Sleeping heart rate <span class="sub">52 to 60 bpm</span></span><span class="meter"><i style="left:25%;right:25%"></i><span class="v0"><b style="left:55%"></b></span><span class="v1"><b style="left:45%"></b></span><span class="v2"><b class="out" style="left:84%"></b></span></span><span class="num"><span class="v0">57</span><span class="v1">55</span><span class="v2">61</span></span></div>
+<div class="vital"><span>HRV <span class="sub">42 to 60 ms</span></span><span class="meter"><i style="left:25%;right:25%"></i><span class="v0"><b style="left:52%"></b></span><span class="v1"><b style="left:65%"></b></span><span class="v2"><b class="out" style="left:22%"></b></span></span><span class="num"><span class="v0">49</span><span class="v1">55</span><span class="v2">41</span></span></div>
+</div></section>
+<section><div class="cardhead"><span>Heart alerts</span><span class="trail">from Apple Watch</span></div><div class="card">
+<div class="v0"><span><span class="rn">None this day</span><span class="sub">Read from Apple Health</span></span></div>
+<div class="v1"><div class="row"><span><span class="rn">High heart rate</span><span class="sub">14:05 · above 120 bpm, your setting</span></span><span class="link">Health ›</span></div></div>
+<div class="v2"><div class="row"><span><span class="rn">Low heart rate</span><span class="sub">03:40 · below 40 bpm, your setting</span></span><span class="link">Health ›</span></div><div class="row"><span><span class="rn">Irregular rhythm</span><span class="sub">04:12</span></span><span class="link">Health ›</span></div></div>
+</div><p class="foot">Read only; Recovery doesn't use them. Health › opens the Health app (Browse › Heart). <span class="link">What this is</span></p></section>
+</div><div class="tabs"><span class="on">Today</span><span>Train</span><span>Food</span><span>Body</span><span>Trends</span></div></div>
+<div class="why"><p><strong>Its own panel on Recovery's page</strong>, after Last night's vitals: each alert with its time and threshold and a link to the Health app; "None this day" otherwise.</p><p>Most detail, nothing on Today. You see an alert only if you open Recovery, and most days the panel says None, one more row to scroll past.</p><p class="score-note">Recovery score: unchanged. Read only.</p></div></div>
+</div>
+</article>
+
+<article class="feature"><h2>What this is (the same sheet in every option)</h2>
+<div class="opt" style="display:flex"><div class="phone sheet"><div class="grab"></div><div class="scroll" style="padding-top:8px">
+<div class="nav" style="padding-top:8px"><span></span><span class="navt">Heart alerts</span><span class="navr">Done</span></div>
+<section><div class="cardhead"><span>Wed, Dec 9</span><span class="trail">from Apple Watch</span></div><div class="card">
+<div class="v0"><span class="sub">None this day.</span></div>
+<div class="v1"><span><span class="rn">High heart rate</span><span class="sub">14:05 · above 120 bpm, your setting</span></span></div>
+<div class="v2"><span><span class="rn">Low heart rate</span><span class="sub">03:40 · below 40 bpm, your setting</span></span><div class="row"><span><span class="rn">Irregular rhythm</span><span class="sub">04:12</span></span></div></div>
+</div></section>
+<section><div class="card">
+<p><b>What this is.</b> Apple Watch sends these notifications when you've turned them on. FlowState reads them from Apple Health and shows them on the day they came. It doesn't check your heart itself, and no score uses them.</p>
+<p><b>What each one means</b> is explained in the Health app, under Browse › Heart, with Apple's guidance.</p>
+<p><b>No alert</b> doesn't mean the Watch checked all day: it checks only while these notifications are on, irregular rhythm only now and then, and none in Low Power Mode.</p>
+</div></section>
+<button class="btn main">Open Health</button>
+</div></div>
+<div class="why"><p><strong>Facts only.</strong> What arrived, when, the threshold you set; where Apple explains it. No advice, no reassurance, no reading of what it means.</p><p>Open Health uses the same link as Settings' Health access row; if iOS doesn't open it, the sheet says where to find it. Health opens on its own start page, since Apple publishes no link to the Heart section.</p></div></div>
+</article>
+
+<section class="sources"><h3>What Apple Health gives</h3>
+<p>Three read-only category types since iOS 12.2: <code>highHeartRateEvent</code>, <code>lowHeartRateEvent</code>, <code>irregularHeartRhythmEvent</code>. Apple creates a sample whenever the Watch sends that notification; apps can read but never write them. Each sample's value is <code>notApplicable</code>; high and low carry <code>HKMetadataKeyHeartRateEventThreshold</code>, the bpm the person chose, and irregular rhythm carries no threshold (<a href="https://developer.apple.com/documentation/healthkit/hkcategorytypeidentifier/highheartrateevent">Apple: highHeartRateEvent</a>, <a href="https://developer.apple.com/documentation/healthkit/hkcategorytypeidentifier/irregularheartrhythmevent">irregularHeartRhythmEvent</a>, <a href="https://developer.apple.com/documentation/healthkit/hkmetadatakeyheartrateeventthreshold">the threshold key</a>). The simulator's Health app can add test samples (Browse › Heart › Add Data).</p>
+<p>All three need a setting: high and low are chosen as a bpm in the Watch app (My Watch › Heart); irregular rhythm is set up in the Health app (Browse › Heart), is not for people under 22 or with an AFib diagnosis, and is available in some regions only. The Watch checks only occasionally, and Low Power Mode stops all three (<a href="https://support.apple.com/en-us/120276">Apple Support</a>).</p></section>
+<p class="decide"><strong>Suggested: A.</strong> One line where the day's score is read, for night and daytime alerts alike, nothing at all on most days, and the sheet one tap away. B misses daytime alerts and tagged nights; C hides them behind a page and puts "None" on screen most days.</p>
+
+</main></body></html>
