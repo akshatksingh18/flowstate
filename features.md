@@ -92,7 +92,7 @@ screen.
   run or lift session as an image ([design.md](design.md#sleep-and-recovery-pages)).
 - **Reviews and running:** a month in review from Trends, easy and hard running over 4 weeks, protein by meal
   ([design.md](design.md#workouts), [scores.md](scores.md)).
-- **Planning:** Today's plan from Recovery, a year in review, this week's load on Workouts, the Food ring
+- **Planning:** Today's plan from Recovery with a Strain to aim for, a year in review, this week's load on Workouts, the Food ring
   and Strain caption reworded ([design.md](design.md#today), [scores.md](scores.md)).
 - **Caffeine:** caffeine on foods, written to Apple Health, and the day's last caffeine against bedtime on
   Today's evening card ([design.md](design.md#food), [scores.md](scores.md)).
@@ -150,6 +150,8 @@ screen.
   +15 s and Skip; an alert marks its end. It asks how many more reps the set had in it (0 to 4+),
   optional: 1–3 left does about as well as failure
   ([2026](https://doi.org/10.3390/muscles5030061), [2024](https://doi.org/10.1007/s40279-024-02069-2)).
+- **Sets left:** one button logs the planned sets left at the shown load and reps, for sets done as
+  planned but not logged one by one (Bevel's autofill).
 - **Drop sets:** Log and drop opens a set about 20% lighter with no rest; it counts in the week's sets,
   never in a comparison or record.
 - **Supersets:** two paired exercises alternate with no rest between, then the longer rest; volume and

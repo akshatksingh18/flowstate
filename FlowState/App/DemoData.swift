@@ -98,6 +98,8 @@ enum DemoMode {
     /// anything that loaded late has drawn.
     @MainActor static func scrollToMarker(_ proxy: ScrollViewProxy) async {
         guard case .marker(let name) = scroll else { return }
+        DemoReady.shared.begin()
+        defer { DemoReady.shared.end() }
         for _ in 0..<3 {
             try? await Task.sleep(for: .seconds(1))
             if Task.isCancelled { return }
@@ -110,6 +112,8 @@ enum DemoMode {
 
     /// Scrolls to the marker, and again once anything that loaded late has drawn.
     @MainActor static func scrollToEnd(_ proxy: ScrollViewProxy) async {
+        DemoReady.shared.begin()
+        defer { DemoReady.shared.end() }
         proxy.scrollTo(end, anchor: .bottom)
         try? await Task.sleep(for: .seconds(1))
         proxy.scrollTo(end, anchor: .bottom)

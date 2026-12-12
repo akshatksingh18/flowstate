@@ -74,6 +74,28 @@ final class DemoDataTests: XCTestCase {
         XCTAssertFalse(explanation.contains("normal range"), explanation)
     }
 
+    /// CI's screenshot script waits for the file: written once nothing has run for the quiet time,
+    /// never while a push or scroll is running, and never outside demo mode.
+    func testReadyWaitsForPushesAndScrollsToSettle() async throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("demo-ready-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: file) }
+        await DemoReady().watch(isOn: false, file: file, quiet: 0)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+
+        let ready = DemoReady()
+        ready.begin()
+        let watching = Task { await ready.watch(isOn: true, file: file, quiet: 0.3) }
+        try await Task.sleep(for: .milliseconds(800))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+        XCTAssertEqual(ready.running, 1)
+        ready.end()
+        await watching.value
+        XCTAssertTrue(FileManager.default.fileExists(atPath: file.path))
+        XCTAssertEqual(ready.running, 0)
+        ready.end()
+        XCTAssertEqual(ready.running, 0)
+    }
+
     func testSeedScoresEveryDayAndStopsAtNow() throws {
         let container = try DemoData.makeContainer(today: today, now: now, calendar: calendar)
         let days = try SummaryStore(context: container.mainContext).recent(limit: ScoreHistory.span)

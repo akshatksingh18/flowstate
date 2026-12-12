@@ -32,6 +32,8 @@ private struct DemoPush<Page: View>: ViewModifier {
                 // while the stack is still settling can be lost, so it is made again until the page
                 // shows. Each push gets 3 seconds: taking one back on a slow simulator loses it too.
                 if hasAppeared { return }
+                DemoReady.shared.begin()
+                defer { DemoReady.shared.end() }
                 for _ in 0..<3 {
                     isPushed = false
                     try? await Task.sleep(for: .seconds(1))
@@ -56,6 +58,8 @@ private struct DemoScroll: ViewModifier {
         content
             .scrollPosition($position)
             .task {
+                DemoReady.shared.begin()
+                defer { DemoReady.shared.end() }
                 // Again once anything that loaded late has drawn.
                 for _ in 0..<2 {
                     try? await Task.sleep(for: .seconds(1))
@@ -66,5 +70,47 @@ private struct DemoScroll: ViewModifier {
                     }
                 }
             }
+    }
+}
+
+/// When a demo launch has settled, for CI's screenshot script: no demo push or scroll running, and
+/// none for 2 seconds, so a sheet or page opened at launch has drawn too. It then writes
+/// `tmp/demo-ready` in the app's container; the script waits for that file instead of a fixed time,
+/// and falls back to the fixed time if it never comes.
+@MainActor
+final class DemoReady {
+    static let shared = DemoReady()
+
+    private(set) var running = 0
+    private var lastChange = Date.now
+    private var written = false
+
+    static var file: URL { FileManager.default.temporaryDirectory.appendingPathComponent("demo-ready") }
+
+    func begin() {
+        running += 1
+        lastChange = .now
+    }
+
+    func end() {
+        running = max(0, running - 1)
+        lastChange = .now
+    }
+
+    /// Writes `file` once nothing has run for `quiet` seconds; outside demo mode, nothing.
+    func watch(isOn: Bool = DemoMode.isOn, file: URL = DemoReady.file, quiet: TimeInterval = 2) async {
+        guard isOn, !written else { return }
+        if running == 0 { lastChange = .now }
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(250))
+            guard running == 0, Date.now.timeIntervalSince(lastChange) >= quiet else { continue }
+            do {
+                try Data().write(to: file)
+                written = true
+            } catch {
+                print("Demo: could not mark the launch ready: \(error.localizedDescription)")
+            }
+            return
+        }
     }
 }

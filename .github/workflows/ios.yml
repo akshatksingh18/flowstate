@@ -39,219 +39,51 @@ jobs:
           go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
           "$(go env GOPATH)/bin/actionlint" -shellcheck=""
 
-  build:
-    name: Build, test and package
-    needs: lint
-    # Xcode 27 ships on its own image; macos-26 stops at Xcode 26.6.
+  # Five macOS jobs at once (GitHub Free runs up to five): the unit tests, the device app and IPA,
+  # and the screenshots in three parts. Each builds what it needs, so none waits on another.
+  tests:
+    name: Unit tests
     runs-on: xcode-27
-    # Tests about 12 minutes, screenshots up to 60, the device build about 18.
-    timeout-minutes: 110
+    # About 9 minutes: the simulator build and the tests.
+    timeout-minutes: 30
     steps:
       - name: Check out source
         uses: actions/checkout@v6.0.2
         with:
           persist-credentials: false
 
-      - name: Select Xcode
-        run: |
-          sudo xcode-select --switch "$XCODE_PATH"
-          xcodebuild -version
-
-      - name: Install pinned XcodeGen and generate the project
-        run: |
-          set -euo pipefail
-          archive="$RUNNER_TEMP/xcodegen.zip"
-          install_root="$RUNNER_TEMP/xcodegen"
-          curl --fail --location --retry 3 \
-            "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip" \
-            --output "$archive"
-          mkdir -p "$install_root"
-          unzip -q "$archive" -d "$install_root"
-          xcodegen_bin="$(find "$install_root" -type f -name xcodegen -perm -111 -print -quit)"
-          test -n "$xcodegen_bin"
-          "$xcodegen_bin" --version
-          "$xcodegen_bin" generate --spec project.yml
-          xcodebuild -list -project "$PROJECT_PATH"
+      - uses: ./.github/actions/prepare
 
       - name: Run unit tests on the simulator
         run: |
           set -euo pipefail
-          device_id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next(x["udid"] for devices in d["devices"].values() for x in devices if "iPhone" in x["name"]))')
           xcodebuild test -project "$PROJECT_PATH" -scheme "$SCHEME" \
-            -destination "platform=iOS Simulator,id=$device_id" \
+            -destination "platform=iOS Simulator,id=$DEVICE_ID" \
             -derivedDataPath "$RUNNER_TEMP/DerivedData-simulator" \
             -resultBundlePath "$RUNNER_TEMP/Tests.xcresult" \
             CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO
-          echo "DEVICE_ID=$device_id" >> "$GITHUB_ENV"
 
-      # The Debug simulator build from the tests, launched with synthetic data (DemoData.swift),
-      # one launch per tab. No HealthKit and no personal data.
-      - name: Screenshot every tab with demo data
-        timeout-minutes: 60
-        run: |
-          set -euo pipefail
-          app="$RUNNER_TEMP/DerivedData-simulator/Build/Products/Debug-iphonesimulator/FlowState.app"
-          bundle_id=$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")
-          out="$GITHUB_WORKSPACE/screenshots"
-          mkdir -p "$out"
-          xcrun simctl bootstatus "$DEVICE_ID" -b
-          xcrun simctl status_bar "$DEVICE_ID" override --time 20:41 --batteryState charged --batteryLevel 100             --cellularBars 4 --wifiBars 3
-          xcrun simctl install "$DEVICE_ID" "$app"
-          # A UTC offset that makes it evening, so the demo's today has its food and workout.
-          offset=$(( (20 - 10#$(date -u +%H) + 35) % 24 - 11 ))
-          if [ "$offset" -gt 0 ]; then zone="Etc/GMT-$offset"; elif [ "$offset" -lt 0 ]; then zone="Etc/GMT+$((-offset))"; else zone=UTC; fi
-          # A simulator call that hangs is stopped after its limit, so one stuck launch can't take the whole job.
-          limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
-          launch() { SIMCTL_CHILD_TZ="$zone" limit 60 xcrun simctl launch "$DEVICE_ID" "$bundle_id" -FlowStateDemo YES "$@"; }
-          shot() {
-            local name=$1
-            shift
-            limit 30 xcrun simctl terminate "$DEVICE_ID" "$bundle_id" || true
-            if ! launch "$@"; then
-              echo "::warning::Launching $name stalled; trying once more"
-              limit 30 xcrun simctl terminate "$DEVICE_ID" "$bundle_id" || true
-              launch "$@"
-            fi
-            # A pushed page gets time for a retried push.
-            case "$*" in *FlowStatePage*) sleep 14 ;; *) sleep 8 ;; esac
-            # Xcode 27's simulator can stop answering captures on a page (the weigh-in sheet so far): one
-            # retry, then the shot is skipped with a warning so the device build and IPA check still run.
-            if ! limit 60 xcrun simctl io "$DEVICE_ID" screenshot "$out/$name.png"; then
-              echo "::warning::Capturing $name stalled; trying once more"
-              sleep 5
-              if ! limit 60 xcrun simctl io "$DEVICE_ID" screenshot "$out/$name.png"; then
-                echo "::warning::No screenshot of $name: the simulator never answered the capture"
-                limit 60 xcrun simctl spawn "$DEVICE_ID" log show --last 2m --style compact \
-                  --predicate 'process == "FlowState" AND messageType >= 16' | tail -20 || true
-                # A fresh boot, so one stuck capture doesn't stall every shot after it.
-                limit 60 xcrun simctl shutdown "$DEVICE_ID" || true
-                limit 180 xcrun simctl boot "$DEVICE_ID" || true
-                limit 180 xcrun simctl bootstatus "$DEVICE_ID" -b || true
-                xcrun simctl status_bar "$DEVICE_ID" override --time 20:41 --batteryState charged \
-                  --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
-              fi
-            fi
-          }
-          for tab in today train food body trends; do shot "$tab" -FlowStateTab "$tab"; done
-          # The app's own errors and faults from these launches (demo data only), to explain a blank shot.
-          xcrun simctl spawn "$DEVICE_ID" log show --last 3m --style compact \
-            --predicate 'process == "FlowState" AND messageType >= 16' | tail -40 || true
-          for tab in today train food body trends; do shot "$tab-end" -FlowStateTab "$tab" -FlowStateScroll end; done
-          for tab in today food body; do shot "$tab-middle" -FlowStateTab "$tab" -FlowStateScroll 640; done
-          shot train-lifts -FlowStateTab train -FlowStateTrain lifts
-          shot lifts-end -FlowStateTab train -FlowStateTrain lifts -FlowStateScroll end
-          shot lifts-muscles -FlowStateTab train -FlowStateTrain lifts -FlowStatePage muscles
-          shot lifts-strength -FlowStateTab train -FlowStateTrain lifts -FlowStatePage muscles -FlowStateScroll 640
-          shot today-morning -FlowStateTab today -FlowStateHour 8
-          shot today-plan -FlowStateTab today -FlowStateHour 8 -FlowStateScroll plan
-          for page in past month week; do shot "today-$page" -FlowStateTab today -FlowStatePage "$page"; done
-          shot today-early -FlowStateTab today -FlowStateHour 7
-          shot today-evening -FlowStateTab today -FlowStateHour 18 -FlowStateScroll 320
-          shot today-logged -FlowStateTab today -FlowStateHour 7 -FlowStatePage usual.breakfast
-          shot siri-card -FlowStateTab today -FlowStateHour 7 -FlowStatePage siri-card
-          shot food-fill -FlowStateTab today -FlowStateHour 7 -FlowStatePage meal-fill
-          shot body-weigh -FlowStateTab today -FlowStatePage weight
-          shot food-empty-day -FlowStateTab food -FlowStateHour 7
-          shot food-copy-day -FlowStateTab food -FlowStateHour 7 -FlowStatePage copy-day
-          for page in backup backup-password; do shot "$page" -FlowStateTab today -FlowStatePage "$page"; done
-          shot settings-backup -FlowStateTab today -FlowStatePage settings -FlowStateScroll 900
-          shot today-reminder-stopped -FlowStateTab today -FlowStatePage reminder-stopped
-          shot food-session -FlowStateTab food -FlowStatePage session
-          shot settings -FlowStateTab today -FlowStatePage settings
-          for page in reminder reminder-sheet; do shot "today-$page" -FlowStateTab today -FlowStatePage "$page"; done
-          shot food-burned -FlowStateTab food -FlowStateScroll burned
-          shot food-protein -FlowStateTab food -FlowStateScroll protein
-          shot food-water -FlowStateTab food -FlowStateScroll water
-          for page in treadmill treadmill-done lift-summary lift-share; do shot "$page" -FlowStateTab train -FlowStateTrain lifts -FlowStatePage "$page"; done
-          for page in cut cut-how; do shot "body-$page" -FlowStateTab body -FlowStatePage "$page"; done
-          for page in recovery strain sleep; do
-            shot "$page" -FlowStateTab today -FlowStatePage "$page"
-            shot "$page-end" -FlowStateTab today -FlowStatePage "$page" -FlowStateScroll end
-          done
-          shot heart-alerts -FlowStateTab today -FlowStatePage heart-alerts
-          shot run -FlowStateTab train -FlowStatePage run
-          shot train-easy -FlowStateTab train -FlowStateScroll 700
-          shot train-load -FlowStateTab train -FlowStateScroll load
-          shot run-share -FlowStateTab train -FlowStatePage run-share
-          shot sleep-heart -FlowStateTab today -FlowStatePage sleep -FlowStateScroll 900
-          shot sleep-owed -FlowStateTab today -FlowStatePage sleep -FlowStateScroll 1400
-          shot month-review -FlowStateTab trends -FlowStatePage month-review
-          shot year-review -FlowStateTab trends -FlowStatePage year-review
-          shot tags -FlowStateTab trends -FlowStatePage tags
-          shot tags-end -FlowStateTab trends -FlowStatePage tags -FlowStateScroll end
-          shot today-tagged -FlowStateTab today -FlowStateHour 8 -FlowStateScroll 320
-          shot tags-middle -FlowStateTab trends -FlowStatePage tags -FlowStateScroll 560
-          shot problems -FlowStateTab today -FlowStatePage problems
-          shot today-problem -FlowStateTab today -FlowStateHour 8 -FlowStatePage problem-note
-          for page in whats-new whats-new-sheet; do shot "today-$page" -FlowStateTab today -FlowStateHour 8 -FlowStatePage "$page"; done
-          shot fitness -FlowStateTab train -FlowStatePage fitness
-          shot today-week-end -FlowStateTab today -FlowStatePage week -FlowStateScroll end
-          shot run-end -FlowStateTab train -FlowStatePage run -FlowStateScroll end
-          shot split -FlowStateTab train -FlowStateTrain lifts -FlowStatePage split
-          shot weigh-ins -FlowStateTab body -FlowStatePage weigh-ins
-          for tab in train food body; do shot "$tab-how" -FlowStateTab "$tab" -FlowStatePage how; done
-          shot add-breakfast -FlowStateTab food -FlowStatePage add-breakfast
-          for page in add-two add-sentence add-question add-usda recipe portion; do shot "$page" -FlowStateTab food -FlowStatePage "$page"; done
-          shot siri-food -FlowStateTab today -FlowStateHour 7 -FlowStatePage siri-food
-          shot session -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session
-          shot session-typing -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session-typing
-          shot session-swap -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session-swap
-          shot food-check-in-how -FlowStateTab food -FlowStatePage check-in-how
-          shot body-waist-how -FlowStateTab body -FlowStatePage waist-how
-          shot today-way-back -FlowStateTab today -FlowStateHour 8 -FlowStatePage way-back
-          shot today-way-back-evening -FlowStateTab today -FlowStateHour 19 -FlowStatePage way-back
-          shot lock -FlowStateTab today -FlowStatePage lock
-          shot spreadsheet -FlowStateTab today -FlowStatePage spreadsheet
-          shot settings-privacy -FlowStateTab today -FlowStatePage settings -FlowStateScroll 640
-          for tab in today train food body trends; do shot "$tab-empty" -FlowStateTab "$tab" -FlowStateEmpty YES; done
-          shot lifts-empty -FlowStateTab train -FlowStateTrain lifts -FlowStateEmpty YES
-          shot body-empty-end -FlowStateTab body -FlowStateEmpty YES -FlowStateScroll end
-          other=(-FlowStateUnits mi-kJ)
-          shot settings-units -FlowStateTab today -FlowStatePage settings -FlowStateScroll 320 "${other[@]}"
-          for tab in today food; do shot "$tab-middle-units" -FlowStateTab "$tab" -FlowStateScroll 640 "${other[@]}"; done
-          shot food-units -FlowStateTab food "${other[@]}"
-          shot food-burned-units -FlowStateTab food -FlowStateScroll burned "${other[@]}"
-          shot food-water-units -FlowStateTab food -FlowStateScroll water "${other[@]}"
-          shot treadmill-units -FlowStateTab train -FlowStateTrain lifts -FlowStatePage treadmill "${other[@]}"
-          shot today-end-units -FlowStateTab today -FlowStateScroll end "${other[@]}"
-          shot train-end-units -FlowStateTab train -FlowStateScroll end "${other[@]}"
-          shot run-end-units -FlowStateTab train -FlowStatePage run -FlowStateScroll end "${other[@]}"
-          # Larger text: the phone's setting at its second accessibility size.
-          xcrun simctl ui "$DEVICE_ID" content_size accessibility-large
-          for tab in today train food body trends; do
-            shot "$tab-large" -FlowStateTab "$tab"
-            shot "$tab-large-end" -FlowStateTab "$tab" -FlowStateScroll end
-          done
-          shot lifts-large -FlowStateTab train -FlowStateTrain lifts
-          shot session-large -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session
-          for page in treadmill treadmill-done lift-summary lift-share; do shot "$page-large" -FlowStateTab train -FlowStateTrain lifts -FlowStatePage "$page"; done
-          shot food-burned-large -FlowStateTab food -FlowStateScroll burned
-          for page in recovery sleep settings; do shot "$page-large" -FlowStateTab today -FlowStatePage "$page"; done
-          for page in reminder reminder-sheet; do shot "today-$page-large" -FlowStateTab today -FlowStatePage "$page"; done
-          shot today-early-large -FlowStateTab today -FlowStateHour 7 -FlowStateScroll 320
-          shot food-empty-day-large -FlowStateTab food -FlowStateHour 7 -FlowStateScroll 320
-          for page in backup backup-password siri-card; do shot "$page-large" -FlowStateTab today -FlowStateHour 7 -FlowStatePage "$page"; done
-          shot body-cut-large -FlowStateTab body -FlowStatePage cut
-          shot today-way-back-large -FlowStateTab today -FlowStateHour 8 -FlowStatePage way-back
-          shot today-whats-new-large -FlowStateTab today -FlowStateHour 8 -FlowStatePage whats-new
-          for page in lock spreadsheet; do shot "$page-large" -FlowStateTab today -FlowStatePage "$page"; done
-          shot lifts-strength-large -FlowStateTab train -FlowStateTrain lifts -FlowStatePage muscles -FlowStateScroll 640
-          shot run-large-end -FlowStateTab train -FlowStatePage run -FlowStateScroll end
-          shot fitness-large -FlowStateTab train -FlowStatePage fitness
-          shot today-week-large -FlowStateTab today -FlowStatePage week
-          shot add-large -FlowStateTab food -FlowStatePage add-breakfast
-          for page in add-sentence add-question recipe portion; do shot "$page-large" -FlowStateTab food -FlowStatePage "$page"; done
-          shot siri-food-large -FlowStateTab today -FlowStateHour 7 -FlowStatePage siri-food
-          xcrun simctl ui "$DEVICE_ID" content_size large
-          ls -l "$out"
-
-      - name: Upload the screenshots
+      - name: Upload test results on failure
+        if: ${{ failure() }}
         uses: actions/upload-artifact@v6.0.0
         with:
-          name: flowstate-screenshots-${{ github.run_number }}
-          path: screenshots/
-          if-no-files-found: error
-          retention-days: 14
+          name: test-results-${{ github.run_number }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/Tests.xcresult
+          if-no-files-found: ignore
+          retention-days: 7
+
+  build:
+    name: Build and package the IPA
+    runs-on: xcode-27
+    # The Release build takes about 16 minutes.
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6.0.2
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/prepare
 
       - name: Build the device app
         run: |
@@ -302,20 +134,68 @@ jobs:
           retention-days: 14
           compression-level: 0
 
-      - name: Upload test results on failure
-        if: ${{ failure() }}
+  # The Debug simulator build in demo mode (synthetic data, DemoData.swift), every shot listed once
+  # in scripts/screenshots.sh and split between the parts. No HealthKit and no personal data.
+  screenshots:
+    name: Screenshots ${{ matrix.shard }} of 3
+    runs-on: xcode-27
+    # About 6 minutes to build, then about 55 shots.
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6.0.2
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/prepare
+
+      - name: Build the simulator app
+        run: |
+          set -euo pipefail
+          xcodebuild build -project "$PROJECT_PATH" -scheme "$SCHEME" -configuration Debug \
+            -destination "platform=iOS Simulator,id=$DEVICE_ID" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData-simulator" \
+            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO
+
+      - name: Screenshot this part with demo data
+        timeout-minutes: 35
+        env:
+          APP: ${{ runner.temp }}/DerivedData-simulator/Build/Products/Debug-iphonesimulator/FlowState.app
+          OUT: ${{ github.workspace }}/screenshots
+          SHARD: ${{ matrix.shard }}
+          SHARDS: 3
+        run: bash scripts/screenshots.sh
+
+      - name: Upload this part
         uses: actions/upload-artifact@v6.0.0
         with:
-          name: test-results-${{ github.run_number }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/Tests.xcresult
-          if-no-files-found: ignore
-          retention-days: 7
+          name: flowstate-screenshots-${{ github.run_number }}-part-${{ matrix.shard }}
+          path: screenshots/
+          if-no-files-found: error
+          retention-days: 1
+
+  screenshots-merge:
+    name: Merge the screenshots
+    needs: screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Merge the parts into one download
+        uses: actions/upload-artifact/merge@v6.0.0
+        with:
+          name: flowstate-screenshots-${{ github.run_number }}
+          pattern: flowstate-screenshots-${{ github.run_number }}-part-*
+          delete-merged: true
+          retention-days: 14
 
   # The widget signing probe (todo.md): a separate app with a WidgetKit extension, packaged as
   # its own IPA. Runs on probe/ branches and on demand only; FlowState's IPA never carries it.
   widget-check:
     name: Widget check probe
-    needs: lint
     if: ${{ startsWith(github.ref, 'refs/heads/probe/') || github.event_name == 'workflow_dispatch' }}
     runs-on: xcode-27
     timeout-minutes: 45
@@ -327,32 +207,13 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Select Xcode
-        run: |
-          sudo xcode-select --switch "$XCODE_PATH"
-          xcodebuild -version
-
-      - name: Install pinned XcodeGen and generate the project
-        run: |
-          set -euo pipefail
-          archive="$RUNNER_TEMP/xcodegen.zip"
-          install_root="$RUNNER_TEMP/xcodegen"
-          curl --fail --location --retry 3 \
-            "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip" \
-            --output "$archive"
-          mkdir -p "$install_root"
-          unzip -q "$archive" -d "$install_root"
-          xcodegen_bin="$(find "$install_root" -type f -name xcodegen -perm -111 -print -quit)"
-          test -n "$xcodegen_bin"
-          "$xcodegen_bin" generate --spec project.yml
-          xcodebuild -list -project "$PROJECT_PATH"
+      - uses: ./.github/actions/prepare
 
       - name: Run the probe's unit tests on the simulator
         run: |
           set -euo pipefail
-          device_id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next(x["udid"] for devices in d["devices"].values() for x in devices if "iPhone" in x["name"]))')
           xcodebuild test -project "$PROJECT_PATH" -scheme "$PROBE_SCHEME" \
-            -destination "platform=iOS Simulator,id=$device_id" \
+            -destination "platform=iOS Simulator,id=$DEVICE_ID" \
             -derivedDataPath "$RUNNER_TEMP/DerivedData-simulator" \
             CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO
 

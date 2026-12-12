@@ -201,6 +201,8 @@ extension LiftSessionView {
         let id = exercise.id
         let warmUp = isWarmingUp(exercise)
         let drop = dropping == id
+        let leftTitle = warmUp || drop || Superset.partner(of: exercise, in: workout.exercises) != nil ? nil
+            : LiftPlan.setsLeftTitle(planned(exercise, last: last) - exercise.working.count)
         return NextSetBlock(
             title: warmUp ? "Warm-up" : drop ? "Drop set" : "Set \(exercise.working.count + 1)", isWarmUp: warmUp, isDrop: drop,
             last: before(exercise, last: last), unit: exercise.unit,
@@ -210,7 +212,8 @@ extension LiftSessionView {
             toggleWarmUp: { toggleWarmUp(id) },
             step: { isLoad, up in change(exercise, entered(exercise, suggestion: suggestion), isLoad: isLoad, up: up) },
             log: { log(exercise, last: last, suggestion: suggestion) },
-            logDrop: warmUp ? nil : { log(exercise, last: last, suggestion: suggestion, thenDrop: true) }
+            logDrop: warmUp ? nil : { log(exercise, last: last, suggestion: suggestion, thenDrop: true) },
+            logSetsLeft: leftTitle.map { title in (title: title, action: { logSetsLeft(exercise, last: last, suggestion: suggestion) }) }
         )
         .listRowBackground(Theme.surface.overlay(Theme.accent.opacity(0.14)))
         .id(Self.nextSetID)

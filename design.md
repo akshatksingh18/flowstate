@@ -58,7 +58,8 @@ done, the week and the Watch's values.
   what they are and Open Health; nothing on a day without one.
 - **Today's plan** (until 17:00, once Recovery is scored): the suggestion in the band's mark ("A hard
   session fits", "Keep it easy or moderate", "Rest counts today"), Recovery's number and the week's
-  days above your usual Strain; marked as a suggestion.
+  days above your usual Strain; then **Strain to aim for** ("6.0–9.0 · 7.0 so far, in it"); marked as
+  a suggestion.
 - **Food** is one panel: what is left of the goal; one bar of eaten against the goal (yellow when over,
   "Eaten 1,450 of 2,300 kcal"), then burned in words ("Burned 1,620 so far · about 2,650 by midnight");
   the week's bank.
@@ -116,6 +117,8 @@ Every one-tap save shows a short toast with Undo (`UndoToast`) and a vibration.
   pot; its name opens the portions, the recipe and Cook it again.
 - **Next set:** a lift session's next set is a large block: load and reps, −1 and +1, one Log button and
   Log and drop; the page scrolls to it after each set. A superset's pair is marked and alternates.
+  With 2 or more planned sets left (not a warm-up, drop set or superset), **Log the 3 sets left as
+  shown** logs them all at the shown load and reps, with no rest.
 - **Icon's long press:** Log usual meal, Log weight, Start (or Continue) the next session, Scan food. iOS keeps
   the items from the last time the app was open, so none names a day.
 - **Siri, Shortcuts, Action button:** log the usual meal or a spoken one (a card asks first, then offers Undo; an unknown food opens the

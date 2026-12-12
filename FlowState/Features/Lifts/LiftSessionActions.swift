@@ -63,6 +63,31 @@ extension LiftSessionView {
         startRest(seconds, next: next?.name ?? exercise.name)
     }
 
+    /// Logs every planned set left at the values shown, with no rest after: done as planned and
+    /// logged at once.
+    func logSetsLeft(_ exercise: LiftExercise, last: LiftExercise?, suggestion: (load: Double, reps: Int)?) {
+        let values = entered(exercise, suggestion: suggestion)
+        guard let load = values.load, let reps = values.reps, reps > 0 else {
+            refuse(exercise, "Type the weight and reps of the sets first.")
+            return
+        }
+        let count = planned(exercise, last: last) - exercise.working.count
+        guard count > 0 else { return }
+        problem = nil
+        let logged = data.changeLift(workout, "Logging the sets") {
+            _ = try LiftPlan.logSetsLeft(&$0, exerciseID: exercise.id, count: count, reps: reps, load: load, at: .now)
+        }
+        guard logged else {
+            Haptics.refused()
+            return
+        }
+        Haptics.saved()
+        loadText[exercise.id] = nil
+        repsText[exercise.id] = nil
+        focus = nil
+        endRest()
+    }
+
     private func refuse(_ exercise: LiftExercise, _ text: String) {
         problem = Problem(exerciseID: exercise.id, text: text)
         Haptics.refused()

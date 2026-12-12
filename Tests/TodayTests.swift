@@ -376,6 +376,19 @@ final class TodayTests: XCTestCase {
         XCTAssertEqual(TodayPlan.hardDays(unknown, today: today, weekday: 2, calendar: calendar), [])
     }
 
+    func testPlanAimsForAStrainFromYourUsualRange() {
+        let usual = UsualRange(low: 6, high: 12)
+        XCTAssertEqual(TodayPlan.aim(.green, usual: usual, soFar: nil, locale: us), "Strain to aim for: 9.0–12.0")
+        XCTAssertEqual(TodayPlan.aim(.green, usual: usual, soFar: 4.2, locale: us), "Strain to aim for: 9.0–12.0 · 4.2 so far")
+        XCTAssertEqual(TodayPlan.aim(.yellow, usual: usual, soFar: 7, locale: us), "Strain to aim for: 6.0–9.0 · 7.0 so far, in it")
+        XCTAssertEqual(TodayPlan.aim(.yellow, usual: usual, soFar: 9.7, locale: us), "Strain to aim for: 6.0–9.0 · 9.7 so far, past it")
+        XCTAssertEqual(TodayPlan.aim(.red, usual: usual, soFar: 3.1, locale: us), "Strain to aim for: under 6.0 · 3.1 so far")
+        XCTAssertNil(TodayPlan.aim(.red, usual: UsualRange(low: 0, high: 8), soFar: 3, locale: us), "no aim under 0")
+        XCTAssertNil(TodayPlan.aim(.green, usual: nil, soFar: 3, locale: us), "not before Strain has a usual range")
+        XCTAssertEqual(TodayPlan.make(recovery: recovery(.yellow), hardDays: [], usual: usual, strain: 7, calendar: calendar, locale: us).aim,
+                       "Strain to aim for: 6.0–9.0 · 7.0 so far, in it")
+    }
+
     func testTheEveningSaysWhenCaffeineEndedAgainstBedtime() {
         let last = TestCalendar.date(2026, 11, 28, 15, 50)
         let bed = TestCalendar.date(2026, 11, 28, 22, 45)

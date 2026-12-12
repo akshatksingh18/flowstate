@@ -1,0 +1,34 @@
+name: Prepare the Xcode project
+description: Selects the pinned Xcode, installs the pinned XcodeGen and generates the project.
+runs:
+  using: composite
+  steps:
+    - name: Select Xcode
+      shell: bash
+      run: |
+        sudo xcode-select --switch "$XCODE_PATH"
+        xcodebuild -version
+
+    - name: Install pinned XcodeGen and generate the project
+      shell: bash
+      run: |
+        set -euo pipefail
+        archive="$RUNNER_TEMP/xcodegen.zip"
+        install_root="$RUNNER_TEMP/xcodegen"
+        curl --fail --location --retry 3 \
+          "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip" \
+          --output "$archive"
+        mkdir -p "$install_root"
+        unzip -q "$archive" -d "$install_root"
+        xcodegen_bin="$(find "$install_root" -type f -name xcodegen -perm -111 -print -quit)"
+        test -n "$xcodegen_bin"
+        "$xcodegen_bin" --version
+        "$xcodegen_bin" generate --spec project.yml
+        xcodebuild -list -project "$PROJECT_PATH"
+
+    - name: Pick an iPhone simulator
+      shell: bash
+      run: |
+        set -euo pipefail
+        device_id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next(x["udid"] for devices in d["devices"].values() for x in devices if "iPhone" in x["name"]))')
+        echo "DEVICE_ID=$device_id" >> "$GITHUB_ENV"

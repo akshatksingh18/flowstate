@@ -253,6 +253,9 @@ usual range. Word it as a suggestion: HRV-guided plans gave a small VO2max gain 
 (pooled ES 0.40, [Granero-Gallegos 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7663087/)),
 with small performance effects and fewer non-responders
 ([Flatt and Moya-Ramón 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8507742/)).
+Strain to aim for (Athlytic's target exertion) comes from your own usual Strain (60 days): its
+top half on green, bottom half on yellow, under its low end on red (none when that is 0), with
+today's so far against it. It moves nothing and has no evidence beyond the plan's.
 
 **Caffeine and the night** (`TodayModel.caffeineWords`): the time of the day's last food with
 caffeine, how long before tonight's bedtime, and the day's mg; no limit is set. In a small lab study

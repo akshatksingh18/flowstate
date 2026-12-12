@@ -40,6 +40,7 @@ struct RootView: View {
         .fullScreenCover(isPresented: $liveOpen) {
             LiveSessionView(sync: sync, data: data, live: live) { liveOpen = false }
         }
+        .task { await DemoReady.shared.watch() }
         .task(id: data.revision) { findLive() }
         .task(id: data.revision) { await LogReminders.schedule(data) }
         .onChange(of: LaunchRequest.shared.asked, initial: true) { openAsked() }

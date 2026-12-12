@@ -24,6 +24,27 @@ final class LiftPlanTests: XCTestCase {
                      sets: sets.map { LiftSet(reps: $0.1, load: $0.0, completedAt: now) }, splitExerciseID: source)
     }
 
+    // MARK: Sets left
+
+    func testTheSetsLeftAreLoggedAsShownAtOnce() throws {
+        XCTAssertNil(LiftPlan.setsLeftTitle(1), "Log set does one")
+        XCTAssertNil(LiftPlan.setsLeftTitle(0))
+        XCTAssertEqual(LiftPlan.setsLeftTitle(3), "Log the 3 sets left as shown")
+        var workout = LiftWorkout(startedAt: now, exercises: [exercise([(60, 8)])])
+        let id = try XCTUnwrap(workout.exercises.first?.id)
+        let logged = try LiftPlan.logSetsLeft(&workout, exerciseID: id, count: 2, reps: 8, load: 62.5, at: now)
+        XCTAssertEqual(logged.count, 2)
+        let sets = try XCTUnwrap(workout.exercises.first?.working)
+        XCTAssertEqual(sets.map(\.load), [60, 62.5, 62.5])
+        XCTAssertEqual(sets.map(\.reps), [8, 8, 8])
+        XCTAssertTrue(try LiftPlan.logSetsLeft(&workout, exerciseID: id, count: 0, reps: 8, load: 60, at: now).isEmpty)
+        XCTAssertThrowsError(try LiftPlan.logSetsLeft(&workout, exerciseID: id, count: 2, reps: 0, load: 60, at: now),
+                             "zero reps is refused like any set")
+        workout.endedAt = now.addingTimeInterval(3_600)
+        XCTAssertThrowsError(try LiftPlan.logSetsLeft(&workout, exerciseID: id, count: 1, reps: 8, load: 60, at: now),
+                             "a finished session takes no sets")
+    }
+
     // MARK: Rotation
 
     func testOrderIsByPositionThenCreation() {

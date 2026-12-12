@@ -119,7 +119,7 @@ struct TodayModel: Equatable {
         }
         let plan = isToday && hour < TodaySentence.eveningHour ? recovery.value.map {
             TodayPlan.make(recovery: $0, hardDays: TodayPlan.hardDays(strainWeek, today: day, weekday: weekday, calendar: calendar),
-                           calendar: calendar, locale: locale)
+                           usual: strainWeek.usual, strain: facts.strain, calendar: calendar, locale: locale)
         } : nil
 
         return TodayModel(

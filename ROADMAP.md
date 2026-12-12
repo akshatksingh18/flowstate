@@ -48,12 +48,32 @@ by meal (MacroFactor's hourly picks), sets per muscle (WHOOP, Hevy), Today's pla
   which owns formulas; the add sheet's look moves to design.md.
 - [ ] **The add sheet's footer** from four sentences to three.
 
+## Iteration 4: a target and a shortcut (feature iteration, build 65)
+
+Research: Bevel's 2026 releases (Intelligence, Biological Age, health records, autofill of a
+session's remaining sets, a plate calculator), MacroFactor's (AI food logging, Workouts with Live
+Activity, reps-first progression), Athlytic's (workout suggestions with a projected exertion, an
+hourly steps chart, a weekly energy widget). Most are AI (ruled out), widgets (waiting on the
+Widget Check) or already built, so the batch is two items, not 5–8.
+
+- [ ] **Strain to aim for** on Today's plan, Athlytic's target exertion from your own usual Strain:
+  the top half on green, the bottom half on yellow, under it on red, with today's so far.
+- [ ] **Log the sets left as shown** in a lift session, Bevel's autofill: the planned sets left at the
+  shown load and reps, for sets done but not logged one by one.
+- [ ] **Faster CI** (asked by Akshat): unit tests, the IPA and three screenshot parts run in
+  parallel, and each shot waits for the app's ready signal instead of a fixed 8–14 seconds. Watch
+  the **Unit tests** check before moving on. A compile cache comes next, kept only if a measured
+  run is faster.
+
 ## Next iterations
 
-- Iteration 4 (feature): research first; candidates are a Recovery chart with weekday names
-  that read past a single letter, and the backlog in research/enhancements.md.
+- Iteration 5 (feature): an hourly steps chart (Athlytic) and reps-first progression
+  (MacroFactor) to check against Train; widgets stay behind the Widget Check.
+- Iteration 6: consolidation and polish only.
 
 ## Rejected
 
+- Bevel's Biological Age and health records vault, MacroFactor's AI food logging: no validated
+  formula for the first, and the rules allow no LLM calls.
 - A plate calculator: the lift session already names the plates for each set.
 - An AI coach or chat: the project rules allow no LLM calls or network beyond the barcode lookup.

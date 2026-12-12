@@ -16,6 +16,9 @@ enum WhatsNew {
 
     /// Newest first: a build with news adds its entry at the top.
     static let entries: [Entry] = [
+        Entry(build: 65, lines: [
+            "**Strain to aim for** on Today's plan, from your own usual Strain and Recovery's colour, with today's so far. In a lift session, **Log the sets left** logs the planned sets as shown at once.",
+        ]),
         Entry(build: 64, lines: [
             "**Favorites:** swipe right on a food to star it, and it waits at the top of the add-food sheet. Typing only a number there, like “450 kcal”, offers a quick add.",
         ]),
@@ -35,10 +38,7 @@ enum WhatsNew {
             "**Felt** on Today: your latest mood logged in Apple Health, in its own words, and a low mood tags the night. FlowState asks once to read moods.",
         ]),
         Entry(build: 57, lines: [
-            "**What came with a tag** on the Tags page, and the tag on its own once there are enough nights. **After a crash**, Today says so once; reports stay on the phone, in Settings.",
-        ]),
-        Entry(build: 54, lines: [
-            "**Earlier updates** brought night tags (the **Last night** card and the **Tags** page), one-tap logging, Siri meals, automatic backups, Face ID, USDA foods, calories burned minute by minute, caffeine and more.",
+            "**Earlier updates** brought night tags (the **Last night** card and the **Tags** page, with what came with a tag), crash notes, one-tap logging, Siri meals, automatic backups, Face ID, USDA foods, calories burned minute by minute, caffeine and more.",
         ]),
     ]
 

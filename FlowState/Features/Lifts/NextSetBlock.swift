@@ -24,6 +24,8 @@ struct NextSetBlock<Field: Hashable>: View {
     let log: () -> Void
     /// Logs the set and opens a drop set after it; nil for a warm-up.
     let logDrop: (() -> Void)?
+    /// Logs every planned set left as shown, under its title; nil with fewer than 2 left.
+    var logSetsLeft: (title: String, action: () -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -69,6 +71,16 @@ struct NextSetBlock<Field: Hashable>: View {
                     .foregroundStyle(Theme.accent)
                     .accessibilityHint("Logs it, then opens a lighter set with no rest")
                 }
+            }
+            if let logSetsLeft {
+                Button(action: logSetsLeft.action) {
+                    Text(logSetsLeft.title).font(Theme.font(14, weight: .semibold))
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                .foregroundStyle(Theme.accent)
+                .accessibilityHint("Logs each set left at the weight and reps shown, with no rest")
             }
         }
         .padding(.vertical, 8)

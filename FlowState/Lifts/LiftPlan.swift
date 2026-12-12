@@ -176,6 +176,19 @@ enum LiftPlan {
         return (exercise.working.last ?? last?.working.first).map { ($0.load, $0.reps) }
     }
 
+    /// The button that logs the planned sets left at once, "Log the 3 sets left as shown"; nil with
+    /// fewer than 2 left, where Log set does the same.
+    static func setsLeftTitle(_ left: Int) -> String? {
+        left >= 2 ? "Log the \(left) sets left as shown" : nil
+    }
+
+    /// Logs `count` straight sets at one load and reps, for sets done as planned but not logged one
+    /// by one; none is a warm-up or a drop set.
+    static func logSetsLeft(_ workout: inout LiftWorkout, exerciseID: UUID, count: Int, reps: Int, load: Double,
+                            at date: Date) throws -> [LiftSet] {
+        try (0..<max(0, count)).map { _ in try workout.addSet(to: exerciseID, reps: reps, load: load, at: date) }
+    }
+
     /// The same set of last time: warm-ups against warm-ups, the rest against the rest.
     static func lastTime(_ set: LiftSet, of exercise: LiftExercise, last: LiftExercise?) -> LiftSet? {
         let mine = set.isWarmUp ? exercise.warmUps : exercise.working

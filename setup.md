@@ -13,11 +13,18 @@ gets no HealthKit.
 
 - No local Mac. Windows for editing; GitHub Actions for everything else:
   `.github/workflows/ios.yml` runs on every push except docs- or mockup-only ones, on pull requests and on
-  demand. It lints the workflow, then on GitHub's `xcode-27` image with Xcode 27.2 (iOS SDK 27.2)
-  and XcodeGen 2.46.0 (both pinned in the workflow; `.github/actionlint.yaml` names the image's label,
-  which actionlint 1.7.12 doesn't know) generates the project; the app still targets iOS 26. It runs the unit tests on a simulator, screenshots
-  every tab (top and end), Settings, Lifts, the score pages, a run, the split, weigh-ins and pages in miles and kJ (`-FlowStateUnits mi-kJ`) from that simulator build in demo mode (`flowstate-screenshots-<run>`, kept 14 days;
-  synthetic data only, see `App/DemoData.swift`), builds the device app, ad-hoc signs it with `Support/FlowState.entitlements`, checks the bundle and IPA
+  demand. It lints the workflow and, at the same time, runs five jobs on GitHub's `xcode-27` image with
+  Xcode 27.2 (iOS SDK 27.2) and XcodeGen 2.46.0 (both pinned in the workflow;
+  `.github/actions/prepare/` selects them and generates the project; `.github/actionlint.yaml` names
+  the image's label, which actionlint 1.7.12 doesn't know); the app still targets iOS 26.
+  **Unit tests** (about 9 minutes) is the check to watch for bugs. **Screenshots 1–3 of 3** each
+  build the Debug simulator app and take every third shot of `scripts/screenshots.sh`: every tab
+  (top and end), Settings, Lifts, the score pages, a run, the split, weigh-ins and pages in miles and
+  kJ (`-FlowStateUnits mi-kJ`) in demo mode (synthetic data only, see `App/DemoData.swift`). Each
+  launch waits for the app's ready file (`DemoReady` in `Features/Root/DemoPage.swift`: no demo push
+  or scroll for 2 seconds), or 8 seconds (14 for a pushed page) if it never comes; a part's log ends
+  with its shot count, time and fallbacks. A last Linux job merges the parts into
+  `flowstate-screenshots-<run>` (kept 14 days). **Build and package the IPA** builds the device app, ad-hoc signs it with `Support/FlowState.entitlements`, checks the bundle and IPA
   with `scripts/check-app.py` and uploads `flowstate-ipa-<run>` (IPA, `SHA256SUMS`,
   `build-info.txt`; kept 14 days). On `probe/` branches and on demand, its `widget-check` job
   tests and builds the separate Widget Check app (scheme `WidgetCheck`), ad-hoc signs its widget
