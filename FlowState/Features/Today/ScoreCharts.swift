@@ -1,21 +1,38 @@
 import SwiftUI
 
-/// Today's scores: Recovery's last 7 days over your usual band, then Strain and Sleep with smaller
-/// lines. Each opens its page.
+/// Today's scores: Recovery's last 7 days over your usual band, with a line for the day's heart
+/// alerts from Apple Watch, then Strain and Sleep with smaller lines. Each opens its page.
 struct ScoreCharts: View {
     let scores: [ScoreSummary]
     let weeks: [ScoreWeek]
     let footer: String?
+    var day: Day = Day(.now)
+    /// The day's alerts from Apple Watch; nil or empty shows no line.
+    var alerts: [HeartAlert]? = nil
+
+    @State private var explaining = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let recovery = scores.first(where: { $0.kind == .recovery }) {
-                NavigationLink(value: ScoreSummary.Kind.recovery) {
-                    Panel { RecoveryWeek(score: recovery, week: week(.recovery)) }
-                        .contentShape(Rectangle())
+                Panel {
+                    NavigationLink(value: ScoreSummary.Kind.recovery) {
+                        RecoveryWeek(score: recovery, week: week(.recovery))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Opens Recovery")
+                    if let line = HeartAlertWords.line(alerts, day: day) {
+                        Rectangle().fill(Theme.line).frame(height: 1).padding(.vertical, 12)
+                        HeartAlertLine(title: line.title, sub: line.sub) { explaining = true }
+                    }
                 }
-                .buttonStyle(.plain)
-                .accessibilityHint("Opens Recovery")
+                .sheet(isPresented: $explaining) {
+                    NavigationStack {
+                        HeartAlertView(day: day, alerts: alerts ?? []) { explaining = false }
+                    }
+                    .presentationDetents([.medium, .large])
+                }
             }
             Panel(footer: footer, flush: true) {
                 let others = scores.filter { $0.kind != .recovery }

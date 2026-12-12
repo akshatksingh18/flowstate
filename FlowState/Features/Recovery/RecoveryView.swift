@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Recovery: the score with the night's tags, what moved it, HRV and Recovery over 30 days, and your tags.
+/// Recovery: the score with the night's tags and Apple Watch's heart alerts, what moved it, HRV and Recovery over 30 days, and your tags.
 struct RecoveryView: View {
     let sync: HealthSync
     let data: ScreenData
@@ -12,6 +12,9 @@ struct RecoveryView: View {
     /// "Last night: Alcohol · 2, Late meal"; nil without tags.
     @State private var tagLine: String?
     @State private var effects: [TagEffect] = []
+    /// The day's heart alerts from Apple Watch; read only, never an input.
+    @State private var alerts: [HeartAlert]?
+    @State private var explaining = false
 
     var body: some View {
         ScrollView {
@@ -25,9 +28,16 @@ struct RecoveryView: View {
         .tabPage()
         .navigationTitle("Recovery")
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $explaining) {
+            NavigationStack {
+                HeartAlertView(day: day, alerts: alerts ?? []) { explaining = false }
+            }
+            .presentationDetents([.medium, .large])
+        }
         .task(id: DayLoad(day: day, revision: sync.revision, writes: data.revision)) {
             model = RecoveryModel.make(history: sync.history, day: day, isToday: day == Day(.now))
             let logs = data.tagLogs(endingOn: day, days: 1)
+            alerts = ScoreHistory(sync.history)[day]?.heartAlerts
             tagLine = TagWords.night(logs.onNight(day, history: ScoreHistory(sync.history)).effective, drinks: logs.tags[day]?.drinks,
                                      isToday: day == Day(.now))
             effects = await TagsView.effects(data: data, history: sync.history, through: day)
@@ -43,6 +53,10 @@ struct RecoveryView: View {
         if let tagLine {
             Text(tagLine).font(Theme.font(14)).foregroundStyle(Theme.text2)
                 .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, -10)
+        }
+        if let alertLine = HeartAlertWords.pageLine(alerts, day: day) {
+            HeartAlertLine(title: alertLine, sub: "What this is") { explaining = true }
                 .padding(.top, -10)
         }
 

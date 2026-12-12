@@ -88,6 +88,8 @@ struct RawDay: Equatable {
     var moods: [MoodLog] = []
     /// Mindful sessions overlapping the calendar day, from any app.
     var mindful: [DateInterval] = []
+    /// Apple Watch's high, low and irregular rhythm notifications over the read window.
+    var heartAlerts: [HeartAlert] = []
 }
 
 /// The day's score inputs, computed from Apple Health and stored with `version` so a change here
@@ -135,6 +137,10 @@ struct DailyInputs: Equatable, Codable {
     /// ms, Apple's own RMSSD readings during the main sleep (iOS 27), averaged as SDNN is. Shown
     /// beside ours on Diagnostics only; no score or baseline reads it. Nil on iOS 26.
     var appleOvernightRMSSD: Double? = nil
+    /// Apple Watch's heart notifications that belong to this day (`HeartAlert.belonging`), oldest
+    /// first; shown beside Recovery, never an input. Empty when read and none, nil on days stored
+    /// before they were read.
+    var heartAlerts: [HeartAlert]? = nil
 
     var hasData: Bool {
         sleep != nil || heartRateSampleCount > 0 || steps != nil || activeEnergy != nil || !workouts.isEmpty
@@ -198,6 +204,10 @@ extension DailyInputs {
         workouts = raw.workouts.filter { dayInterval.contains($0.start) }.sorted { $0.start < $1.start }
         moods = raw.moods.filter { dayInterval.contains($0.time) }.sorted { $0.time < $1.time }
         mindfulMinutes = Self.minutes(raw.mindful, in: dayInterval)
+        let laterMain: [SleepNight] = nights.main.filter { $0.key > raw.day }.map(\.value)
+        let laterNaps: [SleepNight] = nights.naps.filter { $0.key > raw.day }.flatMap(\.value)
+        let laterSleeps = (laterMain + laterNaps).map(\.window)
+        heartAlerts = HeartAlert.belonging(raw.heartAlerts, night: night, day: dayInterval, laterSleeps: laterSleeps)
     }
 
     /// Minutes covered by `sessions` inside `day`: two apps logging one sit count it once.

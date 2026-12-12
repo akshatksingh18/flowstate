@@ -48,6 +48,9 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
 - [ ] Tonight's bedtime reminder arrives.
 - [ ] After a Watch night: overnight heart rate against Health's heart-rate chart, and breathing
   disturbances against Health's Sleep.
+- [ ] Heart alerts (build 62): Today's note asks to read Apple's high, low and irregular rhythm
+  alerts; after a real alert, Recovery shows its line on the right morning and the sheet's Open
+  Health works.
 
 ### 3.3 Food
 

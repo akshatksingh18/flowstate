@@ -21,7 +21,6 @@ Recommended next: 26 after a cut. A built idea leaves this file:
 
 ## Open ideas
 
-- B4 Apple's high, low and irregular rhythm alerts on that day's Recovery, read only.
 - **D8 Running form:** power, stride length, ground contact time and vertical oscillation on the run
   page against your last 12 runs; no validation of Apple's figures was found. Waits until real runs
   exist; options in [mockups/next.html](../mockups/next.html).
