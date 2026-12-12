@@ -21,6 +21,8 @@ data. No backend, account, telemetry or LLM calls.
 - `todo.md` — read before planning work: ordered phases, their gates and open decisions.
 - `setup.md` — read before building, signing or installing: identity, toolchain, CI, sideload,
   WHOOP fallback.
+- `ROADMAP.md` — the improvement loop's log: the batch in progress, the next iterations and ideas
+  rejected; read before planning a batch.
 - `research/enhancements.md` — read before proposing or planning a new feature: the ideas not built
   yet, ranked with evidence, signing limits and what not to build. Not accepted scope; an idea
   leaves when it is built or ruled out.

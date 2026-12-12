@@ -210,8 +210,9 @@ struct FoodModel: Equatable {
         banked < 0 ? "\(units.energyText(-banked)) over" : "\(units.signedEnergy(banked)) saved"
     }
 
-    /// `allowance` is today's goal with the week's bank, so the line links the ring's "left of
-    /// goal" to the bank's bigger or smaller number.
+    /// `allowance` is today's goal with the week's bank. The bank never moves the goal the ring
+    /// counts down from, so the line offers the bigger number as room, or the smaller as a limit,
+    /// rather than as a new goal.
     static func summary(_ totals: NutrientTotals, goal: Double?, allowance: Double? = nil, units: Units = Units()) -> String {
         let eaten = units.energyText(totals.total.energy ?? 0)
         let name = units.energyName
@@ -219,7 +220,8 @@ struct FoodModel: Equatable {
             ?? "You've eaten \(eaten) \(name). Tap Goal at the top to set a daily goal."
         if let goal, let allowance, abs(allowance - goal) >= 0.5 {
             let day = "\(units.energyText(allowance)) \(name)"
-            text += allowance > goal ? " This week's savings raise today to \(day)." : " Going over earlier this week lowers today to \(day)."
+            text += allowance > goal ? " This week's savings leave room for up to \(day) today."
+                : " To stay on track for the week, keep today to \(day)."
         }
         if let missing = totals.missing[.energy] {
             text += missing == 1 ? " 1 item has no calories, so this is a little low." : " \(missing) items have no calories, so this is a little low."

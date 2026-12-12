@@ -16,6 +16,9 @@ enum WhatsNew {
 
     /// Newest first: a build with news adds its entry at the top.
     static let entries: [Entry] = [
+        Entry(build: 63, lines: [
+            "**Quick add** on the add-food sheet: calories, and protein, carbs and fat if you know them, without making a food first. Today now sets your goal against what you'll burn by midnight.",
+        ]),
         Entry(build: 62, lines: [
             "**Heart alerts** on Recovery: when Apple Watch sends a high, low or irregular rhythm notification, a line under the score says so, on that day. Read from Apple Health; no score uses it. FlowState asks once to read them.",
         ]),
@@ -29,8 +32,7 @@ enum WhatsNew {
             "**Felt** on Today: your latest mood logged in Apple Health, in its own words, and a low mood tags the night. FlowState asks once to read moods.",
         ]),
         Entry(build: 57, lines: [
-            "**What came with a tag** on the Tags page, and the tag on its own once there are enough nights.",
-            "**After a crash**, Today says so once. Reports stay on the phone, in Settings.",
+            "**What came with a tag** on the Tags page, and the tag on its own once there are enough nights. **After a crash**, Today says so once; reports stay on the phone, in Settings.",
         ]),
         Entry(build: 54, lines: [
             "**Last night** card in the morning: tap Alcohol, Travel, Stress or your own tags, or say **“Tag last night”** to Siri. The **Tags** page on Trends compares each tag's nights with the others.",

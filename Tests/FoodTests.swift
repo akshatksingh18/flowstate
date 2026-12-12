@@ -82,6 +82,42 @@ final class FoodTests: XCTestCase {
     }
 
     @MainActor
+    func testQuickAddLogsCaloriesWithoutAFood() throws {
+        let container = try Persistence.makeContainer(inMemory: true)
+        let log = FoodLog(context: container.mainContext, calendar: TestCalendar.utc)
+        let now = TestCalendar.date(2026, 11, 28, 13)
+        let lunch = try log.quickAdd(Nutrients(energy: 650, protein: 30), slot: .lunch, on: day, now: now)
+        XCTAssertNil(lunch.foodID)
+        XCTAssertEqual(lunch.name, "Quick add")
+        XCTAssertEqual(lunch.amount, 1)
+        XCTAssertEqual(lunch.unit, .portion)
+        XCTAssertEqual(lunch.eatenAt, now)
+        XCTAssertTrue(lunch.needsHealthWrite)
+        XCTAssertNil(lunch.nutrients.carbs, "a blank macro stays unknown")
+        XCTAssertEqual(try log.quickAdd(Nutrients(energy: 300), name: "  Burrito bowl ", slot: .dinner, on: day, now: now).name, "Burrito bowl")
+        XCTAssertEqual(try log.totals(on: day).total.energy, 950)
+        XCTAssertTrue(try log.foods().isEmpty, "no food is made")
+        XCTAssertThrowsError(try log.quickAdd(Nutrients(protein: 20), slot: .lunch, on: day)) { XCTAssertEqual($0 as? FoodLog.Failure, .invalidAmount) }
+        XCTAssertThrowsError(try log.quickAdd(Nutrients(energy: 0), slot: .lunch, on: day))
+    }
+
+    func testQuickAddFormNeedsCaloriesAndReadsTheRest() {
+        let us = Locale(identifier: "en_US")
+        XCTAssertEqual(QuickAddForm.fields.map(\.0), [.energy, .protein, .carbs, .fat])
+        XCTAssertEqual(QuickAddForm.problems([:], locale: us), ["Type the calories."])
+        XCTAssertEqual(QuickAddForm.problems([.energy: "0"], locale: us), ["Type the calories."])
+        XCTAssertEqual(QuickAddForm.problems([.energy: "500", .fat: "lots"], locale: us), ["Fat isn't a number."])
+        XCTAssertNil(QuickAddForm.nutrients([.protein: "30"], locale: us))
+        XCTAssertEqual(QuickAddForm.nutrients([.energy: "650", .protein: "30", .carbs: ""], locale: us),
+                       Nutrients(energy: 650, protein: 30))
+        // Typed in kJ, stored as kcal.
+        XCTAssertEqual(QuickAddForm.nutrients([.energy: "4184"], units: Units(energy: .kJ), locale: us)?.energy ?? 0, 1_000, accuracy: 0.001)
+        XCTAssertNil(QuickAddForm.macroNote([.energy: "650"], locale: us))
+        XCTAssertEqual(QuickAddForm.macroNote([.protein: "30", .carbs: "60", .fat: "20"], locale: us),
+                       "Protein, carbs and fat make about 540 kcal.")
+    }
+
+    @MainActor
     func testCopiedMealIsNewEntriesWithTheLoggedNutrients() throws {
         let container = try Persistence.makeContainer(inMemory: true)
         let log = FoodLog(context: container.mainContext, calendar: TestCalendar.utc)

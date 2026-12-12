@@ -118,6 +118,9 @@ screen.
   notifications from Health, as a line in Recovery's card on Today and under the score on its page,
   on the day they came (asleep, the morning that night ended); a tap explains them and opens Health.
   No score uses them, and no alert is never read as all clear ([design.md](design.md#today)).
+- **Quick add** (MacroFactor's and MyFitnessPal's, [ROADMAP.md](ROADMAP.md)): calories, and protein, carbs
+  and fat if known, logged to a meal without making a food; written to Health like any entry
+  ([design.md](design.md#food)).
 - **Problem reports:** crashes and freezes Apple reports to FlowState on the phone, listed in Settings,
   with a note on Today after a crash; nothing leaves the phone unless shared ([design.md](design.md#settings)).
 - **What's new** (B, [mockups/whats-new.html](mockups/whats-new.html)): after an update to a build with

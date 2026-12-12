@@ -18,6 +18,7 @@ struct FoodAddView: View {
         case portion(Recipe)
         case recipe(Recipe?, again: Bool)
         case fill(MealSlot)
+        case quick
     }
 
     /// The list shown while nothing is searched for.
@@ -434,6 +435,8 @@ struct FoodAddView: View {
             RecipeEditorView(data: data, recipe: recipe, again: again) { saved in path = [.portion(saved)] }
         case .fill(let slot):
             MealFillView(data: data, slot: slot, day: day) { _ in back() }
+        case .quick:
+            QuickAddView(data: data, day: day, slot: slot, left: leftNow) { back() }
         }
     }
 }

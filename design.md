@@ -52,7 +52,7 @@ done, the week and the Watch's values.
   with a small grey week line over its usual range, so Recovery leads. Each opens its page. A line
   needs 2 days and a band the usual range's 14 ([Charts](#charts)). An empty score shows —; a
   learning one its days so far ("3/14 nights"); the footer explains them only while one is learning.
-  Strain's caption names what it is made of ("Run 8.0 of it") or, with no workout, "from 60 min of
+  Strain's caption names what it is made of ("8.0 from Run") or, with no workout, "from 60 min of
   heart rate". On a day Apple Watch sent a heart alert, Recovery's card ends with a line ("Apple Watch
   sent a high heart rate alert at 14:05", the bpm setting under it) opening a sheet: the day's alerts,
   what they are and Open Health; nothing on a day without one.
@@ -103,7 +103,9 @@ Every one-tap save shows a short toast with Undo (`UndoToast`) and a vibration.
   1,605 Withings users stopped weighing ([JMIR 2020](https://www.jmir.org/2020/3/e15790/)).
 - **Food:** a dinner idea has a +; an empty day can copy an earlier one, which is shown before it is copied.
 - **Typed meal:** the add sheet's search field takes a whole meal; each food is a row, a question is yellow
-  with chips, one button logs all.
+  with chips, one button logs all. **Quick add calories** (on Recent) logs calories, and protein, carbs
+  and fat if typed, as one portion named "Quick add" or a typed name; no food is made, so it never
+  joins Recent, and the footer adds up the macros' calories to check against a label.
 - **The fridge** on the Food page: each pot cooked in the last 4 days with portions left, counted from
   what was logged since. + logs one portion, Someone ate one takes one off unlogged, Finished ends the
   pot; its name opens the portions, the recipe and Cook it again.
@@ -162,7 +164,8 @@ is next, waiting scores and the week.
 
 ## Workouts
 
-The last seven days come first (a symbol per day, the total, how it compares with your usual week),
+The last seven days come first (a symbol per day, the last labelled Today so it isn't read as the
+Monday-first week below; the total, how it compares with your usual week),
 then the workouts by week with each week's total; a treadmill session is a row that opens its summary,
 unless a Watch workout covers it. Then Fitness: cardio fitness (VO2 max) and heart-rate recovery, each a
 headline on its 3-month trend (the line through the readings; under 0.5 or 2 bpm is steady), its latest
@@ -209,7 +212,8 @@ row a tag naming only what is clearly different, each opening Tags.
 ## Food
 
 The ring says what is left of the goal ("left of goal"); when the week's bank changes today, the line
-under it says so ("This week's savings raise today to 3,109 kcal"). A food can carry caffeine (mg,
+under it offers that as room, never as a new goal ("This week's savings leave room for up to 3,109 kcal
+today"). A food can carry caffeine (mg,
 typed or from a barcode, blank counting as none; USDA's Foundation Foods don't list it); Today's Tonight card then adds the
 day's last caffeine against bedtime and the total. Then meals, the eating window (first to last food of
 50 kcal or more, the Late meal line, with the 7 days before's average from 3 days; only with two meals;

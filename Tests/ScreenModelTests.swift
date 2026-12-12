@@ -34,9 +34,9 @@ final class ScreenModelTests: XCTestCase {
             Strain(strain: 9.7, netLoad: 0, anchors: anchors, quietIntensity: 0.1, measuredMinutes: 60, workoutMinutes: 30, workouts: workouts)
         }
         XCTAssertEqual(ScoreSummary.strain(.ready(day([]))).sub, "from 60 min of heart rate")
-        XCTAssertEqual(ScoreSummary.strain(.ready(day([workout(WorkoutRecord.running, 8)]))).sub, "Run 8.0 of it")
+        XCTAssertEqual(ScoreSummary.strain(.ready(day([workout(WorkoutRecord.running, 8)]))).sub, "8.0 from Run")
         XCTAssertEqual(ScoreSummary.strain(.ready(day([workout(WorkoutRecord.running, 8), workout(WorkoutRecord.walking, 1.1)]))).sub,
-                       "Run 8.0 and \(Format.activity(WorkoutRecord.walking)) 1.1 of it")
+                       "8.0 from Run, 1.1 from \(Format.activity(WorkoutRecord.walking))")
     }
 
     func testRecoveryWithoutHistoryIsNotAScore() {

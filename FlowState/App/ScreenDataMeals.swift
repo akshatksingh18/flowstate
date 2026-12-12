@@ -6,6 +6,11 @@ extension ScreenData {
         made("Logging the meal") { try FoodLog(context: $0).log(reading, slot: reading.slot ?? slot, on: day) }
     }
 
+    /// Logs typed calories and macros without a saved food.
+    func quickAdd(_ nutrients: Nutrients, name: String, slot: MealSlot, on day: Day) -> FoodEntry? {
+        made("Adding the calories") { try FoodLog(context: $0).quickAdd(nutrients, name: name, slot: slot, on: day) }
+    }
+
     /// Remembers that `word` means this food.
     @discardableResult
     func remember(_ word: String, as food: Food) -> Bool {

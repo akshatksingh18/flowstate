@@ -51,6 +51,8 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
 - [ ] Heart alerts (build 62): Today's note asks to read Apple's high, low and irregular rhythm
   alerts; after a real alert, Recovery shows its line on the right morning and the sheet's Open
   Health works.
+- [ ] Quick add (build 63): calories with and without macros log into the chosen meal, show in
+  Health's nutrition, and edit and delete like a food.
 
 ### 3.3 Food
 

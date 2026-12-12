@@ -32,17 +32,21 @@ struct FuelLine: Equatable {
             return "Burned \(text(burned)) so far\(midnight)"
         }
         return FuelLine(eaten: eaten, goal: goal, scale: max(1, goal ?? food.maintenance ?? 0, eaten), eatenText: eatenText, burned: burned,
-                        note: note(eaten: eaten, goal: isToday ? goal : nil, estimate: food.maintenance, isToday: isToday, units: units),
+                        note: note(eaten: eaten, goal: isToday ? goal : nil, estimate: food.maintenance, isToday: isToday,
+                                   byMidnight: isToday ? food.byMidnight : nil, units: units),
                         unit: units.energyName)
     }
 
-    /// "Your goal is 182 kcal less than you've burned so far." while the goal still has room, else
-    /// what was eaten against the burn; empty without an estimate.
-    static func note(eaten: Double, goal: Double?, estimate: Double?, isToday: Bool = true, units: Units = Units()) -> String {
-        guard let estimate else { return "" }
+    /// "Your goal is 182 kcal less than you'll burn by midnight." while the goal still has room, else
+    /// what was eaten against the burn. Today reads against the midnight estimate when there is one:
+    /// against the burn so far, every morning's goal read as far more than the body uses. Empty
+    /// without an estimate.
+    static func note(eaten: Double, goal: Double?, estimate: Double?, isToday: Bool = true, byMidnight: Double? = nil,
+                     units: Units = Units()) -> String {
+        guard let estimate = byMidnight ?? estimate else { return "" }
         let value = max(goal ?? 0, eaten)
         let subject = value > eaten ? "Your goal is" : isToday ? "You've eaten" : "You ate"
-        let burned = isToday ? "you've burned so far" : "you burned"
+        let burned = byMidnight != nil ? "you'll burn by midnight" : isToday ? "you've burned so far" : "you burned"
         let gap = (estimate - value).rounded()
         if gap == 0 { return "\(subject) what \(burned)." }
         return "\(subject) \(units.energyText(abs(gap))) \(units.energyName) \(gap > 0 ? "less" : "more") than \(burned)."

@@ -50,8 +50,9 @@ struct ScoreSummary: Equatable {
         case .waiting(let reason): return waiting(.strain, reason)
         case .ready(let value): strain = value
         }
-        let parts = strain.workouts.prefix(2).map { "\(Format.activity($0.record.activity)) \(Format.number($0.strain, digits: 1))" }
-        let sub = parts.isEmpty ? "from \(strain.measuredMinutes) min of heart rate" : parts.joined(separator: " and ") + " of it"
+        // "8.0 from Run": the number first, as in the headline it is a part of.
+        let parts = strain.workouts.prefix(2).map { "\(Format.number($0.strain, digits: 1)) from \(Format.activity($0.record.activity))" }
+        let sub = parts.isEmpty ? "from \(strain.measuredMinutes) min of heart rate" : parts.joined(separator: ", ")
         return ScoreSummary(kind: .strain, isReady: true, fraction: strain.strain / 21,
                             text: Format.number(strain.strain, digits: 1), unit: "of 21", sub: sub, tone: .strain)
     }

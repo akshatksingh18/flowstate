@@ -26,6 +26,7 @@ extension FoodAddView {
         }
         if query.isEmpty {
             Section {
+                quickAddRow
                 newFoodRow
                 newRecipeRow
             } footer: {
@@ -59,6 +60,14 @@ extension FoodAddView {
                     }
             }
         }
+    }
+
+    /// Calories, and macros if known, logged without making a food.
+    private var quickAddRow: some View {
+        Button { path.append(.quick) } label: {
+            Label("Quick add calories", systemImage: "bolt")
+        }
+        .listRowBackground(Theme.surface)
     }
 
     private var newFoodRow: some View {

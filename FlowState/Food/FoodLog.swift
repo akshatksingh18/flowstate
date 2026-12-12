@@ -82,6 +82,23 @@ struct FoodLog {
         return entry
     }
 
+    /// Logs calories, and any macros typed, as one portion of no saved food, so a restaurant meal
+    /// or a label read once needs no food made first. A blank name reads "Quick add".
+    @discardableResult
+    func quickAdd(_ nutrients: Nutrients, name: String = "", slot: MealSlot, on day: Day, now: Date = .now) throws -> FoodEntry {
+        guard let energy = nutrients.energy, energy.isFinite, energy > 0 else { throw Failure.invalidAmount }
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let entry = FoodEntry(
+            id: UUID(), day: day, slot: slot, group: "", foodID: nil, name: trimmed.isEmpty ? Self.quickAddName : trimmed,
+            amount: 1, unit: .portion, nutrients: nutrients,
+            eatenAt: eatenAt(day, now: now), loggedAt: now, revision: 1, healthRevision: nil
+        )
+        try entriesStore.save(entry)
+        return entry
+    }
+
+    static let quickAddName = "Quick add"
+
     /// Logs every item of a saved meal under one group named after it.
     @discardableResult
     func log(_ meal: SavedMeal, slot: MealSlot? = nil, on day: Day, now: Date = .now) throws -> [FoodEntry] {

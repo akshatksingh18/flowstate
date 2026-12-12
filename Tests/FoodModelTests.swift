@@ -78,12 +78,12 @@ final class FoodModelTests: XCTestCase {
         let totals = NutrientTotals([Nutrients(energy: 500)])
         XCTAssertEqual(FoodModel.summary(totals, goal: nil), "You've eaten \(Format.number(500)) kcal. Tap Goal at the top to set a daily goal.")
         XCTAssertEqual(FoodModel.summary(totals, goal: 2_300), "You've eaten \(Format.number(500)) of your \(Format.number(2_300)) kcal goal.")
-        // With a weekly bank the line names today's bigger or smaller number, so it can't read as a
-        // second "left" against the ring.
+        // With a weekly bank the line offers today's bigger number as room and the smaller as a
+        // limit, never as a new goal against the ring, which still counts down from the goal.
         XCTAssertEqual(FoodModel.summary(totals, goal: 2_300, allowance: 3_100),
-                       "You've eaten \(Format.number(500)) of your \(Format.number(2_300)) kcal goal. This week's savings raise today to \(Format.number(3_100)) kcal.")
+                       "You've eaten \(Format.number(500)) of your \(Format.number(2_300)) kcal goal. This week's savings leave room for up to \(Format.number(3_100)) kcal today.")
         XCTAssertEqual(FoodModel.summary(totals, goal: 2_300, allowance: 2_000),
-                       "You've eaten \(Format.number(500)) of your \(Format.number(2_300)) kcal goal. Going over earlier this week lowers today to \(Format.number(2_000)) kcal.")
+                       "You've eaten \(Format.number(500)) of your \(Format.number(2_300)) kcal goal. To stay on track for the week, keep today to \(Format.number(2_000)) kcal.")
         XCTAssertEqual(FoodModel.summary(totals, goal: 2_300, allowance: 2_300), FoodModel.summary(totals, goal: 2_300))
     }
 
@@ -232,6 +232,15 @@ final class FoodModelTests: XCTestCase {
         tonight.byMidnight = 2_950
         XCTAssertEqual(try XCTUnwrap(FuelLine.make(tonight, locale: us)).burned, "Burned 2,482 so far · about 2,950 by midnight")
         XCTAssertEqual(try XCTUnwrap(FuelLine.make(tonight, isToday: false, locale: us)).burned, "Burned 2,482 kcal")
+        // Today's note sets the goal against the day's whole burn, so a morning's goal doesn't read
+        // as far more than the body uses; a past day keeps what was burned.
+        XCTAssertEqual(try XCTUnwrap(FuelLine.make(tonight, locale: us)).note, "Your goal is 650 kcal less than you'll burn by midnight.")
+        var morning = food
+        morning.byMidnight = 2_300
+        XCTAssertEqual(try XCTUnwrap(FuelLine.make(morning, locale: us)).note, "Your goal is what you'll burn by midnight.")
+        XCTAssertEqual(FuelLine.note(eaten: 2_600, goal: 2_300, estimate: 900, byMidnight: 2_500),
+                       "You've eaten 100 kcal more than you'll burn by midnight.")
+        XCTAssertEqual(FuelLine.note(eaten: 700, goal: nil, estimate: 500, isToday: false, byMidnight: nil), "You ate 200 kcal more than you burned.")
     }
 
     func testFuelLineWithPartsMissing() throws {

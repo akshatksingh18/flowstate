@@ -25,7 +25,9 @@ struct RecentWorkouts: Equatable {
         let marks = (0..<dayCount).reversed().map { (back: Int) -> DayMark in
             let day = today.adding(days: -back, calendar: calendar)
             let longest = (byDay[day] ?? []).max { WorkoutsModel.seconds([$0]) < WorkoutsModel.seconds([$1]) }
-            return DayMark(day: day, label: Format.weekday(day, calendar: calendar, locale: locale), activity: longest?.activity)
+            // The last mark reads Today, so the rolling days aren't taken for the calendar week below.
+            let label = back == 0 ? "Today" : Format.weekday(day, calendar: calendar, locale: locale)
+            return DayMark(day: day, label: label, activity: longest?.activity)
         }
         let records = marks.flatMap { byDay[$0.day] ?? [] }
         guard !records.isEmpty else {
