@@ -136,6 +136,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | A reminder's sheet and notifications; reminders that log | `Features/Settings/` (`ReminderView`, `ReminderAlerts`; `LogReminderPlan`, `LogReminders`) |
 | Asking for Health access, and again for a type added since (Today, diagnostics) | `Health/HealthProbe.swift` |
 | The diagnostic screen; its check that a planned workout reaches the Watch's Workout app; RMSSD against Apple's | `Probe/` (`ProbeView`; `PlannedWorkout`, `PlannedWorkoutProbe`; `RMSSDComparisonSection`), `Scores/RMSSDComparison.swift` |
+| The widget signing probe, a separate app (todo.md 3.10) | `WidgetCheck/` (not in FlowState's scheme) |
 
 ## Sync and storage
 

@@ -49,6 +49,8 @@ data. No backend, account, telemetry or LLM calls.
   [code map](architecture.md#code-map). `Support/FlowState.entitlements` — HealthKit
   capabilities, applied by the CI ad-hoc signature.
 - `Tests/` — unit tests, run on the simulator in CI.
+- `WidgetCheck/` — the widget signing probe, a separate app with a widget extension and its tests
+  (todo.md 3.10); not in FlowState's scheme. `scripts/check-widget-check.py` checks its IPA.
 - `scripts/check-app.py` — bundle and IPA check (identity, usage strings, exact entitlements, no
   profile or extensions); runs in CI.
 - `.github/workflows/ios.yml` — workflow lint, then macOS: generate, test, demo-mode

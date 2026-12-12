@@ -121,6 +121,32 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
 - [ ] Read `physicalEffort` and flights climbed against the 1.3 awake factor
   ([calories.md](calories.md)); read and add nothing until compared on real days.
 
+### 3.10 Widget Check: can a free-signed app carry widgets? (decides item 16)
+
+Widget Check is a separate test app (`com.akshat.personal.widgetcheck` plus `.widget`): it never
+replaces FlowState and holds no data. Its research is item 16 in
+[research/enhancements.md](research/enhancements.md).
+
+- [ ] Before: it needs one of the three free app slots and 2 of the 10 App IDs a week. If FlowState,
+  WHOOP and another sideloaded app fill the slots, decide which one to remove; never FlowState.
+- [ ] Install: from the `probe/widget` run of the iOS workflow, download
+  `flowstate-widget-check-<run>`, check `FlowState-widget-check.ipa` against `SHA256SUMS`, and
+  install it in Impactor with the same Apple ID and default options (Mode Install).
+- [ ] Open Widget Check. Signing lists the App Groups granted (expected
+  `group.com.akshat.personal.widgetcheck.<team>` and two longer ones); Shared reads "Wrote <time>".
+- [ ] Home screen: long press, Edit, Add Widget, search Widget Check, add the small "FlowState widget
+  check". Lock screen: long press, Customize, Lock Screen, add the rectangular one under the clock.
+  Each shows "FlowState widget check", today's date and "App wrote <time>"; tap Write again in the
+  app and the time follows.
+- [ ] In the app, Start a 2-minute rest timer and lock the phone: it counts down on the lock screen
+  and in the Dynamic Island; End removes it.
+- [ ] Success: the widget and its date show (extensions sign), "App wrote" shows (App Groups work),
+  the timer shows (Live Activities work). Failure: record Impactor's error ("maximum number of apps
+  for free development profiles" means the extension counts as an app), a widget missing from the
+  gallery, or the line "No shared data: …". Then FlowState and WHOOP still open.
+- [ ] Remove: long press the Widget Check icon, Remove App, Delete App; its widgets go with it. Its
+  App IDs expire by themselves after 7 days.
+
 ## 4. Daily use
 
 - [ ] Phone checks per feature, the seven-day refresh, restore from export, then WHOOP's slot is

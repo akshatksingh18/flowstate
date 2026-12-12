@@ -12,7 +12,7 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 | # | Item | Why | Effort | Needs |
 |---|---|---|---|---|
 | 15 | iOS 27: Apple's RMSSD and zones | may replace our own beat-to-beat work | S–M | iOS 27, real nights |
-| 16 | Widgets, Live Activity rest timer | daily convenience | M–L | signing probe |
+| 16 | Widgets, Live Activity rest timer | daily convenience | M–L | Widget Check (todo 3.10) |
 | 23 | Week plan, runs sent to the Watch | one answer to "what today?" | L | partly Watch |
 | 26 | Keep-it-off mode | the months after a cut | S–M | after a cut |
 
@@ -92,10 +92,24 @@ Our RMSSD stays until the two agree on real nights: Watch beat-to-beat intervals
 a free account HealthKit, App Groups and Background Modes; not CloudKit, Push, SiriKit, Time
 Sensitive Notifications or Journaling Suggestions.
 
-- **Live Activity rest timer, widgets:** Impactor's source registers an App ID and profile per
-  extension (one more of ten a week) and renames App Groups with the team ID. Other sideload
-  projects disagree on free-account App Groups; a Live Activity needs none. Untested on the phone;
-  `check-app.py` rejects extensions and would change.
+- **Live Activity rest timer, widgets (16):** possible on paper; the Widget Check phone test
+  (todo.md 3.10) settles it.
+  - Each extension needs its own App ID; a free account registers 10 a week
+    ([Apple forums](https://developer.apple.com/forums/thread/705834)) and AltStore counts one per
+    extension ([FAQ](https://faq.altstore.io/altstore-classic/app-ids)).
+  - Impactor v2.7.3 (`crates/plume_utils/src/signer.rs`) signs extensions: per bundle it registers an
+    App ID (the extension's becomes `<app ID>.<team>.widget`), requests the capabilities in its
+    entitlements (App Groups isn't on its free-account blocklist) and fetches a profile. Each
+    `group.` name becomes `<group>.<team>`, plus a default group per bundle.
+  - A widget runs in its own process, so showing scores needs an App Group container
+    ([Apple](https://developer.apple.com/documentation/xcode/configuring-app-groups)). Because of the
+    renaming, code reads the granted group from its embedded profile.
+  - A Live Activity needs only an `ActivityConfiguration` in the widget extension,
+    `NSSupportsLiveActivities` in the app's Info.plist and a local `Activity.request`; push only
+    updates it remotely ([Apple](https://developer.apple.com/documentation/activitykit/displaying-live-data-with-live-activities)).
+  - Unknown: whether an extension counts toward the three-app limit (no source says), and whether
+    iOS shows a free-signed widget and its group. The test app costs 2 App IDs and a slot;
+    FlowState's own widget later adds 1 App ID, and `check-app.py` would allow that extension.
 - **Auto Refresh:** Impactor (beta) can re-sign from the computer by itself: a tick-box set before
   installing ([FAQ](https://impactor.claration.dev/docs/troubleshooting/faq/)); off now. Its docs
   (Dec 2026) don't say what must keep running or whether it touches other apps' certificate. It
