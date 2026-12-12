@@ -86,7 +86,7 @@ jobs:
       # The Debug simulator build from the tests, launched with synthetic data (DemoData.swift),
       # one launch per tab. No HealthKit and no personal data.
       - name: Screenshot every tab with demo data
-        timeout-minutes: 50
+        timeout-minutes: 60
         run: |
           set -euo pipefail
           app="$RUNNER_TEMP/DerivedData-simulator/Build/Products/Debug-iphonesimulator/FlowState.app"
