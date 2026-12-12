@@ -93,7 +93,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | The weekly calorie bank | `Food/CalorieBank.swift` |
 | Weekly goal check-in: rules, Use and Undo, words, card | `Food/GoalCheckIn`, `App/ScreenDataCheckIn`, `Features/Food/` (`CheckInWords`, `CheckInPanel`) |
 | A stretch of days' totals, and which look whole; a day's eating window and the week's average | `Food/FoodDays.swift`, `EatingWindow.swift` |
-| Water: a drink, its buttons and day; saving it; the panel and its words | `Food/Water.swift`, `WaterLog.swift`, `App/ScreenDataWater.swift`, `Features/Food/WaterPanel.swift` |
+| Water: a drink, its buttons and day; saving it; the panel, other apps' water and its words | `Food/Water.swift`, `WaterLog.swift`, `App/ScreenDataWater.swift`, `Features/Food/WaterPanel.swift` |
 | Night tags: a night's record, the automatic rules, effects with their likely range; what the rules read and Undo | `Tags/` (`NightTags`, `TagLog`, `AutoTags`, `TagEffect`, `TagCompanions`), `App/ScreenDataTags.swift` |
 | Tags on screen: Today's Last night card, the Tags page, its words and dots (Recovery's card and line use them) | `Features/Today/` (`LastNightTags`, `LastNightCard`), `Features/Trends/` (`TagsView`, `TagWords`, `TagDots`, `TagCompanionPanel`) |
 | Problem reports: kept files and the tab on screen; MetricKit's hand-over; the list, words and Today's note | `Store/ProblemLog.swift`, `App/ProblemReceiver.swift`, `Features/Settings/` (`ProblemReportsView`, `ProblemWords`), `Features/Today/ProblemNoteCard.swift` |

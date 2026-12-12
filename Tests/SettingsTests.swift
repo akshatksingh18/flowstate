@@ -132,6 +132,12 @@ final class SettingsTests: XCTestCase {
         XCTAssertNil(SettingsModel.goal(nil).unit)
     }
 
+    func testTheFoodSwitchNamesEverythingItWrites() {
+        // Water and caffeine go to Health under the food switch, so its line names them.
+        XCTAssertEqual(SettingsModel.foodWrites(), "Energy, protein, carbs, fat, fibre, caffeine, water")
+        XCTAssertEqual(SettingsModel.foodWrites([.bodyMass]), "Body mass")
+    }
+
     func testSigningText() {
         XCTAssertEqual(SettingsModel.signing(daysLeft: 5).value, "5 days left")
         XCTAssertEqual(SettingsModel.signing(daysLeft: 5).tone, .band(.green))

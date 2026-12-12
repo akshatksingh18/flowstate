@@ -162,7 +162,7 @@ struct SettingsView: View {
                 }
             }
             Hairline()
-            ToggleRow(label: "Write food to Health", sub: "Energy, protein, carbs, fat, fibre",
+            ToggleRow(label: "Write food to Health", sub: SettingsModel.foodWrites(),
                       isOn: Binding(get: { preferences.writesFood }, set: { on in data.setPreferences { $0.writeFoodToHealth = on } }))
             Hairline()
             ToggleRow(label: "Write weight to Health", sub: "Each weigh-in as body mass",

@@ -241,4 +241,18 @@ final class FoodTests: XCTestCase {
         XCTAssertEqual(WaterWords.detail(WaterDay(drinks: []), .km, calendar: TestCalendar.utc, locale: locale), "None added yet")
         XCTAssertFalse(WaterWords.footer.contains("goal"), "no target")
     }
+
+    func testOtherAppsWaterNeverOutlivesItsDayOrAFailedRead() async {
+        struct Refused: Error {}
+        let monday = Day(year: 2026, month: 11, day: 30), tuesday = Day(year: 2026, month: 12, day: 1)
+        let read = await OtherWater.read(on: monday) { _ in 300 }
+        XCTAssertEqual(read.millilitres(on: monday), 300)
+        XCTAssertNil(read.problem(on: monday))
+        XCTAssertNil(read.millilitres(on: tuesday), "Monday's amount isn't shown on Tuesday while Tuesday's is read")
+
+        let failed = await OtherWater.read(on: tuesday) { _ in throw Refused() }
+        XCTAssertNil(failed.millilitres(on: tuesday), "a failed read shows no amount, not the last one")
+        XCTAssertEqual(failed.problem(on: tuesday)?.hasPrefix("Water from other apps couldn't be read from Health"), true)
+        XCTAssertNil(failed.problem(on: monday))
+    }
 }

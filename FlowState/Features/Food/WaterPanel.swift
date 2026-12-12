@@ -9,14 +9,13 @@ struct WaterPanel: View {
     @Binding var toast: UndoToast?
 
     @State private var drinks: [WaterDrink] = []
-    @State private var others: Double?
-    @State private var problem: String?
+    @State private var others: OtherWater?
     @State private var listing = false
 
-    private var water: WaterDay { WaterDay(drinks: drinks, others: others) }
+    private var water: WaterDay { WaterDay(drinks: drinks, others: others?.millilitres(on: day)) }
 
     var body: some View {
-        Panel("Water", trailing: "in Apple Health", footer: problem ?? WaterWords.footer) {
+        Panel("Water", trailing: "in Apple Health", footer: others?.problem(on: day) ?? WaterWords.footer) {
             SideBySide(spacing: 12) {
                 Button { listing = !drinks.isEmpty } label: {
                     VStack(alignment: .leading, spacing: 2) {
@@ -60,12 +59,7 @@ struct WaterPanel: View {
 
     private func readOthers() async {
         guard !DemoMode.isOn else { return }
-        do {
-            others = try await HealthReader.otherWater(on: day)
-            problem = nil
-        } catch {
-            problem = "Water from other apps couldn't be read from Health: \(error.localizedDescription)"
-        }
+        others = await OtherWater.read(on: day) { try await HealthReader.otherWater(on: $0) }
     }
 
     private var list: some View {
@@ -86,6 +80,29 @@ struct WaterPanel: View {
             }
         }
     }
+}
+
+/// Water other apps logged in Health for one day, or why it couldn't be read. It belongs to that day
+/// only, so another day's total, or a failed read, never leaves an old amount on screen. Pure.
+struct OtherWater: Equatable {
+    let day: Day
+    /// ml; nil when none was logged or the read failed.
+    let millilitres: Double?
+    let problem: String?
+
+    static func read(on day: Day, _ load: @Sendable (Day) async throws -> Double?) async -> OtherWater {
+        do {
+            return OtherWater(day: day, millilitres: try await load(day), problem: nil)
+        } catch {
+            return OtherWater(day: day, millilitres: nil,
+                              problem: "Water from other apps couldn't be read from Health: \(error.localizedDescription)")
+        }
+    }
+
+    /// The amount when it was read for `shown`.
+    func millilitres(on shown: Day) -> Double? { shown == day ? millilitres : nil }
+
+    func problem(on shown: Day) -> String? { shown == day ? problem : nil }
 }
 
 /// Water's words: ml and L with km, fl oz with mi, as the distance unit reads. Pure.

@@ -34,6 +34,20 @@ enum SettingsModel {
         return (units.energyText(energy, locale: locale), units.energyName, sub)
     }
 
+    /// The food switch's line, from every field it writes (food's and water's), so a field added
+    /// later shows here too: "Energy, protein, carbs, fat, fibre, caffeine, water".
+    static func foodWrites(_ fields: [HealthField] = FoodEntry.healthFields + WaterDrink.healthFields) -> String {
+        let words = fields.map { field in
+            switch field {
+            case .fiber: "fibre"
+            case .bodyMass: "body mass"
+            default: field.rawValue
+            }
+        }
+        let line = words.joined(separator: ", ")
+        return line.prefix(1).uppercased() + line.dropFirst()
+    }
+
     static func weightUnit(_ unit: MassUnit?) -> String {
         unit?.rawValue ?? "As weighed"
     }
