@@ -85,7 +85,7 @@ final class DemoReady {
     private var lastChange = Date.now
     private var written = false
 
-    static var file: URL { FileManager.default.temporaryDirectory.appendingPathComponent("demo-ready") }
+    nonisolated static var file: URL { FileManager.default.temporaryDirectory.appendingPathComponent("demo-ready") }
 
     func begin() {
         running += 1
