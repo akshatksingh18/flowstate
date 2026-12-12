@@ -35,7 +35,7 @@ enum QuickAddForm {
               let value = FoodForm.number(digits, locale: locale), value > 0 else { return nil }
         switch unit {
         case nil: return units.energy.kilocalories(value)
-        case "kj": return value / Units.EnergyUnit.kilojoulesPerKilocalorie
+        case "kj": return value / Preferences.EnergyUnit.kilojoulesPerKilocalorie
         default: return value
         }
     }

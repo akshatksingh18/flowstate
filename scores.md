@@ -136,6 +136,17 @@ suggests one from it.
   ([25–29 g](https://doi.org/10.1016/S0140-6736%2818%2931809-9)), each the mean of the newest 14 whole
   days with every value known, rounded as shown.
 
+**The weekly calorie bank**, on Food's This week; it moves no goal.
+
+- Its budget is the sum of each day's goal in the week (the chosen first
+  day), the days after today included. A finished day with food logged banks its goal minus what
+  was eaten; a day with nothing logged neither banks nor spends, and days before the first goal
+  are left out. Today's allowance is its goal plus the bank spread evenly over the days left
+  (or the whole bank, by preference), never below BMR; the bank never moves the daily goal.
+- Beside it, the finished logged days' gap to calories burned, with a kg labelled rough at
+  7,700 kcal per kg (3,500 per lb): the rule overstates a lean person's deficit, as lost tissue's
+  energy depends on body fat ([Hall 2008](https://pubmed.ncbi.nlm.nih.gov/17848938/)).
+
 **The weekly goal check-in**: one card on Food from the week's first day until answered; the food goal
 changes only on Use, and Undo puts it back.
 

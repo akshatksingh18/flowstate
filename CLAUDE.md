@@ -12,8 +12,8 @@ data. No backend, account, telemetry or LLM calls.
 
 - `architecture.md` — read before any design or code choice: the accepted decisions and why, and
   what the Watch records through HealthKit and how often.
-- `scores.md` — read before changing a score, calories burned, the cut check, the goal check-in,
-  waist to height or run pace: the accepted formulas with their sources.
+- `scores.md` — read before changing a score, calories burned, the cut check, the weekly bank, the
+  goal check-in, waist to height or run pace: the accepted formulas with their sources.
 - `design.md` — read before changing a screen: the accepted look, Today, day control, charts,
   Workouts, Body, explanations, Trends and Settings.
 - `features.md` — read before adding or changing a feature: accepted scope at launch and what

@@ -40,10 +40,18 @@ by meal (MacroFactor's hourly picks), sets per muscle (WHOOP, Hevy), Today's pla
 - [ ] **Add again today** on a logged entry's amount page, the way back to a quick add, which
   isn't in Recent.
 
+## Iteration 3: consolidation (no new features, no new build)
+
+- [ ] **The add sheet split:** the typed meal and quick add's search reading move to
+  `FoodAddMeal.swift`, leaving `FoodAddView.swift` at 374 lines, under the 500-line warning.
+- [ ] **architecture.md under 95% of its budget:** the weekly bank's formulas move to scores.md,
+  which owns formulas; the add sheet's look moves to design.md.
+- [ ] **The add sheet's footer** from four sentences to three.
+
 ## Next iterations
 
-- Iteration 3: consolidation and polish only (clutter on Today, repeated lines, long files,
-  architecture.md near its budget).
+- Iteration 4 (feature): research first; candidates are a Recovery chart with weekday names
+  that read past a single letter, and the backlog in research/enhancements.md.
 
 ## Rejected
 

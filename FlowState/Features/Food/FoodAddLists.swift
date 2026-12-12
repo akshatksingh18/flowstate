@@ -38,7 +38,7 @@ extension FoodAddView {
                 if recent.isEmpty {
                     Text("Foods you log show up here, one tap away. Scan a barcode, or add a food once.").foregroundStyle(Theme.text2)
                 } else {
-                    Text("+ adds the amount shown to \(slot.title.lowercased()). Tap a name to change the amount first. Swipe right on a food to star it as a favorite. Or type a whole meal, like “2 eggs, toast”.").foregroundStyle(Theme.text2)
+                    Text("+ adds the amount shown to \(slot.title.lowercased()); a name opens its amount first. Swipe right to star a food. Or type a whole meal, like “2 eggs, toast”.").foregroundStyle(Theme.text2)
                 }
             }
         }

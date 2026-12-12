@@ -127,7 +127,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Tabs, the running session full screen and above the tab bar, which page a tab tap shows | `Features/Root/` (`RootView`, `AppTab`, `LiveSession`, `SessionAccessory`, `TabPages`) |
 | A screen: its pure model and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Recovery, Strain, Sleep with `SleepTimeline`, `NightHeartPanel`, `OwedSleepPanel`, Food, Body, Trends with `ScoreMonth*`, `MonthReview*`, `YearReview*`, How you felt (`MoodDays`, `MoodPanel`); Train's switch `TrainView`, Workouts with `StrainWeeks`, its detail page and `RecentWorkouts`) |
 | Today's parts | `Features/Today/` (`TodayView` with its read-only panels `TodayViewPanels`; `TodaySentence`, `ScoreSummary`, `ScoreWeek`, `ScoreCharts`, `TodayNext`, `TodayPlan*`, `FoodHeadline`, `FuelLine`, `WeekLine`, `WeekView`, `WeekReview`, `StreaksModel`; `MorningWeightPanel`, `WeightStepper`; `WayBack`, `WayBackCard`; `BedtimeCard`; `MorningNote*`; `FeltLine`) |
-| Food tab and its ring and week (`FoodView`, `FoodViewPanels`); add-food sheet, its lists and barcode (`FoodAddView`, `FoodAddLists`, `FoodAddBarcode`), the goal, copying a meal or day, barcode and label cameras, calories burned (`CaloriesBurnedPanel`, `BurnedModel`), protein by meal (`ProteinMeals*`), the eating window (`EatingWindowPanel`), an amount and its picks, a meal to fill in, quick add (`QuickAddView`) | `Features/Food/` |
+| Food tab and its ring and week (`FoodView`, `FoodViewPanels`); add-food sheet, its lists, typed meal and barcode (`FoodAddView`, `FoodAddLists`, `FoodAddMeal`, `FoodAddBarcode`), the goal, copying a meal or day, barcode and label cameras, calories burned (`CaloriesBurnedPanel`, `BurnedModel`), protein by meal (`ProteinMeals*`), the eating window (`EatingWindowPanel`), an amount and its picks, a meal to fill in, quick add (`QuickAddView`) | `Features/Food/` |
 | A typed meal's words, rows, one food's sheet; a recipe's words, editor, portions, pot; the fridge | `Features/Food/` (`MealSentenceModel`, `MealSentenceRows`, `MealItemView`; `RecipeModel`, `RecipeEditorView`, `RecipePortionView`, `RecipeSheet`, `FridgePanel`) |
 | Lift screens; the session, its rows and taps (`LiftSessionView`, `LiftSessionRows`, `LiftSessionActions`), wording (`LiftText`), rest alert, next set (`NextSetBlock`), bottom strip (`RestStrip`), rep range and muscles, muscle and strength lists | `Features/Lifts/` |
 | Where weight is heading, in words | `Features/Body/BodyHeading.swift` |
@@ -207,22 +207,13 @@ Formulas and their sources, run pace included: [scores.md](scores.md).
 
 ## Food
 
-- The weekly calorie bank's budget is the sum of each day's goal in the week (the chosen first
-  day), the days after today included. A finished day with food logged banks its goal minus what
-  was eaten; a day with nothing logged neither banks nor spends, and days before the first goal
-  are left out. Today's allowance is its goal plus the bank spread evenly over the days left
-  (or the whole bank, by preference), never below BMR; the bank never moves the daily goal.
-- Beside the bank, the finished logged days' gap to calories burned, with a kg labelled rough at
-  7,700 kcal per kg (3,500 per lb): the rule overstates a lean person's deficit, as lost tissue's
-  energy depends on body fat ([Hall 2008](https://pubmed.ncbi.nlm.nih.gov/17848938/)).
+- The weekly bank and its kg: [scores.md](scores.md#the-weekly-calorie-bank).
 - Protein left for dinner appears on today while dinner is empty: the saved meals that fit the
   calories left, nearest the protein gap, at most two.
-- **Adding food**: the Food page's buttons and Today's Log food open one list (Recent, My foods,
-  Saved meals; search covers all). It stays open: + logs the amount shown; a bar totals the visit,
-  with Undo. Foods in that meal on 2 of the last 14 days come first. A meal's + opens it for that
-  meal, else the time of day picks. A name opens its amount. New foods need a name and
-  calories; blanks stay unknown, not zero. A meal's ••• copies an earlier day's, saves, edits or
-  deletes it. A new goal starts today, its 4/4/9 macro energy checked against its calories.
+- **Adding food**: every way in opens one list (its look: [design.md](design.md#food)). Foods in that
+  meal on 2 of the last 14 days come first; a meal's + opens it for that meal, else the time of day
+  picks. New foods need a name and calories; blanks stay unknown, not zero. A new goal starts
+  today, its 4/4/9 macro energy checked against its calories.
 - **A meal to fill in** (the usual meal's row; the add-food list, not snacks): foods had at that meal on
   2 of the last 14 days, plus added, less removed (12 at most), each an empty box in its own unit with
   last time's amount to tap in; Same as last time fills all. One button logs, with Undo.
