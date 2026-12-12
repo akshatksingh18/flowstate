@@ -44,7 +44,8 @@ jobs:
     needs: lint
     # Xcode 27 ships on its own image; macos-26 stops at Xcode 26.6.
     runs-on: xcode-27
-    timeout-minutes: 90
+    # Tests about 12 minutes, screenshots up to 60, the device build about 18.
+    timeout-minutes: 110
     steps:
       - name: Check out source
         uses: actions/checkout@v6.0.2
