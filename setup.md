@@ -17,7 +17,8 @@ gets no HealthKit.
   Xcode 27.2 (iOS SDK 27.2) and XcodeGen 2.46.0 (both pinned in the workflow;
   `.github/actions/prepare/` selects them and generates the project; `.github/actionlint.yaml` names
   the image's label, which actionlint 1.7.12 doesn't know); the app still targets iOS 26.
-  A run takes about 28 minutes; **Unit tests** (about 9) is the check to watch for bugs. **Screenshots 1–3 of 3** each
+  A run takes 28–35 minutes (more when the simulator stalls); **Unit tests** (about 9) is the check to
+  watch for bugs. **Screenshots 1–3 of 3** each
   build the Debug simulator app and take every third shot of `scripts/screenshots.sh`: every tab
   (top and end), Settings, Lifts, the score pages, a run, the split, weigh-ins and pages in miles and
   kJ (`-FlowStateUnits mi-kJ`) in demo mode (synthetic data only, see `App/DemoData.swift`). Each
