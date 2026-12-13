@@ -15,7 +15,8 @@ Each item is in features.md; the iteration's commit holds its detail.
 - **Iteration 2 (build 64):** favorites (swipe, form switch, ★ in My foods); quick add from the
   search field; Add again today.
 - **Iteration 3, 6 and 9 (consolidation):** files kept under 500 lines (`FoodAddMeal.swift`,
-  `DemoMode.swift`, `LiftSplit.swift`), docs under 95% of their budgets, done iterations folded here.
+  `DemoMode.swift`, `LiftSplit.swift`), docs under 95% of their budgets, done iterations folded here, Weekly change's
+  dates every third week again (all 12 ran together).
 - **Iteration 4 (build 65):** Strain to aim for on Today's plan; log the sets left as shown; CI in
   parallel jobs (setup.md).
 - **Iteration 5 (build 66):** steps by hour on Strain; one more rep before more load.

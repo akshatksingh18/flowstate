@@ -255,16 +255,18 @@ struct BodyView: View {
     }
 
     private func weeklyChart(_ model: BodyModel) -> some View {
-        Chart(model.weeks, id: \.start) { week in
+        let labelled = sparseIndices(model.weeks.count, every: 3).map { model.weeks[$0].label }
+        return Chart(model.weeks, id: \.start) { week in
             BarMark(x: .value("Week", week.label), y: .value("Change", week.change), width: .ratio(0.6))
                 .cornerRadius(2)
                 .foregroundStyle(week.onTarget ? Theme.body : Theme.text2.opacity(0.6))
             RuleMark(y: .value("Zero", 0)).foregroundStyle(Theme.line)
         }
         .chartXAxis {
-            AxisMarks(values: sparseIndices(model.weeks.count, every: 3).map { model.weeks[$0].label }) { value in
+            // Every third week only, checked in the label too, so twelve dates never run together.
+            AxisMarks(values: labelled) { value in
                 AxisValueLabel(collisionResolution: .disabled) {
-                    if let label = value.as(String.self) {
+                    if let label = value.as(String.self), labelled.contains(label) {
                         Text(label).font(.system(size: 11)).foregroundStyle(Theme.text2).fixedSize()
                     }
                 }
