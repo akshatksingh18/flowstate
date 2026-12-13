@@ -55,6 +55,8 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
   Health's nutrition, and edit and delete like a food.
 - [ ] Strain to aim for and sets left (build 65): Today's plan shows a Strain range once 14 days
   are scored; a session's Log the sets left logs them as shown.
+- [ ] Keeping it off (build 69): after a cut, a maintain goal makes Body's hero say how far the
+  7-day mean is from where the cut ended.
 - [ ] Body fat (build 68): Health asks to read body fat; with a smart scale's readings over 3 weeks,
   Body shows the Body fat panel with the scale's name; with none, no panel.
 - [ ] Stall and one more rep, said (build 67): an exercise whose last 3 sessions beat no earlier

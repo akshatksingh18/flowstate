@@ -211,6 +211,12 @@ screen.
   extends the 4-week trend in a line (none under 0.05 kg a week, away from the goal or past 104
   weeks). A cut or bulk week is on target when it changes at least the rate; a maintain week within 0.25 kg. The
   food goal changes only by a tap on the weekly check-in ([scores.md](scores.md)).
+- **Keeping it off:** maintaining straight after a cut, the hero's last line compares today's 7-day
+  mean with the one the cut ended on: within 1.4 kg (3 lb) it says so; from 1.4 kg up, a word; from
+  2.3 kg (5 lb), where the STOP Regain trial's dieters acted
+  ([Wing 2006](https://doi.org/10.1056/NEJMoa061883); zones per
+  [NBC News](https://www.nbcnews.com/news/amp/wbna15234322)). It promises nothing: weighing support
+  alone has not always helped.
 - **Scale against the food log:** over the last four finished weeks, the days with food logged
   and a calories-burned estimate (at least seven) predict a weekly change at 7,700 kcal per kg
   ([architecture.md](architecture.md#food) explains why it is rough), shown beside the scale's 4-week trend.

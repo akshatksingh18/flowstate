@@ -14,9 +14,8 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 | 15 | iOS 27: Apple's RMSSD and zones | may replace our own beat-to-beat work | S–M | iOS 27, real nights |
 | 16 | Widgets, Live Activity rest timer | daily convenience | M–L | Widget Check (todo 3.10) |
 | 23 | Week plan, runs sent to the Watch | one answer to "what today?" | L | partly Watch |
-| 26 | Keep-it-off mode | the months after a cut | S–M | after a cut |
 
-Recommended next: 26 after a cut. A built idea leaves this file:
+Recommended next: 15 once iOS 27 nights exist. A built idea leaves this file:
 [features.md](../features.md) says what the app does and [scores.md](../scores.md) holds the evidence.
 
 ## Open ideas
@@ -38,9 +37,6 @@ name no entitlement or Info.plist key; Diagnostics → Planned workouts settles 
 build gets the permission, the Watch shows the planned run and Remove takes it off again. Plans of
 when and where had a small effect on activity, 0.31
 ([10.1080/17437199.2011.560095](https://doi.org/10.1080/17437199.2011.560095)).
-
-**26. Keep-it-off.** A calm zone around the result, a word at 1.4 kg above, act at 2.3 kg, as in a 314-person
-trial (search summary only). A UK trial of weighing support alone found no benefit, so promise nothing.
 
 **Also checked, lower:** Visual Intelligence pointing at a food to
 find it in My foods ([Apple](https://developer.apple.com/documentation/appintents/visual-intelligence)),

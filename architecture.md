@@ -110,6 +110,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Weight, measurements, photos, goal phases | `Body/BodyModels.swift`, `BodyLog.swift` |
 | Seven-day mean, week blocks, change, phase in force; the 4-week trend, the goal's target line, the scale against the food log, the weigh-in list, photo sets | `Body/BodyProgress.swift` |
 | The one thing said about a cut | `Body/CutCheck.swift` |
+| Today's weight against where the cut ended (its words: `Features/Body/BodyHeading.swift`) | `Body/KeepItOff.swift` |
 | Body fat's 12-week trend (its words: `Features/Body/BodyHeading.swift`) | `Body/BodyFat.swift` |
 | Waist to height (its line: `Features/Body/BodyModel.swift`) | `Body/WaistToHeight.swift` |
 | Whether Today asks for the morning's weight | `Body/MorningWeight.swift` |

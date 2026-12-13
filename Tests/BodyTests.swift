@@ -11,6 +11,30 @@ final class BodyTests: XCTestCase {
                              measuredAt: date, revision: 1, healthRevision: nil)
     }
 
+    func testKeepItOffComparesWithWhereTheCutEnded() throws {
+        let calendar = TestCalendar.utc
+        func day(_ number: Int) -> Day { Day(TestCalendar.date(2026, 11, number, 7), calendar: calendar) }
+        let phases = [GoalPhase(phase: .cut, startDay: day(1), ratePerWeek: -0.5), GoalPhase(phase: .maintain, startDay: day(15))]
+        let ended = (8...14).map { reading(80, $0, 7) }
+        func state(_ now: Double) -> KeepItOff.State? {
+            KeepItOff.state(phases: phases, readings: ended + (22...28).map { reading(now, $0, 7) }, today: day(28), calendar: calendar)
+        }
+        XCTAssertEqual(try XCTUnwrap(state(81)).zone, .holding)
+        XCTAssertEqual(try XCTUnwrap(state(81.5)).zone, .word)
+        let act = try XCTUnwrap(state(82.4))
+        XCTAssertEqual(act.gain, 2.4, accuracy: 0.001)
+        XCTAssertEqual(act.zone, .act)
+        XCTAssertNil(KeepItOff.state(phases: [GoalPhase(phase: .maintain, startDay: day(15))], readings: ended, today: day(28), calendar: calendar))
+
+        let us = Locale(identifier: "en_US")
+        XCTAssertEqual(BodyHeading.keepItOff(KeepItOff.State(ended: 80, gain: 0.6), unit: .kg, locale: us),
+                       "Within 1.4 kg of where your cut ended, 80 kg.")
+        XCTAssertEqual(BodyHeading.keepItOff(KeepItOff.State(ended: 80, gain: 1.6), unit: .kg, locale: us),
+                       "Up 1.6 kg since your cut ended at 80 kg; worth a look at what changed.")
+        XCTAssertEqual(BodyHeading.keepItOff(KeepItOff.State(ended: 80, gain: -2), unit: .kg, locale: us),
+                       "Down 2.0 kg since your cut ended at 80 kg.")
+    }
+
     func testBodyFatIsATrendOverThreeWeeksOrMore() throws {
         let calendar = TestCalendar.utc
         let today = Day(TestCalendar.date(2026, 11, 30, 12), calendar: calendar)

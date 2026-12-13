@@ -122,7 +122,9 @@ struct BodyModel: Equatable {
                         caption: mean != nil ? "Your weight, averaged over 7 days"
                             : "Last weigh-in \(Format.shortDate(latest.day, calendar: calendar, locale: locale))",
                         trend: BodyHeading.trend(trend, phase: phase, unit: unit, locale: locale),
-                        detail: arrival ?? goalLine(phase, unit, calendar: calendar, locale: locale))
+                        detail: KeepItOff.state(phases: records.phases, readings: readings, today: today, calendar: calendar)
+                            .map { BodyHeading.keepItOff($0, unit: unit, locale: locale) }
+                            ?? arrival ?? goalLine(phase, unit, calendar: calendar, locale: locale))
         }
 
         // Chart.

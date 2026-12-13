@@ -27,10 +27,19 @@ Each item is in features.md; the iteration's commit holds its detail.
 Checked and already built, so not batched: rest or sick days, usual foods by meal, sets per muscle,
 Today's plan from Recovery, moods, tags against Recovery, last time's load.
 
+## Iteration 10: keeping it off (feature iteration, build 69)
+
+Research: Bevel's latest (check-ins in its AI, a timeline and training calendar) and MacroFactor's
+2026 (AI food logging, Live Activity, warm-ups) are AI, widgets or built. The research list's next
+non-Watch idea was 26, keep-it-off; STOP Regain's zones are 3 lb and 5 lb above the starting weight.
+
+- [x] **Keeping it off:** maintaining straight after a cut, Body's hero compares the 7-day mean with
+  the one the cut ended on, in the trial's zones.
+
 ## Next iterations
 
-- Iteration 10 (feature): research first; widgets stay behind the Widget Check.
-- Iteration 11 (feature), then 12: consolidation.
+- Iteration 11 (feature): research first; widgets stay behind the Widget Check.
+- Iteration 12: consolidation.
 
 ## Rejected
 

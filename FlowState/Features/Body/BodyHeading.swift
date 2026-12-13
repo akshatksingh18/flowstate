@@ -19,6 +19,21 @@ enum BodyHeading {
         return "\(change < 0 ? "Down" : "Up") from \(from)% to \(to)% over \(trend.weeks) weeks."
     }
 
+    /// "Within 1.4 kg of where your cut ended, 80 kg." or, from 1.4 kg up, a word; from 2.3 kg, the
+    /// trial's point.
+    static func keepItOff(_ state: KeepItOff.State, unit: MassUnit, locale: Locale = .current) -> String {
+        let ended = "\(weight(state.ended, unit, locale: locale)) \(unit.rawValue)"
+        func amount(_ kilograms: Double) -> String {
+            "\(Format.number(unit.value(fromKilograms: abs(kilograms)), digits: 1, locale: locale)) \(unit.rawValue)"
+        }
+        switch state.zone {
+        case .holding where state.gain <= -KeepItOff.word: return "Down \(amount(state.gain)) since your cut ended at \(ended)."
+        case .holding: return "Within \(amount(KeepItOff.word)) of where your cut ended, \(ended)."
+        case .word: return "Up \(amount(state.gain)) since your cut ended at \(ended); worth a look at what changed."
+        case .act: return "Up \(amount(state.gain)) since your cut ended at \(ended), where a maintenance trial started cutting again."
+        }
+    }
+
     /// "Down 0.2 kg a week. Right on your goal."
     static func trend(_ trend: BodyProgress.Trend?, phase: GoalPhase?, unit: MassUnit, locale: Locale = .current) -> String {
         guard let perWeek = trend?.perWeek else { return "Weigh in on four days across two weeks to see your trend." }
