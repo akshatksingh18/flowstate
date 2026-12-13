@@ -67,7 +67,7 @@ Widget Check) or already built, so the batch is two items, not 5–8.
   simulator build takes 1.5 minutes and the 9-minute Release build is off the critical path.
   Booting the simulator during the build was tried and slowed the build to 8 minutes.
 
-## Iteration 5: steps by the hour, reps first (feature iteration, build 66)
+## Iteration 5: steps by the hour, reps first (feature iteration, build 66, done)
 
 Checked against the code: Today's Steps tile and Strain show only the day's total, and a lift's
 greyed fields repeat last time's set, so a rep range says when to go up but never offers the next rep.
