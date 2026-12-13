@@ -43,13 +43,24 @@ rather than a target or a streak.
 - [x] **Steps at 7,000:** Trends' Steps footer says on how many of the shown days steps reached
   7,000, and why that number.
 
+## Iteration 14: the weekend shift (feature iteration, build 72)
+
+Research: Sleep shows regularity night to night but not the weekly pattern behind much of it.
+Social jetlag, the later middle of sleep on free days, went with a larger waist in a review of 27
+studies ([Zhang 2022](https://doi.org/10.3389/fendo.2022.1008820)) and more overweight in one of
+43 ([Obes Rev 2024](https://pubmed.ncbi.nlm.nih.gov/38072635/)); both observed, so it is a line of
+context, not a score.
+
+- [x] **Weekend shift:** Sleep's Sleep times panel says how much later the middle of weekend nights
+  sits than weeknights' over 4 weeks, with the waist finding from an hour.
+
 ## Next iterations
 
 Before a change alters a rule, search the tests for the old behaviour: build 70 first failed on a
 test that pinned "no warm-up offer without history".
 
-- Iteration 14 (feature): research first; widgets stay behind the Widget Check.
-- Iteration 15: consolidation.
+- Iteration 15: consolidation; architecture.md is past 95% of its budget.
+- Iteration 16 (feature): research first; widgets stay behind the Widget Check.
 
 ## Rejected
 

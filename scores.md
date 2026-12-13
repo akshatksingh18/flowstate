@@ -70,6 +70,13 @@ minute by minute from the previous noon; awake stages and naps count as awake. N
 nights in a row. The steadier four fifths had 20–48% lower mortality, a stronger link than duration
 ([10.1093/sleep/zsad253](https://doi.org/10.1093/sleep/zsad253)).
 
+**Weekend shift** (social jetlag), shown on Sleep, not scored: the mean middle of the main sleep on
+nights ending Saturday or Sunday minus that of the other nights, over the 28 nights ending the day;
+needs 4 weekend and 8 weekday nights. Under 15 minutes reads as the same. From an hour later it adds
+that a review of 27 studies linked large social jetlag with a 0.8 cm larger waist
+([Zhang 2022](https://doi.org/10.3389/fendo.2022.1008820)); a 2024 review of 43 found more
+overweight (odds 1.20, [Obes Rev](https://pubmed.ncbi.nlm.nih.gov/38072635/)). Both observed.
+
 **Vitals**, on Recovery: sleeping heart rate, HRV (RMSSD, log scale), breathing rate and wrist
 temperature against a range of the prior 60 nights' median ± 2 MAD-based spreads (about 19 nights
 in 20), from 14 nights, never narrower than ±2 bpm, ±0.1 ln ms, ±0.5 /min, ±0.3 °C. Today says so

@@ -77,6 +77,9 @@ struct SleepView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     regularity(model)
                     bedtimeChart(model)
+                    if let shift = model.weekendShift {
+                        Text(SleepModel.weekendWords(shift)).font(Theme.font(13)).foregroundStyle(Theme.text2)
+                    }
                 }
             }
         }

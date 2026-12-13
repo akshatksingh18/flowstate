@@ -70,6 +70,8 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
   40%, then 80% of its load, and the footer says so.
 - [ ] Steps at 7,000 (build 71): Trends' Steps footer counts the days at 7,000 or more against
   Health's daily steps.
+- [ ] Weekend shift (build 72): after 4 weeks of nights, Sleep's Sleep times panel says how much
+  later weekend nights sit, matching the chart.
 
 ### 3.3 Food
 

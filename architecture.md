@@ -77,7 +77,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | How and when writes reach Health | `Health/HealthWriteBack.swift` |
 | Sleep nights, RMSSD, waking heart-rate minutes, the daily digest, logged moods | `Scores/SleepNights.swift`, `HeartRateVariability.swift`, `HeartRateMinutes.swift`, `DailyInputs.swift`, `MoodLog.swift`, `HeartAlert.swift` (Watch alerts, their day) |
 | Baselines, the score history, age/sex/height | `Scores/Baseline.swift`, `Statistics.swift`, `ScoreHistory.swift`, `ScoreOutcome.swift`, `Profile.swift` |
-| Recovery, Strain, Sleep; sleep regularity, vitals, tonight's bedtime, the night's heart rate | `Scores/` (`Recovery`, `Strain`, `SleepScore`, `SleepRegularity`, `Vitals`, `BedtimePlan`, `NightHeart`) |
+| Recovery, Strain, Sleep; sleep regularity, the weekend shift, vitals, tonight's bedtime, the night's heart rate | `Scores/` (`Recovery`, `Strain`, `SleepScore`, `SleepRegularity`, `WeekendShift`, `Vitals`, `BedtimePlan`, `NightHeart`) |
 | Calories burned (Energy v2), learned calories | `Scores/Energy.swift`, `LearnedMaintenance.swift`, `Lifts/LiftEnergy.swift`, `Workouts/Treadmill.swift`, `App/ScreenDataEnergy.swift` (digestion: `Food/Nutrients`) |
 | Schema versions and migrations | `Store/Schema.swift` |
 | Saving and loading owned values; a new owned kind | `Store/RecordStore.swift` (a new kind is a `StoredValue` struct, no schema change) |

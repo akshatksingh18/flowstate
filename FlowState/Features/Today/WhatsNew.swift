@@ -16,6 +16,9 @@ enum WhatsNew {
 
     /// Newest first: a build with news adds its entry at the top.
     static let entries: [Entry] = [
+        Entry(build: 72, lines: [
+            "**Weekend shift** on Sleep: how much later the middle of your sleep sits on weekend nights than on weeknights.",
+        ]),
         Entry(build: 71, lines: [
             "**Steps** on Trends: how many days reached 7,000, past which a 2025 review of 57 studies found the risk of death fell little.",
         ]),
@@ -35,10 +38,7 @@ enum WhatsNew {
             "**Steps by hour** on Strain, with your busiest hour. In a lift with a rep range, the first set now offers **one more rep** than last time, and the next weight once every set reached the top.",
         ]),
         Entry(build: 65, lines: [
-            "**Strain to aim for** on Today's plan, from your own usual Strain and Recovery's colour, with today's so far. In a lift session, **Log the sets left** logs the planned sets as shown at once.",
-        ]),
-        Entry(build: 64, lines: [
-            "**Earlier updates** brought favorites and quick add on the add-food sheet, heart alerts on Recovery, water and mindful tags, the eating window on Food, How you felt on Trends, your mood on Today, night tags (the **Last night** card and the **Tags** page, with what came with a tag), crash notes, one-tap logging, Siri meals, automatic backups, Face ID, USDA foods, calories burned minute by minute, caffeine and more.",
+            "**Earlier updates** brought Strain to aim for on Today's plan, favorites and quick add on the add-food sheet, heart alerts on Recovery, water and mindful tags, the eating window on Food, How you felt on Trends, your mood on Today, night tags (the **Last night** card and the **Tags** page, with what came with a tag), crash notes, one-tap logging, Siri meals, automatic backups, Face ID, USDA foods, calories burned minute by minute, caffeine and more.",
         ]),
     ]
 

@@ -168,6 +168,21 @@ final class SleepRegularityTests: XCTestCase {
         XCTAssertFalse(minutes[13 * 60 + 30])
     }
 
+    func testWeekendShiftComparesTheMiddleOfWeekendAndWeekNights() throws {
+        // Today, Dec 6, is a Sunday: weekend nights (ending Saturday or Sunday) start 2 h later.
+        let shifted = history(28) { back in
+            let weekday = self.calendar.component(.weekday, from: self.today.adding(days: -back, calendar: self.calendar).start(calendar: self.calendar))
+            return weekday == 1 || weekday == 7 ? 1 : -1
+        }
+        XCTAssertEqual(try XCTUnwrap(WeekendShift.minutes(today, history: shifted)), 120, accuracy: 0.001)
+        XCTAssertEqual(try XCTUnwrap(WeekendShift.minutes(today, history: history(28) { _ in -1 })), 0, accuracy: 0.001)
+        XCTAssertNil(WeekendShift.minutes(today, history: history(8) { _ in -1 }), "only 3 weekend nights")
+        XCTAssertEqual(SleepModel.weekendWords(5), "Weekends: the middle of your sleep within 15 min of weeknights, over 4 weeks.")
+        XCTAssertEqual(SleepModel.weekendWords(-40), "Weekends: the middle of your sleep 40m earlier than weeknights, over 4 weeks.")
+        XCTAssertEqual(SleepModel.weekendWords(72), "Weekends: the middle of your sleep 1h 12m later than weeknights, over 4 weeks."
+                       + " An hour or more went with a slightly larger waist in a review of 27 studies, which observed rather than tested.")
+    }
+
     func testTheSleepPageShowsTheIndexAndYesterdaysDaylight() {
         var days = (0..<20).map { back -> DailyInputs in
             let day = today.adding(days: -back, calendar: calendar)

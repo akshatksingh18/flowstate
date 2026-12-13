@@ -54,10 +54,25 @@ struct SleepModel: Equatable {
     let bedtimes: [Bedtime]
     /// Minutes after noon, the median of the earlier nights; nil until there are enough.
     let usualBedtime: Double?
+    /// "Weekends: the middle of your sleep 1h 10m later than weeknights, over 4 weeks.", with the
+    /// waist finding from an hour later.
+    static func weekendWords(_ minutes: Double) -> String {
+        let lead = "Weekends: the middle of your sleep "
+        let tail = " weeknights, over 4 weeks."
+        guard abs(minutes) >= WeekendShift.same else { return lead + "within \(Int(WeekendShift.same)) min of" + tail }
+        let shift = Format.shortDuration(abs(minutes) * 60)
+        let line = lead + shift + (minutes > 0 ? " later than" : " earlier than") + tail
+        guard minutes >= WeekendShift.large else { return line }
+        return line + " An hour or more went with a slightly larger waist in a review of 27 studies, which observed rather than tested."
+    }
+
     /// The Sleep Regularity Index over the 14 nights ending `day`; nil until 7 pairs of nights.
     let regularity: Double?
     /// Where the index usually sits, from the 60 days before `day`.
     let regularityUsual: UsualRange?
+    /// How much later the middle of weekend nights sits than weeknights', in minutes; nil until
+    /// there are enough of both.
+    var weekendShift: Double? = nil
     /// Minutes in daylight the day before the night, and their usual range; nil without a reading.
     var daylight: Double? = nil
     var daylightUsual: UsualRange? = nil
@@ -140,6 +155,7 @@ struct SleepModel: Equatable {
             usualBedtime: usual,
             regularity: regularities.last { $0.day == day }?.value,
             regularityUsual: UsualRange.make(regularities, before: day, calendar: calendar),
+            weekendShift: WeekendShift.minutes(day, history: history),
             daylight: history[before]?.daylightMinutes,
             daylightUsual: UsualRange.make(daylight, before: before, calendar: calendar),
             breathing: history[day]?.breathingDisturbances,
