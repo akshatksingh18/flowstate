@@ -39,7 +39,8 @@ screen.
   the goal, with calories burned so far and by midnight in words; the week's streaks and goals as bars
   (food logged, bedtime, lift sessions); records and milestones as rings (bests, distance and night
   goals) ([design.md](design.md#today)).
-- **Strain:** this week's summed load against the 4-week weekly mean.
+- **Strain:** this week's summed load against the 4-week weekly mean; steps by hour (Athlytic's),
+  iPhone and Watch counted once, with the day's total and its busiest hour.
 - **Workouts:** easy-run pace at the same heart rate, weekly, as a fitness trend.
 - **Food:** protein left for dinner, with saved meals that fit.
 - **Food and Today: weekly calorie bank** (Akshat's request). A Monday-to-Sunday budget, the sum
@@ -159,7 +160,8 @@ screen.
 - **Warm-ups:** a tap on the next set's number makes it a warm-up. They are kept and compared with
   last time's, start no rest, and count in no total, record or estimate.
 - **Rep range:** an exercise may aim for one. Every planned set at its top, on the heaviest load, says
-  to go up one step next time.
+  to go up one step next time. Reps come first (MacroFactor's): the first set offers last time's load
+  with one more rep, up to the top, then the next load at the bottom.
 - **Adding an exercise:** one form, past exercises above it; loads compare only within the same
   name, load type and setup.
 - **The split:** workouts in rotation order, each a page of exercises (drag, swipe to remove)

@@ -34,6 +34,21 @@ final class LiftAimTests: XCTestCase {
         XCTAssertEqual(range.aim(today: [set(60, 10)], last: [], planned: 1, unit: .kg), .goUp(next: 62.5, today: true))
     }
 
+    func testSuggestionAddsARepBeforeLoad() {
+        func offer(_ today: [LiftSet], _ last: [LiftSet], range: RepRange? = RepRange(low: 8, high: 10)) -> [Double]? {
+            LiftPlan.suggestion(bench(today), last: bench(last), range: range, planned: 3).map { [$0.load, Double($0.reps)] }
+        }
+        let short = [set(85, 8), set(85, 8), set(85, 7)]
+        XCTAssertEqual(offer([], short), [85, 9])
+        XCTAssertEqual(offer([], short, range: nil), [85, 8])
+        // A set already at the top stays there until every set is.
+        XCTAssertEqual(offer([], [set(85, 10), set(85, 9), set(85, 9)]), [85, 10])
+        XCTAssertEqual(offer([], Array(repeating: set(85, 10), count: 3)), [90, 8])
+        // Today's set before it wins: the reps were chosen today.
+        XCTAssertEqual(offer([set(85, 9)], short), [85, 9])
+        XCTAssertNil(offer([], []))
+    }
+
     func testChoicesKeepACustomRangeInOrder() {
         XCTAssertEqual(RepRange.choices(including: nil), RepRange.choices)
         XCTAssertEqual(RepRange.choices(including: range), RepRange.choices)

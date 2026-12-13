@@ -40,6 +40,15 @@ struct StrainView: View {
             Panel(day == Day(.now) ? "Heart rate today" : "Heart rate that day", footer: footer(model)) { heartRateChart(model) }
         }
 
+        if !model.hourlySteps.isEmpty {
+            Panel("Steps by hour", footer: StrainModel.stepsSentence(model.hourlySteps)) {
+                DailyBarChart(bars: model.hourlySteps.map { hour in
+                    DailyBarChart.Bar(id: "\(hour.hour)", label: hour.label, value: hour.steps, color: Theme.strain,
+                                      when: "From \(hour.label)")
+                }, labelEvery: 6)
+            }
+        }
+
         if !model.workouts.isEmpty {
             RowsPanel("Workouts", trailing: "strain", items: model.workouts.map { line in
                           RowItem(line.label, sub: line.sub, value: line.strain.map { Format.number($0, digits: 1) } ?? "—",

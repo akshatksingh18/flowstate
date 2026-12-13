@@ -138,4 +138,18 @@ final class StrainWordsTests: XCTestCase {
         XCTAssertEqual(words.headline, "From 300 measured minutes, 0 in workouts")
         XCTAssertEqual(words.explanation, "How hard your heart has worked today, from 0 to 21.")
     }
+
+    func testStepsByHourNameTheBusiestHour() {
+        var hours = Array(repeating: 0.0, count: 24)
+        hours[9] = 640.4
+        hours[17] = 1_920
+        let shown = StrainModel.hours(hours, day: today, calendar: calendar)
+        XCTAssertEqual(shown.count, 24)
+        XCTAssertEqual(shown[17].label, "17:00")
+        XCTAssertEqual(shown[9].steps, 640)
+        XCTAssertEqual(StrainModel.stepsSentence(shown), "\(Format.number(2_560)) steps, the most (\(Format.number(1_920))) from 17:00.")
+        XCTAssertTrue(StrainModel.hours(Array(repeating: 0, count: 24), day: today, calendar: calendar).isEmpty)
+        XCTAssertTrue(StrainModel.hours(nil, day: today, calendar: calendar).isEmpty)
+        XCTAssertNil(StrainModel.stepsSentence([]))
+    }
 }

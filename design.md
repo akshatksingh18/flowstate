@@ -210,7 +210,8 @@ below in the sleep colour, long ones muted above). After Stages,
 Heart rate overnight charts the night's five-minute medians, the low marked, over your usual sleeping heart
 rate. From 18:00 until then, Today shows Tonight: a time to be in bed, why, and a one-tap reminder 30
 minutes before (a local notification). Strain's headline
-sets the day against your usual day ("so far" today). Recovery's Last
+sets the day against your usual day ("so far" today); Steps by hour, under its heart rate, is 24 mint bars
+labelled every 6 hours, with the day's total and busiest hour below. Recovery's Last
 night's vitals lists each vital with your range, a small band with the value as a dot (yellow
 outside), wrist temperature as a change from your middle, and "N of M outside". The night's tags sit
 under Recovery's score ("Last night: Alcohol · 2, Late meal"), then the day's heart alerts ("Apple

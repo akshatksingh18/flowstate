@@ -164,16 +164,25 @@ enum LiftPlan {
         workout.exercises.reduce(0) { $0 + plannedSets($1, in: split, last: last($1)) }
     }
 
-    /// What the next set's fields show greyed: the set before it today, else the same set last
-    /// time, else last time's last set. A warm-up offers last time's same one, else the one before it.
-    static func suggestion(_ exercise: LiftExercise, last: LiftExercise?, warmUp: Bool = false) -> (load: Double, reps: Int)? {
+    /// What the next set's fields show greyed: the set before it today, else last time's first set.
+    /// With a rep range, the first set adds reps before load: last time's load with one more rep, up
+    /// to the top, or once every planned set reached the top, the next load at the bottom
+    /// (`RepRange.aim`). A warm-up offers last time's same one, else the one before it.
+    static func suggestion(_ exercise: LiftExercise, last: LiftExercise?, warmUp: Bool = false,
+                           range: RepRange? = nil, planned: Int = 0) -> (load: Double, reps: Int)? {
         if warmUp {
             let next = exercise.warmUps.count
             let past = last?.warmUps ?? []
             let set = past.indices.contains(next) ? past[next] : exercise.warmUps.last
             return set.map { ($0.load, $0.reps) }
         }
-        return (exercise.working.last ?? last?.working.first).map { ($0.load, $0.reps) }
+        if let set = exercise.working.last { return (set.load, set.reps) }
+        guard let last, let first = last.working.first else { return nil }
+        guard let range else { return (first.load, first.reps) }
+        switch range.aim(today: [], last: last.working, planned: planned, unit: exercise.unit) {
+        case .goUp(let next, _): return (next, range.low)
+        case .reach: return (first.load, first.reps >= range.high ? first.reps : first.reps + 1)
+        }
     }
 
     /// The button that logs the planned sets left at once, "Log the 3 sets left as shown"; nil with

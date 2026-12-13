@@ -35,6 +35,7 @@ enum HealthReader {
             TimedValue(start: $0.start, end: $0.end, value: $0.value * 100)
         }
         raw.steps = try await sum(.stepCount, .count(), dayInterval, store)
+        raw.hourlySteps = try await hourlySum(.stepCount, .count(), dayInterval, store)
         raw.walkingRunningDistance = try await sum(.distanceWalkingRunning, .meter(), dayInterval, store)
         raw.activeEnergy = try await sum(.activeEnergyBurned, .kilocalorie(), dayInterval, store)
         raw.basalEnergy = try await sum(.basalEnergyBurned, .kilocalorie(), dayInterval, store)
@@ -147,6 +148,23 @@ enum HealthReader {
             options: .cumulativeSum
         )
         return try await descriptor.result(for: store)?.sumQuantity()?.doubleValue(for: unit)
+    }
+
+    /// Hour totals from the start of `interval`, deduplicated as `sum`; an hour with none is 0.
+    private static func hourlySum(
+        _ id: HKQuantityTypeIdentifier, _ unit: HKUnit, _ interval: DateInterval, _ store: HKHealthStore
+    ) async throws -> [Double] {
+        let descriptor = HKStatisticsCollectionQueryDescriptor(
+            predicate: .quantitySample(type: HKQuantityType(id), predicate: overlapping(interval)),
+            options: .cumulativeSum, anchorDate: interval.start, intervalComponents: DateComponents(hour: 1)
+        )
+        var hours = Array(repeating: 0.0, count: max(0, Int((interval.duration / 3_600).rounded())))
+        for statistics in try await descriptor.result(for: store).statistics() {
+            let index = Int(statistics.startDate.timeIntervalSince(interval.start) / 3_600)
+            guard hours.indices.contains(index) else { continue }
+            hours[index] = statistics.sumQuantity()?.doubleValue(for: unit) ?? 0
+        }
+        return hours
     }
 
     private static func sleep(_ interval: DateInterval, _ store: HKHealthStore) async throws -> [SleepSegment] {

@@ -72,6 +72,8 @@ struct RawDay: Equatable {
     var oxygenSaturation: [TimedValue] = []
     /// Day totals from statistics queries, which deduplicate iPhone and Watch.
     var steps: Double?
+    /// Steps in each hour from the day's start (23 or 25 on a clock change), deduplicated likewise.
+    var hourlySteps: [Double] = []
     /// m walked or run
     var walkingRunningDistance: Double?
     /// kcal
@@ -141,6 +143,9 @@ struct DailyInputs: Equatable, Codable {
     /// first; shown beside Recovery, never an input. Empty when read and none, nil on days stored
     /// before they were read.
     var heartAlerts: [HeartAlert]? = nil
+    /// Steps in each hour from the day's start, iPhone and Watch counted once; nil on days stored
+    /// before they were read.
+    var hourlySteps: [Double]? = nil
 
     var hasData: Bool {
         sleep != nil || heartRateSampleCount > 0 || steps != nil || activeEnergy != nil || !workouts.isEmpty
@@ -192,6 +197,7 @@ extension DailyInputs {
         wakingHeartRate = HeartRateMinutes.build(raw.heartRate, day: dayInterval, excluding: sessions)
 
         steps = raw.steps
+        hourlySteps = raw.hourlySteps
         walkingRunningDistance = raw.walkingRunningDistance
         activeEnergy = raw.activeEnergy
         basalEnergy = raw.basalEnergy

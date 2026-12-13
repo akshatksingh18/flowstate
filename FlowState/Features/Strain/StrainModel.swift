@@ -30,6 +30,15 @@ struct StrainModel: Equatable {
         }
     }
 
+    /// One hour's steps, for the bar chart.
+    struct HourSteps: Equatable {
+        /// Hours from the day's start.
+        let hour: Int
+        /// "17:00".
+        let label: String
+        let steps: Double
+    }
+
     static let chartStep = 5
     static let comparedWeeks = 4
 
@@ -45,6 +54,8 @@ struct StrainModel: Equatable {
     /// bpm, the quiet waking level only minutes above add load.
     let quietHeartRate: Double?
     let workouts: [WorkoutLine]
+    /// Empty on a day with no steps, or read before hours were.
+    let hourlySteps: [HourSteps]
     let anchors: [Reading]
     let week: [WeekDay]
     /// Only for today: a past week has no "so far".
@@ -118,10 +129,28 @@ struct StrainModel: Equatable {
             },
             quietHeartRate: quietBPM,
             workouts: WorkoutLine.lines(records, strain: outcome.value, calendar: calendar, detailed: true),
+            hourlySteps: hours(history[day]?.hourlySteps, day: day, calendar: calendar),
             anchors: anchorRows(anchorOutcome, quiet: quiet, quietBPM: quietBPM, history: history, today: day, profile: profile),
             week: week(history: history, profile: profile, today: day, isToday: isToday, weekday: weekday, calendar: calendar),
             weekLoad: !isToday ? nil : weekLoad(history: history, profile: profile, today: day, weekday: weekday, calendar: calendar)
         )
+    }
+
+    /// Each hour's steps, labelled by its start; empty with no steps at all.
+    static func hours(_ steps: [Double]?, day: Day, calendar: Calendar) -> [HourSteps] {
+        guard let steps, steps.contains(where: { $0 > 0 }) else { return [] }
+        let start = day.start(calendar: calendar)
+        return steps.enumerated().map { hour, value in
+            HourSteps(hour: hour, label: Format.clock(start.addingTimeInterval(Double(hour) * 3_600), calendar: calendar),
+                      steps: value.rounded())
+        }
+    }
+
+    /// "8,140 steps, the most (1,920) from 17:00."
+    static func stepsSentence(_ hours: [HourSteps]) -> String? {
+        guard let most = hours.max(by: { $0.steps < $1.steps }), most.steps > 0 else { return nil }
+        let total = hours.reduce(0) { $0 + $1.steps }
+        return "\(Format.number(total)) steps, the most (\(Format.number(most.steps))) from \(most.label)."
     }
 
     /// 5-minute means, so the chart stays light.

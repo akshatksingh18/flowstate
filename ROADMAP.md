@@ -67,11 +67,20 @@ Widget Check) or already built, so the batch is two items, not 5–8.
   simulator build takes 1.5 minutes and the 9-minute Release build is off the critical path.
   Booting the simulator during the build was tried and slowed the build to 8 minutes.
 
+## Iteration 5: steps by the hour, reps first (feature iteration, build 66)
+
+Checked against the code: Today's Steps tile and Strain show only the day's total, and a lift's
+greyed fields repeat last time's set, so a rep range says when to go up but never offers the next rep.
+
+- [x] **Steps by hour** on Strain (Athlytic's hourly steps): a bar for each hour of the day, iPhone
+  and Watch counted once, with the day's total and its busiest hour; days read before it show none.
+- [x] **One more rep first** (MacroFactor's reps-first progression): with a rep range, a session's
+  first set offers last time's load with one more rep, up to the top; once every set reached the
+  top, the next load at the bottom of the range.
+
 ## Next iterations
 
-- Iteration 5 (feature): an hourly steps chart (Athlytic) and reps-first progression
-  (MacroFactor) to check against Train; widgets stay behind the Widget Check.
-- Iteration 6: consolidation and polish only.
+- Iteration 6: consolidation and polish only; widgets stay behind the Widget Check.
 
 ## Rejected
 

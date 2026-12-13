@@ -401,8 +401,20 @@ enum DemoData {
             daylightMinutes: ((38 + 18 * slow + 9 * wave) * min(1, fraction)).rounded(),
             breathingDisturbances: ((3.8 + 0.9 * wave + 0.4 * slow) * 10).rounded() / 10, moods: moods(day, back: back, now: now, calendar: calendar),
             mindfulMinutes: mindfulMinutes(back: back),
-            heartAlerts: heartAlerts(day, back: back, now: now, calendar: calendar)
+            heartAlerts: heartAlerts(day, back: back, now: now, calendar: calendar),
+            hourlySteps: hourlySteps(steps.rounded(), lastHour: lastMinute / 60)
         )
+    }
+
+    /// The day's steps over its waking hours up to `lastHour`, busiest at lunch and after work.
+    private static func hourlySteps(_ total: Double, lastHour: Int) -> [Double] {
+        let weights = (0..<24).map { hour -> Double in
+            guard (7...22).contains(hour), hour <= lastHour else { return 0 }
+            let x = Double(hour)
+            return 1 + 1.5 * exp(-pow(x - 12.5, 2) / 2) + 2 * exp(-pow(x - 17.5, 2) / 1.5)
+        }
+        let sum = weights.reduce(0, +)
+        return weights.map { sum > 0 ? ($0 / sum * total).rounded() : 0 }
     }
 
     /// `HKWorkoutActivityType.traditionalStrengthTraining`.

@@ -227,7 +227,8 @@ struct LiftSessionView: View {
         if dropping == exercise.id, let set = exercise.counted.last {
             return (LiftPlan.dropLoad(from: set.load, unit: exercise.unit), set.reps)
         }
-        return LiftPlan.suggestion(exercise, last: last, warmUp: isWarmingUp(exercise))
+        return LiftPlan.suggestion(exercise, last: last, warmUp: isWarmingUp(exercise),
+                                   range: LiftPlan.repRange(exercise, in: split), planned: planned(exercise, last: last))
     }
 
     /// What the field being typed in belongs to.
