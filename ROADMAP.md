@@ -24,31 +24,31 @@ fast food logging), so the gaps are wording that contradicts itself and one miss
 - [x] **Train's last 7 days strip:** its last day reads Today, so the rolling strip isn't read as
   the Monday-first week chart below it.
 
-## Iteration 2: favorites and faster repeats (feature iteration, build 64)
+## Iteration 2: favorites and faster repeats (feature iteration, build 64, done)
 
 From MacroFactor's logger, whose Favorites bar sits above recent foods and logs the saved serving
 in one tap. Checked and already built, so left out: rest or sick days (Gentler Streak), usual foods
 by meal (MacroFactor's hourly picks), sets per muscle (WHOOP, Hevy), Today's plan from Recovery
 (Athlytic, Bevel).
 
-- [ ] **Favorites:** a leading swipe stars a food; starred foods lead the add sheet's Recent page
+- [x] **Favorites:** a leading swipe stars a food; starred foods lead the add sheet's Recent page
   at the amount last logged and leave the Recent list.
-- [ ] **Favorite switch** in the food form, so a star is found without the swipe.
-- [ ] **★ on starred foods** in My foods.
-- [ ] **Quick add from the search field:** "450", "450 kcal" or "1900 kJ" offers a quick add,
+- [x] **Favorite switch** in the food form, so a star is found without the swipe.
+- [x] **★ on starred foods** in My foods.
+- [x] **Quick add from the search field:** "450", "450 kcal" or "1900 kJ" offers a quick add,
   filled in, instead of reading a meal.
-- [ ] **Add again today** on a logged entry's amount page, the way back to a quick add, which
+- [x] **Add again today** on a logged entry's amount page, the way back to a quick add, which
   isn't in Recent.
 
-## Iteration 3: consolidation (no new features, no new build)
+## Iteration 3: consolidation (no new features, no new build, done)
 
-- [ ] **The add sheet split:** the typed meal and quick add's search reading move to
+- [x] **The add sheet split:** the typed meal and quick add's search reading move to
   `FoodAddMeal.swift`, leaving `FoodAddView.swift` at 374 lines, under the 500-line warning.
-- [ ] **architecture.md under 95% of its budget:** the weekly bank's formulas move to scores.md,
+- [x] **architecture.md under 95% of its budget:** the weekly bank's formulas move to scores.md,
   which owns formulas; the add sheet's look moves to design.md.
-- [ ] **The add sheet's footer** from four sentences to three.
+- [x] **The add sheet's footer** from four sentences to three.
 
-## Iteration 4: a target and a shortcut (feature iteration, build 65)
+## Iteration 4: a target and a shortcut (feature iteration, build 65, done)
 
 Research: Bevel's 2026 releases (Intelligence, Biological Age, health records, autofill of a
 session's remaining sets, a plate calculator), MacroFactor's (AI food logging, Workouts with Live
@@ -56,14 +56,15 @@ Activity, reps-first progression), Athlytic's (workout suggestions with a projec
 hourly steps chart, a weekly energy widget). Most are AI (ruled out), widgets (waiting on the
 Widget Check) or already built, so the batch is two items, not 5–8.
 
-- [ ] **Strain to aim for** on Today's plan, Athlytic's target exertion from your own usual Strain:
+- [x] **Strain to aim for** on Today's plan, Athlytic's target exertion from your own usual Strain:
   the top half on green, the bottom half on yellow, under it on red, with today's so far.
-- [ ] **Log the sets left as shown** in a lift session, Bevel's autofill: the planned sets left at the
+- [x] **Log the sets left as shown** in a lift session, Bevel's autofill: the planned sets left at the
   shown load and reps, for sets done but not logged one by one.
-- [ ] **Faster CI** (asked by Akshat): unit tests, the IPA and three screenshot parts run in
-  parallel, and each shot waits for the app's ready signal instead of a fixed 8–14 seconds. Watch
-  the **Unit tests** check before moving on. A compile cache comes next, kept only if a measured
-  run is faster.
+- [x] **Faster CI** (asked by Akshat): unit tests, the IPA and three screenshot parts run in
+  parallel, so a run takes about 28 minutes, not 73; watch the **Unit tests** check (9 minutes)
+  before moving on. Each shot waits for the app's ready signal: a demo launch takes 9–19 seconds to
+  settle, so the old fixed 8 seconds was sometimes too short, not too long. No compile cache: the
+  simulator build takes 1.5 minutes and the 9-minute Release build is off the critical path.
 
 ## Next iterations
 

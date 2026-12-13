@@ -139,7 +139,7 @@ jobs:
   screenshots:
     name: Screenshots ${{ matrix.shard }} of 3
     runs-on: xcode-27
-    # About 6 minutes to build, then about 55 shots.
+    # About 2 minutes to build, 5 to boot and install, then about 52 shots of 17-19 seconds.
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -152,6 +152,11 @@ jobs:
           persist-credentials: false
 
       - uses: ./.github/actions/prepare
+
+      # The first boot takes minutes, so it runs in the background while the app builds; the
+      # screenshot script waits for it to finish.
+      - name: Start booting the simulator
+        run: nohup xcrun simctl boot "$DEVICE_ID" > "$RUNNER_TEMP/boot.log" 2>&1 &
 
       - name: Build the simulator app
         run: |
