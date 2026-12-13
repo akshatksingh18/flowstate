@@ -65,6 +65,7 @@ Widget Check) or already built, so the batch is two items, not 5–8.
   before moving on. Each shot waits for the app's ready signal: a demo launch takes 9–19 seconds to
   settle, so the old fixed 8 seconds was sometimes too short, not too long. No compile cache: the
   simulator build takes 1.5 minutes and the 9-minute Release build is off the critical path.
+  Booting the simulator during the build was tried and slowed the build to 8 minutes.
 
 ## Next iterations
 

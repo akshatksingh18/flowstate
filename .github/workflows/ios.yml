@@ -20,6 +20,8 @@ concurrency:
 
 env:
   XCODEGEN_VERSION: "2.46.0"
+  ACTIONLINT_VERSION: "1.7.12"
+  ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
   # The iOS 27 SDK, for Apple's RMSSD behind `#available`; the app still targets iOS 26.
   XCODE_PATH: /Applications/Xcode_27.2.app/Contents/Developer
   PROJECT_PATH: FlowState.xcodeproj
@@ -34,10 +36,16 @@ jobs:
       - uses: actions/checkout@v6.0.2
         with:
           persist-credentials: false
+      # The pinned release binary, checked against its published SHA-256 (no Go build each run).
       - name: actionlint
         run: |
-          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
-          "$(go env GOPATH)/bin/actionlint" -shellcheck=""
+          set -euo pipefail
+          archive="$RUNNER_TEMP/actionlint.tar.gz"
+          curl --fail --location --retry 3 --output "$archive" \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "${ACTIONLINT_SHA256}  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -shellcheck=""
 
   # Five macOS jobs at once (GitHub Free runs up to five): the unit tests, the device app and IPA,
   # and the screenshots in three parts. Each builds what it needs, so none waits on another.
@@ -139,7 +147,8 @@ jobs:
   screenshots:
     name: Screenshots ${{ matrix.shard }} of 3
     runs-on: xcode-27
-    # About 2 minutes to build, 5 to boot and install, then about 52 shots of 17-19 seconds.
+    # About 2 minutes to build, 5 to boot and install, then about 52 shots of 17-19 seconds. Booting
+    # during the build slowed the build to 8 minutes, so the boot waits for it.
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -152,11 +161,6 @@ jobs:
           persist-credentials: false
 
       - uses: ./.github/actions/prepare
-
-      # The first boot takes minutes, so it runs in the background while the app builds; the
-      # screenshot script waits for it to finish.
-      - name: Start booting the simulator
-        run: nohup xcrun simctl boot "$DEVICE_ID" > "$RUNNER_TEMP/boot.log" 2>&1 &
 
       - name: Build the simulator app
         run: |
