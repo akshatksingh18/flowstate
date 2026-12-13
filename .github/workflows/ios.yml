@@ -148,8 +148,9 @@ jobs:
     name: Screenshots ${{ matrix.shard }} of 3
     runs-on: xcode-27
     # About 2 minutes to build, 5 to boot and install, then about 52 shots of 17-19 seconds. Booting
-    # during the build slowed the build to 8 minutes, so the boot waits for it.
-    timeout-minutes: 45
+    # during the build slowed the build to 8 minutes, so the boot waits for it. A stalled capture
+    # (retry, then a fresh boot) can add several minutes, hence the room.
+    timeout-minutes: 70
     strategy:
       fail-fast: false
       matrix:
@@ -171,7 +172,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO
 
       - name: Screenshot this part with demo data
-        timeout-minutes: 35
+        timeout-minutes: 55
         env:
           APP: ${{ runner.temp }}/DerivedData-simulator/Build/Products/Debug-iphonesimulator/FlowState.app
           OUT: ${{ github.workspace }}/screenshots
