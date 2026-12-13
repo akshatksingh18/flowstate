@@ -78,9 +78,18 @@ greyed fields repeat last time's set, so a rep range says when to go up but neve
   first set offers last time's load with one more rep, up to the top; once every set reached the
   top, the next load at the bottom of the range.
 
+## Iteration 6: consolidation (no new features, no new build, done)
+
+- [x] **Steps by hour checked** in the screenshots: Strain shows the bars under its heart rate.
+- [x] **Two files away from the 500-line warning:** the demo launch's switches move to
+  `DemoMode.swift` (DemoData 495 → 375 lines), the split to `LiftSplit.swift` (LiftModels 487 → 408).
+- [x] **architecture.md off 95% of its budget:** the backup reminders' rules move to features.md,
+  which owns behaviour.
+
 ## Next iterations
 
-- Iteration 6: consolidation and polish only; widgets stay behind the Widget Check.
+- Iteration 7 (feature): research first; widgets stay behind the Widget Check.
+- Iteration 8 (feature), then 9: consolidation.
 
 ## Rejected
 

@@ -59,8 +59,10 @@ screen.
   sessions show their calories as a range.
 - **Body:** one line when a cut loses too fast or is low on protein or fibre
   ([scores.md](scores.md)).
-- **Today:** reminders for an old backup and the install's end
-  ([architecture.md](architecture.md#sync-and-storage)).
+- **Today:** reminders for a stopped automatic backup, else (without one) a backup over 14 days old or
+  none since the first launch; the install ending today or tomorrow comes first. Each is a Today row
+  ("Remind me tomorrow" puts it off) and one 9:00 notification (the 15th day; the day before the
+  install ends), set at each opening; permission is asked when the row is first opened.
 - **One tap, no taps:** the usual meal, the morning's weight, a dinner idea and an earlier day's food in one
   or two taps with Undo; −1 and +1 rep on the next set; a daily automatic backup; the icon's long press
   and Siri shortcuts ([design.md](design.md#one-tap)).

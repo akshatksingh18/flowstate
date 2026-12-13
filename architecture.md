@@ -67,7 +67,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | To change | Go to (`FlowState/`) |
 |---|---|
 | Launch, the one container (built before any scene), foreground refresh; the Face ID lock and cover | `App/` (`FlowStateApp`, `AppLock`), `Features/Root/LockCover.swift` |
-| Debug-only demo launch for CI screenshots (no HealthKit) | `App/DemoData.swift`, `DemoTags.swift`, `DemoProblems.swift`, `DemoMoods.swift` (and mindful minutes), `DemoWater.swift`, `DemoFitness.swift`, `Features/Root/DemoPage.swift` |
+| Debug-only demo launch for CI screenshots (no HealthKit) | `App/DemoMode.swift` (its switches), `DemoData.swift`, `DemoTags.swift`, `DemoProblems.swift`, `DemoMoods.swift` (and mindful minutes), `DemoWater.swift`, `DemoFitness.swift`, `Features/Root/DemoPage.swift` |
 | Which Health types are read, written or observed | `Health/HealthCatalog.swift` |
 | One day's raw Health values | `Health/HealthReader.swift` |
 | Observers, anchors, which days recompute | `Health/HealthSync.swift`, `SyncState.swift`, `HealthChanges.swift`, `Scores/AffectedDays.swift` |
@@ -99,7 +99,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Tags on screen: Today's Last night card, the Tags page, its words and dots (Recovery's card and line use them) | `Features/Today/` (`LastNightTags`, `LastNightCard`), `Features/Trends/` (`TagsView`, `TagWords`, `TagDots`, `TagCompanionPanel`) |
 | Problem reports: kept files and the tab on screen; MetricKit's hand-over; the list, words and Today's note | `Store/ProblemLog.swift`, `App/ProblemReceiver.swift`, `Features/Settings/` (`ProblemReportsView`, `ProblemWords`), `Features/Today/ProblemNoteCard.swift` |
 | What's new: each build's changes; the build last seen, set at launch (none stored: an update if a sync ran before, else a first install); Today's row and its sheet | `Features/Today/WhatsNew.swift`, `WhatsNewRow.swift` |
-| Splits, workouts, sets; supersets | `Lifts/LiftModels.swift`, `LiftLog.swift`, `Superset.swift` |
+| Splits, workouts, sets; supersets | `Lifts/LiftModels.swift`, `LiftSplit.swift`, `LiftLog.swift`, `Superset.swift` |
 | Best set, trend, records; a barbell's plates | `Lifts/LiftProgress.swift`, `LiftPlates.swift` |
 | Rep ranges and when to go up | `Lifts/RepRange.swift` |
 | Swap for today; exercise notes | `Lifts/LiftSwap.swift`, `ExerciseNote.swift`; `Features/Lifts/` (`SwapExerciseView`, `ExerciseNoteView`) |
@@ -186,10 +186,6 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
   phone, encrypted: Akshat's choice. A failure shows in Settings and on Today and is tried at every opening.
 - **Shortcuts** are App Intents inside the app, no extension, using `ScreenData` and `HealthSync` like a
   screen, even under the Face ID lock.
-- **Reminders:** a stopped automatic backup, else (without one) a backup over 14 days old or none since the
-  first launch; the install ending today or tomorrow comes first. Each is a Today row ("Remind me
-  tomorrow" puts it off) and one 9:00 notification (the 15th day; the day before the install ends), set
-  at each opening. Permission is asked when the row is first opened.
 
 ## Scores
 

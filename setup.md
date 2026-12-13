@@ -21,7 +21,7 @@ gets no HealthKit.
   watch for bugs. **Screenshots 1–3 of 3** each
   build the Debug simulator app and take every third shot of `scripts/screenshots.sh`: every tab
   (top and end), Settings, Lifts, the score pages, a run, the split, weigh-ins and pages in miles and
-  kJ (`-FlowStateUnits mi-kJ`) in demo mode (synthetic data only, see `App/DemoData.swift`). Each
+  kJ (`-FlowStateUnits mi-kJ`) in demo mode (synthetic data only; the switches are in `App/DemoMode.swift`). Each
   launch waits for the app's ready file (`DemoReady` in `Features/Root/DemoPage.swift`: no demo push
   or scroll for 2 seconds), or 8 seconds (14 for a pushed page) if it never comes; a part's log ends
   with its shot count, time and fallbacks. A last Linux job merges the parts into
