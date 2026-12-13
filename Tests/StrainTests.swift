@@ -140,6 +140,8 @@ final class StrainWordsTests: XCTestCase {
     }
 
     func testStepsByHourNameTheBusiestHour() {
+        let today = Day(year: 2026, month: 11, day: 28)
+        let calendar = TestCalendar.utc
         var hours = Array(repeating: 0.0, count: 24)
         hours[9] = 640.4
         hours[17] = 1_920
