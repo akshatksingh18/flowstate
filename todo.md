@@ -68,6 +68,8 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
   7-day mean is from where the cut ended.
 - [ ] Warm-up ramp (build 70): marking a warm-up on an exercise with none last time offers 6 reps at
   40%, then 80% of its load, and the footer says so.
+- [ ] Steps at 7,000 (build 71): Trends' Steps footer counts the days at 7,000 or more against
+  Health's daily steps.
 
 ### 3.3 Food
 

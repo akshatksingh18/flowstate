@@ -32,13 +32,24 @@ Checked and already built, so not batched: rest or sick days, usual foods by mea
 Today's plan from Recovery, moods, tags against Recovery, last time's load. Bevel's timeline and
 training calendar wait on the week plan (research item 23); MacroFactor's AI logging is AI.
 
+## Iteration 13: steps at 7,000 (feature iteration, build 71)
+
+Research: Hevy, Strong and Bevel shipped nothing new in lift logging this month that FlowState
+lacks. A 2025 review of 57 studies ([Ding 2025](https://pubmed.ncbi.nlm.nih.gov/40713949/)) found
+the risk of death 47% lower at 7,000 steps than at 2,000, with little more gained past it. Trends
+showed steps with no reference, so the footer now counts the days at 7,000 or more, as a fact
+rather than a target or a streak.
+
+- [x] **Steps at 7,000:** Trends' Steps footer says on how many of the shown days steps reached
+  7,000, and why that number.
+
 ## Next iterations
 
 Before a change alters a rule, search the tests for the old behaviour: build 70 first failed on a
 test that pinned "no warm-up offer without history".
 
-- Iteration 13 (feature): research first; widgets stay behind the Widget Check.
-- Iteration 14 (feature), then 15: consolidation.
+- Iteration 14 (feature): research first; widgets stay behind the Widget Check.
+- Iteration 15: consolidation.
 
 ## Rejected
 

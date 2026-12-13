@@ -169,8 +169,9 @@ struct TrendsModel: Equatable {
         return "\(UsualRange.words(usual.place(value))) \(range)"
     }
 
-    /// "Average 48 ms over 28 days · 6 outside your usual", then the lowest and highest.
-    func footer(_ summary: Summary) -> String? {
+    /// "Average 48 ms over 28 days · 6 outside your usual", then the lowest and highest; for steps,
+    /// the days at 7,000 or more.
+    func footer(_ summary: Summary, locale: Locale = .current) -> String? {
         guard let average = summary.average, let low = summary.low, let high = summary.high else { return nil }
         let unit = units[summary.metric] ?? ""
         let count = summary.values.count
@@ -178,7 +179,19 @@ struct TrendsModel: Equatable {
         if let outside = summary.outside { line += " · \(outside) outside your usual" }
         line += ".\nLowest \(low), highest \(high)."
         if summary.metric.isDailyTotal { line += " Ends yesterday, the last full day." }
+        if summary.metric == .steps { line += "\n" + Self.stepsMark(summary.values.map(\.value), locale: locale) }
         return line
+    }
+
+    /// The daily steps past which a 2025 review of 57 studies found little more drop in the risk of
+    /// death (Ding 2025).
+    static let stepsLevel = 7_000.0
+
+    /// "7,000 or more on 18 of 30 days: in a 2025 review, the risk of death fell little past that."
+    static func stepsMark(_ steps: [Double], locale: Locale = .current) -> String {
+        let reached = steps.filter { $0 >= stepsLevel }.count
+        return "\(Format.number(stepsLevel, locale: locale)) or more on \(reached) of \(steps.count) day\(steps.count == 1 ? "" : "s"): "
+            + "in a 2025 review, the risk of death fell little past that."
     }
 
     /// What shows when the range has no value: a longer range that has one, or how to get the first.

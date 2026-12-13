@@ -84,6 +84,13 @@ final class TrendsTests: XCTestCase {
         XCTAssertEqual(Set(TrendsModel.Group.allCases.flatMap(\.metrics)), Set(TrendsModel.Metric.allCases))
     }
 
+    func testStepsCountTheDaysAt7000OrMore() {
+        XCTAssertEqual(TrendsModel.stepsMark([6_999, 7_000, 12_400], locale: us),
+                       "7,000 or more on 2 of 3 days: in a 2025 review, the risk of death fell little past that.")
+        XCTAssertEqual(TrendsModel.stepsMark([8_000], locale: us),
+                       "7,000 or more on 1 of 1 day: in a 2025 review, the risk of death fell little past that.")
+    }
+
     func testAnOlderValuePointsToTheYear() {
         let model = TrendsModel(today: today, days: 365, units: [:], series: [.weight: [DayValue(day: day(3, 1), value: 80)]])
         XCTAssertEqual(model.empty(.weight, .quarter, calendar: calendar), "Nothing in the last 3 months. Try 1 year.")
@@ -96,8 +103,9 @@ final class TrendsTests: XCTestCase {
                                 usual: [.hrv: UsualRange(low: 42, high: 55)])
         XCTAssertEqual(model.footer(model.summary(.hrv, .week, calendar: calendar, locale: us)),
                        "Average 46 ms over 3 days · 1 outside your usual.\nLowest 40, highest 50.")
-        XCTAssertEqual(model.footer(model.summary(.steps, .week, calendar: calendar, locale: us)),
-                       "Average 46 over 3 days.\nLowest 40, highest 50. Ends yesterday, the last full day.")
+        XCTAssertEqual(model.footer(model.summary(.steps, .week, calendar: calendar, locale: us), locale: us),
+                       "Average 46 over 3 days.\nLowest 40, highest 50. Ends yesterday, the last full day.\n"
+                       + "7,000 or more on 0 of 3 days: in a 2025 review, the risk of death fell little past that.")
         XCTAssertEqual(model.words(.hrv, 49, locale: us), "in your usual 42–55")
         XCTAssertEqual(model.words(.hrv, 40, locale: us), "below your usual 42–55")
         XCTAssertNil(model.words(.steps, 40, locale: us))

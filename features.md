@@ -22,7 +22,9 @@ Accepted scope for the first daily-use build. All of it is built; its phone and 
   FlowState's own camera, a body goal with a goal weight, rate and end date, and the Body page
   ([Body](#body)).
 - **Trends:** each metric over 7 days, 30 days, 3 months and a year, against your usual range
-  ([design.md](design.md#trends)).
+  ([design.md](design.md#trends)). Steps also count the days at 7,000 or more, past which the risk of
+  death fell little in a review of 57 studies
+  ([Ding 2025](https://pubmed.ncbi.nlm.nih.gov/40713949/)); no daily target is set.
 - **Settings** (Akshat's request), opened from Today: the week's first day (Monday by default),
   used by the calorie bank, Strain's week and Body's week blocks, the bank's spread, goals, sleep
   target, weight, tape, distance and energy units, the Health write switches, barcode lookup, reminders that log, a Face ID
