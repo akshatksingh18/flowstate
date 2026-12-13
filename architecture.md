@@ -140,6 +140,9 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | A reminder's sheet and notifications; reminders that log | `Features/Settings/` (`ReminderView`, `ReminderAlerts`; `LogReminderPlan`, `LogReminders`) |
 | Asking for Health access, and again for a type added since (Today, diagnostics) | `Health/HealthProbe.swift` |
 | The diagnostic screen; its check that a planned workout reaches the Watch's Workout app; RMSSD against Apple's | `Probe/` (`ProbeView`; `PlannedWorkout`, `PlannedWorkoutProbe`; `RMSSDComparisonSection`), `Scores/RMSSDComparison.swift` |
+| The week plan: lift and run days, today's status, a missed day carried (Today's lines: `Features/Today/WeekPlanLine.swift`; Settings: `Features/Settings/WeekPlanPanel.swift`) | `Workouts/WeekPlan.swift` |
+| The week plan's runs sent to the Watch's Workout app (WorkoutKit) | `Health/WatchRuns.swift` |
+| Widgets and the lock-screen rest timer: the snapshot, App Group, words and Live Activity shared with the extension (`Widgets/Shared/`); writing Today for them (`Widgets/WidgetShare.swift`); starting the rest activity (`Widgets/RestActivity.swift`, from `RestAlerts`) | `Widgets/`; the extension `FlowStateWidget/` (widgets IPA only) |
 | The widget signing probe, a separate app (todo.md 3.10) | `WidgetCheck/` (not in FlowState's scheme) |
 
 ## Sync and storage

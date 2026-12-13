@@ -12,8 +12,6 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 | # | Item | Why | Effort | Needs |
 |---|---|---|---|---|
 | 15 | iOS 27: Apple's RMSSD and zones | may replace our own beat-to-beat work | S–M | iOS 27, real nights |
-| 16 | Widgets, Live Activity rest timer | daily convenience | M–L | Widget Check (todo 3.10) |
-| 23 | Week plan, runs sent to the Watch | one answer to "what today?" | L | partly Watch |
 
 Recommended next: 15 once iOS 27 nights exist. A built idea leaves this file:
 [features.md](../features.md) says what the app does and [scores.md](../scores.md) holds the evidence.
@@ -29,14 +27,6 @@ HealthKit read was found for it or for hypertension notifications; total protein
 ([Morton 2018](https://pubmed.ncbi.nlm.nih.gov/28698222/)) is already the cut check's.
 
 ## Now: no Watch needed
-
-**23. Week plan.** Days for lifts and runs; a missed day moves, without a word. WorkoutKit puts up to 15
-planned workouts in the Watch's Workout app with permission
-([WWDC23](https://developer.apple.com/videos/play/wwdc2023/10016/)). Apple's `WorkoutScheduler` docs
-name no entitlement or Info.plist key; Diagnostics → Planned workouts settles whether a free-signed
-build gets the permission, the Watch shows the planned run and Remove takes it off again. Plans of
-when and where had a small effect on activity, 0.31
-([10.1080/17437199.2011.560095](https://doi.org/10.1080/17437199.2011.560095)).
 
 **Also checked, lower:** Visual Intelligence pointing at a food to
 find it in My foods ([Apple](https://developer.apple.com/documentation/appintents/visual-intelligence)),
@@ -85,8 +75,8 @@ Our RMSSD stays until the two agree on real nights: Watch beat-to-beat intervals
 a free account HealthKit, App Groups and Background Modes; not CloudKit, Push, SiriKit, Time
 Sensitive Notifications or Journaling Suggestions.
 
-- **Live Activity rest timer, widgets (16):** possible on paper; the Widget Check phone test
-  (todo.md 3.10) settles it.
+- **Live Activity rest timer, widgets (16):** built into the widgets IPA (build 74); the phone test
+  (todo.md 3.10) settles whether free signing takes it.
   - Each extension needs its own App ID; a free account registers 10 a week
     ([Apple forums](https://developer.apple.com/forums/thread/705834)) and AltStore counts one per
     extension ([FAQ](https://faq.altstore.io/altstore-classic/app-ids)).

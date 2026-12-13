@@ -33,6 +33,7 @@ struct SettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 weekAndGoals
+                WeekPlanPanel(data: data)
                 units
                 health
                 foodLookup

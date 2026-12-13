@@ -17,7 +17,10 @@ final class DemoDataTests: XCTestCase {
         XCTAssertNil(DemoMode.page)
         XCTAssertNil(DemoMode.scroll)
         XCTAssertFalse(DemoMode.isEmpty)
-        XCTAssertEqual(DemoMode.preferences, Preferences())
+        var plain = Preferences()
+        plain.liftDays = [2, 4, 6]
+        plain.runDays = [3, 7]
+        XCTAssertEqual(DemoMode.preferences, plain)
     }
 
     func testScrollTakesTheEndPointsOrAMarker() {

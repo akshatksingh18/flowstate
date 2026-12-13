@@ -64,9 +64,10 @@ results are checked on the phone (todo.md).
   rate at 7,700 kcal per kg, and how far today's food is from it.
 - [x] **Blood pressure** (build 73): a cuff's readings on Body, 4 weeks averaged in the AHA/ACC
   categories ([2025 guideline](https://doi.org/10.1161/CIR.0000000000001356)).
-- [ ] **Week plan** (research item 23): lift and run days; a run sent to the Watch's Workout app.
-- [ ] **Widgets and the lock-screen rest timer** (item 16): a FlowState build with a widget
-  extension beside the plain one, since free signing of extensions is unproven (todo.md 3.10).
+- [x] **Week plan** (build 74): lift and run days in Settings, Today's line with a missed day carried,
+  runs sent to the Watch's Workout app through WorkoutKit.
+- [x] **Widgets and the lock-screen rest timer** (build 74): a widgets IPA beside the plain one,
+  since free signing of extensions is unproven (todo.md 3.10).
 - [ ] **Watch calories** research in calories.md.
 
 ## Next iterations

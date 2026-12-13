@@ -317,4 +317,57 @@ final class TrainingLoadTests: XCTestCase {
         XCTAssertNil(alone.usual)
         XCTAssertEqual(alone.headline(locale: us), "8.0 a day over the last 7 days")
     }
+    // MARK: Week plan
+
+    func testWeekPlanSaysTodaysDayAndCarriesAMissedOne() {
+        let calendar = TestCalendar.utc
+        // Lifts Mon, Wed, Fri; runs Tue, Sat; the week starts Monday (2). Dec 7, 2026 is a Monday.
+        let plan = WeekPlan(liftDays: [2, 4, 6, 9], runDays: [3, 7], runMinutes: 200, runIndoor: nil)
+        XCTAssertEqual(plan.liftDays, [2, 4, 6], "weekdays out of range are dropped")
+        XCTAssertEqual(plan.runMinutes, 120, "the length is clamped")
+        let wednesday = Day(year: 2026, month: 12, day: 9)
+        let lift = plan.status(.lift, done: 1, doneToday: false, today: wednesday, weekday: 2, calendar: calendar)
+        XCTAssertEqual(lift, WeekPlan.Status(kind: .lift, done: 1, target: 3, doneToday: false, carried: false))
+        XCTAssertEqual(lift.map { plan.line($0, liftName: "Pull A") }, "Lift day: Pull A · 1 of 3 done this week")
+        // Thursday, no lift since Monday: Wednesday's carries over, since only Friday is left.
+        let thursday = Day(year: 2026, month: 12, day: 10)
+        let carried = plan.status(.lift, done: 1, doneToday: false, today: thursday, weekday: 2, calendar: calendar)
+        XCTAssertEqual(carried?.carried, true)
+        XCTAssertEqual(carried.map { plan.line($0) }, "Lift day, carried over · 1 of 3 done this week")
+        XCTAssertNil(plan.status(.lift, done: 2, doneToday: false, today: thursday, weekday: 2, calendar: calendar),
+                     "on track: Friday is enough")
+        XCTAssertNil(plan.status(.lift, done: 3, doneToday: false, today: wednesday, weekday: 2, calendar: calendar))
+        let done = plan.status(.lift, done: 2, doneToday: true, today: wednesday, weekday: 2, calendar: calendar)
+        XCTAssertEqual(done.map { plan.line($0) }, "Lift done · 2 of 3 this week")
+        let indoor = WeekPlan(runDays: [3], runMinutes: 30, runIndoor: true)
+        let tuesday = Day(year: 2026, month: 12, day: 8)
+        let run = indoor.status(.run, done: 0, doneToday: false, today: tuesday, weekday: 2, calendar: calendar)
+        XCTAssertEqual(run.map { indoor.line($0) }, "Run day: 30 min on the treadmill · 0 of 1 done this week")
+        XCTAssertNil(WeekPlan().status(.run, done: 0, doneToday: false, today: tuesday, weekday: 2, calendar: calendar))
+        XCTAssertEqual(plan.summary(weekday: 2, calendar: calendar, locale: Locale(identifier: "en_US")),
+                       "Lifts Mon, Wed, Fri · runs Tue, Sat, 120 min")
+        XCTAssertEqual(WeekPlan.ordered([1, 2, 7], weekday: 2), [2, 7, 1])
+        XCTAssertEqual(plan.runDates(from: wednesday, count: 14, limit: 3, calendar: calendar),
+                       [Day(year: 2026, month: 12, day: 12), Day(year: 2026, month: 12, day: 15), Day(year: 2026, month: 12, day: 19)])
+    }
+
+    func testWeekPlanLinesCountLiftsHealthRunsAndTreadmillRuns() {
+        let calendar = TestCalendar.utc
+        let plan = WeekPlan(liftDays: [2, 4, 6], runDays: [3, 7])
+        let now = TestCalendar.date(2026, 12, 12, 9) // Saturday
+        let monday = TestCalendar.date(2026, 12, 7, 18)
+        let lifts = [LiftWorkout(startedAt: monday, endedAt: monday.addingTimeInterval(3_600)),
+                     LiftWorkout(startedAt: TestCalendar.date(2026, 12, 11, 18), endedAt: TestCalendar.date(2026, 12, 11, 19))]
+        let run = WorkoutRecord(activity: WorkoutRecord.running, start: TestCalendar.date(2026, 12, 8, 7),
+                                end: TestCalendar.date(2026, 12, 8, 7, 30), activeEnergy: nil, fromWatch: true)
+        let history = [storedDay(Day(year: 2026, month: 12, day: 8), workouts: [run])]
+        let lines = WeekPlanLine.lines(plan, finished: lifts, splits: [], history: history, treadmill: [], now: now, weekday: 2, calendar: calendar)
+        XCTAssertEqual(lines, ["Lift day, carried over · 2 of 3 done this week", "Run day: 30 min · 1 of 2 done this week"])
+        let start = TestCalendar.date(2026, 12, 12, 8)
+        let treadmill = TreadmillSession(startedAt: start, endedAt: start.addingTimeInterval(1_800),
+                                         segments: [TreadmillSession.Segment(start: start, mode: .run, speed: 3)])
+        let after = WeekPlanLine.lines(plan, finished: lifts, splits: [], history: history, treadmill: [treadmill], now: now, weekday: 2, calendar: calendar)
+        XCTAssertEqual(after.last, "Run done · 2 of 2 this week")
+        XCTAssertEqual(WeekPlanLine.lines(WeekPlan(), finished: lifts, splits: [], history: history, treadmill: [], now: now, weekday: 2), [])
+    }
 }

@@ -133,6 +133,35 @@ jobs:
             xcodebuild -version
           } > "$out/build-info.txt"
 
+      # The widgets IPA: the same app with the widget extension, its App Group and Live Activities.
+      # Free signing of an extension is unproven (todo.md 3.10), so the plain IPA stays the fallback.
+      - name: Build and package the widgets IPA
+        run: |
+          set -euo pipefail
+          xcodebuild build -project "$PROJECT_PATH" -scheme FlowStateWidget \
+            -configuration Release -sdk iphoneos -destination "generic/platform=iOS" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData-device" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            COMPILER_INDEX_STORE_ENABLE=NO
+          appex="$RUNNER_TEMP/DerivedData-device/Build/Products/Release-iphoneos/FlowStateWidget.appex"
+          app="$RUNNER_TEMP/widgets/Payload/FlowState.app"
+          mkdir -p "$app/.." && ditto "$APP_PATH" "$app"
+          mkdir -p "$app/PlugIns" && ditto "$appex" "$app/PlugIns/FlowStateWidget.appex"
+          plutil -replace NSSupportsLiveActivities -bool YES "$app/Info.plist"
+          codesign --force --sign - --timestamp=none \
+            --entitlements Support/FlowStateWidget.entitlements "$app/PlugIns/FlowStateWidget.appex"
+          codesign --force --sign - --timestamp=none \
+            --entitlements Support/FlowState-widgets.entitlements "$app"
+          codesign --verify --deep --strict "$app"
+          python3 scripts/check-app.py --widgets "$app"
+          build=$(plutil -extract CFBundleVersion raw "$app/Info.plist")
+          version=$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")
+          out="$GITHUB_WORKSPACE/dist"
+          ipa="$out/FlowState-widgets-$version-$build-${GITHUB_SHA:0:12}.ipa"
+          (cd "$RUNNER_TEMP/widgets" && zip -qry "$ipa" Payload)
+          python3 scripts/check-app.py --widgets "$ipa"
+          (cd "$out" && shasum -a 256 "${ipa##*/}" >> SHA256SUMS)
+
       - name: Upload the IPA
         uses: actions/upload-artifact@v6.0.0
         with:

@@ -30,6 +30,16 @@ day's shape, matched to learned calories for its level**.
   A 56-study meta-analysis puts the mean error at 28%
   ([Ole Miss](https://olemiss.edu/news/2025/06/apple-watch-accuracy-study/index.html)). Keep it beside ours,
   never added.
+- **By workout type:** running is the best case, 12.7–27.7% off on treadmill and track (Series 6,
+  [J Sci Med Sport 2023](https://www.sciencedirect.com/science/article/pii/S1440244023001779)); five
+  activities in one study varied 14.7–24.9%, rated poor ([pubmed 34957939](https://pubmed.ncbi.nlm.nih.gov/34957939/));
+  walking came to about 13% when the right workout type was chosen
+  ([Frontiers 2026](https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2026.1926837/full)).
+  No cycling- or strength-specific validation was found; lifting is the lifting section's range.
+- **Getting the best from it** ([Apple](https://support.apple.com/105002), [calibrate](https://support.apple.com/105048)):
+  height, weight, age and sex current in the Watch app (Health Details); 20 minutes of outdoor walking
+  or running at each usual pace to calibrate; the closest workout type (Indoor Walk or Indoor Run on a
+  treadmill, Traditional Strength Training for lifts, Other when none fits); the Watch snug on the wrist.
 - **Heart rate** (read): close to a chest strap overall (bias −0.3 bpm, limits ±7) and under 10% error in
   exercise in 10 of 11 studies, worse as effort rises (same review).
 - **Indoor walks**: on a treadmill the Watch works from arm motion and heart rate; it can't see the belt's grade,

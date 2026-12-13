@@ -100,6 +100,14 @@ screen.
   ([design.md](design.md#workouts), [scores.md](scores.md)).
 - **Planning:** Today's plan from Recovery with a Strain to aim for, a year in review, this week's load on Workouts, the Food ring
   and Strain caption reworded ([design.md](design.md#today), [scores.md](scores.md)).
+- **Week plan** (Akshat's request): lift and run weekdays, a run's minutes and place in Settings. Today
+  says the day's plan and the week's count; a planned day that passed undone carries to the next free
+  day, without comment (plans of when and where: a small effect, 0.31,
+  [Bélanger-Gravel 2013](https://doi.org/10.1080/17437199.2011.560095)). Send puts the next 2 weeks'
+  runs (up to 15) in the Watch's Workout app at 07:00 through WorkoutKit, replacing FlowState's earlier ones.
+- **Widgets** (Akshat's request; the widgets IPA only, [setup.md](setup.md)): Today's scores, food left
+  and the plan's line on the home screen (small, medium) and lock screen, after the app opens; a lift
+  rest counts down on the lock screen and in the Dynamic Island, then says "Rest over".
 - **Caffeine:** caffeine on foods, written to Apple Health, and the day's last caffeine against bedtime on
   Today's evening card ([design.md](design.md#food), [scores.md](scores.md)).
 - **Night tags:** a Last night card on Today's morning to tap Alcohol (with drinks), Travel, Stress or

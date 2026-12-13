@@ -16,6 +16,9 @@ settings:
     IPHONEOS_DEPLOYMENT_TARGET: "26.0"
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
+    # FlowState's version, shared by its widget extension; Widget Check sets its own.
+    MARKETING_VERSION: "0.55.0"
+    CURRENT_PROJECT_VERSION: "74"
 
 targets:
   FlowState:
@@ -27,8 +30,6 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.akshat.personal.flowstate
         PRODUCT_NAME: FlowState
-        MARKETING_VERSION: "0.54.0"
-        CURRENT_PROJECT_VERSION: "73"
         GENERATE_INFOPLIST_FILE: "YES"
         INFOPLIST_KEY_CFBundleDisplayName: FlowState
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.healthcare-fitness
@@ -45,6 +46,25 @@ targets:
         ENABLE_PREVIEWS: "YES"
         ENABLE_USER_SCRIPT_SANDBOXING: "YES"
         SUPPORTS_MACCATALYST: "NO"
+
+  # The widgets and the lock-screen rest timer. Not a dependency of FlowState: CI builds it with its
+  # own scheme and adds it only to the widgets IPA, so the plain IPA stays free of extensions.
+  FlowStateWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: FlowStateWidget
+      - path: FlowState/Widgets/Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.akshat.personal.flowstate.widget
+        PRODUCT_NAME: FlowStateWidget
+        GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_FILE: Support/FlowStateWidget-Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: FlowState
+        CODE_SIGN_ENTITLEMENTS: Support/FlowStateWidget.entitlements
+        CODE_SIGN_STYLE: Automatic
+        SKIP_INSTALL: "YES"
 
   FlowStateTests:
     type: bundle.unit-test
@@ -116,6 +136,10 @@ targets:
         GENERATE_INFOPLIST_FILE: "YES"
 
 schemes:
+  FlowStateWidget:
+    build:
+      targets:
+        FlowStateWidget: all
   WidgetCheck:
     build:
       targets:

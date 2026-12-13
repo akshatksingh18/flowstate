@@ -1,7 +1,8 @@
 import UserNotifications
 
 /// The end-of-rest alert: one local notification with sound (and the vibration iOS pairs with
-/// it), shown even while FlowState is open. Permission is asked when the first session starts.
+/// it), shown even while FlowState is open, and the lock screen's countdown (`RestActivity`).
+/// Permission is asked when the first session starts.
 @MainActor
 final class RestAlerts: NSObject, UNUserNotificationCenterDelegate {
     static let shared = RestAlerts()
@@ -31,9 +32,15 @@ final class RestAlerts: NSObject, UNUserNotificationCenterDelegate {
 
     /// Replaces any pending alert with one at `date`; a failure to set it goes to `onError`.
     func schedule(at date: Date, next exercise: String, onError: @escaping (String) -> Void) {
-        cancel()
+        removeAlert()
         let interval = date.timeIntervalSinceNow
-        guard interval >= 1 else { return }
+        guard interval >= 1 else {
+            Task { await RestActivity.shared.end() }
+            return
+        }
+        Task {
+            if let message = await RestActivity.shared.show(ends: date, next: exercise) { onError(message) }
+        }
         let content = UNMutableNotificationContent()
         content.title = "Rest over"
         content.body = "Next set: \(exercise)"
@@ -51,6 +58,11 @@ final class RestAlerts: NSObject, UNUserNotificationCenterDelegate {
     }
 
     func cancel() {
+        removeAlert()
+        Task { await RestActivity.shared.end() }
+    }
+
+    private func removeAlert() {
         center.removePendingNotificationRequests(withIdentifiers: [Self.identifier])
         center.removeDeliveredNotifications(withIdentifiers: [Self.identifier])
     }

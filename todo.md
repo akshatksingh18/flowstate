@@ -75,6 +75,8 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
 - [ ] What to eat today and blood pressure (build 73): with a cut rate set, Today's Food says what
   to eat today and it moves after a workout; Health asks once for blood pressure, and a cuff's
   readings show on Body with the app's name.
+- [ ] Week plan (build 74): set lift and run days in Settings; Today names the day; Send asks once,
+  the runs appear on the Watch under Workout → Scheduled at 07:00, and Remove takes them off.
 
 ### 3.3 Food
 
@@ -148,11 +150,23 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
 - [ ] Read `physicalEffort` and flights climbed against the 1.3 awake factor
   ([calories.md](calories.md)); read and add nothing until compared on real days.
 
-### 3.10 Widget Check: can a free-signed app carry widgets? (decides item 16)
+### 3.10 Widgets: does a free-signed FlowState carry them?
+
+The widgets IPA (from build 74) is FlowState with its widget extension (setup.md); it installs over FlowState and
+keeps the data, and adds 1 of the 10 App IDs a week.
+
+- [ ] Back up first (Settings → Backup). From `flowstate-ipa-<run>`, check
+  `FlowState-widgets-<version>-<build>-<commit>.ipa` against `SHA256SUMS` and install it in Impactor.
+- [ ] Open FlowState once. Home screen: add FlowState's Today widget (small or medium); lock screen:
+  the rectangular or circular one. They show today's scores, food left and the week plan's line.
+- [ ] In a lift session, log a set and lock the phone: the rest counts down on the lock screen and
+  in the Dynamic Island, "Rest over" at the end; finishing the session removes it.
+- [ ] Failure: record Impactor's error ("maximum number of apps" means the extension counts as an
+  app), then install the plain `FlowState-…` IPA over it; the data stays. Widget Check below then
+  narrows down which part fails.
 
 Widget Check is a separate test app (`com.akshat.personal.widgetcheck` plus `.widget`): it never
-replaces FlowState and holds no data. Its research is item 16 in
-[research/enhancements.md](research/enhancements.md).
+replaces FlowState and holds no data.
 
 - [ ] Before: it needs one of the three free app slots and 2 of the 10 App IDs a week. If FlowState,
   WHOOP and another sideloaded app fill the slots, decide which one to remove; never FlowState.

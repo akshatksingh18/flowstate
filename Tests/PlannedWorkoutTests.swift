@@ -50,4 +50,15 @@ final class PlannedWorkoutTests: XCTestCase {
         XCTAssertNil(PlannedWorkout.minutes(.distance(5, .kilometers)))
         XCTAssertNil(PlannedWorkout.minutes(.open))
     }
+    @MainActor
+    func testWeekPlanRunIsOneTimedBlockNamedForFlowState() throws {
+        let run = try XCTUnwrap(PlannedWorkout.custom(WatchRuns.plan(minutes: 35, indoor: true)))
+        XCTAssertEqual(run.displayName, WatchRuns.name)
+        XCTAssertEqual(run.location, .indoor)
+        XCTAssertEqual(run.activity, .running)
+        XCTAssertNil(run.warmup)
+        XCTAssertEqual(PlannedWorkout.minutes(try XCTUnwrap(run.blocks.first?.steps.first).step.goal), 35)
+        let at = WatchRuns.components(Day(year: 2026, month: 12, day: 15), calendar: TestCalendar.utc)
+        XCTAssertEqual([at.year, at.month, at.day, at.hour, at.minute], [2026, 12, 15, 7, 0])
+    }
 }

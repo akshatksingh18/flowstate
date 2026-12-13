@@ -26,8 +26,10 @@ gets no HealthKit.
   or scroll for 2 seconds), or 8 seconds (14 for a pushed page) if it never comes; a part's log ends
   with its shot count, time and fallbacks. A last Linux job merges the parts into
   `flowstate-screenshots-<run>` (kept 14 days). **Build and package the IPA** builds the device app, ad-hoc signs it with `Support/FlowState.entitlements`, checks the bundle and IPA
-  with `scripts/check-app.py` and uploads `flowstate-ipa-<run>` (IPA, `SHA256SUMS`,
-  `build-info.txt`; kept 14 days). On `probe/` branches and on demand, its `widget-check` job
+  with `scripts/check-app.py`, then builds the widget extension (scheme `FlowStateWidget`), adds it
+  to a copy with Live Activities on, signs both with `Support/FlowStateWidget.entitlements` and
+  `Support/FlowState-widgets.entitlements` and checks it with `check-app.py --widgets`. It uploads
+  `flowstate-ipa-<run>` (both IPAs, `SHA256SUMS`, `build-info.txt`; kept 14 days). On `probe/` branches and on demand, its `widget-check` job
   tests and builds the separate Widget Check app (scheme `WidgetCheck`), ad-hoc signs its widget
   extension and app with `Support/WidgetCheck.entitlements`, checks them with
   `scripts/check-widget-check.py` and uploads `flowstate-widget-check-<run>`
@@ -64,9 +66,12 @@ gets no HealthKit.
   FlowState is tested.
 - WorkoutKit scheduling adds no entitlement or Info.plist key (Apple's docs name none); whether
   free signing allows it is Diagnostics → Planned workouts (todo.md 3.7).
-- Capabilities: HealthKit (read and write, background delivery). No App Groups, extensions,
-  push notifications or iCloud. Widget Check, a separate app with a widget extension and an App
-  Group, is installed as a new app, never over FlowState (todo.md 3.10).
+- Capabilities: HealthKit (read and write, background delivery); no push notifications or iCloud.
+  Two IPAs, same bundle ID and data: the plain `FlowState-…` without extensions, and
+  `FlowState-widgets-…` adding the widget extension (`com.akshat.personal.flowstate.widget`), the App
+  Group `group.com.akshat.personal.flowstate` (Impactor appends the team; code reads the granted name
+  from the profile) and Live Activities. Whether free signing takes the extension is todo.md 3.10;
+  the plain IPA is the fallback. Widget Check, a separate test app, stays as the narrower probe.
 - Candidate IPAs go to `../final-ipas/flowstate/testing/` (its README owns promotion). Installed
   with Impactor on Nov 30, 2026 (profile expires Dec 7, 2026): 0.13.0 build 16 from
   `7ac7bb9`, SHA-256

@@ -54,6 +54,11 @@ struct Preferences: StoredValue {
     var morningNote: Bool?
     /// Tags you added to the Last night card, after Alcohol, Travel and Stress.
     var ownTags: [String]?
+    /// The week plan's lift and run weekdays (1 Sunday ... 7 Saturday), a run's minutes, and runs on a treadmill.
+    var liftDays: [Int]?
+    var runDays: [Int]?
+    var runMinutes: Int?
+    var runIndoor: Bool?
 
     var date: Date { .distantPast }
 

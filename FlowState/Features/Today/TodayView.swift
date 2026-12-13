@@ -161,6 +161,7 @@ struct TodayView: View {
         weight = MorningWeight.current(data.weighIns(), preferred: data.preferences.massUnit, now: DemoMode.now)
         usual = data.usualMeal(now: DemoMode.now)
         model = data.today(sync: sync, day: day, now: DemoMode.now)
+        if let model, !DemoMode.isOn, let message = WidgetShare.write(model) { data.report(message) }
         lastNight = LastNightTags.make(day: day, logs: data.tagLogs(endingOn: day, days: 1), history: ScoreHistory(sync.history),
                                        own: data.preferences.ownTags ?? [])
         let inputs = ScoreHistory(sync.history)[day]
@@ -258,6 +259,15 @@ struct TodayView: View {
         scores(model, alerts: heartAlerts)
         if let felt { RowsPanel(nil, items: [RowItem("Felt", sub: felt.sub, value: felt.value)]) }
         if let plan = model.plan { TodayPlanPanel(plan: plan).id("plan") }
+        if !model.planned.isEmpty {
+            Panel("Week plan", trailing: "from Settings") {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(model.planned, id: \.self) { Text($0).font(Theme.font(15)).fixedSize(horizontal: false, vertical: true) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .accessibilityElement(children: .combine)
+        }
         if let bedtime = model.bedtime { BedtimeCard(bedtime: bedtime) { data.report($0) } }
         if !model.learning.isEmpty { learning(model) }
         if model.leadsWithNext, let next = model.next { nextPanel(next) }

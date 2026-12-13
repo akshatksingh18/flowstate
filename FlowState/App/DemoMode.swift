@@ -73,10 +73,14 @@ enum DemoMode {
         return Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: .now) ?? .now
     }
 
-    /// The preferences the demo opens with: the defaults, or miles and kJ with `-FlowStateUnits mi-kJ`.
+    /// The preferences the demo opens with: the defaults with a week plan (lifts Mon, Wed, Fri; runs
+    /// Tue, Sat), in miles and kJ with `-FlowStateUnits mi-kJ`.
     static var preferences: Preferences {
-        guard UserDefaults.standard.string(forKey: "FlowStateUnits")?.lowercased() == "mi-kj" else { return Preferences() }
-        return Preferences(distanceUnit: .mi, energyUnit: .kJ)
+        var preferences = UserDefaults.standard.string(forKey: "FlowStateUnits")?.lowercased() == "mi-kj"
+            ? Preferences(distanceUnit: .mi, energyUnit: .kJ) : Preferences()
+        preferences.liftDays = [2, 4, 6]
+        preferences.runDays = [3, 7]
+        return preferences
     }
 
     enum Scroll: Equatable { case end, points(Double), marker(String) }

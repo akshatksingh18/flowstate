@@ -75,6 +75,8 @@ struct TodayModel: Equatable {
     var bedtime: Bedtime? = nil
     /// What Recovery suggests for training; today only, until evening.
     var plan: TodayPlan? = nil
+    /// The week plan's lines for today (`WeekPlanLine`).
+    var planned: [String] = []
 
     struct Bedtime: Equatable {
         let plan: BedtimePlan
@@ -89,7 +91,7 @@ struct TodayModel: Equatable {
     static func make(
         history inputs: [DailyInputs], profile: Profile, day: Day, now: Date, sleepTarget: TimeInterval,
         food: FoodToday, foodDays: Set<Day> = [], splits: [LiftSplit] = [], finished: [LiftWorkout] = [], isLifting: Bool = false,
-        treadmill: [TreadmillSession] = [],
+        treadmill: [TreadmillSession] = [], weekPlan: WeekPlan = WeekPlan(),
         weekday: Int = 2, units: Units = Units(), calendar: Calendar = .current, locale: Locale = .current
     ) -> TodayModel {
         let history = ScoreHistory(inputs, calendar: calendar)
@@ -151,7 +153,9 @@ struct TodayModel: Equatable {
                                           now: now, weekday: weekday, calendar: calendar) : nil,
             vitals: isToday ? vitalsNote(day, history: history) : [],
             bedtime: isToday ? bedtime(day, history: history, profile: profile, target: sleepTarget, now: now, food: food, calendar: calendar) : nil,
-            plan: plan
+            plan: plan,
+            planned: isToday ? WeekPlanLine.lines(weekPlan, finished: finished, splits: splits, history: inputs, treadmill: treadmill,
+                                                  now: now, weekday: weekday, calendar: calendar) : []
         )
     }
 
