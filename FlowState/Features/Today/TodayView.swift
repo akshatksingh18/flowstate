@@ -345,6 +345,10 @@ struct TodayView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let line { FuelLineView(line: line).padding(.top, 12) }
+            if let plan = line?.plan {
+                Text(plan).font(Theme.font(13)).foregroundStyle(Theme.text2).padding(.top, 8)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if model.isToday, let bank = FoodToday.bankLine(food, units: units) {
                 Text(bank).font(Theme.font(13)).foregroundStyle(Theme.text2).padding(.top, 8)
             }

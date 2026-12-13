@@ -38,7 +38,8 @@ Accepted with the design ([design.md](design.md#look)); each is built with its
 screen.
 
 - **Today:** one sentence on how you are and what is next, for today or any earlier day; eaten against
-  the goal, with calories burned so far and by midnight in words; the week's streaks and goals as bars
+  the goal, with calories burned so far and by midnight in words, and with a cut or bulk rate what to
+  eat today for it (the midnight burn less the rate at 7,700 kcal per kg); the week's streaks and goals as bars
   (food logged, bedtime, lift sessions); records and milestones as rings (bests, distance and night
   goals) ([design.md](design.md#today)).
 - **Strain:** this week's summed load against the 4-week weekly mean; steps by hour (Athlytic's),
@@ -205,6 +206,11 @@ screen.
   average against the last (the first and last two weeks, or a third of the span); a change under
   0.5 points is level. Its footer says a scale can miss fat mass by 2–4 kg
   ([JMIR 2021](https://mhealth.jmir.org/2021/4/e22487)).
+- **Blood pressure:** a cuff's readings in Apple Health, read live and never stored. A panel after
+  body fat shows the last 4 weeks' average in the AHA/ACC categories (from readings on 2 days;
+  [2025 guideline](https://doi.org/10.1161/CIR.0000000000001356)) and the latest reading; its footer
+  says each kg lost lowered the top number by about 1 mmHg
+  ([Neter 2003](https://doi.org/10.1161/01.HYP.0000094221.86888.AE)).
 - **Tape:** one form with every site, last time's value in grey; a blank site is skipped; again the
   same day edits that day's session.
 - **Photos:** front, side and back in turn with last time's same-pose photo faint on top, a

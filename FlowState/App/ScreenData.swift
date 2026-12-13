@@ -37,7 +37,8 @@ final class ScreenData {
         return FoodToday(eaten: totals.total, entryCount: totals.entryCount, goal: diary.goal,
                          maintenance: energy?.total, bank: diary.bank,
                          appleEnergy: energy?.appleEnergy, byMidnight: energy?.byMidnight, sessions: energy?.sessions ?? [],
-                         lastCaffeine: diary.entries.filter { ($0.nutrients.caffeine ?? 0) > 0 }.map(\.eatenAt).max())
+                         lastCaffeine: diary.entries.filter { ($0.nutrients.caffeine ?? 0) > 0 }.map(\.eatenAt).max(),
+                         plannedGap: (read("The body goal") { try BodyLog(context: $0).phase(on: day) } ?? nil).flatMap(FuelLine.plannedGap))
     }
 
     /// The days with food logged, for Today's food streak.

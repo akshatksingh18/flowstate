@@ -35,6 +35,31 @@ final class BodyTests: XCTestCase {
                        "Down 2.0 kg since your cut ended at 80 kg.")
     }
 
+    func testBloodPressureAveragesFourWeeksIntoTheAHACategories() throws {
+        let calendar = TestCalendar.utc
+        XCTAssertEqual(BloodPressure.category(systolic: 118, diastolic: 76), .normal)
+        XCTAssertEqual(BloodPressure.category(systolic: 124, diastolic: 78), .elevated)
+        XCTAssertEqual(BloodPressure.category(systolic: 118, diastolic: 82), .stageOne)
+        XCTAssertEqual(BloodPressure.category(systolic: 135, diastolic: 70), .stageOne)
+        XCTAssertEqual(BloodPressure.category(systolic: 128, diastolic: 92), .stageTwo)
+        let today = Day(year: 2026, month: 12, day: 12)
+        func reading(_ back: Int, _ systolic: Double, _ diastolic: Double) -> BloodPressureReading {
+            BloodPressureReading(measuredAt: today.adding(days: -back, calendar: calendar).start(calendar: calendar).addingTimeInterval(7 * 3_600),
+                                 systolic: systolic, diastolic: diastolic, source: "Cuff")
+        }
+        let summary = try XCTUnwrap(BloodPressure.summary([reading(40, 150, 95), reading(10, 126, 80), reading(0, 122, 76)], today: today, calendar: calendar))
+        XCTAssertEqual(summary.count, 2, "the reading 40 days back is outside the 4 weeks")
+        XCTAssertEqual(summary.systolic, 124)
+        XCTAssertEqual(summary.diastolic, 78)
+        XCTAssertEqual(summary.category, .elevated)
+        XCTAssertEqual(summary.latest.systolic, 122)
+        XCTAssertEqual(BloodPressurePanel.headline(summary), "Average 124/78 over 2 readings in 4 weeks: elevated.")
+        let once = try XCTUnwrap(BloodPressure.summary([reading(0, 122, 76)], today: today, calendar: calendar))
+        XCTAssertNil(once.category)
+        XCTAssertEqual(BloodPressurePanel.headline(once), "122/76 from 1 reading; a category needs readings on 2 days.")
+        XCTAssertNil(BloodPressure.summary([reading(40, 150, 95)], today: today, calendar: calendar))
+    }
+
     func testBodyFatIsATrendOverThreeWeeksOrMore() throws {
         let calendar = TestCalendar.utc
         let today = Day(TestCalendar.date(2026, 11, 30, 12), calendar: calendar)

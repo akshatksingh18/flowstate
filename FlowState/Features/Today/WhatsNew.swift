@@ -16,6 +16,10 @@ enum WhatsNew {
 
     /// Newest first: a build with news adds its entry at the top.
     static let entries: [Entry] = [
+        Entry(build: 73, lines: [
+            "**What to eat today** for your cut or bulk, on Today's Food: the day's burn by midnight less your goal's rate.",
+            "**Blood pressure** on Body: a cuff's readings in Apple Health, averaged over 4 weeks. Health asks once to read it.",
+        ]),
         Entry(build: 72, lines: [
             "**Weekend shift** on Sleep: how much later the middle of your sleep sits on weekend nights than on weeknights.",
         ]),
@@ -35,10 +39,7 @@ enum WhatsNew {
             "**In a lift**, an exercise says when your last 3 sessions brought no new best, and the first set says why it offers one more rep.",
         ]),
         Entry(build: 66, lines: [
-            "**Steps by hour** on Strain, with your busiest hour. In a lift with a rep range, the first set now offers **one more rep** than last time, and the next weight once every set reached the top.",
-        ]),
-        Entry(build: 65, lines: [
-            "**Earlier updates** brought Strain to aim for on Today's plan, favorites and quick add on the add-food sheet, heart alerts on Recovery, water and mindful tags, the eating window on Food, How you felt on Trends, your mood on Today, night tags (the **Last night** card and the **Tags** page, with what came with a tag), crash notes, one-tap logging, Siri meals, automatic backups, Face ID, USDA foods, calories burned minute by minute, caffeine and more.",
+            "**Earlier updates** brought steps by hour on Strain, one more rep in a lift, Strain to aim for on Today's plan, favorites and quick add on the add-food sheet, heart alerts on Recovery, water and mindful tags, the eating window on Food, How you felt on Trends, your mood on Today, night tags (the **Last night** card and the **Tags** page, with what came with a tag), crash notes, one-tap logging, Siri meals, automatic backups, Face ID, USDA foods, calories burned minute by minute, caffeine and more.",
         ]),
     ]
 

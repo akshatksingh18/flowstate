@@ -94,6 +94,24 @@ enum HealthReader {
         }
     }
 
+    /// Blood pressure other apps wrote since `start`, oldest first: each of Health's blood pressure
+    /// records with both its numbers.
+    static func bloodPressure(since start: Date, store: HKHealthStore = HealthCatalog.store) async throws -> [BloodPressureReading] {
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.correlation(type: HKCorrelationType(.bloodPressure), predicate: HKQuery.predicateForSamples(withStart: start, end: nil))],
+            sortDescriptors: [SortDescriptor(\.startDate)]
+        )
+        let mmHg = HKUnit.millimeterOfMercury()
+        return try await descriptor.result(for: store).compactMap { record in
+            func value(_ id: HKQuantityTypeIdentifier) -> Double? {
+                (record.objects(for: HKQuantityType(id)).first as? HKQuantitySample)?.quantity.doubleValue(for: mmHg)
+            }
+            guard let systolic = value(.bloodPressureSystolic), let diastolic = value(.bloodPressureDiastolic) else { return nil }
+            return BloodPressureReading(measuredAt: record.startDate, systolic: systolic, diastolic: diastolic,
+                                        source: record.sourceRevision.source.name)
+        }
+    }
+
     /// ml of water other apps logged in Health on `day`; FlowState's own drinks are left out, since
     /// the app has them. Nil when none was logged or water can't be read.
     static func otherWater(on day: Day, store: HKHealthStore = HealthCatalog.store, calendar: Calendar = .current) async throws -> Double? {

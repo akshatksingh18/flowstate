@@ -12,7 +12,7 @@ enum HealthCatalog {
         .stepCount, .distanceWalkingRunning, .activeEnergyBurned, .basalEnergyBurned, .appleExerciseTime,
         .timeInDaylight, .walkingHeartRateAverage, .appleSleepingBreathingDisturbances, .workoutEffortScore,
         .estimatedWorkoutEffortScore, .bodyMass, .bodyFatPercentage, .height, .dietaryEnergyConsumed, .dietaryProtein, .dietaryCarbohydrates, .dietaryFatTotal, .dietaryFiber,
-        .dietaryWater,
+        .dietaryWater, .bloodPressureSystolic, .bloodPressureDiastolic,
     ]
 
     static let quantityWrites: [HKQuantityTypeIdentifier] = [

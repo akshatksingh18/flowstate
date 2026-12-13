@@ -15,6 +15,9 @@ struct FuelLine: Equatable {
     let note: String
     /// The unit the words read in; the values stay kcal.
     let unit: String
+    /// "For your cut's 550 a day under today's burn, eat about 2,486 kcal (1,059 more)."; today
+    /// only, with a cut or bulk rate and an estimate.
+    var plan: String? = nil
 
     var isOver: Bool { goal.map { eaten > $0 } ?? false }
 
@@ -31,10 +34,31 @@ struct FuelLine: Equatable {
             let midnight = food.byMidnight.map { " · about \(text($0)) by midnight" } ?? ""
             return "Burned \(text(burned)) so far\(midnight)"
         }
+        let planText = isToday ? food.plannedGap.flatMap { gap in
+            (food.byMidnight ?? food.maintenance).map { Self.plan(eaten: eaten, burn: $0, gap: gap, units: units, locale: locale) }
+        } : nil
         return FuelLine(eaten: eaten, goal: goal, scale: max(1, goal ?? food.maintenance ?? 0, eaten), eatenText: eatenText, burned: burned,
                         note: note(eaten: eaten, goal: isToday ? goal : nil, estimate: food.maintenance, isToday: isToday,
                                    byMidnight: isToday ? food.byMidnight : nil, units: units),
-                        unit: units.energyName)
+                        unit: units.energyName, plan: planText)
+    }
+
+    /// kcal a day a cut plans under the burn (a bulk, negative: over), from its weekly rate at
+    /// 7,700 kcal per kg; nil for maintain or without a rate.
+    static func plannedGap(_ phase: GoalPhase) -> Double? {
+        guard phase.phase != .maintain, let rate = phase.ratePerWeek, rate != 0 else { return nil }
+        return -rate * BodyProgress.kcalPerKilogram / 7
+    }
+
+    /// What to eat today for the body goal's rate: the day's burn (by midnight, today) less the
+    /// planned gap, and how far what's eaten is from it.
+    static func plan(eaten: Double, burn: Double, gap: Double, units: Units = Units(), locale: Locale = .current) -> String {
+        func text(_ kilocalories: Double) -> String { units.energyText(kilocalories, locale: locale) }
+        let target = max(0, burn - gap)
+        let left = (target - eaten).rounded()
+        let goal = gap > 0 ? "your cut's \(text(gap)) a day under" : "your bulk's \(text(-gap)) a day over"
+        let rest = left >= 0 ? "\(text(left)) more" : "\(text(-left)) past it"
+        return "For \(goal) today's burn, eat about \(text(target)) \(units.energyName) (\(rest))."
     }
 
     /// "Your goal is 182 kcal less than you'll burn by midnight." while the goal still has room, else

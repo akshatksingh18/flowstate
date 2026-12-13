@@ -72,6 +72,9 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
   Health's daily steps.
 - [ ] Weekend shift (build 72): after 4 weeks of nights, Sleep's Sleep times panel says how much
   later weekend nights sit, matching the chart.
+- [ ] What to eat today and blood pressure (build 73): with a cut rate set, Today's Food says what
+  to eat today and it moves after a workout; Health asks once for blood pressure, and a cuff's
+  readings show on Body with the app's name.
 
 ### 3.3 Food
 

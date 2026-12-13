@@ -211,6 +211,25 @@ final class FoodModelTests: XCTestCase {
         XCTAssertEqual(fuel.note, "Your goal is 761 kJ less than you've burned so far.")
     }
 
+    func testTheBodyGoalsRateSaysWhatToEatToday() throws {
+        let cut = GoalPhase(phase: .cut, startDay: Day(year: 2026, month: 12, day: 1), ratePerWeek: -0.5)
+        XCTAssertEqual(try XCTUnwrap(FuelLine.plannedGap(cut)), 550, accuracy: 0.001)
+        XCTAssertNil(FuelLine.plannedGap(GoalPhase(phase: .maintain, startDay: cut.startDay, ratePerWeek: 0)))
+        XCTAssertNil(FuelLine.plannedGap(GoalPhase(phase: .cut, startDay: cut.startDay)))
+        let us = Locale(identifier: "en_US")
+        XCTAssertEqual(FuelLine.plan(eaten: 1_427, burn: 3_036, gap: 550, locale: us),
+                       "For your cut's 550 a day under today's burn, eat about 2,486 kcal (1,059 more).")
+        XCTAssertEqual(FuelLine.plan(eaten: 3_000, burn: 3_036, gap: -275, locale: us),
+                       "For your bulk's 275 a day over today's burn, eat about 3,311 kcal (311 more).")
+        XCTAssertEqual(FuelLine.plan(eaten: 2_600, burn: 3_036, gap: 550, locale: us),
+                       "For your cut's 550 a day under today's burn, eat about 2,486 kcal (114 past it).")
+        var food = FoodToday(eaten: Nutrients(energy: 1_427), entryCount: 2, goal: Nutrients(energy: 2_700), maintenance: 2_752, bank: nil)
+        food.byMidnight = 3_036
+        food.plannedGap = 550
+        XCTAssertEqual(FuelLine.make(food, locale: us)?.plan, "For your cut's 550 a day under today's burn, eat about 2,486 kcal (1,059 more).")
+        XCTAssertNil(FuelLine.make(food, isToday: false, locale: us)?.plan)
+    }
+
     func testFuelLineIsEatenAgainstTheGoalWithTheBurnInWords() throws {
         let us = Locale(identifier: "en_US")
         let food = FoodToday(eaten: Nutrients(energy: 1_441), entryCount: 3, goal: Nutrients(energy: 2_300), maintenance: 2_482,

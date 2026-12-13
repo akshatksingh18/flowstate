@@ -11,6 +11,16 @@ struct HealthWeight: Equatable, Sendable {
     let source: String
 }
 
+/// A blood pressure another app (a cuff) wrote to Apple Health, in mmHg, read live when Body opens
+/// and never stored.
+struct BloodPressureReading: Equatable, Sendable {
+    let measuredAt: Date
+    let systolic: Double
+    let diastolic: Double
+    /// The app that wrote it, as Health names it.
+    let source: String
+}
+
 /// A body-fat percentage another app (a smart scale) wrote to Apple Health, read live when Body
 /// opens and never stored.
 struct BodyFatReading: Equatable, Sendable {

@@ -54,13 +54,27 @@ context, not a score.
 - [x] **Weekend shift:** Sleep's Sleep times panel says how much later the middle of weekend nights
   sits than weeknights' over 4 weeks, with the waist finding from an hour.
 
+## Iterations 16–18: Akshat's list (builds 73 and on)
+
+Akshat asked for blood pressure, the week plan, widgets with a lock-screen rest timer, a clear
+"eat this much today for your deficit" number and research on the Watch's workout calories. Their
+results are checked on the phone (todo.md).
+
+- [x] **What to eat today** (build 73): Today's Food says the midnight burn less the body goal's
+  rate at 7,700 kcal per kg, and how far today's food is from it.
+- [x] **Blood pressure** (build 73): a cuff's readings on Body, 4 weeks averaged in the AHA/ACC
+  categories ([2025 guideline](https://doi.org/10.1161/CIR.0000000000001356)).
+- [ ] **Week plan** (research item 23): lift and run days; a run sent to the Watch's Workout app.
+- [ ] **Widgets and the lock-screen rest timer** (item 16): a FlowState build with a widget
+  extension beside the plain one, since free signing of extensions is unproven (todo.md 3.10).
+- [ ] **Watch calories** research in calories.md.
+
 ## Next iterations
 
 Before a change alters a rule, search the tests for the old behaviour: build 70 first failed on a
 test that pinned "no warm-up offer without history".
 
-- Iteration 15: consolidation; architecture.md is past 95% of its budget.
-- Iteration 16 (feature): research first; widgets stay behind the Widget Check.
+- Then consolidation: architecture.md and features.md are past 95% of their budgets.
 
 ## Rejected
 

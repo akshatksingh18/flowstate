@@ -17,6 +17,8 @@ struct FoodToday: Equatable {
     var sessions: [Energy.Session] = []
     /// When the day's last food with caffeine was eaten; nil without one.
     var lastCaffeine: Date? = nil
+    /// kcal a day the body goal plans under the burn (negative: over); nil without a cut or bulk rate.
+    var plannedGap: Double? = nil
 
     static let empty = FoodToday(eaten: Nutrients(), entryCount: 0, goal: nil, maintenance: nil, bank: nil)
 

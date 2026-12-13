@@ -297,6 +297,16 @@ enum DemoData {
         return weights.map { sum > 0 ? ($0 / sum * total).rounded() : 0 }
     }
 
+    /// A cuff's morning readings every 3 days for 4 weeks.
+    static func bloodPressure(today: Day, calendar: Calendar = .current) -> [BloodPressureReading] {
+        stride(from: 27, through: 0, by: -3).map { back in
+            let day = today.adding(days: -back, calendar: calendar)
+            return BloodPressureReading(measuredAt: day.start(calendar: calendar).addingTimeInterval(7 * 3_600),
+                                        systolic: (122 + 3 * sin(Double(back))).rounded(), diastolic: (78 + 2 * cos(Double(back))).rounded(),
+                                        source: "Blood pressure cuff")
+        }
+    }
+
     /// A smart scale's body fat every 4 days for 10 weeks, easing down.
     static func bodyFat(today: Day, calendar: Calendar = .current) -> [BodyFatReading] {
         stride(from: 70, through: 2, by: -4).map { back in

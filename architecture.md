@@ -24,7 +24,7 @@ How FlowState is built and why. Accepted decisions are marked; open ones live in
 | Food diary, My foods, saved meals, goals | FlowState | Written to Apple Health as energy, macros and caffeine (accepted) |
 | Body weight | FlowState | Written to Apple Health (accepted) |
 | Other apps' weights (smart scale) | Apple Health | Read; copied beside weigh-ins, not backed up |
-| Other apps' body fat (smart scale) | Apple Health | Read live on Body; never stored |
+| Other apps' body fat (smart scale) and blood pressure (cuff) | Apple Health | Read live on Body; never stored |
 | Measurements, progress photos, treadmill sessions | FlowState | Stay in the app |
 | Night tags (tapped, drinks, dropped automatic tags) | FlowState | Stay in the app; in the backup and spreadsheet, never written to Health |
 | Problem reports (crashes and freezes from MetricKit) | Apple, on the phone | Files in Application Support, newest 20 in 90 days; not in the backup or spreadsheet; leave only when shared |
@@ -111,7 +111,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 | Seven-day mean, week blocks, change, phase in force; the 4-week trend, the goal's target line, the scale against the food log, the weigh-in list, photo sets | `Body/BodyProgress.swift` |
 | The one thing said about a cut | `Body/CutCheck.swift` |
 | Today's weight against where the cut ended (its words: `Features/Body/BodyHeading.swift`) | `Body/KeepItOff.swift` |
-| Body fat's 12-week trend (its words: `Features/Body/BodyHeading.swift`) | `Body/BodyFat.swift` |
+| Body fat's 12-week trend (its words: `Features/Body/BodyHeading.swift`); blood pressure's 4 weeks (its panel: `Features/Body/BloodPressurePanel.swift`) | `Body/BodyFat.swift`, `BloodPressure.swift` |
 | Waist to height (its line: `Features/Body/BodyModel.swift`) | `Body/WaistToHeight.swift` |
 | Whether Today asks for the morning's weight | `Body/MorningWeight.swift` |
 | Photo re-encoding, metadata stripping | `Body/ProgressPhotoEncoder.swift` |

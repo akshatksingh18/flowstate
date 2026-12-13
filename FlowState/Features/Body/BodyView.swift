@@ -23,6 +23,7 @@ struct BodyView: View {
     @State private var records: ScreenData.BodyRecords?
     @State private var model: BodyModel?
     @State private var bodyFat: BodyFat.Trend?
+    @State private var bloodPressure: BloodPressure.Summary?
     @State private var sheet: Sheet?
     @State private var deletingPhoto: ProgressPhoto?
     /// Whether the measurements that didn't move are listed.
@@ -62,6 +63,7 @@ struct BodyView: View {
                                        height: sync.profile.heightCentimeters)
                 if DemoMode.page == "waist-how", model?.waistToHeight != nil { explainsWaist = true }
                 bodyFat = await readBodyFat(today)
+                bloodPressure = await readBloodPressure(today)
             }
             .navigationDestination(for: Page.self) { page in
                 switch page {
@@ -114,6 +116,18 @@ struct BodyView: View {
         }
     }
 
+    /// A cuff's readings from Apple Health over 4 weeks; a failed read is reported.
+    private func readBloodPressure(_ today: Day) async -> BloodPressure.Summary? {
+        guard !DemoMode.isOn else { return BloodPressure.summary(DemoData.bloodPressure(today: today), today: today) }
+        let since = today.adding(days: -BloodPressure.window, calendar: .current).start(calendar: .current)
+        do {
+            return BloodPressure.summary(try await HealthReader.bloodPressure(since: since), today: today)
+        } catch {
+            data.report("Reading blood pressure failed: \(error.localizedDescription)")
+            return nil
+        }
+    }
+
     @ViewBuilder
     private func content(_ model: BodyModel, _ records: ScreenData.BodyRecords) -> some View {
         hero(model)
@@ -154,6 +168,8 @@ struct BodyView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+
+        if let bloodPressure { BloodPressurePanel(summary: bloodPressure) }
 
         measurements(model)
         photos(model, records)
