@@ -173,7 +173,8 @@ final class LiftAimTests: XCTestCase {
         let warm = LiftPlan.suggestion(bench([]), last: last, warmUp: true)
         XCTAssertEqual(warm?.load, 45)
         XCTAssertEqual(LiftPlan.suggestion(bench([]), last: last)?.load, 85)
-        XCTAssertNil(LiftPlan.suggestion(bench([]), last: bench([set(85, 8)]), warmUp: true))
+        // No warm-ups last time: the ramp's first step, 40% of 215 lb, 20 a side.
+        XCTAssertEqual(LiftPlan.suggestion(bench([]), last: bench([set(85, 8)]), warmUp: true)?.load, 20)
         let today = bench([set(50, 10, warmUp: true), set(90, 6)])
         XCTAssertEqual(LiftPlan.lastTime(today.sets[0], of: today, last: last)?.load, 45)
         XCTAssertEqual(LiftPlan.lastTime(today.sets[1], of: today, last: last)?.load, 85)
