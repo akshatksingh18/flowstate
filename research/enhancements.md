@@ -24,8 +24,6 @@ Recommended next: 26 after a cut. A built idea leaves this file:
 - **D8 Running form:** power, stride length, ground contact time and vertical oscillation on the run
   page against your last 12 runs; no validation of Apple's figures was found. Waits until real runs
   exist; options in [mockups/next.html](../mockups/next.html).
-- **F7 Body fat from a smart scale** (S, a new permission): trend only; scales missed DXA fat mass by
-  2–4 kg ([JMIR 2021](https://mhealth.jmir.org/2021/4/e22487)). No mockup yet.
 
 Checked, no action: Apple's watchOS 26 Sleep Score uses the same three factors as ours and no
 HealthKit read was found for it or for hypertension notifications; total protein against 1.6 g/kg

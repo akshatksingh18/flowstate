@@ -8,6 +8,17 @@ enum BodyHeading {
     /// A date further out than this is too far to guess.
     static let maximumWeeks = 104.0
 
+    /// Under the body-fat line: why it is a direction, not a number.
+    static let bodyFatLimit = "The averages of your first and last readings. A scale can miss fat mass by 2–4 kg, so trust the direction more than the number."
+
+    /// "Down from 22.9% to 22.1% over 4 weeks." or "Level at about 22.3% over 5 weeks."
+    static func bodyFat(_ trend: BodyFat.Trend, locale: Locale = .current) -> String {
+        let from = Format.number(trend.from, digits: 1, locale: locale), to = Format.number(trend.to, digits: 1, locale: locale)
+        let change = trend.to - trend.from
+        if abs(change) < BodyFat.level { return "Level at about \(to)% over \(trend.weeks) weeks." }
+        return "\(change < 0 ? "Down" : "Up") from \(from)% to \(to)% over \(trend.weeks) weeks."
+    }
+
     /// "Down 0.2 kg a week. Right on your goal."
     static func trend(_ trend: BodyProgress.Trend?, phase: GoalPhase?, unit: MassUnit, locale: Locale = .current) -> String {
         guard let perWeek = trend?.perWeek else { return "Weigh in on four days across two weeks to see your trend." }

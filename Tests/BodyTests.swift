@@ -11,6 +11,27 @@ final class BodyTests: XCTestCase {
                              measuredAt: date, revision: 1, healthRevision: nil)
     }
 
+    func testBodyFatIsATrendOverThreeWeeksOrMore() throws {
+        let calendar = TestCalendar.utc
+        let today = Day(TestCalendar.date(2026, 11, 30, 12), calendar: calendar)
+        func fat(_ day: Int, _ percent: Double) -> BodyFatReading {
+            BodyFatReading(measuredAt: TestCalendar.date(2026, 11, day, 7), percent: percent, source: "Scale")
+        }
+        let falling = [fat(1, 23), fat(3, 22.8), fat(20, 22.2), fat(29, 22.0)]
+        let trend = try XCTUnwrap(BodyFat.trend(falling, today: today, calendar: calendar))
+        XCTAssertEqual(trend.from, 22.9, accuracy: 0.001)
+        XCTAssertEqual(trend.to, 22.1, accuracy: 0.001)
+        XCTAssertEqual(trend.weeks, 4)
+        XCTAssertEqual(trend.source, "Scale")
+        let us = Locale(identifier: "en_US")
+        XCTAssertEqual(BodyHeading.bodyFat(trend, locale: us), "Down from 22.9% to 22.1% over 4 weeks.")
+        XCTAssertEqual(BodyHeading.bodyFat(BodyFat.Trend(from: 22, to: 22.3, weeks: 5, source: "Scale"), locale: us),
+                       "Level at about 22.3% over 5 weeks.")
+
+        XCTAssertNil(BodyFat.trend(Array(falling.prefix(3)), today: today, calendar: calendar))
+        XCTAssertNil(BodyFat.trend([fat(20, 22), fat(22, 22), fat(25, 22), fat(29, 22)], today: today, calendar: calendar))
+    }
+
     @MainActor
     func testWeightMustBePlausible() throws {
         XCTAssertEqual(try BodyLog.kilograms(180, .lb), 81.646_6, accuracy: 0.001)

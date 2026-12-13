@@ -253,6 +253,7 @@ the day the goal weight is reached, only while the trend leads there (an estimat
 Two or more measurements that did not change fold into one row. A cut that loses too fast, or is low on
 protein or fibre, gets one yellow note under the heading; a tap explains it. Measurements opens with
 waist to height: the ratio, how far from half the height, its change and a sparkline; a tap explains it.
+Body fat is one sentence, a direction between averages, never a single reading as a big number.
 
 ## How this works
 

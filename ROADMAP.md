@@ -99,10 +99,20 @@ already finds a stall but nothing shows it.
 - [x] **Why one more rep:** with a rep range, the first set's footer names last time's reps beside the
   one more it offers.
 
+## Iteration 8: body fat from a smart scale (feature iteration, build 68)
+
+Research: the open idea F7 (now built, off the research list) waited on a new read; smart
+scales (Withings, Eufy, Renpho) write body fat to Apple Health beside the weight, and missed DXA fat
+mass by 2–4 kg ([JMIR 2021](https://mhealth.jmir.org/2021/4/e22487)), so the direction is all it says.
+
+- [x] **Body fat, a trend:** Body reads other apps' body fat from Health (read live, not stored) and,
+  with 4 readings over 3 weeks in the last 12, says the first two weeks' average against the last
+  two's, with the scale's limit under it. The read joins the permission sheet's "asks once".
+
 ## Next iterations
 
-- Iteration 8 (feature): research first; widgets stay behind the Widget Check.
 - Iteration 9: consolidation.
+- Iteration 10 (feature): research first; widgets stay behind the Widget Check.
 
 ## Rejected
 

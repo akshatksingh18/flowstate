@@ -297,6 +297,16 @@ enum DemoData {
         return weights.map { sum > 0 ? ($0 / sum * total).rounded() : 0 }
     }
 
+    /// A smart scale's body fat every 4 days for 10 weeks, easing down.
+    static func bodyFat(today: Day, calendar: Calendar = .current) -> [BodyFatReading] {
+        stride(from: 70, through: 2, by: -4).map { back in
+            let day = today.adding(days: -back, calendar: calendar)
+            let percent = 21.2 + Double(back) * 0.015 + 0.3 * sin(Double(back))
+            return BodyFatReading(measuredAt: day.start(calendar: calendar).addingTimeInterval(6.75 * 3_600),
+                                  percent: (percent * 10).rounded() / 10, source: "Smart scale")
+        }
+    }
+
     /// `HKWorkoutActivityType.traditionalStrengthTraining`.
     private static let strength: UInt = 50
 

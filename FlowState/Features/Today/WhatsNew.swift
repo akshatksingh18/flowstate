@@ -16,6 +16,9 @@ enum WhatsNew {
 
     /// Newest first: a build with news adds its entry at the top.
     static let entries: [Entry] = [
+        Entry(build: 68, lines: [
+            "**Body fat** on Body: when a smart scale writes it to Apple Health, a line says which way it moved over the last 12 weeks. FlowState asks once to read it.",
+        ]),
         Entry(build: 67, lines: [
             "**In a lift**, an exercise says when your last 3 sessions brought no new best, and the first set says why it offers one more rep.",
         ]),
@@ -35,10 +38,7 @@ enum WhatsNew {
             "**Heart alerts** on Recovery: when Apple Watch sends a high, low or irregular rhythm notification, a line under the score says so, on that day. Read from Apple Health; no score uses it. FlowState asks once to read them.",
         ]),
         Entry(build: 60, lines: [
-            "**Water** on Food: tap to add a glass, saved to Apple Health. **Mindful** tags a night after 5 minutes of mindfulness the day before. FlowState asks once to read both.",
-        ]),
-        Entry(build: 59, lines: [
-            "**Earlier updates** brought the eating window on Food, How you felt on Trends, your mood on Today, night tags (the **Last night** card and the **Tags** page, with what came with a tag), crash notes, one-tap logging, Siri meals, automatic backups, Face ID, USDA foods, calories burned minute by minute, caffeine and more.",
+            "**Earlier updates** brought water and mindful tags, the eating window on Food, How you felt on Trends, your mood on Today, night tags (the **Last night** card and the **Tags** page, with what came with a tag), crash notes, one-tap logging, Siri meals, automatic backups, Face ID, USDA foods, calories burned minute by minute, caffeine and more.",
         ]),
     ]
 

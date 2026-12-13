@@ -83,6 +83,17 @@ enum HealthReader {
         }
     }
 
+    /// Body fat other apps wrote since `start`, oldest first; FlowState writes none.
+    static func otherBodyFat(since start: Date, store: HKHealthStore = HealthCatalog.store) async throws -> [BodyFatReading] {
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.quantitySample(type: HKQuantityType(.bodyFatPercentage), predicate: HKQuery.predicateForSamples(withStart: start, end: nil))],
+            sortDescriptors: [SortDescriptor(\.startDate)]
+        )
+        return try await descriptor.result(for: store).map {
+            BodyFatReading(measuredAt: $0.startDate, percent: $0.quantity.doubleValue(for: .percent()) * 100, source: $0.sourceRevision.source.name)
+        }
+    }
+
     /// ml of water other apps logged in Health on `day`; FlowState's own drinks are left out, since
     /// the app has them. Nil when none was logged or water can't be read.
     static func otherWater(on day: Day, store: HKHealthStore = HealthCatalog.store, calendar: Calendar = .current) async throws -> Double? {

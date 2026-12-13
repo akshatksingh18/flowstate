@@ -11,6 +11,16 @@ struct HealthWeight: Equatable, Sendable {
     let source: String
 }
 
+/// A body-fat percentage another app (a smart scale) wrote to Apple Health, read live when Body
+/// opens and never stored.
+struct BodyFatReading: Equatable, Sendable {
+    let measuredAt: Date
+    /// 0 to 100.
+    let percent: Double
+    /// The app that wrote it, as Health names it.
+    let source: String
+}
+
 /// The copy of other apps' weights, replaced whole from Apple Health on each sync. Backups leave
 /// it out: a restore gets it back from Health.
 @MainActor

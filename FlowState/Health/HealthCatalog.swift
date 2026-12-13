@@ -11,7 +11,7 @@ enum HealthCatalog {
         .appleSleepingWristTemperature, .oxygenSaturation, .vo2Max, .heartRateRecoveryOneMinute,
         .stepCount, .distanceWalkingRunning, .activeEnergyBurned, .basalEnergyBurned, .appleExerciseTime,
         .timeInDaylight, .walkingHeartRateAverage, .appleSleepingBreathingDisturbances, .workoutEffortScore,
-        .estimatedWorkoutEffortScore, .bodyMass, .height, .dietaryEnergyConsumed, .dietaryProtein, .dietaryCarbohydrates, .dietaryFatTotal, .dietaryFiber,
+        .estimatedWorkoutEffortScore, .bodyMass, .bodyFatPercentage, .height, .dietaryEnergyConsumed, .dietaryProtein, .dietaryCarbohydrates, .dietaryFatTotal, .dietaryFiber,
         .dietaryWater,
     ]
 

@@ -22,6 +22,7 @@ struct BodyView: View {
 
     @State private var records: ScreenData.BodyRecords?
     @State private var model: BodyModel?
+    @State private var bodyFat: BodyFat.Trend?
     @State private var sheet: Sheet?
     @State private var deletingPhoto: ProgressPhoto?
     /// Whether the measurements that didn't move are listed.
@@ -60,6 +61,7 @@ struct BodyView: View {
                                        length: data.preferences.length, units: data.preferences.units,
                                        height: sync.profile.heightCentimeters)
                 if DemoMode.page == "waist-how", model?.waistToHeight != nil { explainsWaist = true }
+                bodyFat = await readBodyFat(today)
             }
             .navigationDestination(for: Page.self) { page in
                 switch page {
@@ -100,6 +102,18 @@ struct BodyView: View {
         }
     }
 
+    /// Other apps' body fat from Apple Health, as a trend; a failed read is reported.
+    private func readBodyFat(_ today: Day) async -> BodyFat.Trend? {
+        guard !DemoMode.isOn else { return BodyFat.trend(DemoData.bodyFat(today: today), today: today) }
+        let since = today.adding(days: -BodyFat.window, calendar: .current).start(calendar: .current)
+        do {
+            return BodyFat.trend(try await HealthReader.otherBodyFat(since: since), today: today)
+        } catch {
+            data.report("Reading body fat failed: \(error.localizedDescription)")
+            return nil
+        }
+    }
+
     @ViewBuilder
     private func content(_ model: BodyModel, _ records: ScreenData.BodyRecords) -> some View {
         hero(model)
@@ -132,6 +146,13 @@ struct BodyView: View {
 
         if !model.weeks.isEmpty {
             Panel("Weekly change", trailing: model.unit.rawValue, footer: model.weeksFooter) { weeklyChart(model) }
+        }
+
+        if let bodyFat {
+            Panel("Body fat", trailing: bodyFat.source, footer: BodyHeading.bodyFatLimit) {
+                Text(BodyHeading.bodyFat(bodyFat)).font(Theme.font(15)).foregroundStyle(Theme.text)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
 
         measurements(model)
