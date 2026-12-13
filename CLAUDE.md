@@ -33,13 +33,11 @@ data. No backend, account, telemetry or LLM calls.
 - `mockups/today.html` — the accepted look and Today's scores (option 4) among their mixes.
 - `mockups/watch.html`, `mockups/polish.html` — built options; what was built is in features.md.
 - `mockups/next.html`, `more.html`, `review.html` — D1–D10, E1–E5, F1–F6 options; what was built is
-  in features.md, and D8 and F7 stay open in research/enhancements.md.
-- `mockups/tags.html` — daily tags options; 1A, 2B and 3B were built (features.md).
-- `mockups/extras.html` — tag companions and problem reports options; 4C and 6B were built (features.md).
-- `mockups/round-g.html` — eating window, moods on Trends, tags against the next day; 1A, 2A and 3A were built (features.md).
-- `mockups/whats-new.html` — a note on Today after an update; B, a row and a sheet, was built (features.md).
-- `mockups/round-h.html` — mindful minutes and water options; 1B and 2A were built (features.md).
-- `mockups/rhythm.html` — Apple Watch heart alerts on Recovery (B4) options; A was built (features.md).
+  in features.md, and D8 stays open in research/enhancements.md.
+- Built options (features.md has what was built): `mockups/tags.html` (daily tags; 1A, 2B, 3B),
+  `extras.html` (tag companions, problem reports; 4C, 6B), `round-g.html` (eating window, moods on
+  Trends, tags against the next day; 1A, 2A, 3A), `whats-new.html` (B), `round-h.html` (mindful
+  minutes, water; 1B, 2A), `rhythm.html` (heart alerts on Recovery; A).
 - `mockups/phase3.html` — the phase 3 page mockups (synthetic data, switchable options); read
   before designing screens.
 - `README.md` — public overview.

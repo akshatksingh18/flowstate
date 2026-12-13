@@ -198,7 +198,8 @@ screen.
 - **Body fat:** read live from a smart scale in Apple Health, never stored or written. With 4
   readings over 3 weeks in the last 12, a panel after the weekly change says the first readings'
   average against the last (the first and last two weeks, or a third of the span); a change under
-  0.5 points is level. Its footer says a scale can miss fat mass by 2–4 kg.
+  0.5 points is level. Its footer says a scale can miss fat mass by 2–4 kg
+  ([JMIR 2021](https://mhealth.jmir.org/2021/4/e22487)).
 - **Tape:** one form with every site, last time's value in grey; a blank site is skipped; again the
   same day edits that day's session.
 - **Photos:** front, side and back in turn with last time's same-pose photo faint on top, a
