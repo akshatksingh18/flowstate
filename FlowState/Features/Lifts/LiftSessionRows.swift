@@ -133,6 +133,10 @@ extension LiftSessionView {
         if let set = exercise.working.last, let left = set.repsLeft {
             parts.append("Set \(exercise.working.count): \(LiftText.left(left)).")
         }
+        if isWarmingUp(exercise), (last?.warmUps ?? []).isEmpty, exercise.warmUps.count < LiftPlan.warmUpShares.count,
+           exercise.loadMode != .addedWeight {
+            parts.append(LiftText.warmUpRamp)
+        }
         if exercise.sets.isEmpty,
            let stall = LiftText.stall(LiftProgress.trend(LiftProgress.history(of: exercise, in: lifts.finished, excluding: workout.id))) {
             parts.append(stall)

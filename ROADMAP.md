@@ -36,10 +36,22 @@ non-Watch idea was 26, keep-it-off; STOP Regain's zones are 3 lb and 5 lb above 
 - [x] **Keeping it off:** maintaining straight after a cut, Body's hero compares the 7-day mean with
   the one the cut ended on, in the trial's zones.
 
+## Iteration 11: a warm-up ramp (feature iteration, build 70)
+
+Research: MacroFactor's May 2026 note on warm-ups in lifting programs. FlowState marks warm-ups and
+repeats last time's, but offers none for an exercise warmed up for the first time. A specific
+warm-up of 6 reps at 40% then 80% of the training load raised bench press output in 40 trained
+men ([Ribeiro 2020](https://pubmed.ncbi.nlm.nih.gov/32971729/)); squats did better after one set
+at 80%, so the ramp is an offer, not a rule.
+
+- [x] **Warm-up ramp:** with no warm-ups last time, the first two warm-ups offer 6 reps at 40% and
+  80% of the set the exercise would start at (the bar counted for plates per side; none for
+  added weight), and the footer says so.
+
 ## Next iterations
 
-- Iteration 11 (feature): research first; widgets stay behind the Widget Check.
 - Iteration 12: consolidation.
+- Iteration 13 (feature): research first; widgets stay behind the Widget Check.
 
 ## Rejected
 

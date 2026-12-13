@@ -160,7 +160,10 @@ screen.
 - **Supersets:** two paired exercises alternate with no rest between, then the longer rest; volume and
   gains hold in less time ([2025](https://doi.org/10.1007/s40279-025-02176-8)).
 - **Warm-ups:** a tap on the next set's number makes it a warm-up. They are kept and compared with
-  last time's, start no rest, and count in no total, record or estimate.
+  last time's, start no rest, and count in no total, record or estimate. With none last time, the
+  first two offer 6 reps at 40% and 80% of the load the exercise would start at (the bar counted
+  for plates per side; none for added weight), as in a bench press study
+  ([Ribeiro 2020](https://pubmed.ncbi.nlm.nih.gov/32971729/)).
 - **Rep range:** an exercise may aim for one. Every planned set at its top, on the heaviest load, says
   to go up one step next time. Reps come first (MacroFactor's): the first set offers last time's load
   with one more rep, up to the top, then the next load at the bottom; its footer names last time's

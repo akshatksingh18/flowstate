@@ -118,6 +118,9 @@ enum LiftText {
         }
     }
 
+    /// The footer while warming up with no warm-ups of last time to repeat.
+    static let warmUpRamp = "Warm-ups: 6 reps at 40%, then at 80% of today's load."
+
     /// "No new best in your last 3 sessions." when the trend has stalled; nil otherwise.
     static func stall(_ trend: LiftProgress.Trend) -> String? {
         trend == .stalled ? "No new best in your last 3 sessions." : nil

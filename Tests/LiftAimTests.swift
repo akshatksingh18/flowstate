@@ -49,6 +49,24 @@ final class LiftAimTests: XCTestCase {
         XCTAssertNil(offer([], []))
     }
 
+    func testFirstWarmUpsRampTo40And80PercentOfTheWorkingLoad() {
+        let last = bench([set(85, 8), set(85, 8)])
+        func warmUp(_ today: LiftExercise, last: LiftExercise?) -> [Double]? {
+            LiftPlan.suggestion(today, last: last, warmUp: true).map { [$0.load, Double($0.reps)] }
+        }
+        // 85 a side with a 45 lb bar is 215 lb: 86 and 172 lb, so 20 and 65 a side.
+        XCTAssertEqual(warmUp(bench([]), last: last), [20, 6])
+        XCTAssertEqual(warmUp(bench([set(20, 6, warmUp: true)]), last: last), [65, 6])
+        // Last time's warm-ups win.
+        XCTAssertEqual(warmUp(bench([]), last: bench([set(45, 5, warmUp: true), set(85, 8)])), [45, 5])
+        let dumbbell = LiftExercise(name: "Curl", loadMode: .perHand, sets: [])
+        let lastCurl = LiftExercise(name: "Curl", loadMode: .perHand, sets: [set(50, 10)])
+        XCTAssertEqual(warmUp(dumbbell, last: lastCurl), [20, 6])
+        let dip = LiftExercise(name: "Dip", loadMode: .addedWeight, sets: [])
+        XCTAssertNil(warmUp(dip, last: LiftExercise(name: "Dip", loadMode: .addedWeight, sets: [set(25, 8)])))
+        XCTAssertNil(warmUp(bench([]), last: nil))
+    }
+
     func testTheFooterSaysWhyOneMoreRepAndWhenItStalled() {
         XCTAssertEqual(LiftText.oneMore(last: set(85, 8), offered: 9), "8 reps last time; one more today.")
         XCTAssertEqual(LiftText.oneMore(last: set(85, 1), offered: 2), "1 rep last time; one more today.")

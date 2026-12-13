@@ -173,8 +173,13 @@ enum LiftPlan {
         if warmUp {
             let next = exercise.warmUps.count
             let past = last?.warmUps ?? []
-            let set = past.indices.contains(next) ? past[next] : exercise.warmUps.last
-            return set.map { ($0.load, $0.reps) }
+            if past.indices.contains(next) { return (past[next].load, past[next].reps) }
+            if past.isEmpty, warmUpShares.indices.contains(next),
+               let working = suggestion(exercise, last: last, range: range, planned: planned)?.load,
+               let load = warmUpLoad(working, share: warmUpShares[next], exercise) {
+                return (load, warmUpReps)
+            }
+            return exercise.warmUps.last.map { ($0.load, $0.reps) }
         }
         if let set = exercise.working.last { return (set.load, set.reps) }
         guard let last, let first = last.working.first else { return nil }
@@ -182,6 +187,25 @@ enum LiftPlan {
         switch range.aim(today: [], last: last.working, planned: planned, unit: exercise.unit) {
         case .goUp(let next, _): return (next, range.low)
         case .reach: return (first.load, first.reps >= range.high ? first.reps : first.reps + 1)
+        }
+    }
+
+    /// The ramp offered when last time had no warm-ups: 6 reps at 40%, then 80% of the working
+    /// load (Ribeiro 2020).
+    static let warmUpShares = [0.4, 0.8]
+    static let warmUpReps = 6
+
+    /// `share` of the working load in the exercise's own terms: with plates per side the bar
+    /// counts in the whole; nil for added weight, where the load is not what is lifted.
+    static func warmUpLoad(_ working: Double, share: Double, _ exercise: LiftExercise) -> Double? {
+        let step = loadStep(exercise.unit)
+        func rounded(_ value: Double) -> Double { max(0, (value / step).rounded() * step) }
+        switch exercise.loadMode {
+        case .addedWeight: return nil
+        case .platesPerSide:
+            let bar = LiftPlates.bar(exercise.unit)
+            return rounded((share * (working * 2 + bar) - bar) / 2)
+        case .perHand, .stack, .weightLoaded, .total: return rounded(share * working)
         }
     }
 
