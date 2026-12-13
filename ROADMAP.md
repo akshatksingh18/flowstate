@@ -86,10 +86,23 @@ greyed fields repeat last time's set, so a rep range says when to go up but neve
 - [x] **architecture.md off 95% of its budget:** the backup reminders' rules move to features.md,
   which owns behaviour.
 
+## Iteration 7: a stall and the extra rep, said (feature iteration, build 67)
+
+Research: Gentler Streak 6.0 (a wellbeing timeline, a custom dashboard, morning check-ins), WHOOP's
+2026 (sets and reps from other apps, a muscle map, Behavior Insights, AI features), Hevy's (Trainer
+with auto-progression, suggested starting weights, a reminder when progress stalls). Most are built
+(moods, tags against Recovery, sets per muscle, last time's load) or AI. `LiftProgress.trend`
+already finds a stall but nothing shows it.
+
+- [x] **No new best in 3 sessions** (Hevy's stall reminder): an exercise's footer says so before its
+  first set, when its last three sessions beat none of the earlier ones.
+- [x] **Why one more rep:** with a rep range, the first set's footer names last time's reps beside the
+  one more it offers.
+
 ## Next iterations
 
-- Iteration 7 (feature): research first; widgets stay behind the Widget Check.
-- Iteration 8 (feature), then 9: consolidation.
+- Iteration 8 (feature): research first; widgets stay behind the Widget Check.
+- Iteration 9: consolidation.
 
 ## Rejected
 

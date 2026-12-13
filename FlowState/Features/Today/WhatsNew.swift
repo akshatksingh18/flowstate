@@ -16,6 +16,9 @@ enum WhatsNew {
 
     /// Newest first: a build with news adds its entry at the top.
     static let entries: [Entry] = [
+        Entry(build: 67, lines: [
+            "**In a lift**, an exercise says when your last 3 sessions brought no new best, and the first set says why it offers one more rep.",
+        ]),
         Entry(build: 66, lines: [
             "**Steps by hour** on Strain, with your busiest hour. In a lift with a rep range, the first set now offers **one more rep** than last time, and the next weight once every set reached the top.",
         ]),
@@ -35,10 +38,7 @@ enum WhatsNew {
             "**Water** on Food: tap to add a glass, saved to Apple Health. **Mindful** tags a night after 5 minutes of mindfulness the day before. FlowState asks once to read both.",
         ]),
         Entry(build: 59, lines: [
-            "**Eating window** on Food, your first meal to your last; **How you felt** on Trends, 30 days of moods as dots; each tag also shows the day after.",
-        ]),
-        Entry(build: 58, lines: [
-            "**Earlier updates** brought your mood on Today, night tags (the **Last night** card and the **Tags** page, with what came with a tag), crash notes, one-tap logging, Siri meals, automatic backups, Face ID, USDA foods, calories burned minute by minute, caffeine and more.",
+            "**Earlier updates** brought the eating window on Food, How you felt on Trends, your mood on Today, night tags (the **Last night** card and the **Tags** page, with what came with a tag), crash notes, one-tap logging, Siri meals, automatic backups, Face ID, USDA foods, calories burned minute by minute, caffeine and more.",
         ]),
     ]
 

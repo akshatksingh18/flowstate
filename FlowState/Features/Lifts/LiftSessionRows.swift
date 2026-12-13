@@ -123,11 +123,19 @@ extension LiftSessionView {
         if let range = LiftPlan.repRange(exercise, in: split) {
             let aim = range.aim(today: exercise.working, last: last?.working ?? [], planned: planned(exercise, last: last), unit: exercise.unit)
             parts = [LiftText.aim(range, aim, unit: exercise.unit)]
+            if exercise.working.isEmpty, !isWarmingUp(exercise) {
+                let offered = LiftPlan.suggestion(exercise, last: last, range: range, planned: planned(exercise, last: last))
+                if let words = LiftText.oneMore(last: last?.working.first, offered: offered?.reps) { parts.append(words) }
+            }
         } else if let last, let beat = LiftProgress.nextToBeat(exercise, last) {
             parts.append("Set \(exercise.working.count + 1) last time: \(LiftText.set(beat, mode: exercise.loadMode)).")
         }
         if let set = exercise.working.last, let left = set.repsLeft {
             parts.append("Set \(exercise.working.count): \(LiftText.left(left)).")
+        }
+        if exercise.sets.isEmpty,
+           let stall = LiftText.stall(LiftProgress.trend(LiftProgress.history(of: exercise, in: lifts.finished, excluding: workout.id))) {
+            parts.append(stall)
         }
         if exercise.sets.isEmpty, !exercise.equipmentNote.isEmpty { parts.insert(exercise.equipmentNote + ".", at: 0) }
         return parts.joined(separator: " ")

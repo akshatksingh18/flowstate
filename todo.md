@@ -55,6 +55,8 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
   Health's nutrition, and edit and delete like a food.
 - [ ] Strain to aim for and sets left (build 65): Today's plan shows a Strain range once 14 days
   are scored; a session's Log the sets left logs them as shown.
+- [ ] Stall and one more rep, said (build 67): an exercise whose last 3 sessions beat no earlier
+  best says so before its first set; a first set offering one more rep says last time's reps.
 - [ ] Steps by hour and one more rep (build 66): Strain's bars add up to Today's steps; a lift with
   a rep range offers last time's load with one more rep, then the next load once every set reached
   the top.

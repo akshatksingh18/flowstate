@@ -49,6 +49,15 @@ final class LiftAimTests: XCTestCase {
         XCTAssertNil(offer([], []))
     }
 
+    func testTheFooterSaysWhyOneMoreRepAndWhenItStalled() {
+        XCTAssertEqual(LiftText.oneMore(last: set(85, 8), offered: 9), "8 reps last time; one more today.")
+        XCTAssertEqual(LiftText.oneMore(last: set(85, 1), offered: 2), "1 rep last time; one more today.")
+        XCTAssertNil(LiftText.oneMore(last: set(85, 10), offered: 10))
+        XCTAssertNil(LiftText.oneMore(last: nil, offered: 9))
+        XCTAssertEqual(LiftText.stall(.stalled), "No new best in your last 3 sessions.")
+        XCTAssertNil(LiftText.stall(.tooFew))
+    }
+
     func testChoicesKeepACustomRangeInOrder() {
         XCTAssertEqual(RepRange.choices(including: nil), RepRange.choices)
         XCTAssertEqual(RepRange.choices(including: range), RepRange.choices)

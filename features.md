@@ -163,7 +163,10 @@ screen.
   last time's, start no rest, and count in no total, record or estimate.
 - **Rep range:** an exercise may aim for one. Every planned set at its top, on the heaviest load, says
   to go up one step next time. Reps come first (MacroFactor's): the first set offers last time's load
-  with one more rep, up to the top, then the next load at the bottom.
+  with one more rep, up to the top, then the next load at the bottom; its footer names last time's
+  reps beside the one more.
+- **A stall:** before an exercise's first set, its footer says when its last three sessions beat none
+  of the earlier ones (Hevy's reminder), with no advice.
 - **Adding an exercise:** one form, past exercises above it; loads compare only within the same
   name, load type and setup.
 - **The split:** workouts in rotation order, each a page of exercises (drag, swipe to remove)

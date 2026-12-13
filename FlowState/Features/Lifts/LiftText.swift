@@ -118,6 +118,17 @@ enum LiftText {
         }
     }
 
+    /// "No new best in your last 3 sessions." when the trend has stalled; nil otherwise.
+    static func stall(_ trend: LiftProgress.Trend) -> String? {
+        trend == .stalled ? "No new best in your last 3 sessions." : nil
+    }
+
+    /// "8 reps last time; one more today." when the first set offers one rep over last time's first.
+    static func oneMore(last: LiftSet?, offered: Int?) -> String? {
+        guard let last, let offered, offered == last.reps + 1 else { return nil }
+        return "\(last.reps) \(last.reps == 1 ? "rep" : "reps") last time; one more today."
+    }
+
     /// "2 left", "none left", "4 or more left".
     static func left(_ reps: Int) -> String {
         switch reps {
