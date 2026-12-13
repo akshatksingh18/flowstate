@@ -61,7 +61,7 @@ Widget Check) or already built, so the batch is two items, not 5–8.
 - [x] **Log the sets left as shown** in a lift session, Bevel's autofill: the planned sets left at the
   shown load and reps, for sets done but not logged one by one.
 - [x] **Faster CI** (asked by Akshat): unit tests, the IPA and three screenshot parts run in
-  parallel, so a run takes about 28 minutes, not 73; watch the **Unit tests** check (9 minutes)
+  parallel, so a run takes 28–35 minutes, not 73; watch the **Unit tests** check (9 minutes)
   before moving on. Each shot waits for the app's ready signal: a demo launch takes 9–19 seconds to
   settle, so the old fixed 8 seconds was sometimes too short, not too long. No compile cache: the
   simulator build takes 1.5 minutes and the 9-minute Release build is off the critical path.
