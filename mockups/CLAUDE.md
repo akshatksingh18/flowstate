@@ -1,0 +1,24 @@
+# FlowState mockups
+
+Full pages with synthetic data and switchable options, shown to Akshat before each UI build; the
+picked option is what was built ([features.md](../features.md)). Open each file in a browser.
+
+**Status:** Reference — every option below is decided; D8 stays open in
+[research/enhancements.md](../research/enhancements.md).
+
+## Files
+
+- `today.html` — the accepted look and Today's scores (option 4) among their mixes.
+- `phase3.html` — the phase 3 page mockups (synthetic data, switchable options); read
+  before designing screens.
+- `watch.html`, `polish.html` — built options; what was built is in features.md.
+- `next.html`, `more.html`, `review.html` — D1–D10, E1–E5, F1–F6 options; what was built is
+  in features.md, and D8 stays open in research/enhancements.md.
+- Built options (features.md has what was built): `tags.html` (daily tags; 1A, 2B, 3B),
+  `extras.html` (tag companions, problem reports; 4C, 6B), `round-g.html` (eating window, moods on
+  Trends, tags against the next day; 1A, 2A, 3A), `whats-new.html` (B), `round-h.html` (mindful
+  minutes, water; 1B, 2A), `rhythm.html` (heart alerts on Recovery; A).
+
+## Working agreement
+
+- A new round gets its own file, indexed here with the options built, in the same change.

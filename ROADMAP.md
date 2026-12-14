@@ -69,13 +69,13 @@ results are checked on the phone (todo.md).
 - [x] **Widgets and the lock-screen rest timer** (build 74): a widgets IPA beside the plain one,
   since free signing of extensions is unproven (todo.md 3.10).
 - [x] **Watch calories** research in calories.md: accuracy by workout type and how to set up the Watch.
+- [x] **Docs consolidation:** the code map in code-map.md (folder by folder, every file), the lift
+  and Body rules in lifts-and-body.md, the mockup index in mockups/CLAUDE.md.
 
 ## Next iterations
 
 Before a change alters a rule, search the tests for the old behaviour: build 70 first failed on a
 test that pinned "no warm-up offer without history".
-
-- Then consolidation: architecture.md and features.md are past 95% of their budgets.
 
 ## Rejected
 

@@ -12,12 +12,16 @@ data. No backend, account, telemetry or LLM calls.
 
 - `architecture.md` — read before any design or code choice: the accepted decisions and why, and
   what the Watch records through HealthKit and how often.
+- `code-map.md` — read before changing or adding code: which file owns each change, folder by
+  folder in dependency order.
 - `scores.md` — read before changing a score, calories burned, the cut check, the weekly bank, the
   goal check-in, waist to height or run pace: the accepted formulas with their sources.
 - `design.md` — read before changing a screen: the accepted look, Today, day control, charts,
   Workouts, Body, explanations, Trends and Settings.
 - `features.md` — read before adding or changing a feature: accepted scope at launch and what
   is out.
+- `lifts-and-body.md` — read before changing the lift log or Body: each screen's rules with their
+  sources.
 - `todo.md` — read before planning work: ordered phases, their gates and open decisions.
 - `setup.md` — read before building, signing or installing: identity, toolchain, CI, sideload,
   WHOOP fallback.
@@ -30,16 +34,8 @@ data. No backend, account, telemetry or LLM calls.
   Energy v2 (`scores.md` owns the formulas).
 - `ui.md` — read before proposing or mocking a screen change: the evidence that guides new screens
   and how the look was chosen (`design.md` owns the accepted look).
-- `mockups/today.html` — the accepted look and Today's scores (option 4) among their mixes.
-- `mockups/watch.html`, `mockups/polish.html` — built options; what was built is in features.md.
-- `mockups/next.html`, `more.html`, `review.html` — D1–D10, E1–E5, F1–F6 options; what was built is
-  in features.md, and D8 stays open in research/enhancements.md.
-- Built options (features.md has what was built): `mockups/tags.html` (daily tags; 1A, 2B, 3B),
-  `extras.html` (tag companions, problem reports; 4C, 6B), `round-g.html` (eating window, moods on
-  Trends, tags against the next day; 1A, 2A, 3A), `whats-new.html` (B), `round-h.html` (mindful
-  minutes, water; 1B, 2A), `rhythm.html` (heart alerts on Recovery; A).
-- `mockups/phase3.html` — the phase 3 page mockups (synthetic data, switchable options); read
-  before designing screens.
+- [mockups/](mockups/CLAUDE.md) — page mockups with synthetic data and switchable options, and which
+  option was built; read before designing or mocking a screen.
 - `README.md` — public overview.
 - `project.yml` — XcodeGen spec: targets, bundle ID, version, Info.plist keys. CI generates the
   Xcode project from it; never commit a generated `.xcodeproj`.
@@ -47,7 +43,7 @@ data. No backend, account, telemetry or LLM calls.
   (pure daily-input and score math), `Food/`, `Lifts/`, `Body/` (owned data and its rules),
   `Workouts/` (pure workout analysis), `Tags/` (night tags and their effects), `Store/` (SwiftData, backup, preferences), `Shortcuts/`
   (icon long press, Siri), `Features/` (design system and screens), `Probe/` (diagnostic screen), `Widgets/` (what the
-  widgets share); where each change goes is the [code map](architecture.md#code-map).
+  widgets share); where each change goes is the [code map](code-map.md).
   `Support/*.entitlements` — capabilities applied by the CI ad-hoc signature (setup.md).
 - `FlowStateWidget/` — the widget extension (Today widgets, the rest timer's Live Activity), only in
   the widgets IPA.
@@ -65,11 +61,12 @@ data. No backend, account, telemetry or LLM calls.
 
 ## Code rules
 
-- One job per file, folders by domain. A new file joins the [code map](architecture.md#code-map)
+- One job per file, folders by domain. A new file joins the [code map](code-map.md)
   in the same change.
 - Dependencies point down only: screens and `Shortcuts/` → `Food/`, `Lifts/`, `Body/`, `Workouts/`, `Tags/`, `Scores/` →
   `Health/`, `Store/` → Foundation.
-- HealthKit only in `Health/` and `Probe/`; WorkoutKit only in `Probe/`. SwiftData only in `App/`, `Store/`, the `*Log.swift`
+- HealthKit only in `Health/` and `Probe/`; WorkoutKit only there too (`Health/WatchRuns`, `Probe/`);
+  WidgetKit and ActivityKit only in `Widgets/` and `FlowStateWidget/`. SwiftData only in `App/`, `Store/`, the `*Log.swift`
   files, `HealthSync` and `HealthWriteBack`. Models, `*Progress.swift` and `Scores/` import only
   Foundation and stay pure.
 - Owned values are `StoredValue` structs saved through `RecordStore`; fields added later are

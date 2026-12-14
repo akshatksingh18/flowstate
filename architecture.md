@@ -28,7 +28,7 @@ How FlowState is built and why. Accepted decisions are marked; open ones live in
 | Measurements, progress photos, treadmill sessions | FlowState | Stay in the app |
 | Night tags (tapped, drinks, dropped automatic tags) | FlowState | Stay in the app; in the backup and spreadsheet, never written to Health |
 | Problem reports (crashes and freezes from MetricKit) | Apple, on the phone | Files in Application Support, newest 20 in 90 days; not in the backup or spreadsheet; leave only when shared |
-| Lift log (sets, reps, load, rest) | FlowState | Optionally a strength workout in Health (accepted, [Lifts](features.md#lifts)) |
+| Lift log (sets, reps, load, rest) | FlowState | Optionally a strength workout in Health (accepted, [Lifts](lifts-and-body.md#lifts)) |
 | Daily inputs (a digest per day of the values the scores use) | FlowState | Computed, versioned, recomputable from Health |
 | Recovery, Strain, Sleep scores and calories burned | FlowState | Computed on the fly from the stored digests ([Scores](#scores)) |
 | Date of birth, biological sex, height | Apple Health | Read only, for Strain, Sleep need, BMR, waist to height |
@@ -60,90 +60,7 @@ How FlowState is built and why. Accepted decisions are marked; open ones live in
 
 ## Code map
 
-Dependencies point down: screens (`Features/`) and `Shortcuts/` → `Food/`, `Lifts/`, `Body/`, `Workouts/`, `Tags/`, `Scores/` → `Health/`, `Store/` →
-Foundation. In each domain, `*Models.swift` holds the values, `*Log.swift` the stored operations
-and their rules, `*Progress.swift` the pure analysis. An area's tests are in
-`Tests/<Area>Tests.swift`.
-
-| To change | Go to (`FlowState/`) |
-|---|---|
-| Launch, the one container (built before any scene), foreground refresh; the Face ID lock and cover | `App/` (`FlowStateApp`, `AppLock`), `Features/Root/LockCover.swift` |
-| Debug-only demo launch for CI screenshots (no HealthKit) | `App/DemoMode.swift` (its switches), `DemoData.swift`, `DemoTags.swift`, `DemoProblems.swift`, `DemoMoods.swift` (and mindful minutes), `DemoWater.swift`, `DemoFitness.swift`, `Features/Root/DemoPage.swift` |
-| Which Health types are read, written or observed | `Health/HealthCatalog.swift` |
-| One day's raw Health values | `Health/HealthReader.swift` |
-| Observers, anchors, which days recompute | `Health/HealthSync.swift`, `SyncState.swift`, `HealthChanges.swift`, `Scores/AffectedDays.swift` |
-| Samples as plain values, Apple's merged samples | `Health/HealthSamples.swift` |
-| What an owned value writes to Health, tombstones | `Health/HealthWritable.swift` |
-| How and when writes reach Health | `Health/HealthWriteBack.swift` |
-| Sleep nights, RMSSD, waking heart-rate minutes, the daily digest, logged moods | `Scores/SleepNights.swift`, `HeartRateVariability.swift`, `HeartRateMinutes.swift`, `DailyInputs.swift`, `MoodLog.swift`, `HeartAlert.swift` (Watch alerts, their day) |
-| Baselines, the score history, age/sex/height | `Scores/Baseline.swift`, `Statistics.swift`, `ScoreHistory.swift`, `ScoreOutcome.swift`, `Profile.swift` |
-| Recovery, Strain, Sleep; sleep regularity, the weekend shift, vitals, tonight's bedtime, the night's heart rate | `Scores/` (`Recovery`, `Strain`, `SleepScore`, `SleepRegularity`, `WeekendShift`, `Vitals`, `BedtimePlan`, `NightHeart`) |
-| Calories burned (Energy v2), learned calories | `Scores/Energy.swift`, `LearnedMaintenance.swift`, `Lifts/LiftEnergy.swift`, `Workouts/Treadmill.swift`, `App/ScreenDataEnergy.swift` (digestion: `Food/Nutrients`) |
-| Schema versions and migrations | `Store/Schema.swift` |
-| Saving and loading owned values; a new owned kind | `Store/RecordStore.swift` (a new kind is a `StoredValue` struct, no schema change) |
-| Stored daily digests; other apps' weights | `Store/SummaryStore.swift`, `HealthWeights.swift` |
-| Export and restore, encryption | `Store/Backup.swift`, `BackupCrypto.swift` |
-| The automatic backup: when it is due and what it keeps, the folder it writes to, its password in the Keychain | `Store/` (`AutoBackupState`, `AutoBackupFolder`, `AutoBackup`, `Keychain`) |
-| What is reminded of and when: an old or stopped backup, the install's end | `Store/Reminder.swift` |
-| Foods, diary entries, saved meals, goals, nutrient totals | `Food/FoodModels.swift`, `Nutrients.swift`, `FoodLog.swift` |
-| Food form numbers, blank-means-unknown nutrients, the macro check; quick add's; the add-food list | `Food/FoodForm.swift`, `QuickAddForm.swift`, `FoodPicker.swift` |
-| The usual meal; a meal to fill in and its list | `Food/UsualMeal.swift`, `MealFill.swift` |
-| A meal as one sentence: its words and amounts, which foods they mean, your own words for a food | `Food/` (`MealWords`, `MealSentence`; `FoodWord`) |
-| A recipe, its pot and saving it | `Food/Recipe.swift`, `RecipeLog.swift` |
-| Barcode lookup and its gates; bundled USDA foods; a label's text read | `Food/OpenFoodFacts.swift`, `USDAFoods.swift` and `.json`, `LabelReader.swift` |
-| The weekly calorie bank | `Food/CalorieBank.swift` |
-| Weekly goal check-in: rules, Use and Undo, words, card | `Food/GoalCheckIn`, `App/ScreenDataCheckIn`, `Features/Food/` (`CheckInWords`, `CheckInPanel`) |
-| A stretch of days' totals, and which look whole; a day's eating window and the week's average | `Food/FoodDays.swift`, `EatingWindow.swift` |
-| Water: a drink, its buttons and day; saving it; the panel, other apps' water and its words | `Food/Water.swift`, `WaterLog.swift`, `App/ScreenDataWater.swift`, `Features/Food/WaterPanel.swift` |
-| Night tags: a night's record, the automatic rules, effects with their likely range; what the rules read and Undo | `Tags/` (`NightTags`, `TagLog`, `AutoTags`, `TagEffect`, `TagCompanions`), `App/ScreenDataTags.swift` |
-| Heart alerts on Today's Recovery card and page, their sheet and words | `Features/Recovery/` (`HeartAlertView`, `HeartAlertWords`) |
-| Tags on screen: Today's Last night card, the Tags page, its words and dots (Recovery's card and line use them) | `Features/Today/` (`LastNightTags`, `LastNightCard`), `Features/Trends/` (`TagsView`, `TagWords`, `TagDots`, `TagCompanionPanel`) |
-| Problem reports: kept files and the tab on screen; MetricKit's hand-over; the list, words and Today's note | `Store/ProblemLog.swift`, `App/ProblemReceiver.swift`, `Features/Settings/` (`ProblemReportsView`, `ProblemWords`), `Features/Today/ProblemNoteCard.swift` |
-| What's new: each build's changes; the build last seen, set at launch (none stored: an update if a sync ran before, else a first install); Today's row and its sheet | `Features/Today/WhatsNew.swift`, `WhatsNewRow.swift` |
-| Splits, workouts, sets; supersets | `Lifts/LiftModels.swift`, `LiftSplit.swift`, `LiftLog.swift`, `Superset.swift` |
-| Best set, trend, records; a barbell's plates | `Lifts/LiftProgress.swift`, `LiftPlates.swift` |
-| Rep ranges and when to go up | `Lifts/RepRange.swift` |
-| Swap for today; exercise notes | `Lifts/LiftSwap.swift`, `ExerciseNote.swift`; `Features/Lifts/` (`SwapExerciseView`, `ExerciseNoteView`) |
-| Muscles, which an exercise works, the week's sets for each; the 8-week strength line | `Lifts/Muscle.swift`, `MuscleWeek.swift`, `StrengthTrend.swift` |
-| The split's rotation, session length, short sessions, planned sets and rest, the next set's suggestion, the week's count | `Lifts/LiftPlan.swift` |
-| Saving a lift session to Health as a strength workout | `Health/LiftHealthWriter.swift` |
-| Weight, measurements, photos, goal phases | `Body/BodyModels.swift`, `BodyLog.swift` |
-| Seven-day mean, week blocks, change, phase in force; the 4-week trend, the goal's target line, the scale against the food log, the weigh-in list, photo sets | `Body/BodyProgress.swift` |
-| The one thing said about a cut | `Body/CutCheck.swift` |
-| Today's weight against where the cut ended (its words: `Features/Body/BodyHeading.swift`) | `Body/KeepItOff.swift` |
-| Body fat's 12-week trend (its words: `Features/Body/BodyHeading.swift`); blood pressure's 4 weeks (its panel: `Features/Body/BloodPressurePanel.swift`) | `Body/BodyFat.swift`, `BloodPressure.swift` |
-| Waist to height (its line: `Features/Body/BodyModel.swift`) | `Body/WaistToHeight.swift` |
-| Whether Today asks for the morning's weight | `Body/MorningWeight.swift` |
-| Photo re-encoding, metadata stripping | `Body/ProgressPhotoEncoder.swift` |
-| Splits, efforts, zones, pace at a heart rate; treadmill; Fitness; exercise minutes, run jumps, a run's trace, easy and hard, a lift's heart | `Workouts/` (`WorkoutModels`, `WorkoutProgress`, `TreadmillLog`, `Fitness`, `ActivityWeek`, `RunJump`, `RunTrace`, `RunIntensity`, `SessionHeart`), `Health/FitnessReader.swift`; `Features/Workouts/` (`Treadmill*`, `Fitness*`, `TrainingLoadPanels`, `RunPanels`) |
-| Samples read when a page opens: one workout's; heart rate over a night or lift session | `Health/WorkoutDetailReader.swift`, `HeartRateReader.swift` |
-| Owned data the screens read; the preferences (week start, sleep target, bank spread, units, Health switches, rest mode, reminders); export and restore; the Body page's data | `App/ScreenData.swift`, `ScreenDataBody.swift`, `Store/Preferences.swift`, `Store/Units.swift` |
-| One-tap saves and undo, Today's inputs and way back | `App/ScreenDataTaps.swift` |
-| Logging a sentence, recipes and the fridge's data | `App/ScreenDataMeals.swift`, `Food/SentenceLog.swift` |
-| The icon's long press | `Shortcuts/` (`QuickAction` its items, `QuickActionItems` iOS's side, `LaunchRequest` what it opens) |
-| Siri and Shortcuts: what each does, what it says, its card | `Shortcuts/` (`LogUsualMealIntent`, `LogFoodIntent`, `DailyIntents`, `TagLastNightIntent`, `FlowShortcuts`; `ShortcutWords`; `MealCard`) |
-| Colours, type, panels, rings, charts and touch reading, wording, motion, vibrations, share picture | `Features/Design/` (`Theme`, `Tone`, `Panel`, `Ring`, `Charts`, `ChartReading`, `ZoneStack`, `ShareCard`, `Format`, `MotionNumber`, `Haptics`) |
-| What each page's explanation says, and the line and sheet that show it; a note that opens something | `Features/Design/` (`HowItWorks`, `HowLink`; `NoteRow`) |
-| The toast with Undo, a row with +, a − or + button, chips that wrap | `Features/Design/` (`UndoToast`, `AddRow`, `StepButton`, `ChipRow`) |
-| Text size, rows that stack at large sizes | `Features/Design/TextSize.swift` |
-| The day control and its month; the usual range and the charts that show it | `Features/Design/` (`DayControl`, `MonthGrid`; `UsualRange`, `UsualChart`, `WeekChart`) |
-| Tabs, the running session full screen and above the tab bar, which page a tab tap shows | `Features/Root/` (`RootView`, `AppTab`, `LiveSession`, `SessionAccessory`, `TabPages`) |
-| A screen: its pure model and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Recovery, Strain, Sleep with `SleepTimeline`, `NightHeartPanel`, `OwedSleepPanel`, Food, Body, Trends with `ScoreMonth*`, `MonthReview*`, `YearReview*`, How you felt (`MoodDays`, `MoodPanel`); Train's switch `TrainView`, Workouts with `StrainWeeks`, its detail page and `RecentWorkouts`) |
-| Today's parts | `Features/Today/` (`TodayView` with its read-only panels `TodayViewPanels`; `TodaySentence`, `ScoreSummary`, `ScoreWeek`, `ScoreCharts`, `TodayNext`, `TodayPlan*`, `FoodHeadline`, `FuelLine`, `WeekLine`, `WeekView`, `WeekReview`, `StreaksModel`; `MorningWeightPanel`, `WeightStepper`; `WayBack`, `WayBackCard`; `BedtimeCard`; `MorningNote*`; `FeltLine`) |
-| Food tab and its ring and week (`FoodView`, `FoodViewPanels`); add-food sheet, its lists, typed meal and barcode (`FoodAddView`, `FoodAddLists`, `FoodAddMeal`, `FoodAddBarcode`), the goal, copying a meal or day, barcode and label cameras, calories burned (`CaloriesBurnedPanel`, `BurnedModel`), protein by meal (`ProteinMeals*`), the eating window (`EatingWindowPanel`), an amount and its picks, a meal to fill in, quick add (`QuickAddView`) | `Features/Food/` |
-| A typed meal's words, rows, one food's sheet; a recipe's words, editor, portions, pot; the fridge | `Features/Food/` (`MealSentenceModel`, `MealSentenceRows`, `MealItemView`; `RecipeModel`, `RecipeEditorView`, `RecipePortionView`, `RecipeSheet`, `FridgePanel`) |
-| Lift screens; the session, its rows and taps (`LiftSessionView`, `LiftSessionRows`, `LiftSessionActions`), wording (`LiftText`), rest alert, next set (`NextSetBlock`), bottom strip (`RestStrip`), rep range and muscles, muscle and strength lists | `Features/Lifts/` |
-| Where weight is heading, in words | `Features/Body/BodyHeading.swift` |
-| Body sheets and pages: weigh-in and list, tape, goal, progress camera and capture, photo compare, thumbnails | `Features/Body/` (`WeighIn*`, `MeasurementsView`, `BodyGoalView`, `ProgressCameraView`, `Photo*`) |
-| Settings: wording, page, the export shared with the reminder; the CSV spreadsheet, zip and sheet | `Features/Settings/` (`Settings*`, `BackupExport`; `Spreadsheet*`), `App/ScreenDataSpreadsheet.swift` |
-| Automatic backup's setup | `Features/Settings/AutoBackupView.swift` |
-| A reminder's sheet and notifications; reminders that log | `Features/Settings/` (`ReminderView`, `ReminderAlerts`; `LogReminderPlan`, `LogReminders`) |
-| Asking for Health access, and again for a type added since (Today, diagnostics) | `Health/HealthProbe.swift` |
-| The diagnostic screen; its check that a planned workout reaches the Watch's Workout app; RMSSD against Apple's | `Probe/` (`ProbeView`; `PlannedWorkout`, `PlannedWorkoutProbe`; `RMSSDComparisonSection`), `Scores/RMSSDComparison.swift` |
-| The week plan: lift and run days, today's status, a missed day carried (Today's lines: `Features/Today/WeekPlanLine.swift`; Settings: `Features/Settings/WeekPlanPanel.swift`) | `Workouts/WeekPlan.swift` |
-| The week plan's runs sent to the Watch's Workout app (WorkoutKit) | `Health/WatchRuns.swift` |
-| Widgets and the lock-screen rest timer: the snapshot, App Group, words and Live Activity shared with the extension (`Widgets/Shared/`); writing Today for them (`Widgets/WidgetShare.swift`); starting the rest activity (`Widgets/RestActivity.swift`, from `RestAlerts`) | `Widgets/`; the extension `FlowStateWidget/` (widgets IPA only) |
-| The widget signing probe, a separate app (todo.md 3.10) | `WidgetCheck/` (not in FlowState's scheme) |
+Where each change goes, folder by folder in dependency order, is in [code-map.md](code-map.md).
 
 ## Sync and storage
 
@@ -234,4 +151,4 @@ Formulas and their sources, run pace included: [scores.md](scores.md).
   again keeps ingredients and the pot's weight. Portions logged before an edit keep their numbers.
 
 What the lift log and the Body page do, rest rules and their sources included:
-[features.md](features.md#lifts) and [features.md](features.md#body).
+[lifts-and-body.md](lifts-and-body.md).
