@@ -2,7 +2,8 @@ import Foundation
 
 /// The App Group FlowState shares with its widgets. The signer may rename it (Impactor appends the
 /// team ID), so the granted name is read from the embedded provisioning profile. A build without a
-/// group (the plain IPA, the simulator) has no shared file and the widgets show nothing new.
+/// profile granting it (the plain IPA, the simulator, CI's ad-hoc build) has no shared file and
+/// never asks for the container.
 enum SharedGroup {
     static let requested = "group.com.akshat.personal.flowstate"
     static let fileName = "today.json"
@@ -24,16 +25,11 @@ enum SharedGroup {
         granted.filter { $0 == requested || $0.hasPrefix(requested + ".") }.min { $0.count < $1.count }
     }
 
-    /// The shared file of this bundle's group, or nil without one.
+    /// The shared file of the group this bundle's profile grants, or nil without one.
     static func file(bundle: Bundle = .main) -> URL? {
-        let group: String
-        if let url = bundle.url(forResource: "embedded", withExtension: "mobileprovision") {
-            guard let data = try? Data(contentsOf: url), let granted = grantedGroups(profile: data),
-                  let chosen = choose(from: granted) else { return nil }
-            group = chosen
-        } else {
-            group = requested
-        }
+        guard let url = bundle.url(forResource: "embedded", withExtension: "mobileprovision"),
+              let data = try? Data(contentsOf: url), let granted = grantedGroups(profile: data),
+              let group = choose(from: granted) else { return nil }
         return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?.appendingPathComponent(fileName)
     }
 

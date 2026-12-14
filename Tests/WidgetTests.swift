@@ -15,6 +15,7 @@ final class WidgetTests: XCTestCase {
         """
         XCTAssertEqual(SharedGroup.grantedGroups(profile: Data(plist.utf8)), ["group.com.akshat.personal.flowstate.T1"])
         XCTAssertNil(SharedGroup.grantedGroups(profile: Data("no plist".utf8)))
+        XCTAssertNil(SharedGroup.file(bundle: Bundle(for: WidgetTests.self)), "no profile, no container")
     }
 
     func testTheWidgetsWordsAndTheSnapshotsDay() throws {

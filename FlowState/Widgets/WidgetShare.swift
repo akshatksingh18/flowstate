@@ -17,7 +17,7 @@ enum WidgetShare {
 
     /// Writes today's model when it changed; the error's words when the group exists but the write failed.
     static func write(_ model: TodayModel, now: Date = .now) -> String? {
-        guard model.isToday, let url = SharedGroup.file() else { return nil }
+        guard model.isToday, RestActivity.hasExtension, let url = SharedGroup.file() else { return nil }
         let snapshot = snapshot(model, now: now)
         guard snapshot.scores != last?.scores || snapshot.food != last?.food || snapshot.plan != last?.plan
                 || !(last?.isCurrent(at: now) ?? false) else { return nil }
