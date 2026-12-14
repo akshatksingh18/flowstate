@@ -33,14 +33,8 @@ enum WhatsNew {
         Entry(build: 70, lines: [
             "**Warm-ups** in a lift: the first time you warm up an exercise, it offers 6 reps at 40%, then 80% of today's load.",
         ]),
-        Entry(build: 69, lines: [
-            "**Keeping it off** on Body: maintaining after a cut, the weight's last line says how far you are from where the cut ended.",
-        ]),
-        Entry(build: 68, lines: [
-            "**Body fat** on Body: when a smart scale writes it to Apple Health, a line says which way it moved over the last 12 weeks. FlowState asks once to read it.",
-        ]),
         Entry(build: 67, lines: [
-            "**Earlier updates** brought a note when a lift stalls, steps by hour on Strain, one more rep in a lift, Strain to aim for on Today's plan, favorites and quick add on the add-food sheet, heart alerts on Recovery, water and mindful tags, the eating window on Food, How you felt on Trends, your mood on Today, night tags (the **Last night** card and the **Tags** page, with what came with a tag), crash notes, one-tap logging, Siri meals, automatic backups, Face ID, USDA foods, calories burned minute by minute, caffeine and more.",
+            "**Earlier updates** brought keeping it off after a cut and body fat on Body, a note when a lift stalls, steps by hour on Strain, one more rep in a lift, Strain to aim for on Today's plan, favorites and quick add on the add-food sheet, heart alerts on Recovery, water and mindful tags, the eating window on Food, How you felt on Trends, your mood on Today, night tags (the **Last night** card and the **Tags** page, with what came with a tag), crash notes, one-tap logging, Siri meals, automatic backups, Face ID, USDA foods, calories burned minute by minute, caffeine and more.",
         ]),
     ]
 
