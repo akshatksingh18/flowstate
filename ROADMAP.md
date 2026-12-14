@@ -44,10 +44,21 @@ Today's plan from Recovery, moods, tags against Recovery, last time's load. Beve
 training calendar wait on the week plan (research item 23); MacroFactor's AI logging is AI.
 Gentler Streak's symptom log is covered by tags; a year-against-year review waits for a second year.
 
+## Iteration 22: round J mockups (feature iteration, no build)
+
+Research, Dec 2026: Apple's Gym Strength (Fitness+, iOS 27.3) builds sessions around focus areas you
+pick; Bevel 3.1.1 updates a template without asking; Athlytic 26.5 adds a weekly widget; Hevy works
+inside ChatGPT; MacroFactor shipped nothing after July. The first two change lift screens, so they
+are mocked up ([mockups/round-j.html](mockups/round-j.html)); the rest are checked in
+[research/enhancements.md](research/enhancements.md).
+
+- [ ] **Akshat picks** J1 (exercises for the fewest-trained muscles) and J2 (keeping changes without
+  asking), or skips them.
+
 ## Next iterations
 
-Iteration 22 is a feature iteration: research first, and any screen change goes to a mockup round
-for Akshat's pick. Iteration 24 is consolidation.
+Iteration 23 builds round J's picks; while they wait, it takes no UI change. Iteration 24 is
+consolidation.
 
 Before a change alters a rule, search the tests for the old behaviour: build 70 first failed on a
 test that pinned "no warm-up offer without history", and build 75 on What's new's 8-line cap.

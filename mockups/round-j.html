@@ -1,0 +1,130 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FlowState, round J: focus and keeping changes, as options</title><style>:root{color-scheme:dark;--page:#141210;--muted:#a8a294;--rule:#3a3631;--bg:#2D2521;--card:#1A1915;--ink:#FAF9F5;--ink2:#B7B5A9;--line:rgba(250,249,245,.08);--track:#33322E;--accent:#D97757;--green:#2EE59D;--yellow:#FFC23D;--red:#FF6B6B;
+--sys:-apple-system,"SF Pro Text",system-ui,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font-family:var(--sys);line-height:1.45;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}.num{font-variant-numeric:tabular-nums}button{font:inherit;color:inherit}a{color:var(--ink)}
+.page{max-width:1100px;margin:auto;padding:24px 16px 64px;display:grid;gap:40px}
+.intro{display:grid;gap:10px;max-width:72ch}.intro h1{font-size:1.5rem}.intro p,.intro ul{color:var(--muted);font-size:.9rem}.intro ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.feature{display:grid;gap:16px}.feature h2{font-size:1.3rem}.feature>p{color:var(--muted);font-size:.9rem;max-width:72ch}
+.feature h3{font-size:.95rem}
+.pick{position:absolute;opacity:0;pointer-events:none}
+.switch{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.switch>span{color:var(--muted);font-size:.85rem;margin-right:4px}.switch label{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;border:1px solid var(--rule);cursor:pointer;font-size:.875rem}
+.opt{display:none;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.why{flex:1 1 260px;max-width:52ch;color:var(--muted);font-size:.9rem;display:grid;gap:10px}.why strong{color:var(--ink)}
+.score-note{border:1px solid var(--rule);border-radius:12px;padding:8px 12px;color:var(--ink);font-size:.85rem}
+.phone{width:390px;max-width:100%;border-radius:44px;background:var(--bg);position:relative;overflow:clip}
+.scroll{padding:24px 16px 104px;display:grid;gap:20px}
+.big{font-size:2.1rem;font-weight:700;letter-spacing:-.02em;padding-top:28px}
+.nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-top:20px;font-size:1rem}.back{color:var(--accent);font-size:1.6rem;line-height:1}.navt{font-weight:600}.navr{justify-self:end;color:var(--accent);font-size:.9rem}
+.day{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:rgba(250,249,245,.06);color:var(--ink2)}.day b{color:var(--ink)}
+section{display:grid;gap:8px}.cardhead{display:flex;justify-content:space-between;font-weight:600;padding:0 4px}.trail{color:var(--ink2);font-weight:400;font-size:.8rem}
+.card{background:var(--card);border-radius:16px;padding:16px;display:grid;gap:12px;border:1px solid var(--line)}
+.foot{color:var(--ink2);font-size:.8rem;padding:0 4px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}.row+.row{border-top:1px solid var(--line);padding-top:12px}
+.rn{font-weight:600;display:block}.sub{display:block;color:var(--ink2);font-size:.82rem}.rv{font-weight:600;font-size:1.05rem;text-align:right}.rv small{color:var(--ink2);font-weight:400;font-size:.8rem}
+.chev{color:var(--ink2);margin-left:6px}.link{color:var(--accent);font-size:.85rem;font-weight:400}
+.tabs{position:absolute;left:16px;right:16px;bottom:16px;display:grid;grid-template-columns:repeat(5,1fr);padding:6px;border-radius:999px;background:rgba(26,25,21,.92);border:1px solid var(--line)}
+.tabs span{text-align:center;font-size:.72rem;padding:10px 0;border-radius:999px;color:var(--ink2)}.tabs .on{color:var(--accent);background:rgba(250,249,245,.08)}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{min-height:40px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);font-size:.85rem;background:none}
+.tag.auto{border:1px dashed var(--accent)}.tag small{color:var(--ink2);font-size:.72rem}
+.tag.watch{border:1px solid var(--rule);background:rgba(250,249,245,.06)}
+.band{font-weight:600;font-size:.8rem;padding:2px 10px;border-radius:99px}
+.b-high{color:var(--green);background:rgba(46,229,157,.12)}.b-med{color:var(--yellow);background:rgba(255,194,61,.12)}.b-low{color:var(--red);background:rgba(255,107,107,.12)}
+.score{display:flex;align-items:baseline;gap:10px}.score b{font-size:2rem;font-weight:600}
+.alert{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:12px;font-size:.85rem;color:var(--ink)}
+.alert .ic{color:var(--ink2);font-size:.95rem}
+.vital{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:10px;align-items:center;font-size:.85rem}
+.meter{height:8px;border-radius:4px;background:var(--track);position:relative}.meter i{position:absolute;top:0;bottom:0;border-radius:4px;background:rgba(250,249,245,.18)}.meter b{position:absolute;top:-2px;width:12px;height:12px;border-radius:50%;background:var(--ink);margin-left:-6px}.meter b.out{background:var(--yellow)}
+.btn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--rule);background:rgba(250,249,245,.06);font-size:.9rem}.btn.main{background:var(--accent);border-color:var(--accent);color:#141210;font-weight:600}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--rule);margin:10px auto 0}
+.sheet p{color:var(--ink2);font-size:.88rem}.sheet p b{color:var(--ink);font-weight:600}
+.decide{border-left:3px solid var(--accent);padding:2px 0 2px 12px;color:var(--ink);font-size:.9rem;max-width:72ch}
+.sources{color:var(--muted);font-size:.82rem;max-width:72ch;display:grid;gap:6px}
+.pick:focus-visible+label{outline:2px solid var(--ink);outline-offset:2px}
+.tog{width:51px;height:31px;border-radius:999px;background:var(--track);position:relative}.tog::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:var(--ink)}.tog.on{background:var(--accent)}.tog.on::after{left:22px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:3px;border-radius:999px;background:rgba(250,249,245,.06);font-size:.85rem;text-align:center}.seg span{padding:8px 0;border-radius:999px;color:var(--ink2)}.seg .on{background:rgba(250,249,245,.14);color:var(--ink)}
+.note{border-left:3px solid var(--rule);padding:4px 0 4px 10px;color:var(--ink2);font-size:.85rem}
+.bar{display:grid;grid-template-columns:90px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:.85rem}.bar i{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--accent) var(--w),var(--track) var(--w))}.bar b{text-align:right;font-weight:600}
+body:has(#aa:checked) label[for="aa"],body:has(#ab:checked) label[for="ab"],body:has(#ac:checked) label[for="ac"]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+body:has(#aa:checked) #opaa,body:has(#ab:checked) #opab,body:has(#ac:checked) #opac{display:flex}
+body:has(#ba:checked) label[for="ba"],body:has(#bb:checked) label[for="bb"],body:has(#bc:checked) label[for="bc"]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+body:has(#ba:checked) #opba,body:has(#bb:checked) #opbb,body:has(#bc:checked) #opbc{display:flex}
+body:has(#ca:checked) label[for="ca"],body:has(#cb:checked) label[for="cb"],body:has(#cc:checked) label[for="cc"]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+body:has(#ca:checked) #opca,body:has(#cb:checked) #opcb,body:has(#cc:checked) #opcc{display:flex}
+</style></head><body><main class="page">
+
+<header class="intro"><h1>Round J: what you train least, and keeping changes without asking</h1>
+<p>Two ideas from what shipped in late 2026, each shown in the accepted look with synthetic data on an example profile (a Push, Pull, Legs split; the example day is Mon, Dec 14). Pick an option for each, or skip it. Nothing here is built.</p>
+<p>Fixed in all options:</p>
+<ul>
+<li><strong>No targets.</strong> Set counts are facts against your own weeks, never a goal or a grade.</li>
+<li><strong>Your split changes only when you say so,</strong> and a change shows a notice with Undo.</li>
+</ul></header>
+
+<article class="feature"><h2>J1. Exercises for what you train least</h2>
+<p>Apple's Gym Strength (Fitness+, iOS 27.3) asks which body areas to focus on and builds sessions around them. Build 75's 12-week view names your two fewest-trained muscles, but adding an exercise still starts from a search, so acting on that line means remembering what works calves. Example: calves and hamstrings are the fewest over 12 weeks.</p>
+<div class="switch"><input class="pick" type="radio" name="a" id="aa" checked><label for="aa">A: Offered when adding an exercise</label><input class="pick" type="radio" name="a" id="ab"><label for="ab">B: Focus muscles you pick</label></div>
+
+<div class="opt" id="opaa"><div class="phone"><div class="scroll">
+<div class="nav"><span class="navr" style="justify-self:start">Cancel</span><span class="navt">Add exercise</span><span class="navr">Add</span></div>
+<div class="day"><span>Search exercises</span><span></span></div>
+<section><div class="cardhead"><span>For your fewest</span><span class="trail">calves, hamstrings</span></div><div class="card">
+<div class="row"><span><span class="rn">Standing calf raise</span><span class="sub">calves · last 3 × 12 × 60 kg, Nov 20</span></span><span class="link">Add</span></div>
+<div class="row"><span><span class="rn">Leg curl</span><span class="sub">hamstrings · last 3 × 10 × 45 kg, Dec 10</span></span><span class="link">Add</span></div>
+<div class="row"><span><span class="rn">Romanian deadlift</span><span class="sub">hamstrings, glutes · last 3 × 8 × 80 kg, Dec 10</span></span><span class="link">Add</span></div>
+</div><p class="foot">Done before, working a muscle among your two fewest sets a week over 12 weeks. Not a target: just the quickest way to add one.</p></section>
+<section><div class="cardhead"><span>New exercise</span><span></span></div><div class="card">
+<div class="row"><span class="sub">Name</span><span></span></div>
+<div class="row"><span class="rn">Load</span><span class="rv">Plates per side</span></div>
+</div></section>
+</div></div>
+<div class="why"><p><strong>A short list at the top of Add exercise</strong> (in a session and in the split editor): up to 4 exercises done before whose main muscle, or helper muscle, is one of the two fewest, each with its last time. It appears only once the 12-week view exists (4 lifted weeks) and names no number to reach.</p><p>Nothing to set up; it follows your own counts as they change.</p></div></div>
+
+<div class="opt" id="opab"><div class="phone"><div class="scroll">
+<div class="nav"><span class="back">‹</span><span class="navt">Lifts</span><span></span></div>
+<section><div class="cardhead"><span>Focus muscles</span><span class="trail">up to 2</span></div><div class="card">
+<div class="tags"><span class="tag">Chest</span><span class="tag">Back</span><span class="tag">Shoulders</span><span class="tag auto">Calves ✓</span><span class="tag auto">Hamstrings ✓</span><span class="tag">Glutes</span></div>
+</div><p class="foot">Shown first on Sets per muscle, and their exercises first when adding one. Picking none turns it off.</p></section>
+<section><div class="cardhead"><span>Sets per muscle</span><span class="trail">this week</span></div><div class="card">
+<div class="bar"><span>Calves ●</span><i style="--w:20%"></i><b class="num">2</b></div>
+<div class="bar"><span>Hamstrings ●</span><i style="--w:30%"></i><b class="num">3</b></div>
+<div class="bar"><span>Chest</span><i style="--w:92%"></i><b class="num">12</b></div>
+<div class="bar"><span>Back</span><i style="--w:85%"></i><b class="num">11</b></div>
+</div></section>
+</div></div>
+<div class="why"><p><strong>You choose up to two muscles in Settings › Lifts,</strong> as Gym Strength asks for focus areas. They lead Sets per muscle with a dot, and Add exercise lists their exercises first, as in A.</p><p>Steadier than A, but one more setting, and it can go stale after the split changes.</p></div></div>
+<p class="decide"><strong>Suggested: A.</strong> The data already says which muscles get the fewest sets; asking you to pick them adds a setting without adding information.</p>
+</article>
+
+<article class="feature"><h2>J2. Keeping changes without asking</h2>
+<p>Bevel 3.1.1 adds an Auto Update Template setting, so a finished workout updates its template with no question. Build 75 asks on the finish summary every time, with swaps and extra sets switched on. Example: Pull A, Lat pulldown swapped for Pull-up again.</p>
+<div class="switch"><input class="pick" type="radio" name="b" id="ba" checked><label for="ba">A: Keep asking (as now)</label><input class="pick" type="radio" name="b" id="bb"><label for="bb">B: A per-workout switch</label></div>
+
+<div class="opt" id="opba"><div class="phone"><div class="scroll">
+<div class="nav"><span></span><span class="navt">Pull A done</span><span class="navr">Done</span></div>
+<section><div class="cardhead"><span>Different from the split</span><span class="trail">1 change</span></div><div class="card">
+<div class="row"><span><span class="rn">Pull-up for Lat pulldown</span><span class="sub">In its place in Pull A, 3 sets</span></span><span class="tog on"></span></div>
+<button class="btn main">Keep 1 in Pull A</button>
+</div><p class="foot">Left alone, the split stays as it was. Kept changes show a notice with Undo.</p></section>
+</div></div>
+<div class="why"><p><strong>No change:</strong> build 75's list, one tap to keep. It has not been tried on the phone yet, so how often it feels like a chore is unknown.</p></div></div>
+
+<div class="opt" id="opbb"><div class="phone"><div class="scroll">
+<div class="nav"><span class="back">‹</span><span class="navt">Pull A</span><span class="navr">Edit</span></div>
+<section><div class="card">
+<div class="row"><span><span class="rn">Keep swaps and extra sets</span><span class="sub">at the end of each Pull A session, without asking</span></span><span class="tog on"></span></div>
+</div><p class="foot">Added and skipped exercises are still asked on the summary. Each kept change shows a notice with Undo.</p></section>
+<section><div class="cardhead"><span>Exercises</span><span class="trail">5 · about 55 min</span></div><div class="card">
+<div class="row"><span class="rn">Pull-up</span><span class="rv num">3 × 6–10</span></div>
+<div class="row"><span class="rn">Barbell row</span><span class="rv num">3 × 6–10</span></div>
+<div class="row"><span class="rn">Face pull</span><span class="rv num">4 × 12–15</span></div>
+</div></section>
+</div></div>
+<div class="why"><p><strong>A switch on each split workout's page,</strong> as Bevel puts it on each template: when on, Done keeps that session's swaps and extra sets by itself and shows "2 changes kept in Pull A" with Undo. Off by default.</p></div></div>
+<p class="decide"><strong>Suggested: A.</strong> Build 75's list is untried on the phone; whether asking is a chore is worth learning from real sessions before adding a setting.</p>
+</article>
+
+<section class="sources"><p><strong>Checked and not offered:</strong> a weekly widget (Athlytic 26.5's Weekly Energy) waits until the phone shows whether free signing keeps widgets at all (todo.md 3.10); Hevy's ChatGPT integration is an LLM; MacroFactor had no release after July.</p>
+<p>Sources: <a href="https://9to5mac.com/2026/11/03/apple-announces-fitness-gym-strength-program-with-personalized-workout-plans/">9to5Mac, Gym Strength</a>; <a href="https://apps.apple.com/app/id6456176249">Bevel on the App Store (3.1.1)</a>; <a href="https://apps.apple.com/app/id1543571755">Athlytic on the App Store</a>; <a href="https://www.hevyapp.com/community-updates/october-26/">Hevy, October 2026</a>.</p></section>
+
+</main></body></html>

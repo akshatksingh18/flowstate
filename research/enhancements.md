@@ -18,12 +18,17 @@ Recommended next: 15 once iOS 27 nights exist. A built idea leaves this file:
 
 ## Open ideas
 
-
+- **Round J** (options in [mockups/round-j.html](../mockups/round-j.html), waiting on Akshat's pick;
+  S each, Now): **J1** exercises done before that work the two fewest-trained muscles, offered when
+  adding one (Apple's [Gym Strength](https://9to5mac.com/2026/11/03/apple-announces-fitness-gym-strength-program-with-personalized-workout-plans/)
+  asks for focus areas); **J2** keeping a session's swaps and extra sets without asking (Bevel 3.1.1's
+  Auto Update Template), suggested to wait until build 75's list is tried on the phone.
 - **D8 Running form:** power, stride length, ground contact time and vertical oscillation on the run
   page against your last 12 runs; no validation of Apple's figures was found. Waits until real runs
   exist; options in [mockups/next.html](../mockups/next.html).
 
-Checked, no action: a year against last year (SmartGym 8.2) waits for a second year of data;
+Checked, no action: a weekly widget (Athlytic 26.5) waits on the widget phone test (todo.md 3.10);
+Hevy's ChatGPT integration is an LLM; a year against last year (SmartGym 8.2) waits for a second year of data;
 symptom logging ([Gentler Streak 6.0](https://9to5mac.com/2026/11/12/gentler-streak-6-0-adds-a-new-wellbeing-timeline-and-customizable-dashboard/))
 is covered by your own night tags and Rest mode as Ill; Apple's watchOS 26 Sleep Score uses the same three factors as ours and no
 HealthKit read was found for it or for hypertension notifications; total protein against 1.6 g/kg
