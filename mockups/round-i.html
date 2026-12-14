@@ -1,0 +1,171 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FlowState, round I: the lift log as options</title><style>:root{color-scheme:dark;--page:#141210;--muted:#a8a294;--rule:#3a3631;--bg:#2D2521;--card:#1A1915;--ink:#FAF9F5;--ink2:#B7B5A9;--line:rgba(250,249,245,.08);--track:#33322E;--accent:#D97757;--green:#2EE59D;--yellow:#FFC23D;--red:#FF6B6B;
+--sys:-apple-system,"SF Pro Text",system-ui,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font-family:var(--sys);line-height:1.45;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}.num{font-variant-numeric:tabular-nums}button{font:inherit;color:inherit}a{color:var(--ink)}
+.page{max-width:1100px;margin:auto;padding:24px 16px 64px;display:grid;gap:40px}
+.intro{display:grid;gap:10px;max-width:72ch}.intro h1{font-size:1.5rem}.intro p,.intro ul{color:var(--muted);font-size:.9rem}.intro ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.feature{display:grid;gap:16px}.feature h2{font-size:1.3rem}.feature>p{color:var(--muted);font-size:.9rem;max-width:72ch}
+.feature h3{font-size:.95rem}
+.pick{position:absolute;opacity:0;pointer-events:none}
+.switch{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.switch>span{color:var(--muted);font-size:.85rem;margin-right:4px}.switch label{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;border:1px solid var(--rule);cursor:pointer;font-size:.875rem}
+.opt{display:none;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.why{flex:1 1 260px;max-width:52ch;color:var(--muted);font-size:.9rem;display:grid;gap:10px}.why strong{color:var(--ink)}
+.score-note{border:1px solid var(--rule);border-radius:12px;padding:8px 12px;color:var(--ink);font-size:.85rem}
+.phone{width:390px;max-width:100%;border-radius:44px;background:var(--bg);position:relative;overflow:clip}
+.scroll{padding:24px 16px 104px;display:grid;gap:20px}
+.big{font-size:2.1rem;font-weight:700;letter-spacing:-.02em;padding-top:28px}
+.nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-top:20px;font-size:1rem}.back{color:var(--accent);font-size:1.6rem;line-height:1}.navt{font-weight:600}.navr{justify-self:end;color:var(--accent);font-size:.9rem}
+.day{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:rgba(250,249,245,.06);color:var(--ink2)}.day b{color:var(--ink)}
+section{display:grid;gap:8px}.cardhead{display:flex;justify-content:space-between;font-weight:600;padding:0 4px}.trail{color:var(--ink2);font-weight:400;font-size:.8rem}
+.card{background:var(--card);border-radius:16px;padding:16px;display:grid;gap:12px;border:1px solid var(--line)}
+.foot{color:var(--ink2);font-size:.8rem;padding:0 4px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}.row+.row{border-top:1px solid var(--line);padding-top:12px}
+.rn{font-weight:600;display:block}.sub{display:block;color:var(--ink2);font-size:.82rem}.rv{font-weight:600;font-size:1.05rem;text-align:right}.rv small{color:var(--ink2);font-weight:400;font-size:.8rem}
+.chev{color:var(--ink2);margin-left:6px}.link{color:var(--accent);font-size:.85rem;font-weight:400}
+.tabs{position:absolute;left:16px;right:16px;bottom:16px;display:grid;grid-template-columns:repeat(5,1fr);padding:6px;border-radius:999px;background:rgba(26,25,21,.92);border:1px solid var(--line)}
+.tabs span{text-align:center;font-size:.72rem;padding:10px 0;border-radius:999px;color:var(--ink2)}.tabs .on{color:var(--accent);background:rgba(250,249,245,.08)}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{min-height:40px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);font-size:.85rem;background:none}
+.tag.auto{border:1px dashed var(--accent)}.tag small{color:var(--ink2);font-size:.72rem}
+.tag.watch{border:1px solid var(--rule);background:rgba(250,249,245,.06)}
+.band{font-weight:600;font-size:.8rem;padding:2px 10px;border-radius:99px}
+.b-high{color:var(--green);background:rgba(46,229,157,.12)}.b-med{color:var(--yellow);background:rgba(255,194,61,.12)}.b-low{color:var(--red);background:rgba(255,107,107,.12)}
+.score{display:flex;align-items:baseline;gap:10px}.score b{font-size:2rem;font-weight:600}
+.alert{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:12px;font-size:.85rem;color:var(--ink)}
+.alert .ic{color:var(--ink2);font-size:.95rem}
+.vital{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:10px;align-items:center;font-size:.85rem}
+.meter{height:8px;border-radius:4px;background:var(--track);position:relative}.meter i{position:absolute;top:0;bottom:0;border-radius:4px;background:rgba(250,249,245,.18)}.meter b{position:absolute;top:-2px;width:12px;height:12px;border-radius:50%;background:var(--ink);margin-left:-6px}.meter b.out{background:var(--yellow)}
+.btn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--rule);background:rgba(250,249,245,.06);font-size:.9rem}.btn.main{background:var(--accent);border-color:var(--accent);color:#141210;font-weight:600}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--rule);margin:10px auto 0}
+.sheet p{color:var(--ink2);font-size:.88rem}.sheet p b{color:var(--ink);font-weight:600}
+.decide{border-left:3px solid var(--accent);padding:2px 0 2px 12px;color:var(--ink);font-size:.9rem;max-width:72ch}
+.sources{color:var(--muted);font-size:.82rem;max-width:72ch;display:grid;gap:6px}
+.pick:focus-visible+label{outline:2px solid var(--ink);outline-offset:2px}
+.tog{width:51px;height:31px;border-radius:999px;background:var(--track);position:relative}.tog::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:var(--ink)}.tog.on{background:var(--accent)}.tog.on::after{left:22px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:3px;border-radius:999px;background:rgba(250,249,245,.06);font-size:.85rem;text-align:center}.seg span{padding:8px 0;border-radius:999px;color:var(--ink2)}.seg .on{background:rgba(250,249,245,.14);color:var(--ink)}
+.note{border-left:3px solid var(--rule);padding:4px 0 4px 10px;color:var(--ink2);font-size:.85rem}
+.bar{display:grid;grid-template-columns:90px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:.85rem}.bar i{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--accent) var(--w),var(--track) var(--w))}.bar b{text-align:right;font-weight:600}
+body:has(#aa:checked) label[for="aa"],body:has(#ab:checked) label[for="ab"],body:has(#ac:checked) label[for="ac"]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+body:has(#aa:checked) #opaa,body:has(#ab:checked) #opab,body:has(#ac:checked) #opac{display:flex}
+body:has(#ba:checked) label[for="ba"],body:has(#bb:checked) label[for="bb"],body:has(#bc:checked) label[for="bc"]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+body:has(#ba:checked) #opba,body:has(#bb:checked) #opbb,body:has(#bc:checked) #opbc{display:flex}
+body:has(#ca:checked) label[for="ca"],body:has(#cb:checked) label[for="cb"],body:has(#cc:checked) label[for="cc"]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+body:has(#ca:checked) #opca,body:has(#cb:checked) #opcb,body:has(#cc:checked) #opcc{display:flex}
+</style></head><body><main class="page">
+
+<header class="intro"><h1>Round I: the lift log, as options</h1>
+<p>Three ideas from what other lift apps shipped in 2026, each shown in the accepted look with synthetic data on an example profile (a Push, Pull, Legs split; the example day is Sun, Dec 13). Pick an option for each, or skip it. Nothing here is built.</p>
+<p>Fixed in all options:</p>
+<ul>
+<li><strong>Nothing changes by itself.</strong> The split changes only on a tap, and Undo puts it back.</li>
+<li><strong>Loads are not part of it.</strong> The next session already starts from last time's load and reps, so only exercises, their order, set counts and rest belong to the split.</li>
+<li><strong>No targets.</strong> Set counts are facts against your own weeks, never a goal or a grade.</li>
+</ul></header>
+
+<article class="feature"><h2>I1. Keep today's changes in the split</h2>
+<p>Bevel's Update Template, which saves a finished workout back into its template. Today a swap or an added exercise lasts one session, so a change you meant to keep has to be redone in the split editor. Example: Pull A, with Lat pulldown swapped for Pull-up, a fourth set of Face pull and Hammer curl added.</p>
+<div class="switch"><input class="pick" type="radio" name="a" id="aa" checked><label for="aa">A: Asked on the summary</label><input class="pick" type="radio" name="a" id="ab"><label for="ab">B: Asked at each change</label><input class="pick" type="radio" name="a" id="ac"><label for="ac">C: Offered in the split editor</label></div>
+
+<div class="opt" id="opaa"><div class="phone"><div class="scroll">
+<div class="nav"><span></span><span class="navt">Pull A done</span><span class="navr">Done</span></div>
+<section><div class="card"><div class="row"><span class="rn">58 min · 19 sets</span><span class="rv num">210–290 <small>kcal</small></span></div><span class="sub">1 record: Face pull 15 × 25 kg</span></div></section>
+<section><div class="cardhead"><span>Different from the split</span><span class="trail">3 changes</span></div><div class="card">
+<div class="row"><span><span class="rn">Pull-up for Lat pulldown</span><span class="sub">swapped before the first set</span></span><span class="tog on"></span></div>
+<div class="row"><span><span class="rn">Face pull: 4 sets</span><span class="sub">the split has 3</span></span><span class="tog on"></span></div>
+<div class="row"><span><span class="rn">Hammer curl added</span><span class="sub">3 sets, rest 1:30, after Barbell row</span></span><span class="tog"></span></div>
+<button class="btn main">Keep 2 in Pull A</button>
+</div><p class="foot">Left alone, the split stays as it was. Kept changes show a notice with Undo.</p></section>
+<section><div class="cardhead"><span>Best sets</span><span class="trail">against last time</span></div><div class="card">
+<div class="row"><span class="rn">Pull-up</span><span class="rv num">8 × BW <small>first time</small></span></div>
+<div class="row"><span class="rn">Barbell row</span><span class="rv num">8 × 70 kg <small>+2.5</small></span></div>
+</div></section>
+</div></div>
+<div class="why"><p><strong>One card on the finishing summary</strong>, only when the session differed: each change with a switch (all on except added exercises, which you might have done once), and one button.</p><p>Decided once, after the session, with the whole picture. A skipped exercise is listed too ("Skipped: Shrug"), off by default.</p></div></div>
+
+<div class="opt" id="opab"><div class="phone"><div class="scroll">
+<div class="nav"><span class="back">‹</span><span class="navt">Swap Lat pulldown</span><span></span></div>
+<section><div class="cardhead"><span>Same main muscle</span><span class="trail">lats</span></div><div class="card">
+<div class="row"><span><span class="rn">Pull-up</span><span class="sub">last time 7 × BW, Nov 28</span></span><span class="chev">✓</span></div>
+<div class="row"><span><span class="rn">Seated cable row</span><span class="sub">last time 10 × 55 kg, Nov 21</span></span><span></span></div>
+</div></section>
+<section><div class="card"><div class="seg"><span class="on">For today</span><span>From now on</span></div><span class="sub">From now on changes Pull A in the split; Undo puts it back.</span><button class="btn main">Swap</button></div></section>
+</div></div>
+<div class="why"><p><strong>The question at the moment of change:</strong> the swap sheet gets For today or From now on (today by default); Add exercise and a set beyond the plan ask the same in a one-line notice.</p><p>Nothing to decide at the end, but a question mid-session, between sets. The summary stays as it is.</p></div></div>
+
+<div class="opt" id="opac"><div class="phone"><div class="scroll">
+<div class="nav"><span class="back">‹</span><span class="navt">Pull A</span><span class="navr">Edit</span></div>
+<section><div class="cardhead"><span>Last session's changes</span><span class="trail">Dec 13</span></div><div class="card">
+<span class="sub">Pull-up for Lat pulldown · Face pull 4 sets · Hammer curl added</span>
+<div class="row"><button class="btn main">Apply all</button><span class="link">Dismiss</span></div>
+</div></section>
+<section><div class="cardhead"><span>Exercises</span><span class="trail">6 · about 55 min</span></div><div class="card">
+<div class="row"><span class="rn">Lat pulldown</span><span class="rv num">3 × 8–12</span></div>
+<div class="row"><span class="rn">Barbell row</span><span class="rv num">3 × 6–10</span></div>
+<div class="row"><span class="rn">Face pull</span><span class="rv num">3 × 12–15</span></div>
+</div></section>
+</div></div>
+<div class="why"><p><strong>Nothing asked anywhere;</strong> the split's page shows the last session's changes with Apply all until the next session of that workout.</p><p>Quietest, but easy to never see: the split editor is opened rarely.</p></div></div>
+<p class="decide"><strong>Suggested: A.</strong> One decision after the session, nothing between sets, and the default keeps swaps and extra sets (the usual reason to change) but not a one-off added exercise.</p>
+</article>
+
+<article class="feature"><h2>I2. A note for a workout</h2>
+<p>Hevy's rebuilt notes (Oct 2026) pin a note to an exercise, a routine or one workout. FlowState has one note per exercise name; a workout-wide note ("Cable station 3, the one with the long bar"; "Legs: stretch hips first") has no home.</p>
+<div class="switch"><input class="pick" type="radio" name="b" id="ba" checked><label for="ba">A: In the session only</label><input class="pick" type="radio" name="b" id="bb"><label for="bb">B: Also before starting</label></div>
+
+<div class="opt" id="opba"><div class="phone"><div class="scroll">
+<div class="nav"><span class="back">‹</span><span class="navt">Legs</span><span class="navr">Finish</span></div>
+<div class="note">Stretch hips first. Rack 2 has the safety bars.</div>
+<section><div class="cardhead"><span>Back squat</span><span class="trail">3 × 5–8</span></div><div class="card">
+<div class="row"><span class="rn">1 · warm-up</span><span class="rv num">6 × 40 kg</span></div>
+<div class="row"><span class="rn">2</span><span class="rv num">8 × 100 kg <small>last 7 × 100</small></span></div>
+</div></section>
+</div></div>
+<div class="why"><p><strong>Under the session's title,</strong> up to 200 characters, tapped to edit, the same as an exercise's note. It belongs to the split's workout, so every Legs session shows it; an empty one shows Add a note in grey.</p></div></div>
+
+<div class="opt" id="opbb"><div class="phone"><div class="scroll">
+<div class="big">Train</div>
+<section><div class="cardhead"><span>Next: Legs</span><span class="trail">last done Dec 10</span></div><div class="card">
+<span class="sub">Back squat, Romanian deadlift, Leg press, Leg curl, Calf raise · about 60 min</span>
+<div class="note">Stretch hips first. Rack 2 has the safety bars.</div>
+<button class="btn main">Start session</button>
+</div></section>
+</div></div>
+<div class="why"><p><strong>As A, and on Train's Next card</strong> before Start, so a note like "stretch first" is read before the first set rather than at it. Today's Next card stays as it is.</p></div></div>
+<p class="decide"><strong>Suggested: B.</strong> The notes worth writing are mostly for before the session starts.</p>
+</article>
+
+<article class="feature"><h2>I3. Sets per muscle over 12 weeks</h2>
+<p>SmartGym's 2026 review names one muscle group that needs more attention. Sets per muscle shows this week beside a usual week; it never says which muscles you have trained least over a longer stretch. A review of 67 studies found gains rising with weekly sets, with smaller returns each set (<a href="https://doi.org/10.1007/s40279-025-02344-w">Pelland 2025</a>), so the count is shown with no target.</p>
+<div class="switch"><input class="pick" type="radio" name="c" id="ca" checked><label for="ca">A: A 12-week view on Sets per muscle</label><input class="pick" type="radio" name="c" id="cb"><label for="cb">B: A line in the year in review</label></div>
+
+<div class="opt" id="opca"><div class="phone"><div class="scroll">
+<div class="nav"><span class="back">‹</span><span class="navt">Sets per muscle</span><span></span></div>
+<div class="seg"><span>This week</span><span class="on">12 weeks</span></div>
+<section><div class="cardhead"><span>Sets a week</span><span class="trail">mean of 11 lifted weeks</span></div><div class="card">
+<div class="bar"><span>Chest</span><i style="--w:92%"></i><b class="num">12.5</b></div>
+<div class="bar"><span>Back</span><i style="--w:85%"></i><b class="num">11.5</b></div>
+<div class="bar"><span>Quads</span><i style="--w:60%"></i><b class="num">8.0</b></div>
+<div class="bar"><span>Shoulders</span><i style="--w:52%"></i><b class="num">7.0</b></div>
+<div class="bar"><span>Biceps</span><i style="--w:41%"></i><b class="num">5.5</b></div>
+<div class="bar"><span>Hamstrings</span><i style="--w:22%"></i><b class="num">3.0</b></div>
+<div class="bar"><span>Calves</span><i style="--w:15%"></i><b class="num">2.0</b></div>
+</div><p class="foot">Fewest: calves and hamstrings. Gains rose with weekly sets in 67 studies, by less with each one; no number is a target.</p></section>
+</div></div>
+<div class="why"><p><strong>A This week / 12 weeks switch</strong> on the existing panel: each muscle's mean weekly sets over the lifted weeks of the last 12 (from 4 lifted weeks), sorted, the two fewest named in the footer. Counting stays as now: a main muscle one, a helper half.</p></div></div>
+
+<div class="opt" id="opcb"><div class="phone"><div class="scroll">
+<div class="nav"><span class="back">‹</span><span class="navt">Your 2026</span><span class="navr">Share</span></div>
+<section><div class="cardhead"><span>Lifting</span><span class="trail">to yesterday</span></div><div class="card">
+<div class="row"><span class="rn">Sessions</span><span class="rv num">96</span></div>
+<div class="row"><span class="rn">Records</span><span class="rv num">41</span></div>
+<div class="row"><span><span class="rn">Sets a week, most and fewest</span><span class="sub">Chest 12.5 · Calves 2.0</span></span><span></span></div>
+</div></section>
+</div></div>
+<div class="why"><p><strong>One line in the year in review:</strong> the most and fewest trained muscles in mean weekly sets over the year's lifted weeks. Seen once a year, so it informs next year's split rather than this week's.</p></div></div>
+<p class="decide"><strong>Suggested: A.</strong> Seen whenever the split is being reconsidered, not only in December; B could follow from the same numbers.</p>
+</article>
+
+<section class="sources"><p><strong>Checked and not offered:</strong> a year against last year (SmartGym 8.2): FlowState's history starts this year, so it waits for December 2027. Logging symptoms (Gentler Streak 6.0): your own night tags and Rest mode as Ill already cover it.</p>
+<p>Sources: <a href="https://help.bevel.health/en/articles/11244225">Bevel, Update Template</a>; <a href="https://www.apkmirror.com/apk/hevy-gym-workout-tracker/hevy-gym-log-workout-tracker">Hevy 3.2.2 notes</a>; <a href="https://9to5mac.com/2026/12/10/smartgym-8-2-rolls-out-with-a-completely-redesigned-year-in-review/">9to5Mac, SmartGym 8.2</a>; <a href="https://9to5mac.com/2026/11/12/gentler-streak-6-0-adds-a-new-wellbeing-timeline-and-customizable-dashboard/">9to5Mac, Gentler Streak 6.0</a>.</p></section>
+
+</main></body></html>

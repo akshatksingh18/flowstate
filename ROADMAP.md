@@ -72,7 +72,21 @@ results are checked on the phone (todo.md).
 - [x] **Docs consolidation:** the code map in code-map.md (folder by folder, every file), the lift
   and Body rules in lifts-and-body.md, the mockup index in mockups/CLAUDE.md.
 
+## Iteration 19: round I mockups (feature iteration, no build)
+
+Research, Dec 2026: Bevel saves a finished workout back into its template; Hevy 3.2.2 pins notes to
+a routine; SmartGym 8.2's year in review names a muscle to train more and compares with last year;
+Gentler Streak 6.0 logs symptoms and mood. The first three are lift-log screen changes, so they are
+mocked up first ([mockups/round-i.html](mockups/round-i.html)); the last two are checked in
+[research/enhancements.md](research/enhancements.md).
+
+- [ ] **Akshat picks** I1 (keep a session's changes in the split), I2 (a note for a workout) and I3
+  (sets per muscle over 12 weeks), or skips them; the picks are built in one build.
+
 ## Next iterations
+
+Iteration 20 builds round I's picks; while they wait, it takes no UI change. Iteration 21 is
+consolidation.
 
 Before a change alters a rule, search the tests for the old behaviour: build 70 first failed on a
 test that pinned "no warm-up offer without history".
