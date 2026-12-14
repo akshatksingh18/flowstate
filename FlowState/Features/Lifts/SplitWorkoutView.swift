@@ -86,9 +86,7 @@ struct SplitWorkoutView: View {
         }
         .sheet(isPresented: $adding) {
             AddExerciseView(doneBefore: LiftPlan.doneBefore(lifts.finished, splits: lifts.splits), finished: lifts.finished,
-                            action: "Add",
-                            fewest: lifts.fewestPicks(weekday: data.preferences.weekday,
-                                                      excluding: split?.exercises.map(\.name) ?? [])) { exercise in
+                            action: "Add") { exercise in
                 guard let split else { return false }
                 var changed = split
                 changed.exercises.append(exercise)

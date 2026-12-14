@@ -38,7 +38,6 @@ done, the week and the Watch's values.
 
 - **What's new** ([mockups/whats-new.html](mockups/whats-new.html) B): a row after an update; a tap
   opens the changes, and Done or ✕ hides it until the next build with news ([features.md](features.md)).
-  All entries stay within 8 lines (a test checks), so a build with news folds older ones into one.
 - **The sentence** comes from fixed rules, never AI. It names the Recovery band and what is next;
   a low score names its largest negative input, a medium one only when that input took at least
   0.15 off the composite. From 17:00 it looks back on training done. Food left is the Food panel's
@@ -193,9 +192,7 @@ faster), heart rate and the route's height as shade against distance, touch to r
 How hard it was puts Apple's effort (ten steps, yours or the Watch's estimate) beside the workout's
 Strain. This week shows a green Met at 150 minutes. Every workout's Heart rate panel draws its line in the
 zone colours (touch to read) with the Watch's one-minute recovery after it. A lift session's summary adds
-Your heart: strain, average and highest heart rate and a zone bar, read from Health when it opens, then
-Different from the split: a switch per change and one Keep button, with Undo (rules in
-[lifts-and-body.md](lifts-and-body.md#lifts), [mockups/round-i.html](mockups/round-i.html)). Fitness
+Your heart: strain, average and highest heart rate and a zone bar, read from Health when it opens. Fitness
 shades cardio fitness with the middle half of FRIEND treadmill tests for your sex and age decade. A
 workout page and a lift summary have a share button: one picture drawn on the phone (a run's route and
 first three numbers, or each exercise's sets and best set with a barbell's whole weight), at one size,

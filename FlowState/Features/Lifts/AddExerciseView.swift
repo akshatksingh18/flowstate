@@ -1,16 +1,13 @@
 import SwiftUI
 
-/// Adding an exercise to a session or a workout of the split: exercises for the muscles trained
-/// least over 12 weeks first, then search what was done before (it keeps its load type and setup,
-/// so history carries on), or one short form for a new one.
+/// Adding an exercise to a session or a workout of the split: search what was done before (it
+/// keeps its load type and setup, so history carries on), or one short form for a new one.
 struct AddExerciseView: View {
     let doneBefore: [LiftSplit.Exercise]
     let finished: [LiftWorkout]
     /// The confirm button's title.
     let action: String
     var title = "Add exercise"
-    /// Offered at the top before a search; none when swapping.
-    var fewest: FewestPicks?
     /// Adds it; true closes the sheet.
     let onAdd: (LiftSplit.Exercise) -> Bool
 
@@ -28,27 +25,6 @@ struct AddExerciseView: View {
         NavigationStack {
             List {
                 Group {
-                    if let fewest, query.isEmpty {
-                        Section {
-                            ForEach(fewest.picks) { pick in
-                                Button { add(pick.exercise) } label: {
-                                    RowView(item: RowItem(pick.exercise.name,
-                                                          sub: "\(LiftText.list(pick.muscles.map(\.rawValue))) · \(detail(pick.exercise))"))
-                                }
-                                .buttonStyle(.plain)
-                                .listRowInsets(RowView.listInsets)
-                            }
-                        } header: {
-                            HStack {
-                                Text("For your fewest")
-                                Spacer(minLength: 8)
-                                Text(LiftText.list(fewest.muscles.map(\.rawValue))).font(.caption)
-                            }
-                        } footer: {
-                            Text("Done before, working one of the two muscles with the fewest sets a week over 12 weeks. Not a target: the quickest way to add one.")
-                                .foregroundStyle(Theme.text2)
-                        }
-                    }
                     let matches = self.matches
                     if !matches.isEmpty {
                         Section {
@@ -136,15 +112,5 @@ struct AddExerciseView: View {
                                        equipmentNote: exercise.equipmentNote, repRange: exercise.repRange,
                                        muscles: exercise.muscles)
         if onAdd(fresh) { dismiss() }
-    }
-}
-
-extension ScreenData.Lifts {
-    /// What Add exercise offers first, from the log as it stands, leaving out `excluding`.
-    func fewestPicks(weekday: Int, excluding: [String], now: Date = .now) -> FewestPicks? {
-        let book = MuscleBook(splits: splits, finished: finished)
-        let span = MuscleSpan.compute(finished, book: book, now: now, weekday: weekday, calendar: .current)
-        return FewestPicks.compute(span: span, doneBefore: LiftPlan.doneBefore(finished, splits: splits), book: book,
-                                   excluding: excluding)
     }
 }

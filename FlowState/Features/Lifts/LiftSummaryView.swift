@@ -1,9 +1,8 @@
 import SwiftUI
 
 /// The finish summary before Done: the session's size and calories, its heart, its records, each
-/// exercise against last time, how it differed from its split workout (kept there on a tap, with
-/// Undo), a picture to share, and the switch that saves it to Apple Health as a strength workout
-/// (off by default, remembered).
+/// exercise against last time, a picture to share, and the switch that saves it to Apple Health as
+/// a strength workout (off by default, remembered).
 struct LiftSummaryView: View {
     static let saveToHealthKey = "liftsSaveToHealth"
 
@@ -21,12 +20,6 @@ struct LiftSummaryView: View {
     @State private var energy: LiftEnergy?
     /// The session's heart rate from the Watch, read when the summary opens.
     @State private var heart: SessionHeart?
-    /// The split workout as saved, and the session as stored, reloaded after a change is kept.
-    @State private var split: LiftSplit?
-    @State private var stored: LiftWorkout?
-    /// The changes whose switch is on.
-    @State private var kept: Set<String> = []
-    @State private var toast: UndoToast?
 
     var body: some View {
         let preview = LiftPlan.preview(workout, at: openedAt)
@@ -72,12 +65,6 @@ struct LiftSummaryView: View {
                             }
                         }
                     }
-                    if let split {
-                        let changes = SplitChanges.compute(LiftPlan.preview(stored ?? workout, at: openedAt), split: split)
-                        if !changes.isEmpty {
-                            SplitChangesSection(split: split, changes: changes, kept: $kept) { keep($0, in: split) }
-                        }
-                    }
                     Section {
                         Toggle(isOn: $saveToHealth) {
                             VStack(alignment: .leading, spacing: 1) {
@@ -107,7 +94,6 @@ struct LiftSummaryView: View {
             }
             .listStyle(.insetGrouped)
             .flowPage()
-            .undoToast($toast)
             .overlay {
                 // Demo screenshots only: the shared image over the summary.
                 if DemoMode.page == "lift-share" {
@@ -116,10 +102,6 @@ struct LiftSummaryView: View {
                 }
             }
             .task {
-                reloadSplit()
-                if let split {
-                    kept = Set(SplitChanges.compute(preview, split: split).filter(\.keptByDefault).map(\.id))
-                }
                 energy = data.liftEnergy(preview, profile: profile, history: history)
                 heart = await readHeart(DateInterval(start: preview.startedAt, end: max(preview.startedAt, preview.endedAt ?? openedAt)))
             }
@@ -230,25 +212,6 @@ struct LiftSummaryView: View {
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
-    }
-
-    // MARK: The split
-
-    private func reloadSplit() {
-        let lifts = data.lifts()
-        split = lifts.splits.first { $0.id == workout.splitID }
-        stored = lifts.active.flatMap { $0.id == workout.id ? $0 : nil }
-    }
-
-    /// Keeps the chosen changes in the split workout, with Undo putting it back as it was.
-    private func keep(_ chosen: [SplitChanges.Change], in split: LiftSplit) {
-        guard !chosen.isEmpty, data.save(SplitChanges.apply(chosen, to: split)) else { return }
-        reloadSplit()
-        toast = UndoToast(text: "\(LiftText.count(chosen.count, "change", "changes")) kept in \(split.name)") {
-            guard data.save(split) else { return false }
-            reloadSplit()
-            return true
-        }
     }
 
     // MARK: Done

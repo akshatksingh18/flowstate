@@ -67,9 +67,6 @@ struct LiftSplit: StoredValue {
     var createdAt: Date
     /// Place in the rotation; nil sorts after the placed ones, by creation.
     var position: Int?
-    /// Akshat's note for the whole workout (which rack, what to stretch first), shown on Train's
-    /// next session and at the top of each of its sessions; nil for none.
-    var note: String?
 
     var date: Date { createdAt }
 
@@ -79,11 +76,5 @@ struct LiftSplit: StoredValue {
         self.exercises = exercises
         self.createdAt = createdAt
         self.position = position
-    }
-
-    /// Sets the workout's note, trimmed to `ExerciseNote.maxLength`; empty removes it.
-    mutating func setNote(_ text: String) {
-        let trimmed = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(ExerciseNote.maxLength))
-        note = trimmed.isEmpty ? nil : trimmed
     }
 }

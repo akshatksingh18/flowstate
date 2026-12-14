@@ -73,13 +73,11 @@ folder.
 
 | To change | Go to (`FlowState/`) |
 |---|---|
-| Splits, workouts, sets; supersets; a workout's note | `Lifts/LiftModels.swift`, `LiftSplit.swift`, `LiftLog.swift`, `Superset.swift` |
-| A session's differences from its split workout, and keeping them there | `Lifts/SplitChanges.swift`; `Features/Lifts/SplitChangesSection.swift` |
+| Splits, workouts, sets; supersets | `Lifts/LiftModels.swift`, `LiftSplit.swift`, `LiftLog.swift`, `Superset.swift` |
 | Best set, trend, records; a barbell's plates | `Lifts/LiftProgress.swift`, `LiftPlates.swift` |
 | Rep ranges and when to go up | `Lifts/RepRange.swift` |
 | Swap for today; exercise notes | `Lifts/LiftSwap.swift`, `ExerciseNote.swift`; `Features/Lifts/` (`SwapExerciseView`, `ExerciseNoteView`) |
-| Muscles, which an exercise works, the week's sets for each and the 12-week mean (`MuscleSpan`); the 8-week strength line | `Lifts/Muscle.swift`, `MuscleWeek.swift`, `StrengthTrend.swift` |
-| Exercises for the fewest-trained muscles, offered in Add exercise | `Lifts/FewestPicks.swift`; `Features/Lifts/AddExerciseView.swift` |
+| Muscles, which an exercise works, the week's sets for each; the 8-week strength line | `Lifts/Muscle.swift`, `MuscleWeek.swift`, `StrengthTrend.swift` |
 | The split's rotation, session length, short sessions, planned sets and rest, the next set's suggestion, the week's count | `Lifts/LiftPlan.swift` |
 
 ## Body

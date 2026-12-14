@@ -22,11 +22,7 @@ Recommended next: 15 once iOS 27 nights exist. A built idea leaves this file:
   page against your last 12 runs; no validation of Apple's figures was found. Waits until real runs
   exist; options in [mockups/next.html](../mockups/next.html).
 
-Checked, no action: keeping a session's changes without asking (Bevel 3.1.1) until build 75's
-summary list is tried on the phone; a weekly widget (Athlytic 26.5) waits on the widget phone test (todo.md 3.10);
-Hevy's ChatGPT integration is an LLM; a year against last year (SmartGym 8.2) waits for a second year of data;
-symptom logging ([Gentler Streak 6.0](https://9to5mac.com/2026/11/12/gentler-streak-6-0-adds-a-new-wellbeing-timeline-and-customizable-dashboard/))
-is covered by your own night tags and Rest mode as Ill; Apple's watchOS 26 Sleep Score uses the same three factors as ours and no
+Checked, no action: Apple's watchOS 26 Sleep Score uses the same three factors as ours and no
 HealthKit read was found for it or for hypertension notifications; total protein against 1.6 g/kg
 ([Morton 2018](https://pubmed.ncbi.nlm.nih.gov/28698222/)) is already the cut check's.
 

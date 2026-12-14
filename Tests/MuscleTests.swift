@@ -101,28 +101,6 @@ final class MuscleTests: XCTestCase {
         XCTAssertFalse(LiftText.muscleNote(young).contains("white mark"))
     }
 
-    func testTwelveWeeksNameTheFewest() {
-        let lifted = [TestCalendar.date(2026, 11, 17, 18), TestCalendar.date(2026, 11, 10, 18),
-                      TestCalendar.date(2026, 11, 3, 18), TestCalendar.date(2026, 10, 27, 18)]
-        var done = lifted.map { workout($0, [exercise("Bench press", sets(4))]) }
-        done[0].exercises.append(exercise("Calf raise", sets(1)))
-        // This week's session isn't counted.
-        let current = workout(TestCalendar.date(2026, 11, 24, 18), [exercise("Squat", sets(5))])
-        let book = MuscleBook(splits: [], finished: [])
-
-        let span = MuscleSpan.compute(done + [current], book: book, now: now, weekday: 2, calendar: TestCalendar.utc)
-        XCTAssertEqual(span?.weeksLifted, 4)
-        XCTAssertEqual(span?.rows.map(\.muscle), [.chest, .shoulders, .triceps, .calves])
-        XCTAssertEqual(span?.rows.map(\.sets), [4, 2, 2, 0.5])
-        XCTAssertEqual(span?.fewest, [.calves, .triceps])
-        let note = span.map(LiftText.muscleSpanNote) ?? ""
-        XCTAssertTrue(note.hasPrefix("Fewest: calves and triceps."))
-        XCTAssertTrue(note.contains("no number is a target"))
-
-        // Three lifted weeks are too few.
-        XCTAssertNil(MuscleSpan.compute(Array(done.prefix(3)), book: book, now: now, weekday: 2, calendar: TestCalendar.utc))
-    }
-
     // MARK: Strength
 
     private func sessions(_ loads: [Double], mode: LoadMode = .platesPerSide) -> [LiftWorkout] {

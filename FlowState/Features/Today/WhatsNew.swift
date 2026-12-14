@@ -16,20 +16,22 @@ enum WhatsNew {
 
     /// Newest first: a build with news adds its entry at the top.
     static let entries: [Entry] = [
-        Entry(build: 76, lines: [
-            "**For your fewest** in Add exercise: exercises you've done before for the two muscles with the fewest sets a week over 12 weeks, first in the list.",
-        ]),
-        Entry(build: 75, lines: [
-            "**Keep a session's changes** in your split: the finish summary lists a swap, extra sets, an added or skipped exercise, and one button keeps the ones switched on, with Undo.",
-            "**A note for a workout**, written at the top of a session, shows there each time and on Train before you start.",
-            "**Sets per muscle over 12 weeks** on Train, beside this week, with the fewest named and no target.",
-        ]),
         Entry(build: 74, lines: [
             "**Week plan** in Settings: pick lift and run days. Today says what the day holds, a missed day moves to the next free one, and runs can go to the Watch's Workout app.",
             "**Widgets** for the home and lock screens, and the rest timer on the lock screen, in the FlowState-widgets build: it keeps your data.",
         ]),
         Entry(build: 73, lines: [
-            "**Builds 70 to 73** brought what to eat today for your cut or bulk, blood pressure on Body, the weekend shift on Sleep, days at 7,000 steps on Trends, and first warm-ups that ramp to 40% and 80%.",
+            "**What to eat today** for your cut or bulk, on Today's Food: the day's burn by midnight less your goal's rate.",
+            "**Blood pressure** on Body: a cuff's readings in Apple Health, averaged over 4 weeks. Health asks once to read it.",
+        ]),
+        Entry(build: 72, lines: [
+            "**Weekend shift** on Sleep: how much later the middle of your sleep sits on weekend nights than on weeknights.",
+        ]),
+        Entry(build: 71, lines: [
+            "**Steps** on Trends: how many days reached 7,000, past which a 2025 review of 57 studies found the risk of death fell little.",
+        ]),
+        Entry(build: 70, lines: [
+            "**Warm-ups** in a lift: the first time you warm up an exercise, it offers 6 reps at 40%, then 80% of today's load.",
         ]),
         Entry(build: 67, lines: [
             "**Earlier updates** brought keeping it off after a cut and body fat on Body, a note when a lift stalls, steps by hour on Strain, one more rep in a lift, Strain to aim for on Today's plan, favorites and quick add on the add-food sheet, heart alerts on Recovery, water and mindful tags, the eating window on Food, How you felt on Trends, your mood on Today, night tags (the **Last night** card and the **Tags** page, with what came with a tag), crash notes, one-tap logging, Siri meals, automatic backups, Face ID, USDA foods, calories burned minute by minute, caffeine and more.",

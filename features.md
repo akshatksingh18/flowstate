@@ -137,11 +137,6 @@ screen.
   and fat if known, logged to a meal without making a food, also from a number typed in the search;
   written to Health like any entry. **Favorites:** starred foods at the top of the add sheet
   ([design.md](design.md#food)).
-- **Round I** ([mockups/round-i.html](mockups/round-i.html): I1 A, I2 B, I3 A; build 75): keep a session's
-  swaps, set counts and added or skipped exercises in the split from the finish summary, a note per split
-  workout, and sets per muscle over 12 weeks ([Lifts](lifts-and-body.md#lifts)). **Round J**
-  ([mockups/round-j.html](mockups/round-j.html): J1 A, J2 A; build 76): Add exercise offers exercises for
-  the two fewest-trained muscles first; the summary keeps asking before changing the split.
 - **Problem reports:** crashes and freezes Apple reports to FlowState on the phone, listed in Settings,
   with a note on Today after a crash; nothing leaves the phone unless shared ([design.md](design.md#settings)).
 - **What's new** (B, [mockups/whats-new.html](mockups/whats-new.html)): after an update to a build with
