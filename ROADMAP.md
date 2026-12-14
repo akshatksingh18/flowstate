@@ -68,7 +68,7 @@ results are checked on the phone (todo.md).
   runs sent to the Watch's Workout app through WorkoutKit.
 - [x] **Widgets and the lock-screen rest timer** (build 74): a widgets IPA beside the plain one,
   since free signing of extensions is unproven (todo.md 3.10).
-- [ ] **Watch calories** research in calories.md.
+- [x] **Watch calories** research in calories.md: accuracy by workout type and how to set up the Watch.
 
 ## Next iterations
 
