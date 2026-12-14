@@ -140,6 +140,10 @@ struct LiftsView: View {
                     Text(next.name).font(Theme.font(20, weight: .semibold))
                     Text(nextLine(next, now: now)).font(Theme.font(13.5)).foregroundStyle(Theme.text2)
                     if let recovery = recoveryLine { recovery.font(Theme.font(13.5)).foregroundStyle(Theme.text2) }
+                    if let note = next.note {
+                        Label(note, systemImage: "note.text").font(Theme.font(13.5)).foregroundStyle(Theme.text)
+                            .padding(.top, 2)
+                    }
                 }
                 .padding(.vertical, 4)
                 Button { start(next) } label: {
@@ -248,7 +252,8 @@ struct LiftsView: View {
     private func strength(now: Date) -> some View {
         let book = MuscleBook(splits: lifts.splits, finished: lifts.finished)
         let week = MuscleWeek.compute(lifts.finished, book: book, now: now, weekday: data.preferences.weekday, calendar: .current)
-        if !week.rows.isEmpty { MuscleSection(week: week) }
+        let span = MuscleSpan.compute(lifts.finished, book: book, now: now, weekday: data.preferences.weekday, calendar: .current)
+        if !week.rows.isEmpty || span != nil { MuscleSection(week: week, span: span) }
         let trends = StrengthTrend.compute(lifts.finished, now: now)
         if !trends.isEmpty { StrengthSection(trends: trends) }
     }

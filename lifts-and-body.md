@@ -17,7 +17,8 @@ the scores in [scores.md](scores.md).
   exercise's ••• shows its history.
 - **Swap for today:** before an exercise's first set, swap offers past ones with its main muscle (up to
   8, with last time), then all; the split stays, and Undo returns it.
-- **Notes:** one per exercise name, up to 200 characters, under the name in any workout.
+- **Notes:** one per exercise name, up to 200 characters, under the name in any workout. A split workout
+  has its own note (Hevy's routine notes) under the session's header and on Train's next session.
 - **Rest:** a bottom strip counts down the exercise's rest after each set (unset: 1:30 for only biceps,
   triceps, shoulders, calves or abs, as past 90 s adds no growth
   ([2024](https://doi.org/10.3389/fspor.2024.1429789)); else 2:30), with −15 s,
@@ -45,9 +46,17 @@ the scores in [scores.md](scores.md).
   name, load type and setup.
 - **The split:** workouts in rotation order, each a page of exercises (drag, swipe to remove)
   with their sets and rest.
+- **Keeping a session's changes** (Bevel's Update Template): the finish summary lists how the session
+  differed from its split workout, each with a switch: a swap and more straight sets than planned start
+  on; an added exercise, fewer sets and a skipped one start off. One button keeps those switched on,
+  with Undo; a swap keeps its place, rest and superset, an addition goes after the exercise it followed.
+  Loads aren't kept (the next session starts from last time's), and a short session offers no set or
+  skip changes. Left alone, the split stays as it was.
 - **Sets per muscle:** this week's sets (drop sets too) beside a usual week (the mean of the lifted weeks in
   the last 8, from 2). A main muscle counts one, a helper half, the best-fitting count in 67 studies
-  ([2025](https://doi.org/10.1007/s40279-025-02344-w)); no target is set. The muscles are guessed from
+  ([2025](https://doi.org/10.1007/s40279-025-02344-w)); no target is set. With 4 lifted weeks in the
+  last 12 full ones, a switch shows each muscle's mean week over them, most first, and names the two
+  fewest (SmartGym's); gains rose with weekly sets, by less with each one, so it is a fact, not a goal. The muscles are guessed from
   the name, changed where the exercise is edited, and hold for every past session.
 - **Strength:** the line through each session's best estimate (Epley, sets of 10 reps or fewer:
   [2023](https://doi.org/10.1007/s40279-023-01937-7)) over 8 weeks, from 4 sessions over 3 weeks, the

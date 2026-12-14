@@ -18,13 +18,6 @@ Recommended next: 15 once iOS 27 nights exist. A built idea leaves this file:
 
 ## Open ideas
 
-- **Round I, the lift log** (options in [mockups/round-i.html](../mockups/round-i.html), waiting on
-  Akshat's pick; S–M each, Now): **I1** keep a session's swaps, added exercises and set counts in the
-  split (Bevel's [Update Template](https://help.bevel.health/en/articles/11244225)); **I2** a note per
-  split workout (Hevy 3.2.2 pins notes to routines); **I3** each muscle's mean weekly sets over 12
-  weeks with the fewest named, no target ([Pelland 2025](https://doi.org/10.1007/s40279-025-02344-w);
-  SmartGym 8.2's [review](https://9to5mac.com/2026/12/10/smartgym-8-2-rolls-out-with-a-completely-redesigned-year-in-review/)
-  names a muscle to train more).
 
 - **D8 Running form:** power, stride length, ground contact time and vertical oscillation on the run
   page against your last 12 runs; no validation of Apple's figures was found. Waits until real runs

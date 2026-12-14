@@ -53,6 +53,8 @@ struct LiftSessionView: View {
     @State var history: LiftExercise?
     @State var swapping: LiftExercise?
     @State var noting: LiftExercise?
+    /// Writing the split workout's own note.
+    @State var notingWorkout = false
     @State var toast: UndoToast?
     @State var editing: SetEdit?
     @State var editLoad = ""
@@ -74,6 +76,7 @@ struct LiftSessionView: View {
         List {
             Section {
                 headerRow(lasts)
+                workoutNoteRow
             } footer: {
                 if Date.now.timeIntervalSince(workout.lastActivity) > LiftWorkout.inactivityLimit {
                     Text("Nothing logged for over an hour. Finish the session if you're done.").foregroundStyle(Theme.text2)
@@ -148,6 +151,12 @@ struct LiftSessionView: View {
                 finished: lifts.finished
             ) { choice in swap(exercise, for: choice) }
         }
+        .sheet(isPresented: $notingWorkout) {
+            ExerciseNoteView(name: name, current: splitWorkout?.note, placeholder: "Which rack, what to stretch first",
+                             footer: "Shows at the top of every \(name) session and on Train before it starts.") { text in
+                saveWorkoutNote(text)
+            }
+        }
         .sheet(item: $noting) { exercise in
             ExerciseNoteView(name: exercise.name, current: lifts.note(exercise.name)) { text in
                 data.setNote(text, for: exercise.name)
@@ -188,6 +197,29 @@ struct LiftSessionView: View {
                 .tint(Theme.accent)
         }
         .padding(.vertical, 6)
+    }
+
+    /// The split workout as saved, note included; nil for an empty session.
+    private var splitWorkout: LiftSplit? { lifts.splits.first { $0.id == workout.splitID } }
+
+    /// The split workout's note under the header, or a grey Add a note; none in an empty session.
+    @ViewBuilder
+    private var workoutNoteRow: some View {
+        if let split = splitWorkout {
+            Button { notingWorkout = true } label: {
+                Text(split.note ?? "Add a note for \(split.name)")
+                    .font(Theme.font(14))
+                    .foregroundStyle(split.note == nil ? Theme.text2 : Theme.text)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .accessibilityHint(split.note == nil ? "Writes a note for this workout" : "Changes this workout's note")
+        }
+    }
+
+    private func saveWorkoutNote(_ text: String) -> Bool {
+        guard var split = splitWorkout else { return false }
+        split.setNote(text)
+        return data.save(split)
     }
 
     // MARK: Bottom bars

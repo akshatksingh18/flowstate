@@ -3,8 +3,8 @@
 Full pages with synthetic data and switchable options, shown to Akshat before each UI build; the
 picked option is what was built ([features.md](../features.md)). Open each file in a browser.
 
-**Status:** Round I (`round-i.html`) waits on Akshat's picks; every other option is decided, and D8
-stays open in [research/enhancements.md](../research/enhancements.md).
+**Status:** Reference — every option below is decided; D8 stays open in
+[research/enhancements.md](../research/enhancements.md).
 
 ## Files
 
@@ -18,8 +18,8 @@ stays open in [research/enhancements.md](../research/enhancements.md).
   `extras.html` (tag companions, problem reports; 4C, 6B), `round-g.html` (eating window, moods on
   Trends, tags against the next day; 1A, 2A, 3A), `whats-new.html` (B), `round-h.html` (mindful
   minutes, water; 1B, 2A), `rhythm.html` (heart alerts on Recovery; A).
-- `round-i.html` — open: I1 keep a session's changes in the split, I2 a note for a workout, I3 sets
-  per muscle over 12 weeks; none picked yet.
+- `round-i.html` — built: I1 A (keep a session's changes from the summary), I2 B (a workout's note,
+  also on Train), I3 A (sets per muscle over 12 weeks).
 
 ## Working agreement
 

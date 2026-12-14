@@ -1,33 +1,53 @@
 import SwiftUI
 
-/// Sets per muscle this week, as bars with a white mark at the usual week.
+/// Sets per muscle this week, as bars with a white mark at the usual week; with 4 lifted weeks, a
+/// switch to the mean week over the last 12, most first (`MuscleSpan`).
 struct MuscleSection: View {
     let week: MuscleWeek
+    let span: MuscleSpan?
+
+    @State private var longer = false
 
     @Environment(\.dynamicTypeSize) private var textSize
     @ScaledMetric(relativeTo: .subheadline) private var nameWidth: CGFloat = 92
     @ScaledMetric(relativeTo: .subheadline) private var digitWidth: CGFloat = 9.3
 
+    /// The 12 weeks are shown when picked, or when this week has nothing yet.
+    private var shownSpan: MuscleSpan? {
+        guard let span, longer || week.rows.isEmpty else { return nil }
+        return span
+    }
+
+    private var rows: [MuscleWeek.Row] { shownSpan?.rows ?? week.rows }
+    private var largest: Double { shownSpan?.largest ?? week.largest }
+
     var body: some View {
         Section {
-            ForEach(week.rows) { row in
+            if span != nil, !week.rows.isEmpty {
+                Picker("Shown", selection: $longer) {
+                    Text("This week").tag(false)
+                    Text("\(MuscleSpan.weeks) weeks").tag(true)
+                }
+                .pickerStyle(.segmented)
+            }
+            ForEach(rows) { row in
                 line(row)
             }
         } header: {
             HStack {
                 Text("Sets per muscle")
                 Spacer(minLength: 8)
-                Text("this week").font(.caption)
+                Text(shownSpan.map { "a week, mean of \($0.weeksLifted) lifted weeks" } ?? "this week").font(.caption)
             }
         } footer: {
-            Text(LiftText.muscleNote(week)).foregroundStyle(Theme.text2)
+            Text(shownSpan.map(LiftText.muscleSpanNote) ?? LiftText.muscleNote(week)).foregroundStyle(Theme.text2)
         }
         .listRowBackground(Theme.surface)
     }
 
     /// Room for the longest value, so every bar is as long as the others.
     private var valueWidth: CGFloat {
-        digitWidth * CGFloat(week.rows.map { LiftText.muscleSets($0).count }.max() ?? 0)
+        digitWidth * CGFloat(rows.map { LiftText.muscleSets($0).count }.max() ?? 0)
     }
 
     private func line(_ row: MuscleWeek.Row) -> some View {
@@ -58,11 +78,11 @@ struct MuscleSection: View {
         }
         .lineLimit(1)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(LiftText.muscle(row.muscle)): \(LiftText.half(row.sets)) sets this week\(usual)")
+        .accessibilityLabel("\(LiftText.muscle(row.muscle)): \(LiftText.half(row.sets)) sets \(shownSpan == nil ? "this week" : "a week")\(usual)")
     }
 
     private func bar(_ row: MuscleWeek.Row) -> some View {
-        let full = max(week.largest, 1)
+        let full = max(largest, 1)
         return GeometryReader { box in
             ZStack(alignment: .leading) {
                 Capsule().fill(Theme.track)

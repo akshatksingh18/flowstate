@@ -190,6 +190,38 @@ enum LiftText {
         return parts.joined(separator: " ")
     }
 
+    /// What stands under the 12-week bars: the fewest named, and why no number is a target.
+    static func muscleSpanNote(_ span: MuscleSpan) -> String {
+        var parts: [String] = []
+        if !span.fewest.isEmpty { parts.append("Fewest: \(list(span.fewest.map(\.rawValue))).") }
+        parts.append("Gains rose with weekly sets in 67 studies, by less with each one; no number is a target.")
+        parts.append("A helper muscle counts as half a set.")
+        return parts.joined(separator: " ")
+    }
+
+    /// A finish-summary change: "Pull-up for Lat pulldown", "Face pull: 4 sets", "Hammer curl added",
+    /// "Skipped: Shrug".
+    static func splitChange(_ change: SplitChanges.Change) -> String {
+        switch change.kind {
+        case .swapped(_, let planned): "\(change.name) for \(planned)"
+        case .sets: "\(change.name): \(count(change.sets, "set", "sets"))"
+        case .added: "\(change.name) added"
+        case .skipped: "Skipped: \(change.name)"
+        }
+    }
+
+    /// The line under it: "In its place, 3 sets", "The split has 3", "3 sets, after Barbell row",
+    /// "Keeping it takes it out of Pull A".
+    static func splitChangeDetail(_ change: SplitChanges.Change, in split: LiftSplit) -> String {
+        switch change.kind {
+        case .swapped: "In its place in \(split.name), \(count(change.sets, "set", "sets"))"
+        case .sets(_, let planned): "The split has \(planned)"
+        case .added(let after):
+            "\(count(change.sets, "set", "sets")), " + (split.exercises.first { $0.id == after }.map { "after \($0.name)" } ?? "first")
+        case .skipped: "Keeping it takes it out of \(split.name)"
+        }
+    }
+
     /// "+3% · 1-rep max about", "+5% · best set lately", "Within 2%, no clear change".
     static func strength(_ trend: StrengthTrend) -> String {
         guard trend.isClear else { return "Within \(Int(StrengthTrend.noise))%, no clear change" }

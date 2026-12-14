@@ -1,10 +1,13 @@
 import SwiftUI
 
-/// Writing, changing or deleting an exercise's note. It shows under the exercise's name whenever
-/// it comes up, in any workout.
+/// Writing, changing or deleting a note: an exercise's, shown under its name whenever it comes up in
+/// any workout, or a split workout's, with its own placeholder and footer.
 struct ExerciseNoteView: View {
     let name: String
     let current: String?
+    let placeholder: String
+    /// Under the field; nil says where an exercise's note shows.
+    let footer: String?
     /// Saves the text, empty to delete; true closes the sheet.
     let onSave: (String) -> Bool
 
@@ -12,9 +15,12 @@ struct ExerciseNoteView: View {
     @State private var text: String
     @FocusState private var focused: Bool
 
-    init(name: String, current: String?, onSave: @escaping (String) -> Bool) {
+    init(name: String, current: String?, placeholder: String = "Seat height, grip, how a joint felt", footer: String? = nil,
+         onSave: @escaping (String) -> Bool) {
         self.name = name
         self.current = current
+        self.placeholder = placeholder
+        self.footer = footer
         self.onSave = onSave
         _text = State(initialValue: current ?? "")
     }
@@ -23,14 +29,14 @@ struct ExerciseNoteView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Seat height, grip, how a joint felt", text: $text, axis: .vertical)
+                    TextField(placeholder, text: $text, axis: .vertical)
                         .lineLimit(3...6)
                         .focused($focused)
                         .onChange(of: text) { _, typed in
                             if typed.count > ExerciseNote.maxLength { text = String(typed.prefix(ExerciseNote.maxLength)) }
                         }
                 } footer: {
-                    Text("Shows under \(name) the next time it comes up, in any workout.").foregroundStyle(Theme.text2)
+                    Text(footer ?? "Shows under \(name) the next time it comes up, in any workout.").foregroundStyle(Theme.text2)
                 }
                 if current != nil {
                     Section {

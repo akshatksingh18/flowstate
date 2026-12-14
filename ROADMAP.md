@@ -80,13 +80,17 @@ Gentler Streak 6.0 logs symptoms and mood. The first three are lift-log screen c
 mocked up first ([mockups/round-i.html](mockups/round-i.html)); the last two are checked in
 [research/enhancements.md](research/enhancements.md).
 
-- [ ] **Akshat picks** I1 (keep a session's changes in the split), I2 (a note for a workout) and I3
-  (sets per muscle over 12 weeks), or skips them; the picks are built in one build.
+Akshat picked the suggested options (I1 A, I2 B, I3 A).
+
+## Iteration 20: round I (feature iteration, build 75)
+
+- [x] **Keep a session's changes** (I1 A): the finish summary's Different from the split, with Undo.
+- [x] **A workout's note** (I2 B): under the session's header and on Train's next session.
+- [x] **Sets per muscle over 12 weeks** (I3 A): a switch on the panel, the fewest named, no target.
 
 ## Next iterations
 
-Iteration 20 builds round I's picks; while they wait, it takes no UI change. Iteration 21 is
-consolidation.
+Iteration 21 is consolidation.
 
 Before a change alters a rule, search the tests for the old behaviour: build 70 first failed on a
 test that pinned "no warm-up offer without history".

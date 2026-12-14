@@ -16,6 +16,11 @@ enum WhatsNew {
 
     /// Newest first: a build with news adds its entry at the top.
     static let entries: [Entry] = [
+        Entry(build: 75, lines: [
+            "**Keep a session's changes** in your split: the finish summary lists a swap, extra sets, an added or skipped exercise, and one button keeps the ones switched on, with Undo.",
+            "**A note for a workout**, written at the top of a session, shows there each time and on Train before you start.",
+            "**Sets per muscle over 12 weeks** on Train, beside this week, with the fewest named and no target.",
+        ]),
         Entry(build: 74, lines: [
             "**Week plan** in Settings: pick lift and run days. Today says what the day holds, a missed day moves to the next free one, and runs can go to the Watch's Workout app.",
             "**Widgets** for the home and lock screens, and the rest timer on the lock screen, in the FlowState-widgets build: it keeps your data.",
