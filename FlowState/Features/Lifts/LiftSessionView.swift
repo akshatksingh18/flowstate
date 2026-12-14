@@ -166,7 +166,8 @@ struct LiftSessionView: View {
             AddExerciseView(
                 doneBefore: LiftPlan.doneBefore(lifts.finished, splits: lifts.splits),
                 finished: lifts.finished,
-                action: "Add"
+                action: "Add",
+                fewest: lifts.fewestPicks(weekday: data.preferences.weekday, excluding: workout.exercises.map(\.name))
             ) { exercise in
                 data.changeLift(workout, "Adding \(exercise.name)") {
                     _ = try $0.addExercise(exercise.name, loadMode: exercise.loadMode, unit: exercise.unit,

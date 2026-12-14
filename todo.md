@@ -81,6 +81,8 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
   lists them (the swap and extra set on), Keep changes the split and Undo restores it, and the next
   session follows the kept split. A workout's note shows at the session's top and on Train's next
   session. After 4 lifted weeks, Sets per muscle's 12 weeks switch lists the mean week, fewest named.
+- [ ] For your fewest (build 76): once the 12-week view shows, Add exercise in a session lists exercises
+  for the two fewest muscles first, none already in the session; a swap's sheet doesn't.
 
 ### 3.3 Food
 

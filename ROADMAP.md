@@ -52,13 +52,16 @@ inside ChatGPT; MacroFactor shipped nothing after July. The first two change lif
 are mocked up ([mockups/round-j.html](mockups/round-j.html)); the rest are checked in
 [research/enhancements.md](research/enhancements.md).
 
-- [ ] **Akshat picks** J1 (exercises for the fewest-trained muscles) and J2 (keeping changes without
-  asking), or skips them.
+Akshat picked the suggested options (J1 A, J2 A).
+
+## Iteration 23: round J (feature iteration, build 76)
+
+- [x] **For your fewest** (J1 A): Add exercise lists exercises done before for the two fewest-trained
+  muscles first. J2 A leaves the summary asking, as in build 75.
 
 ## Next iterations
 
-Iteration 23 builds round J's picks; while they wait, it takes no UI change. Iteration 24 is
-consolidation.
+Iteration 24 is consolidation.
 
 Before a change alters a rule, search the tests for the old behaviour: build 70 first failed on a
 test that pinned "no warm-up offer without history", and build 75 on What's new's 8-line cap.

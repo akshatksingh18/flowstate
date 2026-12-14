@@ -3,8 +3,7 @@
 Full pages with synthetic data and switchable options, shown to Akshat before each UI build; the
 picked option is what was built ([features.md](../features.md)). Open each file in a browser.
 
-**Status:** Round J (`round-j.html`) waits on Akshat's picks; every other option is decided, and D8
-stays open in [research/enhancements.md](../research/enhancements.md).
+**Status:** Reference — every option below is decided; D8 stays open in [research/enhancements.md](../research/enhancements.md).
 
 ## Files
 
@@ -20,8 +19,8 @@ stays open in [research/enhancements.md](../research/enhancements.md).
   minutes, water; 1B, 2A), `rhythm.html` (heart alerts on Recovery; A).
 - `round-i.html` — built: I1 A (keep a session's changes from the summary), I2 B (a workout's note,
   also on Train), I3 A (sets per muscle over 12 weeks).
-- `round-j.html` — open: J1 exercises for the fewest-trained muscles when adding one, J2 keeping a
-  session's changes without asking; none picked yet.
+- `round-j.html` — built: J1 A (exercises for the fewest-trained muscles in Add exercise); J2 A (keep
+  asking on the summary, no change).
 
 ## Working agreement
 

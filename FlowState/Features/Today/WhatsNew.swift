@@ -16,6 +16,9 @@ enum WhatsNew {
 
     /// Newest first: a build with news adds its entry at the top.
     static let entries: [Entry] = [
+        Entry(build: 76, lines: [
+            "**For your fewest** in Add exercise: exercises you've done before for the two muscles with the fewest sets a week over 12 weeks, first in the list.",
+        ]),
         Entry(build: 75, lines: [
             "**Keep a session's changes** in your split: the finish summary lists a swap, extra sets, an added or skipped exercise, and one button keeps the ones switched on, with Undo.",
             "**A note for a workout**, written at the top of a session, shows there each time and on Train before you start.",

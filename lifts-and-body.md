@@ -56,7 +56,10 @@ the scores in [scores.md](scores.md).
   the last 8, from 2). A main muscle counts one, a helper half, the best-fitting count in 67 studies
   ([2025](https://doi.org/10.1007/s40279-025-02344-w)); no target is set. With 4 lifted weeks in the
   last 12 full ones, a switch shows each muscle's mean week over them, most first, and names the two
-  fewest (SmartGym's); gains rose with weekly sets, by less with each one, so it is a fact, not a goal. The muscles are guessed from
+  fewest (SmartGym's); gains rose with weekly sets, by less with each one, so it is a fact, not a goal.
+  Add exercise (in a session or the split, not a swap) then opens with For your fewest: up to 4
+  exercises done before working one of those two, main muscle before helper, newest first, leaving out
+  what the session or workout already has. The muscles are guessed from
   the name, changed where the exercise is edited, and hold for every past session.
 - **Strength:** the line through each session's best estimate (Epley, sets of 10 reps or fewer:
   [2023](https://doi.org/10.1007/s40279-023-01937-7)) over 8 weeks, from 4 sessions over 3 weeks, the
