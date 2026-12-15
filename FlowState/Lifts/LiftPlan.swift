@@ -236,6 +236,17 @@ enum LiftPlan {
         return max(0, endsAt.timeIntervalSince(now))
     }
 
+    /// How long a rest keeps counting past its end: longer than this is a break, not rest.
+    static let restOverLimit: TimeInterval = 15 * 60
+
+    /// Seconds since the rest ran out, from its end up to `restOverLimit`; nil before it ends,
+    /// after the limit, or with no rest.
+    static func restOver(endsAt: Date?, now: Date) -> TimeInterval? {
+        guard let endsAt else { return nil }
+        let over = now.timeIntervalSince(endsAt)
+        return over >= 0 && over <= restOverLimit ? over : nil
+    }
+
     /// A session as it would be saved if finished now, for the summary before Done: empty
     /// exercises drop off, as `LiftWorkout.finish` does.
     static func preview(_ workout: LiftWorkout, at date: Date) -> LiftWorkout {

@@ -77,14 +77,16 @@ struct MuscleSection: View {
     }
 }
 
-/// How each exercise's estimate moved over eight weeks.
+/// How each exercise's estimate moved over eight weeks; a row opens the exercise's page.
 struct StrengthSection: View {
     let trends: [StrengthTrend]
 
     var body: some View {
         Section {
             ForEach(trends) { trend in
-                RowView(item: item(trend))
+                NavigationLink(value: LiftRoute.libraryExercise(LiftLibrary.Entry.id(trend.exercise))) {
+                    RowView(item: item(trend))
+                }
             }
         } header: {
             HStack {

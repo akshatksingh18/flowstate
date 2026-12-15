@@ -16,6 +16,10 @@ enum WhatsNew {
 
     /// Newest first: a build with news adds its entry at the top.
     static let entries: [Entry] = [
+        Entry(build: 77, lines: [
+            "**Starter splits** on the Split page: four ready-made plans with exercises, sets and rep ranges, among them Upper/Lower over 5 days. Adding one can also set your lift days.",
+            "**Exercises** on Train: everything you've logged with its progress, a page each, and Merge into… for two names of one lift. Rest now counts on past zero until your next set.",
+        ]),
         Entry(build: 74, lines: [
             "**Week plan** in Settings: pick lift and run days. Today says what the day holds, a missed day moves to the next free one, and runs can go to the Watch's Workout app.",
             "**Widgets** for the home and lock screens, and the rest timer on the lock screen, in the FlowState-widgets build: it keeps your data.",
@@ -25,16 +29,7 @@ enum WhatsNew {
             "**Blood pressure** on Body: a cuff's readings in Apple Health, averaged over 4 weeks. Health asks once to read it.",
         ]),
         Entry(build: 72, lines: [
-            "**Weekend shift** on Sleep: how much later the middle of your sleep sits on weekend nights than on weeknights.",
-        ]),
-        Entry(build: 71, lines: [
-            "**Steps** on Trends: how many days reached 7,000, past which a 2025 review of 57 studies found the risk of death fell little.",
-        ]),
-        Entry(build: 70, lines: [
-            "**Warm-ups** in a lift: the first time you warm up an exercise, it offers 6 reps at 40%, then 80% of today's load.",
-        ]),
-        Entry(build: 67, lines: [
-            "**Earlier updates** brought keeping it off after a cut and body fat on Body, a note when a lift stalls, steps by hour on Strain, one more rep in a lift, Strain to aim for on Today's plan, favorites and quick add on the add-food sheet, heart alerts on Recovery, water and mindful tags, the eating window on Food, How you felt on Trends, your mood on Today, night tags (the **Last night** card and the **Tags** page, with what came with a tag), crash notes, one-tap logging, Siri meals, automatic backups, Face ID, USDA foods, calories burned minute by minute, caffeine and more.",
+            "**Earlier updates** brought the weekend shift on Sleep, days at 7,000 steps on Trends, a warm-up ramp in a lift, keeping it off after a cut and body fat on Body, a note when a lift stalls, steps by hour on Strain, one more rep in a lift, Strain to aim for on Today's plan, favorites and quick add on the add-food sheet, heart alerts on Recovery, water and mindful tags, the eating window on Food, How you felt on Trends, your mood on Today, night tags (the **Last night** card and the **Tags** page, with what came with a tag), crash notes, one-tap logging, Siri meals, automatic backups, Face ID, USDA foods, calories burned minute by minute, caffeine and more.",
         ]),
     ]
 

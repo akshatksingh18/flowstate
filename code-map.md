@@ -74,6 +74,8 @@ folder.
 | To change | Go to (`FlowState/`) |
 |---|---|
 | Splits, workouts, sets; supersets | `Lifts/LiftModels.swift`, `LiftSplit.swift`, `LiftLog.swift`, `Superset.swift` |
+| Starter split templates and their page | `Lifts/StarterSplit.swift`, `Features/Lifts/StarterSplitView.swift` |
+| The exercise library, an exercise's page, merging two names of one exercise | `Lifts/LiftLibrary.swift`, `LiftMerge.swift`; `Features/Lifts/` (`ExerciseLibraryView`, `ExercisePageView`, `MergeExerciseView`) |
 | Best set, trend, records; a barbell's plates | `Lifts/LiftProgress.swift`, `LiftPlates.swift` |
 | Rep ranges and when to go up | `Lifts/RepRange.swift` |
 | Swap for today; exercise notes | `Lifts/LiftSwap.swift`, `ExerciseNote.swift`; `Features/Lifts/` (`SwapExerciseView`, `ExerciseNoteView`) |

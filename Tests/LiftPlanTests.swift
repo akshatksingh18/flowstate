@@ -104,6 +104,17 @@ final class LiftPlanTests: XCTestCase {
         XCTAssertEqual(LiftPlan.restLeft(endsAt: now.addingTimeInterval(90), now: now), 90)
         XCTAssertEqual(LiftPlan.restLeft(endsAt: now.addingTimeInterval(-5), now: now), 0)
         XCTAssertEqual(LiftPlan.restLeft(endsAt: nil, now: now), 0)
+        // Past its end the rest counts up, for up to 15 minutes.
+        XCTAssertNil(LiftPlan.restOver(endsAt: now.addingTimeInterval(1), now: now))
+        XCTAssertEqual(LiftPlan.restOver(endsAt: now, now: now), 0)
+        XCTAssertEqual(LiftPlan.restOver(endsAt: now.addingTimeInterval(-25), now: now), 25)
+        XCTAssertEqual(LiftPlan.restOver(endsAt: now.addingTimeInterval(-900), now: now), 900)
+        XCTAssertNil(LiftPlan.restOver(endsAt: now.addingTimeInterval(-901), now: now))
+        XCTAssertNil(LiftPlan.restOver(endsAt: nil, now: now))
+        XCTAssertEqual(LiftText.over(25), "+0:25")
+        XCTAssertEqual(LiftText.spoken(150), "2 minutes 30 seconds")
+        XCTAssertEqual(LiftText.spoken(60), "1 minute")
+        XCTAssertEqual(LiftText.spoken(0), "0 seconds")
     }
 
     func testPreviewDropsEmptyExercisesAndEndsNow() {

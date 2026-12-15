@@ -77,6 +77,9 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
   readings show on Body with the app's name.
 - [ ] Week plan (build 74): set lift and run days in Settings; Today names the day; Send asks once,
   the runs appear on the Watch under Workout → Scheduled at 07:00, and Remove takes them off.
+- [ ] Lift library (build 77): Split → Upper/Lower, 5 days → Add sets Sun, Mon, Wed, Thu and Fri and
+  the five workouts; rest past zero turns yellow and counts up; Train → Exercises opens a page with
+  its chart, and Merge into… joins a misspelt name's sessions.
 
 ### 3.3 Food
 

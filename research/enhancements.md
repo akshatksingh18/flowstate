@@ -112,6 +112,7 @@ Sensitive Notifications or Journaling Suggestions.
 | [Hevy](https://apps.apple.com/app/id1458862350) | $23.99/yr | supersets, drop sets, Live Activity |
 | [MacroFactor](https://macrofactor.com/) | not checked | label scan, Live Activity |
 | [WHOOP](https://www.whoop.com/us/en/thelocker/2026-whats-new/) | not checked | text journal, per-exercise volume, Healthspan |
+| [Call It Training](https://callittraining.app) | free | rest past its end, merge, exercise library and starter splits (all built), program share codes |
 
 Items 12 and 16 match what these apps charge for.
 
@@ -137,6 +138,8 @@ vitals.
   they break Honest numbers.
 - **Acute:chronic workload ratio:** no supporting evidence
   ([10.1123/ijspp.2019-0864](https://doi.org/10.1123/ijspp.2019-0864)).
+- **Program share codes, default RIR on every set** (Call It Training's): codes need a server, against
+  the network rule; asking for reps left after a set records what happened instead of an assumed value.
 - **Automatic deloads:** a full week off gave no growth gain and less strength
   ([10.7717/peerj.16777](https://doi.org/10.7717/peerj.16777)).
 - **Scheduling training by HRV:** small and not significant for VO2max (0.20)

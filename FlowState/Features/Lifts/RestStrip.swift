@@ -1,7 +1,9 @@
 import SwiftUI
 
 /// The rest counting down above the tab bar: the time, its buttons, and the one optional question
-/// about the set just logged. Tapping the chosen answer again takes it back.
+/// about the set just logged. Tapping the chosen answer again takes it back. Once the rest runs
+/// out it turns yellow and counts up how long it ran over, until the next set is logged or Done
+/// is tapped (`LiftPlan.restOver`).
 struct RestStrip: View {
     struct Question {
         let number: Int
@@ -10,6 +12,8 @@ struct RestStrip: View {
     }
 
     let left: TimeInterval
+    /// Seconds past the rest's end, once it has run out.
+    let over: TimeInterval?
     let length: Int
     let question: Question?
     let move: (TimeInterval) -> Void
@@ -17,27 +21,52 @@ struct RestStrip: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            HStack(spacing: 8) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("Rest").font(.caption).foregroundStyle(Theme.text2)
-                    Text(LiftText.rest(Int(left.rounded(.up)))).font(Theme.number(24, weight: .bold))
-                }
-                .accessibilityElement(children: .combine)
-                Spacer(minLength: 8)
-                BarButton(title: "−15 s") { move(-LiftPlan.restStep) }
-                    .accessibilityLabel("Rest 15 seconds less")
-                BarButton(title: "+15 s") { move(LiftPlan.restStep) }
-                    .accessibilityLabel("Rest 15 seconds more")
-                BarButton(title: "Skip") { skip() }
-                    .accessibilityLabel("Skip the rest")
+            if let over {
+                overTime(over)
+            } else {
+                countdown
             }
-            ProgressView(value: length > 0 ? min(1, left / Double(length)) : 0)
-                .tint(Theme.accent)
+            ProgressView(value: over != nil ? 1 : length > 0 ? min(1, left / Double(length)) : 0)
+                .tint(over == nil ? Theme.accent : Theme.yellow)
                 .accessibilityHidden(true)
             if let question { ask(question) }
         }
         .padding(12)
         .background(PanelSurface())
+    }
+
+    private var countdown: some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Rest").font(.caption).foregroundStyle(Theme.text2)
+                Text(LiftText.rest(Int(left.rounded(.up)))).font(Theme.number(24, weight: .bold))
+            }
+            .accessibilityElement(children: .combine)
+            Spacer(minLength: 8)
+            BarButton(title: "−15 s") { move(-LiftPlan.restStep) }
+                .accessibilityLabel("Rest 15 seconds less")
+            BarButton(title: "+15 s") { move(LiftPlan.restStep) }
+                .accessibilityLabel("Rest 15 seconds more")
+            BarButton(title: "Skip") { skip() }
+                .accessibilityLabel("Skip the rest")
+        }
+    }
+
+    /// "Rest over by +0:25", with the planned rest under it.
+    private func overTime(_ over: TimeInterval) -> some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Rest over by").font(.caption).foregroundStyle(Theme.yellow)
+                Text(LiftText.over(Int(over))).font(Theme.number(24, weight: .bold)).foregroundStyle(Theme.yellow)
+                Text("Rest was \(LiftText.rest(length)) · ends when you log the next set")
+                    .font(.caption).foregroundStyle(Theme.text2).lineLimit(2)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Rest over by \(LiftText.spoken(Int(over))); rest was \(LiftText.spoken(length))")
+            Spacer(minLength: 8)
+            BarButton(title: "Done") { skip() }
+                .accessibilityLabel("End the rest")
+        }
     }
 
     private func ask(_ question: Question) -> some View {
