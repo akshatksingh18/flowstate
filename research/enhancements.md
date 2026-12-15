@@ -12,11 +12,8 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 | # | Item | Why | Effort | Needs |
 |---|---|---|---|---|
 | 15 | iOS 27: Apple's RMSSD and zones | may replace our own beat-to-beat work | S–M | iOS 27, real nights |
-| 17 | Rest past its end | how long you really rested | S | Now, mockup |
-| 18 | Merge exercises | two names for one lift share a history | M | Now, mockup |
-| 19 | Exercise library | every exercise's progress, not only the top five | M | Now, mockup |
 
-Recommended next: 17–19, mocked up in `mockups/lift-library.html` (the merge model code is built and tested; the screens wait for picks); 15 once iOS 27 nights exist. A built idea leaves this file:
+Recommended next: 15 once iOS 27 nights exist. A built idea leaves this file:
 [features.md](../features.md) says what the app does and [scores.md](../scores.md) holds the evidence.
 
 ## Open ideas
@@ -30,16 +27,6 @@ HealthKit read was found for it or for hypertension notifications; total protein
 ([Morton 2018](https://pubmed.ncbi.nlm.nih.gov/28698222/)) is already the cut check's.
 
 ## Now: no Watch needed
-
-**From [Call It Training](https://callittraining.app)** (web app, read Dec 2026 on an empty account,
-so its logger and progress pages were not seen):
-- **17. Rest past its end:** its rest keeps running after the target, as "2:40 / 2:00", with a
-  count-up option that changes colour at the target. Ours alerts at zero and the strip goes away
-  (`LiftSessionActions.signalRestEnd`); the strip would keep counting until the next set or Skip.
-- **18. Merge exercises:** an exercise's page has "Merge into…". Ours compares only within one name,
-  load type and setup, so "DB lateral raise" and "Lateral raise" stay apart for good.
-- **19. Exercise library:** every exercise by muscle, with search, a progress page each, and edit or
-  delete. Ours shows history from a set's ••• and the strength line for the five most done only.
 
 **Also checked, lower:** Visual Intelligence pointing at a food to
 find it in My foods ([Apple](https://developer.apple.com/documentation/appintents/visual-intelligence)),
@@ -125,7 +112,7 @@ Sensitive Notifications or Journaling Suggestions.
 | [Hevy](https://apps.apple.com/app/id1458862350) | $23.99/yr | supersets, drop sets, Live Activity |
 | [MacroFactor](https://macrofactor.com/) | not checked | label scan, Live Activity |
 | [WHOOP](https://www.whoop.com/us/en/thelocker/2026-whats-new/) | not checked | text journal, per-exercise volume, Healthspan |
-| [Call It Training](https://callittraining.app) | free | items 17–19, starter splits (built), program share codes |
+| [Call It Training](https://callittraining.app) | free | rest past its end, merge, exercise library and starter splits (all built), program share codes |
 
 Items 12 and 16 match what these apps charge for.
 

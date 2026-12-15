@@ -283,6 +283,11 @@ final class ScreenData {
         write("Saving \(split.name.isEmpty ? "the workout" : split.name)") { try LiftLog(context: $0).save(split) }
     }
 
+    /// Merges every session and split entry of `source` into `target` (`LiftLog.merge`).
+    func mergeExercise(_ source: LiftMerge.Identity, into target: LiftMerge.Identity) -> Bool {
+        write("Merging \(source.name)") { try LiftLog(context: $0).merge(source, into: target) }
+    }
+
     /// Adds a starter's workouts after the split's, and with `liftDays` sets the week plan's lift days.
     func addStarter(_ starter: StarterSplit, unit: LoadUnit, liftDays: [Int]?) -> Bool {
         guard write("Adding \(starter.name)", { try LiftLog(context: $0).addStarter(starter, unit: unit) }) else { return false }

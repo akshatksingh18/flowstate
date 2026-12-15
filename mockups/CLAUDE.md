@@ -3,7 +3,7 @@
 Full pages with synthetic data and switchable options, shown to Akshat before each UI build; the
 picked option is what was built ([features.md](../features.md)). Open each file in a browser.
 
-**Status:** Reference — every option below is decided except `lift-library.html`; D8 stays open in
+**Status:** Reference — every option below is decided; D8 stays open in
 [research/enhancements.md](../research/enhancements.md).
 
 ## Files
@@ -19,7 +19,7 @@ picked option is what was built ([features.md](../features.md)). Open each file 
   Trends, tags against the next day; 1A, 2A, 3A), `whats-new.html` (B), `round-h.html` (mindful
   minutes, water; 1B, 2A), `rhythm.html` (heart alerts on Recovery; A).
 - `lift-library.html` — rest past its end, merge exercises, exercise library and starter splits;
-  4A (starter splits that also set lift days) was built; 1–3 await picks.
+  1A, 2A, 3A and 4A were built (features.md).
 
 ## Working agreement
 

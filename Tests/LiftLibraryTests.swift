@@ -137,6 +137,85 @@ final class LiftLibraryTests: XCTestCase {
         XCTAssertEqual(LiftMerge.note(source: "Seat 4", target: "Seat 5"), "Seat 5\n\nSeat 4")
     }
 
+    // MARK: Exercise library
+
+    private func session(_ exercises: [LiftExercise], daysAgo: Int, active: Bool = false) -> LiftWorkout {
+        let date = start.addingTimeInterval(-Double(daysAgo) * 86_400)
+        return LiftWorkout(startedAt: date, endedAt: active ? nil : date.addingTimeInterval(3_600), exercises: exercises)
+    }
+
+    private func lifted(_ name: String, _ sets: [(Double, Int)], unit: LoadUnit = .lb, warmUp: Bool = false) -> LiftExercise {
+        LiftExercise(name: name, loadMode: .stack, unit: unit,
+                     sets: sets.map { LiftSet(reps: $0.1, load: $0.0, completedAt: start, warmUp: warmUp) })
+    }
+
+    func testLibraryListsEachSetupOnceByMuscleMostDoneFirst() {
+        let finished = [
+            session([lifted("Incline press machine", [(70, 10)]), lifted("Lat pulldown", [(100, 10)])], daysAgo: 7),
+            session([lifted("Lat pulldown", [(110, 9)]), lifted("Cable fly", [(25, 15)])], daysAgo: 3),
+            session([lifted("lat pulldown ", [(120, 8)]), lifted("Lat pulldown", [(50, 10)], unit: .kg)], daysAgo: 1),
+            session([lifted("Leg press", [(200, 12)], warmUp: true)], daysAgo: 1),
+        ]
+        let running = session([lifted("Pec deck", [(50, 12)])], daysAgo: 0, active: true)
+        let library = LiftLibrary(finished: finished + [running], splits: [])
+
+        XCTAssertEqual(library.groups.map(\.muscle), [.chest, .back])
+        XCTAssertEqual(library.groups[0].entries.map(\.exercise.name), ["Cable fly", "Incline press machine"])
+        let back = library.groups[1].entries
+        XCTAssertEqual(back.map(\.exercise.unit), [.lb, .kg])
+        XCTAssertEqual(back[0].sessions.count, 3)
+        XCTAssertEqual(back[0].exercise.name, "lat pulldown ", "the newest instance names it")
+        XCTAssertEqual(back[0].heaviest?.set.load, 120)
+        XCTAssertEqual(back[0].mostReps?.set.reps, 10)
+        XCTAssertEqual(library.entry(back[0].id), back[0])
+        XCTAssertEqual(LiftLibrary.Entry.id(lifted("LAT PULLDOWN", [])), back[0].id)
+
+        XCTAssertEqual(library.filtered("FLY").flatMap(\.entries).map(\.exercise.name), ["Cable fly"])
+        XCTAssertEqual(library.filtered("  ").count, 2)
+        XCTAssertTrue(library.filtered("squat").isEmpty)
+    }
+
+    func testMergeTargetsAreLoggedTheSameWay() {
+        let finished = [session([lifted("Lat pull down", [(100, 10)]), lifted("Lat pulldown", [(110, 9)]),
+                                 lifted("Seated row", [(90, 10)]), lifted("Lat pulldown", [(50, 10)], unit: .kg),
+                                 LiftExercise(name: "Dumbbell row", loadMode: .perHand, sets: [LiftSet(reps: 10, load: 40, completedAt: start)])],
+                                daysAgo: 1)]
+        let library = LiftLibrary(finished: finished, splits: [])
+        let typo = library.entries.first { $0.exercise.name == "Lat pull down" }
+        XCTAssertEqual(typo.map { library.mergeTargets(for: $0).map(\.exercise.name) }, ["Lat pulldown", "Seated row"])
+    }
+
+    func testLibraryTrendWords() {
+        let up = LiftProgress.Trend.up(change: 6.2, byEstimate: true, sessions: 6, from: start, to: start)
+        XCTAssertEqual(LiftText.trendShort(up), "+6%")
+        XCTAssertEqual(LiftText.trendLine(up), "Up 6% over the last 6 sessions.")
+        let down = LiftProgress.Trend.down(change: 2, byEstimate: false, sessions: 3, from: start, to: start)
+        XCTAssertEqual(LiftText.trendShort(down), "−2 reps")
+        XCTAssertEqual(LiftText.trendLine(down), "Down 2 reps at the same load over the last 3 sessions.")
+        XCTAssertEqual(LiftText.trendShort(.tooFew), "new")
+        XCTAssertNil(LiftText.trendShort(.incomparable))
+        XCTAssertNil(LiftText.trendLine(.tooFew))
+    }
+
+    @MainActor
+    func testMergingFromTheScreenMovesTheSessions() throws {
+        let container = try Persistence.makeContainer(inMemory: true)
+        let data = ScreenData(container: container, storeError: nil)
+        let log = container.mainContext
+        for name in ["Lat pull down", "Lat pulldown"] {
+            var workout = try LiftLog(context: log).start(at: start)
+            let id = try workout.addExercise(name, loadMode: .stack)
+            try workout.addSet(to: id, reps: 10, load: 100, at: start)
+            try LiftLog(context: log).finish(workout, at: start.addingTimeInterval(1_800))
+        }
+        XCTAssertEqual(LiftLibrary(finished: data.lifts().finished, splits: []).entries.count, 2)
+        XCTAssertTrue(data.mergeExercise(typo, into: pulldown))
+        let entries = LiftLibrary(finished: data.lifts().finished, splits: []).entries
+        XCTAssertEqual(entries.map(\.exercise.name), ["Lat pulldown"])
+        XCTAssertEqual(entries.first?.sessions.count, 2)
+        XCTAssertFalse(data.mergeExercise(pulldown, into: pulldown))
+    }
+
     @MainActor
     func testLogMergeJoinsHistoryAndNotes() throws {
         let container = try Persistence.makeContainer(inMemory: true)

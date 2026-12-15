@@ -198,8 +198,9 @@ struct LiftSessionView: View {
             if restEndDate != nil {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     let left = LiftPlan.restLeft(endsAt: restEndDate, now: context.date)
-                    if left > 0 {
-                        RestStrip(left: left, length: restLength, question: question, move: moveRest, skip: endRest)
+                    let over = left > 0 ? nil : LiftPlan.restOver(endsAt: restEndDate, now: context.date)
+                    if left > 0 || over != nil {
+                        RestStrip(left: left, over: over, length: restLength, question: question, move: moveRest, skip: endRest)
                     }
                 }
             }

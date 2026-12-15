@@ -21,7 +21,8 @@ the scores in [scores.md](scores.md).
 - **Rest:** a bottom strip counts down the exercise's rest after each set (unset: 1:30 for only biceps,
   triceps, shoulders, calves or abs, as past 90 s adds no growth
   ([2024](https://doi.org/10.3389/fspor.2024.1429789)); else 2:30), with −15 s,
-  +15 s and Skip; an alert marks its end. It asks how many more reps the set had in it (0 to 4+),
+  +15 s and Skip; an alert marks its end. Past its end the strip turns yellow and counts up ("Rest
+  over by +0:25", for up to 15 minutes) until the next set or Done. It asks how many more reps the set had in it (0 to 4+),
   optional: 1–3 left does about as well as failure
   ([2026](https://doi.org/10.3390/muscles5030061), [2024](https://doi.org/10.1007/s40279-024-02069-2)).
 - **Sets left:** one button logs the planned sets left at the shown load and reps, for sets done as
@@ -54,6 +55,12 @@ the scores in [scores.md](scores.md).
   the last 8, from 2). A main muscle counts one, a helper half, the best-fitting count in 67 studies
   ([2025](https://doi.org/10.1007/s40279-025-02344-w)); no target is set. The muscles are guessed from
   the name, changed where the exercise is edited, and hold for every past session.
+- **Exercises:** Train → Exercises lists every exercise logged, once per name, load type, unit and
+  setup, grouped by its first main muscle, with search, its sessions and the change in estimated max
+  over the last 6. Its page charts the estimated max or the best set per session, with the heaviest
+  set, the most reps, its note and every session. Its menu's Merge into… lists only exercises logged
+  the same way and unit, asks first, and renames every session and split entry (notes joined); it
+  can't be undone. A Strength row opens its page.
 - **Strength:** the line through each session's best estimate (Epley, sets of 10 reps or fewer:
   [2023](https://doi.org/10.1007/s40279-023-01937-7)) over 8 weeks, from 4 sessions over 3 weeks, the
   five most done. A 1-rep max shows only where the whole load is known. Under 2% is no clear change, as

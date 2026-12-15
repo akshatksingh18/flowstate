@@ -6,6 +6,9 @@ enum LiftRoute: Hashable {
     case workout(UUID)
     case exercise(split: UUID, exercise: UUID)
     case starter(String)
+    case library
+    /// An exercise of the library, by `LiftLibrary.Entry.id`.
+    case libraryExercise(String)
 }
 
 /// Train's Lifts page: the next workout of the split (or a short version of it), a treadmill session,
@@ -86,6 +89,8 @@ struct LiftsView: View {
             case .workout(let id): SplitWorkoutView(data: data, splitID: id)
             case .exercise(let split, let exercise): SplitExerciseView(data: data, splitID: split, exerciseID: exercise)
             case .starter(let id): StarterSplitView(data: data, starterID: id)
+            case .library: ExerciseLibraryView(data: data)
+            case .libraryExercise(let id): ExercisePageView(data: data, entryID: id)
             }
         }
     }
@@ -171,6 +176,7 @@ struct LiftsView: View {
                 }
                 treadmillButton
                 NavigationLink(value: LiftRoute.split) { Label("Edit split", systemImage: "list.bullet") }
+                NavigationLink(value: LiftRoute.library) { Label("Exercises", systemImage: "books.vertical") }
             }
             .listRowBackground(Theme.surface)
         } else {
@@ -181,6 +187,9 @@ struct LiftsView: View {
                 Button { start(nil) } label: { Label("Start an empty session", systemImage: "play") }
                 treadmillButton
                 NavigationLink(value: LiftRoute.split) { Label("Make a split", systemImage: "list.bullet") }
+                if !lifts.finished.isEmpty {
+                    NavigationLink(value: LiftRoute.library) { Label("Exercises", systemImage: "books.vertical") }
+                }
             } header: {
                 Text("Lifts")
             }

@@ -73,6 +73,20 @@ enum LiftText {
         return String(format: "%d:%02d", total / 60, total % 60)
     }
 
+    /// "+0:25", rest run over.
+    static func over(_ seconds: Int) -> String {
+        "+" + rest(seconds)
+    }
+
+    /// "2 minutes 30 seconds", for VoiceOver.
+    static func spoken(_ seconds: Int) -> String {
+        let total = max(0, seconds), wholeMinutes = total / 60, leftOver = total % 60
+        var parts: [String] = []
+        if wholeMinutes > 0 { parts.append(count(wholeMinutes, "minute", "minutes")) }
+        if leftOver > 0 || wholeMinutes == 0 { parts.append(count(leftOver, "second", "seconds")) }
+        return parts.joined(separator: " ")
+    }
+
     /// "today", "yesterday", the weekday within the last week, else the date.
     static func when(_ date: Date, now: Date, calendar: Calendar = .current, locale: Locale = .current) -> String {
         let day = Day(date, calendar: calendar)
@@ -120,6 +134,49 @@ enum LiftText {
 
     /// The footer while warming up with no warm-ups of last time to repeat.
     static let warmUpRamp = "Warm-ups: 6 reps at 40%, then at 80% of today's load."
+
+    /// "Stack · lb · 14 sessions · last today", under an exercise of the library.
+    static func libraryLine(_ entry: LiftLibrary.Entry, now: Date) -> String {
+        var parts = [mode(entry.exercise.loadMode)]
+        if !entry.exercise.equipmentNote.isEmpty { parts.append(entry.exercise.equipmentNote) }
+        parts.append(entry.exercise.unit.rawValue)
+        parts.append(count(entry.sessions.count, "session", "sessions"))
+        if let last = entry.lastDone { parts.append("last \(when(last, now: now))") }
+        return parts.joined(separator: " · ")
+    }
+
+    /// "+6%", "−2%", "+2 reps", "level", "stalled" or "new", beside an exercise of the library;
+    /// nil when its sessions can't be compared.
+    static func trendShort(_ trend: LiftProgress.Trend) -> String? {
+        switch trend {
+        case .tooFew: "new"
+        case .incomparable: nil
+        case .stalled: "stalled"
+        case .level: "level"
+        case .up(let change, let byEstimate, _, _, _): "+" + amount(change, byEstimate)
+        case .down(let change, let byEstimate, _, _, _): "−" + amount(change, byEstimate)
+        }
+    }
+
+    /// "Up 4% over the last 6 sessions", under an exercise's chart; nil with one session.
+    static func trendLine(_ trend: LiftProgress.Trend) -> String? {
+        switch trend {
+        case .tooFew: nil
+        case .incomparable: "Earlier best sets were at other loads, so their reps can't be compared."
+        case .stalled: stall(trend)
+        case .level(let sessions, _, _): "Level over the last \(sessions) sessions."
+        case .up(let change, let byEstimate, let sessions, _, _):
+            "Up \(amount(change, byEstimate))\(byEstimate ? "" : " at the same load") over the last \(sessions) sessions."
+        case .down(let change, let byEstimate, let sessions, _, _):
+            "Down \(amount(change, byEstimate))\(byEstimate ? "" : " at the same load") over the last \(sessions) sessions."
+        }
+    }
+
+    /// "6%" with the estimate, "2 reps" without.
+    private static func amount(_ change: Double, _ byEstimate: Bool) -> String {
+        let whole = Int(abs(change).rounded())
+        return byEstimate ? "\(whole)%" : count(whole, "rep", "reps")
+    }
 
     /// "No new best in your last 3 sessions." when the trend has stalled; nil otherwise.
     static func stall(_ trend: LiftProgress.Trend) -> String? {
