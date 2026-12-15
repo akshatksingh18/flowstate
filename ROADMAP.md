@@ -72,6 +72,15 @@ results are checked on the phone (todo.md).
 - [x] **Docs consolidation:** the code map in code-map.md (folder by folder, every file), the lift
   and Body rules in lifts-and-body.md, the mockup index in mockups/CLAUDE.md.
 
+## Iteration 24: from Call It Training (build 77)
+
+The lift-log ideas from Call It Training (research/enhancements.md, now built) and ready-made splits
+that need no import; options 1A–4A of mockups/lift-library.html.
+
+- [x] **Starter splits** (4A): four templates on the Split page, one the 5-day Upper/Lower on
+  machines and cables; adding one can set the week plan's lift days.
+- [x] **Rest past its end** (1A), **exercise library** (3A) and **merge exercises** (2A).
+
 ## Next iterations
 
 Before a change alters a rule, search the tests for the old behaviour: build 70 first failed on a
