@@ -12,8 +12,12 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 | # | Item | Why | Effort | Needs |
 |---|---|---|---|---|
 | 15 | iOS 27: Apple's RMSSD and zones | may replace our own beat-to-beat work | S–M | iOS 27, real nights |
+| 17 | Rest past its end | how long you really rested | S | Now, mockup |
+| 18 | Merge exercises | two names for one lift share a history | M | Now, mockup |
+| 19 | Exercise library | every exercise's progress, not only the top five | M | Now, mockup |
+| 20 | Starter splits | a fresh install starts with a split | S–M | Now, mockup |
 
-Recommended next: 15 once iOS 27 nights exist. A built idea leaves this file:
+Recommended next: 17–20, mocked up in `mockups/lift-library.html` (the starter and merge model code is built and tested; the screens wait for picks); 15 once iOS 27 nights exist. A built idea leaves this file:
 [features.md](../features.md) says what the app does and [scores.md](../scores.md) holds the evidence.
 
 ## Open ideas
@@ -27,6 +31,18 @@ HealthKit read was found for it or for hypertension notifications; total protein
 ([Morton 2018](https://pubmed.ncbi.nlm.nih.gov/28698222/)) is already the cut check's.
 
 ## Now: no Watch needed
+
+**From [Call It Training](https://callittraining.app)** (web app, read Dec 2026 on an empty account,
+so its logger and progress pages were not seen):
+- **17. Rest past its end:** its rest keeps running after the target, as "2:40 / 2:00", with a
+  count-up option that changes colour at the target. Ours alerts at zero and the strip goes away
+  (`LiftSessionActions.signalRestEnd`); the strip would keep counting until the next set or Skip.
+- **18. Merge exercises:** an exercise's page has "Merge into…". Ours compares only within one name,
+  load type and setup, so "DB lateral raise" and "Lateral raise" stay apart for good.
+- **19. Exercise library:** every exercise by muscle, with search, a progress page each, and edit or
+  delete. Ours shows history from a set's ••• and the strength line for the five most done only.
+- **20. Starter splits:** seven splits with exercises filled in (PPL, Upper/Lower, Anterior/Posterior,
+  Torso/Limbs and others), each made the person's own to edit. Ours starts empty or from scratch.
 
 **Also checked, lower:** Visual Intelligence pointing at a food to
 find it in My foods ([Apple](https://developer.apple.com/documentation/appintents/visual-intelligence)),
@@ -112,6 +128,7 @@ Sensitive Notifications or Journaling Suggestions.
 | [Hevy](https://apps.apple.com/app/id1458862350) | $23.99/yr | supersets, drop sets, Live Activity |
 | [MacroFactor](https://macrofactor.com/) | not checked | label scan, Live Activity |
 | [WHOOP](https://www.whoop.com/us/en/thelocker/2026-whats-new/) | not checked | text journal, per-exercise volume, Healthspan |
+| [Call It Training](https://callittraining.app) | free | items 17–20, program share codes |
 
 Items 12 and 16 match what these apps charge for.
 
@@ -137,6 +154,8 @@ vitals.
   they break Honest numbers.
 - **Acute:chronic workload ratio:** no supporting evidence
   ([10.1123/ijspp.2019-0864](https://doi.org/10.1123/ijspp.2019-0864)).
+- **Program share codes, default RIR on every set** (Call It Training's): codes need a server, against
+  the network rule; asking for reps left after a set records what happened instead of an assumed value.
 - **Automatic deloads:** a full week off gave no growth gain and less strength
   ([10.7717/peerj.16777](https://doi.org/10.7717/peerj.16777)).
 - **Scheduling training by HRV:** small and not significant for VO2max (0.20)

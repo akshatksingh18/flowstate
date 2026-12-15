@@ -91,6 +91,30 @@ struct LiftLog {
         try splitsStore.delete(id)
     }
 
+    /// Saves a starter's workouts after the existing ones in the rotation; returns them.
+    @discardableResult
+    func addStarter(_ starter: StarterSplit, unit: LoadUnit, now: Date = .now) throws -> [LiftSplit] {
+        let added = starter.splits(after: try splits(), unit: unit, now: now)
+        for split in added { try save(split) }
+        return added
+    }
+
+    /// Merges every instance of `source` into `target` across sessions and splits, and joins
+    /// their notes. Returns what changed.
+    @discardableResult
+    func merge(_ source: LiftMerge.Identity, into target: LiftMerge.Identity) throws -> LiftMerge.Changes {
+        let changes = try LiftMerge.merge(source, into: target, workouts: try workouts.all(), splits: try splits())
+        for workout in changes.workouts { try workouts.save(workout) }
+        for split in changes.splits { try splitsStore.save(split) }
+        let notes = try notes()
+        let sourceKey = LiftName.key(source.name), targetKey = LiftName.key(target.name)
+        if sourceKey != targetKey, let sourceNote = notes[sourceKey] {
+            try setNote(LiftMerge.note(source: sourceNote, target: notes[targetKey]), for: target.name)
+            try setNote("", for: source.name)
+        }
+        return changes
+    }
+
     // MARK: Notes
 
     /// Each exercise's note, by `LiftName.key` of its name.
