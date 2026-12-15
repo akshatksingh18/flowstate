@@ -164,7 +164,7 @@ final class LiftLibraryTests: XCTestCase {
         let back = library.groups[1].entries
         XCTAssertEqual(back.map(\.exercise.unit), [.lb, .kg])
         XCTAssertEqual(back[0].sessions.count, 3)
-        XCTAssertEqual(back[0].exercise.name, "lat pulldown ", "the newest instance names it")
+        XCTAssertEqual(back[0].exercise.name, "lat pulldown", "the newest instance names it")
         XCTAssertEqual(back[0].heaviest?.set.load, 120)
         XCTAssertEqual(back[0].mostReps?.set.reps, 10)
         XCTAssertEqual(library.entry(back[0].id), back[0])
