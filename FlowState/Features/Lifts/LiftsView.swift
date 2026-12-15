@@ -5,6 +5,7 @@ enum LiftRoute: Hashable {
     case split
     case workout(UUID)
     case exercise(split: UUID, exercise: UUID)
+    case starter(String)
 }
 
 /// Train's Lifts page: the next workout of the split (or a short version of it), a treadmill session,
@@ -84,6 +85,7 @@ struct LiftsView: View {
             case .split: SplitEditorView(data: data)
             case .workout(let id): SplitWorkoutView(data: data, splitID: id)
             case .exercise(let split, let exercise): SplitExerciseView(data: data, splitID: split, exerciseID: exercise)
+            case .starter(let id): StarterSplitView(data: data, starterID: id)
             }
         }
     }

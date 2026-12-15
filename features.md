@@ -16,7 +16,7 @@ Accepted scope for the first daily-use build. All of it is built; its phone and 
 - **Food diary:** meals, My foods, saved meals, macros and goals, barcode lookup, and a
   calories-burned/budget view. Logged food is written to Apple Health.
 - **Lift log:** sets, reps and load against last time, a rest timer with an alert, the split's
-  rotation and editor, records, and an optional strength workout in Apple Health
+  rotation and editor, four starter splits to add from the Split page, records, and an optional strength workout in Apple Health
   ([Lifts](lifts-and-body.md#lifts)).
 - **Body and Progress:** weight (written to Apple Health; a smart scale's weights read from it), measurements, progress photos from
   FlowState's own camera, a body goal with a goal weight, rate and end date, and the Body page

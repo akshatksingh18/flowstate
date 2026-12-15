@@ -27,8 +27,10 @@ struct StarterSplit: Identifiable, Equatable {
     let name: String
     /// One line on who it suits and how often it runs.
     let summary: String
-    /// Sessions a week it is written for; the week plan in Settings sets the days.
+    /// Sessions a week it is written for.
     let sessionsPerWeek: Int
+    /// The weekdays it suggests lifting on (1 Sunday ... 7 Saturday), one per session.
+    let liftDays: [Int]
     let workouts: [Workout]
 
     /// The workouts as split workouts, placed after `existing` in the rotation. A name already
@@ -88,7 +90,7 @@ extension StarterSplit {
 
     static let fullBody = StarterSplit(
         id: "full-body", name: "Full body", summary: "Two full-body workouts, alternated 3 days a week. A simple start.",
-        sessionsPerWeek: 3, workouts: [
+        sessionsPerWeek: 3, liftDays: [2, 4, 6], workouts: [
             Workout(name: "Full body A", exercises: [
                 ex("Squat", .platesPerSide, 3, 6, 10), ex("Bench press", .platesPerSide, 3, 6, 10),
                 ex("Seated cable row", .stack, 3, 8, 12), ex("Romanian deadlift", .platesPerSide, 2, 8, 10),
@@ -103,7 +105,7 @@ extension StarterSplit {
 
     static let upperLower = StarterSplit(
         id: "upper-lower", name: "Upper/Lower", summary: "Two upper and two lower workouts, 4 days a week.",
-        sessionsPerWeek: 4, workouts: [
+        sessionsPerWeek: 4, liftDays: [2, 3, 5, 6], workouts: [
             Workout(name: "Upper A", exercises: [
                 ex("Bench press", .platesPerSide, 3, 6, 10), ex("Seated cable row", .stack, 3, 8, 12),
                 ex("Shoulder press", .perHand, 2, 8, 12), ex("Lat pulldown", .stack, 3, 8, 12),
@@ -133,7 +135,7 @@ extension StarterSplit {
     static let upperLowerFive = StarterSplit(
         id: "upper-lower-5", name: "Upper/Lower, 5 days",
         summary: "Upper/Lower plus a third upper workout for chest and shoulders, 5 days a week.",
-        sessionsPerWeek: 5, workouts: [
+        sessionsPerWeek: 5, liftDays: [1, 2, 4, 5, 6], workouts: [
             Workout(name: "Upper 1", exercises: [
                 ex("Incline press machine", .stack, 3, 6, 10), ex("Lat pulldown", .stack, 3, 8, 10),
                 ex("Chest press machine", .stack, 3, 8, 10), ex("Seated row machine", .stack, 3, 8, 10),
@@ -164,7 +166,7 @@ extension StarterSplit {
 
     static let pushPullLegs = StarterSplit(
         id: "push-pull-legs", name: "Push/Pull/Legs", summary: "Push, Pull and Legs, twice through for 6 days a week.",
-        sessionsPerWeek: 6, workouts: [
+        sessionsPerWeek: 6, liftDays: [2, 3, 4, 5, 6, 7], workouts: [
             Workout(name: "Push", exercises: [
                 ex("Bench press", .platesPerSide, 3, 6, 10), ex("Incline dumbbell press", .perHand, 3, 8, 12),
                 ex("Shoulder press", .perHand, 2, 8, 12), ex("Lateral raise", .perHand, 3, 12, 15),

@@ -23,7 +23,28 @@ final class LiftLibraryTests: XCTestCase {
                 }
                 XCTAssertFalse(workout.exercises.last?.pairWithNext ?? false, "\(workout.name) pairs past its end")
             }
+            XCTAssertEqual(Set(starter.liftDays).count, starter.sessionsPerWeek, starter.id)
+            XCTAssertTrue(starter.liftDays.allSatisfy { (1...7).contains($0) }, starter.id)
         }
+    }
+
+    @MainActor
+    func testFiveDayWeekLiftsSundayMondayWednesdayThursdayFriday() {
+        XCTAssertEqual(StarterSplit.upperLowerFive.liftDays, [1, 2, 4, 5, 6])
+        let lines = StarterSplitView.weekly(.upperLowerFive)
+        XCTAssertEqual(lines.first?.muscle, .chest)
+        XCTAssertFalse(lines.contains { $0.sets == 0 })
+    }
+
+    @MainActor
+    func testAddingAStarterFromTheScreenSetsLiftDays() throws {
+        let data = ScreenData(container: try Persistence.makeContainer(inMemory: true), storeError: nil)
+        XCTAssertTrue(data.addStarter(.upperLowerFive, unit: .kg, liftDays: [6, 1, 2, 4, 5]))
+        XCTAssertEqual(data.preferences.liftDays, [1, 2, 4, 5, 6])
+        XCTAssertEqual(data.lifts().splits.map(\.name), ["Upper 1", "Lower 1", "Upper 2", "Lower 2", "Upper 3"])
+        XCTAssertTrue(data.addStarter(.fullBody, unit: .kg, liftDays: nil))
+        XCTAssertEqual(data.preferences.liftDays, [1, 2, 4, 5, 6])
+        XCTAssertEqual(data.lifts().splits.count, 7)
     }
 
     func testFiveDayUpperLowerUsesCablesForFlyAndPrioritisesChest() throws {

@@ -41,6 +41,35 @@ struct WeekPlanPanel: View {
     }
 
     private func days(_ label: String, _ chosen: Set<Int>, order: [Int], set: @escaping (Set<Int>) -> Void) -> some View {
+        WeekdayPicker(label: label, chosen: chosen, order: order, set: set)
+    }
+
+    private func send(_ plan: WeekPlan) {
+        sending = true
+        Task {
+            let dates = plan.runDates(from: Day(.now), count: WatchRuns.days, limit: 15)
+            result = await WatchRuns.send(dates, minutes: plan.runMinutes, indoor: plan.runIndoor)
+            sending = false
+        }
+    }
+
+    private func remove() {
+        sending = true
+        Task {
+            result = await WatchRuns.clear()
+            sending = false
+        }
+    }
+}
+
+/// A row of weekday buttons, each on or off, in the week's order.
+struct WeekdayPicker: View {
+    let label: String
+    let chosen: Set<Int>
+    let order: [Int]
+    let set: (Set<Int>) -> Void
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(label).font(Theme.font(13, weight: .semibold)).foregroundStyle(Theme.text2)
             HStack(spacing: 6) {
@@ -59,23 +88,6 @@ struct WeekPlanPanel: View {
                     .accessibilityAddTraits(on ? .isSelected : [])
                 }
             }
-        }
-    }
-
-    private func send(_ plan: WeekPlan) {
-        sending = true
-        Task {
-            let dates = plan.runDates(from: Day(.now), count: WatchRuns.days, limit: 15)
-            result = await WatchRuns.send(dates, minutes: plan.runMinutes, indoor: plan.runIndoor)
-            sending = false
-        }
-    }
-
-    private func remove() {
-        sending = true
-        Task {
-            result = await WatchRuns.clear()
-            sending = false
         }
     }
 }

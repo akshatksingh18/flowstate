@@ -283,6 +283,13 @@ final class ScreenData {
         write("Saving \(split.name.isEmpty ? "the workout" : split.name)") { try LiftLog(context: $0).save(split) }
     }
 
+    /// Adds a starter's workouts after the split's, and with `liftDays` sets the week plan's lift days.
+    func addStarter(_ starter: StarterSplit, unit: LoadUnit, liftDays: [Int]?) -> Bool {
+        guard write("Adding \(starter.name)", { try LiftLog(context: $0).addStarter(starter, unit: unit) }) else { return false }
+        guard let liftDays else { return true }
+        return setPreferences { $0.liftDays = liftDays.sorted() }
+    }
+
     func deleteSplit(_ id: UUID) {
         write("Deleting the workout") { try LiftLog(context: $0).deleteSplit(id) }
     }

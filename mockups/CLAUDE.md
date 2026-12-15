@@ -18,8 +18,8 @@ picked option is what was built ([features.md](../features.md)). Open each file 
   `extras.html` (tag companions, problem reports; 4C, 6B), `round-g.html` (eating window, moods on
   Trends, tags against the next day; 1A, 2A, 3A), `whats-new.html` (B), `round-h.html` (mindful
   minutes, water; 1B, 2A), `rhythm.html` (heart alerts on Recovery; A).
-- `lift-library.html` — rest past its end, merge exercises, exercise library and starter splits
-  (enhancements 17–20); awaiting picks.
+- `lift-library.html` — rest past its end, merge exercises, exercise library and starter splits;
+  4A (starter splits that also set lift days) was built; 1–3 await picks.
 
 ## Working agreement
 

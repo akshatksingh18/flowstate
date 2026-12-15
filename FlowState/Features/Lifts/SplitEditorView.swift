@@ -43,6 +43,20 @@ struct SplitEditorView: View {
                     .foregroundStyle(Theme.text2)
             }
             .listRowBackground(Theme.surface)
+            Section {
+                ForEach(StarterSplit.all) { starter in
+                    NavigationLink(value: LiftRoute.starter(starter.id)) {
+                        RowView(item: RowItem(starter.name, sub: starter.summary))
+                    }
+                    .listRowInsets(RowView.listInsets)
+                }
+            } header: {
+                Text("Start from a template")
+            } footer: {
+                Text("Workouts with exercises, sets and rep ranges filled in, added after yours and yours to edit.")
+                    .foregroundStyle(Theme.text2)
+            }
+            .listRowBackground(Theme.surface)
             if let error = data.error {
                 Section { Text(error).font(.caption).foregroundStyle(Theme.red) }.listRowBackground(Color.clear)
             }
