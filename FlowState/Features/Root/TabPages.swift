@@ -59,18 +59,24 @@ private struct OpenLiftsKey: EnvironmentKey {
 }
 
 extension View {
-    /// Tapping the tab whose main page is showing scrolls it to the top.
-    @ViewBuilder
+    /// Tapping the tab whose main page is showing scrolls it to the top; not in a demo scroll, which
+    /// sets the position itself. The check is inside the modifier (DemoPage.swift says why).
     func scrollsToStart() -> some View {
-        if DemoMode.scroll == nil { modifier(StartScroll()) } else { self }
+        modifier(StartScroll(isOn: DemoMode.scroll == nil))
     }
 }
 
 private struct StartScroll: ViewModifier {
+    let isOn: Bool
     @Environment(\.tabStarts) private var starts
     @State private var position = ScrollPosition(edge: .top)
 
+    @ViewBuilder
     func body(content: Content) -> some View {
+        if isOn { scrolling(content) } else { content }
+    }
+
+    private func scrolling(_ content: Content) -> some View {
         content
             .scrollPosition($position)
             .onChange(of: starts) {

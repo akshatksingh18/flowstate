@@ -1,30 +1,38 @@
 import SwiftUI
 
 /// What demo mode's launch arguments do to a page, for CI screenshots. Outside demo mode both
-/// modifiers return the page unchanged.
+/// modifiers leave the page as it is.
+///
+/// The demo check sits inside each modifier, never as `if … { modifier(…) } else { self }` here:
+/// that form holds `Self` twice, so each call doubles the page's type. Today's 13 demo pages made
+/// a type iOS took over 15 seconds to resolve at launch, and it killed the app (build 78).
 extension View {
     /// `-FlowStatePage <name>` pushes `page` a second after this one draws, as a tap would.
-    @ViewBuilder
     func demoPage<Page: View>(_ name: String, @ViewBuilder page: @escaping () -> Page) -> some View {
-        if DemoMode.page == name { modifier(DemoPush(page: page)) } else { self }
+        modifier(DemoPush(name: name, page: page))
     }
 
     /// `-FlowStateScroll end`, or a number of points, scrolls the page; a marker name is left to
     /// the page that has it. A scroll can't pass a page's
     /// true end, so the shot shows whether the end clears the tab bar.
-    @ViewBuilder
     func demoScroll() -> some View {
-        if let target = DemoMode.scroll { modifier(DemoScroll(target: target)) } else { self }
+        modifier(DemoScroll(target: DemoMode.scroll))
     }
 }
 
 private struct DemoPush<Page: View>: ViewModifier {
+    let name: String
     let page: () -> Page
 
     @State private var isPushed = false
     @State private var hasAppeared = false
 
+    @ViewBuilder
     func body(content: Content) -> some View {
+        if DemoMode.page == name { pushing(content) } else { content }
+    }
+
+    private func pushing(_ content: Content) -> some View {
         content
             .navigationDestination(isPresented: $isPushed) { page().onAppear { hasAppeared = true } }
             .task {
@@ -50,11 +58,16 @@ private struct DemoPush<Page: View>: ViewModifier {
 }
 
 private struct DemoScroll: ViewModifier {
-    let target: DemoMode.Scroll
+    let target: DemoMode.Scroll?
 
     @State private var position = ScrollPosition(edge: .top)
 
+    @ViewBuilder
     func body(content: Content) -> some View {
+        if let target { scrolling(content, to: target) } else { content }
+    }
+
+    private func scrolling(_ content: Content, to target: DemoMode.Scroll) -> some View {
         content
             .scrollPosition($position)
             .task {

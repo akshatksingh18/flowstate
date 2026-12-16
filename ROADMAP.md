@@ -85,6 +85,8 @@ that need no import; options 1A–4A of mockups/lift-library.html.
 
 - [x] **Import foods from WHOOP** (mockups/whoop-foods.html 1A, 2A): Settings reads WHOOP's database
   export and adds its saved foods to My foods with the five nutrients; meals and the diary stay out.
+- [x] **Launch fix** (build 79): build 78 showed black and was killed at launch, because 13 demo
+  pages doubled Today's type each; the demo checks now sit inside their modifiers.
 
 ## Next iterations
 
