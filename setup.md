@@ -78,9 +78,9 @@ gets no HealthKit.
   `0a4aa4933bf68facfb32425006befb1e8f6f971146fce4338b52a6154a5b7a82`. Installing the
   same IPA over itself kept the data (Akshat, Nov 30): Impactor v2.7.3 signs as the source ID plus
   the team ID and sends an upgrade. Build 1's First launch did not reach build 16; cause unknown.
-  Next candidate, downloaded Dec 15, 2026, not installed: 0.58.0 build 77 from `f6b36c4` (run
-  `49635979444`), SHA-256 `20e430b56287d27e51030446a8731a41497b47feb8a05675f4f8c9ce696459c6`;
-  its widgets IPA `9b398965ef7abce5627ab2ea14b9d6df787c6b33199cbb65b26b7dfef5a86c70`.
+  Next candidate, downloaded Dec 16, 2026, not installed: 0.59.0 build 78 from `d22415f` (run
+  `49843446481`), SHA-256 `51f3e512af06632edfc759dd363e4433a5d51efa63ed5ee09bc4ab5a8711c5d9`;
+  its widgets IPA `9e0a1108e9cd80a8a81a238e17414e01f2a47848f6914f12ff22821e67bfc562`.
 
 ## Probe test
 
