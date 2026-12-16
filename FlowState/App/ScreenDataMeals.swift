@@ -1,7 +1,24 @@
 import Foundation
 
-/// Meals typed as a sentence, recipes, and the pots they leave.
+/// Meals typed as a sentence, recipes, the pots they leave, and foods brought in from WHOOP.
 extension ScreenData {
+    /// What a WHOOP database export would add to My foods; throws when the file can't be read.
+    func whoopFoodPlan(_ url: URL) throws -> WhoopFoods.Plan {
+        let rows = try WhoopFoodFile.rows(at: url)
+        guard let foods = read("My foods", { try FoodLog(context: $0).foods() }) else {
+            throw WhoopFoodFile.Failure.unreadable("My foods didn't open.")
+        }
+        return WhoopFoods.plan(rows, existing: foods)
+    }
+
+    /// Adds foods to My foods.
+    func addFoods(_ foods: [Food]) -> Bool {
+        write("Adding \(foods.count) foods") { context in
+            let log = FoodLog(context: context)
+            for food in foods { try log.save(food) }
+        }
+    }
+
     func log(_ reading: MealSentence.Reading, slot: MealSlot, on day: Day) -> [FoodEntry]? {
         made("Logging the meal") { try FoodLog(context: $0).log(reading, slot: reading.slot ?? slot, on: day) }
     }

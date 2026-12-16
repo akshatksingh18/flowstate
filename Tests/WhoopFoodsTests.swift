@@ -1,0 +1,121 @@
+import SQLite3
+import XCTest
+@testable import FlowState
+
+final class WhoopFoodsTests: XCTestCase {
+    private let now = TestCalendar.date(2026, 12, 16, 9, 0)
+
+    func testPlanKeepsTheFiveNutrientsAndSkipsWhatIsThere() {
+        let rows = [
+            WhoopFoodFile.Row(key: "a", name: "  Greek  yogurt 0% ", brand: "Fage", category: "Dairy", servingAmount: 170,
+                              servingLabel: "1 pot", energy: 59, protein: 10.3, carbs: 3.6, fat: 0.2, fiber: 0,
+                              createdAt: TestCalendar.date(2026, 3, 1, 8, 0)),
+            WhoopFoodFile.Row(key: "b", name: "Semi-skimmed milk", unit: "ml", energy: 50, protein: 3.6, carbs: 4.8, fat: 1.8),
+            WhoopFoodFile.Row(key: "5000159484695", name: "Oat bar", brand: "Nature Valley", energy: 470, source: "barcode"),
+            WhoopFoodFile.Row(key: "c", name: "oats", brand: "QUAKER", energy: 379),
+            WhoopFoodFile.Row(key: "d", name: "Milk ", unit: "ml", energy: 50),
+            WhoopFoodFile.Row(key: "e", name: "Milk", unit: "ml", energy: 64),
+            WhoopFoodFile.Row(key: "f", name: "", energy: 100),
+            WhoopFoodFile.Row(key: "g", name: "Black coffee", servingAmount: 0, energy: nil, protein: -1),
+        ]
+        let existing = [Food(name: "Oats", brand: "Quaker", nutrientsPerBase: Nutrients(energy: 379))]
+        let plan = WhoopFoods.plan(rows, existing: existing, now: now)
+
+        XCTAssertEqual(plan.add.map(\.name), ["Greek yogurt 0%", "Milk", "Oat bar", "Semi-skimmed milk"], "A–Z, spaces tidied")
+        XCTAssertEqual(plan.alreadyThere, 2, "Oats by name and brand in any case, and the second Milk")
+        XCTAssertEqual(plan.unusable, 2, "no name; no nutrient, a negative one counts as none")
+
+        let yogurt = plan.add[0]
+        XCTAssertEqual(yogurt.brand, "Fage")
+        XCTAssertEqual(yogurt.category, "Dairy")
+        XCTAssertEqual(yogurt.unit, .gram)
+        XCTAssertEqual(yogurt.nutrientsPerBase, Nutrients(energy: 59, protein: 10.3, carbs: 3.6, fat: 0.2, fiber: 0))
+        XCTAssertEqual(yogurt.servingAmount, 170)
+        XCTAssertEqual(yogurt.servingLabel, "1 pot")
+        XCTAssertEqual(yogurt.source, .label)
+        XCTAssertNil(yogurt.barcode)
+        XCTAssertEqual(yogurt.createdAt, TestCalendar.date(2026, 3, 1, 8, 0))
+
+        XCTAssertEqual(plan.add[1].createdAt, now, "no date in the file: added now")
+        XCTAssertEqual(plan.add[3].unit, .milliliter)
+        XCTAssertEqual(plan.add[2].barcode, "5000159484695", "a scanned product keeps its barcode, so a scan finds it")
+        XCTAssertEqual(plan.add[2].source, .barcode)
+        XCTAssertNil(WhoopFoods.food(WhoopFoodFile.Row(key: "x", name: "Water", servingAmount: 0)))
+    }
+
+    func testReadsAnExportOldOrNew() throws {
+        let new = try database("""
+            CREATE TABLE food_def (key TEXT PRIMARY KEY, label TEXT NOT NULL, brand TEXT NOT NULL DEFAULT '',
+              serving_g REAL, serving_label TEXT NOT NULL DEFAULT '', kcal_100 REAL, protein_g_100 REAL,
+              carbs_g_100 REAL, fat_g_100 REAL, fibre_g_100 REAL, sugar_g_100 REAL, sodium_mg_100 REAL,
+              source TEXT NOT NULL DEFAULT 'manual', created_at INTEGER NOT NULL,
+              category TEXT NOT NULL DEFAULT '', unit TEXT NOT NULL DEFAULT 'g');
+            INSERT INTO food_def VALUES ('k1', 'Greek yogurt', 'Fage', 170, '1 pot', 59, 10.3, 3.6, 0.2, NULL, 3.2, 36,
+              'manual', 1772352000000, 'Dairy', 'g');
+            INSERT INTO food_def VALUES ('k2', 'Milk', '', NULL, '', 50, 3.6, 4.8, 1.8, 0, 4.8, 44, 'verified', 1772352000000, '', 'ml');
+            """)
+        let rows = try WhoopFoodFile.rows(at: new).sorted { $0.key < $1.key }
+        XCTAssertEqual(rows, [
+            WhoopFoodFile.Row(key: "k1", name: "Greek yogurt", brand: "Fage", category: "Dairy", unit: "g", servingAmount: 170,
+                              servingLabel: "1 pot", energy: 59, protein: 10.3, carbs: 3.6, fat: 0.2, fiber: nil,
+                              source: "manual", createdAt: Date(timeIntervalSince1970: 1_772_352_000)),
+            WhoopFoodFile.Row(key: "k2", name: "Milk", unit: "ml", energy: 50, protein: 3.6, carbs: 4.8, fat: 1.8, fiber: 0,
+                              source: "verified", createdAt: Date(timeIntervalSince1970: 1_772_352_000)),
+        ])
+
+        let old = try database("""
+            CREATE TABLE food_def (key TEXT PRIMARY KEY, label TEXT NOT NULL, brand TEXT NOT NULL DEFAULT '',
+              serving_g REAL, serving_label TEXT NOT NULL DEFAULT '', kcal_100 REAL, protein_g_100 REAL,
+              carbs_g_100 REAL, fat_g_100 REAL, fibre_g_100 REAL, source TEXT NOT NULL DEFAULT 'manual',
+              created_at INTEGER NOT NULL);
+            INSERT INTO food_def VALUES ('k1', 'Rice', '', NULL, '', 130, 2.7, 28, 0.3, 0.4, 'manual', 1772352000000);
+            """)
+        let oldRows = try WhoopFoodFile.rows(at: old)
+        XCTAssertEqual(oldRows.map(\.name), ["Rice"])
+        XCTAssertEqual(oldRows.first?.unit, "g", "before WHOOP had units, every food was in grams")
+        XCTAssertEqual(oldRows.first?.category, "")
+    }
+
+    func testRefusesAFileThatIsNotAnExport() throws {
+        let other = try database("CREATE TABLE notes (id INTEGER);")
+        XCTAssertThrowsError(try WhoopFoodFile.rows(at: other)) { XCTAssertEqual($0 as? WhoopFoodFile.Failure, .notWhoop) }
+
+        let text = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).db")
+        try Data(String(repeating: "not a database ", count: 100).utf8).write(to: text)
+        defer { try? FileManager.default.removeItem(at: text) }
+        XCTAssertThrowsError(try WhoopFoodFile.rows(at: text)) { XCTAssertEqual($0 as? WhoopFoodFile.Failure, .notWhoop) }
+    }
+
+    @MainActor
+    func testAddingFromTheScreenSkipsFoodsAlreadyThere() throws {
+        let file = try database("""
+            CREATE TABLE food_def (key TEXT PRIMARY KEY, label TEXT NOT NULL, brand TEXT NOT NULL DEFAULT '',
+              serving_g REAL, serving_label TEXT NOT NULL DEFAULT '', kcal_100 REAL, protein_g_100 REAL,
+              carbs_g_100 REAL, fat_g_100 REAL, fibre_g_100 REAL, source TEXT NOT NULL DEFAULT 'manual',
+              created_at INTEGER NOT NULL);
+            INSERT INTO food_def VALUES ('k1', 'Rice', '', NULL, '', 130, 2.7, 28, 0.3, 0.4, 'manual', 1772352000000);
+            INSERT INTO food_def VALUES ('k2', 'Lentils', '', NULL, '', 116, 9, 20, 0.4, 7.9, 'manual', 1772352000000);
+            """)
+        let container = try Persistence.makeContainer(inMemory: true)
+        let data = ScreenData(container: container, storeError: nil)
+        let first = try data.whoopFoodPlan(file)
+        XCTAssertEqual(first.add.map(\.name), ["Lentils", "Rice"])
+        XCTAssertTrue(data.addFoods(first.add))
+
+        let again = try data.whoopFoodPlan(file)
+        XCTAssertEqual(again.add, [])
+        XCTAssertEqual(again.alreadyThere, 2, "importing twice adds nothing")
+        XCTAssertEqual(try FoodLog(context: container.mainContext).foods().map(\.name), ["Lentils", "Rice"])
+    }
+
+    /// A SQLite file made from `sql`, removed after the test.
+    private func database(_ sql: String) throws -> URL {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).db")
+        var db: OpaquePointer?
+        XCTAssertEqual(sqlite3_open(url.path, &db), SQLITE_OK)
+        XCTAssertEqual(sqlite3_exec(db, sql, nil, nil, nil), SQLITE_OK, String(cString: sqlite3_errmsg(db)))
+        sqlite3_close(db)
+        addTeardownBlock { try? FileManager.default.removeItem(at: url) }
+        return url
+    }
+}
