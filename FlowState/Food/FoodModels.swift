@@ -12,6 +12,33 @@ enum FoodUnit: String, Codable, CaseIterable {
     }
 }
 
+/// A unit of a food's own, like a scoop or a link, as an amount of the food's unit: "1 scoop" of
+/// a food in grams is 29. A food has at most two, and can be logged in any of them.
+struct FoodMeasure: Codable, Equatable, Hashable {
+    var name: String
+    var amount: Double
+
+    static let limit = 2
+
+    /// "1 scoop", "1½ scoops", "6 pieces": a count with the name, plural unless it already ends in s.
+    func count(_ value: Double) -> String {
+        let one = value == 1
+        let plural = one || name.lowercased().hasSuffix("s") ? name : name + "s"
+        return "\(Self.number(value)) \(plural)"
+    }
+
+    /// Quarters as fractions (½, ¼, ¾), so a portion reads as it is said.
+    static func number(_ value: Double) -> String {
+        let whole = value.rounded(.down)
+        let quarter = Int(((value - whole) * 4).rounded())
+        if quarter > 0, quarter < 4, abs(value - whole - Double(quarter) / 4) < 0.001 {
+            let fraction = ["", "¼", "½", "¾"][quarter]
+            return whole == 0 ? fraction : "\(Format.number(whole))\(fraction)"
+        }
+        return value.formatted(.number.precision(.fractionLength(0...2)))
+    }
+}
+
 enum FoodSource: String, Codable {
     /// Typed from a pack label or another trusted source.
     case label
@@ -45,12 +72,15 @@ struct Food: StoredValue {
     var createdAt: Date
     /// Starred: pinned at the top of the add sheet. nil is not starred.
     var favorite: Bool?
+    /// The food's own units beside `unit`; nil is none.
+    var measures: [FoodMeasure]?
 
     var date: Date { createdAt }
 
     init(id: UUID = UUID(), name: String, brand: String = "", category: String = "", barcode: String? = nil,
          unit: FoodUnit = .gram, nutrientsPerBase: Nutrients, servingAmount: Double? = nil,
-         servingLabel: String = "", source: FoodSource = .label, createdAt: Date = .now, favorite: Bool? = nil) {
+         servingLabel: String = "", source: FoodSource = .label, createdAt: Date = .now, favorite: Bool? = nil,
+         measures: [FoodMeasure]? = nil) {
         self.id = id
         self.name = name
         self.brand = brand
@@ -63,9 +93,15 @@ struct Food: StoredValue {
         self.source = source
         self.createdAt = createdAt
         self.favorite = favorite
+        self.measures = measures
     }
 
     var isFavorite: Bool { favorite == true }
+
+    /// The units it can be logged in besides its own: valid ones only, at most two.
+    var ownUnits: [FoodMeasure] {
+        Array((measures ?? []).filter { !$0.name.isEmpty && $0.amount.isFinite && $0.amount > 0 }.prefix(FoodMeasure.limit))
+    }
 
     func nutrients(amount: Double) -> Nutrients {
         nutrientsPerBase.scaled(by: amount / unit.baseAmount)
@@ -92,6 +128,8 @@ struct FoodEntry: HealthWritable {
     var loggedAt: Date
     var revision: Int
     var healthRevision: Int?
+    /// The food's own unit it was logged in, shown in the diary; `amount` stays in `unit`.
+    var measure: FoodMeasure? = nil
 
     var date: Date { eatenAt }
 

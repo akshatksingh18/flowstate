@@ -67,11 +67,11 @@ struct WhoopFoodsView: View {
                     .font(Theme.font(15)).foregroundStyle(Theme.text2)
             } else {
                 Panel(plan.add.count > Self.shown ? "First of \(plan.add.count)" : nil,
-                      footer: "Per 100 g, per 100 ml for drinks, or per piece for a food WHOOP counted in links, scoops and the like. Each food can be edited or deleted in My foods afterwards.", flush: true) {
+                      footer: "Per one of the food\u{2019}s own units when WHOOP had one (a link, a scoop), else per 100 g or 100 ml. Those units come along, so a food logs in them or in grams. Each food can be edited or deleted in My foods afterwards.", flush: true) {
                     ForEach(Array(plan.add.prefix(Self.shown).enumerated()), id: \.element.id) { index, food in
                         if index > 0 { rule }
                         RowView(item: RowItem(food.name, sub: WhoopFoods.line(food),
-                                              value: food.nutrientsPerBase.energy.map { Format.number($0) },
+                                              value: WhoopFoods.listed(food).nutrients.energy.map { Format.number($0) },
                                               unit: food.nutrientsPerBase.energy == nil ? nil : "kcal"))
                     }
                 }

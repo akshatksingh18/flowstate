@@ -59,6 +59,7 @@ folder.
 | To change | Go to (`FlowState/`) |
 |---|---|
 | Foods, diary entries, saved meals, goals, nutrient totals | `Food/FoodModels.swift`, `Nutrients.swift`, `FoodLog.swift` |
+| A food's own units (scoop, link) and the amount that uses up the calories left | `Food/OwnUnits.swift`, `Features/Food/FoodAmountView.swift`, `Features/Food/FoodEditorView.swift` |
 | Food form numbers, blank-means-unknown nutrients, the macro check; quick add's; the add-food list | `Food/FoodForm.swift`, `QuickAddForm.swift`, `FoodPicker.swift` |
 | The usual meal; a meal to fill in and its list | `Food/UsualMeal.swift`, `MealFill.swift` |
 | A meal as one sentence: its words and amounts, which foods they mean, your own words for a food | `Food/` (`MealWords`, `MealSentence`; `FoodWord`) |

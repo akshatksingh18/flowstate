@@ -5,10 +5,10 @@ import Foundation
 /// meals, diary and other nutrients stay behind.
 ///
 /// WHOOP stores each nutrient per 100 of the food's unit. That unit is g, ml or a name of its own
-/// ("link", "scoop"), so a sausage at 110 kcal a link is stored as 11,000 per 100 links. A named
-/// unit becomes a piece here, with the nutrients of one and the unit's name as its serving. WHOOP's
-/// measures ("1 scoop = 29 g", "1 link = 71 g") become the serving, so a food pre-fills the amount
-/// it was logged in there.
+/// ("link", "scoop"), so a sausage at 110 kcal a link is stored as 11,000 per 100 links. WHOOP's
+/// measures ("1 link = 71 g", "1 scoop = 29 g") become the food's own units, so it logs in them as
+/// it did there. A food in a named unit with a weight comes across by weight, with the named unit
+/// as its own; without a weight it is a piece with the nutrients of one.
 enum WhoopFoods {
     struct Plan: Equatable {
         /// The foods to add, A–Z.
@@ -42,18 +42,16 @@ enum WhoopFoods {
     /// The food for one row, or nil when it has no name or none of the five nutrients.
     static func food(_ row: WhoopFoodFile.Row, now: Date = .now) -> Food? {
         let name = tidy(row.name)
-        let unit = Self.unit(row.unit)
-        let scale = unit == .piece ? 0.01 : 1
-        func perBase(_ value: Double?) -> Double? { amount(value).map { $0 * scale } }
+        let shape = shape(row)
+        func perBase(_ value: Double?) -> Double? { amount(value).map { $0 * shape.scale } }
         let nutrients = Nutrients(energy: perBase(row.energy), protein: perBase(row.protein), carbs: perBase(row.carbs),
                                   fat: perBase(row.fat), fiber: perBase(row.fiber))
         guard !name.isEmpty, nutrients != .unknown else { return nil }
         let barcode = row.source == "barcode" && isBarcode(row.key) ? row.key : nil
-        let serving = serving(row, unit: unit)
         return Food(name: name, brand: tidy(row.brand), category: tidy(row.category), barcode: barcode,
-                    unit: unit, nutrientsPerBase: nutrients, servingAmount: serving.amount,
-                    servingLabel: serving.label, source: barcode == nil ? .label : .barcode,
-                    createdAt: row.createdAt ?? now)
+                    unit: shape.unit, nutrientsPerBase: nutrients, servingAmount: shape.serving,
+                    servingLabel: shape.label, source: barcode == nil ? .label : .barcode,
+                    createdAt: row.createdAt ?? now, measures: shape.own.isEmpty ? nil : shape.own)
     }
 
     /// One of WHOOP's measures: one `label` is `amount` of the food's unit; `count` is how many the
@@ -77,26 +75,54 @@ enum WhoopFoods {
         return Array(found.prefix(2))
     }
 
-    /// The serving FlowState pre-fills, in the food's unit. A piece is one of WHOOP's own unit, with its
-    /// weight when WHOOP knew it ("1 link (71 g)"). A food by weight takes its first named measure
-    /// ("1 scoop", 29 g), then WHOOP's own serving.
-    static func serving(_ row: WhoopFoodFile.Row, unit: FoodUnit) -> (amount: Double?, label: String) {
-        let label = tidy(row.servingLabel)
-        let measures = measures(row.measures)
-        if unit == .piece {
-            let weight = measures.first { [.gram, .milliliter].contains(Self.unit($0.label)) }
-            let weighs = weight.map { " (\(short(1 / $0.amount)) \(Self.unit($0.label) == .gram ? "g" : "ml"))" } ?? ""
-            return (1, label.isEmpty ? "1 \(tidy(row.unit))\(weighs)" : label)
-        }
-        if let measure = measures.first(where: { Self.unit($0.label) == .piece }) {
-            return (measure.amount * measure.count, label.isEmpty ? portion(measure.count, measure.label) : label)
-        }
-        return (amount(row.servingAmount).flatMap { $0 > 0 ? $0 : nil }, label)
+    /// How a row comes across: its unit, what WHOOP's per-100 values are multiplied by, its own
+    /// units, and the serving the amount screen starts on.
+    struct Shape: Equatable {
+        var unit: FoodUnit
+        var scale: Double
+        var own: [FoodMeasure]
+        var serving: Double?
+        var label: String
     }
 
-    /// "1 scoop", "6 pieces".
-    private static func portion(_ count: Double, _ name: String) -> String {
-        count == 1 || name.hasSuffix("s") ? "\(short(count)) \(name)" : "\(short(count)) \(name)s"
+    static func shape(_ row: WhoopFoodFile.Row) -> Shape {
+        let label = tidy(row.servingLabel)
+        let measures = measures(row.measures)
+        let named = measures.filter { unit($0.label) == .piece }
+        let unit = unit(row.unit)
+        guard unit == .piece else {
+            // By weight or volume: its named measures are its own units; the first is the serving.
+            let own = named.map { FoodMeasure(name: $0.label, amount: $0.amount) }
+            if let first = named.first {
+                return Shape(unit: unit, scale: 1, own: own, serving: first.amount * first.count,
+                             label: label.isEmpty ? FoodMeasure(name: first.label, amount: first.amount).count(first.count) : label)
+            }
+            return Shape(unit: unit, scale: 1, own: own, serving: amount(row.servingAmount).flatMap { $0 > 0 ? $0 : nil }, label: label)
+        }
+        let ownName = tidy(row.unit)
+        if let weight = measures.first(where: { [.gram, .milliliter].contains(Self.unit($0.label)) }) {
+            // "1 link = 71 g": per 100 links becomes per 100 g, and the link one of its own units.
+            let grams = 1 / weight.amount
+            let own = [FoodMeasure(name: ownName, amount: grams)] + named.map { FoodMeasure(name: $0.label, amount: $0.amount * grams) }
+            return Shape(unit: Self.unit(weight.label), scale: 1 / grams, own: own, serving: grams,
+                         label: label.isEmpty ? "1 \(ownName)" : label)
+        }
+        // No weight known: a piece with the nutrients of one.
+        return Shape(unit: .piece, scale: 0.01, own: named.map { FoodMeasure(name: $0.label, amount: $0.amount) }, serving: 1,
+                     label: label.isEmpty ? "1 \(ownName)" : label)
+    }
+
+    /// What the import list shows for a food: its nutrients per its first own unit when it has one,
+    /// else per its base amount, with the words for that ("per link (71 g)", "per 100 g").
+    static func listed(_ food: Food) -> (nutrients: Nutrients, per: String) {
+        let base = switch food.unit {
+        case .gram: "100 g"
+        case .milliliter: "100 ml"
+        case .piece, .portion: food.servingAmount == 1 && food.servingLabel.hasPrefix("1 ") ? String(food.servingLabel.dropFirst(2)) : "piece"
+        }
+        guard let own = food.ownUnits.first else { return (food.nutrientsPerBase, "per \(base)") }
+        let weighs = food.unit == .piece ? "" : " (\(short(own.amount)) \(FoodModel.unitName(food.unit)))"
+        return (food.nutrients(amount: own.amount), "per \(own.name)\(weighs)")
     }
 
     // MARK: Words
@@ -138,18 +164,11 @@ enum WhoopFoods {
         }
     }
 
-    /// "Fage · Dairy · P 10.3 C 3.6 F 0.2 Fi 0 per 100 g"; "P 13 C 1 F 6 per link".
+    /// "Fage · Dairy · P 10.3 C 3.6 F 0.2 Fi 0 per 100 g"; "P 13 C 1 F 6 per link (71 g)".
     static func line(_ food: Food) -> String {
-        let n = food.nutrientsPerBase
+        let (n, per) = listed(food)
         let macros = [("P", n.protein), ("C", n.carbs), ("F", n.fat), ("Fi", n.fiber)]
             .compactMap { letter, value in value.map { "\(letter) \(short($0))" } }
-        let per = switch food.unit {
-        case .gram: "per 100 g"
-        case .milliliter: "per 100 ml"
-        case .piece, .portion:
-            food.servingAmount == 1 && food.servingLabel.hasPrefix("1 ")
-                ? "per \(food.servingLabel.dropFirst(2))" : "per piece"
-        }
         let tail = macros.isEmpty ? per : "\(macros.joined(separator: " ")) \(per)"
         return ([food.brand, food.category].filter { !$0.isEmpty } + [tail]).joined(separator: " · ")
     }

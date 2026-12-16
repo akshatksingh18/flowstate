@@ -25,6 +25,9 @@ struct FoodEditorView: View {
     @State private var fields: [Nutrient: String]
     @State private var servingAmount: String
     @State private var servingLabel: String
+    /// The food's own units, two rows of name and amount.
+    @State private var ownNames: [String]
+    @State private var ownAmounts: [String]
     @State private var category: String
     @State private var barcode: String
     @State private var favorite: Bool
@@ -41,6 +44,9 @@ struct FoodEditorView: View {
         _fields = State(initialValue: FoodForm.fields(draft?.nutrientsPerBase ?? Nutrients(), units: data.preferences.units))
         _servingAmount = State(initialValue: FoodForm.text(draft?.servingAmount))
         _servingLabel = State(initialValue: draft?.servingLabel ?? "")
+        let own = draft?.ownUnits ?? []
+        _ownNames = State(initialValue: (0..<FoodMeasure.limit).map { $0 < own.count ? own[$0].name : "" })
+        _ownAmounts = State(initialValue: (0..<FoodMeasure.limit).map { $0 < own.count ? FoodForm.text(own[$0].amount) : "" })
         _category = State(initialValue: draft?.category ?? "")
         _barcode = State(initialValue: draft?.barcode ?? "")
         _favorite = State(initialValue: draft?.isFavorite ?? false)
@@ -115,6 +121,26 @@ struct FoodEditorView: View {
             }
             .listRowBackground(Theme.surface)
 
+            Section {
+                ForEach(0..<FoodMeasure.limit, id: \.self) { index in
+                    HStack {
+                        TextField(index == 0 ? "Unit, like scoop" : "Another, like slice", text: $ownNames[index])
+                        TextField("—", text: $ownAmounts[index])
+                            .accessibilityLabel("Amount in one \(ownNames[index].isEmpty ? "unit" : ownNames[index])")
+                            .keyboardType(.decimalPad)
+                            .multilineTextAlignment(.trailing)
+                            .frame(maxWidth: 90)
+                        Text(FoodModel.unitName(unit)).foregroundStyle(Theme.text2)
+                            .frame(minWidth: 44, alignment: .leading)
+                    }
+                }
+            } header: {
+                Text("Its own units")
+            } footer: {
+                Text("Optional. One of each weighs or holds this much, like 1 scoop = 29 g. The amount screen can then log it in them.").foregroundStyle(Theme.text2)
+            }
+            .listRowBackground(Theme.surface)
+
             Section("More") {
                 TextField("Category", text: $category)
                 TextField("Barcode", text: $barcode).keyboardType(.numberPad)
@@ -177,7 +203,8 @@ struct FoodEditorView: View {
     }
 
     private var problems: [String] {
-        var result = FoodForm.problems(name: name, fields: fields, others: [("Serving amount", servingAmount)]).map { problem in
+        let others = [("Serving amount", servingAmount)] + ownAmounts.map { ("Its own unit's amount", $0) }
+        var result = FoodForm.problems(name: name, fields: fields, others: others).map { problem in
             switch problem {
             case .noName: "Give the food a name."
             case .noCalories: "Calories are required."
@@ -198,7 +225,8 @@ struct FoodEditorView: View {
             barcode: trimmedBarcode.isEmpty ? nil : trimmedBarcode, unit: unit, nutrientsPerBase: FoodForm.nutrients(fields, units: units, prefill: draft?.nutrientsPerBase),
             servingAmount: FoodForm.number(servingAmount).flatMap { $0 > 0 ? $0 : nil },
             servingLabel: servingLabel.trimmingCharacters(in: .whitespacesAndNewlines),
-            source: draft?.source ?? .label, createdAt: draft?.createdAt ?? .now, favorite: favorite ? true : nil
+            source: draft?.source ?? .label, createdAt: draft?.createdAt ?? .now, favorite: favorite ? true : nil,
+            measures: OwnUnits.measures(names: ownNames, amounts: ownAmounts)
         )
         if let saved = data.save(food) { onSaved(saved) }
     }

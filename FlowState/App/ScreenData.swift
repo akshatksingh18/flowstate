@@ -144,8 +144,8 @@ final class ScreenData {
     }
 
     @discardableResult
-    func log(_ food: Food, amount: Double, slot: MealSlot, on day: Day) -> Bool {
-        write("Logging \(food.name)") { _ = try FoodLog(context: $0).log(food, amount: amount, slot: slot, on: day) }
+    func log(_ food: Food, amount: Double, measure: FoodMeasure? = nil, slot: MealSlot, on day: Day) -> Bool {
+        write("Logging \(food.name)") { _ = try FoodLog(context: $0).log(food, amount: amount, measure: measure, slot: slot, on: day) }
     }
 
     @discardableResult
@@ -179,10 +179,11 @@ final class ScreenData {
 
     /// Changes an entry's amount, meal and day; its nutrients scale with the amount.
     @discardableResult
-    func update(_ entry: FoodEntry, amount: Double, slot: MealSlot, day: Day) -> Bool {
+    func update(_ entry: FoodEntry, amount: Double, measure: FoodMeasure? = nil, slot: MealSlot, day: Day) -> Bool {
         var changed = entry
         changed.slot = slot
         changed.day = day
+        changed.measure = measure
         return write("Saving \(entry.name)") { try FoodLog(context: $0).update(changed, amount: amount) }
     }
 

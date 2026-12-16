@@ -239,6 +239,23 @@ struct FoodModel: Equatable {
         }
     }
 
+    /// A logged amount; one logged in the food's own unit reads "2 links · 142 g".
+    static func amount(_ entry: FoodEntry) -> String {
+        let base = amount(entry.amount, entry.unit)
+        guard let measure = entry.measure, measure.amount > 0 else { return base }
+        return "\(measure.count(entry.amount / measure.amount)) · \(base)"
+    }
+
+    /// The food's unit as a choice beside its own units.
+    static func unitTitle(_ unit: FoodUnit) -> String {
+        switch unit {
+        case .gram: "Grams"
+        case .milliliter: "Millilitres"
+        case .piece: "Pieces"
+        case .portion: "Portions"
+        }
+    }
+
     /// The unit beside a typed amount.
     static func unitName(_ unit: FoodUnit) -> String {
         switch unit {
@@ -257,7 +274,7 @@ struct FoodModel: Equatable {
         var seen: Set<String> = []
         for entry in own {
             if entry.group.isEmpty {
-                lines.append(Line(label: entry.name, sub: amount(entry.amount, entry.unit), kcal: entry.nutrients.energy))
+                lines.append(Line(label: entry.name, sub: amount(entry), kcal: entry.nutrients.energy))
                 lineEntries.append([entry])
             } else if seen.insert(entry.group).inserted {
                 let items = own.filter { $0.group == entry.group }

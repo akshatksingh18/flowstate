@@ -1,0 +1,56 @@
+import Foundation
+
+/// Logging a food in one of its own units (a scoop, a link) instead of grams, and the amount that
+/// uses up the calories left. Amounts here are counts of the unit shown; nil is the food's unit.
+enum OwnUnits {
+    /// The unit and count the amount screen starts on: the food's first own unit when last time's
+    /// amount, or else the serving, is a whole number of quarters of it; otherwise the food's unit.
+    static func start(_ food: Food, last: Double?) -> (measure: FoodMeasure?, count: Double) {
+        let amount = FoodPicker.defaultAmount(food, last: last)
+        guard let first = food.ownUnits.first else { return (nil, amount) }
+        if last == nil, food.servingAmount == nil { return (first, 1) }
+        let count = amount / first.amount
+        return isQuarters(count) ? (first, (count * 4).rounded() / 4) : (nil, amount)
+    }
+
+    /// The amount in the food's unit for a count of `measure`.
+    static func base(_ count: Double, _ measure: FoodMeasure?) -> Double {
+        count * (measure?.amount ?? 1)
+    }
+
+    /// The same amount as a count of another unit: grams and millilitres to the gram, the rest to
+    /// two decimals.
+    static func convert(_ count: Double, from: FoodMeasure?, to: FoodMeasure?, unit: FoodUnit) -> Double {
+        let value = base(count, from) / (to?.amount ?? 1)
+        let whole = to == nil && (unit == .gram || unit == .milliliter)
+        return whole ? value.rounded() : (value * 100).rounded() / 100
+    }
+
+    /// The picks for an own unit: half, one, one and a half and two of it.
+    static let counts: [Double] = [0.5, 1, 1.5, 2]
+
+    /// The most of the food that fits `kcalLeft`, rounded down to the gram or millilitre, or to a
+    /// quarter of a piece, portion or own unit; nil when nothing fits or the food has no calories.
+    static func fitting(_ food: Food, kcalLeft: Double?, measure: FoodMeasure?) -> Double? {
+        guard let kcalLeft, kcalLeft > 0, let energy = food.nutrientsPerBase.energy, energy > 0 else { return nil }
+        let count = kcalLeft / (energy / food.unit.baseAmount) / (measure?.amount ?? 1)
+        let whole = measure == nil && (food.unit == .gram || food.unit == .milliliter)
+        let rounded = whole ? count.rounded(.down) : (count * 4 + 1e-9).rounded(.down) / 4
+        return rounded > 0 ? rounded : nil
+    }
+
+    /// The own units typed in the food form: rows with a name and an amount above zero, the name
+    /// trimmed and singular as typed; nil when there are none.
+    static func measures(names: [String], amounts: [String], locale: Locale = .current) -> [FoodMeasure]? {
+        let rows = zip(names, amounts).compactMap { name, amount -> FoodMeasure? in
+            let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty, let value = FoodForm.number(amount, locale: locale), value > 0 else { return nil }
+            return FoodMeasure(name: trimmed, amount: value)
+        }
+        return rows.isEmpty ? nil : Array(rows.prefix(FoodMeasure.limit))
+    }
+
+    static func isQuarters(_ value: Double) -> Bool {
+        value > 0 && abs(value * 4 - (value * 4).rounded()) < 0.001
+    }
+}

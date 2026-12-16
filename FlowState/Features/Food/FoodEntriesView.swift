@@ -13,8 +13,8 @@ struct FoodEntriesView: View {
         List {
             ForEach(entries, id: \.id) { entry in
                 NavigationLink(value: entry) {
-                    RowView(item: RowItem(entry.name, sub: entry.group.isEmpty ? FoodModel.amount(entry.amount, entry.unit)
-                                              : "\(entry.group) · \(FoodModel.amount(entry.amount, entry.unit))",
+                    RowView(item: RowItem(entry.name, sub: entry.group.isEmpty ? FoodModel.amount(entry)
+                                              : "\(entry.group) · \(FoodModel.amount(entry))",
                                           value: entry.nutrients.energy.map { data.preferences.units.energyText($0) } ?? "—",
                                           unit: data.preferences.units.energyName))
                 }

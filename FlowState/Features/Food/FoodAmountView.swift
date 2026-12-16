@@ -16,6 +16,8 @@ struct FoodAmountView: View {
     let onDone: () -> Void
 
     @State private var text: String
+    /// The food's own unit the amount is typed in; nil is the food's unit.
+    @State private var measure: FoodMeasure?
     @State private var slot: MealSlot
     @State private var day: Day
     @State private var confirmDelete = false
@@ -30,13 +32,16 @@ struct FoodAmountView: View {
         switch mode {
         case .log(let food, let last):
             self.left = left
-            _text = State(initialValue: FoodForm.text(FoodPicker.defaultAmount(food, last: last)))
+            let start = OwnUnits.start(food, last: last)
+            _measure = State(initialValue: start.measure)
+            _text = State(initialValue: FoodForm.text(start.count))
             _slot = State(initialValue: slot ?? FoodPicker.slot(at: .now))
             _day = State(initialValue: day)
         case .edit(let entry):
             // The entry is already in the day's totals; count from before it.
             self.left = (left.kcal.map { $0 + (entry.nutrients.energy ?? 0) }, left.protein.map { $0 + (entry.nutrients.protein ?? 0) })
-            _text = State(initialValue: FoodForm.text(entry.amount))
+            _measure = State(initialValue: entry.measure)
+            _text = State(initialValue: FoodForm.text(entry.measure.map { entry.amount / $0.amount } ?? entry.amount))
             _slot = State(initialValue: entry.slot)
             _day = State(initialValue: entry.day)
         }
@@ -45,11 +50,23 @@ struct FoodAmountView: View {
     var body: some View {
         Form {
             Section {
-                AmountField(text: $text, unitName: FoodModel.unitName(unit), picks: quickPicks)
+                if !measures.isEmpty {
+                    Picker("Unit", selection: Binding(get: { measure }, set: switchUnit)) {
+                        Text(FoodModel.unitTitle(unit)).tag(FoodMeasure?.none)
+                        ForEach(measures, id: \.self) { Text($0.count(2).dropFirst(2).capitalized).tag(Optional($0)) }
+                    }
+                    .pickerStyle(.segmented)
+                }
+                AmountField(text: $text, unitName: measure.map { typed == 1 ? $0.name : String($0.count(2).dropFirst(2)) } ?? FoodModel.unitName(unit),
+                            picks: quickPicks)
             } header: {
                 Text(name)
             } footer: {
-                if amount == nil { Text("Type an amount above zero.").foregroundStyle(Theme.red) }
+                if amount == nil {
+                    Text("Type an amount above zero.").foregroundStyle(Theme.red)
+                } else if let measure, let amount {
+                    Text("\(measure.count(typed ?? 0)) is \(FoodModel.amount(amount, unit)).").foregroundStyle(Theme.text2)
+                }
             }
             .listRowBackground(Theme.surface)
 
@@ -121,13 +138,41 @@ struct FoodAmountView: View {
         }
     }
 
-    private var amount: Double? {
+    /// The typed number, in the unit shown.
+    private var typed: Double? {
         FoodForm.number(text).flatMap { $0 > 0 ? $0 : nil }
+    }
+
+    /// The typed amount in the food's unit.
+    private var amount: Double? {
+        typed.map { OwnUnits.base($0, measure) }
+    }
+
+    /// The units it can be typed in besides the food's: the food's own, or the one an entry was logged in.
+    private var measures: [FoodMeasure] {
+        switch mode {
+        case .log(let food, _): food.ownUnits
+        case .edit(let entry): [entry.measure].compactMap { $0 }
+        }
+    }
+
+    private func switchUnit(_ next: FoodMeasure?) {
+        if let typed { text = AmountField.typed(OwnUnits.convert(typed, from: measure, to: next, unit: unit)) }
+        measure = next
     }
 
     private var quickPicks: [AmountPick] {
         guard case .log(let food, let last) = mode else { return [] }
-        return AmountField.picks(food, last: last)
+        var picks = if let measure {
+            OwnUnits.counts.map { AmountPick(label: FoodMeasure.number($0), sub: FoodModel.amount(OwnUnits.base($0, measure), unit), amount: $0) }
+        } else {
+            AmountField.picks(food, last: last)
+        }
+        // The amount that uses up today's calories, while adding to today.
+        if day == shownDay, shownDay == Day(.now), let fit = OwnUnits.fitting(food, kcalLeft: left.kcal, measure: measure) {
+            picks.append(AmountPick(label: "What\u{2019}s left", sub: measure.map { $0.count(fit) } ?? FoodModel.amount(fit, unit), amount: fit))
+        }
+        return picks
     }
 
     /// What the typed amount adds; nothing while the field is blank.
@@ -178,8 +223,8 @@ struct FoodAmountView: View {
     private func save() {
         guard let amount else { return }
         let saved = switch mode {
-        case .log(let food, _): data.log(food, amount: amount, slot: slot, on: day)
-        case .edit(let entry): data.update(entry, amount: amount, slot: slot, day: day)
+        case .log(let food, _): data.log(food, amount: amount, measure: measure, slot: slot, on: day)
+        case .edit(let entry): data.update(entry, amount: amount, measure: measure, slot: slot, day: day)
         }
         if saved {
             Haptics.saved()
