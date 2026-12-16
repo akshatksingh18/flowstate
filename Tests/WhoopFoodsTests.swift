@@ -43,6 +43,25 @@ final class WhoopFoodsTests: XCTestCase {
         XCTAssertNil(WhoopFoods.food(WhoopFoodFile.Row(key: "x", name: "Water", servingAmount: 0)))
     }
 
+    func testWords() {
+        let food = Food(name: "Greek yogurt", brand: "Fage", category: "Dairy",
+                        nutrientsPerBase: Nutrients(energy: 59, protein: 10.34, carbs: 3.6, fat: 0.2, fiber: 0))
+        let milk = Food(name: "Milk", unit: .milliliter, nutrientsPerBase: Nutrients(energy: 50, protein: 3.6))
+        let plan = WhoopFoods.Plan(add: [food, milk], alreadyThere: 9, unusable: 1)
+        XCTAssertEqual(WhoopFoods.title(plan), "12 saved foods in this file")
+        XCTAssertEqual(WhoopFoods.skipped(plan), "9 are already in My foods by name and brand, so skipped. "
+                       + "1 without a name or any of the five nutrients is left out.")
+        XCTAssertEqual(WhoopFoods.button(plan), "Add 2 foods")
+        XCTAssertEqual(WhoopFoods.added(plan), "Added 2 foods to My foods. 9 were already there.")
+        XCTAssertEqual(WhoopFoods.line(food), "Fage · Dairy · P 10.3 C 3.6 F 0.2 Fi 0 per 100 g")
+        XCTAssertEqual(WhoopFoods.line(milk), "P 3.6 per 100 ml")
+
+        let one = WhoopFoods.Plan(add: [milk], alreadyThere: 0, unusable: 0)
+        XCTAssertNil(WhoopFoods.skipped(one))
+        XCTAssertEqual(WhoopFoods.title(one), "1 saved food in this file")
+        XCTAssertEqual(WhoopFoods.added(one), "Added 1 food to My foods.")
+    }
+
     func testReadsAnExportOldOrNew() throws {
         let new = try database("""
             CREATE TABLE food_def (key TEXT PRIMARY KEY, label TEXT NOT NULL, brand TEXT NOT NULL DEFAULT '',

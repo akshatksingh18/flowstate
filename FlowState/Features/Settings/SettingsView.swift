@@ -5,7 +5,7 @@ import SwiftUI
 /// and this install's signing and diagnostics.
 struct SettingsView: View {
     private enum Sheet: String, Identifiable {
-        case goal, autoBackup, restorePassword, diagnostics, spreadsheet, problems
+        case goal, autoBackup, restorePassword, diagnostics, spreadsheet, problems, whoopFoods
         var id: String { rawValue }
     }
 
@@ -64,12 +64,14 @@ struct SettingsView: View {
                 SpreadsheetView(data: data)
             } else if sheet == .problems {
                 ProblemReportsView()
+            } else if sheet == .whoopFoods {
+                WhoopFoodsView(data: data) { notice = $0 }
             } else {
                 NavigationStack {
                     switch sheet {
                     case .goal:
                         GoalEditorView(data: data, current: goal, maintenance: nil) { self.sheet = nil }
-                    case .restorePassword, .autoBackup, .diagnostics, .spreadsheet, .problems:
+                    case .restorePassword, .autoBackup, .diagnostics, .spreadsheet, .problems, .whoopFoods:
                         RestorePasswordView(working: working, error: data.error, onCancel: cancelRestore, onRestore: restore)
                     }
                 }
@@ -243,6 +245,11 @@ struct SettingsView: View {
             LinkRow(item: RowItem("Restore from a backup", sub: "Replaces everything on this iPhone")) {
                 notice = nil
                 importing = true
+            }
+            Hairline()
+            LinkRow(item: RowItem("Import foods from WHOOP", sub: "Your saved foods, from WHOOP's database export")) {
+                notice = nil
+                sheet = .whoopFoods
             }
             Hairline()
             LinkRow(item: RowItem("Export as spreadsheet", sub: "Food, weights, tape and sets as CSV")) {

@@ -281,6 +281,10 @@ signing row is green, amber at 2 days left and red at 1.
 - **Privacy, Lock with Face ID:** off until turned on, which asks for Face ID once. The whole app locks
   at launch and after 1 minute away ("FlowState is locked", Unlock with Face ID, the passcode as
   fallback); the app switcher shows the cover. Siri and the icon's long press still log.
+- **Backup, Import foods from WHOOP** ([mockups/whoop-foods.html](mockups/whoop-foods.html) 1A, 2A):
+  Files opens for WHOOP's database export; the sheet counts the saved foods, says what is skipped
+  (already in My foods by name and brand, or no name or nutrients), lists the first 5 with calories
+  and macros per 100 g or ml, and Add N foods adds the rest; Settings then says how many.
 - **Backup, Export as spreadsheet:** a sheet lists food.csv, water.csv (in ml), weights.csv, measurements.csv, sets.csv
   and tags.csv (each night's tapped and dropped tags, by its morning) with row counts and shares all 6
   as "FlowState 2026-12-02.zip". Each value has a unit column, as

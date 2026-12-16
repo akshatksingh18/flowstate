@@ -81,6 +81,11 @@ that need no import; options 1A–4A of mockups/lift-library.html.
   machines and cables; adding one can set the week plan's lift days.
 - [x] **Rest past its end** (1A), **exercise library** (3A) and **merge exercises** (2A).
 
+## Iteration 25: WHOOP's saved foods (build 78)
+
+- [x] **Import foods from WHOOP** (mockups/whoop-foods.html 1A, 2A): Settings reads WHOOP's database
+  export and adds its saved foods to My foods with the five nutrients; meals and the diary stay out.
+
 ## Next iterations
 
 Before a change alters a rule, search the tests for the old behaviour: build 70 first failed on a

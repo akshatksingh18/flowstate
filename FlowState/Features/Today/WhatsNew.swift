@@ -16,6 +16,9 @@ enum WhatsNew {
 
     /// Newest first: a build with news adds its entry at the top.
     static let entries: [Entry] = [
+        Entry(build: 78, lines: [
+            "**Foods from WHOOP** in Settings: pick WHOOP's database export and your saved foods join My foods with their calories and macros.",
+        ]),
         Entry(build: 77, lines: [
             "**Starter splits** on the Split page: four ready-made plans with exercises, sets and rep ranges, among them Upper/Lower over 5 days. Adding one can also set your lift days.",
             "**Exercises** on Train: everything you've logged with its progress, a page each, and Merge into… for two names of one lift. Rest now counts on past zero until your next set.",

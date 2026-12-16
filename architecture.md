@@ -54,7 +54,8 @@ How FlowState is built and why. Accepted decisions are marked; open ones live in
   related to its workout.
   Each type read or written is in `Health/HealthCatalog.swift`; for write back we need write
   permission per type.
-- **Starts empty** (accepted). No WHOOP history, food or body data is imported.
+- **Starts empty** (accepted). No WHOOP history, meals or body data is imported; only WHOOP's saved
+  foods, from its database export when Akshat asks (Settings, Import foods from WHOOP).
 - **Recompute, don't copy:** every score stores its algorithm version; a formula change
   recomputes history from Health.
 

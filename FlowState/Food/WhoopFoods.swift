@@ -47,6 +47,54 @@ enum WhoopFoods {
                     createdAt: row.createdAt ?? now)
     }
 
+    // MARK: Words
+
+    /// "142 saved foods in this file".
+    static func title(_ plan: Plan) -> String {
+        let total = plan.add.count + plan.alreadyThere + plan.unusable
+        return "\(count(total, "saved food")) in this file"
+    }
+
+    /// What is skipped and why, or nil when nothing is.
+    static func skipped(_ plan: Plan) -> String? {
+        var parts: [String] = []
+        if plan.alreadyThere > 0 {
+            parts.append("\(plan.alreadyThere) \(plan.alreadyThere == 1 ? "is" : "are") already in My foods by name and brand, so skipped.")
+        }
+        if plan.unusable > 0 {
+            parts.append("\(plan.unusable) without a name or any of the five nutrients \(plan.unusable == 1 ? "is" : "are") left out.")
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: " ")
+    }
+
+    /// "Add 133 foods".
+    static func button(_ plan: Plan) -> String { "Add \(count(plan.add.count, "food"))" }
+
+    /// "Added 133 foods to My foods. 9 were already there."
+    static func added(_ plan: Plan) -> String {
+        let there = plan.alreadyThere == 0 ? "" : " \(plan.alreadyThere) \(plan.alreadyThere == 1 ? "was" : "were") already there."
+        return "Added \(count(plan.add.count, "food")) to My foods.\(there)"
+    }
+
+    /// "Fage · Dairy · P 10.3 C 3.6 F 0.2 Fi 0 per 100 g".
+    static func line(_ food: Food) -> String {
+        let n = food.nutrientsPerBase
+        let macros = [("P", n.protein), ("C", n.carbs), ("F", n.fat), ("Fi", n.fiber)]
+            .compactMap { letter, value in value.map { "\(letter) \(short($0))" } }
+        let per = "per 100 \(food.unit == .milliliter ? "ml" : "g")"
+        let tail = macros.isEmpty ? per : "\(macros.joined(separator: " ")) \(per)"
+        return ([food.brand, food.category].filter { !$0.isEmpty } + [tail]).joined(separator: " · ")
+    }
+
+    private static func count(_ number: Int, _ noun: String) -> String {
+        "\(number) \(noun)\(number == 1 ? "" : "s")"
+    }
+
+    private static func short(_ value: Double) -> String {
+        let rounded = (value * 10).rounded() / 10
+        return rounded == rounded.rounded() ? String(Int(rounded)) : String(rounded)
+    }
+
     /// Name and brand, case and spacing ignored.
     static func matchKey(name: String, brand: String) -> String {
         "\(tidy(name).lowercased())|\(tidy(brand).lowercased())"

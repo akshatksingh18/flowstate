@@ -20,6 +20,7 @@ picked option is what was built ([features.md](../features.md)). Open each file 
   minutes, water; 1B, 2A), `rhythm.html` (heart alerts on Recovery; A).
 - `lift-library.html` — rest past its end, merge exercises, exercise library and starter splits;
   1A, 2A, 3A and 4A were built (features.md).
+- `whoop-foods.html` — importing WHOOP's saved foods; 1A and 2A were built (features.md).
 
 ## Working agreement
 

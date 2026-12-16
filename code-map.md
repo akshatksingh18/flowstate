@@ -64,6 +64,7 @@ folder.
 | A meal as one sentence: its words and amounts, which foods they mean, your own words for a food | `Food/` (`MealWords`, `MealSentence`; `FoodWord`) |
 | A recipe, its pot and saving it | `Food/Recipe.swift`, `RecipeLog.swift` |
 | Barcode lookup and its gates; bundled USDA foods; a label's text read | `Food/OpenFoodFacts.swift`, `USDAFoods.swift` and `.json`, `LabelReader.swift` |
+| Saved foods from a WHOOP database export: the file read, the foods and what is skipped, the Settings sheet | `Store/WhoopFoodFile.swift`, `Food/WhoopFoods.swift`, `Features/Settings/WhoopFoodsView.swift`, `App/ScreenDataMeals.swift` |
 | The weekly calorie bank | `Food/CalorieBank.swift` |
 | Weekly goal check-in: rules, Use and Undo, words, card | `Food/GoalCheckIn`, `App/ScreenDataCheckIn`, `Features/Food/` (`CheckInWords`, `CheckInPanel`) |
 | A stretch of days' totals, and which look whole; a day's eating window and the week's average | `Food/FoodDays.swift`, `EatingWindow.swift` |

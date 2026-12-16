@@ -14,7 +14,8 @@ Accepted scope for the first daily-use build. All of it is built; its phone and 
 - **Workouts:** runs, walks and other sessions recorded with Apple's Workout app, imported with
   route, splits, heart rate and our analysis (pace, effort, personal bests).
 - **Food diary:** meals, My foods, saved meals, macros and goals, barcode lookup, and a
-  calories-burned/budget view. Logged food is written to Apple Health.
+  calories-burned/budget view. Logged food is written to Apple Health. WHOOP's saved foods can be
+  imported once into My foods (calories, protein, carbs, fat and fibre).
 - **Lift log:** sets, reps and load against last time, a rest timer with an alert that counts on past
   its end, the split's rotation and editor, four starter splits to add from the Split page, records,
   an exercise library with a page per exercise and merging two names of one exercise, and an
@@ -151,7 +152,7 @@ screen.
 - Pushups (Akshat left it out).
 - An own Apple Watch app.
 - Phone-side GPS run recording and voice cues: the Workout app replaces them.
-- Importing any WHOOP history.
+- Importing WHOOP history: its diary, saved meals and body data.
 - The WHOOP band.
 - Mockup ideas left out: a bedtime target (removed from WHOOP at Akshat's request), bench
   sessions by recovery and bedtime-to-HRV pairs (too few samples to mean much).

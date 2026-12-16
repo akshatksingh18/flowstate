@@ -80,6 +80,9 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
 - [ ] Lift library (build 77): Split → Upper/Lower, 5 days → Add sets Sun, Mon, Wed, Thu and Fri and
   the five workouts; rest past zero turns yellow and counts up; Train → Exercises opens a page with
   its chart, and Merge into… joins a misspelt name's sessions.
+- [ ] WHOOP foods (build 78): WHOOP's Export the database, saved to Files, then Settings → Import
+  foods from WHOOP shows the right count and skips; after Add, the foods are in My foods with their
+  macros, a scanned one is found by its barcode, and a second import adds nothing.
 
 ### 3.3 Food
 
