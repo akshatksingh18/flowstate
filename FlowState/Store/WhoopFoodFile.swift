@@ -75,8 +75,8 @@ enum WhoopFoodFile {
             rows.append(Row(
                 key: text(0), name: text(1), brand: text(2), category: text(3),
                 unit: text(4).isEmpty ? "g" : text(4), servingAmount: number(5), servingLabel: text(6),
-                energy: number(7), protein: number(8), carbs: number(9), fat: number(10), fiber: number(11),
-                measures: text(14), source: text(12),
+                measures: text(14), energy: number(7), protein: number(8), carbs: number(9), fat: number(10),
+                fiber: number(11), source: text(12),
                 createdAt: number(13).map { Date(timeIntervalSince1970: $0 / 1000) }))
         }
         return rows
