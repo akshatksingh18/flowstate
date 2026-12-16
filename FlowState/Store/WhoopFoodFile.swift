@@ -13,6 +13,9 @@ enum WhoopFoodFile {
         var unit = "g"
         var servingAmount: Double?
         var servingLabel = ""
+        /// Up to two named measures as JSON, `[{"l": "scoop", "a": 29, "n": 2}]`: one of `l` is `a` of the
+        /// food's unit, and `n` is the count it was typed with off the label.
+        var measures = ""
         var energy: Double?
         var protein: Double?
         var carbs: Double?
@@ -38,7 +41,7 @@ enum WhoopFoodFile {
     /// The export's columns, oldest first; later ones may be missing from older exports.
     private static let columns = ["key", "label", "brand", "category", "unit", "serving_g", "serving_label",
                                   "kcal_100", "protein_g_100", "carbs_g_100", "fat_g_100", "fibre_g_100",
-                                  "source", "created_at"]
+                                  "source", "created_at", "measures_json"]
 
     /// Every saved food in the file. Reads a private copy, so the picked file is never locked.
     static func rows(at url: URL) throws -> [Row] {
@@ -73,7 +76,8 @@ enum WhoopFoodFile {
                 key: text(0), name: text(1), brand: text(2), category: text(3),
                 unit: text(4).isEmpty ? "g" : text(4), servingAmount: number(5), servingLabel: text(6),
                 energy: number(7), protein: number(8), carbs: number(9), fat: number(10), fiber: number(11),
-                source: text(12), createdAt: number(13).map { Date(timeIntervalSince1970: $0 / 1000) }))
+                measures: text(14), source: text(12),
+                createdAt: number(13).map { Date(timeIntervalSince1970: $0 / 1000) }))
         }
         return rows
     }

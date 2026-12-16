@@ -53,8 +53,15 @@ final class WhoopFoodsTests: XCTestCase {
         XCTAssertEqual(food.nutrientsPerBase.protein ?? 0, 13, accuracy: 0.001)
         XCTAssertEqual(food.nutrientsPerBase.fat ?? 0, 6, accuracy: 0.001)
         XCTAssertEqual(food.servingAmount, 1)
-        XCTAssertEqual(food.servingLabel, "link")
+        XCTAssertEqual(food.servingLabel, "1 link")
         XCTAssertEqual(WhoopFoods.line(food), "P 13 C 1 F 6 Fi 0 per link")
+
+        // "1 link = 71 g" is stored as a gram measure of 1/71 link.
+        var weighed = sausage
+        weighed.measures = #"[{"l":"g","a":0.014084507042253521}]"#
+        let link = try XCTUnwrap(WhoopFoods.food(weighed, now: now))
+        XCTAssertEqual(link.servingLabel, "1 link (71 g)")
+        XCTAssertEqual(WhoopFoods.line(link), "P 13 C 1 F 6 Fi 0 per link (71 g)")
 
         let labelled = WhoopFoodFile.Row(key: "w", name: "Whey", unit: "scoop", servingAmount: 1, servingLabel: "1 scoop (31 g)",
                                          energy: 12_000)
@@ -62,6 +69,29 @@ final class WhoopFoodsTests: XCTestCase {
         XCTAssertEqual(WhoopFoods.unit("Grams"), .gram)
         XCTAssertEqual(WhoopFoods.unit(" ML "), .milliliter)
         XCTAssertEqual(WhoopFoods.unit(""), .gram)
+    }
+
+    func testAWeighedFoodTakesItsNamedMeasureAsTheServing() throws {
+        // Whey by the gram, "1 scoop = 29 g": the serving is a scoop, the nutrients stay per 100 g.
+        let whey = WhoopFoodFile.Row(key: "w", name: "Whey", unit: "g", servingAmount: 100,
+                                     measures: #"[{"l":"g","a":1},{"l":"scoop","a":29}]"#, energy: 400, protein: 80)
+        let food = try XCTUnwrap(WhoopFoods.food(whey, now: now))
+        XCTAssertEqual(food.unit, .gram)
+        XCTAssertEqual(food.nutrientsPerBase.energy, 400)
+        XCTAssertEqual(food.servingAmount, 29)
+        XCTAssertEqual(food.servingLabel, "1 scoop")
+        XCTAssertEqual(food.nutrients(amount: 29).energy ?? 0, 116, accuracy: 0.001)
+
+        // "6 pieces = 85 g" is a piece of 85/6 g, typed with a count of 6.
+        let biscuits = WhoopFoodFile.Row(key: "b", name: "Biscuits", measures: #"[{"l":"piece","a":14.1666667,"n":6}]"#,
+                                         energy: 480)
+        let six = try XCTUnwrap(WhoopFoods.food(biscuits, now: now))
+        XCTAssertEqual(six.servingAmount ?? 0, 85, accuracy: 0.001)
+        XCTAssertEqual(six.servingLabel, "6 pieces")
+
+        // A damaged value reads as none, as in WHOOP.
+        XCTAssertEqual(WhoopFoods.measures("not json"), [])
+        XCTAssertEqual(WhoopFoods.measures(#"[{"l":"","a":5},{"l":"cup","a":-1}]"#), [])
     }
 
     func testWords() {
