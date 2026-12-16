@@ -9,7 +9,7 @@ enum WhoopFoodFile {
         var name: String
         var brand = ""
         var category = ""
-        /// "g" or "ml".
+        /// "g", "ml" or a unit of the food's own ("link"); the nutrients are per 100 of it.
         var unit = "g"
         var servingAmount: Double?
         var servingLabel = ""

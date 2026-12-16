@@ -87,6 +87,8 @@ that need no import; options 1A–4A of mockups/lift-library.html.
   export and adds its saved foods to My foods with the five nutrients; meals and the diary stay out.
 - [x] **Launch fix** (build 79): build 78 showed black and was killed at launch, because 13 demo
   pages doubled Today's type each; the demo checks now sit inside their modifiers.
+- [x] **WHOOP's own units** (build 80): a food WHOOP counted in links or scoops was read per 100 g
+  (11,000 kcal); it now comes in as a piece with the nutrients of one.
 
 ## Next iterations
 

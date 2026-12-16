@@ -43,6 +43,27 @@ final class WhoopFoodsTests: XCTestCase {
         XCTAssertNil(WhoopFoods.food(WhoopFoodFile.Row(key: "x", name: "Water", servingAmount: 0)))
     }
 
+    func testAFoodInItsOwnUnitIsAPieceWithTheNutrientsOfOne() throws {
+        // WHOOP stores 110 kcal a link as 11,000 per 100 links.
+        let sausage = WhoopFoodFile.Row(key: "s", name: "Andouille chicken sausage", unit: "link", servingAmount: 1,
+                                        energy: 11_000, protein: 1_300, carbs: 100, fat: 600, fiber: 0)
+        let food = try XCTUnwrap(WhoopFoods.food(sausage, now: now))
+        XCTAssertEqual(food.unit, .piece)
+        XCTAssertEqual(food.nutrientsPerBase.energy ?? 0, 110, accuracy: 0.001)
+        XCTAssertEqual(food.nutrientsPerBase.protein ?? 0, 13, accuracy: 0.001)
+        XCTAssertEqual(food.nutrientsPerBase.fat ?? 0, 6, accuracy: 0.001)
+        XCTAssertEqual(food.servingAmount, 1)
+        XCTAssertEqual(food.servingLabel, "link")
+        XCTAssertEqual(WhoopFoods.line(food), "P 13 C 1 F 6 Fi 0 per link")
+
+        let labelled = WhoopFoodFile.Row(key: "w", name: "Whey", unit: "scoop", servingAmount: 1, servingLabel: "1 scoop (31 g)",
+                                         energy: 12_000)
+        XCTAssertEqual(try XCTUnwrap(WhoopFoods.food(labelled, now: now)).servingLabel, "1 scoop (31 g)")
+        XCTAssertEqual(WhoopFoods.unit("Grams"), .gram)
+        XCTAssertEqual(WhoopFoods.unit(" ML "), .milliliter)
+        XCTAssertEqual(WhoopFoods.unit(""), .gram)
+    }
+
     func testWords() {
         let food = Food(name: "Greek yogurt", brand: "Fage", category: "Dairy",
                         nutrientsPerBase: Nutrients(energy: 59, protein: 10.34, carbs: 3.6, fat: 0.2, fiber: 0))

@@ -60,14 +60,14 @@ struct WhoopFoodsView: View {
         VStack(alignment: .leading, spacing: 16) {
             Panel(footer: WhoopFoods.skipped(plan), flush: true) {
                 RowView(item: RowItem(WhoopFoods.title(plan),
-                                      sub: "Name, brand, category, serving and per 100 g: calories, protein, carbs, fat and fibre. Meals and the diary are not imported."))
+                                      sub: "Name, brand, category and serving, with calories, protein, carbs, fat and fibre. Meals and the diary are not imported."))
             }
             if plan.add.isEmpty {
                 Text("Nothing new to add: every food in this file is already in My foods.")
                     .font(Theme.font(15)).foregroundStyle(Theme.text2)
             } else {
                 Panel(plan.add.count > Self.shown ? "First of \(plan.add.count)" : nil,
-                      footer: "Per 100 g, or 100 ml for drinks. Each food can be edited or deleted in My foods afterwards.", flush: true) {
+                      footer: "Per 100 g, per 100 ml for drinks, or per piece for a food WHOOP counted in links, scoops and the like. Each food can be edited or deleted in My foods afterwards.", flush: true) {
                     ForEach(Array(plan.add.prefix(Self.shown).enumerated()), id: \.element.id) { index, food in
                         if index > 0 { rule }
                         RowView(item: RowItem(food.name, sub: WhoopFoods.line(food),
