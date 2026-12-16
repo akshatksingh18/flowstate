@@ -67,7 +67,8 @@ done, the week and the Watch's values.
   average, training, food days, the 7-day weight and rest days, each beside the week before, then
   the sessions the split plans; for reading, no verdict), Rest mode, then streaks (food days, bedtime within 30 min of usual, lift sessions against
   the split) and milestone rings (longest run, lift record, nights tracked, 100 km run-and-walk
-  month, green week, runs this month).
+  month, green week, runs this month). Food-day and bedtime streaks take up to 2 missed days in any
+  7 as rest, as the WHOOP app did: a rest day keeps a streak without adding to it, a third ends it.
 - **Rest mode** (for rest or illness): on from today until turned off, with Undo. Its days neither count
   in a streak nor break it, and Today says it is on.
 - **Last night** (tags, [mockups/tags.html](mockups/tags.html) 1A, 2B): above the scores until noon,

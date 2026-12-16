@@ -61,27 +61,46 @@ struct StreaksModel: Equatable {
 
     // MARK: Runs of days
 
-    /// The current run of consecutive days, counted back from today when today is in the set
-    /// and from yesterday otherwise (today isn't over), and the longest run up to today. A rest day
-    /// neither counts nor breaks a run.
+    /// Missed days a run takes as rest in any 7 days, as the WHOOP app did: one or two are fine,
+    /// a third ends the run.
+    static let restDaysPerWeek = 2
+
+    /// The current run of days, counted back from today when today is in the set and from
+    /// yesterday otherwise (today isn't over), and the longest run up to today. A Rest mode day, or
+    /// a missed day while no more than `restDaysPerWeek` fall in any 7, neither counts nor breaks a run.
     static func run(_ days: Set<Day>, today: Day, rest: Set<Day> = [], calendar: Calendar) -> (current: Int, best: Int) {
         var day = days.contains(today) || rest.contains(today) ? today : today.adding(days: -1, calendar: calendar)
         var current = 0
-        while days.contains(day) || rest.contains(day) {
-            if days.contains(day) { current += 1 }
+        var missed: [Day] = []
+        while true {
+            if days.contains(day) {
+                current += 1
+            } else if !rest.contains(day) {
+                // Every missed day kept so far is later; the 7 days from this one hold the most of them.
+                let weekOn = day.adding(days: 6, calendar: calendar)
+                guard missed.filter({ $0 <= weekOn }).count < restDaysPerWeek else { break }
+                missed.append(day)
+            }
             day = day.adding(days: -1, calendar: calendar)
         }
-        var best = 0
+        var best = current
+        guard let first = days.union(rest).filter({ $0 <= today }).min() else { return (current, best) }
         var length = 0
-        var previous: Day?
-        for day in days.union(rest).filter({ $0 <= today }).sorted() {
-            let follows = previous.map { $0.adding(days: 1, calendar: calendar) == day } ?? false
-            if !follows { length = 0 }
+        var gaps: [Day] = []
+        day = first
+        while day <= today {
             if days.contains(day) {
                 length += 1
                 best = max(best, length)
+            } else if rest.contains(day) || day == today {
+                // Rest mode, or today while it is open.
+            } else if length > 0, gaps.filter({ $0 >= day.adding(days: -6, calendar: calendar) }).count < restDaysPerWeek {
+                gaps.append(day)
+            } else {
+                length = 0
+                gaps = []
             }
-            previous = day
+            day = day.adding(days: 1, calendar: calendar)
         }
         return (current, best)
     }

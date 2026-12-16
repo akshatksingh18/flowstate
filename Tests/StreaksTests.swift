@@ -63,6 +63,29 @@ final class StreaksTests: XCTestCase {
         XCTAssertEqual(StreaksModel.run([day(12, 1), day(12, 2)], today: today, calendar: calendar).best, 0)
     }
 
+    func testUpToTwoMissedDaysInAnySevenKeepARun() {
+        // Nov 22–28 with Nov 24 and 26 missed: two rest days in 7 keep the run at 5.
+        let twoOff: Set<Day> = [day(11, 22), day(11, 23), day(11, 25), day(11, 27), day(11, 28)]
+        XCTAssertEqual(StreaksModel.run(twoOff, today: today, calendar: calendar).current, 5)
+        XCTAssertEqual(StreaksModel.run(twoOff, today: today, calendar: calendar).best, 5)
+
+        // Two in a row are fine; a third missed day inside the same 7 ends it.
+        let pair: Set<Day> = [day(11, 22), day(11, 23), day(11, 26), day(11, 27), day(11, 28)]
+        XCTAssertEqual(StreaksModel.run(pair, today: today, calendar: calendar).current, 5)
+        let three: Set<Day> = [day(11, 20), day(11, 22), day(11, 25), day(11, 26), day(11, 27), day(11, 28)]
+        XCTAssertEqual(StreaksModel.run(three, today: today, calendar: calendar).current, 5, "Nov 21 is the third missed day in 7")
+
+        // A missed day a week later is a new allowance.
+        let spaced: Set<Day> = [day(11, 14), day(11, 16), day(11, 17), day(11, 18), day(11, 19), day(11, 20), day(11, 21),
+                                day(11, 22), day(11, 24), day(11, 25), day(11, 26), day(11, 27), day(11, 28)]
+        XCTAssertEqual(StreaksModel.run(spaced, today: today, calendar: calendar).current, 13)
+
+        // Rest mode days don't use the allowance, and today is never missed while open.
+        let rested: Set<Day> = [day(11, 21), day(11, 22), day(11, 23)]
+        let restMode: Set<Day> = [day(11, 24), day(11, 25), day(11, 26)]
+        XCTAssertEqual(StreaksModel.run(rested.union([day(11, 28)]), today: today, rest: restMode, calendar: calendar).current, 4)
+    }
+
     // MARK: Streaks
 
     func testFoodStreakWording() {
