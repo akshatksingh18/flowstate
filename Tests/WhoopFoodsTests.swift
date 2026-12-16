@@ -119,15 +119,17 @@ final class WhoopFoodsTests: XCTestCase {
               serving_g REAL, serving_label TEXT NOT NULL DEFAULT '', kcal_100 REAL, protein_g_100 REAL,
               carbs_g_100 REAL, fat_g_100 REAL, fibre_g_100 REAL, sugar_g_100 REAL, sodium_mg_100 REAL,
               source TEXT NOT NULL DEFAULT 'manual', created_at INTEGER NOT NULL,
-              category TEXT NOT NULL DEFAULT '', unit TEXT NOT NULL DEFAULT 'g');
+              category TEXT NOT NULL DEFAULT '', unit TEXT NOT NULL DEFAULT 'g', measures_json TEXT);
             INSERT INTO food_def VALUES ('k1', 'Greek yogurt', 'Fage', 170, '1 pot', 59, 10.3, 3.6, 0.2, NULL, 3.2, 36,
-              'manual', 1772352000000, 'Dairy', 'g');
-            INSERT INTO food_def VALUES ('k2', 'Milk', '', NULL, '', 50, 3.6, 4.8, 1.8, 0, 4.8, 44, 'verified', 1772352000000, '', 'ml');
+              'manual', 1772352000000, 'Dairy', 'g', '[{"l":"pot","a":170}]');
+            INSERT INTO food_def VALUES ('k2', 'Milk', '', NULL, '', 50, 3.6, 4.8, 1.8, 0, 4.8, 44, 'verified', 1772352000000, '', 'ml',
+              NULL);
             """)
         let rows = try WhoopFoodFile.rows(at: new).sorted { $0.key < $1.key }
         XCTAssertEqual(rows, [
             WhoopFoodFile.Row(key: "k1", name: "Greek yogurt", brand: "Fage", category: "Dairy", unit: "g", servingAmount: 170,
-                              servingLabel: "1 pot", energy: 59, protein: 10.3, carbs: 3.6, fat: 0.2, fiber: nil,
+                              servingLabel: "1 pot", measures: #"[{"l":"pot","a":170}]"#, energy: 59, protein: 10.3, carbs: 3.6,
+                              fat: 0.2, fiber: nil,
                               source: "manual", createdAt: Date(timeIntervalSince1970: 1_772_352_000)),
             WhoopFoodFile.Row(key: "k2", name: "Milk", unit: "ml", energy: 50, protein: 3.6, carbs: 4.8, fat: 1.8, fiber: 0,
                               source: "verified", createdAt: Date(timeIntervalSince1970: 1_772_352_000)),
