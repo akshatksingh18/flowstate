@@ -68,6 +68,8 @@ struct FoodView: View {
     @State private var copying: Copying?
     /// Earlier days to copy whole, offered while this one is empty.
     @State private var pastDays: [FoodPicker.PastDay] = []
+    /// Every day with food, for the week strip's marks.
+    @State private var foodDays: Set<Day> = []
     @State private var copyingDay = DemoMode.page == "copy-day"
     @State private var toast: UndoToast?
 
@@ -76,7 +78,7 @@ struct FoodView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 22) {
-                        DayControl(day: $chosenDay.orToday, history: sync.history, weekday: data.preferences.weekday)
+                        FoodWeekStrip(day: $chosenDay.orToday, foodDays: foodDays, history: sync.history, weekday: data.preferences.weekday)
                         if let model { content(model) } else { ProgressView().frame(maxWidth: .infinity).padding(.top, 80) }
                         if let error = data.error { Text(error).font(.caption).foregroundStyle(Theme.red) }
                     }
@@ -110,6 +112,7 @@ struct FoodView: View {
                 model = FoodModel.make(loaded, today: Day(.now), units: units)
                 past = data.pastMeals(before: day)
                 pastDays = loaded.entries.isEmpty ? data.pastDays(before: day) : []
+                foodDays = data.foodDays()
                 pots = day == Day(.now) ? data.pots(now: .now) : []
                 openDemoPot()
             }

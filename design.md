@@ -129,9 +129,11 @@ Every one-tap save shows a short toast with Undo (`UndoToast`) and a vibration.
 
 ## Days
 
-One control on Today, the three score pages and Food: a step back, the day's name, a step forward.
+One control on Today and the three score pages: a step back, the day's name, a step forward.
 The name opens a month with each day's Recovery band. A past day reads as past and leaves out what
-is next, waiting scores and the week.
+is next, waiting scores and the week. Food has the WHOOP app's week strip instead: the month's name
+(it opens the month), the week's seven days with a dot for food logged and a ring for none, a step
+or a swipe a week back or on; its month marks food the same way and counts the days with food.
 
 ## Charts
 
@@ -236,6 +238,11 @@ day's, saves, edits or deletes it.
 The add-food sheet (from Food's buttons and Today's Log food: Recent, My foods, Saved meals, search
 over all) stays open: + logs the amount shown, a tap on a name opens its amount first, and a bar
 totals the visit, with Undo.
+
+The amount screen types in the food's unit, or in one of up to two units of its own ("1 scoop =
+29 g", set in the food editor or brought from WHOOP) through a Grams | Scoops switch with ½, 1, 1½
+and 2 of it; the diary then reads "1½ scoops · 43.5 g". On today, with calories left, a What's left
+pick fills them: rounded down to the gram, or to a quarter of a piece or unit.
 
 ## Calories burned
 

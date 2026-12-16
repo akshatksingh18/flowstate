@@ -52,13 +52,16 @@ struct DayControl: View {
     }
 }
 
-/// A month of days to choose from, each with its Recovery band as a dot.
-private struct MonthView: View {
+/// A month of days to choose from, each with its Recovery band as a dot, or on Food a mark for
+/// whether food was logged.
+struct MonthView: View {
     @Binding var day: Day
     let history: [DailyInputs]
     let weekday: Int
     /// A day of the month on screen.
     @State var shown: Day
+    /// Food's days with food logged; nil marks Recovery instead.
+    var foodDays: Set<Day>? = nil
 
     @Environment(\.dismiss) private var dismiss
     @State private var bands: [Day: Recovery.Band] = [:]
@@ -94,7 +97,13 @@ private struct MonthView: View {
                     }
                 }
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                Text("A dot is that day's Recovery. No dot: no data.").font(.caption).foregroundStyle(Theme.text2)
+                if let foodDays {
+                    Text([FoodWeek.monthCount(grid, foodDays: foodDays, today: today), "A dot: food logged. A ring: nothing logged."]
+                        .compactMap { $0 }.joined(separator: ". "))
+                        .font(.caption).foregroundStyle(Theme.text2)
+                } else {
+                    Text("A dot is that day's Recovery. No dot: no data.").font(.caption).foregroundStyle(Theme.text2)
+                }
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, Theme.gutter)
@@ -106,7 +115,7 @@ private struct MonthView: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
             .flowPage()
-            .task(id: grid.first) { bands = grid.bands(history) }
+            .task(id: grid.first) { if foodDays == nil { bands = grid.bands(history) } }
         }
         .presentationDetents([.height(520), .large])
     }
@@ -131,14 +140,19 @@ private struct MonthView: View {
                         .foregroundStyle(selected ? Color.black : cell == today ? Theme.accent : Theme.text)
                         .frame(width: 34, height: 34)
                         .background(Circle().fill(selected ? Theme.accent : .clear))
-                    Circle().fill(band.map { Theme.color(.band($0)) } ?? .clear).frame(width: 6, height: 6)
+                    if let foodDays {
+                        FoodWeek.MarkView(mark: FoodWeek.mark(cell, foodDays: foodDays, today: today))
+                    } else {
+                        Circle().fill(band.map { Theme.color(.band($0)) } ?? .clear).frame(width: 6, height: 6)
+                    }
                 }
                 .frame(maxWidth: .infinity, minHeight: 50)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Format.dayTitle(cell, today: today))
-            .accessibilityValue(band.map { "Recovery \(ScoreSummary.bandWord($0).lowercased())" } ?? "No data")
+            .accessibilityValue(foodDays.map { FoodWeek.mark(cell, foodDays: $0, today: today).words }
+                ?? band.map { "Recovery \(ScoreSummary.bandWord($0).lowercased())" } ?? "No data")
             .accessibilityAddTraits(selected ? .isSelected : [])
         } else if let cell {
             Text(verbatim: "\(cell.day)").font(Theme.number(15, weight: .regular)).foregroundStyle(Theme.text2.opacity(0.4))
