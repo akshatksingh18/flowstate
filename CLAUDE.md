@@ -72,6 +72,9 @@ data. No backend, account, telemetry or LLM calls.
 - Owned values are `StoredValue` structs saved through `RecordStore`; fields added later are
   optional. A value written to Health conforms to `HealthWritable` and joins the list in
   `HealthWriteBack.runOnce`.
+- A `View` extension never returns `if … { modifier(…) } else { self }`: it doubles the page's type
+  per call, and a long chain stalls launch until iOS kills the app (build 78). The check goes
+  inside the modifier (`Features/Root/DemoPage.swift`; `ViewTypeSizeTests`).
 - Missing data stays `nil`; no force unwraps outside tests; errors are thrown or shown, never
   dropped.
 - Every change ships with tests in `Tests/<Area>Tests.swift` (`TestCalendar`, in-memory
