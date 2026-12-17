@@ -39,6 +39,9 @@ struct FoodWeekStrip: View {
                     cell(week.days[index], letter: week.letters[index], today: today)
                 }
             }
+            // Seven days can't stack, and a number grown past its circle shows "...": capped as
+            // the month's grid is.
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
         .foregroundStyle(Theme.text)
         .padding(.bottom, 4)
@@ -71,6 +74,7 @@ struct FoodWeekStrip: View {
                 Text(letter).font(Theme.font(11)).foregroundStyle(Theme.text2)
                 Text(verbatim: "\(cell.day)").font(Theme.number(15, weight: cell == today ? .bold : .regular))
                     .foregroundStyle(selected ? Color.black : cell == today ? Theme.accent : Theme.text)
+                    .lineLimit(1).minimumScaleFactor(0.7)
                     .frame(width: 32, height: 32)
                     .background(Circle().fill(selected ? Theme.accent : .clear))
                 FoodWeek.MarkView(mark: mark)
