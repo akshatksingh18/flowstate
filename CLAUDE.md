@@ -5,7 +5,7 @@ Apple Health (HealthKit). The app adds what Apple's own apps don't have: a food 
 body tracking and Progress, plus its own Recovery, Strain and Sleep scores computed from the Watch
 data. No backend, account, telemetry or LLM calls.
 
-**Status:** Phase 4 features: everything in features.md is built and passes CI; build 16 is installed
+**Status:** Phase 4 features: everything in features.md is built and passes CI; build 80 is installed
 (Impactor, HealthKit). The phase 1 gate waits on the Watch, phone checks on a newer install (todo.md).
 
 ## Files
