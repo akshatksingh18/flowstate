@@ -45,11 +45,14 @@ final class WeekReviewTests: XCTestCase {
 
     func testRestDaysBridgeARunWithoutCounting() {
         let today = day(11, 29)
-        let run = StreaksModel.run([day(11, 24), day(11, 25), day(11, 27)], today: today, rest: [day(11, 26), day(11, 28)],
-                                   calendar: calendar)
+        let logged: Set<Day> = [day(11, 22), day(11, 25), day(11, 27)]
+        let run = StreaksModel.run(logged, today: today, rest: [day(11, 23), day(11, 24), day(11, 26), day(11, 28)], calendar: calendar)
         XCTAssertEqual(run.current, 3)
         XCTAssertEqual(run.best, 3)
-        XCTAssertEqual(StreaksModel.run([day(11, 24), day(11, 25), day(11, 27)], today: today, calendar: calendar).current, 0)
+        // Without Rest mode, 4 missed days in 7 break it: only 2 of them can be rest days.
+        let without = StreaksModel.run(logged, today: today, calendar: calendar)
+        XCTAssertEqual(without.current, 2)
+        XCTAssertEqual(without.best, 2)
     }
 
     func testRestModeKeepsItsDaysOnceTurnedOff() {

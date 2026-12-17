@@ -102,7 +102,7 @@ final class StreaksTests: XCTestCase {
     }
 
     func testBedtimeStreakUsesTheUsualOnsetOfTheNightsBefore() {
-        // Five 23:00 nights to judge against, then 23:10 (on time), 01:00 (late) and three on time.
+        // Five 23:00 nights to judge against, then 23:10 (on time), 01:00 (late, a rest day) and three on time.
         let inputs = [slept(20, 23), slept(21, 23), slept(22, 23), slept(23, 23), slept(24, 23),
                       slept(25, 23, 10), slept(26, 1), slept(27, 23), slept(28, 22, 40), slept(29, 23, 25)]
         let history = ScoreHistory(inputs, calendar: calendar)
@@ -112,9 +112,9 @@ final class StreaksTests: XCTestCase {
 
         let streak = StreaksModel.bedtimeStreak(inputs, history: history, today: today, calendar: calendar)
         XCTAssertEqual(streak.label, "Bedtime within 30 min of usual")
-        XCTAssertEqual(streak.sub, "3 nights in a row")
-        XCTAssertEqual(streak.value, "3")
-        XCTAssertEqual(streak.fraction, 3.0 / 7, accuracy: 1e-9)
+        XCTAssertEqual(streak.sub, "4 nights in a row")
+        XCTAssertEqual(streak.value, "4")
+        XCTAssertEqual(streak.fraction, 4.0 / 7, accuracy: 1e-9)
     }
 
     func testBedtimeStreakWaitsForFiveEarlierNights() {
