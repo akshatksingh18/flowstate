@@ -25,6 +25,7 @@ struct DailyBarChart: View {
 
     var body: some View {
         let picked = bars.first { $0.id == chosen && $0.value > 0 }
+        let labelled = Set(sparseIndices(bars.count, every: labelEvery).map { bars[$0].id })
         Chart {
             ForEach(bars) { bar in
                 BarMark(x: .value("Day", bar.id), y: .value("Value", grown || reduceMotion ? bar.value : 0), width: .ratio(0.7))
@@ -42,10 +43,11 @@ struct DailyBarChart: View {
         .chartYScale(domain: 0...(maximum ?? max(1, bars.map(\.value).max() ?? 1)))
         .chartXScale(range: .plotDimension(endPadding: labelEvery > 1 ? lastLabelRoom : 0))
         .chartXAxis {
-            AxisMarks(values: sparseIndices(bars.count, every: labelEvery).map { bars[$0].id }) { value in
-                // Fixed size, or the first and last labels are cut to the room beside their bar.
+            // A category axis can mark every bar whatever `values` says, so the label checks too, or
+            // 30 dates run together. Fixed size, or the first and last are cut to the room by their bar.
+            AxisMarks(values: bars.filter { labelled.contains($0.id) }.map(\.id)) { value in
                 AxisValueLabel(collisionResolution: .disabled) {
-                    if let id = value.as(String.self), let bar = bars.first(where: { $0.id == id }) {
+                    if let id = value.as(String.self), labelled.contains(id), let bar = bars.first(where: { $0.id == id }) {
                         Text(bar.label).font(.system(size: 11)).foregroundStyle(Theme.text2).fixedSize()
                     }
                 }
