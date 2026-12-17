@@ -79,7 +79,8 @@ gets no HealthKit.
   same IPA over itself kept the data (Akshat, Nov 30): Impactor v2.7.3 signs as the source ID plus
   the team ID and sends an upgrade. Build 1's First launch did not reach build 16; cause unknown.
   Build 80 (0.59.2, `82af926`) was installed with Impactor on Dec 16, 2026 (Akshat); build 78 was
-  killed at every launch. Next candidate: 0.59.3 build 81, not yet built.
+  killed at every launch. Next candidate, downloaded Dec 16, 2026, not installed: 0.59.3 build 81
+  from `baa5a16`, SHA-256 `95b370271c97ddeb5dc3a9bc733e5e56f2a496f50c88e9c0b438018e25d08a83`.
 
 ## Probe test
 
