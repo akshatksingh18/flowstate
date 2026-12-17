@@ -48,7 +48,7 @@ jobs:
           "$RUNNER_TEMP/actionlint" -shellcheck=""
 
   # Five macOS jobs at once (GitHub Free runs up to five): the unit tests, the device app and IPA,
-  # and the screenshots in three parts. Each builds what it needs, so none waits on another.
+  # and the screenshots in four parts. Each builds what it needs, so none waits on another.
   tests:
     name: Unit tests
     runs-on: xcode-27
@@ -174,16 +174,16 @@ jobs:
   # The Debug simulator build in demo mode (synthetic data, DemoData.swift), every shot listed once
   # in scripts/screenshots.sh and split between the parts. No HealthKit and no personal data.
   screenshots:
-    name: Screenshots ${{ matrix.shard }} of 3
+    name: Screenshots ${{ matrix.shard }} of 4
     runs-on: xcode-27
-    # About 2 minutes to build, 5 to boot and install, then about 52 shots of 17-19 seconds. Booting
+    # About 2 minutes to build, 5 to boot and install, then about 40 shots of 17-19 seconds. Booting
     # during the build slowed the build to 8 minutes, so the boot waits for it. A stalled capture
     # (retry, then a fresh boot) can add several minutes, hence the room.
     timeout-minutes: 70
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     steps:
       - name: Check out source
         uses: actions/checkout@v6.0.2
@@ -206,7 +206,7 @@ jobs:
           APP: ${{ runner.temp }}/DerivedData-simulator/Build/Products/Debug-iphonesimulator/FlowState.app
           OUT: ${{ github.workspace }}/screenshots
           SHARD: ${{ matrix.shard }}
-          SHARDS: 3
+          SHARDS: 4
         run: bash scripts/screenshots.sh
 
       - name: Upload this part

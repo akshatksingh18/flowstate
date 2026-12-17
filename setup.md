@@ -18,8 +18,8 @@ gets no HealthKit.
   `.github/actions/prepare/` selects them and generates the project; `.github/actionlint.yaml` names
   the image's label, which actionlint 1.7.12 doesn't know); the app still targets iOS 26.
   A run takes 28–35 minutes (more when the simulator stalls); **Unit tests** (about 9) is the check to
-  watch for bugs. **Screenshots 1–3 of 3** each
-  build the Debug simulator app and take every third shot of `scripts/screenshots.sh`: every tab
+  watch for bugs. **Screenshots 1–4 of 4** each
+  build the Debug simulator app and take every fourth shot of `scripts/screenshots.sh`: every tab
   (top and end), Settings, Lifts, the score pages, a run, the split, weigh-ins and pages in miles and
   kJ (`-FlowStateUnits mi-kJ`) in demo mode (synthetic data only; the switches are in `App/DemoMode.swift`). Each
   launch waits for the app's ready file (`DemoReady` in `Features/Root/DemoPage.swift`: no demo push

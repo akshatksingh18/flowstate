@@ -53,7 +53,7 @@ data. No backend, account, telemetry or LLM calls.
 - `scripts/check-app.py` — bundle and IPA check (identity, usage strings, exact entitlements, no
   profile; no extensions, or with `--widgets` exactly the widget); runs in CI.
 - `.github/workflows/ios.yml` — workflow lint and, in parallel on macOS, the unit tests, the IPA
-  (build, ad-hoc sign, package) and demo-mode screenshots in three parts; `.github/actions/prepare/`
+  (build, ad-hoc sign, package) and demo-mode screenshots in four parts; `.github/actions/prepare/`
   selects Xcode and generates the project for each job.
 - `scripts/screenshots.sh` — the screenshot list and launcher, split between CI's parts.
 - `scripts/check-docs.py`, run by `.github/workflows/docs.yml` on every push — fails on doc history,

@@ -53,6 +53,7 @@ final class OwnUnitsTests: XCTestCase {
         XCTAssertNil(OwnUnits.measures(names: ["", ""], amounts: ["", ""]))
     }
 
+    @MainActor
     func testAnEntryRemembersItsUnit() throws {
         let container = try Persistence.makeContainer(inMemory: true)
         let log = FoodLog(context: container.mainContext, calendar: TestCalendar.utc)
