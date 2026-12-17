@@ -16,6 +16,10 @@ enum WhatsNew {
 
     /// Newest first: a build with news adds its entry at the top.
     static let entries: [Entry] = [
+        Entry(build: 81, lines: [
+            "**A food's own units**: log in scoops, links or slices beside grams, and pick **What's left** to fill the day's calories. WHOOP's units come along on import.",
+            "**Notifications** behind Today's bell, the last 90 days; **What stood out** on Recovery; a week strip and month on Food; and up to 2 rest days in any 7 keep a streak.",
+        ]),
         Entry(build: 78, lines: [
             "**Foods from WHOOP** in Settings: pick WHOOP's database export and your saved foods join My foods with their calories and macros.",
         ]),
@@ -27,12 +31,8 @@ enum WhatsNew {
             "**Week plan** in Settings: pick lift and run days. Today says what the day holds, a missed day moves to the next free one, and runs can go to the Watch's Workout app.",
             "**Widgets** for the home and lock screens, and the rest timer on the lock screen, in the FlowState-widgets build: it keeps your data.",
         ]),
-        Entry(build: 73, lines: [
-            "**What to eat today** for your cut or bulk, on Today's Food: the day's burn by midnight less your goal's rate.",
-            "**Blood pressure** on Body: a cuff's readings in Apple Health, averaged over 4 weeks. Health asks once to read it.",
-        ]),
         Entry(build: 72, lines: [
-            "**Earlier updates** brought the weekend shift on Sleep, days at 7,000 steps on Trends, a warm-up ramp in a lift, keeping it off after a cut and body fat on Body, a note when a lift stalls, steps by hour on Strain, one more rep in a lift, Strain to aim for on Today's plan, favorites and quick add on the add-food sheet, heart alerts on Recovery, water and mindful tags, the eating window on Food, How you felt on Trends, your mood on Today, night tags (the **Last night** card and the **Tags** page, with what came with a tag), crash notes, one-tap logging, Siri meals, automatic backups, Face ID, USDA foods, calories burned minute by minute, caffeine and more.",
+            "**Earlier updates** brought what to eat today, blood pressure on Body, the weekend shift on Sleep, days at 7,000 steps on Trends, a warm-up ramp in a lift, keeping it off after a cut and body fat on Body, a note when a lift stalls, steps by hour on Strain, one more rep in a lift, Strain to aim for on Today's plan, favorites and quick add on the add-food sheet, heart alerts on Recovery, water and mindful tags, the eating window on Food, How you felt on Trends, your mood on Today, night tags (the **Last night** card and the **Tags** page, with what came with a tag), crash notes, one-tap logging, Siri meals, automatic backups, Face ID, USDA foods, calories burned minute by minute, caffeine and more.",
         ]),
     ]
 

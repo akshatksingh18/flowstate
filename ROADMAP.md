@@ -88,8 +88,21 @@ that need no import; options 1A–4A of mockups/lift-library.html.
 - [x] **Launch fix** (build 79): build 78 showed black and was killed at launch, because 13 demo
   pages doubled Today's type each; the demo checks now sit inside their modifiers.
 - [x] **WHOOP's own units** (build 80): a food WHOOP counted in links or scoops was read per 100 g
-  (11,000 kcal); it now comes in as a piece with the nutrients of one, and WHOOP's measures
-  ("1 scoop = 29 g", "1 link = 71 g") become each food's serving.
+  (11,000 kcal); since build 81 it comes in by weight, with WHOOP's measures ("1 scoop = 29 g",
+  "1 link = 71 g") as its own units.
+
+## Iteration 26: from the WHOOP app (build 81)
+
+Built without mockups at Akshat's word. A day timeline was left out: its parts already have pages.
+
+- [x] **A food's own units:** up to 2 per food (a scoop of 29 g); the amount sheet switches between
+  grams and them, and an entry keeps the unit it was logged in. WHOOP's measures become them on
+  import, and a food counted in links comes in by weight.
+- [x] **What's left:** a fourth amount on today's sheet that fits the calories left.
+- [x] **Rest days in a streak:** up to 2 missed days in any 7 keep a run.
+- [x] **Food's week strip and month:** a dot for a day with food, a ring for one without.
+- [x] **Notifications:** every one sent in the last 90 days, behind Today's bell.
+- [x] **What stood out** on Recovery: the last 30 nights' runs out of range, busy nights and alerts.
 
 ## Next iterations
 

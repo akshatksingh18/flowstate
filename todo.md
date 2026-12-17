@@ -84,8 +84,14 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
   and from the app switcher.
 - [ ] WHOOP foods (build 80): WHOOP's Export the database, saved to Files, then Settings → Import
   foods from WHOOP shows the right count and skips; after Add, the foods are in My foods with their
-  macros, a food in links or scoops shows per piece (a sausage about 110 kcal, not 11,000), a scanned
+  macros, a scanned
   one is found by its barcode, and a second import adds nothing.
+- [ ] WHOOP units (build 81): after the import, a sausage reads about 110 kcal per link (71 g) and
+  logs as "1 link · 71 g"; whey switches between grams and scoops; What's left fills today's
+  calories.
+- [ ] Build 81: Today's bell lists a reminder after it is sent and loses its dot once opened;
+  Recovery shows What stood out; Food's week strip and month mark food days; a streak survives one
+  missed day.
 
 ### 3.3 Food
 
