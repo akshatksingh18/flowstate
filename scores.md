@@ -84,7 +84,9 @@ when 2 or more are outside, as Apple's Vitals app does. Blood oxygen shows (±1%
 counts: the Watch reads it to ±4%. Wearable heart rate flagged 63% of COVID cases before symptoms
 ([10.1038/s41551-020-00640-6](https://doi.org/10.1038/s41551-020-00640-6)). Out of range is never
 called illness. Apple Watch's heart alerts (high, low, irregular rhythm) show on Recovery but never
-count: FlowState only relays what the Watch sent.
+count: FlowState only relays what the Watch sent. **What stood out**, on Recovery, rereads the last 30
+nights with these ranges: a counted vital outside on the same side 3 or more nights running, a night
+with 2 or more outside, and each day's heart alerts; newest first, at most 8, nothing stored.
 
 **Calories burned (Energy v2, kcal)**, a labelled estimate, so far today and about where today ends; it
 moves no goal. Every minute counts once at one rate; evidence and worked numbers:

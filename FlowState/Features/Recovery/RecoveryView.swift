@@ -15,6 +15,8 @@ struct RecoveryView: View {
     /// The day's heart alerts from Apple Watch; read only, never an input.
     @State private var alerts: [HeartAlert]?
     @State private var explaining = false
+    /// The last 30 nights' findings, up to the day shown.
+    @State private var stoodOut: [StoodOut.Finding] = []
 
     var body: some View {
         ScrollView {
@@ -38,6 +40,7 @@ struct RecoveryView: View {
             model = RecoveryModel.make(history: sync.history, day: day, isToday: day == Day(.now))
             let logs = data.tagLogs(endingOn: day, days: 1)
             alerts = ScoreHistory(sync.history)[day]?.heartAlerts
+            stoodOut = StoodOut.make(history: ScoreHistory(sync.history), through: day)
             tagLine = TagWords.night(logs.onNight(day, history: ScoreHistory(sync.history)).effective, drinks: logs.tags[day]?.drinks,
                                      isToday: day == Day(.now))
             effects = await TagsView.effects(data: data, history: sync.history, through: day)
@@ -77,6 +80,8 @@ struct RecoveryView: View {
                       })
         }
 
+        if model.ranged > 0 || !stoodOut.isEmpty { stoodOutPanel }
+
         if model.hrv.count >= 2 {
             Panel(summary.isReady ? "HRV, \(RecoveryModel.chartDays) nights" : "HRV so far",
                   trailing: model.hrvMean.last.map { "7-night average \(Format.number($0.value)) ms" }) {
@@ -102,6 +107,38 @@ struct RecoveryView: View {
 
         if !effects.isEmpty { tags }
         HowLink(how: .recovery())
+    }
+
+    /// Findings newest first, or a line saying there were none.
+    private var stoodOutPanel: some View {
+        Panel("What stood out", trailing: "\(StoodOut.days) days",
+              footer: "Unusual for you, not a sign of illness. Worked out from your nights each time; heart alerts are Apple Watch's.",
+              flush: !stoodOut.isEmpty) {
+            if stoodOut.isEmpty {
+                Text("Nothing stood out in \(StoodOut.days) days.").font(Theme.font(15)).foregroundStyle(Theme.text2)
+            } else {
+                ForEach(stoodOut.indices, id: \.self) { index in
+                    if index > 0 { Divider().overlay(Theme.edge) }
+                    let finding = stoodOut[index]
+                    HStack(alignment: .top, spacing: 12) {
+                        Image(systemName: StoodOut.symbol(finding.kind))
+                            .font(Theme.font(14, weight: .semibold))
+                            .foregroundStyle(finding.kind == .alert ? Theme.heart : Theme.yellow)
+                            .frame(width: 30, height: 30)
+                            .background(RoundedRectangle(cornerRadius: 8).fill(Theme.surfaceHigh))
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(finding.title).font(Theme.font(15, weight: .semibold))
+                            Text(StoodOut.when(finding, today: Day(.now))).font(Theme.font(13)).foregroundStyle(Theme.text2)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.vertical, 12)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
     }
 
     /// A line per tag naming only what is clearly different; each opens the Tags page.

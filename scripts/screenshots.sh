@@ -135,6 +135,7 @@ for page in recovery strain sleep; do
   shot "$page" -FlowStateTab today -FlowStatePage "$page"
   shot "$page-end" -FlowStateTab today -FlowStatePage "$page" -FlowStateScroll end
 done
+shot recovery-stood-out -FlowStateTab today -FlowStatePage recovery -FlowStateScroll 700
 shot heart-alerts -FlowStateTab today -FlowStatePage heart-alerts
 shot run -FlowStateTab train -FlowStatePage run
 shot train-easy -FlowStateTab train -FlowStateScroll 700

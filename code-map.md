@@ -60,6 +60,7 @@ folder.
 |---|---|
 | Foods, diary entries, saved meals, goals, nutrient totals | `Food/FoodModels.swift`, `Nutrients.swift`, `FoodLog.swift` |
 | Food's week strip (days marked logged or not) and its month | `Features/Food/FoodWeekStrip.swift`, `Features/Design/DayControl.swift` (`MonthView`) |
+| What stood out on Recovery: the last 30 nights' vitals runs, busy nights and heart alerts | `Features/Recovery/StoodOut.swift`, `Features/Recovery/RecoveryView.swift` |
 | Notifications sent in the last 90 days: the log every notification goes through, the page and Today's bell | `Store/SentNotifications.swift`, `Features/Today/NotificationsView.swift`, `Features/Today/TodayView.swift` |
 | A food's own units (scoop, link) and the amount that uses up the calories left | `Food/OwnUnits.swift`, `Features/Food/FoodAmountView.swift`, `Features/Food/FoodEditorView.swift` |
 | Food form numbers, blank-means-unknown nutrients, the macro check; quick add's; the add-food list | `Food/FoodForm.swift`, `QuickAddForm.swift`, `FoodPicker.swift` |
