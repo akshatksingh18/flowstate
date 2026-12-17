@@ -209,7 +209,9 @@ jobs:
           SHARDS: 4
         run: bash scripts/screenshots.sh
 
+      # Even when a capture stalls: the shots taken before it are kept for review.
       - name: Upload this part
+        if: ${{ always() }}
         uses: actions/upload-artifact@v6.0.0
         with:
           name: flowstate-screenshots-${{ github.run_number }}-part-${{ matrix.shard }}
