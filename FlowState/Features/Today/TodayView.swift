@@ -4,7 +4,7 @@ import SwiftUI
 /// is one, the morning's weight, the three scores, what is next or done, food with the usual meal, the
 /// week and the Watch's values.
 struct TodayView: View {
-    private enum Page: Hashable { case settings, week }
+    private enum Page: Hashable { case settings, week, notifications }
 
     let sync: HealthSync
     let data: ScreenData
@@ -35,6 +35,8 @@ struct TodayView: View {
     @State private var heartAlerts: [HeartAlert]?
     @State private var problemNote: ProblemReport?
     @State private var news: [String] = []
+    /// A notification was sent since the page was last opened.
+    @State private var unread = false
     /// The night whose card stays open after a tap, until Today opens again.
     @State private var keptNight: Day?
 
@@ -67,6 +69,14 @@ struct TodayView: View {
             .navigationTitle("Today")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
+                    Button { path.append(Page.notifications) } label: {
+                        Image(systemName: unread ? "bell.badge" : "bell")
+                            .symbolRenderingMode(unread ? .palette : .monochrome)
+                            .foregroundStyle(Theme.accent, Theme.text)
+                    }
+                    .accessibilityLabel(unread ? "Notifications, new" : "Notifications")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
                     Button { path.append(Page.settings) } label: { Image(systemName: "gearshape") }
                         .accessibilityLabel("Settings")
                 }
@@ -75,6 +85,7 @@ struct TodayView: View {
                 switch page {
                 case .settings: SettingsView(sync: sync, data: data)
                 case .week: WeekView(sync: sync, data: data)
+                case .notifications: NotificationsView()
                 }
             }
             .navigationDestination(for: ScoreSummary.Kind.self) { kind in
@@ -109,6 +120,7 @@ struct TodayView: View {
             .onChange(of: AutoBackup.shared.state?.failure) { reload() }
             .onChange(of: reminding) { if !reminding { reminder = ReminderAlerts.current() } }
             .demoPage("settings") { SettingsView(sync: sync, data: data) }
+            .demoPage("notifications") { NotificationsView() }
             .demoPage("backup") { SettingsView(sync: sync, data: data) }
             .demoPage("backup-password") { SettingsView(sync: sync, data: data) }
             .demoPage("problems") { SettingsView(sync: sync, data: data) }
@@ -158,6 +170,7 @@ struct TodayView: View {
 
     private func reload() {
         if !reminding { reminder = ReminderAlerts.current() }
+        unread = DemoMode.isOn ? DemoMode.page == "notifications-new" : SentNotifications.standard()?.hasUnread() ?? false
         weight = MorningWeight.current(data.weighIns(), preferred: data.preferences.massUnit, now: DemoMode.now)
         usual = data.usualMeal(now: DemoMode.now)
         model = data.today(sync: sync, day: day, now: DemoMode.now)

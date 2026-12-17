@@ -40,7 +40,7 @@ enum LogReminders {
         guard !DemoMode.isOn else { return }
         let center = UNUserNotificationCenter.current()
         let old = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
-        center.removePendingNotificationRequests(withIdentifiers: old)
+        SentNotifications.cancel(old, center: center)
         let preferences = data.preferences
         guard preferences.remindsMeals || preferences.remindsWeight,
               await center.notificationSettings().authorizationStatus == .authorized else { return }
@@ -68,7 +68,7 @@ enum LogReminders {
             let request = UNNotificationRequest(identifier: identifier, content: content,
                                                 trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false))
             do {
-                try await center.add(request)
+                try await SentNotifications.add(request, center: center)
             } catch {
                 data.report("A reminder couldn't be set: \(error.localizedDescription)")
                 return
@@ -115,6 +115,6 @@ enum LogReminders {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
-        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "\(prefix)failed", content: content, trigger: nil))
+        try? await SentNotifications.add(UNNotificationRequest(identifier: "\(prefix)failed", content: content, trigger: nil))
     }
 }

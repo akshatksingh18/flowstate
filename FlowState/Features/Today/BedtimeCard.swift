@@ -75,7 +75,7 @@ enum BedtimeReminder {
         content.sound = .default
         cancel()
         do {
-            try await center.add(UNNotificationRequest(identifier: identifier, content: content,
+            try await SentNotifications.add(UNNotificationRequest(identifier: identifier, content: content,
                                                        trigger: UNCalendarNotificationTrigger(dateMatching: when(plan.reminder), repeats: false)))
             return nil
         } catch {
@@ -88,7 +88,7 @@ enum BedtimeReminder {
     }
 
     static func cancel() {
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [identifier])
+        SentNotifications.cancel([identifier])
     }
 
     /// Whether a reminder is pending within a minute of `date`.

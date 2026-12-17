@@ -34,7 +34,7 @@ enum MorningNoteAlert {
         content.body = note.body
         content.sound = .default
         do {
-            try await center.add(UNNotificationRequest(identifier: identifier, content: content, trigger: nil))
+            try await SentNotifications.add(UNNotificationRequest(identifier: identifier, content: content, trigger: nil), center: center)
             defaults.set(today.key, forKey: sentKey)
         } catch {
             data.report("The morning note couldn't be sent: \(error.localizedDescription)")

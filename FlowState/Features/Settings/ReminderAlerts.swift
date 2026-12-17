@@ -31,7 +31,7 @@ enum ReminderAlerts {
     static func schedule() async -> String? {
         let center = UNUserNotificationCenter.current()
         let settings = await center.notificationSettings()
-        center.removePendingNotificationRequests(withIdentifiers: ["\(prefix)backup", "\(prefix)install"])
+        SentNotifications.cancel(["\(prefix)backup", "\(prefix)install"], center: center)
         guard settings.authorizationStatus == .authorized else { return nil }
         for alert in Reminder.alerts(facts, now: .now, calendar: .current) {
             let content = UNMutableNotificationContent()
@@ -42,7 +42,7 @@ enum ReminderAlerts {
             let request = UNNotificationRequest(identifier: prefix + name(alert.reminder), content: content,
                                                 trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false))
             do {
-                try await center.add(request)
+                try await SentNotifications.add(request, center: center)
             } catch {
                 return "The reminder couldn't be set: \(error.localizedDescription)"
             }

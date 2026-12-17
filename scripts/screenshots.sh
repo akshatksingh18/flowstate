@@ -118,6 +118,8 @@ shot body-weigh -FlowStateTab today -FlowStatePage weight
 shot food-empty-day -FlowStateTab food -FlowStateHour 7
 shot food-copy-day -FlowStateTab food -FlowStateHour 7 -FlowStatePage copy-day
 shot food-month -FlowStateTab food -FlowStatePage food-month
+shot notifications -FlowStateTab today -FlowStatePage notifications
+shot today-bell -FlowStateTab today -FlowStatePage notifications-new
 for page in backup backup-password; do shot "$page" -FlowStateTab today -FlowStatePage "$page"; done
 shot settings-backup -FlowStateTab today -FlowStatePage settings -FlowStateScroll 900
 shot today-reminder-stopped -FlowStateTab today -FlowStatePage reminder-stopped

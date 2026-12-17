@@ -29,6 +29,11 @@ The accepted look and how the shared screens behave. Each feature's own rules ar
 
 ## Today
 
+Beside the gear, a bell (with a dot while one is new since last opened) opens Notifications: every
+notification sent in the last 90 days by day, newest first, as the WHOOP app kept them. Each is
+recorded when it is set and dropped if cancelled before it is due; rest-over alerts aren't kept. The
+list stays on the phone, outside the backup.
+
 In order: the day control, a crash note (6B: once, until dismissed, with the report to share),
 What's new, one sentence, the way back after a break, a yellow note when a
 [reminder](architecture.md#sync-and-storage) is due, Rest mode is on, Last week in review (the week's
