@@ -30,6 +30,8 @@ struct Preferences: StoredValue {
     /// The week's first day, 1 Sunday ... 7 Saturday.
     var weekStart: Int?
     var bankSpread: BankSpread?
+    /// The day the whole calorie bank goes to, chosen on Food's Calorie bank card; other days share it.
+    var bankAllOn: Day?
     var sleepTargetMinutes: Int?
     /// Whether logged food and weigh-ins are written to Apple Health; nil means yes.
     var writeFoodToHealth: Bool?

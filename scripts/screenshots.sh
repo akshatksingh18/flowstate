@@ -135,6 +135,7 @@ for page in reminder reminder-sheet; do shot "today-$page" -FlowStateTab today -
 shot food-burned -FlowStateTab food -FlowStateScroll burned
 shot food-protein -FlowStateTab food -FlowStateScroll protein
 shot food-water -FlowStateTab food -FlowStateScroll water
+shot food-bank -FlowStateTab food -FlowStateScroll bank
 for page in treadmill treadmill-done lift-summary lift-share; do shot "$page" -FlowStateTab train -FlowStateTrain lifts -FlowStatePage "$page"; done
 for page in cut cut-how; do shot "body-$page" -FlowStateTab body -FlowStatePage "$page"; done
 for page in recovery strain sleep; do
@@ -200,6 +201,7 @@ shot lifts-large -FlowStateTab train -FlowStateTrain lifts
 shot session-large -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session
 for page in treadmill treadmill-done lift-summary lift-share; do shot "$page-large" -FlowStateTab train -FlowStateTrain lifts -FlowStatePage "$page"; done
 shot food-burned-large -FlowStateTab food -FlowStateScroll burned
+shot food-bank-large -FlowStateTab food -FlowStateScroll bank
 for page in recovery sleep settings; do shot "$page-large" -FlowStateTab today -FlowStatePage "$page"; done
 for page in reminder reminder-sheet; do shot "today-$page-large" -FlowStateTab today -FlowStatePage "$page"; done
 shot today-early-large -FlowStateTab today -FlowStateHour 7 -FlowStateScroll 320

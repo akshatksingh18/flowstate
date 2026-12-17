@@ -237,7 +237,9 @@ day's last caffeine against bedtime and the total. Then meals, the eating window
 "so far" today; no target, no verdict), Water (round H 2A: the day's total with other apps' water
 from Health, "4 added · last 14:20", and +250 ml and +500 ml, or +8 and +16 fl oz with miles, each a
 tap with Undo; a tap on the total lists the glasses to delete one; no target), protein left for dinner, protein by meal (each meal against 0.4 g/kg, green once reached) and
-calories burned, then This week: the bank and the goal check-in. A meal's ••• copies an earlier
+calories burned, then This week: the Calorie bank card (what's banked since the week's first day,
+Over N days or All today while there is a bank and days left, and what today can eat), the week's
+calories with their chart, and the goal check-in. A meal's ••• copies an earlier
 day's, saves, edits or deletes it.
 
 The add-food sheet (from Food's buttons and Today's Log food: Recent, My foods, Saved meals, search

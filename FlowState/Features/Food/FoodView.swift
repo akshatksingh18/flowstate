@@ -233,7 +233,10 @@ struct FoodView: View {
         if model.bank != nil || diary?.checkIn != nil {
             Text("This week").font(Theme.font(22, weight: .bold)).padding(.top, 8).accessibilityAddTraits(.isHeader)
         }
-        if let bank = model.bank { self.bank(bank) }
+        if let bank = model.bank {
+            bankCard(bank) { all in _ = data.setPreferences { $0.bankAllOn = all ? day : nil } }.id("bank")
+            self.bank(bank)
+        }
 
         if let checkIn = diary?.checkIn, let mass = diary?.mass {
             CheckInPanel(words: CheckInWords.make(checkIn, mass: mass, units: units), how: CheckInWords.how(checkIn, mass: mass, units: units),

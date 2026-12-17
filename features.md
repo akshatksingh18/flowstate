@@ -51,7 +51,8 @@ screen.
 - **Food:** protein left for dinner, with saved meals that fit.
 - **Food and Today: weekly calorie bank** (Akshat's request). A week's budget from the chosen first day, the sum
   of each day's goal; each finished day banks its goal minus what was eaten, and the days left
-  share the bank evenly, never below BMR. A day with nothing logged neither banks nor spends; the
+  share the bank evenly, or one day takes it all (All today on its card), never below the lower of BMR
+  and the goal. A day with nothing logged neither banks nor spends; the
   bank never moves the daily goal. Beside it, the finished days' gap to calories burned,
   labelled, with a rough kg ([architecture.md](architecture.md#food)). Today's food card shows
   the bank and what is left.

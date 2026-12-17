@@ -151,7 +151,9 @@ suggests one from it.
   day), the days after today included. A finished day with food logged banks its goal minus what
   was eaten; a day with nothing logged neither banks nor spends, and days before the first goal
   are left out. Today's allowance is its goal plus the bank spread evenly over the days left
-  (or the whole bank, by preference), never below BMR; the bank never moves the daily goal.
+  (or the whole bank: All at once in Settings, or All today on the card for that day only), never
+  below the lower of BMR and the goal, so a goal set under BMR is kept; the bank never moves the
+  daily goal.
 - Beside it, the finished logged days' gap to calories burned, with a kg labelled rough at
   7,700 kcal per kg (3,500 per lb): the rule overstates a lean person's deficit, as lost tissue's
   energy depends on body fat ([Hall 2008](https://pubmed.ncbi.nlm.nih.gov/17848938/)).

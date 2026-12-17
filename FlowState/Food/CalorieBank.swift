@@ -1,8 +1,8 @@
 import Foundation
 
 /// The weekly calorie bank: the week's budget is the sum of each day's goal; each finished day
-/// with food logged banks its goal minus what was eaten, and the days left share the bank, never
-/// below BMR. A finished day with nothing logged neither banks nor spends, and the bank never
+/// with food logged banks its goal minus what was eaten, and the days left share the bank (or today
+/// takes it all), never below BMR, or below the goal when the goal is already under BMR. A finished day with nothing logged neither banks nor spends, and the bank never
 /// moves the daily goal. Rules: features.md, Added from the mockups.
 struct CalorieBank: Equatable {
     enum Spread {
@@ -32,7 +32,8 @@ struct CalorieBank: Equatable {
     let banked: Double
     /// Today and the days after it.
     let daysLeft: Int
-    /// Today's goal plus its share of the bank, at least BMR.
+    /// Today's goal plus its share of the bank; a bank that's over never takes it below BMR, or below
+    /// the goal when the goal is already under BMR, and a goal under BMR is never raised to it.
     let todayAllowance: Double
     /// What the week has left: the goals still to come plus the bank, minus today's food.
     let weekLeft: Double
@@ -70,7 +71,7 @@ struct CalorieBank: Equatable {
             eaten: lines.compactMap(\.eaten).reduce(0, +),
             banked: banked,
             daysLeft: daysLeft,
-            todayAllowance: max(bmr ?? 0, todayGoal + share),
+            todayAllowance: max(min(bmr ?? 0, todayGoal), todayGoal + share),
             weekLeft: todayGoal + later.reduce(0, +) + banked - eatenToday,
             maintenanceGap: gaps.isEmpty ? nil : gaps.reduce(0, +)
         )

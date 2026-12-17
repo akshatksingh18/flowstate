@@ -1,7 +1,9 @@
 import Charts
 import SwiftUI
 
-/// The Food tab's day ring with its macros, and This week's calorie bank with its chart.
+/// The Food tab's day ring with its macros; under This week the Calorie bank card (what's banked since the
+/// week's first day, today's choice to share it or use it all, and what today can eat), then the week's
+/// calories with their chart.
 extension FoodView {
     func top(_ model: FoodModel) -> some View {
         let left = model.goal.map { $0 - model.eaten }
@@ -25,16 +27,30 @@ extension FoodView {
         }
     }
 
+    func bankCard(_ bank: FoodModel.Bank, choose: @escaping (Bool) -> Void) -> some View {
+        Panel("Calorie bank", trailing: bank.since) {
+            RowView(item: RowItem(bank.saved.label, sub: bank.saved.sub, value: bank.saved.value))
+            if let choice = bank.choice {
+                Rectangle().fill(Theme.line).frame(height: 1)
+                Picker("Use what's banked", selection: Binding(get: { choice.allToday }, set: choose)) {
+                    Text("Over \(choice.daysLeft) days").tag(false)
+                    Text("All today").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .padding(.vertical, 10)
+            }
+            Rectangle().fill(Theme.line).frame(height: 1)
+            RowView(item: RowItem(bank.today.label, sub: bank.today.sub, value: bank.today.value, emphasised: true))
+        }
+    }
+
     func bank(_ bank: FoodModel.Bank) -> some View {
         Panel("This week's calories", trailing: bank.range) {
-            SideBySide(alignment: .firstTextBaseline) {
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(units.energyText(bank.weekLeft)).font(Theme.number(26, weight: .bold))
-                    Text("\(units.energyName) left this week").font(Theme.font(13)).foregroundStyle(Theme.text2)
-                }
-                SideGap()
-                Text(FoodModel.bankText(bank.banked, units: units)).font(.caption).foregroundStyle(Theme.text2)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(units.energyText(bank.weekLeft)).font(Theme.number(26, weight: .bold))
+                Text("\(units.energyName) left this week").font(Theme.font(13)).foregroundStyle(Theme.text2)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             weekChart(bank).padding(.vertical, 10)
             ForEach(bank.rows.indices, id: \.self) { index in
                 let row = bank.rows[index]

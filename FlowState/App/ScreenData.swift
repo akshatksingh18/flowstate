@@ -78,7 +78,8 @@ final class ScreenData {
             }
             let bank = CalorieBank.make(
                 today: day, weekday: preferences.weekday, goal: { goals[$0] }, eaten: eaten, maintenance: estimates,
-                bmr: energy.value?.person.bmr, spread: preferences.spread == .whole ? .whole : .even, calendar: calendar
+                bmr: energy.value?.person.bmr,
+                spread: preferences.spread == .whole || preferences.bankAllOn == day ? .whole : .even, calendar: calendar
             )
 
             let foods = Dictionary(try log.foods().map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -101,7 +102,8 @@ final class ScreenData {
                              learned: learned, mass: BodyProgress.displayUnit(readings, preferred: preferences.massUnit),
                              checkIn: checkIn,
                              window: EatingWindow.week(try log.entries(endingOn: day, days: EatingWindow.weekDays + 1), day: day,
-                                                       calendar: calendar))
+                                                       calendar: calendar),
+                             allToday: preferences.bankAllOn == day)
         } catch {
             self.error = "Food couldn't be read: \(error.localizedDescription)"
             return .empty(day)

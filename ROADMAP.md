@@ -104,6 +104,15 @@ Built without mockups at Akshat's word. A day timeline was left out: its parts a
 - [x] **Notifications:** every one sent in the last 90 days, behind Today's bell.
 - [x] **What stood out** on Recovery: the last 30 nights' runs out of range, busy nights and alerts.
 
+## Iteration 27: the calorie bank (build 82)
+
+Akshat's request.
+
+- [x] **Calorie bank card** on Food: what's banked since the week's first day, and Over N days or
+  All today, the whole bank on one day.
+- [x] **A goal under BMR is kept:** the bank's floor is the lower of BMR and the goal.
+- [x] **Starter splits** pre-fill the lift days from Settings.
+
 ## Next iterations
 
 Before a change alters a rule, search the tests for the old behaviour: build 70 first failed on a

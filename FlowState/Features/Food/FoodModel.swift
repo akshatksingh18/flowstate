@@ -30,6 +30,8 @@ struct FoodDiary: Equatable {
     var checkIn: GoalCheckIn?
     /// The day's first to last meal, with the 7 days before's average; nil without two meals.
     var window: EatingWindow.Week?
+    /// Whether the whole bank goes to this day, as chosen on the Calorie bank card.
+    var allToday = false
 
     static func empty(_ day: Day) -> FoodDiary {
         FoodDiary(day: day, entries: [], goal: nil, energy: nil, kilograms: nil, profile: Profile(), bank: nil,
@@ -78,13 +80,26 @@ struct FoodModel: Equatable {
     }
 
     struct Bank: Equatable {
+        /// Today's choice between sharing the bank over the days left and using it all today.
+        struct Choice: Equatable {
+            let daysLeft: Int
+            let allToday: Bool
+        }
+
         let range: String
         let weekLeft: Double
         let banked: Double
         let goal: Double
         let allowance: Double
         let bars: [Bar]
+        /// The week's rows: its goal, what's eaten, and the gap to calories burned.
         let rows: [Row]
+        /// The Calorie bank card: "Since Sun", what's banked, and what today can eat.
+        let since: String
+        let saved: Row
+        let today: Row
+        /// nil when there's nothing to choose: nothing banked, the last day, or All at once in Settings.
+        let choice: Choice?
     }
 
     /// The learned calories in words.
@@ -137,7 +152,8 @@ struct FoodModel: Equatable {
             },
             summary: summary(totals, goal: goal, allowance: diary.day == today ? diary.bank?.todayAllowance : nil, units: units),
             meals: MealSlot.allCases.map { meal($0, diary.entries) },
-            bank: diary.day == today ? diary.bank.map { bank($0, spread: diary.spread, units: units, calendar: calendar) } : nil,
+            bank: diary.day == today
+                ? diary.bank.map { bank($0, spread: diary.spread, allToday: diary.allToday, units: units, calendar: calendar) } : nil,
             dinner: diary.day == today ? dinner(diary, totals: totals, units: units) : nil,
             burned: diary.energy?.value.map {
                 BurnedModel.make($0, kilograms: diary.kilograms, profile: diary.profile, day: diary.day, eaten: totals,
@@ -203,11 +219,6 @@ struct FoodModel: Equatable {
     /// The empty meal's button: "Add breakfast", "Add a snack".
     static func addLabel(_ slot: MealSlot) -> String {
         slot == .snack ? "Add a snack" : "Add \(slot.title.lowercased())"
-    }
-
-    /// "+750 saved", "310 over".
-    static func bankText(_ banked: Double, units: Units = Units()) -> String {
-        banked < 0 ? "\(units.energyText(-banked)) over" : "\(units.signedEnergy(banked)) saved"
     }
 
     /// `allowance` is today's goal with the week's bank. The bank never moves the goal the ring
@@ -288,7 +299,8 @@ struct FoodModel: Equatable {
                     lineEntries: lineEntries)
     }
 
-    static func bank(_ bank: CalorieBank, spread: CalorieBank.Spread, units: Units = Units(), calendar: Calendar) -> Bank {
+    static func bank(_ bank: CalorieBank, spread: CalorieBank.Spread, allToday: Bool = false, units: Units = Units(),
+                     calendar: Calendar) -> Bank {
         let todayGoal = bank.today?.goal ?? 0
         let end = bank.weekStart.adding(days: 6, calendar: calendar)
         let range = "\(Format.weekday(bank.weekStart, calendar: calendar)) \(bank.weekStart.day) – \(Format.weekday(end, calendar: calendar)) \(end.day)"
@@ -307,30 +319,42 @@ struct FoodModel: Equatable {
             Row(label: "Eaten so far", sub: "Every day you logged, with today so far", value: units.energyText(bank.eaten)),
         ]
         let finished = bank.finished
+        let saved: Row
         if let first = finished.first, let last = finished.last {
             let span = first == last ? Format.weekday(first.day, calendar: calendar)
                 : "\(Format.weekday(first.day, calendar: calendar))–\(Format.weekday(last.day, calendar: calendar))"
-            rows.append(Row(label: bank.banked < 0 ? "Over, \(span)" : "Saved, \(span)",
-                            sub: bankedNote(finished, units: units, calendar: calendar),
-                            value: bank.banked < 0 ? units.energyText(-bank.banked) : units.signedEnergy(bank.banked)))
+            saved = Row(label: bank.banked < 0 ? "Over, \(span)" : "Banked, \(span)",
+                        sub: bankedNote(finished, units: units, calendar: calendar),
+                        value: bank.banked < 0 ? units.energyText(-bank.banked) : units.signedEnergy(bank.banked))
         } else {
-            rows.append(Row(label: "Nothing saved yet", sub: "Eat under your goal and the rest carries into the week", value: "0"))
+            saved = Row(label: "Nothing banked yet", sub: "Eat under your goal and the rest carries to later days this week", value: "0")
         }
-        let share = spread == .even ? bank.banked / Double(bank.daysLeft) : bank.banked
+        let all = spread == .whole || allToday || bank.daysLeft == 1
+        let share = all ? bank.banked : bank.banked / Double(bank.daysLeft)
+        let how: String
+        if abs(bank.banked) < 0.5 {
+            how = "Your goal; nothing banked to add"
+        } else if all {
+            how = "Goal \(units.energyText(todayGoal)) \(bank.banked < 0 ? "− all \(units.energyText(-bank.banked)) over" : "+ all \(units.energyText(bank.banked)) banked")"
+        } else {
+            let part = units.energyText(abs(share))
+            how = "Goal \(units.energyText(todayGoal)) \(bank.banked < 0 ? "− \(part), a share of what's over" : "+ \(part), a share of what's banked")"
+        }
         let floored = bank.todayAllowance > todayGoal + share + 0.5
-        let saved = spread == .even && bank.daysLeft > 1 ? "a share of what's saved" : "what's saved"
-        let repaid = spread == .even && bank.daysLeft > 1 ? "a share of what's over" : "what's over"
-        let how = bank.banked < 0 ? "− \(repaid)" : "+ \(saved)"
-        rows.append(Row(label: "You can eat today",
-                        sub: floored ? "Kept at what your body burns at rest" : "Goal \(units.energyText(todayGoal)) \(how)",
-                        value: units.energyText(bank.todayAllowance), emphasised: true))
+        let today = Row(label: "You can eat today",
+                        sub: !floored ? how : abs(bank.todayAllowance - todayGoal) < 0.5
+                            ? "Kept at your goal, as it's already under what your body burns at rest"
+                            : "Kept at what your body burns at rest",
+                        value: units.energyText(bank.todayAllowance), emphasised: true)
+        let canChoose = spread == .even && bank.daysLeft > 1 && (bank.banked > 0.5 || allToday)
         if let gap = bank.maintenanceGap, let kilograms = bank.gapKilograms {
             rows.append(Row(label: gap <= 0 ? "Less than you burned" : "More than you burned",
                             sub: "Days before today, \(gapWeight(kilograms)) of body weight (estimate)",
                             value: units.energyText(abs(gap))))
         }
         return Bank(range: range, weekLeft: bank.weekLeft, banked: bank.banked, goal: todayGoal, allowance: bank.todayAllowance,
-                    bars: bars, rows: rows)
+                    bars: bars, rows: rows, since: "Since \(Format.weekday(bank.weekStart, calendar: calendar))", saved: saved,
+                    today: today, choice: canChoose ? Bank.Choice(daysLeft: bank.daysLeft, allToday: allToday) : nil)
     }
 
     /// "about 0.2 kg", or "under 0.1 kg" when it would round to nothing.

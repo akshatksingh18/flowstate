@@ -54,6 +54,13 @@ final class CalorieBankTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(bank(today: 2, eaten: [1: 4_000])).todayAllowance, 1_960)
     }
 
+    /// A goal under BMR isn't raised to it, and going over stops at the goal.
+    func testAGoalUnderBMRStaysTheFloor() throws {
+        XCTAssertEqual(try XCTUnwrap(bank(today: 2, eaten: [:], bmr: 2_500)).todayAllowance, 2_300)
+        XCTAssertEqual(try XCTUnwrap(bank(today: 2, eaten: [1: 4_000], bmr: 2_500)).todayAllowance, 2_300)
+        XCTAssertEqual(try XCTUnwrap(bank(today: 2, eaten: [1: 2_000], bmr: 2_500)).todayAllowance, 2_360)
+    }
+
     func testDaysBeforeTheFirstGoalAreLeftOut() throws {
         let week = try XCTUnwrap(bank(today: 2, eaten: [0: 1_000, 1: 2_000], goalFrom: 1))
         XCTAssertEqual(week.days.map(\.day), [day(1), day(2)])

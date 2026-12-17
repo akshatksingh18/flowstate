@@ -125,11 +125,6 @@ final class FoodModelTests: XCTestCase {
         XCTAssertNil(left(nil, nil))
     }
 
-    func testBankTextSaysSavedOrOver() {
-        XCTAssertEqual(FoodModel.bankText(750), "\(Format.signed(750)) saved")
-        XCTAssertEqual(FoodModel.bankText(-310), "\(Format.number(310)) over")
-    }
-
     func testGapWeightNeverReadsZero() {
         let locale = Locale(identifier: "en_US")
         XCTAssertEqual(FoodModel.gapWeight(-355.0 / 7_700, locale: locale), "under 0.1 kg")
@@ -145,23 +140,69 @@ final class FoodModelTests: XCTestCase {
         XCTAssertEqual(bank.allowance, 3_050)
         XCTAssertEqual(bank.bars.count, 7)
         XCTAssertEqual(bank.bars.last, FoodModel.Bar(label: "Today", eaten: 1_441, isToday: true))
-        XCTAssertEqual(bank.rows.map(\.label), [
-            "Goal for the week", "Eaten so far",
-            "Saved, \(Format.weekday(monday, calendar: calendar))–\(Format.weekday(sunday.adding(days: -1, calendar: calendar), calendar: calendar))",
-            "You can eat today", "Less than you burned",
-        ])
+        XCTAssertEqual(bank.rows.map(\.label), ["Goal for the week", "Eaten so far", "Less than you burned"])
         XCTAssertEqual(bank.rows[0].sub, "7 days × your \(Format.number(2_300)) goal")
         XCTAssertEqual(bank.rows[0].value, Format.number(16_100))
+        XCTAssertEqual(bank.rows[2].value, Format.number(1_590))
+        XCTAssertEqual(bank.since, "Since \(Format.weekday(monday, calendar: calendar))")
         let thursday = monday.adding(days: 3, calendar: calendar)
-        XCTAssertEqual(bank.rows[2].sub, "Under goal on 5 days, \(Format.number(310)) over on \(Format.weekday(thursday, calendar: calendar))")
-        XCTAssertEqual(bank.rows[2].value, Format.signed(750))
-        XCTAssertEqual(bank.rows[3].sub, "Goal \(Format.number(2_300)) + what's saved")
-        XCTAssertEqual(bank.rows[3].value, Format.number(3_050))
-        XCTAssertTrue(bank.rows[3].emphasised)
-        XCTAssertEqual(bank.rows[4].value, Format.number(1_590))
+        XCTAssertEqual(bank.saved.label,
+                       "Banked, \(Format.weekday(monday, calendar: calendar))–\(Format.weekday(sunday.adding(days: -1, calendar: calendar), calendar: calendar))")
+        XCTAssertEqual(bank.saved.sub, "Under goal on 5 days, \(Format.number(310)) over on \(Format.weekday(thursday, calendar: calendar))")
+        XCTAssertEqual(bank.saved.value, Format.signed(750))
+        // The week's last day takes the whole bank, so there's nothing to choose.
+        XCTAssertEqual(bank.today.sub, "Goal \(Format.number(2_300)) + all \(Format.number(750)) banked")
+        XCTAssertEqual(bank.today.value, Format.number(3_050))
+        XCTAssertTrue(bank.today.emphasised)
+        XCTAssertNil(bank.choice)
 
         let earlier = FoodModel.make(diary([], day: monday, bank: try mockupBank()), today: sunday, calendar: calendar)
         XCTAssertNil(earlier.bank)
+    }
+
+    /// A Sunday week at 1,500 a day with 400 under on each of Sunday to Thursday: Friday shares the
+    /// 2,000 banked with Saturday, or takes it all.
+    func testFridayCanTakeTheWholeBank() throws {
+        let sunday = Day(year: 2026, month: 12, day: 13)
+        let friday = sunday.adding(days: 5, calendar: calendar)
+        let eaten = Dictionary(uniqueKeysWithValues: (0..<5).map { (sunday.adding(days: $0, calendar: calendar), 1_100.0) })
+        func week(_ spread: CalorieBank.Spread) throws -> CalorieBank {
+            try XCTUnwrap(CalorieBank.make(today: friday, weekday: 1, goal: { _ in 1_500 }, eaten: eaten, maintenance: [:],
+                                           bmr: 1_700, spread: spread, calendar: calendar))
+        }
+        let shared = FoodModel.bank(try week(.even), spread: .even, calendar: calendar)
+        XCTAssertEqual(shared.since, "Since \(Format.weekday(sunday, calendar: calendar))")
+        XCTAssertEqual(shared.saved.value, Format.signed(2_000))
+        XCTAssertEqual(shared.today.value, Format.number(2_500))
+        XCTAssertEqual(shared.today.sub, "Goal \(Format.number(1_500)) + \(Format.number(1_000)), a share of what's banked")
+        XCTAssertEqual(shared.choice, FoodModel.Bank.Choice(daysLeft: 2, allToday: false))
+
+        let all = FoodModel.bank(try week(.whole), spread: .even, allToday: true, calendar: calendar)
+        XCTAssertEqual(all.today.value, Format.number(3_500))
+        XCTAssertEqual(all.today.sub, "Goal \(Format.number(1_500)) + all \(Format.number(2_000)) banked")
+        XCTAssertEqual(all.choice, FoodModel.Bank.Choice(daysLeft: 2, allToday: true))
+
+        // All at once in Settings already gives today everything, so the card offers no choice.
+        XCTAssertNil(FoodModel.bank(try week(.whole), spread: .whole, calendar: calendar).choice)
+    }
+
+    /// A goal under BMR is a deliberate deficit: the bank never lifts it, and going over stops at it.
+    func testAGoalUnderBMRIsKept() throws {
+        let sunday = Day(year: 2026, month: 12, day: 13)
+        let monday = sunday.adding(days: 1, calendar: calendar)
+        func today(eaten: Double?) throws -> FoodModel.Bank {
+            let bank = try XCTUnwrap(CalorieBank.make(
+                today: monday, weekday: 1, goal: { _ in 1_500 }, eaten: eaten.map { [sunday: $0] } ?? [:], maintenance: [:],
+                bmr: 1_700, spread: .even, calendar: calendar))
+            return FoodModel.bank(bank, spread: .even, calendar: calendar)
+        }
+        let fresh = try today(eaten: nil)
+        XCTAssertEqual(fresh.allowance, 1_500)
+        XCTAssertEqual(fresh.today.sub, "Your goal; nothing banked to add")
+        XCTAssertNil(fresh.choice)
+        let over = try today(eaten: 2_700)
+        XCTAssertEqual(over.allowance, 1_500)
+        XCTAssertEqual(over.today.sub, "Kept at your goal, as it's already under what your body burns at rest")
     }
 
     func testDinnerIdeasFitTheCaloriesLeft() {
@@ -185,7 +226,7 @@ final class FoodModelTests: XCTestCase {
         let food = FoodToday(eaten: Nutrients(energy: 1_441), entryCount: 3, goal: Nutrients(energy: 2_300), maintenance: nil,
                              bank: try mockupBank())
         let line = try XCTUnwrap(FoodToday.bankLine(food))
-        XCTAssertEqual(line, "\(Format.signed(750)) kcal saved this week")
+        XCTAssertEqual(line, "\(Format.signed(750)) kcal banked this week")
         XCTAssertNil(FoodToday.bankLine(.empty))
     }
 
@@ -198,12 +239,12 @@ final class FoodModelTests: XCTestCase {
         XCTAssertEqual(bank.weekLeft, 1_609)
         XCTAssertEqual(bank.rows[0].sub, "7 days × your \(Format.number(9_623)) goal")
         XCTAssertEqual(bank.rows[0].value, Format.number(67_362))
-        XCTAssertEqual(bank.rows[2].value, Format.signed(3_138))
+        XCTAssertEqual(bank.saved.value, Format.signed(3_138))
 
         let food = FoodToday(eaten: Nutrients(energy: 1_441), entryCount: 3, goal: Nutrients(energy: 2_300), maintenance: 2_482,
                              bank: try mockupBank())
         let line = try XCTUnwrap(FoodToday.bankLine(food, units: units))
-        XCTAssertEqual(line, "\(Format.signed(3_138)) kJ saved this week")
+        XCTAssertEqual(line, "\(Format.signed(3_138)) kJ banked this week")
 
         let fuel = try XCTUnwrap(FuelLine.make(food, units: units))
         XCTAssertEqual(fuel.unit, "kJ")

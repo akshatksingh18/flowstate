@@ -22,11 +22,11 @@ struct FoodToday: Equatable {
 
     static let empty = FoodToday(eaten: Nutrients(), entryCount: 0, goal: nil, maintenance: nil, bank: nil)
 
-    /// "+750 kcal saved this week"; nil without a bank.
+    /// "+750 kcal banked this week"; nil without a bank.
     static func bankLine(_ food: FoodToday, units: Units = Units()) -> String? {
         food.bank.map { bank in
             bank.banked < 0 ? "\(units.energyText(-bank.banked)) \(units.energyName) over this week"
-                : "\(units.signedEnergy(bank.banked)) \(units.energyName) saved this week"
+                : "\(units.signedEnergy(bank.banked)) \(units.energyName) banked this week"
         }
     }
 }
