@@ -4,12 +4,14 @@
 # SHARDS-th shot from SHARD (1-based), so the list stays in one place.
 #   DEVICE_ID  a booted or bootable simulator     APP     the built FlowState.app
 #   OUT        where the PNGs go                   SHARD, SHARDS  this runner's part (default 1 of 1)
+#   ONLY       optional shot names, space-separated: just those, on one runner (a quick check)
 # No HealthKit and no personal data.
 set -euo pipefail
 
 : "${DEVICE_ID:?}" "${APP:?}" "${OUT:?}"
 shard=${SHARD:-1}
 shards=${SHARDS:-1}
+only=${ONLY:-}
 bundle_id=$(plutil -extract CFBundleIdentifier raw "$APP/Info.plist")
 out=$OUT
 mkdir -p "$out"
@@ -62,7 +64,11 @@ shot() {
   local name=$1
   shift
   index=$((index + 1))
-  [ $(( (index - 1) % shards + 1 )) -eq "$shard" ] || return 0
+  if [ -n "$only" ]; then
+    case " $only " in *" $name "*) ;; *) return 0 ;; esac
+  else
+    [ $(( (index - 1) % shards + 1 )) -eq "$shard" ] || return 0
+  fi
   taken=$((taken + 1))
   local t0 t1 t2
   t0=$(date +%s)

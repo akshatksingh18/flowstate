@@ -24,7 +24,10 @@ gets no HealthKit.
   kJ (`-FlowStateUnits mi-kJ`) in demo mode (synthetic data only; the switches are in `App/DemoMode.swift`). Each
   launch waits for the app's ready file (`DemoReady` in `Features/Root/DemoPage.swift`: no demo push
   or scroll for 2 seconds), or 8 seconds (14 for a pushed page) if it never comes; a part's log ends
-  with its shot count, time and fallbacks. A last Linux job merges the parts into
+  with its shot count, time and fallbacks, and a part uploads what it took even if a capture stalls.
+  To check a few screens, run the workflow by hand with `only` set to their names
+  (`gh workflow run ios.yml -f only="food-large today"`): one part, no tests or IPA, about 10
+  minutes. A last Linux job merges the parts into
   `flowstate-screenshots-<run>` (kept 14 days). **Build and package the IPA** builds the device app, ad-hoc signs it with `Support/FlowState.entitlements`, checks the bundle and IPA
   with `scripts/check-app.py`, then builds the widget extension (scheme `FlowStateWidget`), adds it
   to a copy with Live Activities on, signs both with `Support/FlowStateWidget.entitlements` and

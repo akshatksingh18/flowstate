@@ -10,6 +10,11 @@ on:
       - ".github/workflows/docs.yml"
   pull_request:
   workflow_dispatch:
+    inputs:
+      only:
+        description: "Screenshot names, space-separated: only those, on one runner, with no tests or IPA"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -51,6 +56,7 @@ jobs:
   # and the screenshots in four parts. Each builds what it needs, so none waits on another.
   tests:
     name: Unit tests
+    if: ${{ inputs.only == '' }}
     runs-on: xcode-27
     # About 9 minutes: the simulator build and the tests.
     timeout-minutes: 30
@@ -82,6 +88,7 @@ jobs:
 
   build:
     name: Build and package the IPA
+    if: ${{ inputs.only == '' }}
     runs-on: xcode-27
     # The Release build takes about 16 minutes.
     timeout-minutes: 45
@@ -183,7 +190,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: ${{ fromJSON(inputs.only == '' && '[1, 2, 3, 4]' || '[1]') }}
     steps:
       - name: Check out source
         uses: actions/checkout@v6.0.2
@@ -207,6 +214,7 @@ jobs:
           OUT: ${{ github.workspace }}/screenshots
           SHARD: ${{ matrix.shard }}
           SHARDS: 4
+          ONLY: ${{ inputs.only }}
         run: bash scripts/screenshots.sh
 
       # Even when a capture stalls: the shots taken before it are kept for review.
@@ -237,7 +245,7 @@ jobs:
   # its own IPA. Runs on probe/ branches and on demand only; FlowState's IPA never carries it.
   widget-check:
     name: Widget check probe
-    if: ${{ startsWith(github.ref, 'refs/heads/probe/') || github.event_name == 'workflow_dispatch' }}
+    if: ${{ startsWith(github.ref, 'refs/heads/probe/') || (github.event_name == 'workflow_dispatch' && inputs.only == '') }}
     runs-on: xcode-27
     timeout-minutes: 45
     env:

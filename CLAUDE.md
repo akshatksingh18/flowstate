@@ -55,7 +55,8 @@ data. No backend, account, telemetry or LLM calls.
 - `.github/workflows/ios.yml` — workflow lint and, in parallel on macOS, the unit tests, the IPA
   (build, ad-hoc sign, package) and demo-mode screenshots in four parts; `.github/actions/prepare/`
   selects Xcode and generates the project for each job.
-- `scripts/screenshots.sh` — the screenshot list and launcher, split between CI's parts.
+- `scripts/screenshots.sh` — the screenshot list and launcher, split between CI's parts (or `ONLY`
+  named shots, for a quick check by hand).
 - `scripts/check-docs.py`, run by `.github/workflows/docs.yml` on every push — fails on doc history,
   ticked TODO items, a long Status or an over-budget doc; warns near budget and on long Swift files.
 
