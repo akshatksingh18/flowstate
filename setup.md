@@ -80,7 +80,7 @@ gets no HealthKit.
   the team ID and sends an upgrade. Build 1's First launch did not reach build 16; cause unknown.
   Build 80 (0.59.2, `82af926`) was installed with Impactor on Dec 16, 2026 (Akshat); build 78 was
   killed at every launch. Next candidate, downloaded Dec 16, 2026, not installed: 0.59.3 build 81
-  from `67507a7`, SHA-256 `d28bc18fe5dc0b5e30ab234bf2bd9a382166f1bc48f05ed3daaf30ec822c682a`.
+  from `63a439d`, SHA-256 `057a8a9a2bb30cab86cb7216b62ec591ab3ccb647846d924bcc2acdf0df92393`.
 
 ## Probe test
 
