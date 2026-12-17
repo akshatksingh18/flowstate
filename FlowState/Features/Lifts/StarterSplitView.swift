@@ -62,7 +62,7 @@ struct StarterSplitView: View {
                 } header: {
                     Text("Your week")
                 } footer: {
-                    Text("Today shows the next workout on each lift day; the split's order decides which.")
+                    Text("Starts from your lift days in Settings, if set. Today shows the next workout on each lift day; the split's order decides which.")
                         .foregroundStyle(Theme.text2)
                 }
                 .listRowBackground(Theme.surface)
@@ -87,7 +87,7 @@ struct StarterSplitView: View {
         .onAppear {
             guard !ready, let starter else { return }
             ready = true
-            days = Set(starter.liftDays)
+            days = Self.startingDays(saved: data.preferences.liftDays, suggested: starter.liftDays)
             unit = data.lifts().finished.first?.exercises.first?.unit ?? (Locale.current.measurementSystem == .us ? .lb : .kg)
         }
     }
@@ -96,6 +96,13 @@ struct StarterSplitView: View {
         let muscle: Muscle
         let sets: Double
         var id: Muscle { muscle }
+    }
+
+    /// The lift days already in Settings when there are some, so adding a template never quietly
+    /// changes them; else the template's suggestion.
+    nonisolated static func startingDays(saved: [Int]?, suggested: [Int]) -> Set<Int> {
+        let saved = Set((saved ?? []).filter { (1...7).contains($0) })
+        return saved.isEmpty ? Set(suggested) : saved
     }
 
     /// The week's sets per muscle in the app's muscle order, leaving out those with none.

@@ -36,6 +36,12 @@ final class LiftLibraryTests: XCTestCase {
         XCTAssertFalse(lines.contains { $0.sets == 0 })
     }
 
+    func testTheStarterPageStartsFromTheLiftDaysAlreadySet() {
+        XCTAssertEqual(StarterSplitView.startingDays(saved: [1, 2, 4, 5, 6], suggested: [2, 3, 5, 6]), [1, 2, 4, 5, 6])
+        XCTAssertEqual(StarterSplitView.startingDays(saved: nil, suggested: [2, 3, 5, 6]), [2, 3, 5, 6])
+        XCTAssertEqual(StarterSplitView.startingDays(saved: [], suggested: [2, 4, 6]), [2, 4, 6])
+    }
+
     @MainActor
     func testAddingAStarterFromTheScreenSetsLiftDays() throws {
         let data = ScreenData(container: try Persistence.makeContainer(inMemory: true), storeError: nil)

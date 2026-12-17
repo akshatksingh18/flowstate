@@ -49,7 +49,8 @@ the scores in [scores.md](scores.md).
 - **Starter splits:** the Split page offers Full body (3 days), Upper/Lower (4), Upper/Lower 5 days
   (upper body three times, machines and cables, cable fly) and Push/Pull/Legs (6). Each shows its
   workouts, sets a week per muscle and suggested lift days; adding one saves its workouts after
-  yours (a taken name gets "(2)"), in lb or kg, and can set the week plan's lift days. Every workout
+  yours (a taken name gets "(2)"), in lb or kg, and can set the week plan's lift days (the picker
+  starts from those already in Settings, else the template's). Every workout
   stays under 11 sets a muscle (`Lifts/StarterSplit.swift` cites the evidence).
 - **Sets per muscle:** this week's sets (drop sets too) beside a usual week (the mean of the lifted weeks in
   the last 8, from 2). A main muscle counts one, a helper half, the best-fitting count in 67 studies
