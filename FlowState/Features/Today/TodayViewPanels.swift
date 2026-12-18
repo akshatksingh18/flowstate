@@ -9,7 +9,7 @@ extension TodayView {
     }
 
     func watch(_ model: TodayModel) -> some View {
-        DetailSection("Watch readings", symbol: "applewatch", expanded: DemoMode.page == "watch-readings") {
+        DetailSection("Watch readings", symbol: "applewatch", expanded: DemoMode.page != "score-details") {
             RowsPanel(nil, items: model.watch.map { tile in
                 RowItem(tile.label, sub: tile.sub, value: tile.value, unit: tile.unit.isEmpty ? nil : tile.unit, color: Theme.color(tile.tone),
                         viz: tile.trend.count >= 2 ? AnyView(Sparkline(values: tile.trend, color: Theme.color(tile.tone))) : nil)

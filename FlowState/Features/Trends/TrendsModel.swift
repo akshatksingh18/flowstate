@@ -140,6 +140,34 @@ struct TrendsModel: Equatable {
                        usual: own, outside: own.map { range in numbers.filter { range.place($0) != .inside }.count })
     }
 
+    struct Comparison: Equatable {
+        let metric: Metric
+        let values: [DayValue]
+        let average: String
+        let change: String?
+    }
+
+    /// Two adjacent sets of seven complete calendar days. No extrapolation from sparse weeks.
+    func comparison(_ metric: Metric, calendar: Calendar = .current, locale: Locale = .current) -> Comparison? {
+        let start = today.adding(days: -7, calendar: calendar)
+        let previous = today.adding(days: -14, calendar: calendar)
+        let all = series[metric] ?? []
+        let recent = all.filter { $0.day >= start && $0.day < today }
+        let past = all.filter { $0.day >= previous && $0.day < start }
+        guard let mean = Statistics.mean(recent.map(\.value)) else { return nil }
+        let unit = units[metric] ?? ""
+        let suffix = unit.isEmpty ? "" : " " + unit
+        var change: String?
+        if recent.count >= 4, past.count >= 4, let baseline = Statistics.mean(past.map(\.value)) {
+            let delta = mean - baseline
+            let digits = [Metric.strain, .weight, .breathing].contains(metric) ? 1 : 0
+            let signed = metric == .sleep ? Format.signedDuration(delta * 3600) : Format.signed(delta, digits: digits, locale: locale)
+            let rounded = metric == .sleep ? (delta * 60).rounded() : (delta * pow(10, Double(digits))).rounded()
+            change = rounded == 0 ? "Steady" : signed + suffix
+        }
+        return Comparison(metric: metric, values: recent, average: Self.text(metric, mean, locale: locale) + suffix, change: change)
+    }
+
     // MARK: Wording
 
     static func tone(_ metric: Metric) -> Tone {

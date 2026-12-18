@@ -47,7 +47,7 @@ struct FoodView: View {
     let data: ScreenData
     @Binding var path: NavigationPath
 
-    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var insights = ["nutrition", "how", "check-in-how"].contains(DemoMode.page ?? "") || DemoMode.scroll == .marker("bank")
     @Environment(\.tabStarts) private var starts
     /// Nil is today.
     @State private var chosenDay: Day?
@@ -89,7 +89,7 @@ struct FoodView: View {
             }
             .tabPage()
             .undoToast($toast)
-            .onChange(of: starts) { chosenDay = nil }
+            .onChange(of: starts) { chosenDay = nil; insights = false }
             .onChange(of: LaunchRequest.shared.onScreen, initial: true) {
                 let asked: Adding
                 switch LaunchRequest.shared.onScreen {
@@ -99,9 +99,11 @@ struct FoodView: View {
                 }
                 LaunchRequest.shared.onScreen = nil
                 chosenDay = nil
+                insights = false
                 adding = asked
             }
             .navigationTitle("Food")
+            .navigationBarTitleDisplayMode(.inline)
             .refreshable { await sync.sync(reason: "pulled to refresh") }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) { Button("Goal") { editingGoal = true } }
@@ -187,8 +189,16 @@ struct FoodView: View {
 
     @ViewBuilder
     private func content(_ model: FoodModel) -> some View {
-        Panel(footer: model.summary) { top(model) }
+        top(model)
+        Picker("Food view", selection: $insights) {
+            Text("Meals").tag(false)
+            Text("Nutrition").tag(true)
+        }.pickerStyle(.segmented)
+        if insights { nutrition(model) } else { meals(model) }
+    }
 
+    @ViewBuilder
+    private func meals(_ model: FoodModel) -> some View {
         addButtons
 
         if !pastDays.isEmpty { copyDay }
@@ -223,6 +233,11 @@ struct FoodView: View {
             }
         }
 
+    }
+
+    @ViewBuilder
+    private func nutrition(_ model: FoodModel) -> some View {
+        nutrients(model)
         DetailSection("Nutrition & energy", symbol: "chart.bar", expanded: DemoMode.page == "nutrition") {
             if let window = diary?.window { EatingWindowPanel(week: window, isToday: day == Day(.now)) }
             if let protein = model.proteinMeals { ProteinMealsPanel(meals: protein, isToday: day == Day(.now)).id("protein") }
@@ -247,27 +262,26 @@ struct FoodView: View {
     }
 
     private var addButtons: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: typeSize >= .xxLarge ? 2 : 4), spacing: 8) {
-            addButton("Scan", "barcode.viewfinder", .scan)
-            addButton("Search", "magnifyingglass", .search)
-            addButton("My foods", "fork.knife", .myFoods)
-            addButton("Saved meals", "bookmark", .meals)
-        }
-    }
-
-    private func addButton(_ title: String, _ symbol: String, _ start: FoodAddView.Start) -> some View {
-        Button { adding = Adding(start: start) } label: {
-            VStack(spacing: 6) {
-                Image(systemName: symbol).font(Theme.font(18)).foregroundStyle(Theme.accent).frame(minHeight: 22)
-                Text(title).font(Theme.font(13, weight: .medium)).lineLimit(2, reservesSpace: true).minimumScaleFactor(0.88)
+        SideBySide(spacing: 10, from: .xxLarge) {
+            Button { adding = Adding(start: .search) } label: {
+                Label("Add food", systemImage: "plus")
+                    .font(Theme.font(16, weight: .semibold))
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .foregroundStyle(Theme.page)
+                    .background(Capsule().fill(Theme.accent))
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
-            .background(PanelSurface())
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            Button { adding = Adding(start: .scan) } label: {
+                Label("Scan", systemImage: "barcode.viewfinder")
+                    .frame(minWidth: 92, minHeight: 50)
+            }.buttonStyle(.plain)
+            Menu {
+                Button("My foods", systemImage: "fork.knife") { adding = Adding(start: .myFoods) }
+                Button("Saved meals", systemImage: "bookmark") { adding = Adding(start: .meals) }
+            } label: {
+                Image(systemName: "bookmark").frame(width: 48, height: 48).background(Circle().fill(Theme.surfaceHigh))
+            }.accessibilityLabel("My foods and saved meals")
         }
-        .buttonStyle(.plain)
-        .foregroundStyle(Theme.text)
     }
 
     /// One meal: + adds food to it, ••• copies an earlier day's, saves, edits or deletes it, each line

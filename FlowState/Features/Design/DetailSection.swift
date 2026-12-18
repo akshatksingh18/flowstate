@@ -44,27 +44,3 @@ struct DetailSection<Content: View>: View {
         }
     }
 }
-
-/// The same labelled shortcuts on the main pages, stacked for large text.
-struct QuickActionButton: View {
-    let title: String
-    let symbol: String
-    let action: () -> Void
-    @Environment(\.dynamicTypeSize) private var size
-
-    var body: some View {
-        Button(action: action) {
-            let layout = size >= .xxLarge ? AnyLayout(HStackLayout(spacing: 10)) : AnyLayout(VStackLayout(spacing: 7))
-            layout {
-                Image(systemName: symbol).font(Theme.font(19, weight: .medium)).foregroundStyle(Theme.accent)
-                Text(title).font(Theme.font(14, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.horizontal, 6)
-            .frame(maxWidth: .infinity, minHeight: size >= .xxLarge ? 52 : 76)
-            .background(PanelSurface())
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(title)
-    }
-}

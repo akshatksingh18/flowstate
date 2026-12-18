@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The daily overview, quick logging and the next useful action. Earlier days stay retrospective.
 struct TodayView: View {
-    private enum Page: Hashable { case settings, week, notifications }
+    private enum Page: Hashable { case settings, week, notifications, health, journal, bedtime, alerts }
 
     let sync: HealthSync
     let data: ScreenData
@@ -35,9 +35,7 @@ struct TodayView: View {
     @State private var heartAlerts: [HeartAlert]?
     @State private var problemNote: ProblemReport?
     @State private var news: [String] = []
-    /// A notification was sent since the page was last opened.
     @State private var unread = false
-    /// The night whose card stays open after a tap, until Today opens again.
     @State private var keptNight: Day?
 
     private var day: Day { chosenDay ?? Day(.now) }
@@ -50,7 +48,11 @@ struct TodayView: View {
                     VStack(alignment: .leading, spacing: 16) {
                         DayControl(day: $chosenDay.orToday, history: sync.history, weekday: data.preferences.weekday, showsDate: true)
                         if let model {
-                            content(model)
+                            switch DemoMode.page {
+                            case "score-details", "watch-readings": health(model)
+                            case "journal", "night-tags", "energy-details", "way-back": journal(model)
+                            default: overview(model)
+                            }
                         } else {
                             ProgressView().frame(maxWidth: .infinity).padding(.top, 80)
                         }
@@ -66,8 +68,25 @@ struct TodayView: View {
             }
             .tabPage()
             .undoToast($toast)
-            .navigationTitle("Today")
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Menu {
+                        Button("Log food", systemImage: "fork.knife") { addingFood = true }
+                        if chosenDay == nil {
+                            Button("Weigh in", systemImage: "scalemass") { weighing = true }
+                            Button(live == nil ? "Lifts" : "Resume session", systemImage: live?.symbol ?? "dumbbell", action: openLifts)
+                        }
+                        Button("Open journal", systemImage: "book") { path.append(Page.journal) }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "plus")
+                            Text("Log")
+                        }
+                    }
+                    .accessibilityLabel("Log")
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { path.append(Page.notifications) } label: {
                         Image(systemName: unread ? "bell.badge" : "bell")
@@ -83,6 +102,13 @@ struct TodayView: View {
             }
             .navigationDestination(for: Page.self) { page in
                 switch page {
+                case .health: section("Health") { health($0) }
+                case .journal: section("Journal") { journal($0) }
+                case .bedtime: section("Tonight") { day in
+                    if let bedtime = day.bedtime { BedtimeCard(bedtime: bedtime) { data.report($0) } }
+                    else { Text("No upcoming bedtime for this day.") }
+                }
+                case .alerts: HeartAlertView(day: day, alerts: heartAlerts ?? [])
                 case .settings: SettingsView(sync: sync, data: data)
                 case .week: WeekView(sync: sync, data: data)
                 case .notifications: NotificationsView()
@@ -93,32 +119,6 @@ struct TodayView: View {
                 case .recovery: RecoveryView(sync: sync, data: data, day: $chosenDay.orToday)
                 case .strain: StrainView(sync: sync, data: data, day: $chosenDay.orToday)
                 case .sleep: SleepView(sync: sync, data: data, day: $chosenDay.orToday)
-                }
-            }
-            .sheet(isPresented: $weighing) {
-                WeighInView(data: data, last: data.weighIns().max { $0.measuredAt < $1.measuredAt }) { weighing = false }
-                    .presentationDetents([.medium, .large])
-            }
-            .sheet(isPresented: $addingFood) {
-                FoodAddView(data: data, day: day, start: .search,
-                            slot: chosenDay == nil ? FoodPicker.slot(at: .now) : nil,
-                            left: FoodForm.left(goal: model?.food.goal, eaten: model?.food.eaten ?? Nutrients()))
-            }
-            .sheet(isPresented: Binding(get: { filling != nil }, set: { if !$0 { filling = nil } })) {
-                if let filling {
-                    NavigationStack {
-                        MealFillView(data: data, slot: filling, day: Day(DemoMode.now)) { made in
-                            self.filling = nil
-                            logged(made, slot: filling)
-                        }
-                        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { self.filling = nil } } }
-                    }
-                }
-            }
-            .sheet(isPresented: $reminding) {
-                if let reminder {
-                    ReminderView(reminder: reminder, data: data) { reminding = false }
-                        .presentationDetents([.medium, .large])
                 }
             }
             .onChange(of: AutoBackup.shared.state?.failure) { reload() }
@@ -153,10 +153,36 @@ struct TodayView: View {
                 reload()
                 findWayBack()
             }
-            .task(id: DayLoad(day: day, revision: sync.revision, writes: data.revision)) { reload() }
             .onAppear {
                 if DemoMode.page == "past" { chosenDay = Day(.now).adding(days: -2) }
                 findWayBack()
+            }
+        }
+        .task(id: DayLoad(day: day, revision: sync.revision, writes: data.revision)) { reload() }
+        .sheet(isPresented: $weighing) {
+            WeighInView(data: data, last: data.weighIns().max { $0.measuredAt < $1.measuredAt }) { weighing = false }
+                .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $addingFood) {
+            FoodAddView(data: data, day: day, start: .search,
+                        slot: chosenDay == nil ? FoodPicker.slot(at: .now) : nil,
+                        left: FoodForm.left(goal: model?.food.goal, eaten: model?.food.eaten ?? Nutrients()))
+        }
+        .sheet(isPresented: Binding(get: { filling != nil }, set: { if !$0 { filling = nil } })) {
+            if let filling {
+                NavigationStack {
+                    MealFillView(data: data, slot: filling, day: Day(DemoMode.now)) { made in
+                        self.filling = nil
+                        logged(made, slot: filling)
+                    }
+                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { self.filling = nil } } }
+                }
+            }
+        }
+        .sheet(isPresented: $reminding) {
+            if let reminder {
+                ReminderView(reminder: reminder, data: data) { reminding = false }
+                    .presentationDetents([.medium, .large])
             }
         }
     }
@@ -228,57 +254,122 @@ struct TodayView: View {
         backWeight = back?.lastWeighIn == nil ? nil : MorningWeight.latest(data.weighIns(), preferred: data.preferences.massUnit)
     }
 
+    private func section<Content: View>(_ title: String, @ViewBuilder content: @escaping (TodayModel) -> Content) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                if let model { content(model) }
+                if let error = data.error { Text(error).font(.caption).foregroundStyle(Theme.red) }
+            }
+            .padding(Theme.gutter)
+        }
+        .tabPage()
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
+        .undoToast($toast)
+        .refreshable { await sync.sync(reason: "pulled to refresh") }
+    }
+
     @ViewBuilder
-    private func content(_ model: TodayModel) -> some View {
-        let setup = model.isToday && (HealthProbe.shared.isUnasked || DemoMode.isEmpty)
+    private func overview(_ model: TodayModel) -> some View {
         let resting = data.preferences.isResting
-        let liftFirst = model.prioritizesLift(resting: resting) && live == nil
-        let showScores = model.hasScores || heartAlerts?.isEmpty == false
-        if setup { connectHealth }
-        if showScores {
-            ScoreCharts(model: model, resting: resting, alerts: heartAlerts).id(model.day)
+        let focus = DayFocus.choose(model, live: live != nil, setup: HealthProbe.shared.isUnasked || DemoMode.isEmpty,
+                                    resting: resting, usual: usual != nil && back?.lastFood == nil)
+        DayOverview(model: model, focus: focus, units: units, resting: resting) { path.append(Page.health) }
+        focusButton(focus, model)
+            .padding(.horizontal, 12)
+            .padding(.top, 4)
+        if let line = HeartAlertWords.line(heartAlerts, day: model.day) {
+            HeartAlertLine(title: line.title, sub: line.sub) { path.append(Page.alerts) }.padding(.horizontal, 10)
         }
         if model.isToday, !model.vitals.isEmpty {
             NavigationLink(value: ScoreSummary.Kind.recovery) {
                 NoteLabel(title: "\(model.vitals.count) vitals outside your range", sub: TodayModel.vitalsWords(model.vitals))
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint("Opens Recovery")
+            }.buttonStyle(.plain)
         }
-        if model.isToday {
-            SideBySide(spacing: 10, from: .xxLarge) {
-                QuickActionButton(title: "Log food", symbol: "fork.knife") { addingFood = true }
-                QuickActionButton(title: "Weigh in", symbol: "scalemass") { weighing = true }
-                QuickActionButton(title: live == nil ? "Lifts" : "Resume", symbol: live?.symbol ?? "dumbbell", action: openLifts)
+        if model.isToday, let reminder { NoteRow(title: reminder.title, sub: reminder.sub) { reminding = true } }
+        if focus == .connect {
+            Button("Log food without connecting") { addingFood = true }
+                .frame(maxWidth: .infinity, minHeight: 44)
+        } else {
+            SideBySide(spacing: 4, from: .xxLarge) {
+                destination("Health", "heart", .health)
+                if model.isToday {
+                    destination("Journal", "book", .journal)
+                    destination("Week", "calendar", .week)
+                }
             }
-            if resting { linkRow("Rest mode", sub: "Streaks paused · Manage rest", symbol: "bed.double") }
-            if let reminder { NoteRow(title: reminder.title, sub: reminder.sub) { reminding = true } }
         }
-        if !showScores {
-            if !setup {
-                Text(model.isToday ? (model.sentence.detail ?? model.sentence.title) : model.sentence.title).font(Theme.font(15)).foregroundStyle(Theme.text2)
+        notices(model).id("notices")
+    }
+
+    private func destination(_ title: String, _ symbol: String, _ page: Page) -> some View {
+        NavigationLink(value: page) {
+            HStack(spacing: 7) {
+                Image(systemName: symbol).foregroundStyle(Theme.accent)
+                Text(title)
             }
-            ScoreCharts(model: model, resting: resting, alerts: heartAlerts).id(model.day)
+            .font(Theme.font(15, weight: .medium))
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+    }
+
+    private func focusButton(_ focus: DayFocus, _ model: TodayModel) -> some View {
+        let (title, symbol) = focus.button(split: model.next?.split.name, usual: usual?.title, liveSymbol: live?.symbol)
+        return Button {
+            switch focus {
+            case .resume: openLifts()
+            case .connect:
+                connecting = true
+                Task {
+                    if let message = await HealthProbe.shared.requestAccess() { data.report(message) }
+                    connecting = false
+                }
+            case .lift: if live == nil, let next = model.next { start(next.split) }
+            case .bedtime: path.append(Page.bedtime)
+            case .workouts, .journal: path.append(Page.journal)
+            case .rest: path.append(Page.week)
+            case .meal: if let usual { log(usual) }
+            case .food: addingFood = true
+            }
+        } label: {
+            Label(title, systemImage: symbol)
+                .font(Theme.font(17, weight: .semibold))
+                .padding(.horizontal, 14).padding(.vertical, 10)
+                .frame(maxWidth: .infinity, minHeight: 54)
+                .foregroundStyle(Theme.page)
+                .background(Capsule().fill(Theme.accent))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .disabled(starting || connecting)
+    }
+
+    @ViewBuilder
+    private func health(_ model: TodayModel) -> some View {
+        if !model.watch.isEmpty { watch(model).id("watch") }
+        ScoreCharts(model: model, resting: data.preferences.isResting, alerts: heartAlerts).id(model.day)
+    }
+
+    @ViewBuilder
+    private func journal(_ model: TodayModel) -> some View {
+        if !model.done.isEmpty { done(model) }
+        if let bedtime = model.bedtime { BedtimeCard(bedtime: bedtime) { data.report($0) } }
         if model.isToday, let back {
             WayBackCard(back: back, weight: backWeight, units: units, loggedFood: backFood, savedWeight: backReading,
                         logMeal: { log($0, fromCard: true) }, addFood: { addingFood = true },
                         saveWeight: { weighIn($0, $1, fromCard: true) }, hide: hideWayBack)
         }
-        if liftFirst, let next = model.next { nextPanel(next) }
-        if let bedtime = model.bedtime { BedtimeCard(bedtime: bedtime) { data.report($0) } }
-        if !setup || model.foodHeadline != nil || usual != nil {
-            TodayFoodPanel(model: model, units: units, usual: back?.lastFood == nil ? usual : nil,
+        TodayFoodPanel(model: model, units: units, usual: back?.lastFood == nil ? usual : nil,
                            add: { addingFood = true }, fill: { filling = $0 }, log: { log($0) })
-                .id(model.day.description + "-food")
-                .id("daily-food")
-        }
+            .id(model.day.description + "-food")
+            .id("daily-food")
         // While the card offers a weigh-in or food, it carries them.
         if model.isToday, let weight, back?.lastWeighIn == nil {
             MorningWeightPanel(weight: weight) { weighIn($0, weight.unit) }
         }
-        if !model.done.isEmpty { done(model) }
-        if !liftFirst, live == nil, let next = model.next {
+        if live == nil, let next = model.next {
             DetailSection("Next lift · " + next.split.name, symbol: "dumbbell") {
                 nextPanel(next)
             }
@@ -296,12 +387,6 @@ struct TodayView: View {
             .id(lastNight.day.description + "-tags")
             .id("tags")
         }
-        if !model.watch.isEmpty { watch(model).id("watch") }
-        if let week = model.week {
-            let review = WeekReview.isOnToday(model.day, weekday: data.preferences.weekday)
-            linkRow(review ? "Your week & last week’s review" : "Your week", sub: week, symbol: "calendar")
-        }
-        notices(model).id("notices")
     }
 
     @ViewBuilder
@@ -322,34 +407,6 @@ struct TodayView: View {
                 if !DemoMode.isOn { WhatsNew.dismiss(current: Bundle.main.build) }
                 news = []
             }
-        }
-    }
-
-    /// Offered until Health has been asked once; iOS then shows its own sheet.
-    private var connectHealth: some View {
-        Panel {
-            Image(systemName: "heart.text.square.fill").font(.system(size: 36)).foregroundStyle(Theme.heart)
-                .accessibilityHidden(true)
-            Text("See your daily scores").font(Theme.font(23, weight: .semibold)).padding(.vertical, 8)
-            Text("Connect Apple Health for sleep, recovery and activity. You choose what to share. Your data stays on this phone.")
-                .font(Theme.font(15))
-                .fixedSize(horizontal: false, vertical: true)
-            Button {
-                connecting = true
-                Task {
-                    if let message = await HealthProbe.shared.requestAccess() { data.report(message) }
-                    connecting = false
-                }
-            } label: {
-                Label("Connect Apple Health", systemImage: "heart").font(Theme.font(15, weight: .semibold))
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .background(Capsule().fill(Theme.accent))
-                    .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(.black)
-            .disabled(connecting)
-            .padding(.top, 14)
         }
     }
 
@@ -438,21 +495,4 @@ struct TodayView: View {
         }
     }
 
-    /// A row that opens the week page.
-    private func linkRow(_ title: String, sub: String, symbol: String) -> some View {
-        NavigationLink(value: Page.week) {
-            Panel(flush: true) {
-                HStack(spacing: 12) {
-                    Image(systemName: symbol).font(Theme.font(17)).foregroundStyle(Theme.accent).accessibilityHidden(true)
-                    RowView(item: RowItem(
-                        title, sub: sub,
-                        viz: AnyView(Image(systemName: "chevron.right").font(Theme.font(13, weight: .semibold)).foregroundStyle(Theme.text2))
-                    ))
-                }
-                .contentShape(Rectangle())
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityHint("Opens your week")
-    }
 }

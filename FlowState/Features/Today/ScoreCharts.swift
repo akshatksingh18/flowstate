@@ -27,7 +27,7 @@ struct ScoreCharts: View {
             }
             if model.hasScores || alerts?.isEmpty == false { divider.padding(.top, 14) }
             DetailSection(model.hasScores ? "Score details" : "Recovery, Strain and Sleep",
-                          symbol: "chart.xyaxis.line", expanded: DemoMode.page == "score-details") {
+                          symbol: "chart.xyaxis.line", expanded: true) {
                 if model.scores.contains(where: { !$0.isReady }) {
                     ForEach(model.scores.filter { !$0.isReady }, id: \.kind) { score in
                         link(score) {

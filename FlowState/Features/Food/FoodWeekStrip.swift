@@ -45,7 +45,6 @@ struct FoodWeekStrip: View {
         }
         .foregroundStyle(Theme.text)
         .padding(.bottom, 4)
-        .background(RoundedRectangle(cornerRadius: 22).fill(Theme.surfaceHigh))
         .gesture(DragGesture(minimumDistance: 30).onEnded { drag in
             guard abs(drag.translation.width) > abs(drag.translation.height) else { return }
             if drag.translation.width < 0 {

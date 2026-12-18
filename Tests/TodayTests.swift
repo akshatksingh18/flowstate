@@ -209,6 +209,24 @@ final class TodayTests: XCTestCase {
         XCTAssertNotNil(morning.next)
     }
 
+    func testFocusUsesHistoryAndOnlyOffersScheduledTraining() {
+        let morning = TodayModel.make(history: [], profile: Profile(), day: today,
+                                      now: TestCalendar.date(2026, 11, 28, 8), sleepTarget: 28_800,
+                                      food: .empty, splits: [split("Push", 0)], weekPlan: WeekPlan(liftDays: [1]),
+                                      weekday: 2, calendar: calendar, locale: us)
+        XCTAssertEqual(DayFocus.greeting(hour: morning.hour), "Good morning")
+        XCTAssertEqual(DayFocus.choose(morning, live: false, setup: false, resting: false, usual: true), .meal)
+        XCTAssertEqual(DayFocus.choose(morning, live: true, setup: true, resting: true, usual: true), .resume)
+        XCTAssertEqual(DayFocus.choose(morning, live: false, setup: true, resting: false, usual: true), .connect)
+        XCTAssertEqual(DayFocus.choose(morning, live: false, setup: false, resting: true, usual: true), .rest)
+        let past = model([], day: today.adding(days: -1, calendar: calendar))
+        XCTAssertEqual(DayFocus.choose(past, live: true, setup: true, resting: true, usual: true), .journal)
+        XCTAssertNil(DayFocus.comparison(asleep: 25_200, earlier: [25_200, 28_800]))
+        XCTAssertNil(DayFocus.comparison(asleep: nil, earlier: [25_200, 28_800, 27_000]))
+        XCTAssertEqual(DayFocus.comparison(asleep: 28_800, earlier: [25_200, 28_800, 27_000]),
+                       "You slept 30 min more than your 3-night average.")
+    }
+
     func testWatchValuesSayWhereYouUsuallySit() throws {
         let history = (0...20).map { (back: Int) -> DailyInputs in
             let waking: [HeartRateMinute] = back == 0 ? [HeartRateMinute(minute: 600, bpm: 70)] : []

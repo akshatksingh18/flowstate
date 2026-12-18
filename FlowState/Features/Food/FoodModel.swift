@@ -45,6 +45,7 @@ struct FoodModel: Equatable {
         let name: String
         let eaten: Double
         let goal: Double?
+        var complete = true
     }
 
     struct Line: Equatable {
@@ -130,6 +131,15 @@ struct FoodModel: Equatable {
     let summary: String
     let meals: [Meal]
     let bank: Bank?
+    /// The chosen bank distribution overrides the base target only on the current day.
+    var budget: Double? { bank?.allowance ?? goal }
+    var remaining: Double? { budget.map { $0 - eaten } }
+    var usesBank: Bool {
+        guard let goal, let budget else { return false }
+        return abs(budget - goal) >= 0.5
+    }
+    var incompleteEnergy = false
+
     let dinner: Dinner?
     let burned: BurnedModel?
     /// Why the calories burned aren't shown; nil when they are.
@@ -148,12 +158,13 @@ struct FoodModel: Equatable {
             eaten: eaten,
             goal: goal,
             macros: macroNames.map { name, nutrient in
-                Macro(name: name, eaten: totals.total[nutrient] ?? 0, goal: diary.goal?[nutrient])
+                Macro(name: name, eaten: totals.total[nutrient] ?? 0, goal: diary.goal?[nutrient], complete: totals.isComplete(nutrient))
             },
             summary: summary(totals, goal: goal, allowance: diary.day == today ? diary.bank?.todayAllowance : nil, units: units),
             meals: MealSlot.allCases.map { meal($0, diary.entries) },
             bank: diary.day == today
                 ? diary.bank.map { bank($0, spread: diary.spread, allToday: diary.allToday, units: units, calendar: calendar) } : nil,
+            incompleteEnergy: !totals.isComplete(.energy),
             dinner: diary.day == today ? dinner(diary, totals: totals, units: units) : nil,
             burned: diary.energy?.value.map {
                 BurnedModel.make($0, kilograms: diary.kilograms, profile: diary.profile, day: diary.day, eaten: totals,

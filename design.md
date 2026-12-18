@@ -5,9 +5,9 @@ The layout for phone review. [Architecture](architecture.md) owns the data rules
 
 ## Look
 
-- Flat charcoal with raised dark grey panels, 22 pt corners, cream text and apricot controls.
-  Mint marks Strain and steps, lavender Sleep and blue food. A Recovery band always includes
-  words and a symbol (▲ High, ● Medium, ▼ Low). Quick actions stack at larger text sizes.
+- A dark blue-green mesh behind open summaries, navy panels for detailed records, mint controls
+  and SF symbols. Blue for Strain, lavender for Sleep. Recovery bands always include a symbol
+  and a word (▲ High, ● Medium, ▼ Low).
 - **Type:** SF Pro throughout; numbers use even-width (tabular) digits so columns line up, and keep
   points, commas, slashes and × narrow (SF Mono gave each a digit's width).
 - **Text size:** text follows the phone's setting up to about twice the standard size (`TextSize`).
@@ -27,27 +27,21 @@ notification sent in the last 90 days by day, newest first, as the WHOOP app kep
 recorded when it is set and dropped if cancelled before it is due; rest-over alerts aren't kept. The
 list stays on the phone, outside the backup.
 
-- Tap the date between the arrows to open the month. First use leads with Connect Apple Health. Until scores arrive,
-  one expandable row opens all three score pages with the missing inputs and progress.
-- Recovery leads with one ring out of 100, its band and a short explanation. A low score names
-  its largest negative input, a medium one only from a 0.15 drop. After training, the heading
-  counts workouts. Strain and Sleep share a row with small week lines. Tap any score to open
-  its page. Watch heart alerts (tap for the day's alerts and Open Health) and the morning
-  vitals note (two or more outside the usual range, opens Recovery) stay visible.
-- **Score details** opens seven-day charts, usual ranges, the source of Strain, learning
-  progress and the training suggestion with its Strain range until 17:00. Missing data stays
-  missing. A chart needs two readings and a band needs 14.
-- **Log food**, **Weigh in** and **Lifts** open their existing tools. Resume replaces Lifts
-  during a live session. Rest mode and due reminders follow. The next lift leads before
-  17:00 until training is done, except on low Recovery or rest days. Otherwise expand Next
-  lift to start it when no session is active. Tonight keeps the reminder visible with the bedtime calculation behind a tap.
-- **Food** keeps the goal bar, usual meal and add button. Energy details holds the burn
-  estimates, cut or bulk target and weekly bank. Morning weight and completed sessions follow.
-  A matching Watch workout covering at least half the shorter session counts once.
-- The week plan, mood, night tags, Watch readings and week link follow. Health permission
-  updates, crash reports and What's new sit at the end. Tap the update to read changes or
-  dismiss with ✕. The crash note stays until dismissed.
-- **The week** row opens Your week: last week's review (Recovery, sleep, Strain and steps a day on
+- Choose a date between the arrows. Today leads with a greeting, one Recovery dial, time
+  asleep, steps and Strain when available. Missing Recovery falls back to actual sleep,
+  steps, logged energy, workouts or Strain. Compare sleep with the mean of the prior seven
+  calendar nights when at least three are recorded. Heart alerts, unusual vitals and due
+  reminders stay visible, with permission, crash and update notices at the end.
+- One button prioritizes a live session, Health setup, bedtime, completed workouts, rest
+  mode, the next lift, a usual meal or logging food, in that order. The lift needs a
+  planned or catch-up day if a lift schedule exists, before 17:00 with no low Recovery.
+  Past days open the journal. Log in the toolbar offers food, weight and lifts or Resume.
+- **Health** holds Watch readings, score pages and seven-day charts, personal ranges,
+  learning progress and the training suggestion. A chart needs two values, a range 14.
+- **Journal** holds finished sessions, bedtime, returning after a break, food with
+  Energy details, morning weight, the next split, week plan, mood and night tags.
+  A Watch workout covering at least half the shorter session counts once.
+- **Week** opens Your week: last week's review (Recovery, sleep, Strain and steps a day on
   average, training, food days, the 7-day weight and rest days, each beside the week before, then
   the sessions the split plans; for reading, no verdict), Rest mode, then streaks (food days, bedtime within 30 min of usual, lift sessions against
   the split) and milestone rings (longest run, lift record, nights tracked, 100 km run-and-walk
@@ -72,15 +66,15 @@ list stays on the phone, outside the backup.
 
 Every one-tap save shows a short toast with Undo (`UndoToast`) and a vibration.
 
-- **Morning weight:** from 4:00 to noon, until weighed in, Today starts at the last weight with −0.1 and
+- **Morning weight:** from 4:00 to noon, until weighed in, Journal starts at the last weight with −0.1 and
   +0.1; a tap on the number types it.
-- **Usual meal:** at breakfast, lunch and dinner times, until that meal has food, Today's Food panel offers
+- **Usual meal:** at breakfast, lunch and dinner times, until that meal has food, Journal offers
   the foods eaten together on 3 of the last 14 days, each at its middle amount, with its calories.
   Log food there opens on the usual foods, without the keyboard; a tap on the row opens the meal to fill in.
 - **Meal to fill in:** a box per food in its own unit, a "Last" chip that types last time's amount, Same as
   last time, Edit list, and one Log button with the total ([architecture.md](architecture.md#food)).
 - **Way back:** after 3 days with no food or 7 with no weigh-in, for someone with 7 food days or a weigh-in
-  before, a card after the shortcuts: "Pick up with one tap", when you last logged ("Last food Fri, Nov 27 ·
+  before, a card in Journal: "Pick up with one tap", when you last logged ("Last food Fri, Nov 27 ·
   weigh-in Mon, Nov 23"), the usual meal from before the break for the time of day (or an earlier meal's;
   Log food without one) and the weight saved in place. While it shows it carries the morning weight and
   the usual meal. A logged line ticks; the card is found again each time Today opens. Not now hides it
@@ -133,6 +127,10 @@ or a swipe a week back or on; its month marks food the same way and counts the d
 
 ## Trends
 
+- The first page compares daily averages for the last seven completed days to the seven
+  before. Sleep, steps, Recovery, protein, weight trend and Strain show only with records.
+  Show the count, with a difference only from four readings in each period. Tap a metric
+  or Explore all metrics for the charts.
 - One menu lists all metrics by group (Heart: HRV, Recovery, sleeping heart rate, breathing
   rate; Sleep: time asleep, score; Activity: steps, Strain; Food: calories, protein; Body: weight)
   over 7 days, 30 days, 3 months or a year, with related metrics below when available.
@@ -159,8 +157,7 @@ or a swipe a week back or on; its month marks food the same way and counts the d
 
 ## Workouts
 
-The last seven days come first (a symbol per day, the last labelled Today so it isn't read as the
-Monday-first week below; the total, how it compares with your usual week),
+The last seven days show total time, days active and daily duration bars marked by the longest workout,
 then Training insights, the latest week and expandable Earlier workouts. A treadmill session is a row that opens its summary,
 unless a Watch workout covers it. Then Fitness: cardio fitness (VO2 max) and heart-rate recovery, each a
 headline on its 3-month trend (the line through the readings; under 0.5 or 2 bpm is steady), its latest
@@ -168,7 +165,7 @@ reading and a year's chart (past 40 readings, faint dots under a line of weekly 
 Health when the page opens; a third card, walking heart rate (under 1 bpm is steady), joins them. A workout's heart-rate zones are five numbered
 rows, a word and a bar each, cool to warm (`Theme.zones`): Easy, Steady, Brisk, Hard, All-out.
 Training insights contains This week (exercise minutes by day in Strain's mint against a dashed even
-pace to 150, lift days as apricot dots, strength days in the footer) and Next run (up to the
+pace to 150, lift days as mint dots, strength days in the footer) and Next run (up to the
 30-day longest plus 10%, over those runs with the limit dashed), then Easy and hard (4 weeks of run
 minutes stacked by week, zones 1–2 in blue under 3–5 in orange, the share as a headline), then This
 week's load (8 bars of the average day's Strain over 7 days ending yesterday, the latest full mint,
@@ -207,9 +204,9 @@ row a tag naming only what is clearly different, each opening Tags.
 
 ## Food
 
-The ring says what is left of the goal ("left of goal"); when the week's bank changes today, the line
-under it offers that as room, never as a new goal ("This week's savings leave room for up to 3,109 kcal
-today"). A food can carry caffeine (mg,
+The main number uses the day's allowance, labelled when the bank changes it. Meals opens
+first with Add food, Scan and a bookmark menu for My foods and saved meals. Nutrition holds
+the original goal, nutrient totals and weekly bank controls. A food can carry caffeine (mg,
 typed or from a barcode, blank counting as none; USDA's Foundation Foods don't list it); Today's Tonight card then adds the
 day's last caffeine against bedtime and the total. Meals come before the fridge and Water. Nutrition & energy groups the eating window (first to last food of
 50 kcal or more, the Late meal line, with the 7 days before's average from 3 days; only with two meals;
@@ -243,7 +240,7 @@ its calories as a range with Apple's beside.
 
 The headline is the 7-day average, then one sentence on where it is heading against the goal, then
 the day the goal weight is reached, only while the trend leads there (an estimate), else the goal.
-Measure and Take photos open directly below Log weight. Two or more measurements that did not change fold into one row. A cut that loses too fast, or is low on
+Weight shows the 12-week chart, Log weight and history. Measures and Photos open separately. Two or more measurements that did not change fold into one row. A cut that loses too fast, or is low on
 protein or fibre, gets one yellow note under the heading; a tap explains it. Measurements opens with
 waist to height: the ratio, how far from half the height, its change and a sparkline; a tap explains it.
 Body fat is one sentence, a direction between averages, never a single reading as a big number.

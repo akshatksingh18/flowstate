@@ -52,6 +52,8 @@ final class FoodModelTests: XCTestCase {
         XCTAssertEqual(model.meals[1].kcal, 640)
         XCTAssertEqual(model.meals[3].lines, [FoodModel.Line(label: "Tea", sub: "250 ml", kcal: nil)])
         XCTAssertEqual(model.eaten, 640)
+        XCTAssertEqual(model.remaining, 1_660)
+        XCTAssertFalse(model.macros[0].complete)
         XCTAssertEqual(model.macros.map(\.name), ["Protein", "Carbs", "Fat", "Fibre"])
         XCTAssertEqual(model.macros[0].eaten, 56)
         XCTAssertEqual(model.macros[0].goal, 150)
@@ -138,6 +140,8 @@ final class FoodModelTests: XCTestCase {
         XCTAssertEqual(bank.weekLeft, 1_609)
         XCTAssertEqual(bank.goal, 2_300)
         XCTAssertEqual(bank.allowance, 3_050)
+        XCTAssertTrue(model.usesBank)
+        XCTAssertEqual(model.remaining, 3_050)
         XCTAssertEqual(bank.bars.count, 7)
         XCTAssertEqual(bank.bars.last, FoodModel.Bar(label: "Today", eaten: 1_441, isToday: true))
         XCTAssertEqual(bank.rows.map(\.label), ["Goal for the week", "Eaten so far", "Less than you burned"])
@@ -158,6 +162,8 @@ final class FoodModelTests: XCTestCase {
 
         let earlier = FoodModel.make(diary([], day: monday, bank: try mockupBank()), today: sunday, calendar: calendar)
         XCTAssertNil(earlier.bank)
+        XCTAssertFalse(earlier.usesBank)
+        XCTAssertEqual(earlier.remaining, 2_300)
     }
 
     /// A Sunday week at 1,500 a day with 400 under on each of Sunday to Thursday: Friday shares the

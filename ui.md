@@ -14,7 +14,7 @@ several builds.
   for progress towards a goal, bar and radial both beat text (A:
   [InfoVis 2018](https://www.microsoft.com/en-us/research/uploads/prod/2018/08/GlanceableVis-InfoVis2018.pdf),
   [part-to-whole 2023](https://hal-universite-paris-saclay.archives-ouvertes.fr/LISN/hal-04018448)).
-  Smartwatch tests, so a direction, not a proof. Today uses one Recovery ring and keeps the three weekly lines in Score details.
+  Smartwatch tests, so a direction, not a proof. Today uses one Recovery dial and keeps the weekly charts in Health.
 - **Contrast.** Check text against each surface at 4.5:1 or better.
 - **A planned set is one tap** (✓ logs the grey values); only a changed set is slow.
 - **Meal buckets, missing data shown as missing, inputs shown per score.** Keep.

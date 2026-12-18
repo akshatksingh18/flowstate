@@ -20,6 +20,10 @@ struct BodyView: View {
     let data: ScreenData
     @Binding var path: NavigationPath
 
+    private enum Section: String, CaseIterable { case weight = "Weight", measures = "Measures", photos = "Photos" }
+    @State private var section: Section = ["waist-how", "measures"].contains(DemoMode.page ?? "") ? .measures
+        : DemoMode.page == "photos" ? .photos : .weight
+    @Environment(\.tabStarts) private var starts
     @State private var records: ScreenData.BodyRecords?
     @State private var model: BodyModel?
     @State private var bodyFat: BodyFat.Trend?
@@ -45,9 +49,12 @@ struct BodyView: View {
             }
             .tabPage()
             .navigationTitle("Body")
+            .navigationBarTitleDisplayMode(.inline)
+            .onChange(of: starts) { section = .weight }
             .onChange(of: LaunchRequest.shared.onScreen, initial: true) {
                 guard LaunchRequest.shared.onScreen == .weight else { return }
                 LaunchRequest.shared.onScreen = nil
+                section = .weight
                 sheet = .weigh
             }
             .refreshable { await sync.sync(reason: "pulled to refresh") }
@@ -130,98 +137,90 @@ struct BodyView: View {
 
     @ViewBuilder
     private func content(_ model: BodyModel, _ records: ScreenData.BodyRecords) -> some View {
-        hero(model)
-        SideBySide(spacing: 10, from: .xxLarge) {
-            QuickActionButton(title: "Measure", symbol: "ruler") { sheet = .tape }
-            QuickActionButton(title: "Take photos", symbol: "camera") { sheet = .camera }
-        }
-
-        if let cut = model.cut { NoteRow(title: cut.title, sub: cut.sub) { explainsCut = true } }
-
-        if !model.dots.isEmpty || !records.readings.isEmpty {
-            Panel("Weight, 12 weeks", trailing: "7-day average",
-                  footer: model.target.isEmpty ? nil : "Dashed: your goal.") {
-                if model.dots.isEmpty {
-                    Text("Your weight trend will appear here.").font(Theme.font(14)).foregroundStyle(Theme.text2)
-                } else {
-                    weightChart(model)
-                }
-                if !records.readings.isEmpty {
-                    Rectangle().fill(Theme.line).frame(height: 1).padding(.top, 12)
-                    NavigationLink(value: Page.weighIns) {
-                        HStack {
-                            Text("All weigh-ins").font(Theme.font(15))
-                            Spacer()
-                            Text("\(records.readings.count)").font(Theme.number(14, weight: .regular)).foregroundStyle(Theme.text2)
-                            Image(systemName: "chevron.right").font(Theme.font(13, weight: .semibold)).foregroundStyle(Theme.text2)
-                        }
-                        .padding(.top, 12)
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
+        Picker("Body view", selection: $section) {
+            ForEach(Section.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+        }.pickerStyle(.segmented)
+        switch section {
+        case .weight: weight(model, records)
+        case .measures:
+            measurements(model)
+            if let bodyFat {
+                Panel("Body fat", trailing: bodyFat.source, footer: BodyHeading.bodyFatLimit) {
+                    Text(BodyHeading.bodyFat(bodyFat)).font(Theme.font(15)).foregroundStyle(Theme.text)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
+
+            if let bloodPressure { BloodPressurePanel(summary: bloodPressure) }
+        case .photos: photos(model, records)
         }
-        if !model.weeks.isEmpty {
-            Panel("Weekly change", trailing: model.unit.rawValue, footer: model.weeksFooter) { weeklyChart(model) }
-        }
-
-        if let bodyFat {
-            Panel("Body fat", trailing: bodyFat.source, footer: BodyHeading.bodyFatLimit) {
-                Text(BodyHeading.bodyFat(bodyFat)).font(Theme.font(15)).foregroundStyle(Theme.text)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-
-        if let bloodPressure { BloodPressurePanel(summary: bloodPressure) }
-
-        measurements(model)
-        photos(model, records)
-
-        Panel("Does your food log match the scale?", flush: !model.scale.isEmpty) {
-            if model.scale.isEmpty {
-                Text("Log food on seven days and this compares what you ate with what the scale says.").font(Theme.font(14)).foregroundStyle(Theme.text2)
-            }
-            ForEach(model.scale.indices, id: \.self) { index in
-                if index > 0 { Rectangle().fill(Theme.line).frame(height: 1) }
-                RowView(item: RowItem(model.scale[index].label, sub: model.scale[index].sub, value: model.scale[index].value))
-            }
-        }
-
         HowLink(how: .body(units: data.preferences.units))
     }
 
-    private func hero(_ model: BodyModel) -> some View {
-        Panel {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 6) {
-                    if let hero = model.hero {
-                        HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            Text(hero.value).font(Theme.number(52, weight: .bold))
-                            Text(model.unit.rawValue).font(Theme.font(17)).foregroundStyle(Theme.text2)
-                        }
-                        Text(hero.caption).font(.caption).foregroundStyle(Theme.text2)
-                        Text(hero.trend).font(Theme.font(15, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
-                        Text(hero.detail).font(Theme.font(13.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
-                    } else {
-                        Text("No weigh-ins yet").font(Theme.font(20, weight: .semibold))
-                        Text("Log a weight to start tracking your 7-day average.")
-                            .font(Theme.font(13.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
-                    }
+    @ViewBuilder
+    private func weight(_ model: BodyModel, _ records: ScreenData.BodyRecords) -> some View {
+        if let hero = model.hero {
+            VStack(spacing: 8) {
+                Text(hero.caption).font(Theme.font(15)).foregroundStyle(Theme.text2)
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                    Text(hero.value).font(Theme.number(56, weight: .medium))
+                    Text(model.unit.rawValue).font(Theme.font(20)).foregroundStyle(Theme.text2)
                 }
-                Spacer(minLength: 8)
+                Text(hero.trend).font(Theme.font(16, weight: .medium)).foregroundStyle(Theme.body)
             }
-            Button { sheet = .weigh } label: {
-                Label(model.hero == nil ? "Log your first weigh-in" : "Log weight", systemImage: "plus")
-                    .font(Theme.font(16, weight: .semibold))
-                    .frame(maxWidth: .infinity, minHeight: 50)
-                    .background(Capsule().fill(Theme.accent))
-                    .contentShape(Capsule())
+            .frame(maxWidth: .infinity)
+            .multilineTextAlignment(.center)
+            if !model.dots.isEmpty {
+                weightChart(model)
+                Text(model.target.isEmpty ? "12 weeks  ·  7-day average" : "12 weeks  ·  7-day average  ·  Dashed goal")
+                    .font(.caption).foregroundStyle(Theme.text2)
+            }
+            if !hero.detail.isEmpty {
+                Text(hero.detail).font(Theme.font(15)).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity).multilineTextAlignment(.center)
+            }
+        } else {
+            VStack(spacing: 14) {
+                Image(systemName: "scalemass").font(.system(size: 60, weight: .light)).foregroundStyle(Theme.body)
+                Text("Your weight trend").font(Theme.font(26, weight: .medium))
+                Text("Weigh in to start tracking your 7-day average.").foregroundStyle(Theme.text2)
+            }.frame(maxWidth: .infinity).multilineTextAlignment(.center).padding(.vertical, 40)
+        }
+        Button { sheet = .weigh } label: {
+            Label(model.hero == nil ? "Log your first weigh-in" : "Log weight", systemImage: "plus")
+                .font(Theme.font(16, weight: .semibold))
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .foregroundStyle(Theme.page)
+                .background(Capsule().fill(Theme.accent))
+        }.buttonStyle(.plain)
+        if let cut = model.cut { NoteRow(title: cut.title, sub: cut.sub) { explainsCut = true } }
+        if !records.readings.isEmpty {
+            NavigationLink(value: Page.weighIns) {
+                HStack {
+                    Text("All weigh-ins").font(Theme.font(15))
+                    Spacer()
+                    Text("\(records.readings.count)").font(Theme.number(14, weight: .regular)).foregroundStyle(Theme.text2)
+                    Image(systemName: "chevron.right").font(Theme.font(13, weight: .semibold)).foregroundStyle(Theme.text2)
+                }
+                .padding(.top, 12)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .foregroundStyle(.black)
-            .padding(.top, 14)
+        }
+        DetailSection("Weekly change & food log", symbol: "chart.bar") {
+            if !model.weeks.isEmpty {
+                Panel("Weekly change", trailing: model.unit.rawValue, footer: model.weeksFooter) { weeklyChart(model) }
+            }
+            Panel("Does your food log match the scale?", flush: !model.scale.isEmpty) {
+                if model.scale.isEmpty {
+                    Text("Log food on seven days and this compares what you ate with what the scale says.").font(Theme.font(14)).foregroundStyle(Theme.text2)
+                }
+                ForEach(model.scale.indices, id: \.self) { index in
+                    if index > 0 { Rectangle().fill(Theme.line).frame(height: 1) }
+                    RowView(item: RowItem(model.scale[index].label, sub: model.scale[index].sub, value: model.scale[index].value))
+                }
+            }
         }
     }
 
@@ -244,7 +243,7 @@ struct BodyView: View {
             ForEach(model.mean, id: \.day) { point in
                 LineMark(x: .value("Day", point.day.start(calendar: calendar)), y: .value("Mean", point.value), series: .value("Line", "mean"))
                     .interpolationMethod(.monotone)
-                    .lineStyle(StrokeStyle(lineWidth: 2))
+                    .lineStyle(StrokeStyle(lineWidth: 3))
                     .foregroundStyle(Theme.body)
             }
             ForEach(model.target, id: \.day) { point in

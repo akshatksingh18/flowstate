@@ -193,9 +193,8 @@ jobs:
           APP: ${{ runner.temp }}/DerivedData-simulator/Build/Products/Debug-iphonesimulator/FlowState.app
           OUT: ${{ github.workspace }}/screenshots
           ONLY: >-
-            today today-morning today-empty today-past today-scores today-plan today-tagged
-            today-energy today-watch today-large train train-lifts train-load food food-burned
-            body trends
+            today today-morning today-empty today-past today-scores today-journal today-large
+            train food food-nutrition body body-measures trends trends-chart
         run: bash scripts/screenshots.sh
 
       - name: Save the preview screens

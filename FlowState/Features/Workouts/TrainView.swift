@@ -38,6 +38,7 @@ struct TrainView: View {
             }
             .tabPage()
             .navigationTitle("Train")
+            .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: WorkoutRef.self) { ref in WorkoutDetailView(sync: sync, data: data, ref: ref) }
             .navigationDestination(for: Route.self) { _ in FitnessView(data: data, profile: sync.profile) }
             .demoPage("fitness") { FitnessView(data: data, profile: sync.profile) }

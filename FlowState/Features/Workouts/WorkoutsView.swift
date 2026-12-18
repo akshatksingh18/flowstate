@@ -84,26 +84,38 @@ struct WorkoutsView: View {
     }
 
     private func recentPanel(_ recent: RecentWorkouts) -> some View {
-        Panel {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 0) {
-                    ForEach(recent.days, id: \.day) { mark in
-                        VStack(spacing: 5) {
-                            Text(mark.label).font(Theme.font(11)).foregroundStyle(Theme.text2)
-                            WorkoutSymbol(activity: mark.activity)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("\(mark.label), \(mark.activity.map { Format.activity($0) } ?? "no workout")")
-                    }
-                }
-                .dynamicTypeSize(...TextSize.largestInTables)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(recent.headline).font(Theme.font(17, weight: .semibold))
-                    if let detail = recent.detail { Text(detail).font(Theme.font(13.5)).foregroundStyle(Theme.text2) }
+        let top = max(1, recent.days.map(\.seconds).max() ?? 0)
+        return VStack(alignment: .leading, spacing: 14) {
+            Text("Last 7 days").font(Theme.font(16, weight: .medium)).foregroundStyle(Theme.text2)
+            if recent.activeDays > 0 {
+                SideBySide(spacing: 14, from: .xxLarge) {
+                    Text(Format.shortDuration(recent.duration)).font(Theme.number(45, weight: .medium))
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("of training")
+                        Text("across \(recent.activeDays) \(recent.activeDays == 1 ? "day" : "days")")
+                    }.font(Theme.font(16)).foregroundStyle(Theme.text2)
                 }
             }
+            HStack(alignment: .bottom, spacing: 0) {
+                ForEach(recent.days, id: \.day) { mark in
+                    VStack(spacing: 7) {
+                        if let activity = mark.activity {
+                            Image(systemName: Format.activitySymbol(activity)).font(.system(size: 16)).foregroundStyle(Theme.strain)
+                        }
+                        Capsule().fill(mark.activity == nil ? Theme.track : Theme.strain)
+                            .frame(width: 18, height: max(4, 72 * CGFloat(mark.seconds / top)))
+                        Text(mark.label).font(.system(size: 12)).foregroundStyle(Theme.text2)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(mark.label), \(mark.activity.map { Format.activity($0) } ?? "no workout"), \(Format.duration(mark.seconds))")
+                }
+            }
+            .frame(minHeight: 118, alignment: .bottom)
+            if recent.activeDays == 0 { Text(recent.headline).font(Theme.font(16, weight: .medium)) }
+            if let detail = recent.context ?? recent.detail { Text(detail).font(Theme.font(14)).foregroundStyle(Theme.text2) }
         }
+        .padding(.top, 8)
     }
 
     private func list(_ week: WorkoutsModel.Week) -> some View {

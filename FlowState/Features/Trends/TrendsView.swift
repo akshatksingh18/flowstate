@@ -3,6 +3,8 @@ import SwiftUI
 /// The Trends tab: a group, one of its metrics over 7 days to a year against what is usual for
 /// you, and the group's other metrics below.
 struct TrendsView: View {
+    private enum Page: Hashable { case chart }
+
     private struct Reload: Equatable {
         let revision: Int
         let writes: Int
@@ -32,6 +34,9 @@ struct TrendsView: View {
             }
             .tabPage()
             .navigationTitle("Trends")
+            .navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(for: Page.self) { _ in chartPage }
+            .demoPage("chart") { chartPage }
             .navigationDestination(for: MonthReviewRoute.self) { MonthReviewView(sync: sync, data: data, month: $0.month) }
             .demoPage("month-review") { MonthReviewView(sync: sync, data: data, month: Day(DemoMode.now).adding(days: -Day(DemoMode.now).day)) }
             .navigationDestination(for: YearReviewRoute.self) { YearReviewView(sync: sync, data: data, year: $0.year) }
@@ -39,8 +44,8 @@ struct TrendsView: View {
             .navigationDestination(for: TagsRoute.self) { _ in TagsView(sync: sync, data: data) }
             .demoPage("tags") { TagsView(sync: sync, data: data) }
             .refreshable { await sync.sync(reason: "pulled to refresh") }
-            .task(id: Reload(revision: sync.revision, writes: data.revision, days: range.modelDays)) { await load() }
         }
+        .task(id: Reload(revision: sync.revision, writes: data.revision, days: range.modelDays)) { await load() }
     }
 
     /// Last year in January, this year so far after.
@@ -102,27 +107,99 @@ struct TrendsView: View {
 
     @ViewBuilder
     private func content(_ model: TrendsModel) -> some View {
-        metricMenu
-
-        Picker("Range", selection: $range) {
-            ForEach(TrendsModel.Range.allCases, id: \.self) { Text($0.label).tag($0) }
+        let metrics: [TrendsModel.Metric] = [.sleep, .steps, .recovery, .protein, .weight, .strain]
+        let changes = metrics.compactMap { model.comparison($0) }
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Your last 7 days").font(Theme.font(30, weight: .medium)).accessibilityAddTraits(.isHeader)
+            Text(changes.isEmpty ? "Daily averages will appear as you record sleep, activity, meals or weight."
+                 : "Daily averages through yesterday, compared with the previous 7 days.")
+                .foregroundStyle(Theme.text2).font(Theme.font(15))
         }
-        .pickerStyle(.segmented)
-        .onChange(of: range) { selected = nil }
-
-        if model.days < range.modelDays {
-            Panel() { ProgressView().frame(maxWidth: .infinity, minHeight: 200) }
-        } else {
-            shown(model)
+        .padding(.top, 10)
+        if !changes.isEmpty {
+            VStack(spacing: 0) {
+                ForEach(changes, id: \.metric) { change in
+                    comparison(change, today: model.today)
+                    Divider()
+                }
+            }
         }
-
-        others(model)
+        Button {
+            if let first = changes.first { select(first.metric) }
+            path.append(Page.chart)
+        } label: {
+            Label("Explore all metrics", systemImage: "chart.xyaxis.line")
+                .font(Theme.font(16, weight: .semibold))
+                .frame(maxWidth: .infinity, minHeight: 50)
+                .foregroundStyle(Theme.page)
+                .background(Capsule().fill(Theme.accent))
+        }.buttonStyle(.plain)
+        Text("Look back").font(Theme.font(22, weight: .semibold)).accessibilityAddTraits(.isHeader)
         ScoreMonthPanel(history: sync.history, profile: sync.profile, sleepTarget: data.preferences.sleepTarget,
                         weekday: data.preferences.weekday)
         yearLink
         if let moods = MoodDays.make(history: ScoreHistory(sync.history), today: model.today) { MoodPanel(moods: moods) }
         tagsLink
-        HowLink(how: .trends)
+    }
+
+    private func comparison(_ item: TrendsModel.Comparison, today: Day) -> some View {
+        let color = Self.color(item.metric)
+        let name = item.metric == .weight ? "Weight trend" : item.metric.rawValue
+        return Button {
+            select(item.metric)
+            path.append(Page.chart)
+        } label: {
+            SideBySide(spacing: 12, from: .xxLarge) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(name).font(Theme.font(14, weight: .medium)).foregroundStyle(color)
+                    Text(item.average).font(Theme.number(23, weight: .medium))
+                }
+                Spacer(minLength: 0)
+                if item.values.count >= 2 {
+                    WeekSpark(values: item.values, usual: nil, color: color, first: today.adding(days: -7),
+                              last: today.adding(days: -1), width: 80, height: 32)
+                        .accessibilityHidden(true)
+                }
+                VStack(alignment: .trailing, spacing: 4) {
+                    if let change = item.change { Text(change).font(Theme.number(15, weight: .medium)) }
+                    Text("\(item.values.count) of 7 days").font(Theme.font(12)).foregroundStyle(Theme.text2)
+                }
+                Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.text2)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 14)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Opens the chart")
+    }
+
+    private func select(_ item: TrendsModel.Metric) {
+        group = TrendsModel.Group.allCases.first { $0.metrics.contains(item) } ?? .heart
+        pick(item)
+    }
+
+    private var chartPage: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                metricMenu
+                Picker("Range", selection: $range) {
+                    ForEach(TrendsModel.Range.allCases, id: \.self) { Text($0.label).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .onChange(of: range) { selected = nil }
+                if let model, model.days >= range.modelDays {
+                    shown(model)
+                    others(model)
+                } else {
+                    ProgressView().frame(maxWidth: .infinity, minHeight: 200)
+                }
+                HowLink(how: .trends)
+            }.padding(Theme.gutter)
+        }
+        .tabPage()
+        .navigationTitle("Metrics")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     @ViewBuilder

@@ -113,13 +113,18 @@ shot lifts-end -FlowStateTab train -FlowStateTrain lifts -FlowStateScroll end
 shot lifts-muscles -FlowStateTab train -FlowStateTrain lifts -FlowStatePage muscles
 shot lifts-strength -FlowStateTab train -FlowStateTrain lifts -FlowStatePage muscles -FlowStateScroll 640
 shot today-morning -FlowStateTab today -FlowStateHour 8
+shot today-journal -FlowStateTab today -FlowStatePage journal
+shot trends-chart -FlowStateTab trends -FlowStatePage chart
+shot body-measures -FlowStateTab body -FlowStatePage measures
+shot body-photos -FlowStateTab body -FlowStatePage photos
+shot food-nutrition -FlowStateTab food -FlowStatePage nutrition
 shot today-plan -FlowStateTab today -FlowStateHour 8 -FlowStatePage score-details -FlowStateScroll plan
 shot today-scores -FlowStateTab today -FlowStateHour 8 -FlowStatePage score-details -FlowStateScroll 240
 shot today-energy -FlowStateTab today -FlowStatePage energy-details -FlowStateScroll daily-food
 shot today-watch -FlowStateTab today -FlowStatePage watch-readings -FlowStateScroll watch
 for page in past month week; do shot "today-$page" -FlowStateTab today -FlowStatePage "$page"; done
 shot today-early -FlowStateTab today -FlowStateHour 7
-shot today-evening -FlowStateTab today -FlowStateHour 18 -FlowStateScroll 320
+shot today-evening -FlowStateTab today -FlowStateHour 20
 shot today-logged -FlowStateTab today -FlowStateHour 7 -FlowStatePage usual.breakfast
 shot siri-card -FlowStateTab today -FlowStateHour 7 -FlowStatePage siri-card
 shot food-fill -FlowStateTab today -FlowStateHour 7 -FlowStatePage meal-fill

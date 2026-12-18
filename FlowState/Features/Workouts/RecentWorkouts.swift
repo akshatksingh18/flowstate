@@ -7,6 +7,7 @@ struct RecentWorkouts: Equatable {
         let label: String
         /// The day's longest workout; nil without one.
         let activity: UInt?
+        let seconds: TimeInterval
     }
 
     static let dayCount = 7
@@ -14,8 +15,12 @@ struct RecentWorkouts: Equatable {
     static let usualWeeks = 4
 
     let days: [DayMark]
+    var duration: TimeInterval { days.reduce(0) { $0 + $1.seconds } }
+    var activeDays: Int { days.filter { $0.activity != nil }.count }
+
     let headline: String
     let detail: String?
+    var context: String?
 
     /// `extra` holds the days' own sessions that are no Health workout (a treadmill session).
     static func make(_ inputs: [DailyInputs], extra: [Day: [WorkoutRecord]] = [:], today: Day, units: Units, calendar: Calendar,
@@ -27,7 +32,7 @@ struct RecentWorkouts: Equatable {
             let longest = (byDay[day] ?? []).max { WorkoutsModel.seconds([$0]) < WorkoutsModel.seconds([$1]) }
             // The last mark reads Today, so the rolling days aren't taken for the calendar week below.
             let label = back == 0 ? "Today" : Format.weekday(day, calendar: calendar, locale: locale)
-            return DayMark(day: day, label: label, activity: longest?.activity)
+            return DayMark(day: day, label: label, activity: longest?.activity, seconds: WorkoutsModel.seconds(byDay[day] ?? []))
         }
         let records = marks.flatMap { byDay[$0.day] ?? [] }
         guard !records.isEmpty else {
@@ -40,7 +45,8 @@ struct RecentWorkouts: Equatable {
             parts.append(comparison(WorkoutsModel.seconds(records), usual: usual))
         }
         return RecentWorkouts(days: marks, headline: "\(records.count) \(records.count == 1 ? "workout" : "workouts") in the last \(dayCount) days",
-                              detail: parts.joined(separator: " · "))
+                              detail: parts.joined(separator: " · "),
+                              context: (["\(records.count) \(records.count == 1 ? "workout" : "workouts")"] + parts.dropFirst()).joined(separator: " · "))
     }
 
     /// Workout time in an average week of the four before these seven days; nil when the history is

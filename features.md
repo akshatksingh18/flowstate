@@ -5,9 +5,9 @@ Accepted scope for the first daily-use build. All of it is built; its phone and 
 
 ## At launch
 
-- **Today:** Recovery, Strain and Sleep at a glance, with heart rate, HRV, sleeping HR and steps
-  from the Watch, plus food remaining for the day. Shortcuts open food logging, a weigh-in and
-  lifts or the active session. [Today](design.md#today) maps the expandable details.
+- **Today** pairs a daily reading with a next action. Log adds entries, Health opens scores
+  and readings, Journal shows the day's records and Week opens the plan and review.
+  [Today](design.md#today) defines the priorities.
 - **Recovery:** our own daily score from overnight HRV, resting heart rate, sleep, wrist
   temperature and respiratory rate against personal baselines. Each input and its effect is shown.
 - **Strain:** our own day load from Watch heart rate and workouts.
@@ -103,8 +103,7 @@ screen.
   run or lift session as an image ([design.md](design.md#sleep-and-recovery-pages)).
 - **Reviews and running:** a month in review from Trends, easy and hard running over 4 weeks, protein by meal
   ([design.md](design.md#workouts), [scores.md](scores.md)).
-- **Planning:** a training suggestion under Score details on Today with a Strain to aim for, a year in review, this week's load on Workouts, the Food ring
-  and Strain caption reworded ([design.md](design.md#today), [scores.md](scores.md)).
+- **Planning:** a training suggestion under Health on Today with a Strain to aim for, a year in review, this week’s load on Workouts and weekly comparisons on Trends ([design.md](design.md#today), [scores.md](scores.md)).
 - **Week plan** (Akshat's request): lift and run weekdays, a run's minutes and place in Settings. Today
   says the day's plan and the week's count; a planned day that passed undone carries to the next free
   day, without comment (plans of when and where: a small effect, 0.31,

@@ -78,6 +78,12 @@ struct TodayModel: Equatable {
     /// The week plan's lines for today (`WeekPlanLine`).
     var planned: [String] = []
 
+    var asleep: TimeInterval?
+    var sleepComparison: String?
+    var steps: Double?
+    var liftDue = true
+    var hour = 0
+
     /// The daily overview stays useful when the Watch is still building a baseline.
     var hasScores: Bool { scores.contains(where: \.isReady) }
 
@@ -85,7 +91,7 @@ struct TodayModel: Equatable {
 
     /// Rest days, a low morning and completed training don't lead with a prompt to start a lift.
     func prioritizesLift(resting: Bool) -> Bool {
-        isToday && leadsWithNext && next != nil && !resting && plan?.band != .red
+        isToday && liftDue && leadsWithNext && next != nil && !resting && plan?.band != .red
     }
 
     func recoveryHeading(resting: Bool) -> String {
@@ -148,6 +154,12 @@ struct TodayModel: Equatable {
                            usual: strainWeek.usual, strain: facts.strain, calendar: calendar, locale: locale)
         } : nil
 
+        let start = day.weekStart(weekday: weekday, calendar: calendar)
+        let lifts = finished.filter {
+            let when = Day($0.startedAt, calendar: calendar)
+            return !$0.isActive && when >= start && when <= day
+        }
+        let due = weekPlan.status(.lift, done: lifts.count, doneToday: false, today: day, weekday: weekday, calendar: calendar)
         return TodayModel(
             day: day,
             isToday: isToday,
@@ -177,7 +189,10 @@ struct TodayModel: Equatable {
             bedtime: isToday ? bedtime(day, history: history, profile: profile, target: sleepTarget, now: now, food: food, calendar: calendar) : nil,
             plan: plan,
             planned: isToday ? WeekPlanLine.lines(weekPlan, finished: finished, splits: splits, history: inputs, treadmill: treadmill,
-                                                  now: now, weekday: weekday, calendar: calendar) : []
+                                                  now: now, weekday: weekday, calendar: calendar) : [],
+            asleep: facts.asleep,
+            sleepComparison: DayFocus.comparison(asleep: facts.asleep, earlier: history.prior(7, before: day).compactMap { $0.sleep?.asleepSeconds }),
+            steps: stored?.steps, liftDue: weekPlan.liftDays.isEmpty || due != nil, hour: hour
         )
     }
 

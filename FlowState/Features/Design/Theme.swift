@@ -1,29 +1,29 @@
 import SwiftUI
 import UIKit
 
-/// Warm charcoal, one apricot control colour and consistent data colours across tabs.
+/// Midnight blue, one mint control colour and consistent data colours across tabs.
 enum Theme {
-    static let page = Color(hex: 0x131416)
-    static let surface = Color(hex: 0x202124)
-    static let surfaceHigh = Color(hex: 0x292A2E)
-    static let text = Color(hex: 0xFAF9F5)
-    static let text2 = Color(hex: 0xBEBCC0)
-    static let line = Color(hex: 0xFAF9F5).opacity(0.08)
-    static let track = Color(hex: 0x3B3C40)
-    static let edge = Color(hex: 0xFAF9F5).opacity(0.07)
+    static let page = Color(hex: 0x0B121D)
+    static let surface = Color(hex: 0x152230)
+    static let surfaceHigh = Color(hex: 0x203244)
+    static let text = Color(hex: 0xF5FAFF)
+    static let text2 = Color(hex: 0xB5C6D4)
+    static let line = Color(hex: 0xF5FAFF).opacity(0.08)
+    static let track = Color(hex: 0x304355)
+    static let edge = Color(hex: 0xF5FAFF).opacity(0.07)
     /// Controls: buttons, links and selection.
-    static let accent = Color(hex: 0xFFAE87)
+    static let accent = Color(hex: 0x80EACA)
     /// One colour per data family, the same on every page.
-    static let recovery = Color(hex: 0xFFAE87)
-    static let strain = Color(hex: 0x87D5B9)
-    static let sleep = Color(hex: 0xA4ADFF)
+    static let recovery = Color(hex: 0x80EACA)
+    static let strain = Color(hex: 0x78C6FF)
+    static let sleep = Color(hex: 0xBAACFF)
     /// Muted marks behind a highlighted reading.
     static let quiet = Color(hex: 0xC3C0B6)
     /// Your usual range drawn behind a line.
-    static let usualBand = Color(hex: 0xFAF9F5).opacity(0.08)
-    static let food = Color(hex: 0x81CFE8)
+    static let usualBand = Color(hex: 0xF5FAFF).opacity(0.08)
+    static let food = Color(hex: 0x97E1C1)
     static let heart = Color(hex: 0xFF97AC)
-    static let body = Color(hex: 0xD9B88F)
+    static let body = Color(hex: 0x99CCFD)
     /// Recovery's bands, always beside a word and a symbol.
     static let green = Color(hex: 0x83DBAD)
     static let yellow = Color(hex: 0xF6CD7B)
@@ -95,15 +95,25 @@ extension Color {
     }
 }
 
-/// The page background: flat charcoal, fixed behind the scroll.
+/// The page background: a quiet blue-green mesh, fixed behind the scroll.
 struct PageBackground: View {
     var body: some View {
-        Theme.page.ignoresSafeArea().accessibilityHidden(true)
+        MeshGradient(width: 3, height: 3, points: [
+            [0, 0], [0.54, 0], [1, 0],
+            [0, 0.5], [0.56, 0.58], [1, 0.46],
+            [0, 1], [0.5, 1], [1, 1],
+        ], colors: [
+            Color(hex: 0x153E43), Color(hex: 0x143140), Color(hex: 0x242845),
+            Theme.page, Color(hex: 0x101E2C), Theme.page,
+            Theme.page, Theme.page, Theme.page,
+        ])
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
     }
 }
 
 extension View {
-    /// Charcoal background, dark scheme, light text.
+    /// Dark background, dark scheme, light text.
     func flowPage() -> some View {
         background(PageBackground())
             .scrollContentBackground(.hidden)

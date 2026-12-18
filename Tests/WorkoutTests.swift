@@ -197,6 +197,9 @@ final class WorkoutTests: XCTestCase {
         XCTAssertNil(rows.last?.treadmill)
         XCTAssertEqual(model.weeks.first?.total.hasPrefix("2 workouts"), true)
         XCTAssertEqual(model.recent?.headline, "2 workouts in the last 7 days")
+        XCTAssertEqual(model.recent?.duration, 3_530)
+        XCTAssertEqual(model.recent?.activeDays, 2)
+        XCTAssertEqual(model.recent?.days.last?.seconds, 1_800)
     }
 
     func testEffortRanksTheNewestRun() throws {

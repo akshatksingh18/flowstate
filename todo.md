@@ -43,10 +43,10 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
   Done or ✕ it stays gone through a relaunch.
 - [ ] The morning note on an off night, and none on an ordinary one.
 - [ ] At phone text size and with larger text, read the overview, open each score, then check
-  Score details on a low morning. Check the way-back card after a break.
+  Health on a low morning. Check the sleep comparison and Journal after a break.
 - [ ] Try Log food, Weigh in, Lifts and Resume. Verify an earlier day keeps its own food log.
-- [ ] Check Energy details and Watch readings on Today, Training insights and Earlier workouts on
-  Train, Nutrition & energy on Food, both Body shortcuts and the metric menu on Trends.
+- [ ] Check Journal, Health and Week on Today, duration bars on Train, Meals and Nutrition on
+  Food, the three Body views and weekly averages opening their charts on Trends.
 - [ ] Tag last night on real mornings: taps, drinks, Undo, a tag of your own, a dropped late meal.
 - [ ] The meal to fill in from Today's usual row; reading a chart by touch.
 - [ ] Tonight's bedtime reminder arrives.

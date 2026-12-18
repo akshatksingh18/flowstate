@@ -26,6 +26,24 @@ final class TrendsTests: XCTestCase {
                                 eaten: [day(11, 27): Nutrients(energy: 2100, protein: 120), day(11, 29): Nutrients(energy: 900)], profile: Profile(), today: today, units: units, calendar: calendar)
     }
 
+    func testWeeklyComparisonExcludesTodayAndRequiresFourReadingsOnBothSides() throws {
+        let values = (0...14).map { offset -> DayValue in
+            let value: Double = offset == 0 ? 1 : offset <= 7 ? 7.5 : 7
+            return DayValue(day: today.adding(days: -offset, calendar: calendar), value: value)
+        }.reversed()
+        let model = TrendsModel(today: today, units: [.steps: ""], series: [
+            .sleep: Array(values), .steps: Array(values.dropFirst(4)), .strain: Array(values.suffix(4))
+        ])
+        let sleep = try XCTUnwrap(model.comparison(.sleep, calendar: calendar, locale: us))
+        XCTAssertEqual(sleep.average, "7h 30m")
+        XCTAssertEqual(sleep.change, "+30m")
+        XCTAssertEqual(sleep.values.count, 7)
+        XCTAssertEqual(sleep.values.last?.day, day(11, 28))
+        XCTAssertNil(model.comparison(.steps, calendar: calendar)?.change)
+        XCTAssertNil(model.comparison(.strain, calendar: calendar)?.change)
+        XCTAssertNil(model.comparison(.recovery, calendar: calendar))
+    }
+
     func testMissingDaysAreLeftOutAndTotalsEndYesterday() {
         let model = make()
         XCTAssertEqual(model.series[.hrv]?.map(\.day), [day(11, 28), day(11, 29)])
