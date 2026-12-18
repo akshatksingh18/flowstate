@@ -20,11 +20,8 @@ enum WhatsNew {
             "**Calorie bank** has its own card on Food: what you've banked since the week began, and **All today** to put all of it into one day. A goal under your resting burn is no longer raised to it.",
         ]),
         Entry(build: 81, lines: [
-            "**A food's own units**: log in scoops, links or slices beside grams, and pick **What's left** to fill the day's calories. WHOOP's units come along on import.",
+            "**A food's own units**: log in scoops, links or slices beside grams, and pick **What's left** to fill the day's calories. **Foods from WHOOP** in Settings bring your saved foods, units and all.",
             "**Notifications** behind Today's bell, the last 90 days; **What stood out** on Recovery; a week strip and month on Food; and up to 2 rest days in any 7 keep a streak.",
-        ]),
-        Entry(build: 78, lines: [
-            "**Foods from WHOOP** in Settings: pick WHOOP's database export and your saved foods join My foods with their calories and macros.",
         ]),
         Entry(build: 77, lines: [
             "**Starter splits** on the Split page: four ready-made plans with exercises, sets and rep ranges, among them Upper/Lower over 5 days. Adding one can also set your lift days.",
