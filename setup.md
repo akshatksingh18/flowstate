@@ -1,6 +1,10 @@
 # Setup
 
-Current: 0.59.3 build 81 is installed through Impactor. Sideloadly signing gets no HealthKit.
+Current: 0.59.3 build 81 (`63a439d`) was installed through Impactor on Dec 17, 2026. The phone review candidate
+is 0.60.0 build 83 (`c1bba46`), plain SHA-256
+`7f768f01f8ed2960156fbee874bcde598352fc54cf3e686230f78f5c0c9b9652`, widgets SHA-256
+`87876d5c2dc7529263ce6add959eefd56d22a594db0aee34bcbd15389760372d`. Both packages passed
+the bundle and checksum checks. Install the plain one for the UI review.
 
 ## Identity
 
@@ -81,11 +85,10 @@ Current: 0.59.3 build 81 is installed through Impactor. Sideloadly signing gets 
   with Impactor on Nov 30, 2026 (profile expires Dec 7, 2026): 0.13.0 build 16 from
   `7ac7bb9`, SHA-256
   `0a4aa4933bf68facfb32425006befb1e8f6f971146fce4338b52a6154a5b7a82`. Installing the
-  same IPA over itself kept the data (Akshat, Nov 30): Impactor v2.7.3 signs as the source ID plus
-  the team ID and sends an upgrade. Build 1's First launch did not reach build 16; cause unknown.
-  Build 81 (0.59.3, `63a439d`) was installed with Impactor on Dec 17, 2026 (Akshat); build 78 was
-  killed at every launch. Next candidate, downloaded Dec 17, 2026, not installed: 0.59.4 build 82
-  from `e232621`, SHA-256 `1a3a7a60fc343ffb0daf7030e845bcf336bdff7e8faf94c4ec297a8458adfe35`.
+  same IPA over itself kept the data. Impactor signs as the source ID plus the team ID and
+  sends an upgrade. Build 1's First launch did not reach build 16. The cause is unknown.
+  The previous candidate was 0.59.4 build 82 from `e232621`, plain SHA-256
+  `1a3a7a60fc343ffb0daf7030e845bcf336bdff7e8faf94c4ec297a8458adfe35`.
 
 ## Probe test
 
