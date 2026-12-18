@@ -102,7 +102,7 @@ struct TrendsView: View {
 
     @ViewBuilder
     private func content(_ model: TrendsModel) -> some View {
-        chips
+        metricMenu
 
         Picker("Range", selection: $range) {
             ForEach(TrendsModel.Range.allCases, id: \.self) { Text($0.label).tag($0) }
@@ -111,7 +111,7 @@ struct TrendsView: View {
         .onChange(of: range) { selected = nil }
 
         if model.days < range.modelDays {
-            Panel(metric.rawValue) { ProgressView().frame(maxWidth: .infinity, minHeight: 200) }
+            Panel() { ProgressView().frame(maxWidth: .infinity, minHeight: 200) }
         } else {
             shown(model)
         }
@@ -128,7 +128,7 @@ struct TrendsView: View {
     @ViewBuilder
     private func shown(_ model: TrendsModel) -> some View {
         let summary = model.summary(metric, range)
-        Panel(metric.rawValue, footer: model.footer(summary)) {
+        Panel(footer: model.footer(summary)) {
             if summary.values.isEmpty {
                 Text(model.empty(metric, range)).font(Theme.font(14)).foregroundStyle(Theme.text2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -155,14 +155,20 @@ struct TrendsView: View {
     @ViewBuilder
     private func others(_ model: TrendsModel) -> some View {
         let others = group.metrics.filter { $0 != metric }
-        Panel("Also \(group.rawValue.lowercased())", flush: !others.isEmpty) {
-            if others.isEmpty {
-                Text("Nothing else here yet.").font(Theme.font(14)).foregroundStyle(Theme.text2)
-            }
-            ForEach(others.indices, id: \.self) { index in
-                if index > 0 { Rectangle().fill(Theme.line).frame(height: 1) }
-                Button { pick(others[index]) } label: { row(model, others[index]).contentShape(Rectangle()) }
+        if !others.isEmpty {
+            Panel("Related metrics", flush: true) {
+                ForEach(others.indices, id: \.self) { index in
+                    if index > 0 { Rectangle().fill(Theme.line).frame(height: 1) }
+                    Button { pick(others[index]) } label: {
+                        HStack {
+                            row(model, others[index])
+                            Image(systemName: "arrow.up.arrow.down").font(.caption).foregroundStyle(Theme.text2)
+                        }
+                        .contentShape(Rectangle())
+                    }
                     .buttonStyle(.plain)
+                    .accessibilityHint("Shows this metric in the chart")
+                }
             }
         }
     }
@@ -182,26 +188,35 @@ struct TrendsView: View {
         ))
     }
 
-    private var chips: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(TrendsModel.Group.allCases, id: \.self) { item in
-                    Button {
-                        group = item
-                        pick(item.metrics.first ?? .hrv)
-                    } label: {
-                        Text(item.rawValue)
-                            .font(Theme.font(14, weight: .semibold))
-                            .padding(.horizontal, 16)
-                            .frame(minHeight: 44)
-                            .background(Capsule().fill(item == group ? Theme.accent.opacity(0.22) : Theme.surfaceHigh))
-                            .foregroundStyle(item == group ? Theme.accent : Theme.text)
+    private var metricMenu: some View {
+        Menu {
+            ForEach(TrendsModel.Group.allCases, id: \.self) { category in
+                Section(category.rawValue) {
+                    ForEach(category.metrics, id: \.self) { item in
+                        Button {
+                            group = category
+                            pick(item)
+                        } label: {
+                            if item == metric { Label(item.rawValue, systemImage: "checkmark") }
+                            else { Text(item.rawValue) }
+                        }
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(item == group ? .isSelected : [])
                 }
             }
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "chart.xyaxis.line").foregroundStyle(Self.color(metric))
+                Text(metric.rawValue).font(Theme.font(19, weight: .semibold)).foregroundStyle(Theme.text)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.up.chevron.down").foregroundStyle(Theme.accent)
+            }
+            .padding(.horizontal, 16)
+            .frame(minHeight: 54)
+            .background(PanelSurface())
+            .contentShape(Rectangle())
         }
+        .accessibilityLabel("Choose metric")
+        .accessibilityValue(metric.rawValue)
     }
 
     private func pick(_ item: TrendsModel.Metric) {

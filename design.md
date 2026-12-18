@@ -1,20 +1,13 @@
 # FlowState design
 
-The accepted look and how the shared screens behave. Each feature's own rules are in
-[architecture.md](architecture.md); [mockups/phase3.html](mockups/phase3.html) holds the page layouts and
-[mockups/today.html](mockups/today.html) the look and Today's scores (option 4, the pick).
+The feature branch layout for phone review. [Architecture](architecture.md) owns the data rules.
+[UI research](ui.md) explains the design constraints.
 
 ## Look
 
-- **Claude cards on cocoa:** a flat cocoa page (21st.dev's Mocha Mousse theme), near-black cards
-  and cream text (21st.dev's Claude theme), one terracotta accent. Akshat's pick from the
-  site-built trials ([ui.md](ui.md#design-tools)). Every text colour clears 4.5:1
-  on its surface.
-- **Colour roles:** terracotta is controls and Recovery; Strain and steps mint, Sleep periwinkle,
-  and food, heart and body one hue each (`Theme`). A Recovery band is always its word and symbol
-  with its colour (▲ High, ● Medium, ▼ Low), since colour-blind eyes can't part them.
-- **Panels:** 16 pt continuous corners, a hairline edge and a faint top light. Flat: the one
-  gradient is the soft fill under Recovery's week line.
+- Flat charcoal with raised dark grey panels, 22 pt corners, cream text and apricot controls.
+  Mint marks Strain and steps, lavender Sleep and blue food. A Recovery band always includes
+  words and a symbol (▲ High, ● Medium, ▼ Low). Quick actions stack at larger text sizes.
 - **Type:** SF Pro throughout; numbers use even-width (tabular) digits so columns line up, and keep
   points, commas, slashes and × narrow (SF Mono gave each a digit's width).
 - **Text size:** text follows the phone's setting up to about twice the standard size (`TextSize`).
@@ -24,7 +17,7 @@ The accepted look and how the shared screens behave. Each feature's own rules ar
   Body · Trends. A tap always shows a tab's main page.
 - **A running session** (lift or treadmill) opens full screen over the tabs when it starts, its name as
   the title; the chevron hides it and it keeps running above the tab bar with its rest or minutes
-  (iOS 26.1, `isEnabled`; before it, Lifts' Now row). That bar, Today's Next and the Now row open it
+  (iOS 26.1, `isEnabled`; before it, Lifts' Now row). That bar, Today's Resume and the Now row open it
   again; its summary shows over it, then it closes.
 
 ## Today
@@ -34,40 +27,26 @@ notification sent in the last 90 days by day, newest first, as the WHOOP app kep
 recorded when it is set and dropped if cancelled before it is due; rest-over alerts aren't kept. The
 list stays on the phone, outside the backup.
 
-In order: the day control, a crash note (6B: once, until dismissed, with the report to share),
-What's new, one sentence, the way back after a break, a yellow note when a
-[reminder](architecture.md#sync-and-storage) is due, Rest mode is on, Last week in review (the week's
-first 2 days), the morning's weight, a yellow note when 2 or more of last night's vitals sit outside
-your range (it opens Recovery), Last night's tags, the scores, Felt, Today's plan, what is next, Food, what is
-done, the week and the Watch's values.
-
-- **What's new** ([mockups/whats-new.html](mockups/whats-new.html) B): a row after an update; a tap
-  opens the changes, and Done or ✕ hides it until the next build with news ([features.md](features.md)).
-- **The sentence** comes from fixed rules, never AI. It names the Recovery band and what is next;
-  a low score names its largest negative input, a medium one only when that input took at least
-  0.15 off the composite. From 17:00 it looks back on training done. Food left is the Food panel's
-  headline, never the sentence's.
-- **Next** is the split's next workout until it was trained today or the week's sessions are done;
-  Start session opens it on Train. It leads until training is done or evening begins.
-- **Done** lists finished lifts, treadmill sessions and Health workouts, logged ones with their calories.
-  A strength workout over at least half of a lift session, or any workout over half a treadmill
-  session, is that session, not a second row.
-- **The scores:** Recovery's card holds the score with its band, then its last 7 days over your
-  usual range: weekday labels, the day marked, a soft fill. Strain and Sleep share a card below, each
-  with a small grey week line over its usual range, so Recovery leads. Each opens its page. A line
-  needs 2 days and a band the usual range's 14 ([Charts](#charts)). An empty score shows —; a
-  learning one its days so far ("3/14 nights"); the footer explains them only while one is learning.
-  Strain's caption names what it is made of ("8.0 from Run") or, with no workout, "from 60 min of
-  heart rate". On a day Apple Watch sent a heart alert, Recovery's card ends with a line ("Apple Watch
-  sent a high heart rate alert at 14:05", the bpm setting under it) opening a sheet: the day's alerts,
-  what they are and Open Health; nothing on a day without one.
-- **Today's plan** (until 17:00, once Recovery is scored): the suggestion in the band's mark ("A hard
-  session fits", "Keep it easy or moderate", "Rest counts today"), Recovery's number and the week's
-  days above your usual Strain; then **Strain to aim for** ("6.0–9.0 · 7.0 so far, in it"); marked as
-  a suggestion.
-- **Food** is one panel: what is left of the goal; one bar of eaten against the goal (yellow when over,
-  "Eaten 1,450 of 2,300 kcal"), then burned in words ("Burned 1,620 so far · about 2,650 by midnight");
-  the week's bank.
+- The date opens the month. First use leads with Connect Apple Health. Until scores arrive,
+  one expandable row opens all three score pages with the missing inputs and progress.
+- Recovery leads with one ring out of 100, its band and a short explanation. A low score names
+  its largest negative input, a medium one only from a 0.15 drop. After training, the heading
+  counts workouts. Strain and Sleep share a row with small week lines. Tap any score to open
+  its page. Watch heart alerts (tap for the day's alerts and Open Health) and the morning
+  vitals note (two or more outside the usual range, opens Recovery) stay visible.
+- **Score details** opens seven-day charts, usual ranges, the source of Strain, learning
+  progress and the training suggestion with its Strain range until 17:00. Missing data stays
+  missing. A chart needs two readings and a band needs 14.
+- **Log food**, **Weigh in** and **Lifts** open their existing tools. Resume replaces Lifts
+  during a live session. Rest mode and due reminders follow. The next lift leads before
+  17:00 until training is done, except on low Recovery or rest days. Otherwise expand Next
+  lift to start it. Tonight keeps the reminder visible with the bedtime calculation behind a tap.
+- **Food** keeps the goal bar, usual meal and add button. Energy details holds the burn
+  estimates, cut or bulk target and weekly bank. Morning weight and completed sessions follow.
+  A matching Watch workout covering at least half the shorter session counts once.
+- The week plan, mood, night tags, Watch readings and week link follow. Health permission
+  updates, crash reports and What's new sit at the end. Tap the update to read changes or
+  dismiss with ✕. The crash note stays until dismissed.
 - **The week** row opens Your week: last week's review (Recovery, sleep, Strain and steps a day on
   average, training, food days, the 7-day weight and rest days, each beside the week before, then
   the sessions the split plans; for reading, no verdict), Rest mode, then streaks (food days, bedtime within 30 min of usual, lift sessions against
@@ -76,14 +55,14 @@ done, the week and the Watch's values.
   7 as rest, as the WHOOP app did: a rest day keeps a streak without adding to it, a third ends it.
 - **Rest mode** (for rest or illness): on from today until turned off, with Undo. Its days neither count
   in a streak nor break it, and Today says it is on.
-- **Last night** (tags, [mockups/tags.html](mockups/tags.html) 1A, 2B): above the scores until noon,
+- **Last night** (tags, [mockups/tags.html](mockups/tags.html) 1A, 2B): in Tag last night until noon,
   only while nothing was tapped when Today opened (an earlier day shows That night, within 90 days).
   "From what you logged" chips are dashed with their time (caffeine with its mg, Low mood with its
   feeling; Mindful with its minutes alone); a tap drops one
   for that night (struck through) or brings it back. Then Alcohol, Travel, Stress, your own and Add a
   tag (it joins the card and tags the night; a long press takes yours off). Alcohol adds a Drinks
   − / + row from 1. Each tap saves with Undo; the footer states the rules.
-- **Felt** (E4, [mockups/more.html](mockups/more.html) B): one row under the scores, only on a day with
+- **Felt** (E4, [mockups/more.html](mockups/more.html) B): one Mood row, only on a day with
   a State of Mind logged in Health: the latest log's feeling in Apple's seven steps ("Pleasant"), when
   it was logged and up to three of its words ("Logged 08:10 in Health · calm, content"; a day's mood
   reads "Your day, logged 21:00"). Read only; nothing is inferred and no score uses it.
@@ -101,7 +80,7 @@ Every one-tap save shows a short toast with Undo (`UndoToast`) and a vibration.
 - **Meal to fill in:** a box per food in its own unit, a "Last" chip that types last time's amount, Same as
   last time, Edit list, and one Log button with the total ([architecture.md](architecture.md#food)).
 - **Way back:** after 3 days with no food or 7 with no weigh-in, for someone with 7 food days or a weigh-in
-  before, a card under the sentence: "Pick up with one tap", when you last logged ("Last food Fri, Nov 27 ·
+  before, a card after the shortcuts: "Pick up with one tap", when you last logged ("Last food Fri, Nov 27 ·
   weigh-in Mon, Nov 23"), the usual meal from before the break for the time of day (or an earlier meal's;
   Log food without one) and the weight saved in place. While it shows it carries the morning weight and
   the usual meal. A logged line ticks; the card is found again each time Today opens. Not now hides it
@@ -154,9 +133,9 @@ or a swipe a week back or on; its month marks food the same way and counts the d
 
 ## Trends
 
-- One metric at a time from chips, grouped (Heart: HRV, Recovery, sleeping heart rate, breathing
+- One menu lists all metrics by group (Heart: HRV, Recovery, sleeping heart rate, breathing
   rate; Sleep: time asleep, score; Activity: steps, Strain; Food: calories, protein; Body: weight)
-  over 7 days, 30 days, 3 months or a year, with its group's other metrics below.
+  over 7 days, 30 days, 3 months or a year, with related metrics below when available.
 - Missing days are left out, never zero. Strain, steps, calories and protein build through the day,
   so they count finished days and end yesterday; the nightly metrics and weight include today.
 - A month calendar under the metrics shows Recovery in band colours, or Sleep and Strain shaded by
@@ -182,13 +161,13 @@ or a swipe a week back or on; its month marks food the same way and counts the d
 
 The last seven days come first (a symbol per day, the last labelled Today so it isn't read as the
 Monday-first week below; the total, how it compares with your usual week),
-then the workouts by week with each week's total; a treadmill session is a row that opens its summary,
+then Training insights, the latest week and expandable Earlier workouts. A treadmill session is a row that opens its summary,
 unless a Watch workout covers it. Then Fitness: cardio fitness (VO2 max) and heart-rate recovery, each a
 headline on its 3-month trend (the line through the readings; under 0.5 or 2 bpm is steady), its latest
 reading and a year's chart (past 40 readings, faint dots under a line of weekly medians), read from
 Health when the page opens; a third card, walking heart rate (under 1 bpm is steady), joins them. A workout's heart-rate zones are five numbered
 rows, a word and a bar each, cool to warm (`Theme.zones`): Easy, Steady, Brisk, Hard, All-out.
-After the last seven days: This week (exercise minutes by day in Strain's mint against a dashed even
+Training insights contains This week (exercise minutes by day in Strain's mint against a dashed even
 pace to 150, lift days as terracotta dots, strength days in the footer) and Next run (up to the
 30-day longest plus 10%, over those runs with the limit dashed), then Easy and hard (4 weeks of run
 minutes stacked by week, zones 1–2 in blue under 3–5 in orange, the share as a headline), then This
@@ -232,12 +211,11 @@ The ring says what is left of the goal ("left of goal"); when the week's bank ch
 under it offers that as room, never as a new goal ("This week's savings leave room for up to 3,109 kcal
 today"). A food can carry caffeine (mg,
 typed or from a barcode, blank counting as none; USDA's Foundation Foods don't list it); Today's Tonight card then adds the
-day's last caffeine against bedtime and the total. Then meals, the eating window (first to last food of
+day's last caffeine against bedtime and the total. Meals come before the fridge and Water. Nutrition & energy groups the eating window (first to last food of
 50 kcal or more, the Late meal line, with the 7 days before's average from 3 days; only with two meals;
-"so far" today; no target, no verdict), Water (round H 2A: the day's total with other apps' water
+"so far" today; no target, no verdict), protein by meal (each meal against 0.4 g/kg, green once reached) and calories burned. Water (round H 2A: the day's total with other apps' water
 from Health, "4 added · last 14:20", and +250 ml and +500 ml, or +8 and +16 fl oz with miles, each a
-tap with Undo; a tap on the total lists the glasses to delete one; no target), protein left for dinner, protein by meal (each meal against 0.4 g/kg, green once reached) and
-calories burned, then This week: the Calorie bank card (what's banked since the week's first day,
+tap with Undo; a tap on the total lists the glasses to delete one; no target) and protein left for dinner stay visible. This week includes the Calorie bank card (what's banked since the week's first day,
 Over N days or All today while there is a bank and days left, and what today can eat), the week's
 calories with their chart, and the goal check-in. A meal's ••• copies an earlier
 day's, saves, edits or deletes it.
@@ -265,7 +243,7 @@ its calories as a range with Apple's beside.
 
 The headline is the 7-day average, then one sentence on where it is heading against the goal, then
 the day the goal weight is reached, only while the trend leads there (an estimate), else the goal.
-Two or more measurements that did not change fold into one row. A cut that loses too fast, or is low on
+Measure and Take photos open directly below Log weight. Two or more measurements that did not change fold into one row. A cut that loses too fast, or is low on
 protein or fibre, gets one yellow note under the heading; a tap explains it. Measurements opens with
 waist to height: the ratio, how far from half the height, its change and a sparkline; a tap explains it.
 Body fat is one sentence, a direction between averages, never a single reading as a big number.

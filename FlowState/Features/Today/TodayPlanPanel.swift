@@ -6,8 +6,8 @@ struct TodayPlanPanel: View {
     let plan: TodayPlan
 
     var body: some View {
-        Panel("Today's plan", trailing: "a suggestion",
-              footer: "From Recovery's colour, your week and your usual Strain. Training to how you recover did a little better than a fixed plan in trials; the call is yours.") {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Training suggestion").font(Theme.font(14)).foregroundStyle(Theme.text2)
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(ScoreSummary.bandMark(plan.band).prefix(1)).foregroundStyle(Theme.color(.band(plan.band)))
                     .accessibilityHidden(true)

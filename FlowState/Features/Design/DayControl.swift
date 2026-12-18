@@ -7,6 +7,8 @@ struct DayControl: View {
     /// The week's first day, 1 Sunday ... 7 Saturday.
     let weekday: Int
 
+    var showsDate = false
+
     @Environment(\.tabIsCurrent) private var tabIsCurrent
     @State private var choosing = false
 
@@ -17,7 +19,7 @@ struct DayControl: View {
             Spacer(minLength: 4)
             Button { choosing = true } label: {
                 HStack(spacing: 6) {
-                    Text(Format.dayTitle(day, today: today)).font(Theme.font(15, weight: .semibold))
+                    Text(showsDate && day == today ? "\(Format.weekday(day)), \(Format.shortDate(day))" : Format.dayTitle(day, today: today)).font(Theme.font(15, weight: .semibold))
                     Image(systemName: "chevron.down").font(Theme.font(11, weight: .semibold)).foregroundStyle(Theme.text2)
                 }
                 .frame(minWidth: 120, minHeight: 44)
@@ -31,7 +33,7 @@ struct DayControl: View {
                 .opacity(day >= today ? 0.3 : 1)
         }
         .foregroundStyle(Theme.text)
-        .background(Capsule().fill(Theme.surfaceHigh))
+        .background(Capsule().fill(showsDate ? Color.clear : Theme.surface))
         .sheet(isPresented: $choosing) {
             MonthView(day: $day, history: history, weekday: weekday, shown: day)
         }

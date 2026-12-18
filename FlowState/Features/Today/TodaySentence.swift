@@ -1,6 +1,6 @@
 import Foundation
 
-/// The plain words at the top of Today, from fixed rules: how recovered you are or were, why, and
+/// The plain words for Today and Siri, from fixed rules: how recovered you are or were, why, and
 /// what is next or done. A low score always names its main cause. Food left is Today's Food panel's
 /// headline, never repeated here. Pure.
 struct TodaySentence: Equatable {
@@ -88,11 +88,11 @@ struct TodaySentence: Equatable {
     static func causeText(_ input: Recovery.Input, past: Bool) -> String {
         let verb = past ? "was" : "is"
         switch input {
-        case .hrv: return "Your HRV \(verb) below your usual, the main reason."
-        case .sleepingHeartRate: return "Your sleeping heart rate \(verb) above your usual, the main reason."
-        case .sleep: return "You slept less than usual, the main reason."
-        case .respiratoryRate: return "Your breathing rate \(verb) above your usual, the main reason."
-        case .wristTemperature: return "Your wrist temperature \(verb) above your usual, the main reason."
+        case .hrv: return "Your HRV \(verb) below your usual range."
+        case .sleepingHeartRate: return "Your sleeping heart rate \(verb) above your usual range."
+        case .sleep: return "You slept less than usual."
+        case .respiratoryRate: return "Your breathing rate \(verb) above your usual range."
+        case .wristTemperature: return "Your wrist temperature \(verb) above your usual range."
         }
     }
 

@@ -11,18 +11,12 @@ struct BedtimeCard: View {
     static let caffeineNote = "In a small lab study, 400 mg of caffeine even 6 hours before bed cut sleep by about an hour."
 
     var body: some View {
-        Panel("Tonight", footer: "Your usual wake and time awake in the night are from your last \(BedtimePlan.nights) nights."
-              + (bedtime.caffeine == nil ? "" : " " + Self.caffeineNote)) {
+        Panel {
             VStack(alignment: .leading, spacing: 6) {
-                Text(bedtime.title).font(Theme.font(26, weight: .semibold))
+                Label("Tonight", systemImage: "moon.stars.fill").foregroundStyle(Theme.sleep)
+                    .font(Theme.font(15, weight: .semibold))
+                Text(bedtime.title).font(Theme.font(24, weight: .semibold))
                     .accessibilityAddTraits(.isHeader)
-                Text(bedtime.sub).font(Theme.font(14)).foregroundStyle(Theme.text2)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let caffeine = bedtime.caffeine {
-                    Label(caffeine, systemImage: "cup.and.saucer").font(Theme.font(14)).foregroundStyle(Theme.text2)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 2)
-                }
                 Button {
                     Task { await toggle() }
                 } label: {
@@ -30,7 +24,7 @@ struct BedtimeCard: View {
                           systemImage: reminded ? "bell.fill" : "bell")
                         .font(Theme.font(14, weight: .semibold))
                         .padding(.horizontal, 14)
-                        .frame(minHeight: 40)
+                        .frame(minHeight: 44)
                         .background(Capsule().fill(Theme.sleep.opacity(0.14)))
                         .contentShape(Capsule())
                 }
@@ -38,6 +32,18 @@ struct BedtimeCard: View {
                 .foregroundStyle(Theme.sleep)
                 .padding(.top, 6)
                 .accessibilityHint(reminded ? "Cancels the reminder" : "Sends a notification 30 minutes before")
+                DetailSection(bedtime.caffeine == nil ? "Bedtime details" : "Sleep & caffeine", symbol: "bed.double") {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(bedtime.sub)
+                        Text("Based on your last \(BedtimePlan.nights) nights.")
+                        if let caffeine = bedtime.caffeine {
+                            Text(caffeine)
+                            Text(Self.caffeineNote)
+                        }
+                    }
+                    .font(Theme.font(14)).foregroundStyle(Theme.text2)
+                }
+                .padding(.bottom, -10)
             }
         }
         .task(id: bedtime.plan.reminder) { reminded = await BedtimeReminder.isSet(for: bedtime.plan.reminder) }

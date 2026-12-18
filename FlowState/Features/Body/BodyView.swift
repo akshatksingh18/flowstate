@@ -131,33 +131,38 @@ struct BodyView: View {
     @ViewBuilder
     private func content(_ model: BodyModel, _ records: ScreenData.BodyRecords) -> some View {
         hero(model)
+        SideBySide(spacing: 10, from: .xxLarge) {
+            QuickActionButton(title: "Measure", symbol: "ruler") { sheet = .tape }
+            QuickActionButton(title: "Take photos", symbol: "camera") { sheet = .camera }
+        }
 
         if let cut = model.cut { NoteRow(title: cut.title, sub: cut.sub) { explainsCut = true } }
 
-        Panel("Weight, 12 weeks", trailing: "7-day average",
-              footer: model.target.isEmpty ? nil : "Dashed: your goal.") {
-            if model.dots.isEmpty {
-                Text("No weigh-ins in the last 12 weeks. Log your weight and the line starts here.").font(Theme.font(14)).foregroundStyle(Theme.text2)
-            } else {
-                weightChart(model)
-            }
-            if !records.readings.isEmpty {
-                Rectangle().fill(Theme.line).frame(height: 1).padding(.top, 12)
-                NavigationLink(value: Page.weighIns) {
-                    HStack {
-                        Text("All weigh-ins").font(Theme.font(15))
-                        Spacer()
-                        Text("\(records.readings.count)").font(Theme.number(14, weight: .regular)).foregroundStyle(Theme.text2)
-                        Image(systemName: "chevron.right").font(Theme.font(13, weight: .semibold)).foregroundStyle(Theme.text2)
-                    }
-                    .padding(.top, 12)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
+        if !model.dots.isEmpty || !records.readings.isEmpty {
+            Panel("Weight, 12 weeks", trailing: "7-day average",
+                  footer: model.target.isEmpty ? nil : "Dashed: your goal.") {
+                if model.dots.isEmpty {
+                    Text("Your weight trend will appear here.").font(Theme.font(14)).foregroundStyle(Theme.text2)
+                } else {
+                    weightChart(model)
                 }
-                .buttonStyle(.plain)
+                if !records.readings.isEmpty {
+                    Rectangle().fill(Theme.line).frame(height: 1).padding(.top, 12)
+                    NavigationLink(value: Page.weighIns) {
+                        HStack {
+                            Text("All weigh-ins").font(Theme.font(15))
+                            Spacer()
+                            Text("\(records.readings.count)").font(Theme.number(14, weight: .regular)).foregroundStyle(Theme.text2)
+                            Image(systemName: "chevron.right").font(Theme.font(13, weight: .semibold)).foregroundStyle(Theme.text2)
+                        }
+                        .padding(.top, 12)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
             }
         }
-
         if !model.weeks.isEmpty {
             Panel("Weekly change", trailing: model.unit.rawValue, footer: model.weeksFooter) { weeklyChart(model) }
         }
@@ -201,7 +206,7 @@ struct BodyView: View {
                         Text(hero.detail).font(Theme.font(13.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
                     } else {
                         Text("No weigh-ins yet").font(Theme.font(20, weight: .semibold))
-                        Text("Weigh yourself in the morning, any day you like. FlowState follows your average, not single days.")
+                        Text("Log a weight to start tracking your 7-day average.")
                             .font(Theme.font(13.5)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
                     }
                 }

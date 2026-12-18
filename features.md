@@ -6,7 +6,8 @@ Accepted scope for the first daily-use build. All of it is built; its phone and 
 ## At launch
 
 - **Today:** Recovery, Strain and Sleep at a glance, with heart rate, HRV, sleeping HR and steps
-  from the Watch, plus food remaining for the day.
+  from the Watch, plus food remaining for the day. Shortcuts open food logging, a weigh-in and
+  lifts or the active session. [Today](design.md#today) maps the expandable details.
 - **Recovery:** our own daily score from overnight HRV, resting heart rate, sleep, wrist
   temperature and respiratory rate against personal baselines. Each input and its effect is shown.
 - **Strain:** our own day load from Watch heart rate and workouts.
@@ -40,7 +41,7 @@ Accepted scope for the first daily-use build. All of it is built; its phone and 
 Accepted with the design ([design.md](design.md#look)); each is built with its
 screen.
 
-- **Today:** one sentence on how you are and what is next, for today or any earlier day; eaten against
+- **Today:** a daily summary and a separate next lift when available; eaten against
   the goal, with calories burned so far and by midnight in words, and with a cut or bulk rate what to
   eat today for it (the midnight burn less the rate at 7,700 kcal per kg); the week's streaks and goals as bars
   (food logged, bedtime, lift sessions); records and milestones as rings (bests, distance and night
@@ -121,7 +122,7 @@ screen.
   Siri's "Tag last night" tags it hands-free; the Tags page says what usually came with a tag and
   compares the tag without it once it can. Tags stay in FlowState: in the backup and the spreadsheet, never in Health, and nothing is inferred
   from body data ([scores.md](scores.md)).
-- **Mood:** State of Mind logs read from Apple Health (a new read permission): Today's Felt row with the
+- **Mood:** State of Mind logs read from Apple Health (a new read permission): Today's Mood row with the
   day's latest log and its words, and the Low mood tag; nothing is inferred and no score uses it
   ([design.md](design.md#today), [scores.md](scores.md)). Trends adds How you felt, 30 days of moods
   as dots (round G 2A).

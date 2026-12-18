@@ -64,6 +64,8 @@ final class DemoDataTests: XCTestCase {
                                     food: .empty, calendar: calendar)
         let seconds = Date().timeIntervalSince(start)
         print("Today rebuild on \(days.count) days: \(Int(seconds * 1_000)) ms")
+        XCTAssertTrue(model.hasScores)
+        XCTAssertTrue(model.hasHistory)
         XCTAssertTrue(model.weeks.allSatisfy { $0.values.count >= 6 })
         XCTAssertLessThan(seconds, 1)
     }

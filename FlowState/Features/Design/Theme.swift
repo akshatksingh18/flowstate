@@ -1,38 +1,37 @@
 import SwiftUI
 import UIKit
 
-/// The accepted look (design.md, Look): near-black cards on a cocoa page, flat, one terracotta
-/// accent, SF Pro throughout with even-width digits in numbers.
+/// Warm charcoal, one apricot control colour and consistent data colours across tabs.
 enum Theme {
-    static let page = Color(hex: 0x2D2521)
-    static let surface = Color(hex: 0x1A1915)
-    static let surfaceHigh = Color(hex: 0x1E1D19)
+    static let page = Color(hex: 0x131416)
+    static let surface = Color(hex: 0x202124)
+    static let surfaceHigh = Color(hex: 0x292A2E)
     static let text = Color(hex: 0xFAF9F5)
-    static let text2 = Color(hex: 0xB7B5A9)
+    static let text2 = Color(hex: 0xBEBCC0)
     static let line = Color(hex: 0xFAF9F5).opacity(0.08)
-    static let track = Color(hex: 0x33322E)
+    static let track = Color(hex: 0x3B3C40)
     static let edge = Color(hex: 0xFAF9F5).opacity(0.07)
     /// Controls: buttons, links and selection.
-    static let accent = Color(hex: 0xD97757)
+    static let accent = Color(hex: 0xFFAE87)
     /// One colour per data family, the same on every page.
-    static let recovery = Color(hex: 0xD97757)
+    static let recovery = Color(hex: 0xFFAE87)
     static let strain = Color(hex: 0x87D5B9)
-    static let sleep = Color(hex: 0x7B93FF)
-    /// A score's line where Recovery leads and the others sit back.
+    static let sleep = Color(hex: 0xA4ADFF)
+    /// Muted marks behind a highlighted reading.
     static let quiet = Color(hex: 0xC3C0B6)
     /// Your usual range drawn behind a line.
     static let usualBand = Color(hex: 0xFAF9F5).opacity(0.08)
-    static let food = Color(hex: 0x4CC9F0)
-    static let heart = Color(hex: 0xFF7AB6)
+    static let food = Color(hex: 0x81CFE8)
+    static let heart = Color(hex: 0xFF97AC)
     static let body = Color(hex: 0xD9B88F)
     /// Recovery's bands, always beside a word and a symbol.
-    static let green = Color(hex: 0x2EE59D)
-    static let yellow = Color(hex: 0xFFC23D)
-    static let red = Color(hex: 0xFF5C5C)
+    static let green = Color(hex: 0x83DBAD)
+    static let yellow = Color(hex: 0xF6CD7B)
+    static let red = Color(hex: 0xFF8B85)
     /// Heart-rate zones, easy to all-out, always beside a number and a word.
     static let zones = [Color(hex: 0x6B788C), Color(hex: 0x57A9CC), Color(hex: 0xE8C24A), Color(hex: 0xFF8C42), Color(hex: 0xFF4D5E)]
 
-    static let corner: CGFloat = 16
+    static let corner: CGFloat = 22
     static let gutter: CGFloat = 16
 
     /// Reading text: `size` points at the standard text size, following the phone's.
@@ -96,7 +95,7 @@ extension Color {
     }
 }
 
-/// The page background: flat cocoa, fixed behind the scroll.
+/// The page background: flat charcoal, fixed behind the scroll.
 struct PageBackground: View {
     var body: some View {
         Theme.page.ignoresSafeArea().accessibilityHidden(true)
@@ -104,7 +103,7 @@ struct PageBackground: View {
 }
 
 extension View {
-    /// The accepted page: cocoa behind, dark scheme, light text.
+    /// Charcoal background, dark scheme, light text.
     func flowPage() -> some View {
         background(PageBackground())
             .scrollContentBackground(.hidden)

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The calorie line: a bar of what was eaten up to the goal at its end (a mark at the goal when over
-/// it), then eaten and burned in words.
+/// it), then the amount eaten.
 struct FuelLineView: View {
     let line: FuelLine
 
@@ -22,9 +22,8 @@ struct FuelLineView: View {
             .frame(height: 10)
             .padding(.vertical, 3)
             Text(line.eatenText).font(Theme.font(13.5, weight: .semibold))
-            if let burned = line.burned { Text(burned).font(Theme.font(13)).foregroundStyle(Theme.text2) }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([line.eatenText, line.burned].compactMap { $0 }.joined(separator: ". "))
+        .accessibilityLabel(line.eatenText)
     }
 }

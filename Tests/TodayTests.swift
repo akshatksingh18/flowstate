@@ -45,7 +45,7 @@ final class TodayTests: XCTestCase {
         facts.next = "Push day"
         let sentence = TodaySentence.today(facts, hour: 8)
         XCTAssertEqual(sentence.title, "Take it easy.")
-        XCTAssertEqual(sentence.detail, "Your HRV is below your usual, the main reason.")
+        XCTAssertEqual(sentence.detail, "Your HRV is below your usual range.")
     }
 
     func testAMediumScoreNamesOnlyALargeCause() {
@@ -54,14 +54,14 @@ final class TodayTests: XCTestCase {
         facts.recovery = recovery(.yellow, [(.hrv, 0.3), (.sleep, -0.1)])
         XCTAssertEqual(TodaySentence.today(facts, hour: 8).detail, "You slept 7h 00m.")
         facts.recovery = recovery(.yellow, [(.sleep, -0.2)])
-        XCTAssertEqual(TodaySentence.today(facts, hour: 8).detail, "You slept less than usual, the main reason.")
+        XCTAssertEqual(TodaySentence.today(facts, hour: 8).detail, "You slept less than usual.")
     }
 
     func testEveryCauseReadsAsWords() {
         for input in Recovery.Input.allCases {
-            XCTAssertTrue(TodaySentence.causeText(input, past: false).hasSuffix(", the main reason."), input.rawValue)
+            XCTAssertTrue(TodaySentence.causeText(input, past: false).hasSuffix("."), input.rawValue)
         }
-        XCTAssertEqual(TodaySentence.causeText(.respiratoryRate, past: true), "Your breathing rate was above your usual, the main reason.")
+        XCTAssertEqual(TodaySentence.causeText(.respiratoryRate, past: true), "Your breathing rate was above your usual range.")
     }
 
     func testEveningLooksBackOnTheDay() {
@@ -73,7 +73,7 @@ final class TodayTests: XCTestCase {
         XCTAssertEqual(sentence.title, "Good training day.")
         XCTAssertEqual(sentence.detail?.hasPrefix("Push day is done. Strain 11"), true)
         facts.recovery = recovery(.red, [(.sleepingHeartRate, -0.6)])
-        XCTAssertEqual(TodaySentence.today(facts, hour: 20).detail, "Your sleeping heart rate is above your usual, the main reason.")
+        XCTAssertEqual(TodaySentence.today(facts, hour: 20).detail, "Your sleeping heart rate is above your usual range.")
         // Without training the evening reads as the morning; food left stays in the Food panel.
         facts.done = []
         XCTAssertEqual(TodaySentence.today(facts, hour: 20).title, "\(ScoreSummary.bandTitle(.red)).")
@@ -102,7 +102,7 @@ final class TodayTests: XCTestCase {
                        TodaySentence(title: "You were well recovered.", detail: "You slept 7h 00m, and your HRV was above your usual range."))
         facts.recovery = recovery(.red, [(.hrv, -0.5)])
         XCTAssertEqual(TodaySentence.past(facts),
-                       TodaySentence(title: "Recovery was low.", detail: "Your HRV was below your usual, the main reason."))
+                       TodaySentence(title: "Recovery was low.", detail: "Your HRV was below your usual range."))
     }
 
     // MARK: Next and done
@@ -185,6 +185,28 @@ final class TodayTests: XCTestCase {
     private func model(_ history: [DailyInputs], day: Day? = nil) -> TodayModel {
         TodayModel.make(history: history, profile: Profile(birthday: nil, sex: nil), day: day ?? today, now: now, sleepTarget: 8 * 3_600,
                         food: .empty, splits: [split("Push", 0)], calendar: calendar, locale: us)
+    }
+
+    func testOverviewWaitsForScoresAndKeepsPastDaysRetrospective() {
+        let empty = model([])
+        XCTAssertFalse(empty.hasScores)
+        XCTAssertFalse(empty.hasHistory)
+        XCTAssertFalse(empty.prioritizesLift(resting: false), "No evening lift prompt")
+        let past = model([], day: today.adding(days: -1, calendar: calendar))
+        XCTAssertFalse(past.prioritizesLift(resting: false))
+        XCTAssertEqual(past.recoveryHeading(resting: true), past.sentence.title)
+    }
+
+    func testLiftPriorityRespectsRestAndRecovery() {
+        var morning = TodayModel.make(history: [], profile: Profile(birthday: nil, sex: nil), day: today,
+                                      now: TestCalendar.date(2026, 11, 28, 8), sleepTarget: 28_800,
+                                      food: .empty, splits: [split("Push", 0)], calendar: calendar, locale: us)
+        XCTAssertTrue(morning.prioritizesLift(resting: false))
+        XCTAssertFalse(morning.prioritizesLift(resting: true))
+        XCTAssertEqual(morning.recoveryHeading(resting: true), "Rest mode is on")
+        morning.plan = TodayPlan.make(recovery: recovery(.red), hardDays: [])
+        XCTAssertFalse(morning.prioritizesLift(resting: false))
+        XCTAssertNotNil(morning.next)
     }
 
     func testWatchValuesSayWhereYouUsuallySit() throws {

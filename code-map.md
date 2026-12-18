@@ -126,7 +126,7 @@ folder.
 |---|---|
 | Colours, type, panels, rings, charts and touch reading, wording, motion, vibrations, share picture | `Features/Design/` (`Theme`, `Tone`, `Panel`, `Ring`, `Charts`, `ChartReading`, `ZoneStack`, `ShareCard`, `Format`, `MotionNumber`, `Haptics`) |
 | What each page's explanation says, and the line and sheet that show it; a note that opens something | `Features/Design/` (`HowItWorks`, `HowLink`; `NoteRow`) |
-| The toast with Undo, a row with +, a − or + button, chips that wrap | `Features/Design/` (`UndoToast`, `AddRow`, `StepButton`, `ChipRow`) |
+| The toast with Undo, a row with +, a − or + button, chips that wrap | `Features/Design/` (`UndoToast`, `AddRow`, `StepButton`, `ChipRow`, `DetailSection` (expandable rows and quick actions)) |
 | Text size, rows that stack at large sizes | `Features/Design/TextSize.swift` |
 | The day control and its month; the usual range and the charts that show it | `Features/Design/` (`DayControl`, `MonthGrid`; `UsualRange`, `UsualChart`, `WeekChart`) |
 | Tabs, the running session full screen and above the tab bar, which page a tab tap shows | `Features/Root/` (`RootView`, `AppTab`, `LiveSession`, `SessionAccessory`, `TabPages`) |
@@ -136,7 +136,7 @@ folder.
 | To change | Go to (`FlowState/`) |
 |---|---|
 | A screen: its pure model and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Recovery, Strain, Sleep with `SleepTimeline`, `NightHeartPanel`, `OwedSleepPanel`, Food, Body, Trends with `ScoreMonth*`, `MonthReview*`, `YearReview*`, How you felt (`MoodDays`, `MoodPanel`); Train's switch `TrainView`, Workouts with `StrainWeeks`, its detail page and `RecentWorkouts`) |
-| Today's parts | `Features/Today/` (`TodayView` with its read-only panels `TodayViewPanels`; `TodaySentence`, `ScoreSummary`, `ScoreWeek`, `ScoreCharts`, `TodayNext`, `TodayPlan*`, `FoodHeadline`, `FuelLine`, `WeekLine`, `WeekView`, `WeekReview`, `StreaksModel`; `MorningWeightPanel`, `WeightStepper`; `WayBack`, `WayBackCard`; `BedtimeCard`; `MorningNote*`; `FeltLine`) |
+| Today's parts | `Features/Today/` (`TodayView` with its read-only panels `TodayViewPanels`; `TodaySentence`, `ScoreSummary`, `ScoreWeek`, `ScoreCharts`, `TodayNext`, `TodayPlan*`, `TodayFoodPanel`, `FoodHeadline`, `FuelLine`, `WeekLine`, `WeekView`, `WeekReview`, `StreaksModel`; `MorningWeightPanel`, `WeightStepper`; `WayBack`, `WayBackCard`; `BedtimeCard`; `MorningNote*`; `FeltLine`) |
 | A workout as a row on Today; the calorie bar and its words | `Features/Today/WorkoutLine.swift`, `FuelLineView.swift` |
 | What's new: each build's changes; the build last seen, set at launch (none stored: an update if a sync ran before, else a first install); Today's row and its sheet | `Features/Today/WhatsNew.swift`, `WhatsNewRow.swift` |
 | Heart alerts on Today's Recovery card and page, their sheet and words | `Features/Recovery/` (`HeartAlertView`, `HeartAlertWords`) |

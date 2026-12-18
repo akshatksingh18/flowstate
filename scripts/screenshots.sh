@@ -113,7 +113,10 @@ shot lifts-end -FlowStateTab train -FlowStateTrain lifts -FlowStateScroll end
 shot lifts-muscles -FlowStateTab train -FlowStateTrain lifts -FlowStatePage muscles
 shot lifts-strength -FlowStateTab train -FlowStateTrain lifts -FlowStatePage muscles -FlowStateScroll 640
 shot today-morning -FlowStateTab today -FlowStateHour 8
-shot today-plan -FlowStateTab today -FlowStateHour 8 -FlowStateScroll plan
+shot today-plan -FlowStateTab today -FlowStateHour 8 -FlowStatePage score-details -FlowStateScroll plan
+shot today-scores -FlowStateTab today -FlowStateHour 8 -FlowStatePage score-details -FlowStateScroll 240
+shot today-energy -FlowStateTab today -FlowStatePage energy-details -FlowStateScroll daily-food
+shot today-watch -FlowStateTab today -FlowStatePage watch-readings -FlowStateScroll watch
 for page in past month week; do shot "today-$page" -FlowStateTab today -FlowStatePage "$page"; done
 shot today-early -FlowStateTab today -FlowStateHour 7
 shot today-evening -FlowStateTab today -FlowStateHour 18 -FlowStateScroll 320
@@ -132,8 +135,8 @@ shot today-reminder-stopped -FlowStateTab today -FlowStatePage reminder-stopped
 shot food-session -FlowStateTab food -FlowStatePage session
 shot settings -FlowStateTab today -FlowStatePage settings
 for page in reminder reminder-sheet; do shot "today-$page" -FlowStateTab today -FlowStatePage "$page"; done
-shot food-burned -FlowStateTab food -FlowStateScroll burned
-shot food-protein -FlowStateTab food -FlowStateScroll protein
+shot food-burned -FlowStateTab food -FlowStatePage nutrition -FlowStateScroll burned
+shot food-protein -FlowStateTab food -FlowStatePage nutrition -FlowStateScroll protein
 shot food-water -FlowStateTab food -FlowStateScroll water
 shot food-bank -FlowStateTab food -FlowStateScroll bank
 for page in treadmill treadmill-done lift-summary lift-share; do shot "$page" -FlowStateTab train -FlowStateTrain lifts -FlowStatePage "$page"; done
@@ -145,8 +148,9 @@ done
 shot recovery-stood-out -FlowStateTab today -FlowStatePage recovery -FlowStateScroll 700
 shot heart-alerts -FlowStateTab today -FlowStatePage heart-alerts
 shot run -FlowStateTab train -FlowStatePage run
-shot train-easy -FlowStateTab train -FlowStateScroll 700
-shot train-load -FlowStateTab train -FlowStateScroll load
+shot train-easy -FlowStateTab train -FlowStatePage training-insights -FlowStateScroll intensity
+shot train-history -FlowStateTab train -FlowStatePage workout-history -FlowStateScroll 500
+shot train-load -FlowStateTab train -FlowStatePage training-insights -FlowStateScroll load
 shot run-share -FlowStateTab train -FlowStatePage run-share
 shot sleep-heart -FlowStateTab today -FlowStatePage sleep -FlowStateScroll 900
 shot sleep-owed -FlowStateTab today -FlowStatePage sleep -FlowStateScroll 1400
@@ -154,11 +158,12 @@ shot month-review -FlowStateTab trends -FlowStatePage month-review
 shot year-review -FlowStateTab trends -FlowStatePage year-review
 shot tags -FlowStateTab trends -FlowStatePage tags
 shot tags-end -FlowStateTab trends -FlowStatePage tags -FlowStateScroll end
-shot today-tagged -FlowStateTab today -FlowStateHour 8 -FlowStateScroll 320
+shot today-tagged -FlowStateTab today -FlowStateHour 8 -FlowStatePage night-tags -FlowStateScroll tags
 shot tags-middle -FlowStateTab trends -FlowStatePage tags -FlowStateScroll 560
 shot problems -FlowStateTab today -FlowStatePage problems
-shot today-problem -FlowStateTab today -FlowStateHour 8 -FlowStatePage problem-note
-for page in whats-new whats-new-sheet; do shot "today-$page" -FlowStateTab today -FlowStateHour 8 -FlowStatePage "$page"; done
+shot today-problem -FlowStateTab today -FlowStateHour 8 -FlowStatePage problem-note -FlowStateScroll end
+shot today-whats-new -FlowStateTab today -FlowStateHour 8 -FlowStatePage whats-new -FlowStateScroll end
+shot today-whats-new-sheet -FlowStateTab today -FlowStateHour 8 -FlowStatePage whats-new-sheet
 shot fitness -FlowStateTab train -FlowStatePage fitness
 shot today-week-end -FlowStateTab today -FlowStatePage week -FlowStateScroll end
 shot run-end -FlowStateTab train -FlowStatePage run -FlowStateScroll end
@@ -185,7 +190,7 @@ other=(-FlowStateUnits mi-kJ)
 shot settings-units -FlowStateTab today -FlowStatePage settings -FlowStateScroll 320 "${other[@]}"
 for tab in today food; do shot "$tab-middle-units" -FlowStateTab "$tab" -FlowStateScroll 640 "${other[@]}"; done
 shot food-units -FlowStateTab food "${other[@]}"
-shot food-burned-units -FlowStateTab food -FlowStateScroll burned "${other[@]}"
+shot food-burned-units -FlowStateTab food -FlowStatePage nutrition -FlowStateScroll burned "${other[@]}"
 shot food-water-units -FlowStateTab food -FlowStateScroll water "${other[@]}"
 shot treadmill-units -FlowStateTab train -FlowStateTrain lifts -FlowStatePage treadmill "${other[@]}"
 shot today-end-units -FlowStateTab today -FlowStateScroll end "${other[@]}"
@@ -200,7 +205,7 @@ done
 shot lifts-large -FlowStateTab train -FlowStateTrain lifts
 shot session-large -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session
 for page in treadmill treadmill-done lift-summary lift-share; do shot "$page-large" -FlowStateTab train -FlowStateTrain lifts -FlowStatePage "$page"; done
-shot food-burned-large -FlowStateTab food -FlowStateScroll burned
+shot food-burned-large -FlowStateTab food -FlowStatePage nutrition -FlowStateScroll burned
 shot food-bank-large -FlowStateTab food -FlowStateScroll bank
 for page in recovery sleep settings; do shot "$page-large" -FlowStateTab today -FlowStatePage "$page"; done
 for page in reminder reminder-sheet; do shot "today-$page-large" -FlowStateTab today -FlowStatePage "$page"; done
@@ -209,7 +214,7 @@ shot food-empty-day-large -FlowStateTab food -FlowStateHour 7 -FlowStateScroll 3
 for page in backup backup-password siri-card; do shot "$page-large" -FlowStateTab today -FlowStateHour 7 -FlowStatePage "$page"; done
 shot body-cut-large -FlowStateTab body -FlowStatePage cut
 shot today-way-back-large -FlowStateTab today -FlowStateHour 8 -FlowStatePage way-back
-shot today-whats-new-large -FlowStateTab today -FlowStateHour 8 -FlowStatePage whats-new
+shot today-whats-new-large -FlowStateTab today -FlowStateHour 8 -FlowStatePage whats-new -FlowStateScroll end
 for page in lock spreadsheet; do shot "$page-large" -FlowStateTab today -FlowStatePage "$page"; done
 shot lifts-strength-large -FlowStateTab train -FlowStateTrain lifts -FlowStatePage muscles -FlowStateScroll 640
 shot run-large-end -FlowStateTab train -FlowStatePage run -FlowStateScroll end

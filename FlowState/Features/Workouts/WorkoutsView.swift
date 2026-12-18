@@ -56,17 +56,26 @@ struct WorkoutsView: View {
     private func content(_ model: WorkoutsModel) -> some View {
         if model.weeks.isEmpty {
             Panel("Workouts") {
-                Text("No workouts yet. Runs, walks and other sessions recorded with Apple's Workout app appear here next time you open FlowState.")
+                Text("Record a workout on your Watch, or open Lifts to start a session here.")
                     .font(Theme.font(14)).foregroundStyle(Theme.text2)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
         if let recent = model.recent { recentPanel(recent) }
-        if let activity = model.activity { ActivityWeekPanel(week: activity) }
-        if let longest = model.longestRun { RunLimitPanel(longest: longest, runs: model.recentRuns, units: units) }
-        if let intensity = model.intensity { RunIntensityPanel(intensity: intensity) }
-        if let load = model.load { StrainWeeksPanel(weeks: load).id("load") }
-        ForEach(model.weeks, id: \.title) { week in list(week) }
+        if model.activity != nil || model.longestRun != nil || model.intensity != nil || model.load != nil {
+            DetailSection("Training insights", symbol: "chart.bar", expanded: DemoMode.page == "training-insights") {
+                if let activity = model.activity { ActivityWeekPanel(week: activity) }
+                if let longest = model.longestRun { RunLimitPanel(longest: longest, runs: model.recentRuns, units: units) }
+                if let intensity = model.intensity { RunIntensityPanel(intensity: intensity).id("intensity") }
+                if let load = model.load { StrainWeeksPanel(weeks: load).id("load") }
+            }
+        }
+        if let latest = model.weeks.first { list(latest) }
+        if model.weeks.count > 1 {
+            DetailSection("Earlier workouts", symbol: "clock.arrow.circlepath", expanded: DemoMode.page == "workout-history") {
+                ForEach(model.weeks.dropFirst(), id: \.title) { week in list(week) }
+            }
+        }
         fitnessRow
         bests(model)
         if let trend = model.paceTrend { paceTrend(trend) }

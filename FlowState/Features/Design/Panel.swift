@@ -21,7 +21,7 @@ struct Panel<Content: View>: View {
             if title != nil || trailing != nil {
                 SideBySide(alignment: .firstTextBaseline) {
                     if let title {
-                        Text(title).font(Theme.font(17, weight: .semibold)).accessibilityAddTraits(.isHeader)
+                        Text(title).font(Theme.font(18, weight: .semibold)).accessibilityAddTraits(.isHeader)
                     }
                     SideGap()
                     if let trailing { Text(trailing).font(.caption).foregroundStyle(Theme.text2) }
@@ -45,7 +45,7 @@ struct Panel<Content: View>: View {
 struct PanelSurface: View {
     var body: some View {
         RoundedRectangle(cornerRadius: Theme.corner, style: .continuous)
-            .fill(LinearGradient(colors: [Theme.surfaceHigh, Theme.surface], startPoint: .top, endPoint: .bottom))
+            .fill(Theme.surface)
             .overlay(RoundedRectangle(cornerRadius: Theme.corner, style: .continuous).strokeBorder(Theme.edge, lineWidth: 1))
     }
 }
@@ -109,7 +109,7 @@ struct RowView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(item.label).font(Theme.font(15, weight: item.emphasised ? .semibold : .regular))
                 if let sub = item.sub {
-                    Text(sub).font(Theme.font(12.5)).foregroundStyle(Theme.text2)
+                    Text(sub).font(Theme.font(13)).foregroundStyle(Theme.text2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

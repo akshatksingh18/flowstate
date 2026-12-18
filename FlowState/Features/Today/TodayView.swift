@@ -1,8 +1,6 @@
 import SwiftUI
 
-/// Today, or an earlier day: one sentence, a way back after a break from logging, a reminder when there
-/// is one, the morning's weight, the three scores, what is next or done, food with the usual meal, the
-/// week and the Watch's values.
+/// The daily overview, quick logging and the next useful action. Earlier days stay retrospective.
 struct TodayView: View {
     private enum Page: Hashable { case settings, week, notifications }
 
@@ -17,6 +15,8 @@ struct TodayView: View {
     /// Nil while today is shown.
     @State private var chosenDay: Day?
     @State private var addingFood = false
+    @State private var weighing = false
+    @State private var live: LiveSession?
     @State private var connecting = false
     @State private var starting = false
     @State private var weight: MorningWeight?
@@ -47,8 +47,8 @@ struct TodayView: View {
         NavigationStack(path: $path) {
             ScrollViewReader { proxy in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 22) {
-                        DayControl(day: $chosenDay.orToday, history: sync.history, weekday: data.preferences.weekday)
+                    VStack(alignment: .leading, spacing: 16) {
+                        DayControl(day: $chosenDay.orToday, history: sync.history, weekday: data.preferences.weekday, showsDate: true)
                         if let model {
                             content(model)
                         } else {
@@ -94,6 +94,10 @@ struct TodayView: View {
                 case .strain: StrainView(sync: sync, data: data, day: $chosenDay.orToday)
                 case .sleep: SleepView(sync: sync, data: data, day: $chosenDay.orToday)
                 }
+            }
+            .sheet(isPresented: $weighing) {
+                WeighInView(data: data, last: data.weighIns().max { $0.measuredAt < $1.measuredAt }) { weighing = false }
+                    .presentationDetents([.medium, .large])
             }
             .sheet(isPresented: $addingFood) {
                 FoodAddView(data: data, day: day, start: .search,
@@ -171,6 +175,7 @@ struct TodayView: View {
     private func reload() {
         if !reminding { reminder = ReminderAlerts.current() }
         unread = DemoMode.isOn ? DemoMode.page == "notifications-new" : SentNotifications.standard()?.hasUnread() ?? false
+        live = LiveSession.current(data)
         weight = MorningWeight.current(data.weighIns(), preferred: data.preferences.massUnit, now: DemoMode.now)
         usual = data.usualMeal(now: DemoMode.now)
         model = data.today(sync: sync, day: day, now: DemoMode.now)
@@ -225,9 +230,84 @@ struct TodayView: View {
 
     @ViewBuilder
     private func content(_ model: TodayModel) -> some View {
-        if model.isToday && (HealthProbe.shared.isUnasked || DemoMode.isEmpty) { connectHealth }
+        let setup = model.isToday && (HealthProbe.shared.isUnasked || DemoMode.isEmpty)
+        let resting = data.preferences.isResting
+        let liftFirst = model.prioritizesLift(resting: resting) && live == nil
+        let showScores = model.hasScores || heartAlerts?.isEmpty == false
+        if setup { connectHealth }
+        if showScores {
+            ScoreCharts(model: model, resting: resting, alerts: heartAlerts).id(model.day)
+        }
+        if model.isToday, !model.vitals.isEmpty {
+            NavigationLink(value: ScoreSummary.Kind.recovery) {
+                NoteLabel(title: "\(model.vitals.count) vitals outside your range", sub: TodayModel.vitalsWords(model.vitals))
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Opens Recovery")
+        }
+        if model.isToday {
+            SideBySide(spacing: 10, from: .xxLarge) {
+                QuickActionButton(title: "Log food", symbol: "fork.knife") { addingFood = true }
+                QuickActionButton(title: "Weigh in", symbol: "scalemass") { weighing = true }
+                QuickActionButton(title: live == nil ? "Lifts" : "Resume", symbol: live?.symbol ?? "dumbbell", action: openLifts)
+            }
+            if resting { linkRow("Rest mode", sub: "Streaks paused · Manage rest", symbol: "bed.double") }
+            if let reminder { NoteRow(title: reminder.title, sub: reminder.sub) { reminding = true } }
+        }
+        if !showScores {
+            if !setup {
+                Text(model.isToday ? (model.sentence.detail ?? model.sentence.title) : model.sentence.title).font(Theme.font(15)).foregroundStyle(Theme.text2)
+            }
+            ScoreCharts(model: model, resting: resting, alerts: heartAlerts).id(model.day)
+        }
+        if model.isToday, let back {
+            WayBackCard(back: back, weight: backWeight, units: units, loggedFood: backFood, savedWeight: backReading,
+                        logMeal: { log($0, fromCard: true) }, addFood: { addingFood = true },
+                        saveWeight: { weighIn($0, $1, fromCard: true) }, hide: hideWayBack)
+        }
+        if liftFirst, let next = model.next { nextPanel(next) }
+        if let bedtime = model.bedtime { BedtimeCard(bedtime: bedtime) { data.report($0) } }
+        if !setup || model.foodHeadline != nil || usual != nil {
+            TodayFoodPanel(model: model, units: units, usual: back?.lastFood == nil ? usual : nil,
+                           add: { addingFood = true }, fill: { filling = $0 }, log: { log($0) })
+                .id(model.day.description + "-food")
+                .id("daily-food")
+        }
+        // While the card offers a weigh-in or food, it carries them.
+        if model.isToday, let weight, back?.lastWeighIn == nil {
+            MorningWeightPanel(weight: weight) { weighIn($0, weight.unit) }
+        }
+        if !model.done.isEmpty { done(model) }
+        if !liftFirst, live == nil, let next = model.next {
+            DetailSection("Next lift · " + next.split.name, symbol: "dumbbell") {
+                nextPanel(next)
+            }
+        }
+        if !model.planned.isEmpty && !DemoMode.isEmpty {
+            Panel("Week plan") {
+                ForEach(model.planned, id: \.self) { Text($0).font(Theme.font(15)).padding(.vertical, 3) }
+            }
+        }
+        if let felt { RowsPanel(nil, items: [RowItem("Mood", sub: felt.sub, value: felt.value)]) }
+        if let lastNight, LastNightTags.isShown(lastNight, today: Day(DemoMode.now), now: DemoMode.now, kept: keptNight == lastNight.day) {
+            DetailSection(model.isToday ? "Tag last night" : "Tag that night", symbol: "tag", expanded: DemoMode.page == "night-tags") {
+                LastNightCard(data: data, tags: lastNight, isToday: model.isToday, toast: $toast) { keptNight = lastNight.day }
+            }
+            .id(lastNight.day.description + "-tags")
+            .id("tags")
+        }
+        if !model.watch.isEmpty { watch(model).id("watch") }
+        if let week = model.week {
+            let review = WeekReview.isOnToday(model.day, weekday: data.preferences.weekday)
+            linkRow(review ? "Your week & last week’s review" : "Your week", sub: week, symbol: "calendar")
+        }
+        notices(model).id("notices")
+    }
+
+    @ViewBuilder
+    private func notices(_ model: TodayModel) -> some View {
         if model.isToday, HealthProbe.shared.hasNewTypes, !HealthProbe.shared.isUnasked {
-            NoteRow(title: "Apple Health can share more", sub: "FlowState reads more than when you last chose, such as the moods you log in Health. Tap to choose.") {
+            NoteRow(title: "Review Health access", sub: "Choose which new readings to share.") {
                 Task { if let message = await HealthProbe.shared.requestAccess() { data.report(message) } }
             }
         }
@@ -243,61 +323,15 @@ struct TodayView: View {
                 news = []
             }
         }
-        sentence(model.sentence)
-        if model.isToday, data.preferences.isResting {
-            linkRow("Rest mode is on", sub: "Streaks are paused. Turn it off on your week.", symbol: "bed.double")
-        }
-        if model.isToday, let back {
-            WayBackCard(back: back, weight: backWeight, units: units, loggedFood: backFood, savedWeight: backReading,
-                        logMeal: { log($0, fromCard: true) }, addFood: { addingFood = true },
-                        saveWeight: { weighIn($0, $1, fromCard: true) }, hide: hideWayBack)
-        }
-        if model.isToday, let reminder {
-            NoteRow(title: reminder.title, sub: reminder.sub) { reminding = true }
-        }
-        // While the card offers a weigh-in or food, it carries them.
-        if model.isToday, let weight, back?.lastWeighIn == nil {
-            MorningWeightPanel(weight: weight) { weighIn($0, weight.unit) }
-        }
-        if model.isToday, !model.vitals.isEmpty {
-            NavigationLink(value: ScoreSummary.Kind.recovery) {
-                NoteLabel(title: "\(model.vitals.count) vitals outside your range", sub: TodayModel.vitalsWords(model.vitals))
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint("Opens Recovery")
-        }
-        if let lastNight, LastNightTags.isShown(lastNight, today: Day(DemoMode.now), now: DemoMode.now, kept: keptNight == lastNight.day) {
-            LastNightCard(data: data, tags: lastNight, isToday: model.isToday, toast: $toast) { keptNight = lastNight.day }
-        }
-        scores(model, alerts: heartAlerts)
-        if let felt { RowsPanel(nil, items: [RowItem("Felt", sub: felt.sub, value: felt.value)]) }
-        if let plan = model.plan { TodayPlanPanel(plan: plan).id("plan") }
-        if !model.planned.isEmpty {
-            Panel("Week plan", trailing: "from Settings") {
-                VStack(alignment: .leading, spacing: 4) {
-                    ForEach(model.planned, id: \.self) { Text($0).font(Theme.font(15)).fixedSize(horizontal: false, vertical: true) }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .accessibilityElement(children: .combine)
-        }
-        if let bedtime = model.bedtime { BedtimeCard(bedtime: bedtime) { data.report($0) } }
-        if !model.learning.isEmpty { learning(model) }
-        if model.leadsWithNext, let next = model.next { nextPanel(next) }
-        food(model)
-        if !model.done.isEmpty { done(model) }
-        if !model.leadsWithNext, let next = model.next { nextPanel(next) }
-        if model.isToday, WeekReview.isOnToday(model.day, weekday: data.preferences.weekday) {
-            linkRow("Last week in review", sub: "Scores, training, food and weight beside the week before", symbol: "calendar")
-        }
-        if let week = model.week { weekRow(week) }
-        watch(model)
     }
 
     /// Offered until Health has been asked once; iOS then shows its own sheet.
     private var connectHealth: some View {
-        Panel("Start here", footer: "Next, Apple asks what FlowState may read and save. Your health data stays on this phone.") {
-            Text("FlowState gets your heart rate, sleep and workouts from Apple Health.")
+        Panel {
+            Image(systemName: "heart.text.square.fill").font(.system(size: 36)).foregroundStyle(Theme.heart)
+                .accessibilityHidden(true)
+            Text("See your daily scores").font(Theme.font(23, weight: .semibold)).padding(.vertical, 8)
+            Text("Connect Apple Health for sleep, recovery and activity. You choose what to share. Your data stays on this phone.")
                 .font(Theme.font(15))
                 .fixedSize(horizontal: false, vertical: true)
             Button {
@@ -309,18 +343,18 @@ struct TodayView: View {
             } label: {
                 Label("Connect Apple Health", systemImage: "heart").font(Theme.font(15, weight: .semibold))
                     .frame(maxWidth: .infinity, minHeight: 44)
-                    .background(Capsule().fill(Theme.accent.opacity(0.14)))
+                    .background(Capsule().fill(Theme.accent))
                     .contentShape(Capsule())
             }
             .buttonStyle(.plain)
-            .foregroundStyle(Theme.accent)
+            .foregroundStyle(.black)
             .disabled(connecting)
             .padding(.top, 14)
         }
     }
 
     private func nextPanel(_ next: TodayNext) -> some View {
-        Panel("Next") {
+        Panel("Next lift") {
             Text(next.split.name).font(Theme.font(20, weight: .semibold))
             Text(next.detail).font(Theme.font(13.5)).foregroundStyle(Theme.text2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -333,7 +367,7 @@ struct TodayView: View {
             }
             .buttonStyle(.plain)
             .foregroundStyle(Color.black)
-            .disabled(starting)
+            .disabled(starting || live != nil)
             .padding(.top, 14)
         }
     }
@@ -343,54 +377,6 @@ struct TodayView: View {
         Task {
             if await data.startSession(split) { openLifts() }
             starting = false
-        }
-    }
-
-    private func food(_ model: TodayModel) -> some View {
-        let food = model.food
-        let line = food.entryCount > 0 || model.isToday ? FuelLine.make(food, isToday: model.isToday, units: units) : nil
-        return Panel("Food", footer: line?.note.isEmpty == false ? line?.note : nil) {
-            if let headline = model.foodHeadline {
-                headline.parts.reduce(Text("")) { text, part in
-                    let piece = part.isStrong ? Text(part.text).fontWeight(.bold).foregroundStyle(Theme.text)
-                        : Text(part.text).foregroundStyle(Theme.text2)
-                    return Text("\(text)\(piece)")
-                }
-                .font(Theme.font(17))
-                .fixedSize(horizontal: false, vertical: true)
-                if food.goal?.energy == nil && model.isToday {
-                    Text("Set a daily goal on the Food tab.").font(Theme.font(12.5)).foregroundStyle(Theme.text2).padding(.top, 2)
-                }
-            } else {
-                Text(model.isToday ? "Nothing logged yet today. Log what you eat and your calories and protein add up here."
-                     : "No food logged this day.")
-                    .font(Theme.font(14)).foregroundStyle(Theme.text2)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if let line { FuelLineView(line: line).padding(.top, 12) }
-            if let plan = line?.plan {
-                Text(plan).font(Theme.font(13)).foregroundStyle(Theme.text2).padding(.top, 8)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if model.isToday, let bank = FoodToday.bankLine(food, units: units) {
-                Text(bank).font(Theme.font(13)).foregroundStyle(Theme.text2).padding(.top, 8)
-            }
-            if model.isToday, let usual, back?.lastFood == nil {
-                Rectangle().fill(Theme.line).frame(height: 1).padding(.top, 14)
-                AddRow(item: RowItem(usual.title, sub: usual.names, value: usual.nutrients.energy.map { units.energyText($0) },
-                                     unit: units.energyName),
-                       name: "Log your \(usual.title.lowercased())", open: { filling = usual.slot }) { log(usual) }
-                    .padding(.bottom, -10)
-            }
-            Button { addingFood = true } label: {
-                Label("Log food", systemImage: "plus").font(Theme.font(15, weight: .semibold))
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .background(Capsule().fill(Theme.accent.opacity(0.14)))
-                    .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(Theme.accent)
-            .padding(.top, 14)
         }
     }
 
@@ -468,19 +454,5 @@ struct TodayView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint("Opens your week")
-    }
-
-    private func weekRow(_ text: String) -> some View {
-        NavigationLink(value: Page.week) {
-            Panel(flush: true) {
-                RowView(item: RowItem(
-                    "This week", sub: text,
-                    viz: AnyView(Image(systemName: "chevron.right").font(Theme.font(13, weight: .semibold)).foregroundStyle(Theme.text2))
-                ))
-                .contentShape(Rectangle())
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityHint("Opens your streaks and records")
     }
 }

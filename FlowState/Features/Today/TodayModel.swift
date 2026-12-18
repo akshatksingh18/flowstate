@@ -78,6 +78,28 @@ struct TodayModel: Equatable {
     /// The week plan's lines for today (`WeekPlanLine`).
     var planned: [String] = []
 
+    /// The daily overview stays useful when the Watch is still building a baseline.
+    var hasScores: Bool { scores.contains(where: \.isReady) }
+
+    var hasHistory: Bool { weeks.contains { $0.values.count >= 2 } }
+
+    /// Rest days, a low morning and completed training don't lead with a prompt to start a lift.
+    func prioritizesLift(resting: Bool) -> Bool {
+        isToday && leadsWithNext && next != nil && !resting && plan?.band != .red
+    }
+
+    func recoveryHeading(resting: Bool) -> String {
+        if !isToday { return sentence.title }
+        if resting { return "Rest mode is on" }
+        if !done.isEmpty {
+            return done.count == 1 ? "Workout complete" : "\(done.count) workouts complete"
+        }
+        if let score = scores.first(where: { $0.kind == .recovery }), case .band(let band) = score.tone {
+            return ScoreSummary.bandTitle(band)
+        }
+        return "Your recovery"
+    }
+
     struct Bedtime: Equatable {
         let plan: BedtimePlan
         /// "In bed by 22:40"

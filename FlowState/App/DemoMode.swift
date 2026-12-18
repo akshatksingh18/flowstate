@@ -54,7 +54,8 @@ enum DemoMode {
     /// way-back (Today after a break from logging), lock (the Face ID cover), spreadsheet (Settings' export)
     /// meal-fill (the usual breakfast to fill in), tags (Trends' Tags page), problems (Settings' problem
     /// reports), problem-note (Today's note after a crash), whats-new (Today's row after an update) or
-    /// whats-new-sheet (what it opens).
+    /// whats-new-sheet (what it opens). Expanded rows use score-details, night-tags, energy-details,
+    /// watch-readings, nutrition, training-insights or workout-history.
     static var page: String? {
         isOn ? UserDefaults.standard.string(forKey: "FlowStatePage")?.lowercased() : nil
     }

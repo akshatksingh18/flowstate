@@ -150,7 +150,7 @@ struct LiftsView: View {
                 }
                 .padding(.vertical, 4)
                 Button { start(next) } label: {
-                    Text("Start").font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity)
+                    Text("Start session").font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(Theme.accent)
@@ -160,8 +160,8 @@ struct LiftsView: View {
                 Text("Next session")
             } footer: {
                 Text(LiftPlan.minutes(next) > LiftPlan.shortChoices.min() ?? 0
-                     ? "Comes after the last workout you did in your split. Short on time keeps the first exercises at fewer sets; the rest isn't counted as missed."
-                     : "Comes after the last workout you did in your split.")
+                     ? "Short on time? Do fewer sets and exercises without counting any as missed."
+                     : "Next in your split.")
                     .foregroundStyle(Theme.text2)
             }
             .listRowBackground(Theme.surface)
