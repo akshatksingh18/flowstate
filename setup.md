@@ -1,9 +1,9 @@
 # Setup
 
 Current: 0.59.3 build 81 (`63a439d`) was installed through Impactor on Dec 17, 2026. The phone review candidate
-is 0.60.0 build 83 (`c1bba46`), plain SHA-256
-`7f768f01f8ed2960156fbee874bcde598352fc54cf3e686230f78f5c0c9b9652`, widgets SHA-256
-`87876d5c2dc7529263ce6add959eefd56d22a594db0aee34bcbd15389760372d`. Both packages passed
+is 0.61.0 build 84 (`fff972e`), plain SHA-256
+`656ea93c96262eaa64ec7bf726e782d122e613ae2d2064d5457f43e11f05226b`, widgets SHA-256
+`cf0fbc8bebc60fa18f6ce7b706502b0bcef5db957e342c93d3397f341760f440`. Both packages passed
 the bundle and checksum checks. Install the plain one for the UI review.
 
 ## Identity
@@ -87,8 +87,12 @@ the bundle and checksum checks. Install the plain one for the UI review.
   `0a4aa4933bf68facfb32425006befb1e8f6f971146fce4338b52a6154a5b7a82`. Installing the
   same IPA over itself kept the data. Impactor signs as the source ID plus the team ID and
   sends an upgrade. Build 1's First launch did not reach build 16. The cause is unknown.
-  The previous candidate was 0.59.4 build 82 from `e232621`, plain SHA-256
-  `1a3a7a60fc343ffb0daf7030e845bcf336bdff7e8faf94c4ec297a8458adfe35`.
+  Package checksums for recovery, SHA-256
+  - Build 83 from `c1bba46`, plain
+    `7f768f01f8ed2960156fbee874bcde598352fc54cf3e686230f78f5c0c9b9652`, widgets
+    `87876d5c2dc7529263ce6add959eefd56d22a594db0aee34bcbd15389760372d`.
+  - Build 82 from `e232621`, plain
+    `1a3a7a60fc343ffb0daf7030e845bcf336bdff7e8faf94c4ec297a8458adfe35`.
 
 ## Probe test
 

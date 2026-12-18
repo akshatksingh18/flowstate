@@ -204,7 +204,8 @@ row a tag naming only what is clearly different, each opening Tags.
 
 ## Food
 
-The main number uses the day's allowance, labelled when the bank changes it. Meals opens
+The main number uses the day's allowance, labelled when the bank changes it. Journal and
+the food-entry sheet show what remains against the base goal. Meals opens
 first with Add food, Scan and a bookmark menu for My foods and saved meals. Nutrition holds
 the original goal, nutrient totals and weekly bank controls. A food can carry caffeine (mg,
 typed or from a barcode, blank counting as none; USDA's Foundation Foods don't list it); Today's Tonight card then adds the
