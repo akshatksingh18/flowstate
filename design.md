@@ -1,6 +1,6 @@
 # FlowState design
 
-The feature branch layout for phone review. [Architecture](architecture.md) owns the data rules.
+The layout for phone review. [Architecture](architecture.md) owns the data rules.
 [UI research](ui.md) explains the design constraints.
 
 ## Look
@@ -27,7 +27,7 @@ notification sent in the last 90 days by day, newest first, as the WHOOP app kep
 recorded when it is set and dropped if cancelled before it is due; rest-over alerts aren't kept. The
 list stays on the phone, outside the backup.
 
-- The date opens the month. First use leads with Connect Apple Health. Until scores arrive,
+- Tap the date between the arrows to open the month. First use leads with Connect Apple Health. Until scores arrive,
   one expandable row opens all three score pages with the missing inputs and progress.
 - Recovery leads with one ring out of 100, its band and a short explanation. A low score names
   its largest negative input, a medium one only from a 0.15 drop. After training, the heading
@@ -40,7 +40,7 @@ list stays on the phone, outside the backup.
 - **Log food**, **Weigh in** and **Lifts** open their existing tools. Resume replaces Lifts
   during a live session. Rest mode and due reminders follow. The next lift leads before
   17:00 until training is done, except on low Recovery or rest days. Otherwise expand Next
-  lift to start it. Tonight keeps the reminder visible with the bedtime calculation behind a tap.
+  lift to start it when no session is active. Tonight keeps the reminder visible with the bedtime calculation behind a tap.
 - **Food** keeps the goal bar, usual meal and add button. Energy details holds the burn
   estimates, cut or bulk target and weekly bank. Morning weight and completed sessions follow.
   A matching Watch workout covering at least half the shorter session counts once.
@@ -62,7 +62,7 @@ list stays on the phone, outside the backup.
   for that night (struck through) or brings it back. Then Alcohol, Travel, Stress, your own and Add a
   tag (it joins the card and tags the night; a long press takes yours off). Alcohol adds a Drinks
   − / + row from 1. Each tap saves with Undo; the footer states the rules.
-- **Felt** (E4, [mockups/more.html](mockups/more.html) B): one Mood row, only on a day with
+- **Mood** (E4, [mockups/more.html](mockups/more.html) B): one Mood row, only on a day with
   a State of Mind logged in Health: the latest log's feeling in Apple's seven steps ("Pleasant"), when
   it was logged and up to three of its words ("Logged 08:10 in Health · calm, content"; a day's mood
   reads "Your day, logged 21:00"). Read only; nothing is inferred and no score uses it.
@@ -168,7 +168,7 @@ reading and a year's chart (past 40 readings, faint dots under a line of weekly 
 Health when the page opens; a third card, walking heart rate (under 1 bpm is steady), joins them. A workout's heart-rate zones are five numbered
 rows, a word and a bar each, cool to warm (`Theme.zones`): Easy, Steady, Brisk, Hard, All-out.
 Training insights contains This week (exercise minutes by day in Strain's mint against a dashed even
-pace to 150, lift days as terracotta dots, strength days in the footer) and Next run (up to the
+pace to 150, lift days as apricot dots, strength days in the footer) and Next run (up to the
 30-day longest plus 10%, over those runs with the limit dashed), then Easy and hard (4 weeks of run
 minutes stacked by week, zones 1–2 in blue under 3–5 in orange, the share as a headline), then This
 week's load (8 bars of the average day's Strain over 7 days ending yesterday, the latest full mint,

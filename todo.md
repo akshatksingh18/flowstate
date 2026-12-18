@@ -42,8 +42,12 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
 - [ ] After installing over build 16, Today shows What's new once; its sheet reads well, and after
   Done or ✕ it stays gone through a relaunch.
 - [ ] The morning note on an off night, and none on an ordinary one.
-- [ ] Today's plan on a low morning; the way-back card after a real break.
-- [ ] The Last night card on real mornings: taps, drinks, Undo, a tag of your own, a dropped late meal.
+- [ ] At phone text size and with larger text, read the overview, open each score, then check
+  Score details on a low morning. Check the way-back card after a break.
+- [ ] Try Log food, Weigh in, Lifts and Resume. Verify an earlier day keeps its own food log.
+- [ ] Check Energy details and Watch readings on Today, Training insights and Earlier workouts on
+  Train, Nutrition & energy on Food, both Body shortcuts and the metric menu on Trends.
+- [ ] Tag last night on real mornings: taps, drinks, Undo, a tag of your own, a dropped late meal.
 - [ ] The meal to fill in from Today's usual row; reading a chart by touch.
 - [ ] Tonight's bedtime reminder arrives.
 - [ ] After a Watch night: overnight heart rate against Health's heart-rate chart, and breathing
@@ -55,7 +59,7 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
   Health's nutrition, and edit and delete like a food.
 - [ ] Favorites (build 64): a starred food leads the add sheet; "450 kcal" typed in search offers a
   quick add; Add again today copies an entry.
-- [ ] Strain to aim for and sets left (build 65): Today's plan shows a Strain range once 14 days
+- [ ] Strain to aim for and sets left (build 65): Score details shows a Strain range once 14 days
   are scored; a session's Log the sets left logs them as shown.
 - [ ] Steps by hour and one more rep (build 66): Strain's bars add up to Today's steps; a lift with
   a rep range offers last time's load with one more rep, then the next load once every set reached
@@ -125,7 +129,7 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
 ### 3.6 Trends, Tags and moods
 
 - [ ] Last month's review against Health and the lift log.
-- [ ] Log a mood in Health, then Felt shows it; an unpleasant day's mood shows Low mood on the next
+- [ ] Log a mood in Health, then Today's Mood row shows it; an unpleasant day's mood shows Low mood on the next
   morning's card.
 - [ ] How you felt on Trends after a few mood logs.
 - [ ] A Mindfulness sit shows Mindful on the next morning's card.

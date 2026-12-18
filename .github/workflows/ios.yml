@@ -20,10 +20,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: ios-${{ github.ref }}
+  group: ios-${{ github.ref }}${{ startsWith(github.event.head_commit.message, '[preview]') && '-preview' || '' }}
   cancel-in-progress: true
 
 env:
+  # A preview uses a single hosted Mac for the device build, all unit tests and a focused UI check.
+  PREVIEW: ${{ startsWith(github.event.head_commit.message, '[preview]') }}
   XCODEGEN_VERSION: "2.46.0"
   ACTIONLINT_VERSION: "1.7.12"
   ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
@@ -56,7 +58,7 @@ jobs:
   # and the screenshots in four parts. Each builds what it needs, so none waits on another.
   tests:
     name: Unit tests
-    if: ${{ inputs.only == '' }}
+    if: ${{ inputs.only == '' && !startsWith(github.event.head_commit.message, '[preview]') }}
     runs-on: xcode-27
     # About 9 minutes: the simulator build and the tests.
     timeout-minutes: 30
@@ -69,7 +71,7 @@ jobs:
       - uses: ./.github/actions/prepare
 
       - name: Run unit tests on the simulator
-        run: |
+        run: &unit-tests |
           set -euo pipefail
           xcodebuild test -project "$PROJECT_PATH" -scheme "$SCHEME" \
             -destination "platform=iOS Simulator,id=$DEVICE_ID" \
@@ -91,7 +93,7 @@ jobs:
     if: ${{ inputs.only == '' }}
     runs-on: xcode-27
     # The Release build takes about 16 minutes.
-    timeout-minutes: 45
+    timeout-minutes: ${{ startsWith(github.event.head_commit.message, '[preview]') && 85 || 45 }}
     steps:
       - name: Check out source
         uses: actions/checkout@v6.0.2
@@ -173,14 +175,43 @@ jobs:
         uses: actions/upload-artifact@v6.0.0
         with:
           name: flowstate-ipa-${{ github.run_number }}
+          overwrite: true
           path: dist/
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
 
+      - name: Run all unit tests on the preview Mac
+        if: env.PREVIEW == 'true'
+        timeout-minutes: 30
+        run: *unit-tests
+
+      - name: Capture preview screens using the tested app
+        if: env.PREVIEW == 'true'
+        timeout-minutes: 32
+        env:
+          APP: ${{ runner.temp }}/DerivedData-simulator/Build/Products/Debug-iphonesimulator/FlowState.app
+          OUT: ${{ github.workspace }}/screenshots
+          ONLY: >-
+            today today-morning today-empty today-past today-scores today-plan today-tagged
+            today-energy today-watch today-large train train-lifts train-load food food-burned
+            body trends
+        run: bash scripts/screenshots.sh
+
+      - name: Save the preview screens
+        if: always() && env.PREVIEW == 'true'
+        uses: actions/upload-artifact@v6.0.0
+        with:
+          name: flowstate-screenshots-${{ github.run_number }}
+          path: screenshots/
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 14
+
   # The Debug simulator build in demo mode (synthetic data, DemoData.swift), every shot listed once
   # in scripts/screenshots.sh and split between the parts. No HealthKit and no personal data.
   screenshots:
+    if: ${{ !startsWith(github.event.head_commit.message, '[preview]') }}
     name: Screenshots ${{ matrix.shard }} of 4
     runs-on: xcode-27
     # About 2 minutes to build, 5 to boot and install, then about 40 shots of 17-19 seconds. Booting

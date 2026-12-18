@@ -1,7 +1,6 @@
 # Setup
 
-0.13.0 (build 16), signed by Impactor, is installed with HealthKit granted; Sideloadly signing
-gets no HealthKit.
+Current: 0.59.3 build 81 is installed through Impactor. Sideloadly signing gets no HealthKit.
 
 ## Identity
 
@@ -25,6 +24,9 @@ gets no HealthKit.
   launch waits for the app's ready file (`DemoReady` in `Features/Root/DemoPage.swift`: no demo push
   or scroll for 2 seconds), or 8 seconds (14 for a pushed page) if it never comes; a part's log ends
   with its shot count, time and fallbacks, and a part uploads what it took even if a capture stalls.
+  A push whose tip commit starts with `[preview]` uses one Mac when runner capacity is tight.
+  It builds and checks both IPAs, runs the full test suite, then captures the main tabs and selected
+  expanded and large-text states using the tested simulator app. Other pushes keep the full matrix.
   To check a few screens, run the workflow by hand with `only` set to their names
   (`gh workflow run ios.yml -f only="food-large today"`): one part, no tests or IPA, about 10
   minutes. A last Linux job merges the parts into

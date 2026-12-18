@@ -103,7 +103,7 @@ screen.
   run or lift session as an image ([design.md](design.md#sleep-and-recovery-pages)).
 - **Reviews and running:** a month in review from Trends, easy and hard running over 4 weeks, protein by meal
   ([design.md](design.md#workouts), [scores.md](scores.md)).
-- **Planning:** Today's plan from Recovery with a Strain to aim for, a year in review, this week's load on Workouts, the Food ring
+- **Planning:** a training suggestion under Score details on Today with a Strain to aim for, a year in review, this week's load on Workouts, the Food ring
   and Strain caption reworded ([design.md](design.md#today), [scores.md](scores.md)).
 - **Week plan** (Akshat's request): lift and run weekdays, a run's minutes and place in Settings. Today
   says the day's plan and the week's count; a planned day that passed undone carries to the next free
@@ -115,7 +115,7 @@ screen.
   rest counts down on the lock screen and in the Dynamic Island, then says "Rest over".
 - **Caffeine:** caffeine on foods, written to Apple Health, and the day's last caffeine against bedtime on
   Today's evening card ([design.md](design.md#food), [scores.md](scores.md)).
-- **Night tags:** a Last night card on Today's morning to tap Alcohol (with drinks), Travel, Stress or
+- **Night tags:** open Tag last night on Today before noon to tap Alcohol (with drinks), Travel, Stress or
   your own, beside tags from your logs (late caffeine, a late meal, a late workout, Rest mode as Ill,
   an unpleasant mood logged in Health as Low mood, mindful sessions as Mindful);
   a Tags page from Trends with each tag's nights against the others over 90 days, and Recovery's tags;

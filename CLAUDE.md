@@ -5,8 +5,7 @@ Apple Health (HealthKit). The app adds what Apple's own apps don't have: a food 
 body tracking and Progress, plus its own Recovery, Strain and Sleep scores computed from the Watch
 data. No backend, account, telemetry or LLM calls.
 
-**Status:** Phase 4 features: everything in features.md is built and passes CI; build 81 is installed
-(Impactor, HealthKit). The phase 1 gate waits on the Watch, phone checks on a newer install (todo.md).
+**Status:** The five-tab redesign is in review. Phone and Watch checks remain open in todo.md.
 
 ## Files
 
@@ -16,7 +15,7 @@ data. No backend, account, telemetry or LLM calls.
   folder in dependency order.
 - `scores.md` — read before changing a score, calories burned, the cut check, the weekly bank, the
   goal check-in, waist to height or run pace: the accepted formulas with their sources.
-- `design.md` — read before changing a screen: the accepted look, Today, day control, charts,
+- `design.md` — read before changing a screen: the current layout, Today, day control, charts,
   Workouts, Body, explanations, Trends and Settings.
 - `features.md` — read before adding or changing a feature: accepted scope at launch and what
   is out.
@@ -32,8 +31,7 @@ data. No backend, account, telemetry or LLM calls.
   leaves when it is built or ruled out.
 - `calories.md` — read before changing calories burned: the evidence and worked numbers behind
   Energy v2 (`scores.md` owns the formulas).
-- `ui.md` — read before proposing or mocking a screen change: the evidence that guides new screens
-  and how the look was chosen (`design.md` owns the accepted look).
+- `ui.md` — read before proposing or mocking a screen change for the design research.
 - [mockups/](mockups/CLAUDE.md) — page mockups with synthetic data and switchable options, and which
   option was built; read before designing or mocking a screen.
 - `README.md` — public overview.

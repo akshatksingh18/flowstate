@@ -32,7 +32,7 @@ How FlowState is built and why. Accepted decisions are marked; open ones live in
 | Daily inputs (a digest per day of the values the scores use) | FlowState | Computed, versioned, recomputable from Health |
 | Recovery, Strain, Sleep scores and calories burned | FlowState | Computed on the fly from the stored digests ([Scores](#scores)) |
 | Date of birth, biological sex, height | Apple Health | Read only, for Strain, Sleep need, BMR, waist to height |
-| State of Mind (moods you log) | Apple Health | Read into the daily digest for Felt and Low mood; never written |
+| State of Mind (moods you log) | Apple Health | Read into the daily digest for the Mood row and Low mood tag; never written |
 | Mindful sessions (any app) | Apple Health | Read into the daily digest as minutes, overlaps once, for Mindful; never written |
 | Water added on Food | FlowState | Written to Apple Health as water under Food's switch; other apps' water read when Food opens |
 
