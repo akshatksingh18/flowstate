@@ -20,7 +20,8 @@ struct BodyView: View {
     let data: ScreenData
     @Binding var path: NavigationPath
 
-    private enum Section: String, CaseIterable { case weight = "Weight", strength = "Strength", measures = "Measures", photos = "Photos" }
+    private typealias Section = Preferences.BodyStart
+    @State private var opened = false
     @State private var section: Section = ["waist-how", "measures"].contains(DemoMode.page ?? "") ? .measures
         : DemoMode.page == "photos" ? .photos : .weight
     @Environment(\.tabStarts) private var starts
@@ -53,7 +54,15 @@ struct BodyView: View {
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarLeading) { QuickLog(data: data, sync: sync) } }
-            .onChange(of: starts) { section = .weight }
+            .onAppear {
+                guard !opened else { return }
+                opened = true
+                if !["measures", "waist-how", "photos"].contains(DemoMode.page ?? "") {
+                    section = data.preferences.initialBodyView
+                }
+            }
+            .onChange(of: data.preferences.quiet) { section = data.preferences.initialBodyView }
+            .onChange(of: starts) { section = data.preferences.initialBodyView }
             .onChange(of: LaunchRequest.shared.onScreen, initial: true) {
                 guard LaunchRequest.shared.onScreen == .weight else { return }
                 LaunchRequest.shared.onScreen = nil
@@ -154,6 +163,17 @@ struct BodyView: View {
                 data.setPreferences { $0.setQuiet(!quiet) }
             }.font(.subheadline)
         }
+        HStack {
+            Text("Progress").font(.subheadline).foregroundStyle(Theme.text2)
+            Spacer()
+            let visible = quiet && section == .weight ? Section.strength : section
+            if visible == (data.preferences.bodyStart ?? .weight) {
+                Label("Default", systemImage: "pin.fill").font(.caption).foregroundStyle(Theme.text2)
+            } else if !quiet || visible != .photos {
+                Button("Open here first", systemImage: "pin") { data.setPreferences { $0.bodyStart = visible } }
+                    .font(.subheadline)
+            }
+        }
         Picker("Body view", selection: Binding(get: { quiet && section == .weight ? Section.strength : section }, set: { section = $0 })) {
             ForEach(Section.allCases.filter { !quiet || $0 != .weight }, id: \.self) { Text($0.rawValue).tag($0) }
         }.pickerStyle(.segmented)
@@ -179,6 +199,7 @@ struct BodyView: View {
             if let bloodPressure { BloodPressurePanel(summary: bloodPressure) }
         case .photos: photos(model, records)
         }
+        BodyStartPicker(data: data)
         HowLink(how: .body(units: data.preferences.units))
     }
 
@@ -196,6 +217,11 @@ struct BodyView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             if !model.dots.isEmpty {
                 weightChart(model)
+                SourceLink {
+                    NumberSource(title: "Weight trend", kind: "Calculated",
+                                 explanation: "The line averages weigh-ins over seven days. Coverage counts days with actual weigh-ins in this chart, including today.",
+                                 coverage: SourceCoverage(end: Day(.now), days: 84, values: model.dots.map(\.day)))
+                }
                 Text(model.target.isEmpty ? "12 weeks  ·  7-day average" : "12 weeks  ·  7-day average  ·  Dashed goal")
                     .font(.caption).foregroundStyle(Theme.text2)
             }

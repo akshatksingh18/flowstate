@@ -15,6 +15,15 @@ extension FoodAddView {
 
     func sentenceSection(_ reading: MealSentence.Reading) -> some View {
         Section {
+            if let question = reading.question {
+                Button {
+                    searching = false
+                    changing = question
+                } label: {
+                    Label("Resolve “" + question.name + "”", systemImage: "questionmark.circle")
+                }
+                .listRowBackground(Theme.surface)
+            }
             MealSentenceRows(
                 reading: reading, units: data.preferences.units,
                 open: { changing = $0 },
@@ -31,7 +40,7 @@ extension FoodAddView {
                 leaveOut: { answers[$0.id] = MealSentence.Answer(leftOut: true) }
             )
         } footer: {
-            Text("One word searches as before. A comma or an amount turns it into a meal.").foregroundStyle(Theme.text2)
+            Text("Saved drafts stay out of your diary and Apple Health until you log the meal.").foregroundStyle(Theme.text2)
         }
     }
 
@@ -59,6 +68,15 @@ extension FoodAddView {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
             }
+            HStack {
+                Text((reading.slot ?? slot).title + " · " + Format.shortDate(day)).font(.subheadline)
+                Spacer()
+                Button(mealDraft == nil ? "Save draft" : "Update draft") {
+                    let draft = MealDraft(id: mealDraft?.id ?? UUID(), day: day, slot: slot, text: query,
+                                          reading: reading, answers: answers)
+                    if data.saveDraft(draft, replacing: mealDraft) { dismiss() }
+                }
+            }
             Button { logMeal(reading) } label: {
                 Text(reading.isReady ? MealSentenceModel.logTitle(reading) : "Answer the question above")
                     .font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 36)
@@ -76,11 +94,12 @@ extension FoodAddView {
     }
 
     func logMeal(_ reading: MealSentence.Reading) {
-        guard data.log(reading, slot: slot, on: day) != nil else {
+        guard data.log(reading, slot: slot, on: day, draft: mealDraft) != nil else {
             Haptics.refused()
             return
         }
         Haptics.saved()
+        mealDraft = nil
         query = ""
         searching = false
     }

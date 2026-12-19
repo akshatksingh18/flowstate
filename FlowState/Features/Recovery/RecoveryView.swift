@@ -22,6 +22,7 @@ struct RecoveryView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 DayControl(day: $day, history: sync.history, weekday: data.preferences.weekday)
+                ScoreSource(sync: sync, data: data, day: day, metric: .recovery)
                 if let model { content(model) } else { ProgressView().frame(maxWidth: .infinity).padding(.top, 80) }
             }
             .padding(.horizontal, Theme.gutter)

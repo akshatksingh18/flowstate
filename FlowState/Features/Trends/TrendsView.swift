@@ -37,6 +37,9 @@ struct TrendsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarLeading) { QuickLog(data: data, sync: sync) } }
             .navigationDestination(for: Page.self) { _ in chartPage }
+            .demoPage("paired-replay") {
+                DayReplay(data: data, sync: sync, initial: Day(.now).adding(days: -1), comparing: Day(.now).adding(days: -8))
+            }
             .demoPage("chart") { chartPage }
             .navigationDestination(for: MonthReviewRoute.self) { MonthReviewView(sync: sync, data: data, month: $0.month) }
             .demoPage("month-review") { MonthReviewView(sync: sync, data: data, month: Day(DemoMode.now).adding(days: -Day(DemoMode.now).day)) }
@@ -116,12 +119,14 @@ struct TrendsView: View {
             Spacer()
             NavigationLink("Review") { WeekView(sync: sync, data: data) }
         }
-        WeeklyInsight(model: model, quiet: quiet)
+        WeeklyInsight(model: model, quiet: quiet, data: data, sync: sync)
         NavigationLink { DayReplay(data: data, sync: sync, initial: model.today) } label: {
             Label("Replay a day", systemImage: "book")
         }
-        NightObservation(data: data, sync: sync)
-        SourceNote(sync: sync)
+        DetailSection("Explore patterns", symbol: "point.3.connected.trianglepath.dotted") {
+            NightObservation(data: data, sync: sync)
+            SourceNote(sync: sync)
+        }
         if !changes.isEmpty {
             DetailSection("All weekly averages", symbol: "chart.bar") {
                 ForEach(changes, id: \.metric) { change in comparison(change, today: model.today) }
@@ -211,6 +216,13 @@ struct TrendsView: View {
     private func shown(_ model: TrendsModel) -> some View {
         let summary = model.summary(metric, range)
         Panel(footer: model.footer(summary)) {
+            SourceLink {
+                let offset = metric.isDailyTotal ? 1 : 0
+                return NumberSource(title: metric.rawValue, kind: metric.source.kind,
+                                    explanation: metric.source.detail + (offset == 1 ? " Today is still in progress and is excluded." : ""),
+                                    coverage: SourceCoverage(end: model.today.adding(days: -offset),
+                                                             days: range.rawValue - offset, values: summary.values.map(\.day)))
+            }
             if summary.values.isEmpty {
                 Text(model.empty(metric, range)).font(Theme.font(14)).foregroundStyle(Theme.text2)
                     .fixedSize(horizontal: false, vertical: true)

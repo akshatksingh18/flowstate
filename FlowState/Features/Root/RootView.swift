@@ -10,7 +10,7 @@ struct RootView: View {
 
     @Environment(\.scenePhase) private var scenePhase
     @State private var pages = TabPages(current: DemoMode.tab ?? .today)
-    @State private var trainPage: TrainView.Page = DemoMode.opensLifts ? .lifts : (DemoMode.page == nil ? .plan : .workouts)
+    @State private var trainPage: TrainView.Page = DemoMode.opensLifts ? .lifts : (DemoMode.page == nil || ["short-session", "run-plan"].contains(DemoMode.page ?? "") ? .plan : .workouts)
     @State private var live: LiveSession?
     @State private var liveOpen = false
     @State private var liveLoaded = false

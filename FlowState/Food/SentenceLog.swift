@@ -18,7 +18,7 @@ extension FoodLog {
     /// Logs every food of the sentence at once, so one Undo takes them all back. A saved meal in it
     /// keeps its name over its foods.
     @discardableResult
-    func log(_ reading: MealSentence.Reading, slot: MealSlot, on day: Day, now: Date = .now) throws -> [FoodEntry] {
+    func log(_ reading: MealSentence.Reading, slot: MealSlot, on day: Day, now: Date = .now, draft: MealDraft? = nil) throws -> [FoodEntry] {
         guard reading.isReady else { throw Failure.emptyName }
         let known = Dictionary(uniqueKeysWithValues: try foods().map { ($0.id, $0) })
         var planned: [(food: Food, amount: Double, group: String)] = []
@@ -35,6 +35,14 @@ extension FoodLog {
                 break
             }
         }
-        return try planned.map { try log($0.food, amount: $0.amount, slot: slot, on: day, group: $0.group, now: now) }
+        let entries = try planned.map { try makeEntry($0.food, amount: $0.amount, slot: slot, on: day, group: $0.group, now: now) }
+        let store = RecordStore<FoodEntry>(context: context)
+        if let draft {
+            guard day == draft.day else { throw Failure.incorrectDraftDay }
+            try store.saveTogether(entries, consuming: draft, now: now)
+        } else {
+            try store.saveTogether(entries, now: now)
+        }
+        return entries
     }
 }

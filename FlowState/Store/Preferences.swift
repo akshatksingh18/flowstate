@@ -12,7 +12,31 @@ struct Preferences: StoredValue {
         case auto = "Auto", sleep = "Sleep", train = "Train", food = "Food"
     }
 
+    enum BodyStart: String, Codable, CaseIterable {
+        case weight = "Weight", strength = "Strength", measures = "Measures", photos = "Photos"
+    }
+    enum SingleTask: String, Codable, CaseIterable {
+        case meal = "Log a meal", walk = "Take a walk", journal = "Open journal"
+    }
+    var bodyStart: BodyStart?
+    var firstTask: SingleTask?
+    var singleTaskDate: Day?
+    var singleTaskDone: Bool?
     var openingFocus: Focus?
+
+    func singleTask(on day: Day) -> SingleTask? {
+        singleTaskDate == day ? firstTask : nil
+    }
+
+    mutating func simplify(_ task: SingleTask?, on day: Day) {
+        firstTask = task
+        singleTaskDate = task == nil ? nil : day
+        singleTaskDone = nil
+    }
+
+    var initialBodyView: BodyStart {
+        quiet && (bodyStart == nil || bodyStart == .weight || bodyStart == .photos) ? .strength : bodyStart ?? .weight
+    }
     var quietMode: Bool?
     var skippedSetup: Bool?
     var weekOverride: Day?

@@ -10,6 +10,7 @@ struct FoodLog {
         case invalidAmount
         case unknownFood(UUID)
         case noGoal
+        case incorrectDraftDay
     }
 
     let context: ModelContext
@@ -73,14 +74,19 @@ struct FoodLog {
     @discardableResult
     func log(_ food: Food, amount: Double, measure: FoodMeasure? = nil, slot: MealSlot, on day: Day, group: String = "",
              now: Date = .now) throws -> FoodEntry {
+        let entry = try makeEntry(food, amount: amount, measure: measure, slot: slot, on: day, group: group, now: now)
+        try entriesStore.save(entry)
+        return entry
+    }
+
+    func makeEntry(_ food: Food, amount: Double, measure: FoodMeasure? = nil,
+                   slot: MealSlot, on day: Day, group: String, now: Date) throws -> FoodEntry {
         guard amount.isFinite, amount > 0 else { throw Failure.invalidAmount }
-        let entry = FoodEntry(
+        return FoodEntry(
             id: UUID(), day: day, slot: slot, group: group, foodID: food.id, name: food.name,
             amount: amount, unit: food.unit, nutrients: food.nutrients(amount: amount),
             eatenAt: eatenAt(day, now: now), loggedAt: now, revision: 1, healthRevision: nil, measure: measure
         )
-        try entriesStore.save(entry)
-        return entry
     }
 
     /// Logs calories, and any macros typed, as one portion of no saved food, so a restaurant meal

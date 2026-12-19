@@ -42,11 +42,12 @@ struct DayReplay: View {
     @State private var previousMeals: [MealSlot: [FoodPicker.PastMeal]] = [:]
     @State private var editing: FoodEntry?
 
-    init(data: ScreenData, sync: HealthSync, initial: Day) {
+    init(data: ScreenData, sync: HealthSync, initial: Day, comparing previous: Day? = nil) {
         self.data = data
         self.sync = sync
         _day = State(initialValue: initial)
-        _other = State(initialValue: initial.adding(days: -1))
+        _other = State(initialValue: previous ?? initial.adding(days: -1))
+        _comparing = State(initialValue: previous != nil)
     }
 
     var body: some View {
@@ -54,6 +55,8 @@ struct DayReplay: View {
             VStack(alignment: .leading, spacing: 16) {
                 DayControl(day: $day, history: sync.history, weekday: data.preferences.weekday)
                 if day != Day(.now) { Button("Back to today") { day = Day(.now) } }
+                Toggle("Compare from wake-up", isOn: $comparing)
+                if comparing { aligned }
                 if events.isEmpty { Text("No timed entries for this day.").foregroundStyle(Theme.text2) }
                 if events.indices.contains(Int(position)) {
                     let current = events[Int(position)]
@@ -85,8 +88,6 @@ struct DayReplay: View {
                     }.buttonStyle(.plain)
                 }
                 if !tags.isEmpty { Text("Night tags · " + tags.joined(separator: ", ")) }
-                Toggle("Compare from wake-up", isOn: $comparing)
-                if comparing { aligned }
                 SourceNote(sync: sync)
                 if let error = data.error { Text(error).foregroundStyle(Theme.red) }
             }.padding(Theme.gutter)
@@ -135,16 +136,24 @@ struct DayReplay: View {
                     offsets(day, wake, events)
                     offsets(other, second, comparison)
                 }
-            } else { Text("Both days need a recorded wake time.") }
+            } else {
+                Text("Wake time missing. Comparing by clock time instead.").font(.footnote)
+                HStack(alignment: .top, spacing: 12) {
+                    offsets(day, nil, events)
+                    offsets(other, nil, comparison)
+                }
+            }
         }.task(id: DayLoad(day: other, revision: sync.revision, writes: data.revision)) { comparison = moments(other) }
     }
 
-    private func offsets(_ date: Day, _ wake: Date, _ rows: [ReplayMoment]) -> some View {
+    private func offsets(_ date: Day, _ wake: Date?, _ rows: [ReplayMoment]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(Format.shortDate(date)).font(.headline)
+            if rows.isEmpty { Text("No timed entries").font(.caption) }
             ForEach(rows.indices, id: \.self) { index in
                 let event = rows[index]
-                Text(Format.signedDuration(event.time.timeIntervalSince(wake)) + " · " + event.title)
+                let time = wake.map { Format.signedDuration(event.time.timeIntervalSince($0)) } ?? Format.clock(event.time)
+                Text(time + " · " + event.title)
                     .font(.subheadline)
             }
         }.frame(maxWidth: .infinity, alignment: .leading)

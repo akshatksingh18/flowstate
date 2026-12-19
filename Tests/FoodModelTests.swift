@@ -81,12 +81,10 @@ final class FoodModelTests: XCTestCase {
         let totals = NutrientTotals([Nutrients(energy: 500)])
         XCTAssertEqual(FoodModel.summary(totals, goal: nil), "You've eaten \(Format.number(500)) kcal. Tap Goal at the top to set a daily goal.")
         XCTAssertEqual(FoodModel.summary(totals, goal: 2_300), "You've eaten \(Format.number(500)) of your \(Format.number(2_300)) kcal goal.")
-        // With a weekly bank the line offers today's bigger number as room and the smaller as a
-        // limit, never as a new goal against the ring, which still counts down from the goal.
-        XCTAssertEqual(FoodModel.summary(totals, goal: 2_300, allowance: 3_100),
-                       "You've eaten \(Format.number(500)) of your \(Format.number(2_300)) kcal goal. This week's savings leave room for up to \(Format.number(3_100)) kcal today.")
-        XCTAssertEqual(FoodModel.summary(totals, goal: 2_300, allowance: 2_000),
-                       "You've eaten \(Format.number(500)) of your \(Format.number(2_300)) kcal goal. To stay on track for the week, keep today to \(Format.number(2_000)) kcal.")
+        for allowance in [3100.0, 2000.0] {
+            let text = FoodModel.summary(totals, goal: 2300, allowance: allowance)
+            XCTAssertEqual(text, "Eaten \(Format.number(500)) of \(Format.number(allowance)) kcal today. Base \(Format.number(2300)) · Bank \(Units().signedEnergy(allowance - 2300)) kcal.")
+        }
         XCTAssertEqual(FoodModel.summary(totals, goal: 2_300, allowance: 2_300), FoodModel.summary(totals, goal: 2_300))
     }
 

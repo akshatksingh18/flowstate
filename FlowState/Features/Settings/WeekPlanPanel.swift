@@ -98,71 +98,136 @@ struct ScheduleEditor: View {
     let data: ScreenData
     @Environment(\.dismiss) private var dismiss
     @State private var lifts = ScreenData.Lifts.empty
+    @State private var preview: WeekPlan?
+    @State private var reset = false
+    @State private var acknowledge = false
+    @State private var opened = Day(DemoMode.now)
 
     var body: some View {
-        let day = Day(DemoMode.now)
         let prefs = data.preferences
-        let start = day.weekStart(weekday: prefs.weekday)
-        let plan = prefs.schedule(on: day)
+        let start = opened.weekStart(weekday: prefs.weekday)
+        let original = prefs.schedule(on: opened)
+        let plan = preview ?? original
         let order = WeekPlan.ordered(Set(1...7), weekday: prefs.weekday)
+        let next = start.adding(days: 7)
+        let recurring = prefs.schedule(on: next)
         NavigationStack {
             ScrollView {
-                VStack(spacing: 18) {
-                    Panel("This week", trailing: Format.shortDate(start), footer: "Tap a day to add or remove it. These changes expire at the end of this week. Send Watch runs again after edits.") {
-                        VStack(alignment: .leading, spacing: 16) {
-                            if let next = LiftPlan.next(lifts.splits, finished: lifts.finished) {
-                                Menu("Move " + next.name) {
-                                    ForEach(0..<7, id: \.self) { index in
-                                        let date = start.adding(days: index)
-                                        let destination = WeekPlan.weekday(date)
-                                        if date > day && !plan.liftDays.contains(destination) {
-                                            Button(Format.weekday(date, wide: true) + ", " + Format.shortDate(date)) {
-                                                var changed = plan
-                                                let source = (0..<7).map { start.adding(days: $0) }.first {
-                                                    $0 >= day && plan.liftDays.contains(WeekPlan.weekday($0))
-                                                }
-                                                if let source { changed.liftDays.remove(WeekPlan.weekday(source)) }
-                                                changed.liftDays.insert(destination)
-                                                data.setPreferences { $0.setWeek(changed, on: day) }
-                                            }
-                                        }
-                                    }
-                                    Button("Cancel", role: .cancel) {}
-                                }
-                            }
-                            WeekdayPicker(label: "Lift days", chosen: plan.liftDays, order: order) { days in
-                                var edited = plan
-                                edited.liftDays = days
-                                data.setPreferences { $0.setWeek(edited, on: day) }
-                            }
-                            WeekdayPicker(label: "Run days", chosen: plan.runDays, order: order) { days in
-                                var edited = plan
-                                edited.runDays = days
-                                data.setPreferences { $0.setWeek(edited, on: day) }
-                            }
-                            if prefs.weekOverride == start {
-                                Button("Reset to recurring plan") { data.setPreferences { $0.weekOverride = nil } }
-                            }
-                            if !plan.runDays.isEmpty {
-                                Text("\(plan.runMinutes) min · \(plan.runIndoor ? "Treadmill" : "Outdoor run")")
-                                if plan.runIndoor {
-                                    Button("Open treadmill") { if data.startTreadmill(.run) { dismiss() } }
-                                }
-                            }
+                VStack(alignment: .leading, spacing: 18) {
+                    Text("This week only").font(Theme.display(28))
+                    Text("Try a change. Nothing is saved or sent to your Watch until you decide.")
+                        .font(.subheadline).foregroundStyle(Theme.text2)
+                    if let lift = LiftPlan.next(lifts.splits, finished: lifts.finished) {
+                        moveMenu(lift.name, plan, start: start)
+                    let session = SessionChoice(lift, preferences: prefs, day: opened)
+                    Text("Today’s lift option · " + session.detail + (session.dumbbells ? " · Dumbbells" : ""))
+                        .font(.footnote).foregroundStyle(Theme.text2)
+                    }
+                    WeekdayPicker(label: "Lift days", chosen: plan.liftDays, order: order) { days in
+                        var edited = plan
+                        edited.liftDays = days
+                        update(edited)
+                    }
+                    WeekdayPicker(label: "Run days", chosen: plan.runDays, order: order) { days in
+                        var edited = plan
+                        edited.runDays = days
+                        update(edited)
+                    }
+                    if !plan.conflicts.isEmpty {
+                        Label("Two sessions on " + WeekPlan.ordered(plan.conflicts, weekday: prefs.weekday)
+                            .map { WeekPlan.shortName($0) }.joined(separator: ", "), systemImage: "calendar.badge.exclamationmark")
+                            .foregroundStyle(Theme.yellow)
+                    }
+                    if plan != original {
+                        differences(original, plan, start: start)
+                    }
+                    if !plan.runDays.isEmpty {
+                        Text("\(plan.runMinutes) min · \(plan.runIndoor ? "Treadmill" : "Outdoor run")")
+                        if plan.runIndoor && preview == nil {
+                            Button("Open treadmill") { if data.startTreadmill(.run) { dismiss() } }
                         }
                     }
-                    WeekPlanPanel(data: data)
-                    let next = start.adding(days: 7)
-                    Panel("Next week", trailing: Format.shortDate(next)) {
-                        Text(prefs.schedule(on: next).summary(weekday: prefs.weekday))
+                    if prefs.weekOverride == start || preview != nil {
+                        Button("Use recurring plan") { update(recurring); reset = true }
                     }
+                    Panel("Next week", trailing: Format.shortDate(next)) {
+                        Text(recurring.summary(weekday: prefs.weekday))
+                    }
+                    Text("Change recurring days in Settings → Goals and schedule. Use Send there to update Watch runs after saving.")
+                        .font(.footnote).foregroundStyle(Theme.text2)
                     if let error = data.error { Text(error).foregroundStyle(Theme.red) }
                 }.padding(Theme.gutter)
             }
-            .flowPage()
-            .task(id: data.revision) { lifts = data.lifts() }
-            .navigationTitle("Week plan")
-            .toolbar { Button("Done") { dismiss() } }
+            .flowPage().navigationTitle("Week plan").navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        if !plan.conflicts.isEmpty { acknowledge = true } else { save(plan) }
+                    }.disabled(plan == original && !reset)
+                }
+            }
+            .confirmationDialog("Keep both sessions on the same day?", isPresented: $acknowledge, titleVisibility: .visible) {
+                Button("Save both") { save(plan) }
+                Button("Keep editing", role: .cancel) {}
+            }
+            .task {
+                lifts = data.lifts()
+                if DemoMode.page == "schedule-preview" {
+                    var example = original
+                    if let run = order.first(where: { original.runDays.contains($0) }) {
+                        example = original.movingLift(from: order.first { original.liftDays.contains($0) }, to: run)
+                    }
+                    update(example)
+                }
+            }
+        }
+    }
+
+    private func update(_ plan: WeekPlan) {
+        preview = plan
+        reset = false
+    }
+
+    private func save(_ plan: WeekPlan) {
+        guard opened == Day(DemoMode.now) else {
+            data.report("The date changed. Reopen the week plan before saving.")
+            return
+        }
+        if data.setPreferences({ prefs in
+            if reset {
+                prefs.weekOverride = nil
+                prefs.weekLiftDays = nil
+                prefs.weekRunDays = nil
+            } else { prefs.setWeek(plan, on: opened) }
+        }) { dismiss() }
+    }
+
+    private func moveMenu(_ name: String, _ plan: WeekPlan, start: Day) -> some View {
+        let dates = (0..<7).map { start.adding(days: $0) }.filter { $0 >= opened }
+        let source = dates.first { plan.liftDays.contains(WeekPlan.weekday($0)) }
+        let targets = dates.filter { !plan.liftDays.contains(WeekPlan.weekday($0)) }
+        return Menu((source == nil ? "Schedule " : "Move ") + name) {
+            ForEach(targets, id: \.self) { date in
+                let target = WeekPlan.weekday(date)
+                Button(Format.shortDate(date) + " · " + plan.activity(on: target)) {
+                    update(plan.movingLift(from: source.map { WeekPlan.weekday($0) }, to: target))
+                }
+            }
+        }.disabled(targets.isEmpty)
+    }
+
+    private func differences(_ before: WeekPlan, _ after: WeekPlan, start: Day) -> some View {
+        Panel("Preview") {
+            ForEach(0..<7, id: \.self) { index in
+                let date = start.adding(days: index)
+                let weekday = WeekPlan.weekday(date)
+                let old = before.activity(on: weekday)
+                let new = after.activity(on: weekday)
+                if old != new {
+                    RowView(item: RowItem(Format.shortDate(date), sub: old + " → " + new))
+                }
+            }
         }
     }
 }

@@ -3,6 +3,9 @@ import SwiftUI
 struct WeeklyInsight: View {
     let model: TrendsModel
     let quiet: Bool
+    let data: ScreenData
+    let sync: HealthSync
+    @State private var replay: Day?
     @State private var choice = TrendsModel.Metric.steps
     @State private var detail = false
 
@@ -26,31 +29,46 @@ struct WeeklyInsight: View {
                         }
                     }
                 } else { Text(metric.rawValue).font(.headline) }
-                Text(span(-7, -1)).font(.subheadline).foregroundStyle(Theme.text2)
+                Text("Daily average · " + span(-7, -1)).font(.subheadline).foregroundStyle(Theme.text2)
                 Text(summary.average).font(Theme.display(44))
-                Text((summary.change ?? "Too few days to compare") + " · vs " + span(-14, -8))
+                Text(TrendsModel.pairedChange(pairs, metric: metric, unit: model.units[metric] ?? ""))
                     .foregroundStyle(Theme.text2)
-                bars(pairs)
+                bars(pairs, metric)
+                SourceLink {
+                    NumberSource(title: metric.rawValue, kind: metric.source.kind,
+                                 explanation: metric.source.detail + " The average uses available days in the latest week. Change uses only weekdays with values in both weeks.",
+                                 coverage: SourceCoverage(end: model.today.adding(days: -1), days: 14,
+                                                          values: (model.series[metric] ?? []).map(\.day)))
+                }
+                Text("Tap a day to compare its timeline with the week before.").font(.footnote).foregroundStyle(Theme.text2)
                 Panel {
-                    if metric == .steps, let words = TrendsModel.explanation(pairs) {
-                        Text(words).fixedSize(horizontal: false, vertical: true)
-                    }
-                    Button("See daily differences", systemImage: "arrow.right") { detail = true }
+                    Button("Compare weekdays", systemImage: "arrow.right") { detail = true }
                         .padding(.top, 8)
                 }
+            }
+            .navigationDestination(isPresented: Binding(get: { replay != nil }, set: { if !$0 { replay = nil } })) {
+                if let replay { DayReplay(data: data, sync: sync, initial: replay, comparing: replay.adding(days: -7)) }
             }
             .sheet(isPresented: $detail) {
                 NavigationStack {
                     ScrollView {
                         VStack(alignment: .leading) {
                             Text(span(-14, -8) + " → " + span(-7, -1))
+                            if metric == .steps, let words = TrendsModel.explanation(pairs) {
+                                Text(words).fixedSize(horizontal: false, vertical: true).padding(.vertical, 10)
+                            }
                             Text(model.units[metric] ?? "").foregroundStyle(Theme.text2)
                             ForEach(pairs, id: \.date) { pair in
                                 let values = [pair.previous, pair.recent].map { value in
                                     value.map { TrendsModel.text(metric, $0) } ?? "—"
                                 }
+                                NavigationLink {
+                                    DayReplay(data: data, sync: sync, initial: pair.date, comparing: pair.date.adding(days: -7))
+                                } label: {
                                 RowView(item: RowItem(Format.shortDate(pair.date.adding(days: -7)) + " → " + Format.shortDate(pair.date),
                                                       sub: values.joined(separator: " → "), value: change(pair, metric)))
+                                    Image(systemName: "chevron.right")
+                                }.buttonStyle(.plain)
                                 Divider()
                             }
                             Text("A dash means no reading. Today is still in progress.").font(.caption)
@@ -75,20 +93,25 @@ struct WeeklyInsight: View {
             : Format.signed(delta, digits: metric == .weight || metric == .strain ? 1 : 0)
     }
 
-    private func bars(_ pairs: [TrendsModel.Pair]) -> some View {
+    private func bars(_ pairs: [TrendsModel.Pair], _ metric: TrendsModel.Metric) -> some View {
         let high = max(1, (pairs.compactMap(\.previous) + pairs.compactMap(\.recent)).max() ?? 1)
         return VStack(spacing: 10) {
             HStack(alignment: .bottom) {
                 ForEach(pairs, id: \.date) { pair in
-                    VStack {
-                        HStack(alignment: .bottom, spacing: 3) {
-                            bar(pair.previous, high).opacity(0.38)
-                            bar(pair.recent, high)
-                        }
-                        Text(Format.weekday(pair.date)).font(.caption)
-                    }.frame(maxWidth: .infinity)
+                    Button { replay = pair.date } label: {
+                        VStack {
+                            HStack(alignment: .bottom, spacing: 3) {
+                                bar(pair.previous, high).opacity(0.38)
+                                bar(pair.recent, high)
+                            }
+                            Text(Format.weekday(pair.date)).font(.caption)
+                        }.frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Format.shortDate(pair.date) + ", change " + (pair.delta == nil ? "unavailable" : change(pair, metric)))
+                    .accessibilityHint("Compare both days")
                 }
-            }.accessibilityHidden(true)
+            }
             Text("Previous week · \(pairs.compactMap(\.previous).count)/7     Last week · \(pairs.compactMap(\.recent).count)/7")
                 .font(.caption).foregroundStyle(Theme.text2)
         }

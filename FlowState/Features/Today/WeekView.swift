@@ -7,6 +7,7 @@ struct WeekView: View {
     let data: ScreenData
 
     @State private var model: StreaksModel?
+    @State private var weeks: TrendsModel?
     @State private var review: WeekReview?
     @State private var toast: UndoToast?
 
@@ -15,7 +16,12 @@ struct WeekView: View {
             VStack(alignment: .leading, spacing: 22) {
                 if let model {
                     if !data.preferences.quiet, let review { reviewPanel(review) }
-                    ScheduleButton(data: data, title: "Review next week")
+                    if let weeks, !data.preferences.quiet {
+                    DetailSection("Compare weekdays", symbol: "chart.bar") {
+                        WeeklyInsight(model: weeks, quiet: false, data: data, sync: sync)
+                    }
+                }
+                ScheduleButton(data: data, title: "Review week plan")
                     if !data.preferences.quiet { streaks(model.streaks) }
                     restPanel
                     if !data.preferences.quiet, !model.milestones.isEmpty { milestones(model.milestones) }
@@ -44,6 +50,8 @@ struct WeekView: View {
             let trends = TrendsModel.make(history: sync.history, readings: records.readings, eaten: records.eaten, profile: sync.profile,
                                           today: today, days: days, sleepTarget: preferences.sleepTarget, unit: preferences.massUnit,
                                           units: preferences.units)
+            let end = today.weekStart(weekday: preferences.weekday)
+            weeks = TrendsModel(today: end, days: 14, units: trends.units, series: trends.series)
             review = WeekReview.make(trends: trends, history: sync.history, finished: lifts.finished, treadmill: data.treadmillSessions(),
                                      splits: lifts.splits, rest: rest, today: today, weekday: preferences.weekday, units: preferences.units)
         }

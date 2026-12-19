@@ -51,6 +51,7 @@ struct LiftSessionView: View {
     @State var endingEmpty = false
     @State var problem: Problem?
     @State var history: LiftExercise?
+    @State var expandedSets: Set<UUID> = []
     @State var swapping: LiftExercise?
     @State var noting: LiftExercise?
     @State var toast: UndoToast?
@@ -78,7 +79,7 @@ struct LiftSessionView: View {
                 if Date.now.timeIntervalSince(workout.lastActivity) > LiftWorkout.inactivityLimit {
                     Text("Nothing logged for over an hour. Finish the session if you're done.").foregroundStyle(Theme.text2)
                 } else {
-                    Text("Tap Log set or ✓ as shown. − and + change it; tap a number to type. Tap the set's own name for a warm-up, and a logged set to correct it.")
+                    Text("Tap a number to type. Tap the set name for a warm-up. Expand logged sets to correct one.")
                         .foregroundStyle(Theme.text2)
                 }
             }

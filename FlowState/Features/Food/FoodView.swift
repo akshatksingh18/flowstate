@@ -19,6 +19,7 @@ struct FoodView: View {
         var slot: MealSlot?
         /// A meal already typed.
         var text = ""
+        var draft: MealDraft?
 
         /// The one the demo page asks for.
         static var demo: Adding? {
@@ -48,6 +49,7 @@ struct FoodView: View {
     @Binding var path: NavigationPath
 
     @State var previewBank = DemoMode.page == "budget-preview"
+    @State private var drafts: [MealDraft] = []
     @State private var recipes: [Recipe] = []
     @State private var insights = ["nutrition", "how", "check-in-how"].contains(DemoMode.page ?? "") || DemoMode.scroll == .marker("bank")
     @Environment(\.tabStarts) private var starts
@@ -129,13 +131,16 @@ struct FoodView: View {
                 foodDays = data.foodDays()
                 pots = day == Day(.now) ? data.pots(now: .now) : []
                 recipes = data.recipes()
+                drafts = data.mealDrafts()
                 openDemoPot()
             }
             .sheet(isPresented: $previewBank) {
                 if let diary, let bank = diary.bank { BudgetPreview(data: data, diary: diary, bank: bank) }
             }
             .sheet(item: $adding) { adding in
-                FoodAddView(data: data, day: day, start: adding.start, slot: adding.slot, left: left, text: adding.text)
+                let date = adding.draft?.day ?? day
+                FoodAddView(data: data, day: date, start: adding.start, slot: adding.slot,
+                            left: data.left(on: date), text: adding.text, draft: adding.draft)
             }
             .sheet(item: $cooking) { cooking in
                 RecipeSheet(data: data, recipe: cooking.recipe, day: day, left: left)
@@ -207,9 +212,19 @@ struct FoodView: View {
     private func content(_ model: FoodModel) -> some View {
         if !data.preferences.quiet {
             top(model)
-            if !insights { macroStrip(model) }
+
         }
-        if !insights { addButtons }
+        if !insights {
+            addButtons
+            if !drafts.isEmpty {
+                DraftList(data: data, drafts: drafts) { draft in
+                    adding = Adding(start: .search, slot: draft.slot, draft: draft)
+                }
+            }
+            if !data.preferences.quiet {
+                DetailSection("Macros", symbol: "chart.bar") { macroStrip(model) }
+            }
+        }
         Picker("Food view", selection: $insights) {
             Text("Meals").tag(false)
             Text("Nutrition").tag(true)
@@ -249,6 +264,12 @@ struct FoodView: View {
             if let window = diary?.window { EatingWindowPanel(week: window, isToday: day == Day(.now)) }
             if let protein = model.proteinMeals { ProteinMealsPanel(meals: protein, isToday: day == Day(.now)).id("protein") }
             CaloriesBurnedPanel(model: model, units: units).id("burned")
+            SourceLink {
+                NumberSource(title: "Calories burned", kind: "Estimated",
+                             explanation: "FlowState combines your profile and weight with rest, movement, workouts and digestion. Food and weight history can calibrate the estimate. It doesn’t set your food allowance.",
+                             coverage: SourceCoverage(end: day, days: 1, values: model.burned == nil ? [] : [day]),
+                             syncDate: sync.lastSync)
+            }
         }
 
         // The week's parts after the day's: the bank and the goal check-in.

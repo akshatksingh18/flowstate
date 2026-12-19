@@ -15,6 +15,8 @@ struct TrainView: View {
 
     @State private var lifts = ScreenData.Lifts.empty
     @State private var running = false
+    @State private var statuses: [WeekPlan.Status] = []
+    @State private var schedule = false
 
     private var trainingPlan: some View {
         ScrollView {
@@ -28,18 +30,33 @@ struct TrainView: View {
                 if data.preferences.isResting {
                     Text("Rest mode is on. Start when you’re ready.").foregroundStyle(Theme.text2)
                 }
-                if !plan.isEmpty {
-                    Text(plan.summary(weekday: data.preferences.weekday)).font(.subheadline).foregroundStyle(Theme.text2)
-                }
+                let run = statuses.first { $0.kind == .run && !$0.doneToday }
+                let lift = statuses.first { $0.kind == .lift && !$0.doneToday }
+                let runFirst = !data.preferences.isResting && WeekPlan.runFirst(due: run != nil, carried: run?.carried == true,
+                                                                                  liftDue: lift != nil && !lifts.splits.isEmpty)
                 if running {
                     Button("Resume session") { resume() }.buttonStyle(.borderedProminent)
                 } else {
+                    if runFirst {
+                        RunPlanCard(data: data, plan: plan, carried: run?.carried == true) { schedule = true }
+                    }
                     if let next = LiftPlan.next(lifts.splits, finished: lifts.finished) {
-                        SessionPlanView(data: data, split: next).id(next.id)
+                        if runFirst || data.preferences.isResting || (lift == nil && !plan.isEmpty) {
+                            DetailSection("Next routine · " + next.name, symbol: "dumbbell") {
+                                SessionPlanView(data: data, split: next, carried: lift?.carried == true).id(next.id)
+                            }
+                        } else {
+                            Text(lift == nil ? "Next routine" : lift?.carried == true ? "Next lift" : "Scheduled today")
+                                .font(.subheadline).foregroundStyle(Theme.accent)
+                            SessionPlanView(data: data, split: next, carried: lift?.carried == true).id(next.id)
+                        }
                     } else {
                         Button("Choose a routine or start an empty session") { page = .lifts }
                     }
                     Button("Treadmill or stair climber", systemImage: "figure.walk.treadmill") { data.startTreadmill() }
+                }
+                if !plan.isEmpty {
+                    Text(plan.summary(weekday: data.preferences.weekday)).font(.subheadline).foregroundStyle(Theme.text2)
                 }
                 Button("Lift history and exercise library") { page = .lifts }
                 Button("Runs and activity history") { page = .workouts }
@@ -47,8 +64,13 @@ struct TrainView: View {
             }
             .padding(Theme.gutter)
         }
-        .task(id: data.revision) {
+        .sheet(isPresented: $schedule) { ScheduleEditor(data: data) }
+        .task(id: DayLoad(day: Day(DemoMode.now), revision: sync.revision, writes: data.revision)) {
             lifts = data.lifts()
+            let prefs = data.preferences
+            statuses = WeekPlanLine.statuses(prefs.schedule(on: Day(DemoMode.now)), finished: lifts.finished,
+                                             history: sync.history, treadmill: data.treadmillSessions(),
+                                             now: DemoMode.now, weekday: prefs.weekday)
             running = LiveSession.current(data) != nil
         }
     }

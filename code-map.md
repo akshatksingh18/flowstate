@@ -6,7 +6,7 @@ code: [architecture.md](architecture.md)).
 Dependencies point down: screens (`Features/`) and `Shortcuts/` → `Food/`, `Lifts/`, `Body/`, `Workouts/`, `Tags/`, `Scores/` → `Health/`, `Store/` →
 Foundation. In each domain, `*Models.swift` holds the values, `*Log.swift` the stored operations
 and their rules, `*Progress.swift` the pure analysis. An area's tests are in
-`Tests/<Area>Tests.swift`. Cross-tab plan and comparison cases live in `Tests/SagePlanTests.swift`.
+`Tests/<Area>Tests.swift`. Cross-tab plan and comparison cases live in `Tests/SagePlanTests.swift` and `Tests/ExperienceTests.swift`.
 
 `Widgets/` sits beside the screens: `WidgetShare` reads Today's model and the lift session starts
 `RestActivity`. `Widgets/Shared/` imports only Foundation and ActivityKit and is compiled into the
@@ -66,7 +66,7 @@ folder.
 | A food's own units (scoop, link) and the amount that uses up the calories left | `Food/OwnUnits.swift`, `Features/Food/FoodAmountView.swift`, `Features/Food/FoodEditorView.swift` |
 | Food form numbers, blank-means-unknown nutrients, the macro check; quick add's; the add-food list | `Food/FoodForm.swift`, `QuickAddForm.swift`, `FoodPicker.swift` |
 | The usual meal; a meal to fill in and its list | `Food/UsualMeal.swift`, `MealFill.swift` |
-| A meal as one sentence: its words and amounts, which foods they mean, your own words for a food | `Food/` (`MealWords`, `MealSentence`; `FoodWord`) |
+| A meal as one sentence: its words and amounts, which foods they mean, your own words for a food | `Food/` (`MealWords`, `MealSentence`, `MealDraft`, `FoodWord`) |
 | A recipe, its pot and saving it | `Food/Recipe.swift`, `RecipeLog.swift` |
 | Barcode lookup and its gates; bundled USDA foods; a label's text read | `Food/OpenFoodFacts.swift`, `USDAFoods.swift` and `.json`, `LabelReader.swift` |
 | Saved foods from a WHOOP database export: the file read, the foods and what is skipped, the Settings sheet | `Store/WhoopFoodFile.swift`, `Food/WhoopFoods.swift`, `Features/Settings/WhoopFoodsView.swift`, `App/ScreenDataMeals.swift` |
@@ -134,6 +134,11 @@ folder.
 
 ## Screens
 
+- `Features/Today/DailyActions.swift` owns date navigation, first use and one-task days.
+- `Features/Workouts/RunPlanCard.swift` presents the same scheduled run in Today and Train.
+- `Features/Design/NumberSource.swift` owns coverage and the source sheet.
+- `Features/Settings/PrivacyPreview.swift` owns synthetic visibility examples and Body defaults.
+
 | To change | Go to (`FlowState/`) |
 |---|---|
 | A screen: its pure model and its view | `Features/<Screen>/<Screen>Model.swift`, `<Screen>View.swift` (Recovery, Strain, Sleep with `SleepTimeline`, `NightHeartPanel`, `OwedSleepPanel`, Food, Body with `ProgressComparison`, Trends with `WeeklyInsight`, `NightObservation`, `ScoreMonth*`, `MonthReview*`, `YearReview*`, How you felt (`MoodDays`, `MoodPanel`); Train's switch `TrainView` and `Features/Lifts/SessionPlanView`, Workouts with `StrainWeeks`, its detail page and `RecentWorkouts`) |
@@ -143,7 +148,7 @@ folder.
 | Heart alerts on Today and Recovery, their sheet and words | `Features/Recovery/` (`HeartAlertView`, `HeartAlertWords`) |
 | Tags on screen: Today's Last night card, the Tags page, its words and dots (Recovery's card and line use them) | `Features/Today/` (`LastNightTags`, `LastNightCard`), `Features/Trends/` (`TagsView`, `TagWords`, `TagDots`, `TagCompanionPanel`) |
 | Food tab, daily budget and week (`FoodView`, `FoodViewPanels`, `BudgetPreview`); add-food sheet, its lists, typed meal and barcode (`FoodAddView`, `FoodAddLists`, `FoodAddMeal`, `FoodAddBarcode`), the goal, copying a meal or day, barcode and label cameras, calories burned (`CaloriesBurnedPanel`, `BurnedModel`), protein by meal (`ProteinMeals*`), the eating window (`EatingWindowPanel`), an amount and its picks, a meal to fill in, quick add (`QuickAddView`) | `Features/Food/` |
-| A typed meal's words, rows, one food's sheet; a recipe's words, editor, portions, pot; the fridge | `Features/Food/` (`MealSentenceModel`, `MealSentenceRows`, `MealItemView`; `RecipeModel`, `RecipeEditorView`, `RecipePortionView`, `RecipeSheet`, `FridgePanel`) |
+| A typed meal's words, rows, one food's sheet; a recipe's words, editor, portions, pot; the fridge | `Features/Food/` (`DraftList`, `MealSentenceModel`, `MealSentenceRows`, `MealItemView`; `RecipeModel`, `RecipeEditorView`, `RecipePortionView`, `RecipeSheet`, `FridgePanel`) |
 | Lift screens; the session, its rows and taps (`LiftSessionView`, `LiftSessionRows`, `LiftSessionActions`), wording (`LiftText`), rest alert, next set (`NextSetBlock`), bottom strip (`RestStrip`), rep range and muscles, muscle and strength lists | `Features/Lifts/` |
 | A lift session as a shared image | `Features/Lifts/LiftShare.swift` |
 | Where weight is heading, in words | `Features/Body/BodyHeading.swift` |

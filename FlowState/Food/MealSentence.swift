@@ -17,7 +17,9 @@ enum MealSentence {
     }
 
     /// What you changed about one part of the sentence, kept by its text while the sheet is open.
-    struct Answer: Equatable {
+    struct Answer: Codable, Equatable {
+        var foodID: UUID?
+        var mealID: UUID?
         var amount: Double?
         var leftOut = false
     }
@@ -98,13 +100,22 @@ enum MealSentence {
 
     private static func item(_ id: String, _ part: MealWords.Part, _ choices: FoodPicker.Choices, answer: Answer?) -> Item {
         let words = part.words
-        let found = match(words, choices).map { match -> Found in
+        let resolved: Match?
+        if let id = answer?.foodID {
+            resolved = choices.foods.first { $0.id == id }.map { .food($0) }
+        } else if let id = answer?.mealID {
+            resolved = choices.meals.first { $0.meal.id == id }.map { .meal($0) }
+        } else {
+            resolved = match(words, choices)
+        }
+        let found = resolved.map { match -> Found in
             switch match {
             case .food(let food):
                 if let amount = answer?.amount { return .food(food, amount: amount, note: nil) }
                 let settled = amount(part.amount, of: food, last: choices.lastAmounts[food.id])
                 return .food(food, amount: settled.amount, note: settled.note)
             case .meal(let meal):
+                if let times = answer?.amount { return .meal(meal, times: times) }
                 if case .count(let times, _)? = part.amount { return .meal(meal, times: times) }
                 return .meal(meal, times: 1)
             }

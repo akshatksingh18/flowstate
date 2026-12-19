@@ -28,8 +28,14 @@ Developer membership; the question is which free signer enables it on the App ID
 
 ## 3. Features: the walkthrough on the phone and with the Watch
 
-One pass, in order, on build 60 (0.41.0) or later; 3.9 needs days of real Watch nights. Where each
+Use the candidate in setup.md. Section 3.9 needs several nights of real Watch data. Where each
 screen's facts live: [design.md](design.md), [features.md](features.md).
+
+- [ ] Repeat the [experience review](research/experience-review.md#review-the-native-app)
+  at larger text sizes and with VoiceOver. Check the next day after one task, cancel a
+  schedule conflict, resume mid-set and confirm a draft from yesterday exactly once.
+  Compare actual widgets and reminders after Quiet mode changes. Check missing days
+  and chart selection after a paired replay.
 
 ### 3.1 Install and Health permissions
 

@@ -18,6 +18,7 @@ enum DayFocus: Equatable {
 
     static func preferred(_ suggestion: DayFocus, preference: Preferences.Focus?, model: TodayModel, resting: Bool) -> DayFocus {
         guard model.isToday, !resting, suggestion != .connect, suggestion != .resume else { return suggestion }
+        if preference == .food && suggestion != .bedtime { return suggestion == .meal ? .meal : .food }
         if preference == .train, model.next != nil, model.liftDue, model.done.isEmpty, model.plan?.band != .red {
             return .lift
         }

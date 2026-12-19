@@ -7,16 +7,33 @@ extension LiftSessionView {
         let planned = self.planned(exercise, last: last)
         let suggestion = self.suggestion(exercise, last: last)
         return Section {
-            columns(unit: exercise.unit)
-                .listRowBackground(Theme.surface)
-            ForEach(exercise.sets) { set in
-                doneRow(set, exercise: exercise, last: last)
-                    .listRowBackground(Theme.surface)
-                    .swipeActions {
-                        Button("Delete", role: .destructive) {
-                            data.changeLift(workout, "Deleting the set") { try $0.removeSet(set.id, from: exercise.id) }
+            if !exercise.sets.isEmpty {
+                let expanded = expandedSets.contains(exercise.id)
+                Button {
+                    if expanded { expandedSets.remove(exercise.id) } else { expandedSets.insert(exercise.id) }
+                } label: {
+                    HStack {
+                        Label("\(exercise.sets.count) logged · Review", systemImage: "checkmark.circle")
+                        Spacer()
+                        Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                    }.font(.subheadline).frame(minHeight: 40)
+                }
+                .accessibilityValue(expanded ? "Expanded" : "Collapsed")
+                .buttonStyle(.borderless).listRowBackground(Theme.surface)
+            }
+            if expandedSets.contains(exercise.id) || !isCurrent {
+                columns(unit: exercise.unit).listRowBackground(Theme.surface)
+            }
+            if expandedSets.contains(exercise.id) {
+                ForEach(exercise.sets) { set in
+                    doneRow(set, exercise: exercise, last: last)
+                        .listRowBackground(Theme.surface)
+                        .swipeActions {
+                            Button("Delete", role: .destructive) {
+                                data.changeLift(workout, "Deleting the set") { try $0.removeSet(set.id, from: exercise.id) }
+                            }
                         }
-                    }
+                }
             }
             if exercise.working.count < planned || dropping == exercise.id {
                 if isCurrent {
@@ -28,7 +45,7 @@ extension LiftSessionView {
             if let problem, problem.exerciseID == exercise.id {
                 Text(problem.text).font(.caption).foregroundStyle(Theme.red).listRowBackground(Theme.surface)
             }
-            if exercise.working.count + 1 < planned {
+            if (!isCurrent || expandedSets.contains(exercise.id)) && exercise.working.count + 1 < planned {
                 ForEach(exercise.working.count + 1 ..< planned, id: \.self) { index in
                     laterRow(index: index, last: last, mode: exercise.loadMode)
                         .listRowBackground(Theme.surface)
@@ -217,7 +234,7 @@ extension LiftSessionView {
             : LiftPlan.setsLeftTitle(planned(exercise, last: last) - exercise.working.count)
         return NextSetBlock(
             title: warmUp ? "Warm-up" : drop ? "Drop set" : "Set \(exercise.working.count + 1)", isWarmUp: warmUp, isDrop: drop,
-            last: before(exercise, last: last), unit: exercise.unit,
+            last: before(exercise, last: last), unit: exercise.unit, loadMode: exercise.loadMode,
             load: Binding(get: { loadText[id] ?? "" }, set: { loadText[id] = $0 }),
             reps: Binding(get: { repsText[id] ?? "" }, set: { repsText[id] = $0 }),
             suggestion: suggestion, focus: $focus, loadField: .load(id), repsField: .reps(id),

@@ -17,7 +17,34 @@ enum DemoData {
         if DemoMode.page == "muscles" { try finishSession(container.mainContext, now: now) }
         if DemoMode.page == "lift-summary" || DemoMode.page == "lift-share" { try fullSession(container.mainContext, now: now) }
         if DemoMode.page == "treadmill" { try startTreadmill(container.mainContext, now: now) }
-        try DemoMode.preferences.save(container.mainContext)
+        let context = container.mainContext
+        var prefs = DemoMode.preferences
+        switch DemoMode.page {
+        case "single-task": prefs.simplify(.meal, on: today)
+        case "body-strength": prefs.bodyStart = .strength
+        case "run-plan":
+            prefs.runDays = [WeekPlan.weekday(today, calendar: calendar)]
+            prefs.liftDays = []
+        case "short-session":
+            prefs.runDays = []
+            prefs.liftDays = [WeekPlan.weekday(today, calendar: calendar)]
+            let log = LiftLog(context: context)
+            let next = try LiftPlan.next(log.splits(), finished: log.finished())
+            prefs.sessionDay = today
+            prefs.sessionSplit = next?.id
+            prefs.sessionMinutes = 20
+            prefs.sessionDumbbells = true
+        case "meal-drafts":
+            let date = today.adding(days: -1, calendar: calendar)
+            let choices = ScreenData(container: container, storeError: nil).foodChoices(on: date, slot: .dinner)
+            let text = "180 g salmon, rice, herb sauce"
+            if let reading = MealSentence.read(text, choices) {
+                let draft = MealDraft(day: date, slot: .dinner, text: text, reading: reading, answers: [:], now: now)
+                try RecordStore<MealDraft>(context: context).save(draft)
+            }
+        default: break
+        }
+        try prefs.save(context)
         return container
     }
 

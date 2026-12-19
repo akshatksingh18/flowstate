@@ -264,6 +264,23 @@ extension TrendsModel {
         }
     }
 
+    /// Paired comparisons exclude gaps on either side, even when both weeks have four samples.
+    static func pairedChange(_ pairs: [Pair], metric: Metric, unit: String) -> String {
+        let deltas = pairs.compactMap(\.delta)
+        guard deltas.count >= 4, let mean = Statistics.mean(deltas) else {
+            return "Need four matching weekdays · \(deltas.count) of 7 available"
+        }
+        let digits = [Metric.strain, .weight, .breathing].contains(metric) ? 1 : 0
+        let count = " across \(deltas.count) matched days"
+        if metric == .steps {
+            if abs(mean) < 0.5 { return "Steady daily steps" + count }
+            return Format.number(abs(mean)) + (mean < 0 ? " fewer" : " more") + " steps a day" + count
+        }
+        let suffix = unit.isEmpty ? "" : " " + unit
+        let value = metric == .sleep ? Format.signedDuration(mean * 3600) : Format.signed(mean, digits: digits) + suffix
+        return value + " on average" + count
+    }
+
     static func explanation(_ pairs: [Pair]) -> String? {
         let deltas = pairs.compactMap(\.delta)
         guard deltas.count == 7 else { return nil }

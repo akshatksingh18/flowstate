@@ -104,6 +104,8 @@ struct DisplayPreferences: View {
                 Toggle("Quiet mode", isOn: Binding(get: { prefs.quiet }, set: { quiet in
                     data.setPreferences { $0.setQuiet(quiet) }
                 }))
+                PrivacyPreview(initiallyQuiet: prefs.quiet)
+                BodyStartPicker(data: data)
                 if prefs.quiet {
                     Menu(prefs.quietUntil.map { "Quiet until " + Format.shortDate($0) } ?? "Until I turn it off") {
                         Button("Until tomorrow") { data.setPreferences { $0.setQuiet(true, until: Day(.now).adding(days: 1)) } }

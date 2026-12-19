@@ -19,8 +19,24 @@ extension ScreenData {
         }
     }
 
-    func log(_ reading: MealSentence.Reading, slot: MealSlot, on day: Day) -> [FoodEntry]? {
-        made("Logging the meal") { try FoodLog(context: $0).log(reading, slot: reading.slot ?? slot, on: day) }
+    func log(_ reading: MealSentence.Reading, slot: MealSlot, on day: Day, draft: MealDraft? = nil) -> [FoodEntry]? {
+        made("Logging the meal") { try FoodLog(context: $0).log(reading, slot: reading.slot ?? slot, on: day, draft: draft) }
+    }
+
+    func mealDrafts() -> [MealDraft] {
+        read("Meal drafts") { try RecordStore<MealDraft>(context: $0).all().sorted { $0.date > $1.date } } ?? []
+    }
+
+    func saveDraft(_ draft: MealDraft, replacing original: MealDraft? = nil) -> Bool {
+        write("Saving the draft") { context in
+            let store = RecordStore<MealDraft>(context: context)
+            guard try store.value(draft.id) == original else { throw CocoaError(.fileReadNoSuchFile) }
+            try store.save(draft)
+        }
+    }
+
+    func discardDraft(_ id: UUID) {
+        write("Discarding the draft") { try RecordStore<MealDraft>(context: $0).delete(id) }
     }
 
     /// Logs typed calories and macros without a saved food.

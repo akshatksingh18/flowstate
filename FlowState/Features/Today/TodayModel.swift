@@ -21,6 +21,8 @@ struct FoodToday: Equatable {
     /// kcal a day the body goal plans under the burn (negative: over); nil without a cut or bulk rate.
     var plannedGap: Double? = nil
 
+    var allowance: Double? { bank?.todayAllowance ?? goal?.energy }
+
     static let empty = FoodToday(eaten: Nutrients(), entryCount: 0, goal: nil, maintenance: nil, bank: nil)
 
     /// "+750 kcal banked this week"; nil without a bank.
@@ -82,6 +84,9 @@ struct TodayModel: Equatable {
     var asleep: TimeInterval?
     var sleepComparison: String?
     var steps: Double?
+    var runDue = false
+    var carriedLift = false
+    var carriedRun = false
     var liftDue = true
     var hour = 0
 
@@ -155,12 +160,10 @@ struct TodayModel: Equatable {
                            usual: strainWeek.usual, strain: facts.strain, calendar: calendar, locale: locale)
         } : nil
 
-        let start = day.weekStart(weekday: weekday, calendar: calendar)
-        let lifts = finished.filter {
-            let when = Day($0.startedAt, calendar: calendar)
-            return !$0.isActive && when >= start && when <= day
-        }
-        let due = weekPlan.status(.lift, done: lifts.count, doneToday: false, today: day, weekday: weekday, calendar: calendar)
+        let tasks = WeekPlanLine.statuses(weekPlan, finished: finished, history: inputs, treadmill: treadmill,
+                                          now: now, weekday: weekday, calendar: calendar)
+        let due = tasks.first { $0.kind == .lift && !$0.doneToday }
+        let run = tasks.first { $0.kind == .run && !$0.doneToday }
         return TodayModel(
             day: day,
             isToday: isToday,
@@ -193,7 +196,8 @@ struct TodayModel: Equatable {
                                                   now: now, weekday: weekday, calendar: calendar) : [],
             asleep: facts.asleep,
             sleepComparison: DayFocus.comparison(asleep: facts.asleep, earlier: history.prior(7, before: day).compactMap { $0.sleep?.asleepSeconds }),
-            steps: stored?.steps, liftDue: weekPlan.liftDays.isEmpty || due != nil, hour: hour
+            steps: stored?.steps, runDue: run != nil, carriedLift: due?.carried == true,
+            carriedRun: run?.carried == true, liftDue: weekPlan.liftDays.isEmpty || due != nil, hour: hour
         )
     }
 

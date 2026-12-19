@@ -26,15 +26,18 @@ notification sent in the last 90 days by day, newest first, as the WHOOP app kep
 recorded when it is set and dropped if cancelled before it is due; rest-over alerts aren't kept. The
 list stays on the phone, outside the backup.
 
-- The week strip opens recorded days. Future dates open the plan. Sleep links to its stages,
+- One date control expands to a week strip for recorded days. Future dates open the plan. Sleep links to its stages,
   steps to the hourly chart and Recovery to its dial. Sleep compares the previous seven nights
   when at least three were recorded. Alerts, unusual vitals and due reminders stay visible.
 - Pick Auto, Sleep, Train or Food under Display. A live session takes priority. On a fresh
-  install, start logging or training without connecting Health. Why this? offers Later.
+  install, pick a meal, workout, weigh-in or Health setup for the main button. Why this?
+  offers Later. One task today temporarily shows a meal, walk or journal action. The
+  checkmark records no activity. Full day or midnight ends this view. Completed sessions
+  and extra readings expand on demand.
   A planned run links to the Watch schedule or treadmill. Today and Train share the lift preview.
 - Replay shows meals, water, caffeine, mood, sleep and completed sessions in time order. Edit a
   meal, inspect its previous portion or compare two days relative to each recorded wake time.
-  Tags stay separate because they need no time.
+  Use clock times if either wake time is missing. Tags have no time.
 - **Health** holds Watch readings, score pages and seven-day charts, personal ranges,
   learning progress and the training suggestion. A chart needs two values, a range 14.
 - **Journal** holds finished sessions, bedtime, returning after a break, food with
@@ -127,7 +130,8 @@ or a swipe a week back or on; its month marks food the same way and counts the d
 ## Trends
 
 - Choose one metric for the last seven complete days and the seven before. Show both counts
-  and require four readings in each period for changes. See daily differences pairs exact dates.
+  and require four matched weekdays for the daily change. Tap a bar or date pair for both
+  timelines. Week uses completed calendar weeks. Trends uses rolling weeks.
   Explain step totals only with seven matched pairs. Explore opens the longer charts.
 - Personal experiment follows one tag for 14 nights. Show gaps, overlap and group counts.
   Suppress differences below the tag sample minimum. A comparison cannot establish a cause.
@@ -157,8 +161,10 @@ or a swipe a week back or on; its month marks food the same way and counts the d
 
 ## Workouts
 
-Train opens Plan. Choose 20, 30 or 40 minutes or the full split, check omitted exercises
-and filter to dumbbells for today. Moving a workout affects this week. The recurring plan
+Train opens Plan. A scheduled run precedes a carried lift. Choose 20, 30 or 40 minutes or the full split, check omitted exercises
+and filter to dumbbells for today. Reset restores the routine. Expand logged sets to correct
+them. The active set labels the load mode and has one full-width log action.
+Preview changed days and conflicts. Save affects this week. The recurring plan
 remains editable separately. Run detail compares pace to the most recent earlier run
 within 5% of its distance and links back to that run.
 
@@ -209,7 +215,9 @@ row a tag naming only what is clearly different, each opening Tags.
 ## Food
 
 Food, Journal, add-food forms, shortcuts and widgets use today's adjusted allowance. Flag
-incomplete energy. Preview how savings change each remaining day before applying All today.
+incomplete energy. Save a typed meal with open questions as a draft. Resume on its
+original date with resolved portions and meal slot intact. Confirmation logs all entries
+and removes the draft together. Drafts contribute nothing to totals or Health. Preview how savings change each remaining day before applying All today.
 Browse matching recipes or saved dinners and adjust portions, individually or as a group. Meals opens
 first with Add food, Scan and a bookmark menu for My foods and saved meals. Nutrition holds
 the original goal, nutrient totals and weekly bank controls. A food can carry caffeine (mg,
@@ -246,7 +254,7 @@ its calories as a range with Apple's beside.
 
 Weight, Strength, Measures and Photos share a four- or twelve-week comparison with
 private photos opened separately. Strength pairs the same exercise, equipment and units.
-Quiet mode opens Strength in place of Weight. The weight headline is the 7-day average, then one sentence on where it is heading against the goal, then
+Choose a default section. Quiet mode redirects Weight and Photos defaults to Strength. The weight headline is the 7-day average, then one sentence on where it is heading against the goal, then
 the day the goal weight is reached, only while the trend leads there (an estimate), else the goal.
 Weight shows the 12-week chart, Log weight and history. Measures and Photos open separately. Two or more measurements that did not change fold into one row. A cut that loses too fast, or is low on
 protein or fibre, gets one yellow note under the heading; a tap explains it. Measurements opens with
@@ -255,12 +263,15 @@ Body fat is one sentence, a direction between averages, never a single reading a
 
 ## How this works
 
+Where this comes from labels the source, dates, latest available result and gaps for scores, chart metrics, weight and estimated burn. Coverage counts results, not individual sensor samples.
+
 Every page ends with one line that opens its explanation (`HowItWorks`, numbers read from the rules).
 Method text lives there; under a chart stays only what its marks mean, and every score keeps its
 inputs on the page.
 
 ## Settings
 
+Preview synthetic Today, widget, notification and detail examples without changing preferences.
 Open Settings from Today or Log. Display controls the opening focus and Quiet mode,
 which reduces numbers on summaries and widgets until tomorrow, for seven days or until
 manually turned off. Explicit details and exports may include

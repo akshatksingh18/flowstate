@@ -23,66 +23,72 @@ extension TodayView {
     @ViewBuilder
     func dailyPlan(_ model: TodayModel, _ focus: DayFocus) -> some View {
         let prefs = data.preferences
-        let showRun = model.isToday && live == nil && !prefs.isResting && model.done.isEmpty
-            && prefs.schedule(on: day).runDays.contains(WeekPlan.weekday(day))
-        let earlySleep = prefs.openingFocus == .sleep || (prefs.openingFocus ?? .auto) == .auto && model.hour < 17
+        let plan = prefs.schedule(on: day)
+        let runFirst = model.isToday && live == nil && !prefs.isResting && model.done.isEmpty
+            && prefs.openingFocus != .food && focus != .bedtime && model.plan?.band != .red
+            && WeekPlan.runFirst(due: model.runDue, carried: model.carriedRun,
+                                 liftDue: !plan.liftDays.isEmpty && model.liftDue && model.next != nil)
         if focus == .connect {
-            Text("What would you like to do first?").font(Theme.display(32))
-            Button("Log a meal") { skipSetup(); addingFood = true }
-            Button("Start a workout") { skipSetup(); openLifts() }
-            Button("Weigh in") { skipSetup(); weighing = true }
-            focusButton(focus, model)
-            Button("Continue without a Watch") { skipSetup() }
+            FirstTaskPicker(data: data, meal: { addingFood = true }, train: { openLifts() },
+                            weight: { weighing = true }) { focusButton(.connect, model) }
+        } else if model.isToday, live == nil, let single = prefs.singleTask(on: day) {
+            singleDay(single)
         } else {
             HStack {
                 Text(model.isToday ? DayFocus.greeting(hour: model.hour) : "Day in review")
-                    .font(Theme.display(32)).accessibilityAddTraits(.isHeader)
+                    .font(Theme.display(30)).accessibilityAddTraits(.isHeader)
                 Spacer()
                 ScheduleButton(data: data)
             }
-            PlanStrip(day: $chosenDay.orToday, preferences: prefs) { schedule = true }
-            if earlySleep && focus != .resume { night(model) }
-            if prefs.openingFocus == .food && focus != .resume { mealEvent(model) }
+            let earlySleep = prefs.openingFocus == .sleep && focus != .resume
+            if earlySleep { night(model) }
             if deferredFocus == day && focus != .resume {
                 Button("Show next step") { deferredFocus = nil }
-            } else if showRun && focus != .lift {
-                PlanEvent(title: "Planned run", symbol: "figure.run") {
-                    let plan = prefs.schedule(on: day)
-                    Text("\(plan.runMinutes) min").font(Theme.display(26))
-                    if plan.runIndoor { Button("Start treadmill") { data.startTreadmill(.run) } }
-                    Button("Schedule on Watch") { schedule = true }
-                }
+            } else if runFirst {
+                RunPlanCard(data: data, plan: plan, carried: model.carriedRun) { schedule = true }
             } else if focus == .lift, let next = model.next {
-                PlanEvent(title: "Up next", symbol: "clock") { SessionPlanView(data: data, split: next.split, compact: true) }
-            } else if !(prefs.openingFocus == .food && (focus == .food || focus == .meal)) {
-                PlanEvent(title: model.isToday ? "Up next" : "Earlier", symbol: "clock") {
-                    if focus == .meal, let usual { Text(usual.names).font(.subheadline).foregroundStyle(Theme.text2) }
+                SessionPlanView(data: data, split: next.split, compact: true, carried: model.carriedLift)
+            } else {
+                VStack(alignment: .leading, spacing: 9) {
+                    if focus == .food, !prefs.quiet, let line = model.foodHeadline { Text(line.text).font(Theme.display(24)) }
+                if focus == .meal, let usual { Text(usual.names).font(.subheadline) }
                     if focus == .bedtime, let bedtime = model.bedtime { Text(bedtime.title).font(Theme.display(24)) }
                     focusButton(focus, model)
                 }
             }
-            if model.isToday && deferredFocus != day && focus != .resume {
-                Button("Why this?") { explainingFocus = true }.font(.footnote).padding(.leading, 32)
+            if model.isToday && focus != .resume {
+                HStack {
+                    if deferredFocus != day { Button("Why this?") { explainingFocus = true } }
+                    Spacer()
+                    Button(back == nil ? "One task today" : "Ease back in", systemImage: "leaf") { chooseTask = true }
+                }.font(.subheadline)
             }
-            if !earlySleep || focus == .resume { night(model) }
-            if (prefs.openingFocus != .food || focus == .resume) && (focus != .food || showRun) { mealEvent(model) }
-            PlanEvent(title: "Day journal", symbol: "book") { destination("Replay your day", "play", .replay) }
-            if let steps = model.steps {
-                NavigationLink(value: Page.steps) {
-                    RowView(item: RowItem("Steps", sub: "By hour", value: Format.number(steps)))
-                }.buttonStyle(.plain)
+            if prefs.openingFocus == .food && focus != .resume && focus != .food { mealEvent(model) }
+            if !earlySleep { night(model) }
+            if prefs.openingFocus != .food || focus == .resume {
+                if focus != .food || runFirst { mealEvent(model) }
             }
-            if !prefs.quiet {
-                ForEach(model.scores.filter { $0.isReady && $0.kind != .sleep }, id: \.kind) { score in
-                    NavigationLink(value: score.kind) {
-                        RowView(item: RowItem(score.kind.rawValue, sub: score.sub, value: score.text))
+            if !model.done.isEmpty && !prefs.quiet {
+                DetailSection("Completed (\(model.done.count))", symbol: "checkmark.circle") { done(model) }
+            }
+            destination("Replay your day", "play", .replay)
+            DetailSection("At a glance", symbol: "chart.xyaxis.line", expanded: DemoMode.page == "glance") {
+                if let steps = model.steps {
+                    NavigationLink(value: Page.steps) {
+                        RowView(item: RowItem("Steps", sub: "By hour", value: Format.number(steps)))
                     }.buttonStyle(.plain)
                 }
+                if !prefs.quiet {
+                    ForEach(model.scores.filter { $0.isReady && $0.kind != .sleep }, id: \.kind) { score in
+                        NavigationLink(value: score.kind) {
+                            RowView(item: RowItem(score.kind.rawValue, sub: score.sub, value: score.text))
+                        }.buttonStyle(.plain)
+                    }
+                }
+                destination("View health details", "heart", .health)
             }
         }
     }
-
-    private func skipSetup() { data.setPreferences { $0.skippedSetup = true } }
 
     @ViewBuilder
     private func night(_ model: TodayModel) -> some View {

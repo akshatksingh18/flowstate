@@ -36,7 +36,8 @@ struct FoodAddView: View {
     let day: Day
     let start: Start
 
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) var dismiss
+    @State var mealDraft: MealDraft?
     @State var slot: MealSlot
     /// The day's kcal and protein left before anything is added.
     @State private var left: (kcal: Double?, protein: Double?)
@@ -66,7 +67,7 @@ struct FoodAddView: View {
 
     /// `slot` is the meal it was opened from; without one, the meal for the time of day. `left` is the
     /// day's kcal and protein left as it opens, `text` a meal already typed.
-    init(data: ScreenData, day: Day, start: Start, slot: MealSlot? = nil, left: (kcal: Double?, protein: Double?), text: String = "") {
+    init(data: ScreenData, day: Day, start: Start, slot: MealSlot? = nil, left: (kcal: Double?, protein: Double?), text: String = "", draft: MealDraft? = nil) {
         self.data = data
         self.day = day
         self.start = start
@@ -74,7 +75,9 @@ struct FoodAddView: View {
         _slot = State(initialValue: slot ?? FoodPicker.slot(at: .now))
         _left = State(initialValue: left)
         _before = State(initialValue: [])
-        _query = State(initialValue: text)
+        _query = State(initialValue: draft?.text ?? text)
+        _mealDraft = State(initialValue: draft)
+        _answers = State(initialValue: draft?.answers ?? [:])
         let page: Page = switch start {
         case .search, .scan: .recent
         case .myFoods: .myFoods
@@ -111,7 +114,7 @@ struct FoodAddView: View {
                 .onChange(of: path) { if path.isEmpty { answering = nil } }
                 .sheet(item: $changing) { item in
                     MealItemView(item: item, choices: choices, units: data.preferences.units,
-                                 setAmount: { answers[item.id] = MealSentence.Answer(amount: $0) },
+                                 setAmount: { answers[item.id, default: .init()].amount = $0 },
                                  setFood: { settle(item, as: $0) })
                 }
                 .fullScreenCover(isPresented: $scanning) {

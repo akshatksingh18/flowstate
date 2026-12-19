@@ -38,25 +38,18 @@ the checks that still need a device. Compare how many detours each task takes.
 
 ## What the simulator shows
 
-The [verified package](../setup.md) includes the simulator capture set in its workflow.
-Use the names below to repeat the review. These are separate seeded launches. They
-demonstrate states, not a completed user journey or evidence of device persistence.
+Use these synthetic scenarios from the screenshot workflow. Each capture starts from
+a separate fixture. A still image cannot demonstrate persistence or device integration.
 
-- `today-empty` offers three ways to start but gives the filled button to Health setup.
-  `today-morning` shows an alert, two date controls, a greeting and sleep before Start.
-  Check `today-large` for the cost of this ordering at accessibility sizes.
-- `today-journal` shows 1,427 of the 2,700 base goal and 1,314 left. `food-budget`
-  explains the difference with a 41 adjustment, giving a daily allowance of 2,741.
-  The remainder agrees across screens. The two denominators need clearer labels.
-- `train` lists both run weekdays and the next lift. `session-swap` shows two alternatives.
-  Confirm on the phone that a change for today reaches both Today and Train, persists
-  through interruption and leaves the recurring routine intact.
-- `body-middle` expands the weekly comparison. `trends` compares daily averages and weekly
-  totals in the same view. Check that someone can name the unit and comparison dates.
-- `settings-privacy`, `settings-backup` and `lock` show separate controls. Locking, background
-  refresh, notifications and actual restoration remain [device checks](../todo.md).
-
-[Next design proposals](enhancements.md#interface-proposals) are open for review.
+- Compare `today-empty`, `today-morning`, `today-dates`, `today-simple` and `today-large`.
+  The first task should remain prominent with alerts and larger text.
+- Check `train-run`, `train-short`, `plan-preview` and `session` for scheduled activity,
+  omitted exercises, conflicting days and the active set.
+- Compare `today-journal` with `food` and `food-budget`. The adjusted allowance less
+  eaten should match the remainder. `food-drafts` shows an unconfirmed meal.
+- Compare `body-strength`, `privacy-preview` and `lock`. Review detailed records separately.
+- Open `trends`, `paired-replay` and `score-source`. Look for dates, missing values,
+  units and the difference between a reading and a calculation.
 
 ## Limits
 

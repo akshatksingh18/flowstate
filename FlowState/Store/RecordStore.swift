@@ -53,6 +53,18 @@ struct RecordStore<Value: StoredValue> {
         }
     }
 
+    /// Commit all rows and consume exactly the version of the draft the editor opened.
+    func saveTogether<Draft: StoredValue>(_ values: [Value], consuming draft: Draft, now: Date) throws {
+        let drafts = RecordStore<Draft>(context: context)
+        guard try drafts.value(draft.id) == draft, let row = try drafts.record(draft.id) else {
+            throw CocoaError(.fileReadNoSuchFile)
+        }
+        try context.transaction {
+            for value in values { try stage(value, now: now) }
+            context.delete(row)
+        }
+    }
+
     private func stage(_ value: Value, now: Date) throws {
         let payload = try JSONEncoder().encode(value)
         if let existing = try record(value.id) {

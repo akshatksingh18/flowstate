@@ -56,6 +56,9 @@ struct TodayFoodPanel: View {
                         if let burned = line.burned { Text(burned) }
                         if let plan = line.plan { Text(plan) }
                         if let bank { Text(bank) }
+                    if let base = food.goal?.energy, let allowance = food.allowance, model.isToday {
+                        Text("Base " + units.energyText(base) + " · Bank " + units.signedEnergy(allowance - base) + " " + units.energyName)
+                    }
                         if !line.note.isEmpty { Text(line.note) }
                     }
                     .font(Theme.font(14)).foregroundStyle(Theme.text2)

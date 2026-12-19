@@ -22,7 +22,7 @@ struct FoodHeadline: Equatable {
         if food.incompleteEnergy { return FoodHeadline(parts: [Part(text: "Food logged · Energy incomplete")]) }
         let eaten = food.eaten.energy ?? 0
         let eatenProtein = food.eaten.protein ?? 0
-        guard isToday, let goal = food.bank?.todayAllowance ?? food.goal?.energy else {
+        guard isToday, let goal = food.allowance else {
             guard food.entryCount > 0 else { return nil }
             return FoodHeadline(parts: [energy(eaten), Part(text: " and "), protein(eatenProtein), Part(text: " eaten")])
         }

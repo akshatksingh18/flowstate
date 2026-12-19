@@ -36,6 +36,30 @@ struct WeekPlan: Equatable {
         self.runIndoor = runIndoor ?? false
     }
 
+    static func runFirst(due: Bool, carried: Bool, liftDue: Bool) -> Bool {
+        due && (!carried || !liftDue)
+    }
+
+    var conflicts: Set<Int> { liftDays.intersection(runDays) }
+
+    /// Work on a copy so dismissing the editor has no side effects.
+    func movingLift(from source: Int?, to destination: Int) -> WeekPlan {
+        guard (1...7).contains(destination), !liftDays.contains(destination) else { return self }
+        var copy = self
+        if let source { copy.liftDays.remove(source) }
+        copy.liftDays.insert(destination)
+        return copy
+    }
+
+    func activity(on weekday: Int) -> String {
+        switch (liftDays.contains(weekday), runDays.contains(weekday)) {
+        case (true, true): "Lift + run"
+        case (true, false): "Lift"
+        case (false, true): "Run"
+        case (false, false): "Free"
+        }
+    }
+
     func days(_ kind: Kind) -> Set<Int> { kind == .lift ? liftDays : runDays }
 
     /// Today for one kind: nil without planned days, once the week's planned count is done, or on a

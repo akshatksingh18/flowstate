@@ -5,13 +5,15 @@ Accepted scope for the first daily-use build. All of it is built; its phone and 
 
 ## At launch
 
-- **Today** follows the [daily plan](design.md#today). Choose a focus or skip Watch setup,
+- **Today** follows the [daily plan](design.md#today). Choose a first task, try one task for today,
   open hourly steps or replay the day. Each tab has a date-aware Log menu. Quiet mode
-  reduces visible counts and scores on summaries. It leaves detailed records available.
+  reduces visible counts and scores on summaries. Preview it and choose where Body opens.
 - **Planning and comparisons** include this week's schedule, a time and equipment preview
   for a single lift session, comparable runs, saved dinner suggestions and group portions,
   budget previews, four- and twelve-week body comparisons, paired weekly readings and a
-  two-week night-tag observation. Restore previews the unlocked file before confirmation.
+  two-week night-tag observation. Preview scheduling conflicts before saving. Tap a weekday
+  to replay both days. Scores, trends, weight and burn estimates explain their sources.
+  Store unresolved meals as drafts until ready to log. Restore previews the unlocked file before confirmation.
 - **Recovery:** our own daily score from overnight HRV, resting heart rate, sleep, wrist
   temperature and respiratory rate against personal baselines. Each input and its effect is shown.
 - **Strain:** our own day load from Watch heart rate and workouts.

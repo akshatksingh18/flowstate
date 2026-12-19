@@ -14,7 +14,9 @@ struct TodayView: View {
     @State private var model: TodayModel?
     /// Nil while today is shown.
     @State var chosenDay: Day?
-    @State var schedule = false
+    @State var schedule = DemoMode.page == "schedule-preview"
+    @State var chooseTask = false
+    @State var showDates = DemoMode.page == "day-strip"
     @State var deferredFocus: Day?
     @State var explainingFocus = false
     @State private var reviewMeal = false
@@ -28,7 +30,7 @@ struct TodayView: View {
     @State private var filling: MealSlot?
     @State private var toast: UndoToast?
     /// Found when Today opens, not after each write, so a line the card logged ticks until the next time.
-    @State private var back: WayBack?
+    @State var back: WayBack?
     @State private var backWeight: MorningWeight?
     @State private var backFood: [FoodEntry]?
     @State private var backReading: WeightReading?
@@ -50,7 +52,7 @@ struct TodayView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        DayControl(day: $chosenDay.orToday, history: sync.history, weekday: data.preferences.weekday, showsDate: true)
+                        dateHeader
                         if let model {
                             switch DemoMode.page {
                             case "score-details", "watch-readings": health(model)
@@ -115,6 +117,7 @@ struct TodayView: View {
             .onChange(of: AutoBackup.shared.state?.failure) { reload() }
             .onChange(of: reminding) { if !reminding { reminder = ReminderAlerts.current() } }
             .demoPage("replay") { DayReplay(data: data, sync: sync, initial: day) }
+            .demoPage("privacy-preview") { VisibilityExamples(quiet: true) }
             .demoPage("settings") { SettingsView(sync: sync, data: data) }
             .demoPage("notifications") { NotificationsView() }
             .demoPage("backup") { SettingsView(sync: sync, data: data) }
@@ -131,11 +134,16 @@ struct TodayView: View {
             }
             .demoPage("siri-food") { spokenMeal }
             .demoPage("week") { WeekView(sync: sync, data: data) }
+            .demoPage("score-source") { ScoreSource(sync: sync, data: data, day: day, metric: .recovery).details }
             .demoPage("recovery") { RecoveryView(sync: sync, data: data, day: $chosenDay.orToday) }
             .demoPage("strain") { StrainView(sync: sync, data: data, day: $chosenDay.orToday) }
             .demoPage("sleep") { SleepView(sync: sync, data: data, day: $chosenDay.orToday) }
             .demoPage("heart-alerts") { HeartAlertView(day: day, alerts: heartAlerts ?? []) }
             .refreshable { await sync.sync(reason: "pulled to refresh") }
+            .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
+                reload()
+                findWayBack()
+            }
             .onChange(of: starts) { chosenDay = nil }
             .navigationDestination(for: TagsRoute.self) { _ in TagsView(sync: sync, data: data) }
             .onChange(of: LaunchRequest.shared.onScreen, initial: true) { logAsked() }
@@ -157,6 +165,11 @@ struct TodayView: View {
         } message: {
             Text("The next step uses your schedule, time of day, completed sessions and usual meals. Rest mode and a low recovery keep lifting out of the suggestion.")
         }
+        .confirmationDialog("Pick one thing for today", isPresented: $chooseTask, titleVisibility: .visible) {
+            ForEach(Preferences.SingleTask.allCases, id: \.self) { task in
+                Button(task.rawValue) { data.setPreferences { $0.simplify(task, on: day) } }
+            }
+        } message: { Text("Only Today changes. Your regular plan returns tomorrow.") }
         .sheet(isPresented: $schedule) { ScheduleEditor(data: data) }
         .confirmationDialog(usual?.title ?? "Log meal", isPresented: $reviewMeal, titleVisibility: .visible) {
             if let usual { Button("Log meal") { log(usual) } }
@@ -275,7 +288,7 @@ struct TodayView: View {
     @ViewBuilder
     private func overview(_ model: TodayModel) -> some View {
         let resting = data.preferences.isResting
-        let suggested = DayFocus.choose(model, live: live != nil, setup: (HealthProbe.shared.isUnasked && data.preferences.skippedSetup != true) || DemoMode.isEmpty,
+        let suggested = DayFocus.choose(model, live: live != nil, setup: (DemoMode.isOn ? DemoMode.isEmpty : HealthProbe.shared.isUnasked) && data.preferences.skippedSetup != true,
                                     resting: resting, usual: usual != nil && back?.lastFood == nil)
         let focus = DayFocus.preferred(suggested, preference: data.preferences.openingFocus, model: model, resting: resting)
         if let line = HeartAlertWords.line(heartAlerts, day: model.day) {
@@ -349,7 +362,9 @@ struct TodayView: View {
 
     @ViewBuilder
     private func journal(_ model: TodayModel) -> some View {
-        if !model.done.isEmpty && !data.preferences.quiet { done(model) }
+        if !model.done.isEmpty && !data.preferences.quiet {
+            DetailSection("Completed (\(model.done.count))", symbol: "checkmark.circle") { done(model) }
+        }
         if let bedtime = model.bedtime { BedtimeCard(bedtime: bedtime) { data.report($0) } }
         if !data.preferences.quiet, model.isToday, let back {
             WayBackCard(back: back, weight: backWeight, units: units, loggedFood: backFood, savedWeight: backReading,

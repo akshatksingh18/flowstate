@@ -24,7 +24,8 @@ struct FuelLine: Equatable {
     /// nil without a goal or an estimate to set the food against.
     static func make(_ food: FoodToday, isToday: Bool = true, units: Units = Units(), locale: Locale = .current) -> FuelLine? {
         let eaten = food.eaten.energy ?? 0
-        let goal = food.goal?.energy
+        let goal = isToday ? food.allowance : food.goal?.energy
+        guard !food.incompleteEnergy else { return nil }
         guard goal != nil || food.maintenance != nil else { return nil }
         func text(_ kilocalories: Double) -> String { units.energyText(kilocalories, locale: locale) }
         let eatenText = goal.map { "Eaten \(text(eaten)) of \(text($0)) \(units.energyName)" }
@@ -38,7 +39,7 @@ struct FuelLine: Equatable {
             (food.byMidnight ?? food.maintenance).map { Self.plan(eaten: eaten, burn: $0, gap: gap, units: units, locale: locale) }
         } : nil
         return FuelLine(eaten: eaten, goal: goal, scale: max(1, goal ?? food.maintenance ?? 0, eaten), eatenText: eatenText, burned: burned,
-                        note: note(eaten: eaten, goal: isToday ? goal : nil, estimate: food.maintenance, isToday: isToday,
+                        note: note(eaten: eaten, goal: isToday ? food.goal?.energy : nil, estimate: food.maintenance, isToday: isToday,
                                    byMidnight: isToday ? food.byMidnight : nil, units: units),
                         unit: units.energyName, plan: planText)
     }

@@ -8,6 +8,15 @@ enum WeekPlanLine {
         _ plan: WeekPlan, finished: [LiftWorkout], splits: [LiftSplit], history: [DailyInputs], treadmill: [TreadmillSession],
         now: Date, weekday: Int, calendar: Calendar = .current
     ) -> [String] {
+        statuses(plan, finished: finished, history: history, treadmill: treadmill,
+                 now: now, weekday: weekday, calendar: calendar).map { status in
+            plan.line(status, liftName: LiftPlan.next(splits, finished: finished)?.name)
+        }
+    }
+
+    static func statuses(_ plan: WeekPlan, finished: [LiftWorkout], history: [DailyInputs],
+                         treadmill: [TreadmillSession], now: Date, weekday: Int,
+                         calendar: Calendar = .current) -> [WeekPlan.Status] {
         guard !plan.isEmpty else { return [] }
         let today = Day(now, calendar: calendar)
         let start = today.weekStart(weekday: weekday, calendar: calendar)
@@ -21,12 +30,12 @@ enum WeekPlanLine {
             .flatMap { inputs in inputs.workouts.filter { $0.activity == WorkoutRecord.running }.map { _ in inputs.day } }
         runDays += treadmill.filter { !$0.isActive && thisWeek($0.startedAt) && $0.segments.contains { $0.mode == .run } }
             .map { Day($0.startedAt, calendar: calendar) }
-        var lines: [String] = []
+        var lines: [WeekPlan.Status] = []
         if let lift = plan.status(.lift, done: lifts.count, doneToday: liftDays.contains(today), today: today, weekday: weekday, calendar: calendar) {
-            lines.append(plan.line(lift, liftName: LiftPlan.next(splits, finished: finished)?.name))
+            lines.append(lift)
         }
         if let run = plan.status(.run, done: runDays.count, doneToday: runDays.contains(today), today: today, weekday: weekday, calendar: calendar) {
-            lines.append(plan.line(run))
+            lines.append(run)
         }
         return lines
     }

@@ -117,6 +117,17 @@ shot lifts-end -FlowStateTab train -FlowStateTrain lifts -FlowStateScroll end
 shot lifts-muscles -FlowStateTab train -FlowStateTrain lifts -FlowStatePage muscles -FlowStateScroll muscles
 shot lifts-strength -FlowStateTab train -FlowStateTrain lifts -FlowStatePage muscles -FlowStateScroll 640
 shot today-morning -FlowStateTab today -FlowStateHour 8
+shot today-simple -FlowStateTab today -FlowStatePage single-task -FlowStateHour 8
+shot today-dates -FlowStateTab today -FlowStatePage day-strip -FlowStateHour 8
+shot plan-preview -FlowStateTab today -FlowStatePage schedule-preview -FlowStateHour 8
+shot privacy-preview -FlowStateTab today -FlowStatePage privacy-preview -FlowStateHour 8
+shot train-short -FlowStateTab train -FlowStatePage short-session -FlowStateHour 8
+shot train-run -FlowStateTab train -FlowStatePage run-plan -FlowStateHour 8
+shot food-drafts -FlowStateTab food -FlowStatePage meal-drafts -FlowStateHour 8
+shot body-strength -FlowStateTab body -FlowStatePage body-strength -FlowStateHour 8
+shot paired-replay -FlowStateTab trends -FlowStatePage paired-replay -FlowStateHour 8
+shot score-source -FlowStateTab today -FlowStatePage score-source -FlowStateHour 8
+shot today-glance -FlowStateTab today -FlowStatePage glance -FlowStateHour 8
 shot today-replay -FlowStateTab today -FlowStatePage replay
 shot food-budget -FlowStateTab food -FlowStatePage budget-preview
 shot body-progress -FlowStateTab body -FlowStatePage compare-progress

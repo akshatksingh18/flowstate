@@ -4,6 +4,7 @@ struct SessionPlanView: View {
     let data: ScreenData
     let split: LiftSplit
     var compact = false
+    var carried = false
     @State private var editing = false
     @State private var starting = false
     @State private var previous: LiftWorkout?
@@ -23,7 +24,18 @@ struct SessionPlanView: View {
                         Image(systemName: "dumbbell").foregroundStyle(Theme.accent)
                     }
                     Text(session.detail + (session.dumbbells ? " · Dumbbells" : "")).font(.subheadline).foregroundStyle(Theme.text2)
+                    if carried { Text("Carried over from earlier this week").font(.subheadline).foregroundStyle(Theme.text2) }
                     if !compact { duration(session) }
+                    if session.minutes != nil || session.dumbbells {
+                        if !session.omitted.isEmpty {
+                            Text("Left out · " + session.omitted.joined(separator: ", ")).font(.footnote)
+                        }
+                        HStack {
+                            Text("Today only").font(.caption).foregroundStyle(Theme.text2)
+                            Spacer()
+                            Button("Reset for today") { save(nil, false) }.font(.subheadline)
+                        }
+                    }
                     Button {
                         guard !starting else { return }
                         starting = true
@@ -39,7 +51,7 @@ struct SessionPlanView: View {
                     .buttonStyle(.plain).disabled(starting || session.preview.isEmpty)
                     SideBySide(spacing: 8, from: .xxLarge) {
                         Button { editing = true } label: {
-                            Label(compact ? "Change time" : "Edit workout", systemImage: "clock")
+                            Label("Edit workout", systemImage: "clock")
                                 .font(Theme.font(14, weight: .medium))
                         }.buttonStyle(.plain).foregroundStyle(Theme.accent)
                         SideGap()
@@ -101,7 +113,7 @@ struct SessionPlanView: View {
                                       value: "\(min(item.sets, session.sets ?? item.sets))", unit: "sets"))
                 Divider()
             }
-            if !session.omitted.isEmpty {
+            if editing && !session.omitted.isEmpty {
                 Text("Left out today · " + session.omitted.joined(separator: ", ")).font(.footnote).foregroundStyle(Theme.text2)
             }
         }
