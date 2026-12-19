@@ -3,8 +3,9 @@
 Sage 0.64.0 build 92 (`174e775`) passed [all iOS jobs](https://github.com/akshatksingh18/flowstate/actions/runs/50521847643)
 on `feature/calm-today`. Checks covered 743 app tests, six widget probe tests, both IPAs
 and 187 synthetic screenshots. Both downloaded packages passed integrity checks.
-The plain IPA is staged for device review. The last confirmed install is 0.59.3 build 81
-(`63a439d`) through Impactor. Phone and Watch checks remain in [todo.md](todo.md).
+The plain IPA is staged for device review. Impactor's installation proxy reported success for build
+92 using the previous valid provisioning profile and certificate. App launch, data retention,
+and phone and Watch checks remain in [todo.md](todo.md).
 
 - Plain SHA-256 `5c1b43fd01e9986ee1b9217f3ee4647bb745f0ac014bbaa8b2db633954250179`
 - Widgets SHA-256 `4fac7b9a13d63729a8226457c56a0c177a641bb9f63cf472ae2e7bd4849b3f92`
@@ -82,6 +83,14 @@ The plain IPA is staged for device review. The last confirmed install is 0.59.3 
   `client_info` and `user_agent`. An HTTP 502 is a signing-service failure. Retry once it
   recovers using the same Apple ID and existing app. Impactor's Reset Anisette deletes
   its local provisioning state and cannot restore a remote service.
+- Developer API error 1100 means the Apple developer session has expired. Sign in again before
+  the next profile renewal. An existing, unexpired FlowState profile can also sign a plain IPA
+  locally with the official `plumesign` CLI from the [same Impactor release](https://github.com/claration/impactor/releases/tag/v2.7.3). Verify the cached
+  certificate matches the key, the signed bundle identifier matches the installed app, and
+  the embedded profile, application identifier, keychain groups and HealthKit entitlements match
+  before installing with the CLI's device command. Its Apple-ID signing path can revoke
+  certificates without a prompt, so reuse an existing profile via PEM signing when available.
+  The local install uses the existing expiry and creates no automatic refresh registration.
 - Fallback: the paid Apple Developer Program. HealthKit is then enabled on the App ID in the
   developer portal, and profiles last a year.
 - Free signing allows three apps. FlowState takes one free slot and WHOOP stays installed while
