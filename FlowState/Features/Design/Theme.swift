@@ -1,48 +1,51 @@
 import SwiftUI
 import UIKit
 
-/// Midnight blue, one mint control colour and consistent data colours across tabs.
+/// Sage surfaces and controls. Status bands and heart zones keep their semantic colours.
 enum Theme {
-    static let page = Color(hex: 0x0B121D)
-    static let surface = Color(hex: 0x152230)
-    static let surfaceHigh = Color(hex: 0x203244)
-    static let text = Color(hex: 0xF5FAFF)
-    static let text2 = Color(hex: 0xB5C6D4)
-    static let line = Color(hex: 0xF5FAFF).opacity(0.08)
-    static let track = Color(hex: 0x304355)
-    static let edge = Color(hex: 0xF5FAFF).opacity(0.07)
+    static let page = Color(hex: 0x090C09)
+    static let surface = Color(hex: 0x151B15)
+    static let surfaceHigh = Color(hex: 0x242D23)
+    static let text = Color(hex: 0xF0F1E9)
+    static let text2 = Color(hex: 0xACB6A9)
+    static let line = Color(hex: 0xF0F1E9).opacity(0.08)
+    static let track = Color(hex: 0x2A3229)
+    static let edge = Color(hex: 0xF0F1E9).opacity(0.07)
     /// Controls: buttons, links and selection.
-    static let accent = Color(hex: 0x80EACA)
+    static let accent = Color(hex: 0xB8D9AC)
     /// One colour per data family, the same on every page.
-    static let recovery = Color(hex: 0x80EACA)
-    static let strain = Color(hex: 0x78C6FF)
-    static let sleep = Color(hex: 0xBAACFF)
+    static let recovery = Color(hex: 0xB8D9AC)
+    static let strain = Color(hex: 0xA5C9AD)
+    static let sleep = Color(hex: 0xB8D9AC)
     /// Muted marks behind a highlighted reading.
     static let quiet = Color(hex: 0xC3C0B6)
     /// Your usual range drawn behind a line.
-    static let usualBand = Color(hex: 0xF5FAFF).opacity(0.08)
-    static let food = Color(hex: 0x97E1C1)
-    static let heart = Color(hex: 0xFF97AC)
-    static let body = Color(hex: 0x99CCFD)
+    static let usualBand = Color(hex: 0xF0F1E9).opacity(0.08)
+    static let food = Color(hex: 0xB8D9AC)
+    static let heart = Color(hex: 0xE1BBAA)
+    static let body = Color(hex: 0xB8D9AC)
     /// Recovery's bands, always beside a word and a symbol.
-    static let green = Color(hex: 0x83DBAD)
+    static let green = Color(hex: 0xB8D9AC)
     static let yellow = Color(hex: 0xF6CD7B)
     static let red = Color(hex: 0xFF8B85)
     /// Heart-rate zones, easy to all-out, always beside a number and a word.
     static let zones = [Color(hex: 0x6B788C), Color(hex: 0x57A9CC), Color(hex: 0xE8C24A), Color(hex: 0xFF8C42), Color(hex: 0xFF4D5E)]
 
-    static let corner: CGFloat = 22
-    static let gutter: CGFloat = 16
+    static let corner: CGFloat = 18
+    static let gutter: CGFloat = 20
 
     /// Reading text: `size` points at the standard text size, following the phone's.
     static func font(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
-        TextSize.font(size, weight: weight, design: .default)
+        TextSize.font(size, weight: size >= 23 ? .regular : weight, design: size >= 23 ? .serif : .default)
     }
 
-    /// Numbers: SF Pro with even-width digits, so columns line up and . , / : × stay narrow;
-    /// following the phone's size.
+    static func display(_ size: CGFloat) -> Font {
+        TextSize.font(size, weight: .regular, design: .serif)
+    }
+
+    /// Large figures use the serif face. Smaller readings use aligned system digits.
     static func number(_ size: CGFloat, weight: Font.Weight = .semibold) -> Font {
-        TextSize.font(size, weight: weight, design: .default).monospacedDigit()
+        TextSize.font(size, weight: size >= 30 ? .regular : weight, design: size >= 30 ? .serif : .default).monospacedDigit()
     }
 
     /// A number inside a fixed shape or drawn at a fixed place.
@@ -65,14 +68,14 @@ enum Theme {
         }
     }
 
-    /// Navigation titles in SF Pro, the same on every page and sheet, over the page colour.
+    /// Navigation titles, the same on every page and sheet, over the page colour.
     @MainActor
     static func applyNavigationBar() {
         let appearance = UINavigationBarAppearance()
         appearance.configureWithTransparentBackground()
         let text = UIColor(Theme.text)
         appearance.largeTitleTextAttributes = [
-            .font: UIFont.systemFont(ofSize: 32, weight: .bold), .foregroundColor: text,
+            .font: UIFont(name: "Georgia", size: 34) ?? UIFont.systemFont(ofSize: 34), .foregroundColor: text,
         ]
         appearance.titleTextAttributes = [
             .font: UIFont.systemFont(ofSize: 17, weight: .semibold), .foregroundColor: text,
@@ -95,19 +98,9 @@ extension Color {
     }
 }
 
-/// The page background: a quiet blue-green mesh, fixed behind the scroll.
 struct PageBackground: View {
     var body: some View {
-        MeshGradient(width: 3, height: 3, points: [
-            [0, 0], [0.54, 0], [1, 0],
-            [0, 0.5], [0.56, 0.58], [1, 0.46],
-            [0, 1], [0.5, 1], [1, 1],
-        ], colors: [
-            Color(hex: 0x153E43), Color(hex: 0x143140), Color(hex: 0x242845),
-            Theme.page, Color(hex: 0x101E2C), Theme.page,
-            Theme.page, Theme.page, Theme.page,
-        ])
-        .ignoresSafeArea()
+        Theme.page.ignoresSafeArea()
         .accessibilityHidden(true)
     }
 }

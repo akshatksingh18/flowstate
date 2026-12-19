@@ -22,6 +22,11 @@ struct ShareCard: Equatable {
     var foot: String = ""
     var route: [RoutePoint] = []
     var routeShares: [Double] = []
+
+    func sharing(details: Bool, map: Bool) -> ShareCard {
+        ShareCard(title: title, numbers: details ? numbers : [], lines: details ? lines : [], foot: details ? foot : "",
+                  route: map ? route : [], routeShares: map ? routeShares : [])
+    }
 }
 
 /// The image itself, in the app's look, drawn at a fixed width so every share looks the same.
@@ -82,13 +87,49 @@ struct ShareCardView: View {
 struct ShareCardButton: View {
     let card: ShareCard
 
+    var quiet = false
+    @State private var showing = false
+
+    var body: some View {
+        Button { showing = true } label: { Image(systemName: "square.and.arrow.up") }
+            .accessibilityLabel("Preview before sharing")
+            .sheet(isPresented: $showing) {
+                ShareOptions(source: card, details: !quiet)
+            }
+    }
+}
+
+private struct ShareOptions: View {
+    let source: ShareCard
+    @State var details: Bool
+    @State private var map = false
+    @Environment(\.dismiss) private var dismiss
+    private var card: ShareCard { source.sharing(details: details, map: map) }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 16) {
+                    Toggle("Include workout numbers", isOn: $details)
+                    if !source.route.isEmpty { Toggle("Include route", isOn: $map) }
+                }.padding()
+                ScrollView(.horizontal) { ShareCardView(card: card) }
+                CardExport(card: card).id("\(details)-\(map)").padding()
+            }.flowPage().navigationTitle("Share preview")
+                .toolbar { Button("Cancel") { dismiss() } }
+        }
+    }
+}
+
+private struct CardExport: View {
+    let card: ShareCard
     @State private var image: Image?
 
     var body: some View {
         Group {
             if let image {
                 ShareLink(item: image, preview: SharePreview(card.title, image: image)) {
-                    Image(systemName: "square.and.arrow.up")
+                    Label("Share image", systemImage: "square.and.arrow.up")
                 }
                 .accessibilityLabel("Share as an image")
             } else {

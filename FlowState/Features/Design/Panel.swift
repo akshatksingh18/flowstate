@@ -46,7 +46,6 @@ struct PanelSurface: View {
     var body: some View {
         RoundedRectangle(cornerRadius: Theme.corner, style: .continuous)
             .fill(Theme.surface)
-            .overlay(RoundedRectangle(cornerRadius: Theme.corner, style: .continuous).strokeBorder(Theme.edge, lineWidth: 1))
     }
 }
 
