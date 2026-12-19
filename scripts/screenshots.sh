@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Screenshots the Debug simulator app in demo mode (synthetic data, DemoData.swift), one launch per
-# shot, for CI. Run by .github/workflows/ios.yml on several runners at once: each takes every
+# shot, for CI. Run by .github/workflows/ios.yml in parts: each takes every
 # SHARDS-th shot from SHARD (1-based), so the list stays in one place.
 #   DEVICE_ID  a booted or bootable simulator     APP     the built FlowState.app
 #   OUT        where the PNGs go                   SHARD, SHARDS  this runner's part (default 1 of 1)
@@ -20,16 +20,16 @@ mkdir -p "$out"
 limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
 
 bar() {
-  xcrun simctl status_bar "$DEVICE_ID" override --time 20:41 --batteryState charged --batteryLevel 100 \
+  limit 60 xcrun simctl status_bar "$DEVICE_ID" override --time 20:41 --batteryState charged --batteryLevel 100 \
     --cellularBars 4 --wifiBars 3
 }
-# The first boot on a fresh runner can take several minutes, so it has no limit.
-xcrun simctl bootstatus "$DEVICE_ID" -b
+# Give the first boot more time than a restart.
+limit 720 xcrun simctl bootstatus "$DEVICE_ID" -b
 bar
-xcrun simctl install "$DEVICE_ID" "$APP"
+limit 180 xcrun simctl install "$DEVICE_ID" "$APP"
 # The app writes this once a launch has settled (DemoReady in DemoPage.swift).
 # Without a container path every shot falls back to the fixed wait.
-container=$(xcrun simctl get_app_container "$DEVICE_ID" "$bundle_id" data || true)
+container=$(limit 60 xcrun simctl get_app_container "$DEVICE_ID" "$bundle_id" data || true)
 ready="${container:-/nonexistent}/tmp/demo-ready"
 echo "Ready file: $ready"
 
@@ -56,6 +56,15 @@ settle() {
   sleep 0.5
 }
 
+# Retry the same screen after a stalled launch or capture, including its text size.
+content_size=large
+restart_device() {
+  limit 60 xcrun simctl shutdown "$DEVICE_ID" || true
+  limit 300 xcrun simctl bootstatus "$DEVICE_ID" -b
+  bar
+  limit 60 xcrun simctl ui "$DEVICE_ID" content_size "$content_size"
+}
+
 taken=0
 fallbacks=0
 index=0
@@ -69,42 +78,37 @@ shot() {
   else
     [ $(( (index - 1) % shards + 1 )) -eq "$shard" ] || return 0
   fi
-  taken=$((taken + 1))
-  local t0 t1 t2
-  t0=$(date +%s)
-  limit 30 xcrun simctl terminate "$DEVICE_ID" "$bundle_id" || true
-  rm -f "$ready"
-  if ! launch "$@"; then
-    echo "::warning::Launching $name stalled; trying once more"
-    limit 30 xcrun simctl terminate "$DEVICE_ID" "$bundle_id" || true
-    rm -f "$ready"
-    launch "$@"
-  fi
-  t1=$(date +%s)
-  settle "$@"
-  t2=$(date +%s)
-  # Xcode 27's simulator can stop answering captures on a page (the weigh-in sheet so far): one
-  # retry, then the shot is skipped with a warning so the other shots still run.
-  if ! limit 60 xcrun simctl io "$DEVICE_ID" screenshot "$out/$name.png"; then
-    echo "::warning::Capturing $name stalled; trying once more"
-    sleep 5
-    if ! limit 60 xcrun simctl io "$DEVICE_ID" screenshot "$out/$name.png"; then
-      echo "::warning::No screenshot of $name: the simulator never answered the capture"
-      limit 60 xcrun simctl spawn "$DEVICE_ID" log show --last 2m --style compact \
-        --predicate 'process == "FlowState" AND messageType >= 16' | tail -20 || true
-      # A fresh boot, so one stuck capture doesn't stall every shot after it.
-      limit 60 xcrun simctl shutdown "$DEVICE_ID" || true
-      limit 180 xcrun simctl boot "$DEVICE_ID" || true
-      limit 300 xcrun simctl bootstatus "$DEVICE_ID" -b || true
-      bar || true
+  local t0 t1 t2 attempt
+  local target="$out/$name.png"
+  for attempt in 1 2 3; do
+    if [ "$attempt" -eq 3 ]; then
+      echo "::warning::Restarting the simulator for $name"
+      restart_device
     fi
-  fi
-  echo "$name: launch $((t1 - t0))s, ready $((t2 - t1))s ($(cat "$ready" 2>/dev/null || echo none)), capture $(( $(date +%s) - t2 ))s"
+    t0=$(date +%s)
+    limit 30 xcrun simctl terminate "$DEVICE_ID" "$bundle_id" || true
+    rm -f "$ready" "$target"
+    if ! launch "$@"; then
+      echo "::warning::Failed to launch $name on attempt $attempt"
+      continue
+    fi
+    t1=$(date +%s)
+    settle "$@"
+    t2=$(date +%s)
+    if limit 60 xcrun simctl io "$DEVICE_ID" screenshot "$target" && [ -s "$target" ]; then
+      taken=$((taken + 1))
+      echo "$name: launch $((t1 - t0))s, ready $((t2 - t1))s ($(cat "$ready" 2>/dev/null || echo none)), capture $(( $(date +%s) - t2 ))s"
+      return 0
+    fi
+    echo "::warning::Failed to capture $name on attempt $attempt"
+  done
+  echo "::error::Missing screenshot $name after three attempts"
+  return 1
 }
 
 for tab in today train food body trends; do shot "$tab" -FlowStateTab "$tab"; done
 # The app's own errors and faults from these launches (demo data only), to explain a blank shot.
-xcrun simctl spawn "$DEVICE_ID" log show --last 3m --style compact \
+limit 45 xcrun simctl spawn "$DEVICE_ID" log show --last 3m --style compact \
   --predicate 'process == "FlowState" AND messageType >= 16' | tail -40 || true
 for tab in today train food body trends; do shot "$tab-end" -FlowStateTab "$tab" -FlowStateScroll end; done
 for tab in today food body; do shot "$tab-middle" -FlowStateTab "$tab" -FlowStateScroll 640; done
@@ -205,7 +209,8 @@ shot today-end-units -FlowStateTab today -FlowStateScroll end "${other[@]}"
 shot train-end-units -FlowStateTab train -FlowStateScroll end "${other[@]}"
 shot run-end-units -FlowStateTab train -FlowStatePage run -FlowStateScroll end "${other[@]}"
 # Larger text: the phone's setting at its second accessibility size.
-xcrun simctl ui "$DEVICE_ID" content_size accessibility-large
+content_size=accessibility-large
+limit 60 xcrun simctl ui "$DEVICE_ID" content_size "$content_size"
 for tab in today train food body trends; do
   shot "$tab-large" -FlowStateTab "$tab"
   shot "$tab-large-end" -FlowStateTab "$tab" -FlowStateScroll end
@@ -231,7 +236,12 @@ shot today-week-large -FlowStateTab today -FlowStatePage week
 shot add-large -FlowStateTab food -FlowStatePage add-breakfast
 for page in add-sentence add-question recipe portion; do shot "$page-large" -FlowStateTab food -FlowStatePage "$page"; done
 shot siri-food-large -FlowStateTab today -FlowStateHour 7 -FlowStatePage siri-food
-xcrun simctl ui "$DEVICE_ID" content_size large
+limit 60 xcrun simctl ui "$DEVICE_ID" content_size large
 
+if [ -n "$only" ]; then
+  for expected in $only; do
+    [ -s "$out/$expected.png" ] || { echo "::error::Missing requested shot $expected"; exit 1; }
+  done
+fi
 echo "Shard $shard of $shards: $taken shots in $(( $(date +%s) - started ))s, $fallbacks without a ready signal"
 ls -l "$out"

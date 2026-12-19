@@ -1,9 +1,7 @@
 # Setup
 
-The Sage target is 0.62.0 build 85. [The combined build](https://github.com/akshatksingh18/flowstate/actions/runs/50422278618)
-stopped at a stale Journal view call. The source now uses the shared session preview.
-Compilation, tests, packages and simulator images remain unverified for this target.
-The last confirmed phone install is
+Sage 0.62.0 build 86 awaits the full CI run. Build 85 passed both package checks but
+simulator timeouts prevented complete verification. The last confirmed phone install is
 0.59.3 build 81 (`63a439d`) through Impactor on Dec 17, 2026. The last verified package
 is 0.61.0 build 84 (`fff972e`), plain SHA-256
 `656ea93c96262eaa64ec7bf726e782d122e613ae2d2064d5457f43e11f05226b`, widgets SHA-256
@@ -20,18 +18,21 @@ the bundle and checksum checks. That package predates Sage.
 
 - No local Mac. Windows for editing; GitHub Actions for everything else:
   `.github/workflows/ios.yml` runs on every push except docs- or mockup-only ones, on pull requests and on
-  demand. It lints the workflow and, at the same time, runs five jobs on GitHub's `xcode-27` image with
+  demand. It lints the workflow and runs the macOS jobs on GitHub's `xcode-27` image with
   Xcode 27.2 (iOS SDK 27.2) and XcodeGen 2.46.0 (both pinned in the workflow;
   `.github/actions/prepare/` selects them and generates the project; `.github/actionlint.yaml` names
   the image's label, which actionlint 1.7.12 doesn't know); the app still targets iOS 26.
-  A run takes 28–35 minutes (more when the simulator stalls); **Unit tests** (about 9) is the check to
-  watch for bugs. **Screenshots 1–4 of 4** each
+  Device packaging runs alongside the unit tests. To reduce simulator contention, the main
+  tests, optional Widget Check and four screenshot jobs use one simulator job at a time.
+ **Screenshots 1–4 of 4** each
   build the Debug simulator app and take every fourth shot of `scripts/screenshots.sh`: every tab
   (top and end), Settings, Lifts, the score pages, a run, the split, weigh-ins and pages in miles and
   kJ (`-FlowStateUnits mi-kJ`) in demo mode (synthetic data only; the switches are in `App/DemoMode.swift`). Each
   launch waits for the app's ready file (`DemoReady` in `Features/Root/DemoPage.swift`: no demo push
   or scroll for 2 seconds), or 8 seconds (14 for a pushed page) if it never comes; a part's log ends
-  with its shot count, time and fallbacks, and a part uploads what it took even if a capture stalls.
+  with its shot count, time and fallbacks. A failed launch or capture retries the same screen,
+  restarting the simulator and restoring text size before the third attempt. Missing images
+  fail the part. Each part uploads partial results and replaces them on a retry.
   A push whose tip commit starts with `[preview]` uses one Mac when runner capacity is tight.
   It builds and checks both IPAs, runs the full test suite, then captures the main tabs and selected
   expanded and large-text states using the tested simulator app. Other pushes keep the full matrix.

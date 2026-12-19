@@ -53,9 +53,10 @@ jobs:
           echo "${ACTIONLINT_SHA256}  $archive" | sha256sum -c -
           tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
           "$RUNNER_TEMP/actionlint" -shellcheck=""
+      - name: Check simulator recovery and missing captures
+        run: bash scripts/check-screenshots.sh
 
-  # Five macOS jobs at once (GitHub Free runs up to five): the unit tests, the device app and IPA,
-  # and the screenshots in four parts. Each builds what it needs, so none waits on another.
+  # Device packaging can run alongside tests. Run one simulator job at a time.
   tests:
     name: Unit tests
     if: ${{ inputs.only == '' && !startsWith(github.event.head_commit.message, '[preview]') }}
@@ -73,7 +74,7 @@ jobs:
       - name: Run unit tests on the simulator
         run: &unit-tests |
           set -euo pipefail
-          xcodebuild test -project "$PROJECT_PATH" -scheme "$SCHEME" \
+          xcodebuild test -parallel-testing-enabled NO -project "$PROJECT_PATH" -scheme "$SCHEME" \
             -destination "platform=iOS Simulator,id=$DEVICE_ID" \
             -derivedDataPath "$RUNNER_TEMP/DerivedData-simulator" \
             -resultBundlePath "$RUNNER_TEMP/Tests.xcresult" \
@@ -211,7 +212,9 @@ jobs:
   # The Debug simulator build in demo mode (synthetic data, DemoData.swift), every shot listed once
   # in scripts/screenshots.sh and split between the parts. No HealthKit and no personal data.
   screenshots:
-    if: ${{ !startsWith(github.event.head_commit.message, '[preview]') }}
+    needs: [tests, widget-check]
+    # Named captures skip both test jobs. Ordinary pushes skip the separate widget probe.
+    if: ${{ !cancelled() && !startsWith(github.event.head_commit.message, '[preview]') }}
     name: Screenshots ${{ matrix.shard }} of 4
     runs-on: xcode-27
     # About 2 minutes to build, 5 to boot and install, then about 40 shots of 17-19 seconds. Booting
@@ -220,6 +223,7 @@ jobs:
     timeout-minutes: 70
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         shard: ${{ fromJSON(inputs.only == '' && '[1, 2, 3, 4]' || '[1]') }}
     steps:
@@ -254,6 +258,7 @@ jobs:
         uses: actions/upload-artifact@v6.0.0
         with:
           name: flowstate-screenshots-${{ github.run_number }}-part-${{ matrix.shard }}
+          overwrite: true
           path: screenshots/
           if-no-files-found: error
           retention-days: 1
@@ -261,6 +266,7 @@ jobs:
   screenshots-merge:
     name: Merge the screenshots
     needs: screenshots
+    if: ${{ !cancelled() && needs.screenshots.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -276,7 +282,8 @@ jobs:
   # its own IPA. Runs on probe/ branches and on demand only; FlowState's IPA never carries it.
   widget-check:
     name: Widget check probe
-    if: ${{ startsWith(github.ref, 'refs/heads/probe/') || (github.event_name == 'workflow_dispatch' && inputs.only == '') }}
+    needs: tests
+    if: ${{ !cancelled() && (startsWith(github.ref, 'refs/heads/probe/') || (github.event_name == 'workflow_dispatch' && inputs.only == '')) }}
     runs-on: xcode-27
     timeout-minutes: 45
     env:

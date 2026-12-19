@@ -18,6 +18,7 @@ folder.
 | To change | Go to (`FlowState/`) |
 |---|---|
 | Launch, the one container (built before any scene), foreground refresh; the Face ID lock and cover | `App/` (`FlowStateApp`, `AppLock`), `Features/Root/LockCover.swift` |
+| Screenshot matrix, simulator recovery and capture checks | `.github/workflows/ios.yml`, `scripts/screenshots.sh`, `scripts/check-screenshots.sh` |
 | Debug-only demo launch for CI screenshots (no HealthKit) | `App/DemoMode.swift` (its switches), `DemoData.swift`, `DemoTags.swift`, `DemoProblems.swift`, `DemoMoods.swift` (and mindful minutes), `DemoWater.swift`, `DemoFitness.swift`, `Features/Root/DemoPage.swift` |
 | Owned data the screens read; the preferences (week start, sleep target, bank spread, units, Health switches, rest mode, reminders); export and restore; the Body page's data | `App/ScreenData.swift`, `ScreenDataBody.swift`, `Store/Preferences.swift`, `Store/Units.swift` |
 | One-tap saves and undo, Today's inputs and way back | `App/ScreenDataTaps.swift` |
