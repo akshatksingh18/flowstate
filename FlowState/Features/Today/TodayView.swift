@@ -366,9 +366,9 @@ struct TodayView: View {
                 MorningWeightPanel(weight: weight) { weighIn($0, weight.unit) }
             }
         } else { Button("Log food") { addingFood = true } }
-        if live == nil, let next = model.next {
+        if model.isToday, live == nil, let next = model.next {
             DetailSection("Next lift · " + next.split.name, symbol: "dumbbell") {
-                nextPanel(next)
+                SessionPlanView(data: data, split: next.split).id(next.split.id)
             }
         }
         if !model.planned.isEmpty && !DemoMode.isEmpty {
