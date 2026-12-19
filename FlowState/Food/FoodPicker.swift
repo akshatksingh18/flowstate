@@ -169,6 +169,20 @@ enum FoodPicker {
         }
     }
 
+    /// The nutrition reference shown in food lists. Prefer the labelled serving when known.
+    static func labelAmount(_ food: Food) -> Double {
+        food.servingAmount.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
+            ?? food.ownUnits.first?.amount ?? food.unit.baseAmount
+    }
+
+    /// A weight or volume without any known serving or previous portion needs an entered amount.
+    static func loggingAmount(_ food: Food, last: Double?) -> Double? {
+        if let last, last.isFinite, last > 0 { return last }
+        if let serving = food.servingAmount, serving.isFinite, serving > 0 { return serving }
+        if let own = food.ownUnits.first { return own.amount }
+        return food.unit == .piece || food.unit == .portion ? 1 : nil
+    }
+
     /// Up to three amounts to tap: the pack serving, the amount last time, and one base amount.
     static func quickAmounts(_ food: Food, last: Double?) -> [Double] {
         var amounts: [Double] = []

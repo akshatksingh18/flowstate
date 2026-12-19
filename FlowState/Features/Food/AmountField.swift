@@ -13,6 +13,7 @@ struct AmountField: View {
     @Binding var text: String
     let unitName: String
     let picks: [AmountPick]
+    var focusWhenEmpty = false
 
     @FocusState private var focused: Bool
 
@@ -22,6 +23,7 @@ struct AmountField: View {
                 .keyboardType(.decimalPad)
                 .focused($focused)
                 .font(Theme.number(22, weight: .bold))
+                .onAppear { if focusWhenEmpty && text.isEmpty && !DemoMode.isOn { focused = true } }
             Text(unitName).foregroundStyle(Theme.text2)
         }
         // The line under the row starts at its edge, not under the unit.
@@ -54,7 +56,7 @@ struct AmountField: View {
 
     /// Up to two decimals, so a quarter stays one.
     static func typed(_ value: Double, locale: Locale = .current) -> String {
-        value.formatted(.number.precision(.fractionLength(0...2)).grouping(.never).locale(locale))
+        FoodForm.amountText(value, locale: locale)
     }
 
     /// The serving, the amount last time, and the amount on the label.

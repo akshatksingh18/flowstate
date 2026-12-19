@@ -1,9 +1,8 @@
 import SwiftUI
 
-/// The add-food sheet. It stays open: + beside a food logs it into the meal in the title, at the
-/// amount last time, and the bar at the bottom counts what this visit added; tapping the name opens
-/// its amount first. Search runs over everything, with the barcode scanner in its field; a scanned
-/// barcode opens the saved food, or looks it up once lookups are allowed in Settings. A whole meal
+/// The add-food sheet stays open after a confirmed portion. Both the name and + open the amount,
+/// and the bottom bar counts what was logged during this visit. A scanned barcode opens the saved
+/// food or looks it up once lookups are allowed in Settings. A whole meal
 /// typed into the search field ("2 eggs, toast") is read as its foods and logged with one button.
 struct FoodAddView: View {
     enum Start: String, Identifiable {
@@ -14,6 +13,7 @@ struct FoodAddView: View {
     enum Route: Hashable {
         case amount(Food)
         case newFood(Food?, FoodEditorView.Lookup)
+        case editFood(Food)
         case meal(SavedMeal)
         case portion(Recipe)
         case recipe(Recipe?, again: Bool)
@@ -301,7 +301,7 @@ struct FoodAddView: View {
         if !started {
             started = true
             before = Set(data.entries(on: day).map(\.id))
-            // Search opens ready to type; a meal's + opens on the list, where a usual food is one tap.
+            // Search opens ready to type; a meal's + opens the list of usual foods.
             if start == .search, !fromMeal, query.isEmpty {
                 Task {
                     // The field takes focus once the sheet has settled.
@@ -317,6 +317,13 @@ struct FoodAddView: View {
         choicesSlot = slot
         added = FoodPicker.added(data.entries(on: day), before: before)
         if DemoMode.page == "recipe", path.isEmpty, let dish = fresh.recipes.first { path = [.recipe(dish, again: false)] }
+        if path.isEmpty, DemoMode.page == "add-label" || DemoMode.page == "add-portion" || DemoMode.page == "add-empty-portion" {
+            let food = Food(name: "Example yogurt", unit: .gram,
+                            nutrientsPerBase: Nutrients(energy: 100, protein: 10),
+                            servingAmount: DemoMode.page == "add-empty-portion" ? nil : 170,
+                            servingLabel: DemoMode.page == "add-empty-portion" ? "" : "1 pot")
+            path = DemoMode.page == "add-label" ? [.newFood(food, .manual)] : [.amount(food)]
+        }
         if DemoMode.page == "add-two", added.count == 0 {
             for item in fresh.recent.prefix(2) { data.log(item.food, amount: item.amount, slot: slot, on: day) }
         }
@@ -348,7 +355,7 @@ struct FoodAddView: View {
         switch route {
         case .amount(let food):
             FoodAmountView(data: data, mode: .log(food, last: choices.lastAmounts[food.id]), day: day, slot: slot,
-                           left: leftNow) { back() }
+                           left: leftNow, onEditFood: { path.append(.editFood(food)) }) { back() }
         case .newFood(let draft, let lookup):
             FoodEditorView(data: data, draft: draft, lookup: lookup) { saved in
                 guard let item = answering else {
@@ -357,6 +364,10 @@ struct FoodAddView: View {
                 }
                 settle(item, as: saved)
                 path = []
+            }
+        case .editFood(let food):
+            FoodEditorView(data: data, draft: food, lookup: .manual, editing: true) { saved in
+                path = [.amount(saved)]
             }
         case .meal(let meal):
             SavedMealLogView(data: data, meal: meal, foods: choices.foods, day: day, slot: slot) { back() }

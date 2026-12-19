@@ -67,6 +67,51 @@ final class FoodFormTests: XCTestCase {
         XCTAssertNil(FoodForm.nutrients(fields, units: kilojoules, prefill: goal, locale: us).energy)
     }
 
+    func testServingNutritionIsNormalizedAndScalesToThePortionEaten() throws {
+        let label = Nutrients(energy: 120, protein: 24, fat: 1.2, caffeine: nil)
+        let basis = FoodForm.LabelBasis.serving
+        let serving = try XCTUnwrap(basis.amount(unit: .gram, serving: 30))
+        let stored = try XCTUnwrap(FoodForm.storedValues(label, unit: .gram, amount: serving))
+        XCTAssertEqual(stored.energy ?? 0, 400, accuracy: 0.00001)
+        XCTAssertEqual(stored.protein ?? 0, 80, accuracy: 0.00001)
+        XCTAssertNil(stored.carbs)
+        let whey = Food(name: "Example whey", nutrientsPerBase: stored, servingAmount: serving)
+        XCTAssertEqual(whey.nutrients(amount: 45).energy ?? 0, 180, accuracy: 0.00001)
+        XCTAssertEqual(whey.nutrients(amount: 45).protein ?? 0, 36, accuracy: 0.00001)
+        let shown = FoodForm.labelValues(stored, unit: .gram, amount: serving)
+        XCTAssertEqual(shown.energy ?? 0, 120, accuracy: 0.00001)
+        XCTAssertEqual(shown.fat ?? 0, 1.2, accuracy: 0.00001)
+        XCTAssertNil(FoodForm.storedValues(label, unit: .gram, amount: nil))
+        XCTAssertNil(FoodForm.storedValues(label, unit: .gram, amount: 0))
+        XCTAssertEqual(FoodForm.LabelBasis.standard.amount(unit: .milliliter, serving: nil), 100)
+        XCTAssertEqual(FoodForm.storedValues(Nutrients(energy: 300), unit: .piece, amount: 6)?.energy, 50)
+    }
+
+    func testEditingServingPreservesUnchangedNutritionAndEnergyUnits() throws {
+        let units = Units(energy: .kJ)
+        let stored = Nutrients(energy: 119.1234, protein: 12.3456, carbs: 3.3333)
+        let label = FoodForm.labelValues(stored, unit: .milliliter, amount: 125)
+        let fields = FoodForm.fields(label, units: units, locale: german)
+        let saved = FoodForm.nutrients(fields, units: units, prefill: label, locale: german)
+        XCTAssertEqual(saved, label)
+        let restored = try XCTUnwrap(FoodForm.storedValues(saved, unit: .milliliter, amount: 125))
+        XCTAssertEqual(restored.energy ?? 0, stored.energy ?? 0, accuracy: 1e-10)
+        XCTAssertEqual(restored.protein ?? 0, stored.protein ?? 0, accuracy: 1e-10)
+        XCTAssertNil(restored.fat)
+    }
+
+    func testPortionPromptHasNoGuessedWeightAndListUsesServing() {
+        let rice = food("Rice")
+        XCTAssertNil(FoodPicker.loggingAmount(rice, last: nil))
+        XCTAssertEqual(FoodPicker.labelAmount(rice), 100)
+        XCTAssertEqual(FoodPicker.loggingAmount(rice, last: 42), 42)
+        let oats = food("Oats", serving: 35)
+        XCTAssertEqual(FoodPicker.labelAmount(oats), 35)
+        XCTAssertEqual(FoodPicker.loggingAmount(oats, last: nil), 35)
+        XCTAssertEqual(FoodPicker.loggingAmount(oats, last: 42), 42)
+        XCTAssertEqual(FoodPicker.loggingAmount(food("Egg", unit: .piece), last: nil), 1)
+    }
+
     func testNewFoodNeedsANameCaloriesAndNumbers() {
         XCTAssertEqual(FoodForm.problems(name: " ", fields: [:], locale: us), [.noName, .noCalories])
         XCTAssertEqual(FoodForm.problems(name: "Oats", fields: [.energy: "lots"], locale: us), [.badNumber("Calories")])

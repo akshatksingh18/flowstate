@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Logs a saved meal: its foods at their saved amounts, into a meal and day; can also delete it.
+/// Reviews a saved meal, allowing today's portions to change without editing the saved meal.
 struct SavedMealLogView: View {
     let data: ScreenData
     let meal: SavedMeal
@@ -9,6 +9,7 @@ struct SavedMealLogView: View {
 
     @State private var slot: MealSlot
     @State private var day: Day
+    @State private var amounts: [String]
     @State private var confirmDelete = false
 
     init(data: ScreenData, meal: SavedMeal, foods: [Food], day: Day, slot: MealSlot? = nil, onDone: @escaping () -> Void) {
@@ -18,6 +19,7 @@ struct SavedMealLogView: View {
         self.onDone = onDone
         _slot = State(initialValue: slot ?? FoodPicker.slot(at: .now))
         _day = State(initialValue: day)
+        _amounts = State(initialValue: meal.items.map { FoodForm.amountText($0.amount) })
     }
 
     var body: some View {
@@ -26,9 +28,19 @@ struct SavedMealLogView: View {
                 ForEach(meal.items.indices, id: \.self) { index in
                     let item = meal.items[index]
                     if let food = foods.first(where: { $0.id == item.foodID }) {
-                        RowView(item: RowItem(food.name, sub: FoodModel.amount(item.amount, food.unit),
-                                              value: food.nutrients(amount: item.amount).energy.map { data.preferences.units.energyText($0) } ?? "—",
-                                              unit: data.preferences.units.energyName))
+                        VStack(alignment: .leading, spacing: 8) {
+                            RowView(item: RowItem(food.name,
+                                                  value: portion(at: index).flatMap { food.nutrients(amount: $0).energy }
+                                                    .map { data.preferences.units.energyText($0) } ?? "—",
+                                                  unit: data.preferences.units.energyName))
+                            HStack {
+                                TextField("Amount", text: $amounts[index])
+                                    .accessibilityLabel("Amount of \(food.name)")
+                                    .keyboardType(.decimalPad)
+                                    .font(Theme.number(19))
+                                Text(FoodModel.unitName(food.unit)).foregroundStyle(Theme.text2)
+                            }
+                        }
                     } else {
                         RowView(item: RowItem("A deleted food", sub: "No longer in My foods; logging this meal fails until it's removed"))
                     }
@@ -47,16 +59,18 @@ struct SavedMealLogView: View {
 
             Section {
                 Button {
-                    if data.log(meal, slot: slot, on: day) {
+                    guard let adjusted else { return }
+                    if data.log(adjusted, slot: slot, on: day) {
                         Haptics.saved()
                         onDone()
                     }
                 } label: {
                     Text(FoodModel.addTitle(slot)).font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity)
                 }
+                .disabled(adjusted == nil)
                 Button("Delete saved meal", role: .destructive) { confirmDelete = true }.frame(maxWidth: .infinity)
             } footer: {
-                Text("Logged meals already in the diary stay as they are.").foregroundStyle(Theme.text2)
+                Text("Amounts apply only to this log. Your saved meal stays the same.").foregroundStyle(Theme.text2)
             }
             .listRowBackground(Theme.surface)
 
@@ -73,5 +87,20 @@ struct SavedMealLogView: View {
                 onDone()
             }
         }
+    }
+
+    private func portion(at index: Int) -> Double? {
+        let original = meal.items[index].amount
+        if amounts[index] == FoodForm.amountText(original), original.isFinite, original > 0 { return original }
+        return FoodForm.number(amounts[index]).flatMap { $0 > 0 ? $0 : nil }
+    }
+
+    private var adjusted: SavedMeal? {
+        var copy = meal
+        for index in meal.items.indices {
+            guard let value = portion(at: index), foods.contains(where: { $0.id == meal.items[index].foodID }) else { return nil }
+            copy.items[index].amount = value
+        }
+        return copy.items.isEmpty ? nil : copy
     }
 }

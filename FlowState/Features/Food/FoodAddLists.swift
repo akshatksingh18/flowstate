@@ -36,9 +36,9 @@ extension FoodAddView {
                 newRecipeRow
             } footer: {
                 if recent.isEmpty {
-                    Text("Foods you log show up here, one tap away. Scan a barcode, or add a food once.").foregroundStyle(Theme.text2)
+                    Text("Foods you log show up here. Scan a barcode or create a food to get started.").foregroundStyle(Theme.text2)
                 } else {
-                    Text("+ adds the amount shown to \(slot.title.lowercased()); a name opens its amount first. Swipe right to star a food. Or type a whole meal, like “2 eggs, toast”.").foregroundStyle(Theme.text2)
+                    Text("Tap a food or + to enter how much you ate. Or type a whole meal, like “2 eggs, toast”.").foregroundStyle(Theme.text2)
                 }
             }
         }
@@ -99,23 +99,21 @@ extension FoodAddView {
             ForEach(meals, id: \.meal.id) { item in
                 row(RowItem(item.meal.name, sub: item.meal.items.count == 1 ? "1 item" : "\(item.meal.items.count) items",
                             value: energy(item.nutrients), unit: data.preferences.units.energyName),
-                    times: added.times(item.meal), open: .meal(item.meal)) {
-                    data.log(item.meal, slot: slot, on: day)
-                }
+                    times: added.times(item.meal), open: .meal(item.meal))
             }
         }
     }
 
     private func foodRow(_ food: Food, amount: Double) -> some View {
         let recipe = choices.recipe(food)
-        let portion = recipe.map { RecipeModel.oneLine($0) } ?? FoodModel.amount(amount, food.unit)
+        let reference = FoodPicker.labelAmount(food)
+        let portion = recipe.map { RecipeModel.oneLine($0) } ?? servingLine(food, amount: reference)
         let brand = food.source == .usda ? "USDA" : food.brand
         let sub = brand.isEmpty ? portion : "\(brand) · \(portion)"
         return row(RowItem(food.name, sub: food.isFavorite ? "★ \(sub)" : sub,
-                           value: energy(food.nutrients(amount: amount)), unit: data.preferences.units.energyName),
-                   times: added.times(food), open: recipe.map { Route.portion($0) } ?? .amount(food)) {
-            data.log(food, amount: amount, slot: slot, on: day)
-        }
+                           value: energy(food.nutrients(amount: recipe == nil ? reference : amount)),
+                           unit: data.preferences.units.energyName),
+                   times: added.times(food), open: recipe.map { Route.portion($0) } ?? .amount(food))
         .swipeActions(edge: .leading) {
             Button {
                 if data.setFavorite(food, !food.isFavorite) { Haptics.tick() } else { Haptics.refused() }
@@ -124,6 +122,16 @@ extension FoodAddView {
             }
             .tint(Theme.yellow)
         }
+    }
+
+    private func servingLine(_ food: Food, amount: Double) -> String {
+        let base = FoodModel.amount(amount, food.unit)
+        if !food.servingLabel.isEmpty, food.servingAmount != nil {
+            return food.servingLabel == base ? base : "\(food.servingLabel) · \(base)"
+        }
+        if food.servingAmount != nil { return "Serving · \(base)" }
+        if let own = food.ownUnits.first { return "\(own.count(1)) · \(base)" }
+        return "Per \(base)"
     }
 
     /// USDA's foods matching the search, stored on the phone. Picking one copies it into My foods.
@@ -164,36 +172,30 @@ extension FoodAddView {
         path.append(.amount(saved))
     }
 
-    /// A row whose name opens the amount and whose + logs it as shown, counting the times it did.
-    private func row(_ item: RowItem, times: Int, open route: Route, log: @escaping () -> Bool) -> some View {
+    /// Both entry points open the same portion or meal review. Only its confirmation logs food.
+    private func row(_ item: RowItem, times: Int, open route: Route) -> some View {
         HStack(spacing: 4) {
-            Button { path.append(route) } label: { RowView(item: item).contentShape(Rectangle()) }
+            Button { openPortion(route) } label: { RowView(item: item).contentShape(Rectangle()) }
                 .buttonStyle(.plain)
                 .accessibilityHint("Opens the amount")
-            Button {
-                if log() { Haptics.saved() } else { Haptics.refused() }
-            } label: {
-                addMark(times).frame(width: 48, height: 44).contentShape(Rectangle())
+            Button { openPortion(route) } label: {
+                VStack(spacing: 0) {
+                    Image(systemName: "plus.circle.fill").font(Theme.font(24))
+                        .symbolRenderingMode(.hierarchical).foregroundStyle(Theme.accent)
+                    if times > 0 { Text("×\(times)").font(.caption2).foregroundStyle(Theme.text2) }
+                }.frame(width: 48, height: 44).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Add \(item.label)")
+            .accessibilityHint("Opens the portion before logging")
             .accessibilityValue(times == 0 ? "" : "Added \(times == 1 ? "once" : "\(times) times")")
         }
         .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 4))
         .listRowBackground(Theme.surface)
     }
 
-    @ViewBuilder
-    private func addMark(_ times: Int) -> some View {
-        switch times {
-        case 0:
-            Image(systemName: "plus.circle.fill").font(Theme.font(26)).symbolRenderingMode(.hierarchical).foregroundStyle(Theme.accent)
-        case 1:
-            Image(systemName: "checkmark.circle.fill").font(Theme.font(26)).foregroundStyle(Theme.accent)
-        default:
-            Text("×\(times)").font(Theme.number(15, weight: .bold)).foregroundStyle(Theme.page)
-                .frame(minWidth: 28, minHeight: 28)
-                .background(Capsule().fill(Theme.accent))
-        }
+    private func openPortion(_ route: Route) {
+        searching = false
+        path.append(route)
     }
 }

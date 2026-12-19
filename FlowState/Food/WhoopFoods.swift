@@ -100,29 +100,41 @@ enum WhoopFoods {
             return Shape(unit: unit, scale: 1, own: own, serving: amount(row.servingAmount).flatMap { $0 > 0 ? $0 : nil }, label: label)
         }
         let ownName = tidy(row.unit)
+        let count = amount(row.servingAmount).flatMap { $0 > 0 ? $0 : nil } ?? 1
+        let servingWords = FoodMeasure(name: ownName, amount: 1).count(count)
         if let weight = measures.first(where: { [.gram, .milliliter].contains(Self.unit($0.label)) }) {
             // "1 link = 71 g": per 100 links becomes per 100 g, and the link one of its own units.
             let grams = 1 / weight.amount
             let own = [FoodMeasure(name: ownName, amount: grams)] + named.map { FoodMeasure(name: $0.label, amount: $0.amount * grams) }
-            return Shape(unit: Self.unit(weight.label), scale: 1 / grams, own: own, serving: grams,
-                         label: label.isEmpty ? "1 \(ownName)" : label)
+            return Shape(unit: Self.unit(weight.label), scale: 1 / grams, own: own, serving: grams * count,
+                         label: label.isEmpty ? servingWords : label)
         }
         // No weight known: a piece with the nutrients of one.
-        return Shape(unit: .piece, scale: 0.01, own: named.map { FoodMeasure(name: $0.label, amount: $0.amount) }, serving: 1,
-                     label: label.isEmpty ? "1 \(ownName)" : label)
+        var own = named.map { FoodMeasure(name: $0.label, amount: $0.amount) }
+        if !["piece", "pieces"].contains(ownName.lowercased()),
+           !own.contains(where: { $0.name.caseInsensitiveCompare(ownName) == .orderedSame }) {
+            own.insert(FoodMeasure(name: ownName, amount: 1), at: 0)
+        }
+        return Shape(unit: .piece, scale: 0.01, own: own, serving: count,
+                     label: label.isEmpty ? servingWords : label)
     }
 
-    /// What the import list shows for a food: its nutrients per its first own unit when it has one,
-    /// else per its base amount, with the words for that ("per link (71 g)", "per 100 g").
+    /// The import preview uses the full labelled serving, just like the food picker.
     static func listed(_ food: Food) -> (nutrients: Nutrients, per: String) {
+        let amount = FoodPicker.labelAmount(food)
         let base = switch food.unit {
         case .gram: "100 g"
         case .milliliter: "100 ml"
         case .piece, .portion: food.servingAmount == 1 && food.servingLabel.hasPrefix("1 ") ? String(food.servingLabel.dropFirst(2)) : "piece"
         }
-        guard let own = food.ownUnits.first else { return (food.nutrientsPerBase, "per \(base)") }
-        let weighs = food.unit == .piece ? "" : " (\(short(own.amount)) \(FoodModel.unitName(food.unit)))"
-        return (food.nutrients(amount: own.amount), "per \(own.name)\(weighs)")
+        if let own = food.ownUnits.first {
+            let count = amount / own.amount
+            let name = abs(count - 1) < 0.000001 ? own.name : own.count(count)
+            let weighs = food.unit == .piece ? "" : " (\(short(amount)) \(FoodModel.unitName(food.unit)))"
+            return (food.nutrients(amount: amount), "per \(name)\(weighs)")
+        }
+        let per = amount == food.unit.baseAmount ? base : FoodModel.amount(amount, food.unit)
+        return (food.nutrients(amount: amount), "per \(per)")
     }
 
     // MARK: Words

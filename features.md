@@ -22,7 +22,8 @@ Accepted scope for the first daily-use build. All of it is built; its phone and 
   route, splits, heart rate and our analysis (pace, effort, personal bests).
 - **Food diary:** meals, My foods, saved meals, macros and goals, barcode lookup, and a
   calories-burned/budget view. Logged food is written to Apple Health. WHOOP's saved foods can be
-  imported once into My foods (calories, protein, carbs, fat and fibre).
+  imported once into My foods (calories, protein, carbs, fat and fibre). The serving-first editor
+  follows package labels, and food picker buttons open a portion to confirm before logging.
 - **Lift log:** sets, reps and load against last time, a rest timer with an alert that counts on past
   its end, the split's rotation and editor, four starter splits to add from the Split page, records,
   an exercise library with a page per exercise and merging two names of one exercise, and an

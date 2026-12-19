@@ -13,6 +13,7 @@ struct FoodAmountView: View {
     /// The day the caller shows, and its kcal and protein left before this view's changes.
     let shownDay: Day
     let left: (kcal: Double?, protein: Double?)
+    let onEditFood: (() -> Void)?
     let onDone: () -> Void
 
     @State private var text: String
@@ -24,17 +25,19 @@ struct FoodAmountView: View {
 
     /// `slot` is the meal the food goes into; without one, the meal for the time of day.
     init(data: ScreenData, mode: Mode, day: Day, slot: MealSlot? = nil, left: (kcal: Double?, protein: Double?),
+         onEditFood: (() -> Void)? = nil,
          onDone: @escaping () -> Void) {
         self.data = data
         self.mode = mode
         shownDay = day
+        self.onEditFood = onEditFood
         self.onDone = onDone
         switch mode {
         case .log(let food, let last):
             self.left = left
             let start = OwnUnits.start(food, last: last)
             _measure = State(initialValue: start.measure)
-            _text = State(initialValue: FoodForm.text(start.count))
+            _text = State(initialValue: FoodPicker.loggingAmount(food, last: last) == nil ? "" : AmountField.typed(start.count))
             _slot = State(initialValue: slot ?? FoodPicker.slot(at: .now))
             _day = State(initialValue: day)
         case .edit(let entry):
@@ -58,14 +61,17 @@ struct FoodAmountView: View {
                     .pickerStyle(.segmented)
                 }
                 AmountField(text: $text, unitName: measure.map { typed == 1 ? $0.name : String($0.count(2).dropFirst(2)) } ?? FoodModel.unitName(unit),
-                            picks: quickPicks)
+                            picks: quickPicks, focusWhenEmpty: !isEditing)
             } header: {
-                Text(name)
+                Text(name + " · How much did you eat?")
             } footer: {
                 if amount == nil {
                     Text("Type an amount above zero.").foregroundStyle(Theme.red)
                 } else if let measure, let amount {
                     Text("\(measure.count(typed ?? 0)) is \(FoodModel.amount(amount, unit)).").foregroundStyle(Theme.text2)
+                } else if case .log(let food, _) = mode, let amount, let serving = food.servingAmount, serving > 0 {
+                    Text("\(FoodMeasure.number(amount / serving)) serving\(amount == serving ? "" : "s")")
+                        .foregroundStyle(Theme.text2)
                 }
             }
             .listRowBackground(Theme.surface)
@@ -94,6 +100,10 @@ struct FoodAmountView: View {
                     Text(isEditing ? "Save" : FoodModel.addTitle(slot)).font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity)
                 }
                 .disabled(amount == nil)
+                if let onEditFood {
+                    Button("Edit saved food", action: onEditFood)
+                        .frame(maxWidth: .infinity)
+                }
                 if case .edit(let entry) = mode {
                     // Logs it once more as it was eaten, into the same meal today: the way back to a
                     // quick add, which has no food to find.
@@ -108,7 +118,7 @@ struct FoodAmountView: View {
             }
         }
         .flowPage()
-        .navigationTitle(isEditing ? "Edit amount" : "Amount")
+        .navigationTitle(isEditing ? "Edit amount" : "Log portion")
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("Delete \(name) from \(slot.title)?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive) {
@@ -145,13 +155,13 @@ struct FoodAmountView: View {
 
     /// The typed amount in the food's unit.
     private var amount: Double? {
-        typed.map { OwnUnits.base($0, measure) }
+        typed.map { OwnUnits.base($0, measure) }.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
     }
 
     /// The units it can be typed in besides the food's: the food's own, or the one an entry was logged in.
     private var measures: [FoodMeasure] {
         switch mode {
-        case .log(let food, _): food.ownUnits
+        case .log(let food, _): OwnUnits.loggingMeasures(food)
         case .edit(let entry): [entry.measure].compactMap { $0 }
         }
     }

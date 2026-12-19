@@ -53,6 +53,19 @@ final class OwnUnitsTests: XCTestCase {
         XCTAssertNil(OwnUnits.measures(names: ["", ""], amounts: ["", ""]))
     }
 
+    func testCountedLabelAndServingCanBeLoggedInEitherUnit() throws {
+        let biscuit = try XCTUnwrap(OwnUnits.countedServing(name: "biscuit", count: 6, serving: 85))
+        let food = Food(name: "Example biscuits", nutrientsPerBase: Nutrients(energy: 480),
+                        servingAmount: 85, measures: [biscuit])
+        XCTAssertEqual(OwnUnits.base(3, biscuit), 42.5, accuracy: 1e-9)
+        XCTAssertEqual(food.nutrients(amount: OwnUnits.base(3, biscuit)).energy ?? 0, 204, accuracy: 1e-9)
+        XCTAssertEqual(OwnUnits.loggingMeasures(food), [biscuit, FoodMeasure(name: "serving", amount: 85)])
+        XCTAssertNil(OwnUnits.countedServing(name: "biscuit", count: 0, serving: 85))
+        let unchanged = OwnUnits.measures(names: ["biscuit"], amounts: [FoodForm.amountText(biscuit.amount)],
+                                           previous: [biscuit])
+        XCTAssertEqual(unchanged, [biscuit])
+    }
+
     @MainActor
     func testAnEntryRemembersItsUnit() throws {
         let container = try Persistence.makeContainer(inMemory: true)

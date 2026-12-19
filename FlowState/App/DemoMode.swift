@@ -41,7 +41,8 @@ enum DemoMode {
     /// past (Today two days back), recovery, strain, sleep, run, split, weigh-ins,
     /// how (a tab page's explanation), check-in-how (Food's weekly check-in explained), waist-how
     /// (Body's waist to height explained), session-swap (a lift session's swap sheet),
-    /// add-breakfast (the food sheet), add-two (with two foods just added), session (a lift session
+    /// add-breakfast (the food sheet), add-two (with two foods just added), add-portion, add-empty-portion,
+    /// add-label (serving-based food editor), session (a lift session
     /// under way) or session-typing (with its load field open), lift-summary (a session's finish
     /// summary), treadmill (a treadmill session under way) or treadmill-done (today's, finished),
     /// cut (weight falling too fast) or cut-how (with what that means), reminder (Today's note) or

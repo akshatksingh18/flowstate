@@ -3,6 +3,29 @@ import Foundation
 /// The rules behind the food forms (new food, amount, goal): number fields, blank-means-unknown
 /// nutrients and the macro energy check. Pure.
 enum FoodForm {
+    /// The quantity described by the numbers on a label. Stored nutrients remain per base unit.
+    enum LabelBasis: String, CaseIterable, Hashable {
+        case serving, standard
+
+        func amount(unit: FoodUnit, serving: Double?) -> Double? {
+            switch self {
+            case .serving: serving.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
+            case .standard: unit.baseAmount
+            }
+        }
+    }
+
+    static func labelValues(_ stored: Nutrients, unit: FoodUnit, amount: Double) -> Nutrients {
+        stored.scaled(by: amount / unit.baseAmount)
+    }
+
+    static func storedValues(_ label: Nutrients, unit: FoodUnit, amount: Double?) -> Nutrients? {
+        guard let amount, amount.isFinite, amount > 0 else { return nil }
+        let values = label.scaled(by: unit.baseAmount / amount)
+        guard Nutrient.allCases.allSatisfy({ values[$0]?.isFinite ?? true }) else { return nil }
+        return values
+    }
+
     enum Problem: Equatable {
         case noName
         case noCalories
@@ -51,19 +74,24 @@ enum FoodForm {
         return value.formatted(.number.precision(.fractionLength(0...1)).grouping(.never).locale(locale))
     }
 
-    /// Typed fields to nutrients; a blank field stays unknown, never zero. Calories left as
-    /// `prefill` put them keep their exact value, so saving a form never rounds it.
+    /// Portion and measure fields keep fractional amounts such as 1.25 scoops.
+    static func amountText(_ value: Double, locale: Locale = .current) -> String {
+        value.formatted(.number.precision(.fractionLength(0...2)).grouping(.never).locale(locale))
+    }
+
+    /// Typed fields to nutrients. Unchanged fields retain their exact prefilled values.
     static func nutrients(
         _ fields: [Nutrient: String], units: Units = Units(), prefill: Nutrients? = nil, locale: Locale = .current
     ) -> Nutrients {
         var result = Nutrients()
+        let originals = prefill.map { Self.fields($0, units: units, locale: locale) }
         for nutrient in Nutrient.allCases {
-            result[nutrient] = fields[nutrient].flatMap { number($0, locale: locale) }
-        }
-        if let energy = prefill?.energy, fields[.energy] == energyText(energy, units, locale: locale) {
-            result.energy = energy
-        } else {
-            result.energy = result.energy.map(units.energy.kilocalories)
+            if let original = prefill?[nutrient], fields[nutrient] == originals?[nutrient] {
+                result[nutrient] = original
+            } else {
+                let value = fields[nutrient].flatMap { number($0, locale: locale) }
+                result[nutrient] = nutrient == .energy ? value.map(units.energy.kilocalories) : value
+            }
         }
         return result
     }

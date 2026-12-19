@@ -104,6 +104,22 @@ final class WhoopFoodsTests: XCTestCase {
         XCTAssertEqual(WhoopFoods.measures(#"[{"l":"","a":5},{"l":"cup","a":-1}]"#), [])
     }
 
+    func testImportKeepsTheWholeCountedServing() throws {
+        var row = WhoopFoodFile.Row(key: "example", name: "Example biscuits", unit: "biscuit",
+                                    servingAmount: 6, energy: 5_000)
+        let counted = try XCTUnwrap(WhoopFoods.food(row, now: now))
+        XCTAssertEqual(counted.unit, .piece)
+        XCTAssertEqual(counted.servingAmount, 6)
+        XCTAssertEqual(counted.servingLabel, "6 biscuits")
+        XCTAssertEqual(WhoopFoods.listed(counted).nutrients.energy ?? 0, 300, accuracy: 1e-9)
+        row.measures = #"[{"l":"g","a":0.07058823529411765}]"#
+        let weighed = try XCTUnwrap(WhoopFoods.food(row, now: now))
+        XCTAssertEqual(weighed.unit, .gram)
+        XCTAssertEqual(weighed.servingAmount ?? 0, 85, accuracy: 0.00001)
+        XCTAssertEqual(WhoopFoods.listed(weighed).nutrients.energy ?? 0, 300, accuracy: 0.00001)
+        XCTAssertEqual(weighed.nutrients(amount: 42.5).energy ?? 0, 150, accuracy: 0.00001)
+    }
+
     func testVolumeUnitIsExcludedFromNamedServings() {
         let juice = WhoopFoodFile.Row(key: "j", name: "Juice", unit: "ml",
                                       measures: #"[{"l":"milliliters","a":1},{"l":"glass","a":200}]"#, energy: 40)

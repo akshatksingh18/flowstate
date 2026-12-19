@@ -194,6 +194,7 @@ shot split -FlowStateTab train -FlowStateTrain lifts -FlowStatePage split
 shot weigh-ins -FlowStateTab body -FlowStatePage weigh-ins
 for tab in train food body; do shot "$tab-how" -FlowStateTab "$tab" -FlowStatePage how; done
 shot add-breakfast -FlowStateTab food -FlowStatePage add-breakfast
+for page in add-portion add-label add-empty-portion; do shot "$page" -FlowStateTab food -FlowStatePage "$page"; done
 for page in add-two add-sentence add-question add-usda recipe portion; do shot "$page" -FlowStateTab food -FlowStatePage "$page"; done
 shot siri-food -FlowStateTab today -FlowStateHour 7 -FlowStatePage siri-food
 shot session -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session

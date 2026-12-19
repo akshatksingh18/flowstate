@@ -232,12 +232,20 @@ calories with their chart, and the goal check-in. A meal's ••• copies an e
 day's, saves, edits or deletes it.
 
 The add-food sheet (from Food's buttons and Today's Log food: Recent, My foods, Saved meals, search
-over all) stays open: + logs the amount shown, a tap on a name opens its amount first, and a bar
-totals the visit, with Undo.
+over all) stays open after confirmation. Both + and the food name open its portion screen; list
+nutrition describes the labelled serving when known, or the reference amount otherwise. Saved meals
+open a review with editable amounts for this log. A bar totals confirmed entries, with Undo.
+
+The food editor starts with the serving size and nutrition for that serving. It also accepts labels
+per 100 g, per 100 ml or per piece, converting between the two bases without changing the food's
+nutrient density. A counted serving accepts its measurement and count, then calculates the amount of
+one named unit. Existing foods can be edited from the portion screen.
 
 The amount screen types in the food's unit, or in one of up to two units of its own ("1 scoop =
-29 g", set in the food editor or brought from WHOOP) through a Grams | Scoops switch with ½, 1, 1½
-and 2 of it; the diary then reads "1½ scoops · 43.5 g". On today, with calories left, a What's left
+29 g", set in the food editor or brought from WHOOP) or in servings. It offers the last portion or
+the labelled serving as a starting point. A weight or volume with neither starts blank. Unit picks
+show equivalent amounts and the preview scales calories and macros before confirmation. The diary
+then reads "1½ scoops · 43.5 g". On today, with calories left, a What's left
 pick fills them: rounded down to the gram, or to a quarter of a piece or unit.
 
 ## Calories burned

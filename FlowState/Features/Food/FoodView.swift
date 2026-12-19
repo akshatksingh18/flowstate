@@ -24,7 +24,8 @@ struct FoodView: View {
         /// The one the demo page asks for.
         static var demo: Adding? {
             switch DemoMode.page {
-            case "add-breakfast", "add-two": Adding(start: .search, slot: .breakfast)
+            case "add-breakfast", "add-two", "add-portion", "add-label", "add-empty-portion":
+                Adding(start: .search, slot: .breakfast)
             case "add-sentence": Adding(start: .search, slot: .dinner, text: "180 g salmon, rice, 2 bananas, yogurt")
             case "add-usda": Adding(start: .search, slot: .dinner, text: "chicken breast")
             case "recipe": Adding(start: .myFoods, slot: .dinner)
