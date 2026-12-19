@@ -56,13 +56,14 @@ jobs:
       - name: Check simulator recovery and missing captures
         run: bash scripts/check-screenshots.sh
 
-  # Device packaging can run alongside tests. Run one simulator job at a time.
+  # Run the full suite on the deployment OS and compile it for the release SDK as well.
   tests:
     name: Unit tests
     if: ${{ inputs.only == '' && !startsWith(github.event.head_commit.message, '[preview]') }}
-    runs-on: xcode-27
-    # About 9 minutes: the simulator build and the tests.
-    timeout-minutes: 30
+    runs-on: macos-26
+    env: &simulator26
+      XCODE_PATH: /Applications/Xcode_26.6.app/Contents/Developer
+    timeout-minutes: 45
     steps:
       - name: Check out source
         uses: actions/checkout@v6.0.2
@@ -182,6 +183,15 @@ jobs:
           retention-days: 14
           compression-level: 0
 
+      - name: Compile the test targets with the release SDK
+        if: env.PREVIEW != 'true'
+        run: |
+          set -euo pipefail
+          xcodebuild build-for-testing -project "$PROJECT_PATH" -scheme "$SCHEME" \
+            -destination "platform=iOS Simulator,id=$DEVICE_ID" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData-simulator" \
+            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO
+
       - name: Run all unit tests on the preview Mac
         if: env.PREVIEW == 'true'
         timeout-minutes: 30
@@ -212,18 +222,17 @@ jobs:
   # The Debug simulator build in demo mode (synthetic data, DemoData.swift), every shot listed once
   # in scripts/screenshots.sh and split between the parts. No HealthKit and no personal data.
   screenshots:
-    needs: [tests, widget-check]
-    # Named captures skip both test jobs. Ordinary pushes skip the separate widget probe.
-    if: ${{ !cancelled() && !startsWith(github.event.head_commit.message, '[preview]') }}
+    if: ${{ !startsWith(github.event.head_commit.message, '[preview]') }}
     name: Screenshots ${{ matrix.shard }} of 4
-    runs-on: xcode-27
+    runs-on: macos-26
+    env: *simulator26
     # About 2 minutes to build, 5 to boot and install, then about 40 shots of 17-19 seconds. Booting
     # during the build slowed the build to 8 minutes, so the boot waits for it. A stalled capture
     # (retry, then a fresh boot) can add several minutes, hence the room.
     timeout-minutes: 70
     strategy:
       fail-fast: false
-      max-parallel: 1
+      max-parallel: 2
       matrix:
         shard: ${{ fromJSON(inputs.only == '' && '[1, 2, 3, 4]' || '[1]') }}
     steps:
@@ -282,8 +291,7 @@ jobs:
   # its own IPA. Runs on probe/ branches and on demand only; FlowState's IPA never carries it.
   widget-check:
     name: Widget check probe
-    needs: tests
-    if: ${{ !cancelled() && (startsWith(github.ref, 'refs/heads/probe/') || (github.event_name == 'workflow_dispatch' && inputs.only == '')) }}
+    if: ${{ startsWith(github.ref, 'refs/heads/probe/') || (github.event_name == 'workflow_dispatch' && inputs.only == '') }}
     runs-on: xcode-27
     timeout-minutes: 45
     env:

@@ -144,12 +144,16 @@ enum HealthReader {
     /// asked for the type: an update adds it before the person answers Today's note, and the rest
     /// of the day must still read. Any other error is thrown.
     private static func appleRMSSD(_ interval: DateInterval, _ store: HKHealthStore) async throws -> [TimedValue] {
+        #if targetEnvironment(simulator) && compiler(<6.4)
+        return []
+        #else
         guard #available(iOS 27, *) else { return [] }
         do {
             return try await values(.heartRateVariabilityRMSSD, .secondUnit(with: .milli), interval, store)
         } catch let error as HKError where error.code == .errorAuthorizationNotDetermined {
             return []
         }
+        #endif
     }
 
     private static func heartRate(_ interval: DateInterval, _ store: HKHealthStore) async throws -> [TimedValue] {

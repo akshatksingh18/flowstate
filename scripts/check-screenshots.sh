@@ -14,6 +14,7 @@ perl() { shift 3; "$@"; }
 xcrun() {
   case "$2" in
     get_app_container) echo "$OUT" ;;
+    status_bar) return 142 ;;
     shutdown) echo reboot >> "$OUT/events" ;;
     ui) echo "$5" >> "$OUT/events" ;;
     launch)

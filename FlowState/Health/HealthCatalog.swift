@@ -36,7 +36,10 @@ enum HealthCatalog {
         types.insert(HKObjectType.stateOfMindType())
         types.insert(HKCategoryType(.mindfulSession))
         for (identifier, _) in heartAlerts { types.insert(HKCategoryType(identifier)) }
+        // The iOS 26 simulator SDK predates Apple's RMSSD type. Device builds use Xcode 27.
+        #if compiler(>=6.4) || !targetEnvironment(simulator)
         if #available(iOS 27, *) { types.insert(HKQuantityType(.heartRateVariabilityRMSSD)) }
+        #endif
         return types
     }
 

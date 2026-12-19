@@ -52,7 +52,7 @@ data. No backend, account, telemetry or LLM calls.
 - `scripts/check-app.py` — bundle and IPA check (identity, usage strings, exact entitlements, no
   profile; no extensions, or with `--widgets` exactly the widget); runs in CI.
 - `.github/workflows/ios.yml` — workflow checks and IPA packaging alongside the unit tests.
-  Simulator jobs run in sequence, including the four demo screenshot parts. `.github/actions/prepare/`
+  The full suite uses iOS 26 simulators with four screenshot parts and builds both IPAs on Xcode 27. `.github/actions/prepare/`
   selects Xcode and generates the project for each job.
 - `scripts/screenshots.sh` — the screenshot list and launcher, split between CI's parts (or `ONLY`
   named shots, for a quick check by hand).

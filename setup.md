@@ -1,7 +1,6 @@
 # Setup
 
-Sage 0.62.0 build 86 awaits the full CI run. Build 85 passed both package checks but
-simulator timeouts prevented complete verification. The last confirmed phone install is
+Sage 0.62.0 build 87 awaits full CI verification. The last confirmed phone install is
 0.59.3 build 81 (`63a439d`) through Impactor on Dec 17, 2026. The last verified package
 is 0.61.0 build 84 (`fff972e`), plain SHA-256
 `656ea93c96262eaa64ec7bf726e782d122e613ae2d2064d5457f43e11f05226b`, widgets SHA-256
@@ -18,21 +17,21 @@ the bundle and checksum checks. That package predates Sage.
 
 - No local Mac. Windows for editing; GitHub Actions for everything else:
   `.github/workflows/ios.yml` runs on every push except docs- or mockup-only ones, on pull requests and on
-  demand. It lints the workflow and runs the macOS jobs on GitHub's `xcode-27` image with
-  Xcode 27.2 (iOS SDK 27.2) and XcodeGen 2.46.0 (both pinned in the workflow;
-  `.github/actions/prepare/` selects them and generates the project; `.github/actionlint.yaml` names
-  the image's label, which actionlint 1.7.12 doesn't know); the app still targets iOS 26.
-  Device packaging runs alongside the unit tests. To reduce simulator contention, the main
-  tests, optional Widget Check and four screenshot jobs use one simulator job at a time.
- **Screenshots 1–4 of 4** each
-  build the Debug simulator app and take every fourth shot of `scripts/screenshots.sh`: every tab
+  demand. The app targets iOS 26. Device IPAs, Widget Check and preview runs use Xcode
+  27.2 on `xcode-27`. The full run compiles all app tests there with build-for-testing,
+  and runs the suite independently on `macos-26` with Xcode 26.6. The iOS 26 SDK lacks
+  HealthKit's RMSSD type, so that simulator uses the existing empty iOS 26 response.
+  Device builds retain the iOS 27 HealthKit read. `.github/actions/prepare/` selects
+  Xcode and XcodeGen 2.46.0. `.github/actionlint.yaml` names the newer runner for lint.
+  **Screenshots 1–4 of 4** use the same iOS 26 simulator toolchain, two parts at a time.
+  Each part builds the Debug simulator app and takes every fourth shot of `scripts/screenshots.sh`: every tab
   (top and end), Settings, Lifts, the score pages, a run, the split, weigh-ins and pages in miles and
   kJ (`-FlowStateUnits mi-kJ`) in demo mode (synthetic data only; the switches are in `App/DemoMode.swift`). Each
   launch waits for the app's ready file (`DemoReady` in `Features/Root/DemoPage.swift`: no demo push
   or scroll for 2 seconds), or 8 seconds (14 for a pushed page) if it never comes; a part's log ends
   with its shot count, time and fallbacks. A failed launch or capture retries the same screen,
   restarting the simulator and restoring text size before the third attempt. Missing images
-  fail the part. Each part uploads partial results and replaces them on a retry.
+  fail the part. A status-bar override timeout leaves the simulator clock as is. Each part uploads partial results and replaces them on a retry.
   A push whose tip commit starts with `[preview]` uses one Mac when runner capacity is tight.
   It builds and checks both IPAs, runs the full test suite, then captures the main tabs and selected
   expanded and large-text states using the tested simulator app. Other pushes keep the full matrix.

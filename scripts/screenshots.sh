@@ -21,7 +21,7 @@ limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
 
 bar() {
   limit 60 xcrun simctl status_bar "$DEVICE_ID" override --time 20:41 --batteryState charged --batteryLevel 100 \
-    --cellularBars 4 --wifiBars 3
+    --cellularBars 4 --wifiBars 3 || echo "::warning::Using the simulator’s own status bar"
 }
 # Give the first boot more time than a restart.
 limit 720 xcrun simctl bootstatus "$DEVICE_ID" -b
