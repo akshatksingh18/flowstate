@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>FlowState · Dark interface study</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#191919;color:#f5f4f2;font:15px/1.42 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button,select{color:inherit;font:inherit;background:none;border:none;border-radius:12px;padding:0;cursor:pointer}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+button:hover,summary:hover{filter:brightness(1.16)}
+button:active{opacity:.72}
+svg{display:block;flex:none}
+h1,h2,h3,p{margin:0}
+header,footer,.wrap{max-width:1180px;margin:auto;padding:24px 24px 0}
+header,.controls,.bar,.flex,.line,summary,.nav,.cta,.meta,.cardHead,.values,.options,.demo,.pick,.tools,.xaxis,.status,.chartTitle{display:flex;align-items:center}
+header,.bar,.line,summary,.nav,.meta,.cardHead,.xaxis,.status,.chartTitle{justify-content:space-between}
+header,.controls,.tools,.options{gap:10px;flex-wrap:wrap}
+header{padding-top:28px}header h1{font-size:21px;letter-spacing:-.7px;font-weight:620}
+header p,footer,.hint{color:#b3b3b3;font-size:13px}
+.controls{margin:18px auto 4px;justify-content:space-between}
+.choices,.options{display:flex;gap:3px;padding:4px;background:#242424;border-radius:12px}
+.choices button,.tools button,select{font-weight:500;font-size:13px;color:#cfcfcf;padding:9px 14px;border-radius:8px}
+.choices button[aria-pressed=true],.tools button[aria-pressed=true]{background:#eeeae3;color:#171717}
+.tools button,select{border:1px solid #494949;background:#242424}
+select{max-width:100%}
+#stage{display:flex;align-items:start;justify-content:center;gap:22px}
+.column{width:calc((100% - 44px)/3);max-width:364px;flex:none;min-width:0}
+.meta{margin:14px 6px 12px}
+.meta h2{font-weight:550;letter-spacing:-.4px;font-size:18px}
+.meta h2 b{display:inline-block;color:var(--accent);margin-right:10px;font-size:15px}
+.meta span{font-size:12px;color:#aaa}
+.meta button{display:flex;align-items:center;gap:6px;color:#aaa;font-size:12px}
+.themeA{--bg:#050505;--fg:#f7f7f4;--muted:#aaa9a5;--sub:#858480;--accent:#f4ce7c;--panel:#151514;--edge:#262623;--radius:22px}
+.themeB{--bg:#0b0d0b;--fg:#f0f1e9;--muted:#a8b0a7;--sub:#8b938c;--accent:#b5d6ab;--panel:#161b16;--edge:#262f26;--radius:18px}
+.themeC{--bg:#0d0c10;--fg:#f5f3fa;--muted:#b6b1c1;--sub:#938da1;--accent:#c4b0fc;--panel:#1c1a22;--edge:#2e2b36;--radius:20px}
+.themeD{--bg:#0b121d;--fg:#f5faff;--muted:#b5c6d4;--sub:#96aec0;--accent:#80eaca;--panel:#152230;--edge:#304355;--radius:20px}
+.phone{position:relative;isolation:isolate;background:var(--bg);border-radius:40px;color:var(--fg);height:776px;overflow:hidden;box-shadow:0 0 0 1px #ffffff24,0 0 0 4px #0b0b0b;letter-spacing:-.2px}
+.themeD .phone{background:linear-gradient(150deg,#153e43,#192539 24%,#0b121d 65%)}
+.status{height:45px;padding:0 25px;font-size:13px;font-weight:620;letter-spacing:0}
+.island{position:absolute;left:50%;top:10px;transform:translateX(-50%);height:25px;width:96px;background:black;border-radius:20px}
+.screen{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:transparent transparent;position:absolute;inset:45px 0 77px;padding:0 20px 16px}
+.screen:hover{scrollbar-color:#ffffff27 transparent}
+.bar{height:48px;gap:10px;margin-bottom:10px}
+.bar .flex{gap:6px}
+.bar button,.round{min-height:38px;min-width:38px;display:inline-flex;justify-content:center;align-items:center}
+.bar .date{gap:6px;font-size:14px;font-weight:540}
+.round{border-radius:50%;background:var(--panel);color:var(--fg);width:38px;height:38px}
+.plus{display:inline-flex;gap:4px;align-items:center;justify-content:center;font-weight:600;font-size:14px;padding:0 11px;height:36px;border-radius:25px;background:var(--panel);color:var(--accent)}
+.nav{position:absolute;bottom:0;left:0;right:0;height:77px;border-top:1px solid var(--edge);padding:5px 12px 17px;background:var(--bg)}
+.nav button{display:grid;justify-items:center;gap:4px;align-content:center;font-size:10.5px;width:20%;font-weight:520;height:51px;color:var(--sub);border-radius:16px}
+.nav button[aria-pressed=true]{color:var(--accent)}
+.phone:after{content:"";position:absolute;bottom:7px;height:4px;width:119px;border-radius:4px;background:#efefef;left:50%;transform:translateX(-50%)}
+.themeC .nav,.themeD .nav{bottom:19px;left:10px;right:10px;height:56px;padding:3px;background:var(--panel);border-radius:32px;border:1px solid var(--edge)}
+.themeC .nav button,.themeD .nav button{border-radius:30px;height:48px}
+.themeC .nav button[aria-pressed=true],.themeD .nav button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 11%,var(--panel))}
+.ico{display:inline-flex;align-items:center;gap:6px}
+.muted,.note,.line small,summary small,.stat span,.xaxis,.sub{color:var(--muted)}
+.note,.sub{font-size:13px;line-height:1.5}
+.note{margin:8px 0}
+.accent,.eyebrow,.chev{color:var(--accent)}
+.eyebrow{font-size:11px;font-weight:640;letter-spacing:1.35px;text-transform:uppercase}
+.title{font-size:31px;line-height:1.13;letter-spacing:-1.3px;font-weight:590}
+.themeB .title,.themeB .heroNum{font-family:Georgia,serif;font-weight:400;letter-spacing:-1.2px}
+.themeB .title{font-size:32px}
+h3{font-weight:600;font-size:17px;letter-spacing:-.45px}
+.sectionHead{margin:22px 0 10px}
+.card{background:var(--panel);border-radius:var(--radius);padding:16px;margin-top:14px}
+.card .sectionHead:first-child{margin-top:0}
+.cta,.secondary{width:100%;min-height:48px;gap:8px;justify-content:center;background:var(--accent);border-radius:26px;font-weight:620;color:#121212;font-size:15px;margin-top:14px}
+.secondary{background:var(--panel);color:var(--accent)}
+.themeC .cta,.themeC .secondary{border-radius:14px}
+.rowLink, .line,summary{width:100%;text-align:left;font-size:14px;min-height:48px;gap:10px}
+.line,summary{padding:11px 0}
+.line+.line,details+details,.line+details{border-top:1px solid var(--edge)}
+.line>div:first-child,summary>div:first-child,.grow{flex:1;min-width:0}
+.line b,summary b{font-weight:550}
+.line small,summary small{display:block;font-size:12px;font-weight:400;margin-top:3px}
+.line>strong{font-size:15px;font-weight:580;letter-spacing:-.4px}
+summary{cursor:pointer;list-style:none;font-weight:500}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";width:7px;height:7px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-2px 4px 0 4px}
+details[open]>summary:after{transform:rotate(225deg)}
+details p{padding-bottom:13px;color:var(--muted);font-size:13px}
+.values{justify-content:space-around;gap:4px;margin:15px 0}
+.stat{flex:1;text-align:center;display:grid;justify-items:center;gap:5px}
+.stat+.stat{border-left:1px solid var(--edge);border-radius:0}
+.stat span{font-size:12px;font-weight:450;display:flex;align-items:center;gap:5px}
+.stat b{font-size:20px;font-weight:550;letter-spacing:-.65px}
+.stat svg{color:var(--accent)}
+.link{display:flex;gap:5px;align-items:center;justify-content:center;font-size:13px;color:var(--accent);font-weight:550;min-height:41px}
+.links{display:flex;justify-content:space-around;margin-top:8px}
+.themeA .links{margin-top:7px}
+.themeA .orbit>svg{max-width:246px}
+.themeB .focusTabs{margin:19px 0 13px}
+.themeB .heroNum{word-spacing:2px}
+.themeC .timeline{margin-top:12px}
+.themeC .event{margin-bottom:14px}
+.themeC .week{margin:12px 0 17px}
+.card .line+.line,.card button.line{border-radius:0}
+#stage .phone .mealFocus{padding:19px 20px;margin:10px 0 18px}
+.cals{position:relative;display:grid;place-items:center;margin:10px 0}
+.cals>*{grid-area:1/1}
+.cals .heroNum{font-size:38px}
+.stageKey{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:10px}
+.stageKey span{display:flex;align-items:center;gap:4px}
+.stageKey i{width:6px;height:6px;border-radius:100%;background:var(--accent)}
+div.photoTip{color:var(--muted);font-size:12px}
+.minigraph{display:flex;justify-content:space-between;align-items:center;gap:15px}
+.minigraph .heroNum{font-size:36px}
+.card .title{font-size:24px}
+.round.small{width:30px;height:30px;min-height:30px;min-width:30px}
+.themeC .nav button[aria-pressed=true]{color:var(--accent)}
+@media (max-width:375px){.heroNum{font-size:43px}.stat b{font-size:17px}.title{font-size:27px}.themeB .title{font-size:29px}.bar .date{font-size:12px}.bar{gap:4px}.bar .flex{gap:4px}.screen{padding-left:14px;padding-right:14px}}
+
+.center{text-align:center}
+.heroNum{font-size:52px;line-height:1.1;letter-spacing:-2.4px;font-weight:500;margin:4px 0}
+.heroNum small{font:500 17px "Segoe UI",sans-serif;color:var(--muted);letter-spacing:-.25px}
+.orbit{width:100%;position:relative;display:grid;place-items:center}
+.orbit>svg,.orbit>div{grid-area:1/1}
+.orbit>svg{width:min(100%,264px)}
+.orbit>div{display:grid;justify-items:center;align-content:center}
+.score{font-size:75px;letter-spacing:-4px;font-weight:490;line-height:1.1;font-variant-numeric:tabular-nums}
+.orbit .sub{font-weight:500;font-size:14px}
+.band{font-size:14px;font-weight:550;display:flex;align-items:center;gap:6px;color:var(--accent);margin-top:5px}
+.band:before,.dot{content:"";background:currentColor;border-radius:50%;width:7px;height:7px;display:inline-block}
+.chart{width:100%;display:block}
+.xaxis{font-size:11px;letter-spacing:0}
+.week{width:100%;display:flex;gap:4px;justify-content:space-between;margin:17px 0 24px}
+.week span{flex:1;min-height:60px;border-radius:32px;display:grid;justify-items:center;align-content:center;gap:5px;font-size:11px;color:var(--muted)}
+.week b{font-size:16px;font-weight:550}
+.week .current{background:var(--accent);color:var(--bg)}
+.week i{width:4px;height:4px;border-radius:5px;background:currentColor}
+.week .future{opacity:.5}
+.durationLink{margin:4px auto -10px}.timeline{position:relative;padding:0 0 0 33px;margin-top:21px}
+.timeline:before{content:"";position:absolute;top:15px;bottom:24px;left:9px;width:1px;background:var(--edge)}
+.event{position:relative;margin-bottom:20px;text-align:left;width:100%;display:block}
+.event>.pin{position:absolute;left:-33px;top:1px;border-radius:50%;background:var(--bg);color:var(--accent);padding:2px 0}
+.event h3{font-size:17px;margin:2px 0}
+.event .card{margin-top:9px}
+.event .title{font-size:25px}
+.chip{background:var(--panel);padding:8px 12px;border-radius:25px;font-size:12px;color:var(--muted)}
+.sheet .chip{padding:8px;background:var(--edge);flex:1}.sheet .focusTabs{flex-wrap:wrap}
+.chip[aria-pressed=true]{color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,var(--bg))}
+.flex{gap:10px}.flex.between{justify-content:space-between}
+.focusTabs{display:flex;gap:6px;margin:22px 0 18px}
+.pill{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--bg));font-size:12px;border-radius:25px;padding:5px 10px}
+.strip{width:100%;display:flex;align-items:flex-end;justify-content:space-between;gap:6px}
+.strip>span{display:grid;flex:1;justify-items:center;gap:7px;font-size:11px;color:var(--muted)}
+.strip i{display:block;border-radius:6px;background:var(--accent);width:65%}
+.track{height:7px;background:var(--edge);overflow:hidden;border-radius:12px;margin:9px 0}
+.track i{background:var(--accent);display:block;height:100%;border-radius:10px}
+.demo{position:absolute;inset:0;z-index:3;background:#0009;align-items:flex-end}
+.sheet{background:var(--panel);width:100%;border-radius:28px 28px 0 0;max-height:88%;overflow:auto;padding:18px 20px 35px}
+.sheet .round,.sheet .secondary{background:var(--edge)}
+.sheet h3{font-size:20px}
+.under{border-bottom:1px solid var(--edge);padding-bottom:14px;margin-bottom:14px}
+.under .line{padding-bottom:0}
+.bignum{font-weight:520;font-size:29px;letter-spacing:-1px}
+.mainrow{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;gap:8px}
+.bars{display:flex;gap:3px;align-items:end}
+.callout{display:grid;gap:5px;margin:18px 0}
+.shadow{margin:0 auto;position:absolute;inset:0;background:var(--bg);z-index:6}
+.shadow img{width:100%;height:100%;object-fit:contain}
+.shadow button{position:absolute;bottom:70px;right:14px;background:#222;padding:10px 15px;border:1px solid var(--edge)}
+footer{padding-bottom:35px;line-height:1.75}
+footer b{color:#e4e4e4}
+footer a{color:inherit}
+@media(max-width:1050px){
+  #stage{flex-wrap:wrap}.column{width:calc(50% - 12px)}.column:nth-child(3){margin:auto}
+}
+@media(max-width:705px){
+  .wrap,header,footer{padding-left:12px;padding-right:12px}.column{width:100%}
+  #stage{flex-direction:column;align-items:center}.controls{align-items:flex-start}
+  .choices button,.tools button,select{padding:8px 9px;font-size:12px}
+  .tools{gap:6px}.controls .choices{overflow:auto;max-width:100%}
+  .phone{height:760px}.screen{padding-left:16px;padding-right:16px}
+}
+body.capture header,body.capture .controls,body.capture footer{display:none}
+body.capture .wrap{padding-top:8px}
+body.full .phone{height:auto}
+@media(min-width:1051px){#stage:has(.themeD) .column,#stage .column:only-child{width:364px}}
+.themeB .sheet h3{font-family:Georgia,serif;font-weight:400}
+.sidebars{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:14px 0}
+.pair{display:flex;align-items:end;justify-content:center;gap:3px;height:74px}
+.pair i{width:8px;display:block;background:var(--accent);border-radius:4px}
+.pair i:first-child{opacity:.34}
+.weeknum{text-align:center;font-size:11px;color:var(--muted);margin-top:6px}
+.compareKey{display:flex;gap:18px;font-size:12px;color:var(--muted)}
+.compareKey span:before{content:"";display:inline-block;background:var(--accent);width:8px;height:8px;border-radius:3px;margin-right:6px}
+.compareKey span:first-child:before{opacity:.34}
+.relative{position:relative}.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-bottom:10px}
+.themeB .sheet .cta{margin-bottom:10px}
+#stage .themeA .screen .minigraph .heroNum small{font-size:15px}
+#stage .themeA .screen .minigraph{gap:4px}
+#stage .themeA .screen .minigraph .heroNum{font-size:33px}
+body.full .screen{position:static;overflow:visible}
+body.full .nav{position:static;margin:0 auto 21px;width:96%}
+</style>
+</head>
+<body>
+<header><div><h1>FlowState <span style="font-weight:400;color:#929292"> / Dark interface study</span></h1><p><a href="sage-plan.html" style="color:#b8d9ac">Open the combined B + C preview across all five tabs →</a></p></div>
+<div class="choices" id="view"></div></header>
+<main class="wrap">
+<div class="controls"><div id="pages" class="choices"></div>
+<div class="tools"><select aria-label="Day scenario" id="scenario"></select><select aria-label="Accent" id="colors"></select>
+<button id="compare">Compare build 84</button><button id="length">Full scroll</button></div></div>
+<div id="stage"></div>
+</main>
+<footer><b>Try it</b> &nbsp; Tap Log, the main action or a chart. The time selector changes the Today preview. Switch accents to judge the layout separately. Scroll inside a phone or choose Full scroll.<br>
+<span id="explain"></span> Each tab uses an illustrative set of synthetic records. Changes reset when you reload. No personal data or network access.</footer>
+<script>
+const $=s=>document.querySelector(s)
+const params=new URLSearchParams(location.search)
+const tabs=['Today','Train','Food','Body','Trends']
+const styles={A:['Carbon','Recovery first'],B:['Sage','Sleep first'],C:['Graphite','Plan first'],D:['Build 84','Current layout']}
+const colors={native:'Original accents',gold:'Champagne',sage:'Sage',lilac:'Lilac',stone:'Warm white'}
+const tones={gold:'#f4ce7c',sage:'#b5d6ab',lilac:'#c4b0fc',stone:'#e0ddd4'}
+const scenarios={am:'Morning',pm:'Evening',rest:'Rest day',offline:'Without a Watch',first:'First launch'}
+let view=['A','B','C'].includes(params.get('style'))?params.get('style'):'all'
+let page=tabs.includes(params.get('page'))?params.get('page'):'Today'
+let mode=Object.hasOwn(scenarios,params.get('time'))?params.get('time'):'am'
+let color='native',compare=params.has('compare'),full=params.has('full'),focus=0
+let hiddenWeight=false
+let picked='A',logged=false,water=0,minutes=45,inSession=false,rest=false,weight=false,alert=false
+const state=()=>({evening:mode==='pm',waiting:mode==='offline'||mode==='first',fresh:mode==='first',off:mode==='rest'||rest})
+const icons={
+Today:'M12 3v2m0 14v2M3 12h2m14 0h2M5.5 5.5 7 7m10 10 1.5 1.5M5.5 18.5 7 17M17 7l1.5-1.5 M16.4 12a4.4 4.4 0 1 1-8.8 0 4.4 4.4 0 1 1 8.8 0',
+Train:'M3 7v10m3-13v16M1 10v4m5-2h12m3-5v10M18 4v16m5-10v4',
+Food:'M4 3v5q0 3 3 3t3-3V3M7 3v18m12-1V3q-5 3-5 10h5',
+Body:'M12 3a2 2 0 1 0 .01 4A2 2 0 0 0 12 3M3 8l6 2v4l-2 7m14-13-6 2v4l2 7m-5-6-1 6m1-6 1 6',
+Trends:'M3 19h18M3 15l6-7 4 4 8-9m-5 1 5-1v5',
+plus:'M5 12h14M12 5v14',next:'M9 5l7 7-7 7',down:'M5 9l7 7 7-7',back:'M15 5l-7 7 7 7',
+bell:'M9 5a3 3 0 0 1 6 0q4 2 4 8l2 4H3l2-4q0-6 4-8M10 20q2 3 4 0',
+menu:'M3 7h7m4 0h7M3 17h11m4 0h3M14 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+sleep:'M20 14a9 9 0 0 1-10-11 9 9 0 1 0 10 11Z',
+heart:'M20.2 5.5C18 3 14.5 3 12 6 7 0 0 5 3 11c1.3 3 5.7 6.7 9 9.5 4-3.4 14-11 8.2-15Z',
+steps:'M10 10c0 4-1 5-4 4S2 9 4 5s5-2 6 5M5 17l5-1c1 5-5 6-5 1M14 13c-1-5 5-8 6-3s-1 8-5 7l-1-4M15 20l4-1',
+pulse:'M2 12h5l3-9 4 18 3-9h5',
+journal:'M5 3h15v18H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 0v18m4-12h5m-5 4h4',
+week:'M3 6q0-2 2-2h14q2 0 2 2v14H3ZM7 2v5m10-5v5M3 10h18M7 14h1m4 0h1m4 0h1M7 17h1m4 0h1',
+clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2',
+check:'M4 12l5 5L20 6',close:'M5 5l14 14M5 19 19 5',more:'M4 12h.2M12 12h.2M20 12h.2',
+play:'M6 4v16l14-8Z',arrow:'M4 12h16m-7-7 7 7-7 7',scan:'M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4M7 9v6m3-6v6m4-6v6m3-6v6',
+weight:'M3 6q0-3 3-3h12q3 0 3 3v12q0 3-3 3H6q-3 0-3-3ZM7 9q5-3 10 0m-5 2 2-3',
+water:'M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-4-9-7-13Z',
+tag:'M3 3h9l10 10-9 9L3 12ZM7 7h.5',star:'M12 2l2.8 6.5 7.2.8-5.5 5 1.6 7-6.1-3.7-6.1 3.7 1.5-7-5.4-5 7.1-.8Z'
+}
+function i(name,n=19){return `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${name==='more'?3.4:1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`}
+const icon=(name,text)=>`<span class="ico">${i(name,16)}${text}</span>`
+const btn=(action,html,cls='',label='')=>`<button data-act="${action}" class="${cls}" ${label?'aria-label="'+label+'"':''}>${html}</button>`
+const round=(sym,act,label)=>btn(act,i(sym),'round',label)
+const primary=(action,title,sym='')=>btn(action,(sym?i(sym,18):'')+title,'cta')
+const sub=t=>`<div class="sub">${t}</div>`
+const head=t=>`<h3 class="sectionHead">${t}</h3>`
+const card=(content,cl='')=>`<div class="card ${cl}">${content}</div>`
+const row=(t,value='',description='',act='')=>{
+ const body=`<div><b>${t}</b>${description?`<small>${description}</small>`:''}</div><strong>${value}</strong>${act?i('next',14):''}`
+ return act?btn(act,body,'line'):`<div class="line">${body}</div>`
+}
+const more=(title,body,description='')=>`<details><summary><div>${title}${description?`<small>${description}</small>`:''}</div></summary>${body}</details>`
+const detail=(t,d)=>more(t,`<p>${d}</p>`)
+const track=n=>`<div class="track"><i style="width:${n}%"></i></div>`
+const stat=(sym,name,num,act)=>btn(act,`<span>${i(sym,15)}${name}</span><b>${num}</b>`,'stat')
+const link=(action,title,sym)=>btn(action,icon(sym,title),'link')
+const days=['Sat','Sun','Mon','Tue','Wed','Thu','Fri']
+function week(){
+ return btn('calendar', ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((d,j)=>`<span class="${j===4?'current':j>4?'future':''}">${d}<b>${14+j}</b><i style="visibility:${[0,2,4,5].includes(j)?'visible':'hidden'}"></i></span>`).join(''),'week','View your week')
+}
+function strips(values,labels=days,height=90){
+ const max=Math.max(...values,1)
+ return `<div class="strip">${values.map((v,j)=>`<span><i style="height:${Math.max(3,height*v/max)}px;opacity:${v===0?.15:j===6?1:.55}"></i>${labels[j]}</span>`).join('')}</div>`
+}
+function spark(values,width=105,height=36){
+ let min=Math.min(...values),max=Math.max(...values),points=values.map((n,k)=>[4+(width-8)*k/(values.length-1),height-4-(height-8)*(n-min)/Math.max(max-min,.01)])
+ return `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" aria-hidden="true"><path d="M${points.map(p=>p.join(',')).join(' L')}" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${points.at(-1)[0]}" cy="${points.at(-1)[1]}" r="3" fill="var(--accent)"/></svg>`
+}
+function dial(score,caption,band,normal=false){
+ const lines=Array.from({length:100},(_,k)=>{
+ const ang=1.5*Math.PI*k/99+.75*Math.PI, r=k%5===0?93:99
+ const xy=n=>`${132+Math.cos(ang)*n},${132+Math.sin(ang)*n}`
+ return `<path d="M${xy(r)}L${xy(121)}" stroke="${k<score?'var(--accent)':'#373634'}" stroke-linecap="round" stroke-width="2.65"/>`
+ }).join('')
+ const ring=`<circle cx="132" cy="132" r="114" pathLength="100" stroke-dasharray="75 100" transform="rotate(135 132 132)" stroke="var(--edge)" stroke-width="12"/><circle cx="132" cy="132" r="114" pathLength="100" stroke-dasharray="${.75*score} 100" transform="rotate(135 132 132)" stroke="#f6cd7b" stroke-width="12" stroke-linecap="round"/>`
+ return `<button class="orbit" data-act="health" style="margin-bottom:-25px"><svg viewBox="0 0 264 242" fill="none">${normal?ring:lines}</svg><div style="padding-top:19px"><span class="sub">${caption}</span><b class="score">${score}</b><span class="band" style="${normal?'color:#f6cd7b':''}">${band}</span></div></button>`
+}
+function nightChart(){
+ const stages=[[0,8],[2,34],[3,38],[2,27],[1,16],[2,44],[0,6],[3,21],[2,26],[1,30],[2,37],[3,20],[2,22],[1,40],[0,10],[2,44],[1,45]]
+ let x=1,y=0,paths='',parts=''
+ for(const [stage,period] of stages){
+   let level=stage*25+10,w=period*310/468
+   if(x>1) paths+=`<path d="M${x} ${y}V${level}" stroke="var(--accent)" opacity=".27" stroke-width="3"/>`
+   parts+=`<rect x="${x}" y="${level-6}" width="${w}" height="12" rx="${Math.min(5,w/2)}" fill="var(--accent)" opacity="${[.43,.72,1,.56][stage]}"/>`
+   x+=w;y=level
+ }
+ return `<svg class="chart" viewBox="0 0 312 99" role="img" aria-label="Sleep stages from 11:04 pm to 6:52 am">${[10,35,60,85].map(y=>`<path d="M0 ${y}h312" stroke="var(--edge)" stroke-dasharray="3 4"/>`).join('')}${paths+parts}</svg><div class="xaxis"><span>11:04 pm</span><span>3 am</span><span>6:52 am</span></div>`
+}
+const topLog=btn('log',i('plus',17)+'Log','plus')
+function toolbar(k){
+ const back=page==='Today'
+ const date=k==='A'?'Fri, Dec 18':k==='B'?'Friday, December 18':'December 2026'
+ const left=back?(k==='D'?topLog:btn('calendar',date+i('down',13),'date')):`<h2 class="title">${page}</h2>`
+ const right=(k==='D'?round('bell','alerts','Notifications'):topLog)+round('menu','settings','Settings')
+ return `<div class="bar">${left}<div class="flex">${right}</div></div>`
+}
+const footlinks=()=>`<div class="links">${link('health','Health','heart')}${link('journal','Journal','journal')}${link('calendar','Week','week')}</div>`
+const statRow=()=>{
+ const {evening}=state()
+ return `<div class="values">${stat('sleep','Sleep','7h 24m','sleep')}${stat('steps','Steps',evening?'6,192':'456','steps')}${stat('pulse','Strain',evening?'9.6':'0.0','strain')}</div>`
+}
+const quick=()=>`<div class="flex between">${link('journal','Journal','journal')}${link('calendar','Week','week')}${link('health','Readings','pulse')}</div>`
+function action(){
+ const {off,evening}=state()
+ if(inSession)return ['session','Resume Push','play']
+ if(off)return ['rest','Manage rest','sleep']
+ if(evening)return ['bed','Plan tonight’s sleep','sleep']
+ return ['session','Start Push','Train']
+}
+function upcoming(k){
+ const {evening,off}=state()
+ const [a,t,s]=action()
+ const title=inSession?'Push in progress':off?'Rest day':evening?'Bedtime at 10:40 pm':'Push workout'
+ const clue=inSession?'Bench press · Set 2 of 3':off?'Your streaks are paused':evening?'Reminder at 10:10 pm':`${minutes} min  ·  ${minutes===45?5:minutes===40?4:minutes===30?3:2} exercises`
+ const tag=off?'Today':evening?'Tonight':'Up next'
+ const copy=`<div><h3 style="font-size:21px">${title}</h3>${sub(clue)}</div>`
+ const change=!evening&&!off&&!inSession?btn('short','Edit time','link'):''
+ return card(`<span class="eyebrow">${tag}</span>`+(k==='B'?`<button class="mainrow" data-act="${a}" style="margin-top:7px">${copy}${roundIcon('arrow')}</button>`:`<div class="mainrow" style="margin-top:4px">${copy}${change}</div>`+primary(a,t,s)))
+}
+const roundIcon=s=>`<span class="round" style="background:var(--accent);color:var(--bg)">${i(s,20)}</span>`
+function firstPage(k){
+ const {fresh}=state()
+ if(fresh)return `<div style="padding-top:55px"><div class="accent">${i('heart',45)}</div><div class="title" style="margin:24px 0 11px">What would you like to do first?</div>${sub('You can connect Apple Health whenever you’re ready.')}<div style="margin-top:30px">${primary('connect','Connect Apple Health','heart')}${btn('session','Plan a workout','secondary')}${btn('meal','Log a meal','secondary')}</div></div>`
+ return `<div style="padding-top:16px"><div class="title">Good morning</div><div style="margin:13px 0 24px">${sub('Your plan and journal are ready to use.')}</div>${upcoming('A')}${head('Your morning')}${row(icon('Food','Breakfast'),logged?'Saved':'Log',logged?'Oats and yogurt':'Your usual meal','meal')}${row(icon('weight','Weigh in'),weight?'Saved':'Add','Last entry yesterday','weigh')}${detail('Where are my scores?','Recovery and sleep need overnight data. Connect Apple Health when you want to start tracking nights.')}${quick()}</div>`
+}
+function carbon(){
+ const {evening,off}=state()
+ return `<div class="title center" style="font-size:27px;margin:11px 0 9px">${off?'Rest day':evening?'Good evening':'Good morning'}</div>${dial(58,'Recovery','Medium')}${statRow()}<div class="center note" style="margin:10px 0">${off?'Your streaks are paused.':evening?'Two workouts done today.':'5 min more sleep than your 7-night average.'}</div>${upcoming('A')}${footlinks()}`
+}
+function sage(){
+ const {evening,off}=state()
+ const f=focus
+ const data=[['Sleep','7h 24m','asleep','5 min above your 7-night average.','sleep'],['Recovery','58','of 100','Medium · Your usual range is 48–75.','health'],['Steps',evening?'6,192':'456','steps',evening?'Most active between 5 and 6 pm.':'Recorded since midnight.','steps']][f]
+ return `<div style="padding-top:13px" class="title">${off?'A day to rest':evening?'Good evening':'Good morning'}</div><div class="focusTabs">${['Sleep','Recovery','Steps'].map((n,j)=>`<button class="chip" aria-pressed="${f===j}" data-act="focus${j}">${n}</button>`).join('')}</div>
+ <button class="rowLink" data-act="${data[4]}"><div class="heroNum">${data[1]} <small>${data[2]}</small></div><div class="note">${data[3]}</div>
+ <div style="margin:19px 0 22px">${f===0?nightChart():f===1?strips([60,72,50,56,74,64,58]):strips(evening?[471,912,385,1400,780,1660,584]:[0,0,0,0,0,144,312],evening?['6a','8a','10a','12p','2p','4p','6p']:['2a','3a','4a','5a','6a','7a','8a'])}</div></button>
+ <div class="flex between under">${f!==1?link('health','Recovery  58','pulse'):link('sleep','Sleep  7h 24m','sleep')}${link('journal','Day journal','journal')}</div>
+ ${upcoming('B')}<div class="links">${link('calendar','Your week','week')}${link('health','All readings','heart')}</div>`
+}
+function graphite(){
+ const {evening,off}=state()
+ const [a,t,s]=action()
+ const main=inSession?'Push in progress':off?'Rest day':evening?'Wind down':'Push workout'
+ const desc=inSession?'Bench press · Set 2 of 3':off?'Your streaks are paused.':evening?'Bedtime at 10:40 pm':`${minutes} min  ·  ${minutes===45?5:minutes===40?4:minutes===30?3:2} exercises`
+ return `<div class="flex between" style="padding-top:10px"><div class="title">Friday</div>${btn('calendar','View week '+i('next',13),'link')}</div>${week()}
+ <div class="timeline">
+ ${btn('sleep',`<span class="pin">${i('check',17)}</span>${sub('6:52 am · Last night')}<h3>7h 24m of sleep</h3>`,'event')}
+ <div class="event"><span class="pin">${i('clock',17)}</span><div class="eyebrow">${off?'Today':evening?'Tonight':inSession?'In progress':'Up next'}</div>${card(`<div class="flex between"><div class="title">${main}</div><span class="accent">${i(s,24)}</span></div><div style="margin:8px 0 4px">${sub(desc)}</div>${primary(a,t)}${!off&&!evening&&!inSession?btn('short','Change duration','link durationLink'):''}`)}</div>
+ ${btn('meal',`<span class="pin">${i('Food',17)}</span>${sub(evening?'Today':'Breakfast')}<h3>${logged?'Oats and yogurt logged':evening?'Review meals':'Log your usual meal'}</h3>`,'event')}
+ </div>
+ <div style="border-top:1px solid var(--edge)">${row(icon('heart','Recovery'),'58','Medium · View readings','health')}</div>${link('journal','Open journal','journal')}`
+}
+function reference(){
+ const {evening}=state()
+ if(state().fresh)return `<div class="center" style="padding:78px 0 0"><div style="display:flex;justify-content:center;color:#ff97ac">${i('heart',64)}</div><h2 style="margin:22px auto">Your day in FlowState</h2>${sub('See how you slept and how much you’ve moved. You choose what to share from Apple Health.')}${primary('connect','Connect Apple Health','heart')}${btn('meal','Log food without connecting','secondary')}</div>`
+ if(state().waiting)return `<div class="center" style="padding:60px 0"><h2>Good morning</h2><div style="margin:40px 0;display:grid;justify-content:center">${i('Today',64)}</div>${sub('5 exercises · about 45 min · last done Tuesday')}${primary(...action())}${footlinks()}</div>`
+ return `<div class="flex between" style="padding-bottom:14px">${i('back',16)}${btn('calendar','Fri, Dec 18 '+i('down',14),'link')}${i('next',16)}</div><h2 class="title center" style="font-size:27px;margin-bottom:18px">Good ${evening?'evening':'morning'}</h2>${dial(58,'Recovery','Medium',true)}${statRow()}<div class="note center">${evening?'In bed by 20:39':'You slept 5 min more than your 7-night average.'}</div>${primary(...action())}${btn('alerts',icon('heart','Apple Watch sent a low heart rate alert at 03:40')+i('next',13),'line')}${footlinks()}`
+}
+function today(k){
+ if(k==='D')return reference()
+ if(state().waiting)return firstPage(k)
+ return ({A:carbon,B:sage,C:graphite})[k]()+ (alert?btn('alerts',icon('heart','Watch alert at 03:40')+i('next',13),'line'):'')
+}
+function train(k){
+ const now=k==='D'
+ const session=state().evening&&!inSession?card(row('Today’s training','70 min','Walk and run','workout')):upcoming('A')
+ const history=more('Earlier workouts',row('Sun · Walk','35 min')+row('Sat · Upper body','48 min'))
+ const title=now?'Last 7 days':'Training time'
+ const completed=state().evening||now
+ const chart=`<div class="eyebrow">${title}</div><div class="heroNum">${completed?'4h 55m':'3h 45m'}</div>${sub(completed?'7 workouts across 5 days':'5 workouts across 4 days')}<div style="margin:20px 0">${strips([55,0,36,64,70,0,completed?70:0])}</div>`
+ const extra=more('Training insights',row('Weekly time',completed?'4h 55m':'3h 45m','About your usual')+row('Longest run','7.4 km','Last 30 days')+row('Strength workouts','2','This week'))
+ const recent=(completed?row('Run','40 min','Today  ·  6.96 km','workout')+row('Treadmill walk','30 min','Today  ·  2.57 km','walk'):'')+row('Strength','1h 10m','Wednesday','strength')
+ return (now?`<div class="flex between under"><b>Workouts</b>${link('session','Lifts','Train')}</div>${chart}${extra}`:
+ `<div class="flex between under">${link('calendar','Weekly plan','week')}${link('session','Lifts','Train')}</div>${k==='A'?chart+session:k==='B'?session+head('Last 7 days')+chart:week()+session+head('Last 7 days')+chart}`)+
+ head('Recent sessions')+card(recent)+history+(now?'':extra)+more('Fitness & running',row('Pace at similar effort','5:48 /km','8 seconds faster than last month')+row('Best distance','12.4 km'))+detail('How training time works','Workout durations from your log are summed by day. A matching treadmill session counts once.')
+}
+function food(k){
+ const now=k==='D'
+ const remaining=logged?'663':'1,277',total=logged?'2,041':'1,427'
+ const remainingLabel=`<div class="heroNum">${remaining} <small>kcal left</small></div>`
+ const note=sub(total+' of 2,704 kcal · Includes bank')
+ const main=k==='A'?`<div class="minigraph"><div>${remainingLabel}${note}</div><svg width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="32" fill="none" stroke="var(--edge)" stroke-width="7"/><circle cx="38" cy="38" r="32" pathLength="100" stroke-dasharray="${logged?75:53} 100" stroke-width="7" stroke-linecap="round" transform="rotate(-90 38 38)" fill="none" stroke="var(--accent)"/></svg></div>`:
+ k==='B'?`<div class="eyebrow">Daily allowance</div><div style="margin:13px 0">${remainingLabel}</div>${track(logged?75:53)}${note}`:
+ k==='C'?card(`<div class="eyebrow">Today’s budget</div><div style="margin:8px 0">${remainingLabel}</div>${track(logged?75:53)}${note}`):`<div class="center">${remainingLabel}${track(logged?75:53)}${note}</div>`
+ const budget=more('Today’s allowance',row('Base goal','2,700 kcal')+row('From your weekly bank','+4 kcal')+row('Food logged',total+' kcal')+row('Available',remaining+' kcal'))
+ const entries=row('Breakfast','614 kcal','Oats, yogurt and coffee','breakfast')+row('Lunch','813 kcal','Chicken, rice and vegetables','lunch')+(logged?row('Extra meal','614 kcal','Oats, yogurt and coffee','meal'):'')+row('Dinner','Add','Log a food or saved meal','meal')
+ const diary=k==='B'?head('Your diary')+entries:k==='C'?head('Meal timeline')+`<div class="timeline">${[['8:15 am','Breakfast','614 kcal','breakfast'],['1:20 pm','Lunch','813 kcal','lunch'],...(logged?[['4:30 pm','Extra meal','614 kcal','meal']]:[]),['Next','Dinner','Add','meal']].map(([time,name,v,act])=>btn(act,`<span class="pin">${i('Food',16)}</span>${sub(time)}<div class="mainrow"><h3>${name}</h3><span class="accent">${v}</span></div>`,'event')).join('')}</div>`:head('Meals')+card(entries)
+ return (now?week():'')+main+(now?'':budget)+`<div class="flex">${primary('meal','Add food','plus')}<div style="padding-top:14px">${round('scan','scan','Scan food')}</div></div>`+
+ (k==='B'?card(`<span class="eyebrow">Dinner idea</span><button style="margin-top:10px" class="mainrow" data-act="meal"><div><h3>Oats & yogurt</h3>${sub('614 kcal · 29 g protein')}</div>${roundIcon('plus')}</button>`):k==='A'?row('Protein',logged?'161 / 180 g':'132 / 180 g','Logged today','protein'):'')+diary+
+ row(icon('water','Water'),(750+water)+' ml','Add a glass','water')+more('Nutrition',row('Protein',logged?'161 / 180 g':'132 / 180 g')+track(logged?89:73)+row('Carbs',logged?'246 g':'164 g')+row('Fat',logged?'40 g':'23 g')+row('Fibre',logged?'24 g':'12 g'))+(now?budget:'')+
+ more('This week',row('Bank available','12 kcal','Shared across three days')+row('Check-in','Sunday'))+detail('Energy details','See food totals alongside the current burn estimate. The estimate is separate from the daily food allowance.')
+}
+function bodyPage(k){
+ const hideButton=btn('hideWeight',hiddenWeight?'Show weight':'Hide weight','link')
+ const weighAction=primary('weigh',weight?'View weigh-in':'Log weight','plus')
+ const weightData=[81.4,81.5,81.1,80.9,80.8,80.5,80.7,80.2,80.3,80.1,79.8,79.9,79.3,79.1,79.2,78.9,78.7,78.9,78.5,78.4]
+ const privacy=k==='B'?`<div class="flex between under">${link('measure','Measures','Body')}${link('photos','Photos','journal')}${hideButton}</div>`:''
+ if(k==='B'&&hiddenWeight)return privacy+`<div style="padding:30px 0"><div class="eyebrow">This week</div><div class="title" style="margin:15px 0">You logged weight on five days.</div>${sub('Only your logging days are visible. Open a weigh-in to see or edit its value.')}</div>${strips([1,1,0,1,1,0,1],days,22)}${weighAction}${head('Progress')}${row('Check-ins','5 of 7')}${row('Last measurement','Nov 20','','measure')}${row('Progress photos','2 sets','','photos')}`
+ const common=`<div class="flex between under"><b>Weight</b>${link('measure','Measures','Body')}${link('photos','Photos','journal')}</div>`
+ const progress=k==='C'?card(`<div class="eyebrow">This week</div>${row('Weigh-ins','5 of 7','Last entry yesterday','weigh')}${row('Measurements','Updated','December 18','measure')}${row('Photos','Compare','Two sets available','photos')}`):''
+ return (privacy||common)+progress+`<div class="${k==='B'?'':'center'}" style="padding:13px 0"><div class="eyebrow">7-day average</div><div class="heroNum">78.4 <small>kg</small></div>${sub('Down 0.2 kg this week')}</div>
+ <div class="${k==='C'?'card':''}"><div style="width:100%;margin:12px 0">${spark(weightData,300,128).replace('width="300" height="128"','class="chart"')}</div><div class="xaxis"><span>Sep 26</span><span>Oct 24</span><span>Nov 21</span><span>Dec 18</span></div></div>
+ ${row('Goal','77 kg','1.4 kg from your current average')}${primary('weigh',weight?'View weigh-in':'Log weight','plus')}${head('History')}${row('All weigh-ins',weight?'53':'52','Last entry '+(weight?'today':'yesterday'),'weigh')}${more('Weekly change & food log',row('Last week','−0.2 kg')+row('Previous week','−0.3 kg')+sub('Compare the trend with your logged energy over time.'))}${k==='D'?'':more('Other ways to see progress',row('Measurements','View','Updated last week','measure')+row('Progress photos','View','Private on this device','photos'))}`
+}
+const readings=[
+ ['Time asleep','7h 19m','+17m',[426,432,414,468,450,426,457],'nightWeek'],
+ ['Steps','7,942','−1,602',[9500,9000,8786,10500,3100,2850,11858],'stepWeek'],
+ ['Recovery','54','+16',[50,54,46,62,61,48,57],'health'],
+ ['Protein','193 g','Steady',[188,198,189,199,188,189,200],'protein'],
+ ['Weight trend','78.4 kg','−0.2 kg',[78.6,78.5,78.3,78.3,78.4,78.5,78.2],'weigh'],
+ ['Strain','7.8','−1.7',[6,9,7,10,8,7,8],'strain']
+]
+const labels=['Fri','Sat','Sun','Mon','Tue','Wed','Thu']
+function pairs(now,before){
+ const high=Math.max(...now,...before)
+ return `<div class="sidebars">${now.map((n,j)=>`<div><div class="pair"><i style="height:${before[j]*72/high}px"></i><i style="height:${n*72/high}px"></i></div><div class="weeknum">${labels[j]}</div></div>`).join('')}</div><div class="compareKey"><span>Previous 7 days</span><span>Last 7 days</span></div>`
+}
+const previousSteps=[9500,9107,8893,10500,8600,8350,11858]
+const previousNights=[410,423,404,437,433,410,437]
+function trends(k){
+ const lines=readings.filter((_,j)=>k==='D'||j!==(k==='C'?1:0)).map(([t,v,d,points,act])=>btn(act,`<div><small>${t}</small><h3>${v}</h3></div>${spark(points,72,27)}<div style="text-align:right;width:66px"><b>${d}</b><small>7 of 7 days</small></div>`,'line')).join('')
+ const moreCharts=more('All metrics',row('HRV','53 ms')+row('Sleeping heart rate','49 bpm')+row('Breathing rate','12 /min')+row('Sleep score','85')+row('Food','2,417 kcal'))
+ const sleep=pairs(readings[0][3],previousNights)
+ const change=pairs(readings[1][3],previousSteps)
+ const see=link('stepWeek','See daily differences','Trends')
+ const lead={
+ A:`<div class="heroNum">+17 <small>min asleep</small></div>${sub('7h 19m a night, up from 7h 02m')}${sleep}${link('nightWeek','See nights','sleep')}${head('Other averages')}`,
+ B:`<h2 class="title" style="font-size:30px;line-height:1.24">You slept 17 min longer per night.</h2><div class="note">7h 19m on average, up from 7h 02m.</div>${card(`<div class="chartTitle"><h3>Sleep</h3><span class="pill">7 nights</span></div>${sleep}${link('nightWeek','See nights','sleep')}`)}${head('Other averages')}`,
+ C:`<h2 class="title" style="font-size:28px">1,602 fewer steps a day</h2><div class="note">7,942 on average, down from 9,544.</div>${card(`<h3>Where did that change happen?</h3>${change}<p class="note">Tuesday and Wednesday account for 11,000 of the 11,214 fewer steps.</p>${see}`)}${head('Other averages')}`,
+ D:`<h3 class="title">Your last 7 days</h3>${sub('Daily averages compared with the previous 7 days.')}`
+ }[k]
+ return `<div class="eyebrow" style="margin:18px 0 12px">Last 7 complete days</div>`+lead+lines+moreCharts+head('Look back')+row('Calendar & reviews','Open','Month and year','calendar')+more('How you felt',row('Mood logs','4 days','Last 30 days'))+row('Night tags','Explore','Compare similar nights','tags')
+}
+function phone(k){
+ const pages={Today:today,Train:train,Food:food,Body:bodyPage,Trends:trends}
+ const name=styles[k]
+ const screen=pages[page](k)
+ const status=`<div class="status"><span>${state().evening||page==='Food'?'8:41':'8:12'}</span><span class="island"></span><svg width="58" height="13" viewBox="0 0 58 13" fill="currentColor"><path d="M0 11V8h3v3zm4 0V6h3v5zm4 0V4h3v7zm4 0V2h3v9z"/><path d="M19 4q7-6 14 0m-12 3q5-5 10 0m-8 2q3-3 6 0" stroke-width="1.8" stroke="currentColor" fill="none"/><circle cx="26" cy="11" r="1.2"/><rect x="37" y="2" width="19" height="10" rx="3" fill="none" stroke="currentColor" opacity=".65"/><rect x="39" y="4" width="14" height="6" rx="1.5"/><rect x="57" y="5" width="1" height="4"/></svg></div>`
+ return `<section class="column theme${k}" data-key="${k}" ${k!=='D'&&color!=='native'?`style="--accent:${tones[color]}"`:''}><div class="meta"><h2><b>${k==='D'?'':k}</b>${name[0]}</h2>${k==='D'?btn('actual','Simulator image '+i('next',13)):btn('choose'+k,name[1]+i('next',13))}</div><div class="phone">${status}<div class="screen" tabindex="0" aria-label="Scroll ${name[0]}">${toolbar(k)}${screen}</div><nav class="nav">${tabs.map(tab=>`<button data-act="page${tab}" aria-pressed="${page===tab}">${i(tab,21)}${tab}</button>`).join('')}</nav></div></section>`
+}
+function pickbar(id,items,active){
+ $(id).innerHTML=Object.entries(items).map(([key,label])=>`<button data-choice="${key}" aria-pressed="${active===key}">${label}</button>`).join('')
+}
+function render(){
+ if(compare&&view==='all')view=picked
+ document.body.classList.toggle('full',full)
+ document.body.classList.toggle('capture',params.has('capture'))
+ pickbar('#view',{all:'All three',A:'A · Carbon',B:'B · Sage',C:'C · Graphite'},view)
+ pickbar('#pages',Object.fromEntries(tabs.map(t=>[t,t])),page)
+ $('#scenario').value=mode
+ $('#colors').value=color
+ $('#compare').setAttribute('aria-pressed',compare)
+ $('#length').setAttribute('aria-pressed',full)
+ $('#stage').innerHTML=(compare?['D',view]:view==='all'?['A','B','C']:[view]).map(phone).join('')
+ $('#explain').textContent=compare?'Build 84 is a scrollable reconstruction of the demo. Open Simulator image for the original first screen. The reference uses the closest recorded scenario.':'Try Settings in Morning to show a sample Watch alert.'
+}
+function sheet(k,id){
+ const host=$(`.theme${k} .phone`)
+ const {off,evening}=state()
+ const original=id==='actual'
+ const source=page==='Today'?(mode==='first'?'today-empty':evening?'today':'today-morning'):page.toLowerCase()
+ const choices=[20,30,40,45].map(n=>`<button data-act="duration${n}" class="chip" aria-pressed="${n===minutes}">${n} min</button>`).join('')
+ const count=minutes===45?5:minutes===40?4:minutes===30?3:2
+ const entries=[
+  ['Bench press','3 × 8'],['Incline dumbbell press','3 × 10'],['Shoulder press','3 × 8'],['Lateral raise','3 × 12'],['Triceps pushdown','3 × 12']
+ ]
+ const sheets={
+  log:['Quick log',row(icon('Food','Usual breakfast'),'614 kcal','Oats, yogurt and coffee','meal')+row(icon('weight','Weight'),weight?'Saved':'Log','','weigh')+row(icon('water','Water'),(750+water)+' ml','','water')+row(icon('Train','Push workout'),minutes+' min','','session')+row(icon('tag','Tag last night'),'','','tags')],
+  settings:['Today settings',sub('Try a different opening view.')+row('Day scenario',scenarios[mode])+row('Sample Watch alert',alert?'On':'Off','Keep important notices visible','alertToggle')+row('Rest mode',off?'On':'Off','','rest')+row('Data & backup','View','Last local backup today','backup')+primary('close','Done')],
+  backup:['Data & backup',row('Encrypted backup','Today','8:10 am · Sample file')+row('Last Health sync','8:11 am')+sub('In the proposed design, the last backup and the last sync are separate so you can tell what is safe to restore.')],
+  alerts:['Apple Watch alert',row('Low heart rate','03:40','Recorded by Apple Watch')+sub('In the app, this opens the original record in Apple Health. This is an example only.')],
+  sleep:['Last night',`<div class="heroNum">7h 24m</div>${nightChart()}<div class="stageKey">${['Awake','REM','Core','Deep'].map((v,j)=>`<span><i style="opacity:${[.43,.72,1,.56][j]}"></i>${v}</span>`).join('')}</div>`+row('Time in bed','7h 48m')+row('Awake','24 min')+row('Prior 7-night average','7h 19m')+row('Night tags','View','','tags')],
+  health:['Your readings',row('Recovery','58 / 100','Medium · Usual range 48–75')+row('Sleep','7h 24m','Last night','sleep')+row('Steps',evening?'6,192':'456','','steps')+row('Strain',evening?'9.6':'0.0','','strain')+more('Why 58?',row('Sleeping heart rate','49 bpm','Within your usual range')+row('HRV','53 ms','Within your usual range')+row('Wrist temperature','Above usual')+sub('These are sample inputs to a recovery score. Tap a reading in the app for its history.'))],
+  steps:['Steps',`<div class="heroNum">${evening?'6,192':'456'}</div>`+sub('Since midnight')+strips(evening?[471,912,385,1400,780,1660,584]:[0,0,0,0,0,144,312],evening?['6a','8a','10a','12p','2p','4p','6p']:['2a','3a','4a','5a','6a','7a','8a'])],
+  strain:['Strain',`<div class="heroNum">${evening?'9.6':'0.0'} <small>of 21</small></div>`+sub('A partial day. Weekly comparisons only use finished days.')+row('Daily average','7.8','Last 7 complete days')],
+  protein:['Protein',row('7-day average','193 g')+row('Week before','193 g')+row('Today','132 g','So far')],
+  calendar:['Your week',row('Monday','Done','Lower body')+row('Wednesday','Done','Pull workout')+row('Friday',off?'Rest':evening?'Done':'Planned','Push workout','session')+row('Saturday','Planned','Run · 30 min')+row('Rest mode',off?'On':'Off','','rest')],
+  rest:['Rest mode',`<div class="note">Your streaks pause and workout suggestions move out of the way. Your records stay available.</div>`+primary('restToggle',off?'End rest mode':'Start rest mode')],
+  connect:['Choose what to share',sub('Connection preview. No permissions will be requested.')+row('Sleep','Apple Health')+row('Activity','Apple Health')+row('Heart readings','Apple Health')+primary('noWatch','Continue without a Watch')],
+  journal:['Day journal',(!state().waiting?row('Sleep','7h 24m','Ended at 6:52 am','sleep'):'')+row('Food',logged?'Saved':'Add','Usual breakfast','meal')+row('Weight',weight?'Saved':'Log','','weigh')+row('Night tags','Open','','tags')+row('Weekly plan','View','','calendar')],
+  tags:['Night tags',sub('Your journal can compare tagged nights to the others once there are enough observations.')+row('Late workout','6 nights')+row('Travel','3 nights')+row('Late meal','7 nights')+detail('What else changed?','On 4 of those 7 nights, you also trained late. A comparison with similar evenings would be more useful than blaming a meal.')],
+  stepWeek:['Steps by day',sub('Last week compared with the previous week.')+pairs(readings[1][3],previousSteps)+readings[1][3].map((v,j)=>row(labels[j],v.toLocaleString('en-US'),(v-previousSteps[j]).toLocaleString('en-US')+' vs previous '+labels[j])).join('')],
+  nightWeek:['Sleep by night',pairs(readings[0][3],previousNights)+readings[0][3].map((v,j)=>row(labels[j],Math.floor(v/60)+'h '+String(v%60).padStart(2,'0')+'m','+'+(v-previousNights[j])+' min vs previous '+labels[j])).join('')],
+  meal:['Oats and yogurt',row('Rolled oats','110 g')+row('Greek yogurt','200 g')+row('Coffee','1 cup')+row('Total','614 kcal','29 g protein')+primary('saveMeal',logged?'Undo sample meal':'Log sample meal',logged?'back':'plus')],
+  breakfast:['Breakfast',row('Oats','417 kcal')+row('Greek yogurt','195 kcal')+row('Coffee','2 kcal')],
+  lunch:['Lunch',row('Chicken','380 kcal')+row('Rice','345 kcal')+row('Vegetables','88 kcal')],
+  scan:['Scan food',sub('The camera stays off in this demo.')+row(icon('scan','Example barcode'),'Found')+row('Greek yogurt','195 kcal','200 g')+primary('meal','Use in usual meal')],
+  water:['Water',`<div class="heroNum">${(750+water).toLocaleString('en-US')} <small>ml</small></div>`+primary('glass','Add 250 ml','plus')+(water?btn('undoWater','Undo last glass','secondary'):'')],
+  weigh:['Weigh-in',row('Sample weight','78.3 kg')+row('7-day average','78.4 kg')+primary('saveWeight',weight?'Undo weigh-in':'Save weigh-in')],
+  measure:['Measurements',row('Waist','33.8 in','Down 0.6 in since Nov 20')+row('Chest','40.1 in')+row('Hips','39.1 in')+detail('More readings','Body fat and blood pressure have their own histories in Measures.')],
+  photos:['Progress photos',sub('Private on this device. No camera or image library access in this demo.')+row('Front · Side · Back','3 photos','Friday, December 18')+row('Front · Side · Back','3 photos','Friday, November 20')],
+  workout:['Run',row('Distance','6.96 km')+row('Time','40 min')+row('Average pace','5:45 /km')],
+  walk:['Treadmill walk',row('Distance','2.57 km')+row('Time','30 min')],
+  strength:['Strength',row('Duration','1h 10m')+row('Work sets','18')],
+  bed:['Tonight',row('Bedtime','10:40 pm')+row('Reminder','10:10 pm')+detail('How this works','Your recent wake times and sleep need inform this suggestion. You can leave the reminder off.')+primary('close','Done')],
+  session:[inSession?'Push · In progress':'Push workout',inSession?row('Bench press','Set 2 of 3','Last time · 8 reps')+primary('finish','End sample session'):sub('Choose the time you have.')+`<div class="focusTabs">${choices}</div>`+entries.slice(0,count).map(([n,v])=>row(n,v)).join('')+primary('begin','Start '+minutes+' min session','play')],
+  short:['How long do you have?',`<div class="focusTabs">${choices}</div>`+sub('Keep the first exercises in your split. Preview the shorter session before you start.')+primary('session','Review workout')]
+ }
+ if(page==='Today'&&state().waiting){
+  sheets.health=['Your readings',sub('No Watch readings yet. Your food, weight and workouts are available in Journal.')+row('Day journal','View','','journal')+primary('connect','Connect Apple Health','heart')]
+  sheets.settings=['Today settings',row('Day scenario',scenarios[mode])+row('Health access','Review','','connect')+row('Data & backup','View','','backup')+primary('close','Done')]
+  sheets.backup=['Data & backup',row('Apple Health','Waiting')+sub('Your own records can be backed up without a Watch.')]
+ }
+ host.querySelector('.demo,.shadow')?.remove()
+ if(original){
+  host.insertAdjacentHTML('beforeend',`<div class="shadow"><img alt="Local simulator capture" src="../local/review-212/${source}.png">${btn('close','Back to comparison')}</div>`)
+  host.querySelector('img').onerror=e=>{e.currentTarget.outerHTML='<p style="padding:90px 24px">The original image is available in the review worktree. The scrollable reference is available offline.</p>'}
+  return
+ }
+ const [title,content]=sheets[id]
+ const dialog=document.createElement('div')
+ dialog.className='demo'
+ dialog.innerHTML=`<div role="dialog" aria-label="${title}" class="sheet"><div class="flex between under"><h3>${title}</h3>${round('close','close','Dismiss')}</div>${content}</div>`
+ host.append(dialog)
+ dialog.querySelector('button').focus({preventScroll:true})
+ if(full)dialog.querySelector('.sheet').scrollIntoView({block:'nearest'})
+}
+function closeAll(){document.querySelectorAll('.demo,.shadow').forEach(el=>el.remove())}
+function choose(key){view=key;if(key==='all')compare=false;else picked=key;render()}
+function resetMode(m){mode=m;rest=false;water=0;inSession=false;logged=false;weight=false;alert=false;focus=0;page='Today';render()}
+function options(id,map){$(id).innerHTML=Object.entries(map).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}
+options('#scenario',scenarios)
+options('#colors',colors)
+$('#view').onclick=e=>{if(e.target.dataset.choice)choose(e.target.dataset.choice)}
+$('#pages').onclick=e=>{if(e.target.dataset.choice){page=e.target.dataset.choice;render()}}
+$('#scenario').onchange=e=>resetMode(e.target.value)
+$('#colors').onchange=e=>{color=e.target.value;render()}
+$('#compare').onclick=()=>{compare=!compare;render()}
+$('#length').onclick=()=>{full=!full;render()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()})
+$('#stage').onclick=e=>{
+ if(e.target.classList.contains('demo'))return closeAll()
+ const target=e.target.closest('[data-act]')
+ if(!target)return
+ const k=target.closest('.column').dataset.key,a=target.dataset.act
+ if(a==='close')return closeAll()
+ if(a==='hideWeight'){hiddenWeight=!hiddenWeight;return render()}
+ if(a.startsWith('choose'))return choose(a.slice(-1))
+ if(a.startsWith('page')){page=a.slice(4);render();if(full)$('#stage').scrollIntoView();return}
+ if(a.startsWith('focus')){focus=+a.slice(-1);return render()}
+ if(a.startsWith('duration')){minutes=+a.slice(8);render();return sheet(k,'session')}
+ if(a==='noWatch')return resetMode('offline')
+ if(a==='glass'||a==='undoWater'){water+=a==='glass'?250:-250;render();return sheet(k,'water')}
+ if(a==='saveMeal')logged=!logged
+ else if(a==='saveWeight')weight=!weight
+ else if(a==='alertToggle'){alert=!alert;page='Today'}
+ else if(a==='restToggle'){if(mode==='rest')mode='am';else rest=!rest;page='Today'}
+ else if(a==='begin'||a==='finish'){inSession=a==='begin';page='Today';if(inSession){rest=false;if(mode==='first')mode='offline';if(mode==='rest')mode='am'}}
+ else return sheet(k,a)
+ render()
+}
+render()
+</script>
+</body>
+</html>
