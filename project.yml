@@ -18,7 +18,7 @@ settings:
     TARGETED_DEVICE_FAMILY: "1"
     # FlowState's version, shared by its widget extension; Widget Check sets its own.
     MARKETING_VERSION: "0.62.0"
-    CURRENT_PROJECT_VERSION: "87"
+    CURRENT_PROJECT_VERSION: "88"
 
 targets:
   FlowState:

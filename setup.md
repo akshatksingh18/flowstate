@@ -1,6 +1,6 @@
 # Setup
 
-Sage 0.62.0 build 87 awaits full CI verification. The last confirmed phone install is
+Sage 0.62.0 build 88 awaits full CI verification. The last confirmed phone install is
 0.59.3 build 81 (`63a439d`) through Impactor on Dec 17, 2026. The last verified package
 is 0.61.0 build 84 (`fff972e`), plain SHA-256
 `656ea93c96262eaa64ec7bf726e782d122e613ae2d2064d5457f43e11f05226b`, widgets SHA-256

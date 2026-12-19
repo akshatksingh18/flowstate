@@ -88,8 +88,8 @@ enum WhoopFoods {
     static func shape(_ row: WhoopFoodFile.Row) -> Shape {
         let label = tidy(row.servingLabel)
         let measures = measures(row.measures)
-        let named = measures.filter { unit($0.label) == .piece }
-        let unit = unit(row.unit)
+        let named = measures.filter { Self.unit($0.label) == .piece }
+        let unit = Self.unit(row.unit)
         guard unit == .piece else {
             // By weight or volume: its named measures are its own units; the first is the serving.
             let own = named.map { FoodMeasure(name: $0.label, amount: $0.amount) }

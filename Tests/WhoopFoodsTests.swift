@@ -104,6 +104,15 @@ final class WhoopFoodsTests: XCTestCase {
         XCTAssertEqual(WhoopFoods.measures(#"[{"l":"","a":5},{"l":"cup","a":-1}]"#), [])
     }
 
+    func testVolumeUnitIsExcludedFromNamedServings() {
+        let juice = WhoopFoodFile.Row(key: "j", name: "Juice", unit: "ml",
+                                      measures: #"[{"l":"milliliters","a":1},{"l":"glass","a":200}]"#, energy: 40)
+        let shape = WhoopFoods.shape(juice)
+        XCTAssertEqual(shape.unit, .milliliter)
+        XCTAssertEqual(shape.own, [FoodMeasure(name: "glass", amount: 200)])
+        XCTAssertEqual(shape.serving, 200)
+    }
+
     func testWords() {
         let food = Food(name: "Greek yogurt", brand: "Fage", category: "Dairy",
                         nutrientsPerBase: Nutrients(energy: 59, protein: 10.34, carbs: 3.6, fat: 0.2, fiber: 0))
