@@ -1,6 +1,6 @@
 # Setup
 
-Sage 0.62.0 build 89 awaits full CI verification. The last confirmed phone install is
+Sage 0.62.0 build 90 awaits full CI verification. The last confirmed phone install is
 0.59.3 build 81 (`63a439d`) through Impactor on Dec 17, 2026. The last verified package
 is 0.61.0 build 84 (`fff972e`), plain SHA-256
 `656ea93c96262eaa64ec7bf726e782d122e613ae2d2064d5457f43e11f05226b`, widgets SHA-256
@@ -29,9 +29,9 @@ the bundle and checksum checks. That package predates Sage.
   kJ (`-FlowStateUnits mi-kJ`) in demo mode (synthetic data only; the switches are in `App/DemoMode.swift`).
   Settings opens Units, Privacy and Backup by name. Exercise swap waits for workout history.
   Tags waits for the 90-day analysis. Body expands weekly change and Train shows history in miles.
-  Each launch waits for the app's ready file (`DemoReady` in `Features/Root/DemoPage.swift`: no demo push
-  or scroll for 2 seconds), or 8 seconds (14 for a pushed page) if it never comes; a part's log ends
-  with its shot count, time and fallbacks. A failed launch or capture retries the same screen,
+  Each launch waits up to 30 seconds for a fresh ready file (`DemoReady` in
+  `Features/Root/DemoPage.swift`). Only then can it capture a screenshot. Each part logs
+  its count, time and readiness timeouts. A failed launch, timeout or capture retries the same screen,
   restarting the simulator and restoring text size before the third attempt. Missing images
   fail the part. A status-bar override timeout leaves the simulator clock as is. Each part uploads partial results and replaces them on a retry.
   A push whose tip commit starts with `[preview]` uses one Mac when runner capacity is tight.

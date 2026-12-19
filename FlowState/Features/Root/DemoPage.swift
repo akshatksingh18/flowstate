@@ -89,7 +89,7 @@ private struct DemoScroll: ViewModifier {
 /// When a demo launch has settled, for CI's screenshot script: no demo push or scroll running, and
 /// none for 2 seconds, so a sheet or page opened at launch has drawn too. It then writes
 /// `tmp/demo-ready` in the app's container; the script waits for that file instead of a fixed time,
-/// and falls back to the fixed time if it never comes. The file says how long the demo data took
+/// and retries the launch if it never comes. The file says how long the demo data took
 /// to build and how long the launch took to settle after the first screen, for the script's log.
 @MainActor
 final class DemoReady {

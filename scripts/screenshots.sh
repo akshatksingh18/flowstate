@@ -28,9 +28,9 @@ limit 720 xcrun simctl bootstatus "$DEVICE_ID" -b
 bar
 limit 180 xcrun simctl install "$DEVICE_ID" "$APP"
 # The app writes this once a launch has settled (DemoReady in DemoPage.swift).
-# Without a container path every shot falls back to the fixed wait.
-container=$(limit 60 xcrun simctl get_app_container "$DEVICE_ID" "$bundle_id" data || true)
-ready="${container:-/nonexistent}/tmp/demo-ready"
+container=$(limit 60 xcrun simctl get_app_container "$DEVICE_ID" "$bundle_id" data)
+: "${container:?Missing app data container}"
+ready="$container/tmp/demo-ready"
 echo "Ready file: $ready"
 
 # A UTC offset that makes it evening, so the demo's today has its food and workout.
@@ -39,17 +39,12 @@ if [ "$offset" -gt 0 ]; then zone="Etc/GMT-$offset"; elif [ "$offset" -lt 0 ]; t
 
 launch() { SIMCTL_CHILD_TZ="$zone" limit 60 xcrun simctl launch "$DEVICE_ID" "$bundle_id" -FlowStateDemo YES "$@"; }
 
-# Waits for the ready file, up to the old fixed wait (a pushed page gets time for a retried push),
-# then half a second more for the last frame.
+# simctl launch may return before the app is on screen. A screenshot of the home screen
+# is also a nonempty PNG, so only capture after this launch signals readiness.
 settle() {
-  local most=8 waited=0
-  case "$*" in *FlowStatePage*) most=14 ;; esac
-  while [ ! -e "$ready" ]; do
-    if [ "$waited" -ge $((most * 4)) ]; then
-      fallbacks=$((fallbacks + 1))
-      echo "No ready signal after ${most}s"
-      return 0
-    fi
+  local waited=0
+  while [ ! -s "$ready" ]; do
+    if [ "$waited" -ge 120 ]; then return 1; fi
     sleep 0.25
     waited=$((waited + 1))
   done
@@ -66,7 +61,7 @@ restart_device() {
 }
 
 taken=0
-fallbacks=0
+timeouts=0
 index=0
 started=$(date +%s)
 shot() {
@@ -93,11 +88,15 @@ shot() {
       continue
     fi
     t1=$(date +%s)
-    settle "$@"
+    if ! settle; then
+      timeouts=$((timeouts + 1))
+      echo "::warning::No ready signal for $name on attempt $attempt"
+      continue
+    fi
     t2=$(date +%s)
     if limit 60 xcrun simctl io "$DEVICE_ID" screenshot "$target" && [ -s "$target" ]; then
       taken=$((taken + 1))
-      echo "$name: launch $((t1 - t0))s, ready $((t2 - t1))s ($(cat "$ready" 2>/dev/null || echo none)), capture $(( $(date +%s) - t2 ))s"
+      echo "$name: launch $((t1 - t0))s, ready $((t2 - t1))s ($(cat "$ready")), capture $(( $(date +%s) - t2 ))s"
       return 0
     fi
     echo "::warning::Failed to capture $name on attempt $attempt"
@@ -244,5 +243,5 @@ if [ -n "$only" ]; then
     [ -s "$out/$expected.png" ] || { echo "::error::Missing requested shot $expected"; exit 1; }
   done
 fi
-echo "Shard $shard of $shards: $taken shots in $(( $(date +%s) - started ))s, $fallbacks without a ready signal"
+echo "Shard $shard of $shards: $taken shots in $(( $(date +%s) - started ))s, $timeouts readiness timeouts"
 ls -l "$out"
