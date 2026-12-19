@@ -14,10 +14,11 @@ struct WeekView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 if let model {
-                    if let review { reviewPanel(review) }
-                    streaks(model.streaks)
+                    if !data.preferences.quiet, let review { reviewPanel(review) }
+                    ScheduleButton(data: data, title: "Review next week")
+                    if !data.preferences.quiet { streaks(model.streaks) }
                     restPanel
-                    if !model.milestones.isEmpty { milestones(model.milestones) }
+                    if !data.preferences.quiet, !model.milestones.isEmpty { milestones(model.milestones) }
                 } else {
                     ProgressView().frame(maxWidth: .infinity).padding(.top, 80)
                 }

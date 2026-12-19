@@ -1,6 +1,8 @@
 # Setup
 
-Current: 0.59.3 build 81 (`63a439d`) was installed through Impactor on Dec 17, 2026. The phone review candidate
+The Sage review target is 0.62.0 build 85. Its combined preview includes the five tabs, replay,
+budget, progress comparison, settings and recovery. The last confirmed phone install is
+0.59.3 build 81 (`63a439d`) through Impactor on Dec 17, 2026. The last verified package
 is 0.61.0 build 84 (`fff972e`), plain SHA-256
 `656ea93c96262eaa64ec7bf726e782d122e613ae2d2064d5457f43e11f05226b`, widgets SHA-256
 `cf0fbc8bebc60fa18f6ce7b706502b0bcef5db957e342c93d3397f341760f440`. Both packages passed

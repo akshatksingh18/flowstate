@@ -54,7 +54,13 @@ extension ScreenData {
 
     /// The day's kcal and protein left against its goal.
     func left(on day: Day) -> (kcal: Double?, protein: Double?) {
-        FoodForm.left(goal: goal(on: day), eaten: NutrientTotals(entries(on: day).map(\.nutrients)).total)
+        let sync = HealthSync.shared
+        let book = diary(on: day, profile: sync.profile, history: sync.history)
+        let totals = NutrientTotals(book.entries.map(\.nutrients))
+        var target = book.goal
+        if day == Day(.now), let allowance = book.bank?.todayAllowance { target?.energy = allowance }
+        let result = FoodForm.left(goal: target, eaten: totals.total)
+        return (preferences.quiet || !totals.isComplete(.energy) ? nil : result.kcal, result.protein)
     }
 
     /// The Today page of a day, from the Watch's synced history and the app's own logs.
@@ -64,8 +70,7 @@ extension ScreenData {
             history: sync.history, profile: sync.profile, day: day, now: now, sleepTarget: preferences.sleepTarget,
             food: food(on: day, profile: sync.profile, history: sync.history), foodDays: foodDays(),
             splits: lifts.splits, finished: lifts.finished, isLifting: lifts.active != nil, treadmill: treadmillSessions(),
-            weekPlan: WeekPlan(liftDays: preferences.liftDays, runDays: preferences.runDays,
-                               runMinutes: preferences.runMinutes, runIndoor: preferences.runIndoor),
+            weekPlan: preferences.schedule(on: day),
             weekday: preferences.weekday, units: preferences.units
         )
     }

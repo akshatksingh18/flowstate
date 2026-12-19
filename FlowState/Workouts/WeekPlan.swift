@@ -99,3 +99,18 @@ struct WeekPlan: Equatable {
         return symbols.indices.contains(weekday - 1) ? symbols[weekday - 1] : "?"
     }
 }
+
+extension Preferences {
+    func schedule(on day: Day, calendar: Calendar = .current) -> WeekPlan {
+        let edited = weekOverride == day.weekStart(weekday: weekday, calendar: calendar)
+        return WeekPlan(liftDays: edited ? weekLiftDays ?? liftDays : liftDays,
+                        runDays: edited ? weekRunDays ?? runDays : runDays,
+                        runMinutes: runMinutes, runIndoor: runIndoor)
+    }
+
+    mutating func setWeek(_ plan: WeekPlan, on day: Day, calendar: Calendar = .current) {
+        weekOverride = day.weekStart(weekday: weekday, calendar: calendar)
+        weekLiftDays = plan.liftDays.sorted()
+        weekRunDays = plan.runDays.sorted()
+    }
+}

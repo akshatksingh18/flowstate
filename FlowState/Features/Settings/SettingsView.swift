@@ -32,17 +32,27 @@ struct SettingsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                weekAndGoals
-                WeekPlanPanel(data: data)
-                units
-                health
-                foodLookup
-                feel
-                reminders
-                privacy
-                backup
-                shortcuts
-                install
+                DisplayPreferences(data: data)
+                ScheduleButton(data: data)
+                DetailSection("Goals and schedule", symbol: "calendar") {
+                    weekAndGoals
+                    WeekPlanPanel(data: data)
+                }
+                DetailSection("Units and controls", symbol: "slider.horizontal.3") {
+                    units
+                    feel
+                    shortcuts
+                }
+                DetailSection("Health and privacy", symbol: "heart") {
+                    health
+                    privacy
+                    foodLookup
+                }
+                DetailSection("Reminders", symbol: "bell") { reminders }
+                DetailSection("Backup and app status", symbol: "externaldrive", expanded: automatic?.failure != nil) {
+                    backup
+                    install
+                }
                 if let notice { Text(notice).font(.caption).foregroundStyle(Theme.text2) }
                 if let error = data.error { Text(error).font(.caption).foregroundStyle(Theme.red) }
             }
@@ -72,7 +82,7 @@ struct SettingsView: View {
                     case .goal:
                         GoalEditorView(data: data, current: goal, maintenance: nil) { self.sheet = nil }
                     case .restorePassword, .autoBackup, .diagnostics, .spreadsheet, .problems, .whoopFoods:
-                        RestorePasswordView(working: working, error: data.error, onCancel: cancelRestore, onRestore: restore)
+                        RestorePasswordView(file: restoreFile, working: working, error: data.error, onCancel: cancelRestore, onRestore: restore)
                     }
                 }
             }
@@ -389,6 +399,10 @@ private struct ToggleRow: View {
 
 /// The restore's password and its warning; the button is the confirmation.
 private struct RestorePasswordView: View {
+    let file: Data?
+    @State private var preview: Backup.RestoreSummary?
+    @State private var issue: String?
+    @State private var checking = false
     let working: Bool
     let error: String?
     let onCancel: () -> Void
@@ -405,14 +419,36 @@ private struct RestorePasswordView: View {
                     .foregroundStyle(Theme.text2)
             }
             .listRowBackground(Theme.surface)
+            .disabled(checking || working)
+            .onChange(of: password) { preview = nil; issue = nil }
             Section {
+                if let preview {
+                    Text("Created " + preview.createdAt.formatted())
+                    Text("\(preview.records) records · \(preview.dailySummaries) daily summaries")
+                    if let newest = preview.newest { Text("Latest saved change " + newest.formatted()) }
+                    Text("To keep your current data, cancel and export an encrypted backup first.")
+                } else {
+                    Button(checking ? "Checking…" : "Preview backup") {
+                        guard let file else { return }
+                        let key = password
+                        checking = true
+                        Task {
+                            do {
+                                let info = try await Task.detached { try Backup.preview(file, passphrase: key) }.value
+                                if key == password { preview = info; issue = nil }
+                            } catch { issue = Backup.message(error) }
+                            checking = false
+                        }
+                    }.disabled(checking || password.isEmpty)
+                }
+                if let issue { Text(issue).foregroundStyle(Theme.red) }
                 Button(role: .destructive) { onRestore(password) } label: {
                     HStack {
                         Text("Replace everything")
                         if working { Spacer(); ProgressView() }
                     }
                 }
-                .disabled(password.isEmpty || working)
+                .disabled(password.isEmpty || working || preview == nil)
             }
             .listRowBackground(Theme.surface)
             if let error {

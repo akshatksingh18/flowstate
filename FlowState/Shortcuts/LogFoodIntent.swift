@@ -31,7 +31,7 @@ struct LogFoodIntent: AppIntent {
         let title = ShortcutWords.logTitle(reading.slot ?? usual)
         try await requestConfirmation(actionName: .log, dialog: "\(title)") {
             MealCard(title: title, lines: ShortcutWords.lines(reading, units: units), names: "",
-                     energy: reading.total.energy.map { units.energyText($0) }, energyName: units.energyName,
+                     energy: data.preferences.quiet ? nil : reading.total.energy.map { units.energyText($0) }, energyName: units.energyName,
                      note: ShortcutWords.leftAfter(reading.total, left: data.left(on: Day(.now)), units: units))
         }
         guard let made = data.log(reading, slot: usual, on: Day(.now)) else {

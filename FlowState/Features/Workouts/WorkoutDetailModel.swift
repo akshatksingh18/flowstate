@@ -200,3 +200,15 @@ struct WorkoutDetailModel: Equatable {
         return "Longer bar: faster. Fastest \(units.distanceName): \(Format.ordinal(fastest.offset + 1))."
     }
 }
+
+extension WorkoutDetailModel {
+    /// Match recorded distance, without assuming the same route or conditions.
+    static func earlierRun(_ record: WorkoutRecord, runs: [(day: Day, record: WorkoutRecord)]) -> (day: Day, record: WorkoutRecord)? {
+        guard record.isRun, let distance = record.distance, distance > 0, record.end > record.start else { return nil }
+        return runs.filter { candidate in
+            let other = candidate.record
+            guard other.isRun, other.end <= record.start, other.end > other.start, let metres = other.distance else { return false }
+            return abs(metres - distance) <= distance * 0.05
+        }.max { $0.record.start < $1.record.start }
+    }
+}

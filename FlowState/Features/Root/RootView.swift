@@ -10,7 +10,7 @@ struct RootView: View {
 
     @Environment(\.scenePhase) private var scenePhase
     @State private var pages = TabPages(current: DemoMode.tab ?? .today)
-    @State private var trainPage: TrainView.Page = DemoMode.opensLifts ? .lifts : .workouts
+    @State private var trainPage: TrainView.Page = DemoMode.opensLifts ? .lifts : (DemoMode.page == nil ? .plan : .workouts)
     @State private var live: LiveSession?
     @State private var liveOpen = false
     @State private var liveLoaded = false
@@ -42,6 +42,11 @@ struct RootView: View {
         }
         .task { await DemoReady.shared.watch() }
         .task(id: data.revision) { findLive() }
+        .onChange(of: data.preferences.quiet) {
+            guard !DemoMode.isOn else { return }
+            let today = data.today(sync: sync, day: Day(.now), now: .now)
+            if let issue = WidgetShare.write(today, quiet: data.preferences.quiet) { data.report(issue) }
+        }
         .task(id: data.revision) { await LogReminders.schedule(data) }
         .onChange(of: LaunchRequest.shared.asked, initial: true) { openAsked() }
         .onChange(of: pages.current, initial: true) { recordScreen() }
@@ -67,7 +72,9 @@ struct RootView: View {
         openLifts()
         let lifts = data.lifts()
         guard lifts.active == nil, let next = LiftPlan.next(lifts.splits, finished: lifts.finished) else { return }
-        Task { await data.startSession(next) }
+        let choice = SessionChoice(next, preferences: data.preferences, day: Day(.now))
+        guard !choice.preview.isEmpty else { trainPage = .plan; return }
+        Task { await data.startSession(choice.split, minutes: choice.minutes) }
     }
 
     /// Train's Lifts page, and the running session over it when there is one.

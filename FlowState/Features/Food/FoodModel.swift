@@ -392,7 +392,7 @@ struct FoodModel: Equatable {
     /// Saved meals that close today's protein gap and fit the calories left, while dinner is empty.
     static func dinner(_ diary: FoodDiary, totals: NutrientTotals, units: Units = Units()) -> Dinner? {
         guard !diary.entries.contains(where: { $0.slot == .dinner }),
-              let proteinGoal = diary.goal?.protein, let energyGoal = diary.goal?.energy else { return nil }
+              totals.isComplete(.energy), let proteinGoal = diary.goal?.protein, let energyGoal = diary.bank?.todayAllowance ?? diary.goal?.energy else { return nil }
         let protein = proteinGoal - (totals.total.protein ?? 0)
         let kcal = energyGoal - (totals.total.energy ?? 0)
         guard protein > 0, kcal > 0 else { return nil }

@@ -5,9 +5,13 @@ Accepted scope for the first daily-use build. All of it is built; its phone and 
 
 ## At launch
 
-- **Today** pairs a daily reading with a next action. Log adds entries, Health opens scores
-  and readings, Journal shows the day's records and Week opens the plan and review.
-  [Today](design.md#today) defines the priorities.
+- **Today** follows the [daily plan](design.md#today). Choose a focus or skip Watch setup,
+  open hourly steps or replay the day. Each tab has a date-aware Log menu. Quiet mode
+  reduces visible counts and scores on summaries. It leaves detailed records available.
+- **Planning and comparisons** include this week's schedule, a time and equipment preview
+  for a single lift session, comparable runs, saved dinner suggestions and group portions,
+  budget previews, four- and twelve-week body comparisons, paired weekly readings and a
+  two-week night-tag observation. Restore previews the unlocked file before confirmation.
 - **Recovery:** our own daily score from overnight HRV, resting heart rate, sleep, wrist
   temperature and respiratory rate against personal baselines. Each input and its effect is shown.
 - **Strain:** our own day load from Watch heart rate and workouts.
@@ -29,7 +33,7 @@ Accepted scope for the first daily-use build. All of it is built; its phone and 
   ([design.md](design.md#trends)). Steps also count the days at 7,000 or more, past which the risk of
   death fell little in a review of 57 studies
   ([Ding 2025](https://pubmed.ncbi.nlm.nih.gov/40713949/)); no daily target is set.
-- **Settings** (Akshat's request), opened from Today: the week's first day (Monday by default),
+- **Settings**, opened from Today or Log, includes the week's first day (Monday by default),
   used by the calorie bank, Strain's week and Body's week blocks, the bank's spread, goals, sleep
   target, weight, tape, distance and energy units, the Health write switches, barcode lookup, reminders that log, a Face ID
   lock, encrypted backup and restore, a spreadsheet export, signing and diagnostics ([design.md](design.md#settings)).
@@ -53,7 +57,7 @@ screen.
 - **Food and Today: weekly calorie bank** (Akshat's request). A week's budget from the chosen first day, the sum
   of each day's goal; each finished day banks its goal minus what was eaten, and the days left
   share the bank evenly, or one day takes it all (All today on its card), never below the lower of BMR
-  and the goal. A day with nothing logged neither banks nor spends; the
+  and the goal. A day with no food or incomplete energy neither banks nor spends. The
   bank never moves the daily goal. Beside it, the finished days' gap to calories burned,
   labelled, with a rough kg ([architecture.md](architecture.md#food)). Today's food card shows
   the bank and what is left.

@@ -89,6 +89,7 @@ enum Backup {
         let createdAt: Date
         let dailySummaries: Int
         let records: Int
+        var newest: Date? = nil
     }
 
     static func snapshot(_ context: ModelContext, now: Date = .now, appVersion: String = Bundle.main.versionString) throws -> BackupSnapshot {
@@ -110,6 +111,13 @@ enum Backup {
     static func export(_ context: ModelContext, passphrase: String, iterations: UInt32 = BackupCrypto.defaultIterations, now: Date = .now) throws -> Data {
         let json = try JSONEncoder().encode(snapshot(context, now: now))
         return try BackupCrypto.seal(json, passphrase: passphrase, iterations: iterations)
+    }
+
+    nonisolated static func preview(_ file: Data, passphrase: String) throws -> RestoreSummary {
+        let snapshot = try JSONDecoder().decode(BackupSnapshot.self, from: BackupCrypto.open(file, passphrase: passphrase))
+        guard snapshot.format <= BackupSnapshot.currentFormat else { throw Failure.newerFormat(snapshot.format) }
+        return RestoreSummary(createdAt: snapshot.createdAt, dailySummaries: snapshot.dailySummaries.count,
+                              records: snapshot.records.count, newest: snapshot.records.map(\.updatedAt).max())
     }
 
     /// Decrypts and decodes the whole file before touching the store, then replaces every row in

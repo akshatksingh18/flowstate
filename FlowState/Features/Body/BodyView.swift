@@ -20,10 +20,12 @@ struct BodyView: View {
     let data: ScreenData
     @Binding var path: NavigationPath
 
-    private enum Section: String, CaseIterable { case weight = "Weight", measures = "Measures", photos = "Photos" }
+    private enum Section: String, CaseIterable { case weight = "Weight", strength = "Strength", measures = "Measures", photos = "Photos" }
     @State private var section: Section = ["waist-how", "measures"].contains(DemoMode.page ?? "") ? .measures
         : DemoMode.page == "photos" ? .photos : .weight
     @Environment(\.tabStarts) private var starts
+    @State private var comparing = DemoMode.page == "compare-progress"
+    @State private var sessions: [LiftWorkout] = []
     @State private var records: ScreenData.BodyRecords?
     @State private var model: BodyModel?
     @State private var bodyFat: BodyFat.Trend?
@@ -48,8 +50,9 @@ struct BodyView: View {
                 .padding(.bottom, 24)
             }
             .tabPage()
-            .navigationTitle("Body")
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .topBarLeading) { QuickLog(data: data, sync: sync) } }
             .onChange(of: starts) { section = .weight }
             .onChange(of: LaunchRequest.shared.onScreen, initial: true) {
                 guard LaunchRequest.shared.onScreen == .weight else { return }
@@ -64,6 +67,7 @@ struct BodyView: View {
             .task(id: Reload(revision: sync.revision, writes: data.revision)) {
                 let today = Day(.now)
                 let loaded = data.body(on: today, profile: sync.profile, history: sync.history)
+                sessions = data.lifts().finished
                 records = loaded
                 model = BodyModel.make(loaded, today: today, weekday: data.preferences.weekday, unit: data.preferences.massUnit,
                                        length: data.preferences.length, units: data.preferences.units,
@@ -76,14 +80,19 @@ struct BodyView: View {
                 switch page {
                 case .weighIns: WeighInsView(data: data)
                 case .comparePhotos:
-                    PhotoCompareView(photos: records?.photos ?? [], readings: records?.readings ?? [], unit: data.preferences.massUnit)
+                    PhotoCompareView(photos: records?.photos ?? [], readings: data.preferences.quiet ? [] : (records?.readings ?? []), unit: data.preferences.massUnit)
                 }
             }
             .demoPage("weigh-ins") { WeighInsView(data: data) }
+            .sheet(isPresented: $comparing) {
+                if let records, let model {
+                    ProgressComparison(model: model, records: records, sessions: sessions, quiet: data.preferences.quiet)
+                }
+            }
             .sheet(item: $sheet) { which in
                 switch which {
                 case .weigh:
-                    WeighInView(data: data, last: (records?.readings ?? data.weighIns()).max { $0.measuredAt < $1.measuredAt }) { sheet = nil }
+                    WeighInView(data: data, last: data.preferences.quiet ? nil : (records?.readings ?? data.weighIns()).max { $0.measuredAt < $1.measuredAt }) { sheet = nil }
                         .presentationDetents([.medium, .large])
                 case .tape:
                     NavigationStack { MeasurementsView(data: data, sessions: records?.measurements ?? []) { sheet = nil } }
@@ -137,11 +146,27 @@ struct BodyView: View {
 
     @ViewBuilder
     private func content(_ model: BodyModel, _ records: ScreenData.BodyRecords) -> some View {
-        Picker("Body view", selection: $section) {
-            ForEach(Section.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+        let quiet = data.preferences.quiet
+        HStack {
+            Text("Body").font(Theme.display(34)).accessibilityAddTraits(.isHeader)
+            Spacer()
+            Button(quiet ? "Quiet on" : "Quiet mode", systemImage: "moon") {
+                data.setPreferences { $0.setQuiet(!quiet) }
+            }.font(.subheadline)
+        }
+        Picker("Body view", selection: Binding(get: { quiet && section == .weight ? Section.strength : section }, set: { section = $0 })) {
+            ForEach(Section.allCases.filter { !quiet || $0 != .weight }, id: \.self) { Text($0.rawValue).tag($0) }
         }.pickerStyle(.segmented)
-        switch section {
+        switch quiet && section == .weight ? Section.strength : section {
         case .weight: weight(model, records)
+        case .strength:
+            Button("Compare progress", systemImage: "chart.line.uptrend.xyaxis") { comparing = true }
+            let trends = StrengthTrend.compute(sessions, now: DemoMode.now)
+            if trends.isEmpty { Text("A strength trend needs four sessions over at least three weeks.").foregroundStyle(Theme.text2) }
+            ForEach(trends) { trend in
+                RowView(item: RowItem(trend.exercise.name, sub: LiftText.strength(trend)))
+            }
+            if quiet { Button("Enter weight") { sheet = .weigh } }
         case .measures:
             measurements(model)
             if let bodyFat {
@@ -160,7 +185,7 @@ struct BodyView: View {
     @ViewBuilder
     private func weight(_ model: BodyModel, _ records: ScreenData.BodyRecords) -> some View {
         if let hero = model.hero {
-            VStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text(hero.caption).font(Theme.font(15)).foregroundStyle(Theme.text2)
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
                     Text(hero.value).font(Theme.number(56, weight: .medium))
@@ -168,8 +193,7 @@ struct BodyView: View {
                 }
                 Text(hero.trend).font(Theme.font(16, weight: .medium)).foregroundStyle(Theme.body)
             }
-            .frame(maxWidth: .infinity)
-            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, alignment: .leading)
             if !model.dots.isEmpty {
                 weightChart(model)
                 Text(model.target.isEmpty ? "12 weeks  ·  7-day average" : "12 weeks  ·  7-day average  ·  Dashed goal")
@@ -193,6 +217,7 @@ struct BodyView: View {
                 .foregroundStyle(Theme.page)
                 .background(Capsule().fill(Theme.accent))
         }.buttonStyle(.plain)
+        Button("Compare strength, measurements and photos", systemImage: "chart.line.uptrend.xyaxis") { comparing = true }
         if let cut = model.cut { NoteRow(title: cut.title, sub: cut.sub) { explainsCut = true } }
         if !records.readings.isEmpty {
             NavigationLink(value: Page.weighIns) {
@@ -270,7 +295,7 @@ struct BodyView: View {
             }
         }
         .chartYAxis { valueAxis() }
-        .frame(height: 170)
+        .frame(height: 136)
         .dynamicTypeSize(...TextSize.largestInCharts)
     }
 

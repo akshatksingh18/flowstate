@@ -40,6 +40,12 @@ struct CalorieBank: Equatable {
     /// Eaten minus the maintenance estimate over the finished logged days that have both.
     let maintenanceGap: Double?
 
+    /// Future rows assume the adjusted allowance is used each day. For savings only.
+    func allocation(on day: Day, goal: Double, allToday: Bool) -> Double {
+        guard let current = today, day >= current.day, banked > 0 else { return goal }
+        return goal + (allToday ? (day == current.day ? banked : 0) : banked / Double(daysLeft))
+    }
+
     var finished: [DayLine] { days.filter { !$0.isToday && $0.eaten != nil } }
     var today: DayLine? { days.first(where: \.isToday) }
     /// The gap as kg, by the 3,500 kcal per lb rule: rough, and it overstates the deficit a lean

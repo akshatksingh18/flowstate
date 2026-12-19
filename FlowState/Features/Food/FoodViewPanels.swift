@@ -6,20 +6,24 @@ import SwiftUI
 /// calories with their chart.
 extension FoodView {
     func top(_ model: FoodModel) -> some View {
-        let left = model.remaining
+        let left = model.incompleteEnergy ? nil : model.remaining
         let category = left.map { $0 < 0 ? "over" : "left" } ?? "logged"
         let total = units.energyText(model.eaten)
         let budget = model.budget.map { units.energyText($0) }
-        return VStack(spacing: 12) {
+        return VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 7) {
                 Text(units.energyText(abs(left ?? model.eaten))).font(Theme.number(50, weight: .medium))
                 Text("\(units.energyName) \(category)").font(Theme.font(17)).foregroundStyle(Theme.text2)
             }
             .lineLimit(1).minimumScaleFactor(0.65)
             if let goal = model.budget, let budget {
-                ProgressView(value: goal > 0 ? min(1, max(0, model.eaten / goal)) : 0)
-                    .tint((left ?? 0) < 0 ? Theme.yellow : Theme.accent)
-                    .accessibilityHidden(true)
+                let fraction = goal > 0 ? min(1, max(0, model.eaten / goal)) : 0
+                HStack(spacing: 3) {
+                    ForEach(0..<32, id: \.self) { index in
+                        Capsule().fill(Double(index) < (fraction * 32).rounded() ? Theme.accent : Theme.track)
+                            .frame(height: 12)
+                    }
+                }.accessibilityHidden(true)
                 Text("\(total) of \(budget) \(units.energyName)" + (model.usesBank ? " · Includes bank" : ""))
                     .font(Theme.font(15)).foregroundStyle(Theme.text2)
             }
@@ -28,9 +32,22 @@ extension FoodView {
                     .font(Theme.font(13)).foregroundStyle(Theme.yellow)
             }
         }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, 8)
-        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    func macroStrip(_ model: FoodModel) -> some View {
+        SideBySide(spacing: 14, from: .xxLarge) {
+            ForEach(Array(model.macros.prefix(3)), id: \.name) { macro in
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(macro.name).font(.caption).foregroundStyle(Theme.text2)
+                    Text("\(Format.number(macro.eaten)) g" + (macro.complete ? "" : " · partial")).font(.subheadline.bold())
+                    if let target = macro.goal, target > 0 {
+                        ProgressView(value: min(1, max(0, macro.eaten / target))).tint(Theme.accent)
+                    }
+                }.frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
     }
 
     func nutrients(_ model: FoodModel) -> some View {
@@ -53,17 +70,11 @@ extension FoodView {
         }
     }
 
-    func bankCard(_ bank: FoodModel.Bank, choose: @escaping (Bool) -> Void) -> some View {
+    func bankCard(_ bank: FoodModel.Bank) -> some View {
         Panel("Calorie bank", trailing: bank.since) {
             RowView(item: RowItem(bank.saved.label, sub: bank.saved.sub, value: bank.saved.value))
-            if let choice = bank.choice {
-                Rectangle().fill(Theme.line).frame(height: 1)
-                Picker("Use what's banked", selection: Binding(get: { choice.allToday }, set: choose)) {
-                    Text("Over \(choice.daysLeft) days").tag(false)
-                    Text("All today").tag(true)
-                }
-                .pickerStyle(.segmented)
-                .padding(.vertical, 10)
+            if bank.choice != nil {
+                Button("Preview your budget") { previewBank = true }
             }
             Rectangle().fill(Theme.line).frame(height: 1)
             RowView(item: RowItem(bank.today.label, sub: bank.today.sub, value: bank.today.value, emphasised: true))

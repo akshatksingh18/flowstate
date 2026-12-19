@@ -30,8 +30,8 @@ enum MorningNoteAlert {
         let center = UNUserNotificationCenter.current()
         guard await center.notificationSettings().authorizationStatus == .authorized else { return }
         let content = UNMutableNotificationContent()
-        content.title = note.title
-        content.body = note.body
+        content.title = data.preferences.quiet ? "Morning note" : note.title
+        content.body = data.preferences.quiet ? "Your morning note is ready in FlowState." : note.body
         content.sound = .default
         do {
             try await SentNotifications.add(UNNotificationRequest(identifier: identifier, content: content, trigger: nil), center: center)

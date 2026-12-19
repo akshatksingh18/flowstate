@@ -194,7 +194,8 @@ jobs:
           OUT: ${{ github.workspace }}/screenshots
           ONLY: >-
             today today-morning today-empty today-past today-scores today-journal today-large
-            train food food-nutrition body body-measures trends trends-chart
+            today-replay recovery settings train train-lifts food food-nutrition food-budget
+            body body-measures body-progress trends trends-chart
         run: bash scripts/screenshots.sh
 
       - name: Save the preview screens

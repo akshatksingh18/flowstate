@@ -19,9 +19,10 @@ struct FoodHeadline: Equatable {
         }
         func protein(_ grams: Double) -> Part { Part(text: "\(Format.number(grams, locale: locale)) g protein", isStrong: true) }
 
+        if food.incompleteEnergy { return FoodHeadline(parts: [Part(text: "Food logged · Energy incomplete")]) }
         let eaten = food.eaten.energy ?? 0
         let eatenProtein = food.eaten.protein ?? 0
-        guard isToday, let goal = food.goal?.energy else {
+        guard isToday, let goal = food.bank?.todayAllowance ?? food.goal?.energy else {
             guard food.entryCount > 0 else { return nil }
             return FoodHeadline(parts: [energy(eaten), Part(text: " and "), protein(eatenProtein), Part(text: " eaten")])
         }
@@ -29,7 +30,7 @@ struct FoodHeadline: Equatable {
         let proteinLeft = food.goal?.protein.map { $0 - eatenProtein }
         let needsProtein = (proteinLeft ?? 0) >= 0.5
         if left < 0 {
-            let over = [energy(-left), Part(text: " over your goal")]
+            let over = [energy(-left), Part(text: food.bank == nil ? " over your goal" : " over today’s budget")]
             return FoodHeadline(parts: needsProtein ? over + [Part(text: ", "), protein(proteinLeft ?? 0), Part(text: " left")] : over)
         }
         if needsProtein {

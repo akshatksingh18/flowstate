@@ -16,8 +16,8 @@ enum WhatsNew {
 
     /// Newest first: a build with news adds its entry at the top.
     static let entries: [Entry] = [
-        Entry(build: 84, lines: [
-            "**Today** shows a daily summary and one next step. Use **Log** to add an entry, **Health** for readings or **Journal** to revisit the day. **Trends** compares your last two weeks.",
+        Entry(build: 85, lines: [
+            "**Today** now follows your day. Choose your focus and **Quiet mode** in Settings. Use **Log** on any tab, adjust a session on **Train**, preview your **Food** budget or replay a day in **Trends**.",
         ]),
         Entry(build: 82, lines: [
             "**Calorie bank** has its own card on Food: what you've banked since the week began, and **All today** to put all of it into one day. A goal under your resting burn is no longer raised to it.",

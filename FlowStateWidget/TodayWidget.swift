@@ -54,7 +54,9 @@ struct TodayWidgetView: View {
     }
 
     var body: some View {
-        if let snapshot = current {
+        if let snapshot = current, snapshot.scores.isEmpty && snapshot.food == nil {
+            Text(snapshot.plan.first ?? "FlowState").font(.headline)
+        } else if let snapshot = current {
             switch family {
             case .accessoryInline: Text(TodayWidgetText.inline(snapshot))
             case .accessoryCircular: circular(snapshot)

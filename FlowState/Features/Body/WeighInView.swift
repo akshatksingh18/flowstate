@@ -12,6 +12,7 @@ struct WeighInView: View {
     @State private var text: String
     @State private var unit: MassUnit
     @State private var time = Date.now
+    @State private var savedID: UUID?
 
     init(data: ScreenData, last: WeightReading?, correcting: WeightReading? = nil, onDone: @escaping () -> Void) {
         self.data = data
@@ -32,6 +33,13 @@ struct WeighInView: View {
                 Text(note).font(Theme.font(13)).foregroundStyle(Theme.text2)
             }
 
+            if let id = savedID {
+                Text("Weigh-in saved").font(.headline)
+                Button("Undo weigh-in") {
+                    if data.deleteWeight(id) { savedID = nil; Haptics.tick() }
+                }
+                Button("Done", action: onDone)
+            } else {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 TextField("0.0", text: $text)
                     .keyboardType(.decimalPad)
@@ -80,6 +88,7 @@ struct WeighInView: View {
             .buttonStyle(.plain)
             .disabled(value == nil)
             .opacity(value == nil ? 0.5 : 1)
+            }
             Spacer(minLength: 0)
         }
         .padding(20)
@@ -117,10 +126,12 @@ struct WeighInView: View {
 
     private func save() {
         guard let value else { return }
-        let saved = if let correcting { data.correctWeight(correcting, to: value, unit) } else { data.logWeight(value, unit, at: time) }
-        if saved {
+        if savedID != nil { onDone(); return }
+        if let correcting {
+            if data.correctWeight(correcting, to: value, unit) { Haptics.saved(); onDone() }
+        } else if let reading = data.weigh(value, unit, at: time) {
+            savedID = reading.id
             Haptics.saved()
-            onDone()
         }
     }
 }

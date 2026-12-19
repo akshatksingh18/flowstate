@@ -146,7 +146,7 @@ struct LiftsView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(next.name).font(Theme.font(20, weight: .semibold))
                     Text(nextLine(next, now: now)).font(Theme.font(13.5)).foregroundStyle(Theme.text2)
-                    if let recovery = recoveryLine { recovery.font(Theme.font(13.5)).foregroundStyle(Theme.text2) }
+                    if !data.preferences.quiet, let recovery = recoveryLine { recovery.font(Theme.font(13.5)).foregroundStyle(Theme.text2) }
                 }
                 .padding(.vertical, 4)
                 Button { start(next) } label: {

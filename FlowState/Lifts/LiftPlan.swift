@@ -318,3 +318,42 @@ enum LiftPlan {
         }
     }
 }
+
+/// A session-only copy. Existing IDs preserve previous sets, notes and progression.
+struct SessionChoice: Equatable {
+    let split: LiftSplit
+    let minutes: Int?
+    let preview: [LiftSplit.Exercise]
+    let omitted: [String]
+    let sets: Int?
+    let dumbbells: Bool
+
+    init(_ original: LiftSplit, preferences: Preferences, day: Day) {
+        let use = preferences.sessionDay == day && preferences.sessionSplit == original.id
+        let limited = use && preferences.sessionDumbbells == true
+        let limit = use ? preferences.sessionMinutes : nil
+        var working = original
+        if limited {
+            working.exercises = original.exercises.filter { exercise in
+                let name = (exercise.name + " " + exercise.equipmentNote).lowercased()
+                return (exercise.loadMode == .perHand && !name.contains("kettlebell")) || name.contains("dumbbell")
+                    || name.split(separator: " ").contains("db")
+            }
+            Superset.tidy(&working.exercises)
+        }
+        let short = limit.flatMap { LiftPlan.short(working, minutes: $0) }
+        let kept = working.exercises.filter { !(short?.skipped.contains($0.id) ?? false) }
+        let ids = Set(kept.map(\.id))
+        omitted = original.exercises.filter { !ids.contains($0.id) }.map(\.name)
+        dumbbells = limited
+        split = working
+        preview = kept
+        sets = short?.setsEach
+        minutes = limit
+    }
+
+    var detail: String {
+        let count = preview.count == 1 ? "1 exercise" : "\(preview.count) exercises"
+        return preview.isEmpty ? "No matching exercises" : "\(min(minutes ?? Int.max, LiftPlan.minutes(split))) min · \(count)"
+    }
+}

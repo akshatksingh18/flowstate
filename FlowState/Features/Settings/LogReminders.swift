@@ -42,14 +42,14 @@ enum LogReminders {
         let old = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
         SentNotifications.cancel(old, center: center)
         let preferences = data.preferences
-        guard preferences.remindsMeals || preferences.remindsWeight,
+        guard !preferences.isResting, preferences.remindsMeals || preferences.remindsWeight,
               await center.notificationSettings().authorizationStatus == .authorized else { return }
         var alerts: [LogReminderPlan.Alert] = []
         if preferences.remindsMeals {
             alerts += LogReminderPlan.meals(data.recentEntries(now: now, days: LogReminderPlan.timeDays + 1),
                                             foods: data.myFoods(), now: now)
         }
-        if preferences.remindsWeight { alerts += LogReminderPlan.weight(data.weighIns().map(\.measuredAt), now: now) }
+        if preferences.remindsWeight && !preferences.quiet { alerts += LogReminderPlan.weight(data.weighIns().map(\.measuredAt), now: now) }
         for alert in alerts {
             let content = UNMutableNotificationContent()
             content.title = alert.title

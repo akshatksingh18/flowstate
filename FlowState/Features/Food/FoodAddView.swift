@@ -96,7 +96,7 @@ struct FoodAddView: View {
                     }
                 }
                 .flowPage()
-                .navigationTitle(FoodModel.addTitle(slot))
+                .navigationTitle(day == Day(.now) ? FoodModel.addTitle(slot) : FoodModel.addTitle(slot) + " · " + Format.shortDate(day))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbarTitleMenu {
                     Picker("Meal", selection: $slot) {
@@ -268,8 +268,8 @@ struct FoodAddView: View {
     private var addedBar: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(FoodModel.addedLine(added, units: data.preferences.units)).font(Theme.font(15, weight: .semibold))
-                if let line = FoodModel.leftLine(kcal: left.kcal, protein: left.protein, added: added.nutrients, isToday: day == Day(.now),
+                Text(data.preferences.quiet ? "\(added.count) added" : FoodModel.addedLine(added, units: data.preferences.units)).font(Theme.font(15, weight: .semibold))
+                if !data.preferences.quiet, let line = FoodModel.leftLine(kcal: left.kcal, protein: left.protein, added: added.nutrients, isToday: day == Day(.now),
                                                  units: data.preferences.units) {
                     Text(line).font(Theme.font(13)).foregroundStyle(Theme.text2)
                 }
@@ -337,7 +337,7 @@ struct FoodAddView: View {
     }
 
     func energy(_ nutrients: Nutrients) -> String {
-        nutrients.energy.map { data.preferences.units.energyText($0) } ?? "—"
+        data.preferences.quiet ? "—" : nutrients.energy.map { data.preferences.units.energyText($0) } ?? "—"
     }
 
     @ViewBuilder

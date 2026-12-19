@@ -35,7 +35,7 @@ final class ScreenData {
         let totals = NutrientTotals(diary.entries.map(\.nutrients))
         let energy = diary.energy?.value
         return FoodToday(eaten: totals.total, entryCount: totals.entryCount, goal: diary.goal,
-                         maintenance: energy?.total, bank: diary.bank,
+                         maintenance: energy?.total, bank: diary.bank, incompleteEnergy: !totals.isComplete(.energy),
                          appleEnergy: energy?.appleEnergy, byMidnight: energy?.byMidnight, sessions: energy?.sessions ?? [],
                          lastCaffeine: diary.entries.filter { ($0.nutrients.caffeine ?? 0) > 0 }.map(\.eatenAt).max(),
                          plannedGap: (read("The body goal") { try BodyLog(context: $0).phase(on: day) } ?? nil).flatMap(FuelLine.plannedGap))
@@ -73,7 +73,7 @@ final class ScreenData {
                 guard other <= day else { continue }
                 let own = try other == day ? entries : log.entries(on: other)
                 guard !own.isEmpty else { continue }
-                eaten[other] = own.compactMap(\.nutrients.energy).reduce(0, +)
+                if own.allSatisfy({ $0.nutrients.energy != nil }) { eaten[other] = own.compactMap(\.nutrients.energy).reduce(0, +) }
                 if other < day { estimates[other] = book.energy(other, entries: own, offset: match).0.value?.total }
             }
             let bank = CalorieBank.make(
@@ -187,6 +187,24 @@ final class ScreenData {
         changed.day = day
         changed.measure = measure
         return write("Saving \(entry.name)") { try FoodLog(context: $0).update(changed, amount: amount) }
+    }
+
+    func scaleMeal(_ items: [FoodEntry], by factor: Double) -> Bool {
+        guard let first = items.first, factor.isFinite, factor > 0 else { return false }
+        return write("Changing portions") { context in
+            let records = RecordStore<FoodEntry>(context: context)
+            let changes = try items.map { old -> FoodEntry in
+                guard var entry = try records.value(old.id), entry.day == first.day, entry.revision == old.revision else {
+                    throw CocoaError(.fileWriteUnknown)
+                }
+                entry.amount *= factor
+                guard entry.amount.isFinite, entry.amount > 0 else { throw FoodLog.Failure.invalidAmount }
+                entry.nutrients = entry.nutrients.scaled(by: factor)
+                entry.revision += 1
+                return entry
+            }
+            try records.saveTogether(changes)
+        }
     }
 
     @discardableResult

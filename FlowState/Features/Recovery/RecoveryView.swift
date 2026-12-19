@@ -50,9 +50,15 @@ struct RecoveryView: View {
     @ViewBuilder
     private func content(_ model: RecoveryModel) -> some View {
         let summary = model.summary
+        if summary.isReady {
+            RecoveryDial(score: summary).frame(maxWidth: .infinity)
+            Text(model.headline).font(.headline)
+            Text(model.explanation).font(.subheadline).foregroundStyle(Theme.text2)
+        } else {
         HeroPanel(name: "Recovery", fraction: summary.fraction, tone: summary.tone, text: summary.text,
                   unit: summary.isReady ? "of 100" : summary.unit, tag: summary.isReady ? summary.sub : nil,
                   title: model.headline, sub: model.explanation)
+        }
         if let tagLine {
             Text(tagLine).font(Theme.font(14)).foregroundStyle(Theme.text2)
                 .fixedSize(horizontal: false, vertical: true)

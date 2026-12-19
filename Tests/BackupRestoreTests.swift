@@ -100,6 +100,10 @@ final class BackupRestoreTests: XCTestCase {
         let file = try Backup.export(source, passphrase: passphrase, iterations: 1_000, now: now)
         let targetStore = try Persistence.makeContainer(inMemory: true)
         let target = targetStore.mainContext
+        let preview = try Backup.preview(file, passphrase: passphrase)
+        XCTAssertEqual(preview.records, try rows(source).count)
+        XCTAssertNotNil(preview.newest)
+        XCTAssertTrue(try rows(target).isEmpty)
         let summary = try Backup.restore(file, passphrase: passphrase, into: target)
 
         XCTAssertEqual(summary.createdAt, now)

@@ -13,12 +13,12 @@ struct WeekPlanPanel: View {
         let plan = WeekPlan(liftDays: preferences.liftDays, runDays: preferences.runDays,
                             runMinutes: preferences.runMinutes, runIndoor: preferences.runIndoor)
         let order = WeekPlan.ordered(Set(1...7), weekday: preferences.weekday)
-        Panel("Week plan", trailing: plan.isEmpty ? nil : "on Today",
+        Panel("Recurring plan", trailing: plan.isEmpty ? nil : "on Today",
               footer: "Today says the day's plan; a day that passed undone moves to the next free day that week. Runs reach the Watch only when sent, at 07:00 on each run day.") {
             VStack(alignment: .leading, spacing: 12) {
                 days("Lift days", plan.liftDays, order: order) { days in data.setPreferences { $0.liftDays = days.sorted() } }
                 days("Run days", plan.runDays, order: order) { days in data.setPreferences { $0.runDays = days.sorted() } }
-                if !plan.runDays.isEmpty {
+                if !plan.runDays.isEmpty || !preferences.schedule(on: Day(.now)).runDays.isEmpty {
                     Stepper(value: Binding(get: { plan.runMinutes }, set: { minutes in data.setPreferences { $0.runMinutes = minutes } }),
                             in: WeekPlan.runRange, step: 5) {
                         Text("A run: \(plan.runMinutes) min").font(Theme.font(15))
@@ -47,8 +47,10 @@ struct WeekPlanPanel: View {
     private func send(_ plan: WeekPlan) {
         sending = true
         Task {
-            let dates = plan.runDates(from: Day(.now), count: WatchRuns.days, limit: 15)
-            result = await WatchRuns.send(dates, minutes: plan.runMinutes, indoor: plan.runIndoor)
+            let dates = (0..<WatchRuns.days).map { Day(.now).adding(days: $0) }.filter { day in
+                data.preferences.schedule(on: day).runDays.contains(WeekPlan.weekday(day))
+            }.prefix(15)
+            result = await WatchRuns.send(Array(dates), minutes: plan.runMinutes, indoor: plan.runIndoor)
             sending = false
         }
     }
@@ -81,7 +83,7 @@ struct WeekdayPicker: View {
                         Text(WeekPlan.shortName(weekday)).font(Theme.font(13, weight: .semibold))
                             .frame(maxWidth: .infinity, minHeight: 36)
                             .background(on ? Theme.accent : Theme.track, in: RoundedRectangle(cornerRadius: 8))
-                            .foregroundStyle(Theme.text)
+                            .foregroundStyle(on ? Theme.page : Theme.text)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("\(label): \(WeekPlan.shortName(weekday))")
@@ -89,5 +91,92 @@ struct WeekdayPicker: View {
                 }
             }
         }
+    }
+}
+
+struct ScheduleEditor: View {
+    let data: ScreenData
+    @Environment(\.dismiss) private var dismiss
+    @State private var lifts = ScreenData.Lifts.empty
+
+    var body: some View {
+        let day = Day(DemoMode.now)
+        let prefs = data.preferences
+        let start = day.weekStart(weekday: prefs.weekday)
+        let plan = prefs.schedule(on: day)
+        let order = WeekPlan.ordered(Set(1...7), weekday: prefs.weekday)
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 18) {
+                    Panel("This week", trailing: Format.shortDate(start), footer: "Tap a day to add or remove it. These changes expire at the end of this week. Send Watch runs again after edits.") {
+                        VStack(alignment: .leading, spacing: 16) {
+                            if let next = LiftPlan.next(lifts.splits, finished: lifts.finished) {
+                                Menu("Move " + next.name) {
+                                    ForEach(0..<7, id: \.self) { index in
+                                        let date = start.adding(days: index)
+                                        let destination = WeekPlan.weekday(date)
+                                        if date > day && !plan.liftDays.contains(destination) {
+                                            Button(Format.weekday(date, wide: true) + ", " + Format.shortDate(date)) {
+                                                var changed = plan
+                                                let source = (0..<7).map { start.adding(days: $0) }.first {
+                                                    $0 >= day && plan.liftDays.contains(WeekPlan.weekday($0))
+                                                }
+                                                if let source { changed.liftDays.remove(WeekPlan.weekday(source)) }
+                                                changed.liftDays.insert(destination)
+                                                data.setPreferences { $0.setWeek(changed, on: day) }
+                                            }
+                                        }
+                                    }
+                                    Button("Cancel", role: .cancel) {}
+                                }
+                            }
+                            WeekdayPicker(label: "Lift days", chosen: plan.liftDays, order: order) { days in
+                                var edited = plan
+                                edited.liftDays = days
+                                data.setPreferences { $0.setWeek(edited, on: day) }
+                            }
+                            WeekdayPicker(label: "Run days", chosen: plan.runDays, order: order) { days in
+                                var edited = plan
+                                edited.runDays = days
+                                data.setPreferences { $0.setWeek(edited, on: day) }
+                            }
+                            if prefs.weekOverride == start {
+                                Button("Reset to recurring plan") { data.setPreferences { $0.weekOverride = nil } }
+                            }
+                            if !plan.runDays.isEmpty {
+                                Text("\(plan.runMinutes) min · \(plan.runIndoor ? "Treadmill" : "Outdoor run")")
+                                if plan.runIndoor {
+                                    Button("Open treadmill") { if data.startTreadmill(.run) { dismiss() } }
+                                }
+                            }
+                        }
+                    }
+                    WeekPlanPanel(data: data)
+                    let next = start.adding(days: 7)
+                    Panel("Next week", trailing: Format.shortDate(next)) {
+                        Text(prefs.schedule(on: next).summary(weekday: prefs.weekday))
+                    }
+                    if let error = data.error { Text(error).foregroundStyle(Theme.red) }
+                }.padding(Theme.gutter)
+            }
+            .flowPage()
+            .task(id: data.revision) { lifts = data.lifts() }
+            .navigationTitle("Week plan")
+            .toolbar { Button("Done") { dismiss() } }
+        }
+    }
+}
+
+struct ScheduleButton: View {
+    let data: ScreenData
+    var title = "Week plan"
+    @State private var showing = false
+
+    var body: some View {
+        Button { showing = true } label: {
+            Label(title, systemImage: "calendar").font(Theme.font(14, weight: .medium))
+        }
+        .buttonStyle(.plain).foregroundStyle(Theme.accent)
+        .sheet(isPresented: $showing) { ScheduleEditor(data: data) }
     }
 }

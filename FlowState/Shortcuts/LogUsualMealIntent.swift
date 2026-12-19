@@ -18,7 +18,7 @@ struct LogUsualMealIntent: AppIntent {
         guard let meal = data.usualMeal(now: .now) else { throw ShortcutFailure(text: ShortcutWords.noUsualMeal) }
         let units = data.preferences.units
         try await requestConfirmation(actionName: .log, dialog: "\(meal.title)?") {
-            MealCard(title: "\(meal.title)?", names: meal.names, energy: meal.nutrients.energy.map { units.energyText($0) },
+            MealCard(title: "\(meal.title)?", names: meal.names, energy: data.preferences.quiet ? nil : meal.nutrients.energy.map { units.energyText($0) },
                      energyName: units.energyName, note: ShortcutWords.leftAfter(meal.nutrients, left: data.left(on: Day(.now)), units: units))
         }
         guard let made = data.log(meal, on: Day(.now)) else { throw ShortcutFailure(text: data.error ?? "The meal couldn't be saved.") }
@@ -56,7 +56,7 @@ struct LoggedMealSnippet: SnippetIntent {
         return .result(view: MealCard(
             title: logged.first.map { "\($0.slot.title) logged" } ?? "Taken back",
             names: logged.isEmpty ? "Nothing was logged" : logged.map(\.name).joined(separator: ", "),
-            energy: logged.isEmpty ? nil : total.energy.map { units.energyText($0) }, energyName: units.energyName,
+            energy: data.preferences.quiet || logged.isEmpty ? nil : total.energy.map { units.energyText($0) }, energyName: units.energyName,
             note: FoodModel.leftLine(kcal: left.kcal, protein: left.protein, added: Nutrients(), isToday: true, units: units),
             undo: logged.isEmpty ? nil : UndoMealIntent(entries: entries)
         ))

@@ -47,6 +47,8 @@ struct FoodView: View {
     let data: ScreenData
     @Binding var path: NavigationPath
 
+    @State var previewBank = DemoMode.page == "budget-preview"
+    @State private var recipes: [Recipe] = []
     @State private var insights = ["nutrition", "how", "check-in-how"].contains(DemoMode.page ?? "") || DemoMode.scroll == .marker("bank")
     @Environment(\.tabStarts) private var starts
     /// Nil is today.
@@ -77,8 +79,17 @@ struct FoodView: View {
         NavigationStack(path: $path) {
             ScrollViewReader { proxy in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 22) {
-                        FoodWeekStrip(day: $chosenDay.orToday, foodDays: foodDays, history: sync.history, weekday: data.preferences.weekday)
+                    VStack(alignment: .leading, spacing: 14) {
+                        HStack {
+                            Text("Food").font(Theme.display(34)).accessibilityAddTraits(.isHeader)
+                            Spacer()
+                            if model?.bank != nil && !data.preferences.quiet {
+                                Button("Budget", systemImage: "slider.horizontal.3") { previewBank = true }
+                            }
+                        }
+                        DetailSection(Format.dayTitle(day, today: Day(.now)), symbol: "calendar", expanded: DemoMode.page == "food-month") {
+                            FoodWeekStrip(day: $chosenDay.orToday, foodDays: foodDays, history: sync.history, weekday: data.preferences.weekday)
+                        }
                         if let model { content(model) } else { ProgressView().frame(maxWidth: .infinity).padding(.top, 80) }
                         if let error = data.error { Text(error).font(.caption).foregroundStyle(Theme.red) }
                     }
@@ -102,8 +113,9 @@ struct FoodView: View {
                 insights = false
                 adding = asked
             }
-            .navigationTitle("Food")
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .topBarLeading) { QuickLog(data: data, sync: sync, day: day) } }
             .refreshable { await sync.sync(reason: "pulled to refresh") }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) { Button("Goal") { editingGoal = true } }
@@ -116,7 +128,11 @@ struct FoodView: View {
                 pastDays = loaded.entries.isEmpty ? data.pastDays(before: day) : []
                 foodDays = data.foodDays()
                 pots = day == Day(.now) ? data.pots(now: .now) : []
+                recipes = data.recipes()
                 openDemoPot()
+            }
+            .sheet(isPresented: $previewBank) {
+                if let diary, let bank = diary.bank { BudgetPreview(data: data, diary: diary, bank: bank) }
             }
             .sheet(item: $adding) { adding in
                 FoodAddView(data: data, day: day, start: adding.start, slot: adding.slot, left: left, text: adding.text)
@@ -182,56 +198,47 @@ struct FoodView: View {
 
     var units: Units { data.preferences.units }
 
-    /// The day's kcal and protein left against its goal.
+    /// Remaining allowance after the current day’s bank share and logged food.
     var left: (kcal: Double?, protein: Double?) {
         data.left(on: day)
     }
 
     @ViewBuilder
     private func content(_ model: FoodModel) -> some View {
-        top(model)
+        if !data.preferences.quiet {
+            top(model)
+            if !insights { macroStrip(model) }
+        }
+        if !insights { addButtons }
         Picker("Food view", selection: $insights) {
             Text("Meals").tag(false)
             Text("Nutrition").tag(true)
         }.pickerStyle(.segmented)
-        if insights { nutrition(model) } else { meals(model) }
+        if insights {
+            if data.preferences.quiet {
+                Text("Quiet mode is on. Open nutrition details to see all values.").foregroundStyle(Theme.text2)
+                DetailSection("Show nutrition values", symbol: "eye") { nutrition(model) }
+            } else { nutrition(model) }
+        } else { meals(model) }
     }
 
     @ViewBuilder
     private func meals(_ model: FoodModel) -> some View {
-        addButtons
-
+        if !recipes.isEmpty || model.dinner != nil {
+            DinnerIdeas(recipes: recipes, model: model, units: units, quiet: data.preferences.quiet,
+                        open: { cooking = Cooking(recipe: $0) }, log: logDinner)
+        }
         if !pastDays.isEmpty { copyDay }
 
         ForEach(model.meals.indices, id: \.self) { index in
             mealPanel(model.meals[index])
         }
 
-        if !pots.isEmpty {
+        if !pots.isEmpty && !data.preferences.quiet {
             FridgePanel(pots: pots, units: units, open: { cooking = Cooking(recipe: $0.recipe) }, log: logPot, take: takePot, finish: finishPot)
         }
 
         WaterPanel(data: data, day: day, units: units, toast: $toast).id("water")
-
-        if let dinner = model.dinner {
-            Panel("Protein left for dinner") {
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(Format.number(dinner.protein)).font(Theme.number(26, weight: .bold))
-                    Text("g protein · \(units.energyText(dinner.kcal)) \(units.energyName) left").font(Theme.font(13)).foregroundStyle(Theme.text2)
-                }
-                .padding(.bottom, 8)
-                ForEach(dinner.options.indices, id: \.self) { index in
-                    let option = dinner.options[index]
-                    Rectangle().fill(Theme.line).frame(height: 1)
-                    let item = RowItem(option.label, sub: option.sub, value: option.value, unit: units.energyName)
-                    if let meal = option.meal {
-                        AddRow(item: item, name: "Log \(option.label) to dinner") { logDinner(meal) }
-                    } else {
-                        RowView(item: item)
-                    }
-                }
-            }
-        }
 
     }
 
@@ -249,7 +256,7 @@ struct FoodView: View {
             Text("This week").font(Theme.font(22, weight: .bold)).padding(.top, 8).accessibilityAddTraits(.isHeader)
         }
         if let bank = model.bank {
-            bankCard(bank) { all in _ = data.setPreferences { $0.bankAllOn = all ? day : nil } }.id("bank")
+            bankCard(bank).id("bank")
             self.bank(bank)
         }
 
@@ -292,7 +299,7 @@ struct FoodView: View {
                 SideBySide(spacing: 0) {
                     Text(meal.title).font(Theme.font(17, weight: .semibold)).accessibilityAddTraits(.isHeader)
                     SideGap()
-                    if meal.kcal > 0 {
+                    if !data.preferences.quiet && meal.kcal > 0 {
                         Text("\(units.energyText(meal.kcal)) \(units.energyName)").font(.caption).foregroundStyle(Theme.text2)
                             .padding(.trailing, 6)
                     }
@@ -321,8 +328,8 @@ struct FoodView: View {
                 ForEach(meal.lines.indices, id: \.self) { index in
                     let line = meal.lines[index]
                     Button { editing = EntrySheet(title: line.label, entries: meal.lineEntries[index]) } label: {
-                        RowView(item: RowItem(line.label, sub: line.sub, value: line.kcal.map { units.energyText($0) } ?? "—",
-                                              unit: units.energyName))
+                        RowView(item: RowItem(line.label, sub: line.sub, value: data.preferences.quiet ? nil : line.kcal.map { units.energyText($0) } ?? "—",
+                                              unit: data.preferences.quiet ? nil : units.energyName))
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -349,7 +356,7 @@ struct FoodView: View {
                 let name = FoodModel.dayName(last.day, today: Day(.now))
                 Panel(flush: true) {
                     AddRow(item: RowItem("Same as \(name)", sub: FoodModel.mealNames(last.entries),
-                                         value: last.nutrients.energy.map { units.energyText($0) }, unit: units.energyName),
+                                         value: data.preferences.quiet ? nil : last.nutrients.energy.map { units.energyText($0) }, unit: data.preferences.quiet ? nil : units.energyName),
                            name: "Copy all of \(name)") { _ = copy(last) }
                 }
             }
@@ -417,7 +424,7 @@ struct FoodView: View {
             return false
         }
         Haptics.saved()
-        let text = FoodModel.toast(what, NutrientTotals(made.map(\.nutrients)).total, units: units)
+        let text = data.preferences.quiet ? what : FoodModel.toast(what, NutrientTotals(made.map(\.nutrients)).total, units: units)
         toast = UndoToast(text: text) { [data] in data.delete(made) }
         return true
     }

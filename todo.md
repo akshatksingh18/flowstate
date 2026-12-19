@@ -35,7 +35,13 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
 
 - [ ] Health's prompt: allow Caffeine. Today's note: allow the new types (daylight, breathing,
   walking heart rate, effort), State of Mind, mindful sessions and water.
-- [ ] Each tab tap opens that tab's main page (unit-tested only).
+- [ ] Switch tabs while reading a chart, return to it, then reselect to go home. Verify Log dates across midnight.
+- [ ] Check first launch without a Watch, Quiet mode on summaries, widgets and reminders,
+  large text, VoiceOver and Reduced Motion. Confirm alerts stay reachable.
+- [ ] Move and shorten one session, check the Watch schedule and next week's recurring plan.
+- [ ] Preview the budget, log and undo dinner, check incomplete energy and compare Journal with Food.
+- [ ] Compare two days from waking, verify Body photos stay private and check missing nights and weekly pairs.
+- [ ] Preview an encrypted test backup, cancel and verify the store is unchanged.
 
 ### 3.2 Today
 

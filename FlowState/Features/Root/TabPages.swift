@@ -1,8 +1,6 @@
 import SwiftUI
 
-/// Which tab is on screen and the pages pushed on each. Tapping any tab shows its main page:
-/// leaving a tab closes its pushed pages, and tapping the tab you are on closes them too, or sends
-/// its main page back to its start when none is open.
+/// Preserve a page during a temporary tab switch. Reselection returns to the root.
 struct TabPages {
     private(set) var current: AppTab
     private var paths: [AppTab: NavigationPath] = [:]
@@ -25,7 +23,6 @@ struct TabPages {
 
     mutating func tap(_ tab: AppTab) {
         if tab != current {
-            self[current] = NavigationPath()
             current = tab
         } else if self[tab].isEmpty {
             starts[tab, default: 0] += 1

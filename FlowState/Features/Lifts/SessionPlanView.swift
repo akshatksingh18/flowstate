@@ -1,0 +1,109 @@
+import SwiftUI
+
+struct SessionPlanView: View {
+    let data: ScreenData
+    let split: LiftSplit
+    var compact = false
+    @State private var editing = false
+    @State private var starting = false
+    @State private var previous: LiftWorkout?
+    @Environment(\.openLifts) private var openLifts
+
+    private var day: Day { Day(DemoMode.now) }
+    private var choice: SessionChoice { SessionChoice(split, preferences: data.preferences, day: day) }
+
+    var body: some View {
+        let session = choice
+        VStack(alignment: .leading, spacing: 14) {
+            Panel {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        Text(split.name).font(Theme.display(27))
+                        Spacer()
+                        Image(systemName: "dumbbell").foregroundStyle(Theme.accent)
+                    }
+                    Text(session.detail + (session.dumbbells ? " · Dumbbells" : "")).font(.subheadline).foregroundStyle(Theme.text2)
+                    if !compact { duration(session) }
+                    Button {
+                        guard !starting else { return }
+                        starting = true
+                        Task {
+                            if await data.startSession(session.split, minutes: session.minutes) { openLifts() }
+                            starting = false
+                        }
+                    } label: {
+                        Label("Start " + split.name, systemImage: "play")
+                            .font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 48)
+                            .background(Theme.accent, in: Capsule()).foregroundStyle(Theme.page)
+                    }
+                    .buttonStyle(.plain).disabled(starting || session.preview.isEmpty)
+                    SideBySide(spacing: 8, from: .xxLarge) {
+                        Button { editing = true } label: {
+                            Label(compact ? "Change time" : "Edit workout", systemImage: "clock")
+                                .font(Theme.font(14, weight: .medium))
+                        }.buttonStyle(.plain).foregroundStyle(Theme.accent)
+                        SideGap()
+                        ScheduleButton(data: data, title: "Move")
+                    }.frame(minHeight: 34)
+                }
+            }
+            if !compact { exercises(session) }
+        }
+        .task(id: split.id) { previous = LiftPlan.lastDone(split, finished: data.lifts().finished) }
+        .sheet(isPresented: $editing) {
+            NavigationStack {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Text("Time available").font(.headline)
+                        duration(session)
+                        Picker("Equipment", selection: Binding(get: { session.dumbbells }, set: { save(session.minutes, $0) })) {
+                            Text("All equipment").tag(false)
+                            Text("Dumbbells only").tag(true)
+                        }.pickerStyle(.segmented)
+                        Text(session.detail).font(Theme.display(24))
+                        exercises(session)
+                        Text("Changes are for today. Your saved routine stays the same.")
+                            .foregroundStyle(Theme.text2)
+                        if let error = data.error { Text(error).foregroundStyle(Theme.red) }
+                    }.padding(Theme.gutter)
+                }
+                .flowPage().navigationTitle("Edit workout")
+                .toolbar { Button("Done") { editing = false } }
+            }
+        }
+    }
+
+    private func save(_ minutes: Int?, _ dumbbells: Bool) {
+        data.setPreferences {
+            $0.sessionDay = day
+            $0.sessionSplit = split.id
+            $0.sessionMinutes = minutes
+            $0.sessionDumbbells = dumbbells
+        }
+    }
+
+    private func duration(_ session: SessionChoice) -> some View {
+        Picker("Time available", selection: Binding(get: { session.minutes ?? 0 }, set: { save($0 == 0 ? nil : $0, session.dumbbells) })) {
+            ForEach(LiftPlan.shortChoices, id: \.self) { Text("\($0) min").tag($0) }
+            Text("Full").tag(0)
+        }.pickerStyle(.segmented)
+    }
+
+    private func exercises(_ session: SessionChoice) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Exercises").font(.headline)
+            ForEach(session.preview) { item in
+                let last = previous?.exercises.first { $0.splitExerciseID == item.id && $0.name == item.name }
+                let note = last.flatMap { exercise in
+                    exercise.working.first.map { "Last time · " + LiftText.set($0, mode: exercise.loadMode) + " " + exercise.unit.rawValue }
+                }
+                RowView(item: RowItem(item.name, sub: note ?? LiftText.detail(item),
+                                      value: "\(min(item.sets, session.sets ?? item.sets))", unit: "sets"))
+                Divider()
+            }
+            if !session.omitted.isEmpty {
+                Text("Left out today · " + session.omitted.joined(separator: ", ")).font(.footnote).foregroundStyle(Theme.text2)
+            }
+        }
+    }
+}

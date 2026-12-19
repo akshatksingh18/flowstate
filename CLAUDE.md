@@ -5,7 +5,7 @@ Apple Health (HealthKit). The app adds what Apple's own apps don't have: a food 
 body tracking and Progress, plus its own Recovery, Strain and Sleep scores computed from the Watch
 data. No backend, account, telemetry or LLM calls.
 
-**Status:** The five-tab redesign is in review. Phone and Watch checks remain open in todo.md.
+**Status:** Sage and the shared daily plan are in feature-branch review. Phone and Watch checks remain open in todo.md.
 
 ## Files
 
@@ -26,6 +26,7 @@ data. No backend, account, telemetry or LLM calls.
   WHOOP fallback.
 - `ROADMAP.md` — the improvement loop's log: the batch in progress, the next iterations and ideas
   rejected; read before planning a batch.
+- [Experience review](research/experience-review.md) — rationale, review scenarios and limits of the selected design.
 - `research/enhancements.md` — read before proposing or planning a new feature: the ideas not built
   yet, ranked with evidence, signing limits and what not to build. Not accepted scope; an idea
   leaves when it is built or ruled out.
@@ -94,8 +95,7 @@ data. No backend, account, telemetry or LLM calls.
 - **Honest numbers:** missing data stays missing, estimates are labelled, and every score shows
   its inputs. No score is shown without enough data.
 - **Mockups before UI:** show full pages with synthetic data and switchable options, build only
-  after Akshat picks. The accepted design borrows WHOOP's panels and family colours; nothing
-  else in WHOOP's `DESIGN.md` binds FlowState.
+  after a design is selected. Sage and the daily plan are defined in design.md.
 - **Cloud builds:** there is no local Mac. Builds, tests and simulator screenshots run on GitHub
   Actions macOS. Every push passes the root GitHub privacy gate, and the repo carries no personal
   data, Apple team ID or local user paths.

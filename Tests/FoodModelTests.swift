@@ -1,3 +1,4 @@
+import SwiftData
 import XCTest
 @testable import FlowState
 
@@ -338,5 +339,19 @@ final class FoodModelTests: XCTestCase {
         XCTAssertEqual(ProteinMeals.make(Array(entries[2...3]), kilograms: 78)?.headline(isToday: false), "No meal reached 31 g")
         XCTAssertNil(ProteinMeals.make(entries, kilograms: nil))
         XCTAssertNil(ProteinMeals.make([entries[2]], kilograms: 78))
+    }
+
+    @MainActor
+    func testGroupPortionEditScalesAmountsAndRejectsStaleInputs() throws {
+        let store = try Persistence.makeContainer(inMemory: true)
+        let data = ScreenData(container: store, storeError: nil)
+        let entries = [entry("Oats", .breakfast, hour: 8, Nutrients(energy: 300)),
+                       entry("Yogurt", .breakfast, hour: 8, Nutrients(energy: 150))]
+        let records = RecordStore<FoodEntry>(context: store.mainContext)
+        try records.saveTogether(entries)
+        XCTAssertTrue(data.scaleMeal(entries, by: 0.5))
+        XCTAssertEqual(try records.value(entries[0].id)?.nutrients.energy, 150)
+        XCTAssertFalse(data.scaleMeal(entries, by: 2))
+        XCTAssertEqual(try records.value(entries[1].id)?.amount, 0.5)
     }
 }

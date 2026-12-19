@@ -242,3 +242,38 @@ struct TrendsModel: Equatable {
         }
     }
 }
+
+extension TrendsModel {
+    struct Pair: Equatable {
+        let date: Day
+        let recent: Double?
+        let previous: Double?
+        var delta: Double? {
+            guard let recent, let previous else { return nil }
+            return recent - previous
+        }
+    }
+
+    func pairs(_ metric: Metric, calendar: Calendar = .current) -> [Pair] {
+        let values = series[metric] ?? []
+        return (0..<7).map { offset in
+            let date = today.adding(days: offset - 7, calendar: calendar)
+            let before = date.adding(days: -7, calendar: calendar)
+            return Pair(date: date, recent: values.first { $0.day == date }?.value,
+                        previous: values.first { $0.day == before }?.value)
+        }
+    }
+
+    static func explanation(_ pairs: [Pair]) -> String? {
+        let deltas = pairs.compactMap(\.delta)
+        guard deltas.count == 7 else { return nil }
+        let total = deltas.reduce(0, +)
+        guard abs(total) >= 1 else { return "Your step totals were level across both weeks." }
+        let ranked = pairs.filter { ($0.delta ?? 0) * total > 0 }
+            .sorted { abs($0.delta ?? 0) > abs($1.delta ?? 0) }
+        let top = ranked.prefix(2)
+        let days = top.map { Format.weekday($0.date, wide: true) }.joined(separator: " and ")
+        let change = abs(top.compactMap(\.delta).reduce(0, +))
+        return "\(days) · \(Format.number(change)) \(total < 0 ? "fewer" : "more") steps. Across all seven days, the net change was \(Format.signed(total)) steps."
+    }
+}

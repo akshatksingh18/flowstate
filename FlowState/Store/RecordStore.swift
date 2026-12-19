@@ -42,6 +42,18 @@ struct RecordStore<Value: StoredValue> {
 
     /// Inserts or replaces the value with the same ID.
     func save(_ value: Value, now: Date = .now) throws {
+        try stage(value, now: now)
+        try context.save()
+    }
+
+    /// Validate and stage every row before committing any part of a grouped edit.
+    func saveTogether(_ values: [Value], now: Date = .now) throws {
+        try context.transaction {
+            for value in values { try stage(value, now: now) }
+        }
+    }
+
+    private func stage(_ value: Value, now: Date) throws {
         let payload = try JSONEncoder().encode(value)
         if let existing = try record(value.id) {
             existing.date = value.date
@@ -50,7 +62,6 @@ struct RecordStore<Value: StoredValue> {
         } else {
             context.insert(StoredRecord(key: Self.key(value.id), kind: Value.kind, date: value.date, payload: payload, updatedAt: now))
         }
-        try context.save()
     }
 
     func delete(_ id: UUID) throws {

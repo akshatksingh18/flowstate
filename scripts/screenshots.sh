@@ -113,6 +113,9 @@ shot lifts-end -FlowStateTab train -FlowStateTrain lifts -FlowStateScroll end
 shot lifts-muscles -FlowStateTab train -FlowStateTrain lifts -FlowStatePage muscles
 shot lifts-strength -FlowStateTab train -FlowStateTrain lifts -FlowStatePage muscles -FlowStateScroll 640
 shot today-morning -FlowStateTab today -FlowStateHour 8
+shot today-replay -FlowStateTab today -FlowStatePage replay
+shot food-budget -FlowStateTab food -FlowStatePage budget-preview
+shot body-progress -FlowStateTab body -FlowStatePage compare-progress
 shot today-journal -FlowStateTab today -FlowStatePage journal
 shot trends-chart -FlowStateTab trends -FlowStatePage chart
 shot body-measures -FlowStateTab body -FlowStatePage measures

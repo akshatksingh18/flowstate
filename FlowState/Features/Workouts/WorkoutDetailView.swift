@@ -32,7 +32,7 @@ struct WorkoutDetailView: View {
         .navigationTitle(model?.title ?? "Workout")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if let model { ToolbarItem(placement: .topBarTrailing) { ShareCardButton(card: model.shareCard) } }
+            if let model { ToolbarItem(placement: .topBarTrailing) { ShareCardButton(card: model.shareCard, quiet: data.preferences.quiet) } }
         }
         .task(id: Reload(revision: sync.revision, units: units)) { await load() }
     }
@@ -81,6 +81,20 @@ struct WorkoutDetailView: View {
             }
         }
 
+        if let record = sync.history.first(where: { $0.day == ref.day })?.workouts.first(where: ref.matches),
+           let earlier = WorkoutDetailModel.earlierRun(record, runs: RunJump.runs(sync.history)),
+           let previousDistance = earlier.record.distance, let distance = record.distance,
+           let previous = Format.pace(seconds: earlier.record.end.timeIntervalSince(earlier.record.start), metres: previousDistance, units: units),
+           let current = Format.pace(seconds: record.end.timeIntervalSince(record.start), metres: distance, units: units) {
+            Panel("Similar run", footer: "Most recent earlier run within 5% of this distance. Terrain and effort can differ.") {
+                NavigationLink {
+                    WorkoutDetailView(sync: sync, data: data, ref: WorkoutRef(day: earlier.day, record: earlier.record))
+                } label: {
+                    RowView(item: RowItem("Pace per " + units.distanceName, sub: Format.shortDate(earlier.day) + " → " + Format.shortDate(ref.day),
+                                          value: previous + " → " + current))
+                }.buttonStyle(.plain)
+            }
+        }
         if let jump = model.jump { NoteLabel(title: jump.title, sub: jump.sub, opens: false) }
 
         if model.trace.count >= 4 {

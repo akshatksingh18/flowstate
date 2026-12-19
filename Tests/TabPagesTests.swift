@@ -14,13 +14,15 @@ final class TabPagesTests: XCTestCase {
         }
     }
 
-    func testTappingAnotherTabLeavesEveryTabOnItsMainPage() {
+    func testTemporarySwitchPreservesTheChartUntilReselection() {
         var pages = TabPages(current: .today)
         pages[.today].append("recovery")
         pages.tap(.train)
         XCTAssertEqual(pages.current, .train)
         pages.tap(.today)
         XCTAssertEqual(pages.current, .today)
+        XCTAssertEqual(pages[.today].count, 1)
+        pages.tap(.today)
         XCTAssertTrue(pages[.today].isEmpty)
         XCTAssertEqual(pages.starts(.today), 0)
     }

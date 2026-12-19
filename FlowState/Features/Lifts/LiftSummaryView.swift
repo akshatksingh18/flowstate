@@ -110,7 +110,7 @@ struct LiftSummaryView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Keep going") { dismiss() } }
                 ToolbarItem(placement: .primaryAction) {
-                    ShareCardButton(card: LiftShare.card(preview, minutes: minutes, records: records.count))
+                    ShareCardButton(card: LiftShare.card(preview, minutes: minutes, records: records.count), quiet: data.preferences.quiet)
                 }
             }
         }
@@ -199,6 +199,10 @@ struct LiftSummaryView: View {
         return HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(comparison.exercise.name).font(Theme.font(15))
+                if comparison.today.load == comparison.last.load && comparison.today.reps != comparison.last.reps {
+                    Text("\(comparison.today.reps > comparison.last.reps ? "+" : "")\(comparison.today.reps - comparison.last.reps) reps at the same load")
+                        .font(.subheadline).foregroundStyle(Theme.accent)
+                }
                 Text("Best set \(LiftText.set(comparison.today, mode: mode)) vs \(LiftText.set(comparison.last, mode: mode))")
                     .font(Theme.font(12.5)).foregroundStyle(Theme.text2)
             }

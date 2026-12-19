@@ -33,8 +33,9 @@ struct TrendsView: View {
                 .padding(.bottom, 24)
             }
             .tabPage()
-            .navigationTitle("Trends")
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .topBarLeading) { QuickLog(data: data, sync: sync) } }
             .navigationDestination(for: Page.self) { _ in chartPage }
             .demoPage("chart") { chartPage }
             .navigationDestination(for: MonthReviewRoute.self) { MonthReviewView(sync: sync, data: data, month: $0.month) }
@@ -107,21 +108,23 @@ struct TrendsView: View {
 
     @ViewBuilder
     private func content(_ model: TrendsModel) -> some View {
-        let metrics: [TrendsModel.Metric] = [.sleep, .steps, .recovery, .protein, .weight, .strain]
+        let quiet = data.preferences.quiet
+        let metrics: [TrendsModel.Metric] = quiet ? [.sleep, .steps, .protein] : [.sleep, .steps, .recovery, .protein, .weight, .strain]
         let changes = metrics.compactMap { model.comparison($0) }
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Your last 7 days").font(Theme.font(30, weight: .medium)).accessibilityAddTraits(.isHeader)
-            Text(changes.isEmpty ? "Daily averages will appear as you record sleep, activity, meals or weight."
-                 : "Daily averages through yesterday, compared with the previous 7 days.")
-                .foregroundStyle(Theme.text2).font(Theme.font(15))
+        HStack {
+            Text("Trends").font(Theme.display(34)).accessibilityAddTraits(.isHeader)
+            Spacer()
+            NavigationLink("Review") { WeekView(sync: sync, data: data) }
         }
-        .padding(.top, 10)
+        WeeklyInsight(model: model, quiet: quiet)
+        NavigationLink { DayReplay(data: data, sync: sync, initial: model.today) } label: {
+            Label("Replay a day", systemImage: "book")
+        }
+        NightObservation(data: data, sync: sync)
+        SourceNote(sync: sync)
         if !changes.isEmpty {
-            VStack(spacing: 0) {
-                ForEach(changes, id: \.metric) { change in
-                    comparison(change, today: model.today)
-                    Divider()
-                }
+            DetailSection("All weekly averages", symbol: "chart.bar") {
+                ForEach(changes, id: \.metric) { change in comparison(change, today: model.today) }
             }
         }
         Button {
@@ -135,9 +138,11 @@ struct TrendsView: View {
                 .background(Capsule().fill(Theme.accent))
         }.buttonStyle(.plain)
         Text("Look back").font(Theme.font(22, weight: .semibold)).accessibilityAddTraits(.isHeader)
+        if !quiet {
         ScoreMonthPanel(history: sync.history, profile: sync.profile, sleepTarget: data.preferences.sleepTarget,
                         weekday: data.preferences.weekday)
         yearLink
+        }
         if let moods = MoodDays.make(history: ScoreHistory(sync.history), today: model.today) { MoodPanel(moods: moods) }
         tagsLink
     }

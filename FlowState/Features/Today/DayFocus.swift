@@ -16,6 +16,14 @@ enum DayFocus: Equatable {
         return .food
     }
 
+    static func preferred(_ suggestion: DayFocus, preference: Preferences.Focus?, model: TodayModel, resting: Bool) -> DayFocus {
+        guard model.isToday, !resting, suggestion != .connect, suggestion != .resume else { return suggestion }
+        if preference == .train, model.next != nil, model.liftDue, model.done.isEmpty, model.plan?.band != .red {
+            return .lift
+        }
+        return suggestion
+    }
+
     func button(split: String?, usual: String?, liveSymbol: String?) -> (title: String, symbol: String) {
         switch self {
         case .resume: ("Resume session", liveSymbol ?? "play.fill")

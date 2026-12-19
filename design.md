@@ -5,16 +5,15 @@ The layout for phone review. [Architecture](architecture.md) owns the data rules
 
 ## Look
 
-- A dark blue-green mesh behind open summaries, navy panels for detailed records, mint controls
-  and SF symbols. Blue for Strain, lavender for Sleep. Recovery bands always include a symbol
-  and a word (▲ High, ● Medium, ▼ Low).
-- **Type:** SF Pro throughout; numbers use even-width (tabular) digits so columns line up, and keep
-  points, commas, slashes and × narrow (SF Mono gave each a digit's width).
+- Sage uses a near-black background, dark green panels, warm white text and a single soft
+  green accent. Keep zone colours and pair status colours with words or symbols.
+- Serif display text leads each plan. SF Pro and tabular digits keep controls and readings legible.
 - **Text size:** text follows the phone's setting up to about twice the standard size (`TextSize`).
   Rows stack at accessibility sizes; tables and rows of rings stop growing earlier. Rings, chart labels and
   page titles keep their size.
-- **Tab bar:** Apple's, always expanded: Today · Train (titled Train, a Workouts/Lifts switch) · Food ·
-  Body · Trends. A tap always shows a tab's main page.
+- Apple's tab bar stays expanded. Today, Train, Food, Body and Trends keep their own page
+  on a switch. Tap the active tab to return home, then again to scroll up. The Log menu
+  puts the last two applicable actions first and captures the selected date on opening an editor.
 - **A running session** (lift or treadmill) opens full screen over the tabs when it starts, its name as
   the title; the chevron hides it and it keeps running above the tab bar with its rest or minutes
   (iOS 26.1, `isEnabled`; before it, Lifts' Now row). That bar, Today's Resume and the Now row open it
@@ -27,15 +26,15 @@ notification sent in the last 90 days by day, newest first, as the WHOOP app kep
 recorded when it is set and dropped if cancelled before it is due; rest-over alerts aren't kept. The
 list stays on the phone, outside the backup.
 
-- Choose a date between the arrows. Today leads with a greeting, one Recovery dial, time
-  asleep, steps and Strain when available. Missing Recovery falls back to actual sleep,
-  steps, logged energy, workouts or Strain. Compare sleep with the mean of the prior seven
-  calendar nights when at least three are recorded. Heart alerts, unusual vitals and due
-  reminders stay visible, with permission, crash and update notices at the end.
-- One button prioritizes a live session, Health setup, bedtime, completed workouts, rest
-  mode, the next lift, a usual meal or logging food, in that order. The lift needs a
-  planned or catch-up day if a lift schedule exists, before 17:00 with no low Recovery.
-  Past days open the journal. Log in the toolbar offers food, weight and lifts or Resume.
+- The week strip opens recorded days. Future dates open the plan. Sleep links to its stages,
+  steps to the hourly chart and Recovery to its dial. Sleep compares the previous seven nights
+  when at least three were recorded. Alerts, unusual vitals and due reminders stay visible.
+- Pick Auto, Sleep, Train or Food under Display. A live session takes priority. On a fresh
+  install, start logging or training without connecting Health. Why this? offers Later.
+  A planned run links to the Watch schedule or treadmill. Today and Train share the lift preview.
+- Replay shows meals, water, caffeine, mood, sleep and completed sessions in time order. Edit a
+  meal, inspect its previous portion or compare two days relative to each recorded wake time.
+  Tags stay separate because they need no time.
 - **Health** holds Watch readings, score pages and seven-day charts, personal ranges,
   learning progress and the training suggestion. A chart needs two values, a range 14.
 - **Journal** holds finished sessions, bedtime, returning after a break, food with
@@ -127,10 +126,11 @@ or a swipe a week back or on; its month marks food the same way and counts the d
 
 ## Trends
 
-- The first page compares daily averages for the last seven completed days to the seven
-  before. Sleep, steps, Recovery, protein, weight trend and Strain show only with records.
-  Show the count, with a difference only from four readings in each period. Tap a metric
-  or Explore all metrics for the charts.
+- Choose one metric for the last seven complete days and the seven before. Show both counts
+  and require four readings in each period for changes. See daily differences pairs exact dates.
+  Explain step totals only with seven matched pairs. Explore opens the longer charts.
+- Personal experiment follows one tag for 14 nights. Show gaps, overlap and group counts.
+  Suppress differences below the tag sample minimum. A comparison cannot establish a cause.
 - One menu lists all metrics by group (Heart: HRV, Recovery, sleeping heart rate, breathing
   rate; Sleep: time asleep, score; Activity: steps, Strain; Food: calories, protein; Body: weight)
   over 7 days, 30 days, 3 months or a year, with related metrics below when available.
@@ -157,7 +157,12 @@ or a swipe a week back or on; its month marks food the same way and counts the d
 
 ## Workouts
 
-The last seven days show total time, days active and daily duration bars marked by the longest workout,
+Train opens Plan. Choose 20, 30 or 40 minutes or the full split, check omitted exercises
+and filter to dumbbells for today. Moving a workout affects this week. The recurring plan
+remains editable separately. Run detail compares pace to the most recent earlier run
+within 5% of its distance and links back to that run.
+
+Workouts shows total time, days active and seven daily duration bars marked by the longest workout,
 then Training insights, the latest week and expandable Earlier workouts. A treadmill session is a row that opens its summary,
 unless a Watch workout covers it. Then Fitness: cardio fitness (VO2 max) and heart-rate recovery, each a
 headline on its 3-month trend (the line through the readings; under 0.5 or 2 bpm is steady), its latest
@@ -177,10 +182,9 @@ How hard it was puts Apple's effort (ten steps, yours or the Watch's estimate) b
 Strain. This week shows a green Met at 150 minutes. Every workout's Heart rate panel draws its line in the
 zone colours (touch to read) with the Watch's one-minute recovery after it. A lift session's summary adds
 Your heart: strain, average and highest heart rate and a zone bar, read from Health when it opens. Fitness
-shades cardio fitness with the middle half of FRIEND treadmill tests for your sex and age decade. A
-workout page and a lift summary have a share button: one picture drawn on the phone (a run's route and
-first three numbers, or each exercise's sets and best set with a barbell's whole weight), at one size,
-sent only where you pick.
+shades cardio fitness with the middle half of FRIEND treadmill tests for your sex and age decade. Workout
+and lift summaries preview a locally drawn picture before sharing. Routes require a separate
+opt-in. Workout details start hidden in Quiet mode and can be toggled in the preview.
 
 ## Sleep and Recovery pages
 
@@ -204,8 +208,9 @@ row a tag naming only what is clearly different, each opening Tags.
 
 ## Food
 
-The main number uses the day's allowance, labelled when the bank changes it. Journal and
-the food-entry sheet show what remains against the base goal. Meals opens
+Food, Journal, add-food forms, shortcuts and widgets use today's adjusted allowance. Flag
+incomplete energy. Preview how savings change each remaining day before applying All today.
+Browse matching recipes or saved dinners and adjust portions, individually or as a group. Meals opens
 first with Add food, Scan and a bookmark menu for My foods and saved meals. Nutrition holds
 the original goal, nutrient totals and weekly bank controls. A food can carry caffeine (mg,
 typed or from a barcode, blank counting as none; USDA's Foundation Foods don't list it); Today's Tonight card then adds the
@@ -239,7 +244,9 @@ its calories as a range with Apple's beside.
 
 ## Body
 
-The headline is the 7-day average, then one sentence on where it is heading against the goal, then
+Weight, Strength, Measures and Photos share a four- or twelve-week comparison with
+private photos opened separately. Strength pairs the same exercise, equipment and units.
+Quiet mode opens Strength in place of Weight. The weight headline is the 7-day average, then one sentence on where it is heading against the goal, then
 the day the goal weight is reached, only while the trend leads there (an estimate), else the goal.
 Weight shows the 12-week chart, Log weight and history. Measures and Photos open separately. Two or more measurements that did not change fold into one row. A cut that loses too fast, or is low on
 protein or fibre, gets one yellow note under the heading; a tap explains it. Measurements opens with
@@ -254,13 +261,19 @@ inputs on the page.
 
 ## Settings
 
-Opened from Today's gear (`-FlowStatePage settings` in demo mode); features.md
+Open Settings from Today or Log. Display controls the opening focus and Quiet mode,
+which reduces numbers on summaries and widgets until tomorrow, for seven days or until
+manually turned off. Explicit details and exports may include
+the underlying records. Restore previews dates and counts before replacement. The other
+groups cover goals and schedule, units and controls, Health and privacy, reminders and
+backup and app status. The demo uses `-FlowStatePage settings`. The feature list in features.md
 lists its rows. Units change only display and entry: weight as weighed, kg or lb; tape in or cm
 (stored in inches); km or mi (metres); kcal or kJ (kcal). Calories left alone in a form keep their
 exact value. The 5 km best and 100 km month keep their names in miles; climb stays in metres. The
 signing row is green, amber at 2 days left and red at 1.
 
-- **Reminders:** Usual meals and Morning weigh-in, off until turned on (which asks for notifications).
+- **Reminders:** Rest mode pauses routine logs. Quiet mode suppresses weight reminders.
+  Usual meals and Morning weigh-in stay off until enabled (which asks for notifications).
   Each comes 45 min after its usual time (the middle of each day's first time over 14 days, from 3 days),
   only while not logged, today and tomorrow, set again after each change. A meal's Log it logs its usual
   meal and Something else opens the add sheet; the weigh-in takes a typed number. Both need the phone

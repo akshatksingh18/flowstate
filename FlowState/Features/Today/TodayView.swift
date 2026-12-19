@@ -2,25 +2,29 @@ import SwiftUI
 
 /// The daily overview, quick logging and the next useful action. Earlier days stay retrospective.
 struct TodayView: View {
-    private enum Page: Hashable { case settings, week, notifications, health, journal, bedtime, alerts }
+    enum Page: Hashable { case replay, steps, settings, week, notifications, health, journal, bedtime, alerts }
 
     let sync: HealthSync
     let data: ScreenData
     @Binding var path: NavigationPath
 
     @Environment(\.tabStarts) private var starts
-    @Environment(\.openLifts) private var openLifts
+    @Environment(\.openLifts) var openLifts
     @Environment(\.scenePhase) private var scenePhase
     @State private var model: TodayModel?
     /// Nil while today is shown.
-    @State private var chosenDay: Day?
-    @State private var addingFood = false
-    @State private var weighing = false
-    @State private var live: LiveSession?
+    @State var chosenDay: Day?
+    @State var schedule = false
+    @State var deferredFocus: Day?
+    @State var explainingFocus = false
+    @State private var reviewMeal = false
+    @State var addingFood = false
+    @State var weighing = false
+    @State var live: LiveSession?
     @State private var connecting = false
     @State private var starting = false
     @State private var weight: MorningWeight?
-    @State private var usual: UsualMeal?
+    @State var usual: UsualMeal?
     @State private var filling: MealSlot?
     @State private var toast: UndoToast?
     /// Found when Today opens, not after each write, so a line the card logged ticks until the next time.
@@ -38,7 +42,7 @@ struct TodayView: View {
     @State private var unread = false
     @State private var keptNight: Day?
 
-    private var day: Day { chosenDay ?? Day(.now) }
+    var day: Day { chosenDay ?? Day(.now) }
     private var units: Units { data.preferences.units }
 
     var body: some View {
@@ -71,22 +75,7 @@ struct TodayView: View {
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Menu {
-                        Button("Log food", systemImage: "fork.knife") { addingFood = true }
-                        if chosenDay == nil {
-                            Button("Weigh in", systemImage: "scalemass") { weighing = true }
-                            Button(live == nil ? "Lifts" : "Resume session", systemImage: live?.symbol ?? "dumbbell", action: openLifts)
-                        }
-                        Button("Open journal", systemImage: "book") { path.append(Page.journal) }
-                    } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: "plus")
-                            Text("Log")
-                        }
-                    }
-                    .accessibilityLabel("Log")
-                }
+                ToolbarItem(placement: .topBarLeading) { QuickLog(data: data, sync: sync, day: day) }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { path.append(Page.notifications) } label: {
                         Image(systemName: unread ? "bell.badge" : "bell")
@@ -96,12 +85,14 @@ struct TodayView: View {
                     .accessibilityLabel(unread ? "Notifications, new" : "Notifications")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { path.append(Page.settings) } label: { Image(systemName: "gearshape") }
+                    Button { path.append(Page.settings) } label: { Image(systemName: "slider.horizontal.3") }
                         .accessibilityLabel("Settings")
                 }
             }
             .navigationDestination(for: Page.self) { page in
                 switch page {
+                case .replay: DayReplay(data: data, sync: sync, initial: day)
+                case .steps: StepDetail(sync: sync, day: day)
                 case .health: section("Health") { health($0) }
                 case .journal: section("Journal") { journal($0) }
                 case .bedtime: section("Tonight") { day in
@@ -123,6 +114,7 @@ struct TodayView: View {
             }
             .onChange(of: AutoBackup.shared.state?.failure) { reload() }
             .onChange(of: reminding) { if !reminding { reminder = ReminderAlerts.current() } }
+            .demoPage("replay") { DayReplay(data: data, sync: sync, initial: day) }
             .demoPage("settings") { SettingsView(sync: sync, data: data) }
             .demoPage("notifications") { NotificationsView() }
             .demoPage("backup") { SettingsView(sync: sync, data: data) }
@@ -159,14 +151,25 @@ struct TodayView: View {
             }
         }
         .task(id: DayLoad(day: day, revision: sync.revision, writes: data.revision)) { reload() }
+        .confirmationDialog("Why this?", isPresented: $explainingFocus, titleVisibility: .visible) {
+            Button("Later") { deferredFocus = day }
+            Button("Show preferences") { path.append(Page.settings) }
+        } message: {
+            Text("The next step uses your schedule, time of day, completed sessions and usual meals. Rest mode and a low recovery keep lifting out of the suggestion.")
+        }
+        .sheet(isPresented: $schedule) { ScheduleEditor(data: data) }
+        .confirmationDialog(usual?.title ?? "Log meal", isPresented: $reviewMeal, titleVisibility: .visible) {
+            if let usual { Button("Log meal") { log(usual) } }
+            Button("Choose food") { addingFood = true }
+        } message: { Text(usual?.names ?? "") }
         .sheet(isPresented: $weighing) {
-            WeighInView(data: data, last: data.weighIns().max { $0.measuredAt < $1.measuredAt }) { weighing = false }
+            WeighInView(data: data, last: data.preferences.quiet ? nil : data.weighIns().max { $0.measuredAt < $1.measuredAt }) { weighing = false }
                 .presentationDetents([.medium, .large])
         }
         .sheet(isPresented: $addingFood) {
             FoodAddView(data: data, day: day, start: .search,
                         slot: chosenDay == nil ? FoodPicker.slot(at: .now) : nil,
-                        left: FoodForm.left(goal: model?.food.goal, eaten: model?.food.eaten ?? Nutrients()))
+                        left: data.left(on: day))
         }
         .sheet(isPresented: Binding(get: { filling != nil }, set: { if !$0 { filling = nil } })) {
             if let filling {
@@ -205,7 +208,7 @@ struct TodayView: View {
         weight = MorningWeight.current(data.weighIns(), preferred: data.preferences.massUnit, now: DemoMode.now)
         usual = data.usualMeal(now: DemoMode.now)
         model = data.today(sync: sync, day: day, now: DemoMode.now)
-        if let model, !DemoMode.isOn, let message = WidgetShare.write(model) { data.report(message) }
+        if let model, !DemoMode.isOn, let message = WidgetShare.write(model, quiet: data.preferences.quiet) { data.report(message) }
         lastNight = LastNightTags.make(day: day, logs: data.tagLogs(endingOn: day, days: 1), history: ScoreHistory(sync.history),
                                        own: data.preferences.ownTags ?? [])
         let inputs = ScoreHistory(sync.history)[day]
@@ -272,12 +275,9 @@ struct TodayView: View {
     @ViewBuilder
     private func overview(_ model: TodayModel) -> some View {
         let resting = data.preferences.isResting
-        let focus = DayFocus.choose(model, live: live != nil, setup: HealthProbe.shared.isUnasked || DemoMode.isEmpty,
+        let suggested = DayFocus.choose(model, live: live != nil, setup: (HealthProbe.shared.isUnasked && data.preferences.skippedSetup != true) || DemoMode.isEmpty,
                                     resting: resting, usual: usual != nil && back?.lastFood == nil)
-        DayOverview(model: model, focus: focus, units: units, resting: resting) { path.append(Page.health) }
-        focusButton(focus, model)
-            .padding(.horizontal, 12)
-            .padding(.top, 4)
+        let focus = DayFocus.preferred(suggested, preference: data.preferences.openingFocus, model: model, resting: resting)
         if let line = HeartAlertWords.line(heartAlerts, day: model.day) {
             HeartAlertLine(title: line.title, sub: line.sub) { path.append(Page.alerts) }.padding(.horizontal, 10)
         }
@@ -287,22 +287,16 @@ struct TodayView: View {
             }.buttonStyle(.plain)
         }
         if model.isToday, let reminder { NoteRow(title: reminder.title, sub: reminder.sub) { reminding = true } }
-        if focus == .connect {
-            Button("Log food without connecting") { addingFood = true }
-                .frame(maxWidth: .infinity, minHeight: 44)
-        } else {
-            SideBySide(spacing: 4, from: .xxLarge) {
-                destination("Health", "heart", .health)
-                if model.isToday {
-                    destination("Journal", "book", .journal)
-                    destination("Week", "calendar", .week)
-                }
-            }
+        dailyPlan(model, focus)
+        SideBySide(spacing: 4, from: .xxLarge) {
+            destination("Health", "heart", .health)
+            destination("Journal", "book", .journal)
+            destination("Week", "calendar", .week)
         }
         notices(model).id("notices")
     }
 
-    private func destination(_ title: String, _ symbol: String, _ page: Page) -> some View {
+    func destination(_ title: String, _ symbol: String, _ page: Page) -> some View {
         NavigationLink(value: page) {
             HStack(spacing: 7) {
                 Image(systemName: symbol).foregroundStyle(Theme.accent)
@@ -315,7 +309,7 @@ struct TodayView: View {
         .buttonStyle(.plain)
     }
 
-    private func focusButton(_ focus: DayFocus, _ model: TodayModel) -> some View {
+    func focusButton(_ focus: DayFocus, _ model: TodayModel) -> some View {
         let (title, symbol) = focus.button(split: model.next?.split.name, usual: usual?.title, liveSymbol: live?.symbol)
         return Button {
             switch focus {
@@ -330,7 +324,7 @@ struct TodayView: View {
             case .bedtime: path.append(Page.bedtime)
             case .workouts, .journal: path.append(Page.journal)
             case .rest: path.append(Page.week)
-            case .meal: if let usual { log(usual) }
+            case .meal: reviewMeal = true
             case .food: addingFood = true
             }
         } label: {
@@ -349,26 +343,29 @@ struct TodayView: View {
     @ViewBuilder
     private func health(_ model: TodayModel) -> some View {
         if !model.watch.isEmpty { watch(model).id("watch") }
+        SourceNote(sync: sync)
         ScoreCharts(model: model, resting: data.preferences.isResting, alerts: heartAlerts).id(model.day)
     }
 
     @ViewBuilder
     private func journal(_ model: TodayModel) -> some View {
-        if !model.done.isEmpty { done(model) }
+        if !model.done.isEmpty && !data.preferences.quiet { done(model) }
         if let bedtime = model.bedtime { BedtimeCard(bedtime: bedtime) { data.report($0) } }
-        if model.isToday, let back {
+        if !data.preferences.quiet, model.isToday, let back {
             WayBackCard(back: back, weight: backWeight, units: units, loggedFood: backFood, savedWeight: backReading,
                         logMeal: { log($0, fromCard: true) }, addFood: { addingFood = true },
                         saveWeight: { weighIn($0, $1, fromCard: true) }, hide: hideWayBack)
         }
-        TodayFoodPanel(model: model, units: units, usual: back?.lastFood == nil ? usual : nil,
-                           add: { addingFood = true }, fill: { filling = $0 }, log: { log($0) })
-            .id(model.day.description + "-food")
-            .id("daily-food")
-        // While the card offers a weigh-in or food, it carries them.
-        if model.isToday, let weight, back?.lastWeighIn == nil {
-            MorningWeightPanel(weight: weight) { weighIn($0, weight.unit) }
-        }
+        if !data.preferences.quiet {
+            TodayFoodPanel(model: model, units: units, usual: back?.lastFood == nil ? usual : nil,
+                               add: { addingFood = true }, fill: { filling = $0 }, log: { log($0) })
+                .id(model.day.description + "-food")
+                .id("daily-food")
+            // While the card offers a weigh-in or food, it carries them.
+            if model.isToday, let weight, back?.lastWeighIn == nil {
+                MorningWeightPanel(weight: weight) { weighIn($0, weight.unit) }
+            }
+        } else { Button("Log food") { addingFood = true } }
         if live == nil, let next = model.next {
             DetailSection("Next lift · " + next.split.name, symbol: "dumbbell") {
                 nextPanel(next)
@@ -410,29 +407,11 @@ struct TodayView: View {
         }
     }
 
-    private func nextPanel(_ next: TodayNext) -> some View {
-        Panel("Next lift") {
-            Text(next.split.name).font(Theme.font(20, weight: .semibold))
-            Text(next.detail).font(Theme.font(13.5)).foregroundStyle(Theme.text2)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 2)
-            Button { start(next.split) } label: {
-                Text("Start session").font(Theme.font(16, weight: .semibold))
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(Capsule().fill(Theme.accent))
-                    .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(Color.black)
-            .disabled(starting || live != nil)
-            .padding(.top, 14)
-        }
-    }
-
     private func start(_ split: LiftSplit) {
         starting = true
         Task {
-            if await data.startSession(split) { openLifts() }
+            let choice = SessionChoice(split, preferences: data.preferences, day: day)
+            if !choice.preview.isEmpty, await data.startSession(choice.split, minutes: choice.minutes) { openLifts() }
             starting = false
         }
     }
@@ -455,9 +434,9 @@ struct TodayView: View {
     }
 
     /// The Undo toast for a meal just logged.
-    private func logged(_ made: [FoodEntry], slot: MealSlot, fromCard: Bool = false) {
+    func logged(_ made: [FoodEntry], slot: MealSlot, fromCard: Bool = false) {
         if fromCard { backFood = made }
-        let text = FoodModel.toast("\(slot.title) logged", NutrientTotals(made.map(\.nutrients)).total, units: units)
+        let text = data.preferences.quiet ? "\(slot.title) logged" : FoodModel.toast("\(slot.title) logged", NutrientTotals(made.map(\.nutrients)).total, units: units)
         toast = UndoToast(text: text) { [data] in
             guard data.delete(made) else { return false }
             if fromCard { backFood = nil }

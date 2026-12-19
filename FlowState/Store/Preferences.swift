@@ -8,6 +8,35 @@ struct Preferences: StoredValue {
     /// The one row's ID, so saving always replaces it.
     static let singletonID = UUID(uuidString: "6F6C1E0A-0000-4000-8000-000000000001") ?? UUID()
 
+    enum Focus: String, Codable, CaseIterable {
+        case auto = "Auto", sleep = "Sleep", train = "Train", food = "Food"
+    }
+
+    var openingFocus: Focus?
+    var quietMode: Bool?
+    var skippedSetup: Bool?
+    var weekOverride: Day?
+    var weekLiftDays: [Int]?
+    var weekRunDays: [Int]?
+    var sessionDay: Day?
+    var sessionSplit: UUID?
+    var sessionMinutes: Int?
+    var sessionDumbbells: Bool?
+    var observationTag: String?
+    var observationStart: Day?
+    var hideObservation: Bool?
+    var quietUntil: Day?
+    var quiet: Bool { isQuiet(on: Day(.now)) }
+
+    func isQuiet(on date: Day) -> Bool {
+        quietMode == true && (quietUntil.map { date < $0 } ?? true)
+    }
+
+    mutating func setQuiet(_ enabled: Bool, until day: Day? = nil) {
+        quietMode = enabled
+        quietUntil = enabled ? day : nil
+    }
+
     enum BankSpread: String, Codable {
         /// The bank shared evenly over the days left.
         case even
