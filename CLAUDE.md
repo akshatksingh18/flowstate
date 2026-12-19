@@ -51,6 +51,8 @@ data. No backend, account, telemetry or LLM calls.
   (todo.md 3.10); not in FlowState's scheme. `scripts/check-widget-check.py` checks its IPA.
 - `scripts/check-app.py` — bundle and IPA check (identity, usage strings, exact entitlements, no
   profile; no extensions, or with `--widgets` exactly the widget); runs in CI.
+- `scripts/install-flowstate.py` and `.cmd` — local Windows install and signing-expiry check using
+  the existing Impactor profile; `scripts/test-install-flowstate.py` exercises the safety checks.
 - `.github/workflows/ios.yml` — workflow checks and IPA packaging alongside the unit tests.
   The full suite uses iOS 26 simulators with four screenshot parts and builds both IPAs on Xcode 27. `.github/actions/prepare/`
   selects Xcode and generates the project for each job.

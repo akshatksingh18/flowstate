@@ -83,14 +83,22 @@ and phone and Watch checks remain in [todo.md](todo.md).
   `client_info` and `user_agent`. An HTTP 502 is a signing-service failure. Retry once it
   recovers using the same Apple ID and existing app. Impactor's Reset Anisette deletes
   its local provisioning state and cannot restore a remote service.
-- Developer API error 1100 means the Apple developer session has expired. Sign in again before
-  the next profile renewal. An existing, unexpired FlowState profile can also sign a plain IPA
-  locally with the official `plumesign` CLI from the [same Impactor release](https://github.com/claration/impactor/releases/tag/v2.7.3). Verify the cached
-  certificate matches the key, the signed bundle identifier matches the installed app, and
-  the embedded profile, application identifier, keychain groups and HealthKit entitlements match
-  before installing with the CLI's device command. Its Apple-ID signing path can revoke
-  certificates without a prompt, so reuse an existing profile via PEM signing when available.
-  The local install uses the existing expiry and creates no automatic refresh registration.
+- Developer API error 1100 means the Apple developer session has expired. Impactor's [refresh daemon](https://github.com/claration/impactor/blob/v2.7.3/apps/plumeimpactor/src/refresh.rs)
+  uses the cached Apple login; re-authenticate when it expires. The [Personal Team profile](https://developer.apple.com/help/account/basics/about-your-developer-account)
+  still expires every seven days. To use Auto Refresh, sign into Impactor with the same account,
+  install the latest plain IPA with Auto Refresh enabled, and verify the refresh entry is for
+  that build. Do not enable a stale entry that would reinstall an older build.
+- Repeat installs within a valid profile use `scripts/install-flowstate.cmd`. Install checks the
+  staged plain IPA against the CI checksum, verifies the cached signing identity, certificate,
+  keychain groups and HealthKit entitlements, and targets the profiled iPhone over its paired
+  connection. Check signing expiry or verify without installing through the same menu. Requires
+  Python, Git for Windows (OpenSSL) and `plumesign-windows-arm64.exe` from the
+  [Impactor v2.7.3 release](https://github.com/claration/impactor/releases/tag/v2.7.3) in the IPA
+  staging folder (`Downloads/IPAs`); the script pins its SHA-256. Run
+  `python -I scripts/install-flowstate.py --help` for a custom IPA, checksum or CLI path.
+  The local install uses the existing expiry and creates no automatic refresh registration;
+  it never requests Apple credentials or revokes certificates. Targeted tests use
+  `python -IB scripts/test-install-flowstate.py`.
 - Fallback: the paid Apple Developer Program. HealthKit is then enabled on the App ID in the
   developer portal, and profiles last a year.
 - Free signing allows three apps. FlowState takes one free slot and WHOOP stays installed while
