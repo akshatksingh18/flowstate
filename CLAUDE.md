@@ -5,7 +5,7 @@ Apple Health (HealthKit). The app adds what Apple's own apps don't have: a food 
 body tracking and Progress, plus its own Recovery, Strain and Sleep scores computed from the Watch
 data. No backend, account, telemetry or LLM calls.
 
-**Status:** Sage and the shared daily plan await build verification on the feature branch. See setup.md and todo.md.
+**Status:** Sage and the shared daily plan passed CI on the feature branch. Phone and Watch review remains open. See setup.md and todo.md.
 
 ## Files
 

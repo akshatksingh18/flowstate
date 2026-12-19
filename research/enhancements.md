@@ -16,6 +16,24 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 Recommended next: 15 once iOS 27 nights exist. A built idea leaves this file:
 [features.md](../features.md) says what the app does and [scores.md](../scores.md) holds the evidence.
 
+## Interface proposals
+
+These are unapproved ideas from the [native review](experience-review.md#what-the-simulator-shows).
+The priority is reducing choices on the first screen while keeping the existing entry points.
+
+| Priority | Proposal | Check before adopting |
+|---|---|---|
+| First | Match the first button to the chosen task. Combine the two date controls on Today and fold completed events together. | Find the first action within five seconds without a Watch, including at large text sizes. Preserve system alerts. |
+| First | Use the same adjusted allowance in Journal and Food. Expand to explain the base goal and bank. | Apply, log, undo and compare. Incomplete energy must remain explicit. |
+| First | Separate a scheduled activity from the next routine. Show temporary edits, omissions and a reset for today. | Move one session and verify the recurring plan survives. |
+| First | Emphasize the current set, keeping prior sets editable behind a count. | Resume after locking the phone without losing place or rest time. |
+| Next | Label changes per day or per week. Link a weekday to paired replays. | Show missing readings and preserve the selected chart range on return. |
+| Next | Preview Quiet mode across app and widget surfaces. Let Body open on a chosen measure. | Check VoiceOver, detailed screens and existing notifications separately. |
+| Next | Offer a temporary single task when returning after a break. | No backlog or change to the next day's plan. |
+| Explore | Preview schedule conflicts before moving a workout. | Cancel without writing a schedule or sending a reminder. |
+| Explore | Show a standard source and coverage sheet for measured and calculated values. | Withhold an input and verify the explanation. |
+| Explore | Hold an unresolved meal as a local draft until reviewed. | Resume after midnight without counting it twice or writing unconfirmed data. |
+
 ## Open ideas
 
 - **D8 Running form:** power, stride length, ground contact time and vertical oscillation on the run

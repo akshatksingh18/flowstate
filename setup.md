@@ -1,11 +1,13 @@
 # Setup
 
-Sage 0.62.0 build 90 awaits full CI verification. The last confirmed phone install is
-0.59.3 build 81 (`63a439d`) through Impactor on Dec 17, 2026. The last verified package
-is 0.61.0 build 84 (`fff972e`), plain SHA-256
-`656ea93c96262eaa64ec7bf726e782d122e613ae2d2064d5457f43e11f05226b`, widgets SHA-256
-`cf0fbc8bebc60fa18f6ce7b706502b0bcef5db957e342c93d3397f341760f440`. Both packages passed
-the bundle and checksum checks. That package predates Sage.
+Sage 0.62.0 build 90 (`ec2c615`) passed [all iOS jobs](https://github.com/akshatksingh18/flowstate/actions/runs/50475640883)
+on `feature/calm-today`. Checks covered 732 app tests, six widget probe tests, both IPAs
+and 173 synthetic screenshots. Both downloaded packages passed integrity checks.
+The plain IPA is staged for device review. The last confirmed install is 0.59.3 build 81
+(`63a439d`) through Impactor. Phone and Watch checks remain in [todo.md](todo.md).
+
+- Plain SHA-256 `c48995ae6d04647ea574fa89bd3e79de74400716f82c2f1fed4c59aad56fc4bc`
+- Widgets SHA-256 `5d3f439e707433f96c83fa3c31347e3ff550b7ebb7ff5415b62cf0e4bdf6b3a5`
 
 ## Identity
 

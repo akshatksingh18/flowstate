@@ -36,6 +36,28 @@ the checks that still need a device. Compare how many detours each task takes.
 | Return after a break | Start with today. Find earlier entries, replay two days and leave without an accidental backdated log. |
 | Review privacy | Check Quiet mode, widget refresh and routine reminders. Preview a backup, cancel and reopen. |
 
+## What the simulator shows
+
+The [verified package](../setup.md) includes the simulator capture set in its workflow.
+Use the names below to repeat the review. These are separate seeded launches. They
+demonstrate states, not a completed user journey or evidence of device persistence.
+
+- `today-empty` offers three ways to start but gives the filled button to Health setup.
+  `today-morning` shows an alert, two date controls, a greeting and sleep before Start.
+  Check `today-large` for the cost of this ordering at accessibility sizes.
+- `today-journal` shows 1,427 of the 2,700 base goal and 1,314 left. `food-budget`
+  explains the difference with a 41 adjustment, giving a daily allowance of 2,741.
+  The remainder agrees across screens. The two denominators need clearer labels.
+- `train` lists both run weekdays and the next lift. `session-swap` shows two alternatives.
+  Confirm on the phone that a change for today reaches both Today and Train, persists
+  through interruption and leaves the recurring routine intact.
+- `body-middle` expands the weekly comparison. `trends` compares daily averages and weekly
+  totals in the same view. Check that someone can name the unit and comparison dates.
+- `settings-privacy`, `settings-backup` and `lock` show separate controls. Locking, background
+  refresh, notifications and actual restoration remain [device checks](../todo.md).
+
+[Next design proposals](enhancements.md#interface-proposals) are open for review.
+
 ## Limits
 
 Quiet mode reduces numbers on summaries. It can be timed. Detailed screens,
