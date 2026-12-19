@@ -49,6 +49,8 @@ a separate fixture. A still image cannot demonstrate persistence or device integ
   routine, omissions and reset on the phone.
 - Compare `today-journal` with `food` and `food-budget`. The adjusted allowance less
   eaten should match the remainder. `food-drafts` shows an unconfirmed meal.
+- `add-breakfast`, `add-label`, `add-portion` and `add-empty-portion` show the serving
+  reference, package-label editor, portion confirmation and a food without a known serving.
 - Compare `body-strength`, `privacy-preview` and `lock`. Review detailed records separately.
 - Open `trends`, `paired-replay` and `score-source`. Look for dates, missing values,
   units and the difference between a reading and a calculation.

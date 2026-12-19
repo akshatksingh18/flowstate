@@ -1,13 +1,13 @@
 # Setup
 
-Sage 0.63.0 build 91 (`c9984a6`) passed [all iOS jobs](https://github.com/akshatksingh18/flowstate/actions/runs/50494835231)
-on `feature/calm-today`. Checks covered 738 app tests, six widget probe tests, both IPAs
-and 184 synthetic screenshots. Both downloaded packages passed integrity checks.
+Sage 0.64.0 build 92 (`174e775`) passed [all iOS jobs](https://github.com/akshatksingh18/flowstate/actions/runs/50521847643)
+on `feature/calm-today`. Checks covered 743 app tests, six widget probe tests, both IPAs
+and 187 synthetic screenshots. Both downloaded packages passed integrity checks.
 The plain IPA is staged for device review. The last confirmed install is 0.59.3 build 81
 (`63a439d`) through Impactor. Phone and Watch checks remain in [todo.md](todo.md).
 
-- Plain SHA-256 `45be49ad5fa51392e751469ca8917fec778e12a70d3e5ac6e80e4409f8c521c9`
-- Widgets SHA-256 `7266bec8f9b61b39b721a1b0907fb9430c8b27ef7ecb59caeec4800f97263b09`
+- Plain SHA-256 `5c1b43fd01e9986ee1b9217f3ee4647bb745f0ac014bbaa8b2db633954250179`
+- Widgets SHA-256 `4fac7b9a13d63729a8226457c56a0c177a641bb9f63cf472ae2e7bd4849b3f92`
 
 ## Identity
 
@@ -77,6 +77,11 @@ The plain IPA is staged for device review. The last confirmed install is 0.59.3 
   `ef4a1fdceece04b35a14b099c336bc24fb81489a3297fca38727b34a754fc4a7` (matches the release
   digest), in `../installers/impactor-2.7.3/`. It needs Apple's device drivers (iTunes or Apple
   Devices), as Sideloadly does.
+- When Impactor fails before signing with an Anisette response decoding error, check
+  `https://mac-ani.jkcoxson.com/v3/client_info` for an HTTP 200 JSON response containing
+  `client_info` and `user_agent`. An HTTP 502 is a signing-service failure. Retry once it
+  recovers using the same Apple ID and existing app. Impactor's Reset Anisette deletes
+  its local provisioning state and cannot restore a remote service.
 - Fallback: the paid Apple Developer Program. HealthKit is then enabled on the App ID in the
   developer portal, and profiles last a year.
 - Free signing allows three apps. FlowState takes one free slot and WHOOP stays installed while
@@ -96,6 +101,9 @@ The plain IPA is staged for device review. The last confirmed install is 0.59.3 
   same IPA over itself kept the data. Impactor signs as the source ID plus the team ID and
   sends an upgrade. Build 1's First launch did not reach build 16. The cause is unknown.
   Package checksums for recovery, SHA-256
+  - Build 91 from `c9984a6`, plain
+    `45be49ad5fa51392e751469ca8917fec778e12a70d3e5ac6e80e4409f8c521c9`, widgets
+    `7266bec8f9b61b39b721a1b0907fb9430c8b27ef7ecb59caeec4800f97263b09`.
   - Build 83 from `c1bba46`, plain
     `7f768f01f8ed2960156fbee874bcde598352fc54cf3e686230f78f5c0c9b9652`, widgets
     `87876d5c2dc7529263ce6add959eefd56d22a594db0aee34bcbd15389760372d`.

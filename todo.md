@@ -104,7 +104,8 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
   one is found by its barcode, and a second import adds nothing.
 - [ ] WHOOP units (build 81): after the import, a sausage reads about 110 kcal per link (71 g) and
   logs as "1 link · 71 g"; whey switches between grams and scoops; What's left fills today's
-  calories.
+  calories. Tap + and cancel before logging. Enter a custom weight, edit a saved label's serving,
+  and confirm a counted serving and a saved meal with a changed amount.
 - [ ] Build 81: Today's bell lists a reminder after it is sent and loses its dot once opened;
   Recovery shows What stood out; Food's week strip and month mark food days; a streak survives one
   missed day.

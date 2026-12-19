@@ -132,7 +132,10 @@ Formulas and their sources, run pace included: [scores.md](scores.md).
   calories left, nearest the protein gap, at most two.
 - **Adding food**: every way in opens one list (its look: [design.md](design.md#food)). Foods in that
   meal on 2 of the last 14 days come first; a meal's + opens it for that meal, else the time of day
-  picks. New foods need a name and calories; blanks stay unknown, not zero. A new goal starts
+  picks. New foods need a name and calories, and blank nutrients stay unknown. Nutrition entered
+  for a serving is normalized to the existing base amount (100 g, 100 ml or 1 piece). The actual
+  portion scales that value. A logged entry keeps its own amount, nutrient snapshot and chosen
+  unit. A new goal starts
   today, its 4/4/9 macro energy checked against its calories.
 - **A meal to fill in** (the usual meal's row; the add-food list, not snacks): foods had at that meal on
   2 of the last 14 days, plus added, less removed (12 at most), each an empty box in its own unit with
