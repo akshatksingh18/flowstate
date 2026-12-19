@@ -67,7 +67,7 @@ and phone and Watch checks remain in [todo.md](todo.md).
   Notifications and HealthKit Estimate Recalibration are not. **Sideloadly does not work for FlowState:** it never enables
   HealthKit on the App ID, so its profile carries only `get-task-allow` (probe result, build 1).
 - Signer: Impactor (open source, native Windows ARM64 build), with default options: no custom
-  entitlements file, Mode Install, Signing Apple ID, Auto Refresh off. It reads the binary's
+  entitlements file, Mode Install, Signing Apple ID. FlowState uses Auto Refresh. It reads the binary's
   entitlements and enables each matching capability on the App ID unless the capability is on
   its free-account blocklist; HealthKit is not on it. On the phone its profile grants HealthKit
   and background delivery. With a free
@@ -84,20 +84,26 @@ and phone and Watch checks remain in [todo.md](todo.md).
   recovers using the same Apple ID and existing app. Impactor's Reset Anisette deletes
   its local provisioning state and cannot restore a remote service.
 - Developer API error 1100 means the Apple developer session has expired. Impactor's [refresh daemon](https://github.com/claration/impactor/blob/v2.7.3/apps/plumeimpactor/src/refresh.rs)
-  uses the cached Apple login; re-authenticate when it expires. The [Personal Team profile](https://developer.apple.com/help/account/basics/about-your-developer-account)
-  still expires every seven days. To use Auto Refresh, sign into Impactor with the same account,
-  install the latest plain IPA with Auto Refresh enabled, and verify the refresh entry is for
-  that build. Do not enable a stale entry that would reinstall an older build.
+  uses the cached Apple login. In Settings, Add Account with the same Apple ID replaces the expired
+  session while retaining the refresh entry. The [Personal Team profile](https://developer.apple.com/help/account/basics/about-your-developer-account)
+  expires every seven days; the daemon checks every three minutes and schedules renewal three days
+  before expiry. Auto Refresh is registered for the current staged plain IPA, and Impactor starts
+  in the tray at Windows sign-in. Keep the computer awake and the phone reachable over paired Wi-Fi
+  or USB. First successful automatic renewal awaits re-authentication. For a fresh registration,
+  install the latest plain IPA in Impactor with Auto Refresh enabled.
 - Repeat installs within a valid profile use `scripts/install-flowstate.cmd`. Install checks the
   staged plain IPA against the CI checksum, verifies the cached signing identity, certificate,
   keychain groups and HealthKit entitlements, and targets the profiled iPhone over its paired
-  connection. Check signing expiry or verify without installing through the same menu. Requires
+  connection. It keeps any existing Auto Refresh cache aligned with the staged build, retaining
+  the account, schedule and prior cached app; it refuses a downgrade or cache change when renewal
+  is due. Check signing expiry and refresh schedule or verify without installing through the same menu. Requires
   Python, Git for Windows (OpenSSL) and `plumesign-windows-arm64.exe` from the
   [Impactor v2.7.3 release](https://github.com/claration/impactor/releases/tag/v2.7.3) in the IPA
   staging folder (`Downloads/IPAs`); the script pins its SHA-256. Run
   `python -I scripts/install-flowstate.py --help` for a custom IPA, checksum or CLI path.
-  The local install uses the existing expiry and creates no automatic refresh registration;
-  it never requests Apple credentials or revokes certificates. Targeted tests use
+  Use `--sync-refresh` to update an existing refresh registration for an already installed build.
+  The local installer uses the existing expiry, creates no new registration and never requests
+  Apple credentials or revokes certificates. Targeted tests use
   `python -IB scripts/test-install-flowstate.py`.
 - Fallback: the paid Apple Developer Program. HealthKit is then enabled on the App ID in the
   developer portal, and profiles last a year.
@@ -138,8 +144,8 @@ and phone and Watch checks remain in [todo.md](todo.md).
    Daily inputs lists the stored days (steps and energy only until the Watch is worn); Health
    write-back shows Wrote 0, removed 0 until food or a weigh-in is logged.
 5. Tap the write test: it saves a 70 kg weight, reads it back and deletes it.
-6. Re-sign it from Impactor before the seven days run out. Afterwards, First launch keeps its
-   date and the Background wakes count has risen.
+6. Verify Impactor's Auto Refresh advances the profile expiry before the seven days run out.
+   Afterwards, First launch keeps its date and the Background wakes count has risen.
 7. Check WHOOP still opens; re-sign it in Sideloadly if a certificate was revoked.
 
 If Signing shows HealthKit not granted, or the access request fails, the free route does not

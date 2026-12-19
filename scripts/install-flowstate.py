@@ -6,17 +6,20 @@ No Apple login, certificate creation, revocation, or profile renewal is performe
 
 import argparse
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
+import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import plistlib
 import re
 import shutil
 import socket
+import stat
 import struct
 import subprocess
 import tempfile
+import uuid
 import zipfile
 
 
@@ -203,6 +206,71 @@ def verify_signed(path, source, profile, openssl, scratch):
                 "Signature certificate differs from the selected profile.")
 
 
+def refresh_registration(cache, profile):
+    store_path = cache / "accounts.json"
+    if not store_path.is_file():
+        return None
+    store = json.loads(store_path.read_text(encoding="utf-8-sig"))
+    matches = [(app, store.get("accounts", {}).get(device.get("account")))
+               for device in store.get("refreshes", {}).values()
+               if device.get("udid", "").lower() == profile.device.lower()
+               for app in device.get("apps", []) if app.get("bundle_id") == profile.bundle_id]
+    require(len(matches) <= 1, "Multiple refresh registrations found. Resolve them in Impactor.")
+    if not matches:
+        return None
+    app, account = matches[0]
+    require(account and account.get("team_id") == profile.bundle_id.rsplit(".", 1)[-1],
+            "Refresh account does not match the signing team. Select the original team in Impactor.")
+    target = Path(app["path"]).resolve()
+    root = (cache / "refresh_store").resolve()
+    require(target.is_relative_to(root) and target != root and target.is_dir(),
+            "Refresh entry points outside the local Impactor cache or its app is missing.")
+    info = plistlib.loads((target / "Info.plist").read_bytes())
+    require(info["CFBundleIdentifier"] == profile.bundle_id, "Refresh cache has a different app identity.")
+    due = datetime.fromisoformat(app["scheduled_refresh"].replace("Z", "+00:00"))
+    require(due.tzinfo is not None, "Refresh entry has no time zone.")
+    return target, int(info["CFBundleVersion"]), due
+
+
+def sync_refresh_cache(cache, profile, signed_ipa, source):
+    registration = refresh_registration(cache, profile)
+    if registration is None:
+        return False
+    target, cached_build, due = registration
+    build = int(source["CFBundleVersion"])
+    require(build >= cached_build, "Refusing to replace the refresh cache with an older build.")
+    if build == cached_build:
+        return True
+    require(due > datetime.now(timezone.utc) + timedelta(minutes=3),
+            "Auto Refresh is due soon or running. Complete it in Impactor before updating its cache.")
+    refresh_root = (cache / "refresh_store").resolve()
+    with tempfile.TemporaryDirectory(prefix="flowstate-refresh-", dir=refresh_root) as staging:
+        with zipfile.ZipFile(signed_ipa) as archive:
+            prefix, info = package_info(archive, signed=True)
+            require(info["CFBundleIdentifier"] == profile.bundle_id and int(info["CFBundleVersion"]) == build,
+                    "Refresh package identity or build differs.")
+            for member in archive.infolist():
+                name = member.filename
+                require((name == "Payload/" or name.startswith(prefix)) and "\\" not in name and ":" not in name
+                        and ".." not in PurePosixPath(name).parts and not stat.S_ISLNK(member.external_attr >> 16),
+                        "Unexpected file in the signed refresh package.")
+            archive.extractall(staging)
+        replacement = Path(staging) / prefix
+        require(refresh_registration(cache, profile) == registration,
+                "Refresh registration changed while preparing the update. Try again.")
+        require(due > datetime.now(timezone.utc) + timedelta(minutes=3), "Auto Refresh became due during preparation.")
+        previous = target.with_name(target.name + ".previous-" + uuid.uuid4().hex)
+        # Retain the prior cache and keep the registered path unchanged, including the account and its schedule.
+        require(previous.resolve().is_relative_to(refresh_root), "Invalid refresh cache backup path.")
+        target.rename(previous)
+        try:
+            replacement.rename(target)
+        except OSError:
+            previous.rename(target)
+            raise
+    return True
+
+
 def read_exact(connection, length):
     data = bytearray()
     while len(data) < length:
@@ -235,6 +303,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--status", action="store_true", help="check cached signing expiry without installing")
     mode.add_argument("--sign-only", action="store_true", help="verify a local signature without installing")
+    mode.add_argument("--sync-refresh", action="store_true", help="update an existing refresh cache for the already installed build")
     parser.add_argument("--ipa", type=Path)
     parser.add_argument("--sha256", help="expected checksum from the CI artifact")
     parser.add_argument("--cli", type=Path, default=DOWNLOADS / CLI_NAME)
@@ -244,13 +313,20 @@ def main():
         openssl = str(bundled_openssl) if bundled_openssl.is_file() else shutil.which("openssl")
         require(openssl, "OpenSSL from Git for Windows is required.")
         now = datetime.now(timezone.utc)
-        profile = cached_profile(Path(os.environ["APPDATA"]) / "PlumeImpactor", openssl, now)
+        cache = Path(os.environ["APPDATA"]) / "PlumeImpactor"
+        profile = cached_profile(cache, openssl, now)
         remaining = (profile.expiry - now).total_seconds() / 3600
         print(f"Local signing available until {profile.expiry.astimezone():%d %b %Y %H:%M %Z} ({remaining:.1f} hours).", flush=True)
         print("Apple profile renewal still requires a valid Impactor login.")
         if remaining <= 48:
             print("Renew in Impactor soon to avoid losing access to the installed app.")
         if args.status:
+            registration = refresh_registration(cache, profile)
+            if registration:
+                _, build, due = registration
+                print(f"Auto Refresh registered for build {build}; next scheduled {due.astimezone():%d %b %Y %H:%M %Z}.")
+            else:
+                print("No Auto Refresh registration. Enable it in Impactor when installing FlowState.")
             return 0
         path = staged_ipa(args.ipa)
         require(args.cli.is_file() and digest(args.cli) == CLI_SHA256,
@@ -270,12 +346,20 @@ def main():
                  "--provision", str(profile.path), "--custom-identifier", profile.bundle_id, "--output", str(output)])
             verify_signed(output, source, profile, openssl, scratch)
             print("Verified signed identity, HealthKit, keychain and certificate.", flush=True)
-            if not args.sign_only:
-                require(profile.expiry > datetime.now(timezone.utc), "Profile expired during signing. Renew in Impactor.")
-                target = device_id(profile.device)
-                print("Installing on the profiled iPhone. Keep it connected and unlocked.", flush=True)
-                run([str(args.cli), "device", "--udid", str(target), "--install", str(output)])
-                print("Installation completed. Open FlowState and confirm the build in Diagnostics.")
+            if args.sign_only:
+                return 0
+            require(profile.expiry > datetime.now(timezone.utc), "Profile expired during signing. Renew in Impactor.")
+            target = None if args.sync_refresh else device_id(profile.device)
+            updated = sync_refresh_cache(cache, profile, output, source)
+            if updated:
+                print("Auto Refresh cache matches this build; the existing renewal schedule is preserved.", flush=True)
+            else:
+                print("Auto Refresh is not registered. Enable it in Impactor with the same account.", flush=True)
+            if args.sync_refresh:
+                return 0 if updated else 1
+            print("Installing on the profiled iPhone. Keep it connected and unlocked.", flush=True)
+            run([str(args.cli), "device", "--udid", str(target), "--install", str(output)])
+            print("Installation completed. Open FlowState and confirm the build in Diagnostics.")
         return 0
     except (InstallError, OSError, KeyError, ValueError, struct.error, zipfile.BadZipFile,
             plistlib.InvalidFileException, subprocess.TimeoutExpired) as error:
