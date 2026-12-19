@@ -55,7 +55,8 @@ enum DemoMode {
     /// meal-fill (the usual breakfast to fill in), tags (Trends' Tags page), problems (Settings' problem
     /// reports), problem-note (Today's note after a crash), whats-new (Today's row after an update) or
     /// whats-new-sheet (what it opens). Expanded rows use score-details, night-tags, energy-details,
-    /// watch-readings, nutrition, training-insights or workout-history.
+    /// watch-readings, weekly-change, nutrition, training-insights or workout-history. Settings
+    /// uses the units, privacy and backup scroll markers to open the corresponding panel.
     static var page: String? {
         isOn ? UserDefaults.standard.string(forKey: "FlowStatePage")?.lowercased() : nil
     }

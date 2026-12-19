@@ -5,7 +5,7 @@ export DEVICE_ID=test APP=test ONLY=today-large
 OUT=$(mktemp -d)
 export OUT
 mkdir "$OUT/tmp"
-trap 'rm -f "$OUT/tmp/demo-ready" "$OUT/events" "$OUT/today-large.png"; rmdir "$OUT/tmp" "$OUT"' EXIT
+trap 'rm -f "$OUT/tmp/demo-ready" "$OUT/events" "$OUT/today-large.png" "$OUT/settings-units.png" "$OUT/settings-privacy.png" "$OUT/settings-backup.png"; rmdir "$OUT/tmp" "$OUT"' EXIT
 
 plutil() { echo test; }
 sleep() { :; }
@@ -19,6 +19,7 @@ xcrun() {
     ui) echo "$5" >> "$OUT/events" ;;
     launch)
       echo launch >> "$OUT/events"
+      if [ "$SCENARIO" = settings ]; then echo "$*" >> "$OUT/events"; fi
       if ! grep -qx reboot "$OUT/events"; then return 142; fi
       echo ready > "$OUT/tmp/demo-ready" ;;
     io)
@@ -37,4 +38,11 @@ if SCENARIO=empty bash scripts/screenshots.sh > /dev/null; then
 fi
 test "$(grep -cx launch "$OUT/events")" -eq 3
 test ! -s "$OUT/today-large.png"
-echo "Screenshot retry and missing-file checks passed"
+# The panels are collapsed by default. A fixed scroll offset cannot reveal them.
+echo reboot > "$OUT/events"
+ONLY="settings-privacy settings-units settings-backup" SCENARIO=settings bash scripts/screenshots.sh > /dev/null
+for panel in privacy units backup; do
+  test -s "$OUT/settings-$panel.png"
+  grep -Fq -- "-FlowStatePage settings -FlowStateScroll $panel" "$OUT/events"
+done
+echo "Screenshot retry, missing-file and Settings checks passed"

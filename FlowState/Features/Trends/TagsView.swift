@@ -34,6 +34,9 @@ struct TagsView: View {
         .navigationTitle("Tags")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: DayLoad(day: Day(DemoMode.now), revision: sync.revision, writes: data.revision)) {
+            let demo = DemoMode.page == "tags"
+            if demo { DemoReady.shared.begin() }
+            defer { if demo { DemoReady.shared.end() } }
             effects = await Self.effects(data: data, history: sync.history, profile: sync.profile, through: Day(DemoMode.now))
         }
     }

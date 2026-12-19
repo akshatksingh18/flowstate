@@ -46,6 +46,17 @@ final class DemoDataTests: XCTestCase {
         XCTAssertFalse(active.exercises.isEmpty)
     }
 
+    func testSwapDemoHasAnUnstartedExerciseWithAlternatives() throws {
+        let container = try DemoData.makeContainer(today: today, now: now, calendar: calendar)
+        try DemoData.startSession(container.mainContext, now: now)
+        let lifts = ScreenData(container: container, storeError: nil).lifts()
+        let active = try XCTUnwrap(lifts.active)
+        let exercise = try XCTUnwrap(active.exercises.first { $0.name == "Incline dumbbell press" })
+        XCTAssertTrue(exercise.sets.isEmpty)
+        let choices = LiftSwap.choices(for: exercise, in: active, splits: lifts.splits, finished: lifts.finished)
+        XCTAssertTrue(choices.contains { $0.exercise.name == "Cable fly" })
+    }
+
     func testFinishSessionIsDoneToday() throws {
         let container = try DemoData.makeContainer(today: today, now: now, calendar: calendar)
         try DemoData.finishSession(container.mainContext, now: now)

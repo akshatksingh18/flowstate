@@ -111,10 +111,11 @@ for tab in today train food body trends; do shot "$tab" -FlowStateTab "$tab"; do
 limit 45 xcrun simctl spawn "$DEVICE_ID" log show --last 3m --style compact \
   --predicate 'process == "FlowState" AND messageType >= 16' | tail -40 || true
 for tab in today train food body trends; do shot "$tab-end" -FlowStateTab "$tab" -FlowStateScroll end; done
-for tab in today food body; do shot "$tab-middle" -FlowStateTab "$tab" -FlowStateScroll 640; done
+for tab in today food; do shot "$tab-middle" -FlowStateTab "$tab" -FlowStateScroll 640; done
+shot body-middle -FlowStateTab body -FlowStatePage weekly-change -FlowStateScroll 640
 shot train-lifts -FlowStateTab train -FlowStateTrain lifts
 shot lifts-end -FlowStateTab train -FlowStateTrain lifts -FlowStateScroll end
-shot lifts-muscles -FlowStateTab train -FlowStateTrain lifts -FlowStatePage muscles
+shot lifts-muscles -FlowStateTab train -FlowStateTrain lifts -FlowStatePage muscles -FlowStateScroll muscles
 shot lifts-strength -FlowStateTab train -FlowStateTrain lifts -FlowStatePage muscles -FlowStateScroll 640
 shot today-morning -FlowStateTab today -FlowStateHour 8
 shot today-replay -FlowStateTab today -FlowStatePage replay
@@ -142,7 +143,7 @@ shot food-month -FlowStateTab food -FlowStatePage food-month
 shot notifications -FlowStateTab today -FlowStatePage notifications
 shot today-bell -FlowStateTab today -FlowStatePage notifications-new
 for page in backup backup-password; do shot "$page" -FlowStateTab today -FlowStatePage "$page"; done
-shot settings-backup -FlowStateTab today -FlowStatePage settings -FlowStateScroll 900
+shot settings-backup -FlowStateTab today -FlowStatePage settings -FlowStateScroll backup
 shot today-reminder-stopped -FlowStateTab today -FlowStatePage reminder-stopped
 shot food-session -FlowStateTab food -FlowStatePage session
 shot settings -FlowStateTab today -FlowStatePage settings
@@ -194,19 +195,19 @@ shot today-way-back -FlowStateTab today -FlowStateHour 8 -FlowStatePage way-back
 shot today-way-back-evening -FlowStateTab today -FlowStateHour 19 -FlowStatePage way-back
 shot lock -FlowStateTab today -FlowStatePage lock
 shot spreadsheet -FlowStateTab today -FlowStatePage spreadsheet
-shot settings-privacy -FlowStateTab today -FlowStatePage settings -FlowStateScroll 640
+shot settings-privacy -FlowStateTab today -FlowStatePage settings -FlowStateScroll privacy
 for tab in today train food body trends; do shot "$tab-empty" -FlowStateTab "$tab" -FlowStateEmpty YES; done
 shot lifts-empty -FlowStateTab train -FlowStateTrain lifts -FlowStateEmpty YES
 shot body-empty-end -FlowStateTab body -FlowStateEmpty YES -FlowStateScroll end
 other=(-FlowStateUnits mi-kJ)
-shot settings-units -FlowStateTab today -FlowStatePage settings -FlowStateScroll 320 "${other[@]}"
+shot settings-units -FlowStateTab today -FlowStatePage settings -FlowStateScroll units "${other[@]}"
 for tab in today food; do shot "$tab-middle-units" -FlowStateTab "$tab" -FlowStateScroll 640 "${other[@]}"; done
 shot food-units -FlowStateTab food "${other[@]}"
 shot food-burned-units -FlowStateTab food -FlowStatePage nutrition -FlowStateScroll burned "${other[@]}"
 shot food-water-units -FlowStateTab food -FlowStateScroll water "${other[@]}"
 shot treadmill-units -FlowStateTab train -FlowStateTrain lifts -FlowStatePage treadmill "${other[@]}"
 shot today-end-units -FlowStateTab today -FlowStateScroll end "${other[@]}"
-shot train-end-units -FlowStateTab train -FlowStateScroll end "${other[@]}"
+shot train-end-units -FlowStateTab train -FlowStatePage workout-history -FlowStateScroll end "${other[@]}"
 shot run-end-units -FlowStateTab train -FlowStatePage run -FlowStateScroll end "${other[@]}"
 # Larger text: the phone's setting at its second accessibility size.
 content_size=accessibility-large

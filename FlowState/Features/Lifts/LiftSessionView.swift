@@ -98,7 +98,7 @@ struct LiftSessionView: View {
         .scrollDismissesKeyboard(.immediately)
         .safeAreaInset(edge: .bottom, spacing: 0) { bottomBars(lasts) }
         .undoToast($toast)
-        .task { await showForDemo() }
+        .task(id: DemoMode.page == "session-swap" && !lifts.finished.isEmpty) { await showForDemo() }
         .onAppear { keepAwake(isCurrent) }
         .onChange(of: isCurrent) { _, current in keepAwake(current) }
         .onDisappear { keepAwake(false) }
@@ -310,7 +310,12 @@ struct LiftSessionView: View {
         if page == "session" {
             restLength = 150
             restEnds = Date.now.addingTimeInterval(95).timeIntervalSince1970
-        } else if page == "session-swap" {
+        } else if page == "session-swap", !lifts.finished.isEmpty {
+            // The full-screen session must finish presenting before it can show a sheet.
+            DemoReady.shared.begin()
+            defer { DemoReady.shared.end() }
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled else { return }
             restEnds = 0
             swapping = workout.exercises.first { exercise in
                 exercise.sets.isEmpty && !LiftSwap.choices(for: exercise, in: workout, splits: lifts.splits, finished: lifts.finished).isEmpty

@@ -58,6 +58,8 @@ struct LiftsView: View {
                         try? await Task.sleep(for: .seconds(1))
                         if scroll == .end {
                             await DemoMode.scrollToEnd(proxy)
+                        } else if scroll == .marker("muscles") {
+                            proxy.scrollTo(Muscle.chest, anchor: .center)
                         } else {
                             proxy.scrollTo(Muscle.triceps, anchor: .top)
                         }

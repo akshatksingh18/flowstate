@@ -233,7 +233,7 @@ struct BodyView: View {
             }
             .buttonStyle(.plain)
         }
-        DetailSection("Weekly change & food log", symbol: "chart.bar") {
+        DetailSection("Weekly change & food log", symbol: "chart.bar", expanded: DemoMode.page == "weekly-change") {
             if !model.weeks.isEmpty {
                 Panel("Weekly change", trailing: model.unit.rawValue, footer: model.weeksFooter) { weeklyChart(model) }
             }

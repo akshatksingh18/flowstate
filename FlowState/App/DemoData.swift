@@ -24,7 +24,8 @@ enum DemoData {
     /// A session under way: its first exercise warmed up and two sets in.
     static func startSession(_ context: ModelContext, now: Date) throws {
         let lifts = LiftLog(context: context)
-        var workout = try lifts.start(split: lifts.splits().first, at: now.addingTimeInterval(-9 * 60))
+        let push = try lifts.splits().first { $0.name == "Push" }
+        var workout = try lifts.start(split: push, at: now.addingTimeInterval(-9 * 60))
         guard let first = workout.exercises.first else { return }
         try workout.addSet(to: first.id, reps: 10, load: 45, at: now.addingTimeInterval(-8 * 60), warmUp: true)
         let set = try workout.addSet(to: first.id, reps: 8, load: 85, at: now.addingTimeInterval(-6 * 60))

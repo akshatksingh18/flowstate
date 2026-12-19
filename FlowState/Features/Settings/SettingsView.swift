@@ -30,34 +30,38 @@ struct SettingsView: View {
     private let lock = AppLock.shared
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                DisplayPreferences(data: data)
-                ScheduleButton(data: data)
-                DetailSection("Goals and schedule", symbol: "calendar") {
-                    weekAndGoals
-                    WeekPlanPanel(data: data)
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    DisplayPreferences(data: data)
+                    ScheduleButton(data: data)
+                    DetailSection("Goals and schedule", symbol: "calendar") {
+                        weekAndGoals
+                        WeekPlanPanel(data: data)
+                    }
+                    DetailSection("Units and controls", symbol: "slider.horizontal.3", expanded: DemoMode.scroll == .marker("units")) {
+                        units.id("units")
+                        feel
+                        shortcuts
+                    }
+                    DetailSection("Health and privacy", symbol: "heart", expanded: DemoMode.scroll == .marker("privacy")) {
+                        health
+                        privacy.id("privacy")
+                        foodLookup
+                    }
+                    DetailSection("Reminders", symbol: "bell") { reminders }
+                    DetailSection("Backup and app status", symbol: "externaldrive",
+                                  expanded: automatic?.failure != nil || DemoMode.scroll == .marker("backup")) {
+                        backup.id("backup")
+                        install
+                    }
+                    if let notice { Text(notice).font(.caption).foregroundStyle(Theme.text2) }
+                    if let error = data.error { Text(error).font(.caption).foregroundStyle(Theme.red) }
                 }
-                DetailSection("Units and controls", symbol: "slider.horizontal.3") {
-                    units
-                    feel
-                    shortcuts
-                }
-                DetailSection("Health and privacy", symbol: "heart") {
-                    health
-                    privacy
-                    foodLookup
-                }
-                DetailSection("Reminders", symbol: "bell") { reminders }
-                DetailSection("Backup and app status", symbol: "externaldrive", expanded: automatic?.failure != nil) {
-                    backup
-                    install
-                }
-                if let notice { Text(notice).font(.caption).foregroundStyle(Theme.text2) }
-                if let error = data.error { Text(error).font(.caption).foregroundStyle(Theme.red) }
+                .padding(.horizontal, Theme.gutter)
+                .padding(.bottom, 24)
             }
-            .padding(.horizontal, Theme.gutter)
-            .padding(.bottom, 24)
+            .task { await DemoMode.scrollToMarker(proxy) }
         }
         .tabPage()
         .navigationTitle("Settings")
