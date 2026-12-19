@@ -1,13 +1,13 @@
 # Setup
 
-Sage 0.62.0 build 90 (`ec2c615`) passed [all iOS jobs](https://github.com/akshatksingh18/flowstate/actions/runs/50475640883)
-on `feature/calm-today`. Checks covered 732 app tests, six widget probe tests, both IPAs
-and 173 synthetic screenshots. Both downloaded packages passed integrity checks.
+Sage 0.63.0 build 91 (`c9984a6`) passed [all iOS jobs](https://github.com/akshatksingh18/flowstate/actions/runs/50494835231)
+on `feature/calm-today`. Checks covered 738 app tests, six widget probe tests, both IPAs
+and 184 synthetic screenshots. Both downloaded packages passed integrity checks.
 The plain IPA is staged for device review. The last confirmed install is 0.59.3 build 81
 (`63a439d`) through Impactor. Phone and Watch checks remain in [todo.md](todo.md).
 
-- Plain SHA-256 `c48995ae6d04647ea574fa89bd3e79de74400716f82c2f1fed4c59aad56fc4bc`
-- Widgets SHA-256 `5d3f439e707433f96c83fa3c31347e3ff550b7ebb7ff5415b62cf0e4bdf6b3a5`
+- Plain SHA-256 `45be49ad5fa51392e751469ca8917fec778e12a70d3e5ac6e80e4409f8c521c9`
+- Widgets SHA-256 `7266bec8f9b61b39b721a1b0907fb9430c8b27ef7ecb59caeec4800f97263b09`
 
 ## Identity
 

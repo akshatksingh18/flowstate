@@ -43,8 +43,10 @@ a separate fixture. A still image cannot demonstrate persistence or device integ
 
 - Compare `today-empty`, `today-morning`, `today-dates`, `today-simple` and `today-large`.
   The first task should remain prominent with alerts and larger text.
-- Check `train-run`, `train-short`, `plan-preview` and `session` for scheduled activity,
-  omitted exercises, conflicting days and the active set.
+- See `today-morning` for a scheduled run, `train` for a carried lift, `plan-preview` for a
+  conflict and `session` for the active set. The synthetic week can meet its target early.
+  When `train-run` or `train-short` shows Next routine collapsed, check the expanded
+  routine, omissions and reset on the phone.
 - Compare `today-journal` with `food` and `food-budget`. The adjusted allowance less
   eaten should match the remainder. `food-drafts` shows an unconfirmed meal.
 - Compare `body-strength`, `privacy-preview` and `lock`. Review detailed records separately.
