@@ -1,14 +1,14 @@
 # Setup
 
-Sage 0.64.0 build 92 (`174e775`) passed [all iOS jobs](https://github.com/akshatksingh18/flowstate/actions/runs/50521847643)
-on `feature/calm-today`. Checks covered 743 app tests, six widget probe tests, both IPAs
-and 187 synthetic screenshots. Both downloaded packages passed integrity checks.
-The plain IPA is staged for device review. Impactor's installation proxy reported success for build
-92 using the previous valid provisioning profile and certificate. App launch, data retention,
-and phone and Watch checks remain in [todo.md](todo.md).
+FlowState 0.65.0 build 93 (`5ebd4be`) passed [all nine iOS jobs](https://github.com/akshatksingh18/flowstate/actions/runs/50651404464)
+and [Docs](https://github.com/akshatksingh18/flowstate/actions/runs/50651408627) on `feature/calm-today`.
+Checks covered 760 app tests, six widget probe tests, both IPAs and 199 simulator captures.
+Both downloads passed checksum, archive, version, identity and extension checks.
+The plain IPA is staged for [device review](todo.md). The last installation reported by
+Impactor was build 92 using the prior valid provisioning profile and certificate.
 
-- Plain SHA-256 `5c1b43fd01e9986ee1b9217f3ee4647bb745f0ac014bbaa8b2db633954250179`
-- Widgets SHA-256 `4fac7b9a13d63729a8226457c56a0c177a641bb9f63cf472ae2e7bd4849b3f92`
+- Plain SHA-256 `590cd51bd7023233436210182686ae811a9f7d607e8cbd5bcc47cd4f95bbb2ed`
+- Widgets SHA-256 `9094ea561d75771e196c669480886f39b5ae2e626a775199ac8dd96f0c091ff3`
 
 ## Identity
 
@@ -87,7 +87,7 @@ and phone and Watch checks remain in [todo.md](todo.md).
   uses the cached Apple login. In Settings, Add Account with the same Apple ID replaces the expired
   session while retaining the refresh entry. The [Personal Team profile](https://developer.apple.com/help/account/basics/about-your-developer-account)
   expires every seven days; the daemon checks every three minutes and schedules renewal three days
-  before expiry. Auto Refresh is registered for the current staged plain IPA, and Impactor starts
+  before expiry. Staging a download leaves the existing refresh registration unchanged. Impactor starts
   in the tray at Windows sign-in. Keep the computer awake and the phone reachable over paired Wi-Fi
   or USB. First successful automatic renewal awaits re-authentication. For a fresh registration,
   install the latest plain IPA in Impactor with Auto Refresh enabled.
@@ -124,6 +124,9 @@ and phone and Watch checks remain in [todo.md](todo.md).
   same IPA over itself kept the data. Impactor signs as the source ID plus the team ID and
   sends an upgrade. Build 1's First launch did not reach build 16. The cause is unknown.
   Package checksums for recovery, SHA-256
+  - Build 92 from `174e775`, plain
+    `5c1b43fd01e9986ee1b9217f3ee4647bb745f0ac014bbaa8b2db633954250179`, widgets
+    `4fac7b9a13d63729a8226457c56a0c177a641bb9f63cf472ae2e7bd4849b3f92`.
   - Build 91 from `c9984a6`, plain
     `45be49ad5fa51392e751469ca8917fec778e12a70d3e5ac6e80e4409f8c521c9`, widgets
     `7266bec8f9b61b39b721a1b0907fb9430c8b27ef7ecb59caeec4800f97263b09`.
@@ -137,7 +140,7 @@ and phone and Watch checks remain in [todo.md](todo.md).
 
 1. In Impactor, install the newest IPA over the installed FlowState with the same Apple ID, never
    deleting it first; a re-install of the same IPA keeps the data. Export a backup beforehand.
-2. Open FlowState, then Today's gear and Diagnostics. Under Signing, HealthKit and background delivery are granted and Build shows
+2. Open Settings → App status → Diagnostics. Under Signing, HealthKit and background delivery are granted and Build shows
    the new version.
 3. Tap Request Health access and allow everything: newer builds ask for more types than build 1.
 4. Under Sync, Background delivery reads Registered for 14 types and Status shows synced days;

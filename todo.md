@@ -36,11 +36,12 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
   schedule conflict, resume mid-set and confirm a draft from yesterday exactly once.
   Compare actual widgets and reminders after Quiet mode changes. Check missing days
   and chart selection after a paired replay.
-- [ ] On the next candidate, check Pause from each tab and Siri, exit without saving,
+- [ ] Check Pause from each tab and Siri, exit without saving,
   lock the note editor, search and delete a note, and verify Gentle mode across reminders,
   widgets, shortcuts and day changes. Check Finish by with both equipment options.
 - [ ] Check day modes over midnight, meal edits and undo, partial logs, deferred supersets
   across relaunch, rest alerts, weekly answers and Settings search at large text.
+- [ ] Fix singular counts in Your week and check the light label on the Review portions save button.
 
 ### 3.1 Install and Health permissions
 
@@ -103,7 +104,7 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
   its chart, and Merge into… joins a misspelt name's sessions.
 - [ ] Launch (build 79): FlowState opens to the Face ID lock, then Today, within a few seconds, cold
   and from the app switcher.
-- [ ] WHOOP foods (build 80): WHOOP's Export the database, saved to Files, then Settings → Import
+- [ ] Export the WHOOP database to Files. Settings → Backup and transfer → Import
   foods from WHOOP shows the right count and skips; after Add, the foods are in My foods with their
   macros, a scanned
   one is found by its barcode, and a second import adds nothing.
@@ -159,7 +160,7 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
 - [ ] The lock after a minute away and in the app switcher.
 - [ ] The Health switches stop and resume writes.
 - [ ] A reminder's notification at 9:00, and its permission question.
-- [ ] Diagnostics → Planned workouts: allowed? "FlowState test" in the Watch's Workout app tomorrow
+- [ ] App status → Diagnostics → Planned workouts: allowed? "FlowState test" in the Watch's Workout app tomorrow
   at 07:00? Removed by Remove? (decides item 23 in [research/enhancements.md](research/enhancements.md))
 - [ ] A problem report arrives after a relaunch (a freeze, or a crash if one happens), with Today's
   note, Share and Dismiss.
@@ -192,7 +193,7 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
 The widgets IPA (from build 74) is FlowState with its widget extension (setup.md); it installs over FlowState and
 keeps the data, and adds 1 of the 10 App IDs a week.
 
-- [ ] Back up first (Settings → Backup). From `flowstate-ipa-<run>`, check
+- [ ] Back up first (Settings → Backup and transfer). From `flowstate-ipa-<run>`, check
   `FlowState-widgets-<version>-<build>-<commit>.ipa` against `SHA256SUMS` and install it in Impactor.
 - [ ] Open FlowState once. Home screen: add FlowState's Today widget (small or medium); lock screen:
   the rectangular or circular one. They show today's scores, food left and the week plan's line.

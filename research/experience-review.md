@@ -43,6 +43,12 @@ a separate fixture. A still image cannot demonstrate persistence or device integ
 
 - Compare `today-empty`, `today-morning`, `today-dates`, `today-simple` and `today-large`.
   The first task should remain prominent with alerts and larger text.
+- Compare `today-busy`, `today-travel`, `today-rest` and `today-gentle` with the
+  standard day. Review `take-moment` and the Gentle variants of Food, Body and Trends.
+- Inspect `train-finish-by` for the end time and equipment choices. In `session-later`
+  check remaining sets and the previous load. Use `repeat-review` for editable portions.
+- Check `find-answers` and `today-week` for access to local history and scheduling.
+  Compare `settings` with `settings-large` and the individual expanded sections.
 - See `today-morning` for a scheduled run, `train` for a carried lift, `plan-preview` for a
   conflict and `session` for the active set. The synthetic week can meet its target early.
   When `train-run` or `train-short` shows Next routine collapsed, check the expanded
