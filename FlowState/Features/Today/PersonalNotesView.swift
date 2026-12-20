@@ -38,6 +38,8 @@ struct NoteEditor: View {
                         .padding().background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
                     if note.category == .helped || note.category == .message {
                         Text("Your latest note here appears in Take a moment.").font(.subheadline)
+                    } else if note.category == .idea {
+                        Text("You can find this idea in Pause.").font(.subheadline)
                     }
                     Text("Saved in FlowState and its encrypted backups.").font(.footnote).foregroundStyle(Theme.text2)
                     if existing {

@@ -37,6 +37,10 @@ struct StrengthTrend: Equatable, Identifiable {
 
     /// The exercises done often enough lately, the most done first.
     static func compute(_ finished: [LiftWorkout], now: Date) -> [StrengthTrend] {
+        Array(all(finished, now: now).sorted { $0.sessions > $1.sessions }.prefix(listed))
+    }
+
+    static func all(_ finished: [LiftWorkout], now: Date) -> [StrengthTrend] {
         let since = now.addingTimeInterval(-Double(days) * 86_400)
         let recent = finished.filter { !$0.isActive && $0.startedAt >= since && $0.startedAt <= now }
             .sorted { $0.startedAt > $1.startedAt }
@@ -48,7 +52,7 @@ struct StrengthTrend: Equatable, Identifiable {
             seen.append(exercise)
             if let trend = trend(of: exercise, in: recent) { trends.append(trend) }
         }
-        return Array(trends.sorted { $0.sessions > $1.sessions }.prefix(listed))
+        return trends
     }
 
     private struct Point {

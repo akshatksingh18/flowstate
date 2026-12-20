@@ -11,7 +11,7 @@ struct QuickLog: View {
     @State private var toast: UndoToast?
 
     private struct Entry: Identifiable {
-        enum Kind: String { case food, weight, tags, settings, water, workout }
+        enum Kind: String { case food, weight, tags, settings, water, workout, repeatMeal }
         let id = UUID()
         let kind: Kind
         let day: Day
@@ -21,6 +21,7 @@ struct QuickLog: View {
         var available: [Entry.Kind] = [.food, .water, .tags]
         if day == Day(.now) { available += [.weight, .workout] }
         if data.preferences.gentle { available.removeAll { $0 == .weight } }
+        if !data.preferences.gentle && data.preferences.style(on: day) == .busy { available.insert(.repeatMeal, at: 0) }
         let previous = recent.split(separator: ",").compactMap { Entry.Kind(rawValue: String($0)) }.filter { available.contains($0) }
         return previous + available.filter { !previous.contains($0) }
     }
@@ -30,6 +31,7 @@ struct QuickLog: View {
             Section(Format.dayTitle(day, today: Day(.now))) {
                 ForEach(actions, id: \.self) { kind in
                     switch kind {
+                    case .repeatMeal: Button("Repeat a meal", systemImage: "arrow.clockwise") { show(kind) }
                     case .food: Button(data.preferences.gentle ? "Meal note" : "Food", systemImage: "fork.knife") { show(kind) }
                     case .water: Button("Water", systemImage: "drop") { show(kind) }
                     case .tags: Button("Night tags", systemImage: "tag") { show(kind) }
@@ -50,6 +52,11 @@ struct QuickLog: View {
         .accessibilityLabel("Log for " + Format.dayTitle(day, today: Day(.now)))
         .sheet(item: $sheet) { item in
             switch item.kind {
+            case .repeatMeal:
+                BusyMealPicker(data: data, day: item.day) { _ in
+                    sheet = nil
+                    Haptics.saved()
+                }
             case .workout: EmptyView()
             case .food:
                 if data.preferences.gentle {

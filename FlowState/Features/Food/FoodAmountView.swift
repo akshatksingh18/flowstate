@@ -22,6 +22,7 @@ struct FoodAmountView: View {
     @State private var slot: MealSlot
     @State private var day: Day
     @State private var confirmDelete = false
+    @State private var repeatRequest: RepeatRequest?
 
     /// `slot` is the meal the food goes into; without one, the meal for the time of day.
     init(data: ScreenData, mode: Mode, day: Day, slot: MealSlot? = nil, left: (kcal: Double?, protein: Double?),
@@ -105,9 +106,9 @@ struct FoodAmountView: View {
                         .frame(maxWidth: .infinity)
                 }
                 if case .edit(let entry) = mode {
-                    // Logs it once more as it was eaten, into the same meal today: the way back to a
-                    // quick add, which has no food to find.
-                    Button("Add again today") { addAgain(entry) }.frame(maxWidth: .infinity)
+                    Button("Add again today") {
+                        repeatRequest = RepeatRequest(entries: [entry], day: Day(.now), slot: entry.slot)
+                    }.frame(maxWidth: .infinity)
                     Button("Delete \(name)", role: .destructive) { confirmDelete = true }.frame(maxWidth: .infinity)
                 }
             }
@@ -120,6 +121,9 @@ struct FoodAmountView: View {
         .flowPage()
         .navigationTitle(isEditing ? "Edit amount" : "Log portion")
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $repeatRequest) { request in
+            RepeatSheet(data: data, request: request) { _ in Haptics.saved(); onDone() }
+        }
         .confirmationDialog("Delete \(name) from \(slot.title)?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive) {
                 if case .edit(let entry) = mode, data.delete([entry]) { onDone() }
@@ -219,15 +223,6 @@ struct FoodAmountView: View {
             }
         }
         return sentences.isEmpty ? nil : sentences.joined(separator: " ")
-    }
-
-    private func addAgain(_ entry: FoodEntry) {
-        guard data.copy([entry], to: entry.slot, on: Day(.now)) else {
-            Haptics.refused()
-            return
-        }
-        Haptics.saved()
-        onDone()
     }
 
     private func save() {

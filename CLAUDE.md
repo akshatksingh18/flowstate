@@ -5,7 +5,7 @@ Apple Health (HealthKit). The app adds what Apple's own apps don't have: a food 
 body tracking and Progress, plus its own Recovery, Strain and Sleep scores computed from the Watch
 data. No backend, account, telemetry or LLM calls.
 
-**Status:** Pause, Gentle mode, notes and workout timing are local pending CI. The installed candidate and remaining checks are in setup.md and todo.md.
+**Status:** Day modes, Pause, meal review, flexible sessions, local answers and simpler Settings are local pending CI. See setup.md and todo.md for the last candidate and checks.
 
 ## Files
 

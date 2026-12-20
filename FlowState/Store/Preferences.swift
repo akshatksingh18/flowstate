@@ -40,7 +40,42 @@ struct Preferences: StoredValue {
     var quietMode: Bool?
     /// An independent, untimed choice. Leave the user's Quiet schedule intact.
     var gentleMode: Bool?
-    var gentle: Bool { gentleMode == true }
+    enum DayStyle: String, Codable, CaseIterable {
+        case normal = "Normal", busy = "Busy", travel = "Travel", rest = "Rest", gentle = "Gentle"
+    }
+    var dayStyles: [String: DayStyle]?
+    var partialDays: Set<Day>?
+
+    func style(on day: Day) -> DayStyle {
+        if gentleMode == true { return .gentle }
+        if dayStyles?[day.key] == .gentle { return .gentle }
+        if let since = restingSince, since <= day { return .rest }
+        return dayStyles?[day.key] ?? .normal
+    }
+
+    var gentle: Bool { style(on: Day(.now)) == .gentle }
+    func partial(_ day: Day) -> Bool { partialDays?.contains(day) == true }
+
+    mutating func setPartial(_ marked: Bool, day: Day) {
+        var days = partialDays ?? []
+        if marked { days.insert(day) } else { days.remove(day) }
+        partialDays = days.isEmpty ? nil : days
+    }
+
+    mutating func setGentle(_ enabled: Bool, on day: Day) {
+        if enabled || style(on: day) == .gentle { setPartial(true, day: day) }
+        gentleMode = enabled ? true : nil
+        if dayStyles?[day.key] == .gentle { dayStyles?[day.key] = nil }
+    }
+
+    mutating func choose(_ style: DayStyle, on day: Day) {
+        if gentleMode == true || dayStyles?[day.key] == .gentle { setGentle(false, on: day) }
+        if style == .gentle { setPartial(true, day: day) }
+        if style != .rest && style != .gentle && restingSince != nil { setResting(false, today: day) }
+        var styles = dayStyles ?? [:]
+        styles[day.key] = style == .normal ? nil : style
+        dayStyles = styles.isEmpty ? nil : styles
+    }
     var skippedSetup: Bool?
     var weekOverride: Day?
     var weekLiftDays: [Int]?
@@ -56,7 +91,7 @@ struct Preferences: StoredValue {
     var quiet: Bool { isQuiet(on: Day(.now)) }
 
     func isQuiet(on date: Day) -> Bool {
-        gentle || (quietMode == true && (quietUntil.map { date < $0 } ?? true))
+        style(on: date) == .gentle || (quietMode == true && (quietUntil.map { date < $0 } ?? true))
     }
 
     mutating func setQuiet(_ enabled: Bool, until day: Day? = nil) {
@@ -126,7 +161,7 @@ struct Preferences: StoredValue {
     var writesFood: Bool { writeFoodToHealth ?? true }
     var writesWeight: Bool { writeWeightToHealth ?? true }
     var length: LengthUnit { lengthUnit ?? .inch }
-    var isResting: Bool { restingSince != nil }
+    var isResting: Bool { restingSince != nil || dayStyles?[Day(.now).key] == .rest }
     var remindsMeals: Bool { mealReminders ?? false }
     var remindsWeight: Bool { weightReminder ?? false }
     var sendsMorningNote: Bool { morningNote ?? false }
@@ -134,6 +169,9 @@ struct Preferences: StoredValue {
     /// Rest mode's days up to `today`: those kept from before and each one since it was turned on.
     func rest(through today: Day, calendar: Calendar = .current) -> Set<Day> {
         var days = Set(restDays ?? [])
+        for (key, style) in dayStyles ?? [:] where style == .rest {
+            if let day = Day(key: key), day <= today { days.insert(day) }
+        }
         if var day = restingSince {
             while day <= today {
                 days.insert(day)
@@ -145,6 +183,7 @@ struct Preferences: StoredValue {
 
     /// Turns rest mode on from `today`, or off, keeping its days (the last year of them).
     mutating func setResting(_ on: Bool, today: Day, calendar: Calendar = .current) {
+        if dayStyles?[today.key] == .rest { dayStyles?[today.key] = nil }
         if on {
             if restingSince == nil { restingSince = today }
             return

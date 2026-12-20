@@ -3,7 +3,8 @@ import SwiftUI
 /// A lift session's exercise sections: the header with its swap, menu and note; the set columns;
 /// logged sets, the next set as a block or a row, and the sets still to come.
 extension LiftSessionView {
-    func exerciseSection(_ exercise: LiftExercise, last: LiftExercise?, isCurrent: Bool) -> some View {
+    func exerciseSection(_ exercise: LiftExercise, lasts: [UUID: LiftExercise], isCurrent: Bool) -> some View {
+        let last = lasts[exercise.id]
         let planned = self.planned(exercise, last: last)
         let suggestion = self.suggestion(exercise, last: last)
         return Section {
@@ -37,6 +38,9 @@ extension LiftSessionView {
             }
             if exercise.working.count < planned || dropping == exercise.id {
                 if isCurrent {
+                    if workout.isLater(exercise) {
+                        returnRow(exercise, remaining: planned - exercise.working.count, last: last)
+                    }
                     nextBlock(exercise, last: last, suggestion: suggestion)
                 } else {
                     nextRow(exercise, last: last, suggestion: suggestion)
@@ -52,21 +56,25 @@ extension LiftSessionView {
                 }
             }
             Button {
+                if workout.stoppedIDs?.contains(exercise.id) == true {
+                    data.changeLift(workout, "Resuming") { _ = $0.stoppedIDs?.remove(exercise.id) }
+                    return
+                }
                 extraSets[exercise.id, default: 0] += 1
             } label: {
-                Label("Add set", systemImage: "plus").font(Theme.font(14))
+                Label(workout.stoppedIDs?.contains(exercise.id) == true ? "Resume" : "Add set", systemImage: "plus").font(Theme.font(14))
             }
             .buttonStyle(.borderless)
             .listRowBackground(Theme.surface)
         } header: {
-            header(exercise)
+            header(exercise, lasts: lasts)
         } footer: {
             Text(footer(exercise, last: last)).foregroundStyle(Theme.text2)
         }
     }
 
     /// The name with its load type, swap and menu; then what it stands in for today, and its note.
-    func header(_ exercise: LiftExercise) -> some View {
+    func header(_ exercise: LiftExercise, lasts: [UUID: LiftExercise]) -> some View {
         let note = lifts.note(exercise.name)
         return VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
@@ -83,6 +91,13 @@ extension LiftSessionView {
                     .accessibilityLabel("Swap \(exercise.name) for today")
                 }
                 Menu {
+                    if workout.isLater(exercise) {
+                        Button("Bring forward", systemImage: "arrow.up") { moveLater(exercise, false) }
+                    } else if canWait(exercise, lasts: lasts) {
+                        Button(exercise.pair == nil ? "Do later" : "Do superset later", systemImage: "arrow.down") {
+                            moveLater(exercise, true)
+                        }
+                    }
                     Button { history = exercise } label: { Label("History", systemImage: "clock.arrow.circlepath") }
                     Button { noting = exercise } label: {
                         Label(note == nil ? "Add a note" : "Change the note", systemImage: "square.and.pencil")
@@ -91,7 +106,8 @@ extension LiftSessionView {
                         Button { data.changeLift(workout, "Ending the superset") { try $0.unpair(exercise.id) } } label: {
                             Label("End the superset", systemImage: "xmark.circle")
                         }
-                    } else if let next = workout.exercises.drop(while: { $0.id != exercise.id }).dropFirst().first {
+                    } else if let next = workout.exercises.drop(while: { $0.id != exercise.id }).dropFirst().first,
+                              !workout.isLater(exercise), !workout.isLater(next) {
                         Button { data.changeLift(workout, "Making a superset") { try $0.pairWithNext(exercise.id) } } label: {
                             Label("Superset with \(next.name)", systemImage: "link")
                         }
@@ -217,6 +233,36 @@ extension LiftSessionView {
     /// The exercise whose next set is open, as `LiftPlan.current` chooses.
     func current(_ lasts: [UUID: LiftExercise]) -> UUID? {
         LiftPlan.current(workout, dropping: dropping) { planned($0, last: lasts[$0.id]) }
+    }
+
+    private func canWait(_ exercise: LiftExercise, lasts: [UUID: LiftExercise]) -> Bool {
+        let group = workout.groupIDs(exercise)
+        guard dropping == nil, exercise.working.count < planned(exercise, last: lasts[exercise.id]) else { return false }
+        return workout.exercises.contains { other in
+            !group.contains(other.id) && !workout.isLater(other) && other.working.count < planned(other, last: lasts[other.id])
+        }
+    }
+
+    private func moveLater(_ exercise: LiftExercise, _ later: Bool) {
+        focus = nil
+        if data.changeLift(workout, "Updating the session", { try $0.queue(exercise.id, later: later) }), later {
+            toast = UndoToast(text: "Moved to the end") { [data, workout] in
+                data.changeLift(workout, "Restoring the order") { try $0.queue(exercise.id, later: false) }
+            }
+        }
+    }
+
+    private func returnRow(_ exercise: LiftExercise, remaining: Int, last: LiftExercise?) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("\(remaining) \(remaining == 1 ? "set" : "sets") left" +
+                 (before(exercise, last: last).map { " · Last time " + $0 + " " + exercise.unit.rawValue } ?? ""))
+                .font(.subheadline)
+            HStack(spacing: 20) {
+                Button("Continue") { moveLater(exercise, false) }
+                if exercise.sets.isEmpty { Button("Swap") { swapping = exercise } }
+                Button("Skip") { data.changeLift(workout, "Skipping") { try $0.skipRemaining(exercise.id) } }
+            }.buttonStyle(.borderless).frame(minHeight: 44)
+        }.listRowBackground(Theme.surface)
     }
 
     /// Last time's matching set or warm-up; nil when there was none.

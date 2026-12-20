@@ -67,8 +67,14 @@ struct LiftSessionView: View {
         let current = current(lasts)
         ScrollViewReader { proxy in
             session(lasts, current: current)
-                .task(id: workout.lastActivity) { await showNextSet(proxy) }
+                .onChange(of: workout.laterIDs) { updateRestTarget(current) }
+                .task(id: ScrollTarget(date: workout.lastActivity, exercise: current)) { await showNextSet(proxy, current) }
         }
+    }
+
+    private struct ScrollTarget: Equatable {
+        let date: Date
+        let exercise: UUID?
     }
 
     func session(_ lasts: [UUID: LiftExercise], current: UUID?) -> some View {
@@ -84,8 +90,8 @@ struct LiftSessionView: View {
                 }
             }
             .listRowBackground(Theme.surface)
-            ForEach(workout.exercises) { exercise in
-                exerciseSection(exercise, last: lasts[exercise.id], isCurrent: exercise.id == current)
+            ForEach(workout.sessionOrder) { exercise in
+                exerciseSection(exercise, lasts: lasts, isCurrent: exercise.id == current)
             }
             Section {
                 Button { adding = true } label: { Label("Add exercise", systemImage: "plus") }
@@ -180,7 +186,13 @@ struct LiftSessionView: View {
                     Text("\(LiftText.minutes(from: workout.startedAt, to: context.date)) min so far\(workout.setsEach == nil ? "" : " · short session")")
                         .font(Theme.font(17, weight: .semibold)).lineLimit(1)
                 }
-                Text("\(done) of \(planned) sets").font(Theme.font(13)).foregroundStyle(Theme.text2)
+                TimelineView(.periodic(from: .now, by: 30)) { tick in
+                    let end = workout.estimatedEnd(now: tick.date, restEnd: restEndDate, split: split) {
+                        self.planned($0, last: lasts[$0.id])
+                    }
+                    Text("\(done) of \(planned) sets" + (end.map { " · Est. " + Format.clock($0) } ?? ""))
+                        .font(Theme.font(13)).foregroundStyle(Theme.text2)
+                }
                 MeterBar(fraction: Double(done) / Double(max(planned, 1)), color: Theme.accent, width: 160)
             }
             Spacer(minLength: 0)
@@ -299,10 +311,11 @@ struct LiftSessionView: View {
     }
 
     /// Once the rest strip is up, scrolls just enough to show the set to do now.
-    private func showNextSet(_ proxy: ScrollViewProxy) async {
+    private func showNextSet(_ proxy: ScrollViewProxy, _ current: UUID?) async {
         try? await Task.sleep(for: .seconds(0.5))
         guard !Task.isCancelled, focus == nil, isCurrent else { return }
-        withAnimation { proxy.scrollTo(Self.nextSetID) }
+        let returning = current.map { workout.laterIDs?.contains($0) == true } ?? false
+        withAnimation { proxy.scrollTo(Self.nextSetID, anchor: returning ? .center : nil) }
     }
 
     /// A demo launch of the session shows the rest strip, or the open keyboard's bar.

@@ -5,11 +5,11 @@ extension TodayView {
         VStack(spacing: 4) {
             HStack {
                 DayControl(day: $chosenDay.orToday, history: sync.history, weekday: data.preferences.weekday, showsDate: true)
-                Button { showDates.toggle() } label: {
-                    Image(systemName: showDates ? "chevron.up" : "calendar")
-                        .frame(width: 44, height: 44)
+                if (chosenDay ?? Day(.now)) == Day(.now) {
+                    DayStyleMenu(data: data, showDates: $showDates)
+                } else {
+                    Button(showDates ? "Hide week" : "Week") { showDates.toggle() }
                 }
-                .accessibilityLabel(showDates ? "Hide this week" : "Show this week")
             }
             if showDates {
                 PlanStrip(day: $chosenDay.orToday, preferences: data.preferences) { schedule = true }

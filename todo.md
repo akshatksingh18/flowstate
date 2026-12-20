@@ -39,6 +39,8 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
 - [ ] On the next candidate, check Pause from each tab and Siri, exit without saving,
   lock the note editor, search and delete a note, and verify Gentle mode across reminders,
   widgets, shortcuts and day changes. Check Finish by with both equipment options.
+- [ ] Check day modes over midnight, meal edits and undo, partial logs, deferred supersets
+  across relaunch, rest alerts, weekly answers and Settings search at large text.
 
 ### 3.1 Install and Health permissions
 

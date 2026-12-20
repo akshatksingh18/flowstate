@@ -1,0 +1,61 @@
+import SwiftUI
+
+enum SettingsGroup: String, CaseIterable, Identifiable {
+    case display = "Display and day modes"
+    case plan = "Goals and schedule"
+    case units = "Units and shortcuts"
+    case privacy = "Health and privacy"
+    case reminders = "Reminders"
+    case backup = "Backup and transfer"
+    case status = "App status"
+
+    var id: String { rawValue }
+    var icon: String {
+        switch self {
+        case .display: "eye"
+        case .plan: "calendar"
+        case .units: "slider.horizontal.3"
+        case .privacy: "lock"
+        case .reminders: "bell"
+        case .backup: "externaldrive"
+        case .status: "checkmark.circle"
+        }
+    }
+
+    var terms: String {
+        switch self {
+        case .display: "gentle quiet focus opening body today busy rest travel"
+        case .plan: "week move lift run training calories macros budget bank sleep target"
+        case .units: "weight kg lb distance miles km length cm energy kJ kcal vibration haptics Siri Action button"
+        case .privacy: "face id lock healthkit watch permissions write food lookup barcode camera"
+        case .reminders: "notification alert meals weigh morning note"
+        case .backup: "restore export import files automatic spreadsheet csv whoop"
+        case .status: "sync last backup signing expiry expires profile renew version diagnostics problems crash"
+        }
+    }
+
+    static func matching(_ query: String) -> [Self] {
+        allCases.filter { FoodPicker.matches(query, $0.rawValue, $0.terms) || query.trimmingCharacters(in: .whitespaces).isEmpty }
+    }
+}
+
+struct SettingsGroupRow: View {
+    let group: SettingsGroup
+    let open: Bool
+    let warning: String?
+    let tap: () -> Void
+
+    var body: some View {
+        Button(action: tap) {
+            HStack(spacing: 12) {
+                Image(systemName: group.icon).frame(width: 24).foregroundStyle(Theme.accent)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(group.rawValue)
+                    if let warning { Text(warning).font(.caption).foregroundStyle(Theme.yellow) }
+                }
+                Spacer()
+                Image(systemName: open ? "chevron.up" : "chevron.down").font(.caption).foregroundStyle(Theme.text2)
+            }.frame(minHeight: 52).contentShape(Rectangle())
+        }.buttonStyle(.plain).accessibilityValue(open ? "Expanded" : "Collapsed")
+    }
+}

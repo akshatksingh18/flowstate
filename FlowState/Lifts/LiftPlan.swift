@@ -164,7 +164,10 @@ enum LiftPlan {
     /// sets left; else the first that does.
     static func current(_ workout: LiftWorkout, dropping: UUID? = nil, planned: (LiftExercise) -> Int) -> UUID? {
         if let dropping, workout.exercises.contains(where: { $0.id == dropping }) { return dropping }
-        let open = workout.exercises.filter { $0.working.count < planned($0) }
+        let available = workout.sessionOrder.filter { $0.working.count < planned($0) && workout.stoppedIDs?.contains($0.id) != true }
+        guard let first = available.first else { return nil }
+        let firstGroup = workout.groupIDs(first)
+        let open = workout.isLater(first) ? available.filter { firstGroup.contains($0.id) } : available.filter { !workout.isLater($0) }
         guard let newest = workout.newestSet?.exercise else { return open.first?.id }
         if let partner = Superset.partner(of: newest, in: workout.exercises) {
             let pair = workout.exercises.filter { $0.id == newest.id || $0.id == partner.id }
@@ -357,8 +360,9 @@ struct SessionChoice: Equatable {
 
     init(_ original: LiftSplit, preferences: Preferences, day: Day) {
         let use = preferences.sessionDay == day && preferences.sessionSplit == original.id
-        let limited = use && preferences.sessionDumbbells == true
-        let limit = use ? preferences.sessionMinutes : nil
+        let style = preferences.style(on: day)
+        var limited = use ? preferences.sessionDumbbells == true : style == .travel
+        let limit = use ? preferences.sessionMinutes : (style == .busy ? 20 : nil)
         var working = original
         if limited {
             working.exercises = original.exercises.filter { exercise in
@@ -367,6 +371,10 @@ struct SessionChoice: Equatable {
                     || name.split(separator: " ").contains("db")
             }
             Superset.tidy(&working.exercises)
+            if !use && working.exercises.isEmpty {
+                working = original
+                limited = false
+            }
         }
         let short = limit.flatMap { LiftPlan.short(working, minutes: $0) }
         let kept = working.exercises.filter { !(short?.skipped.contains($0.id) ?? false) }

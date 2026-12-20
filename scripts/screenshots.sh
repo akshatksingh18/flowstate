@@ -119,6 +119,11 @@ shot lifts-strength -FlowStateTab train -FlowStateTrain lifts -FlowStatePage mus
 shot today-morning -FlowStateTab today -FlowStateHour 8
 shot take-moment -FlowStateTab today -FlowStatePage moment -FlowStateHour 8
 shot today-gentle -FlowStateTab today -FlowStatePage gentle -FlowStateHour 18
+shot today-busy -FlowStateTab today -FlowStatePage day-busy -FlowStateHour 8
+shot today-travel -FlowStateTab today -FlowStatePage day-travel -FlowStateHour 8
+shot today-rest -FlowStateTab today -FlowStatePage day-rest -FlowStateHour 8
+shot repeat-review -FlowStateTab food -FlowStatePage repeat-review
+shot find-answers -FlowStateTab trends -FlowStatePage find-answers
 shot food-gentle -FlowStateTab food -FlowStatePage gentle
 shot body-gentle -FlowStateTab body -FlowStatePage gentle
 shot trends-gentle -FlowStateTab trends -FlowStatePage gentle
@@ -204,6 +209,7 @@ for page in add-portion add-label add-empty-portion; do shot "$page" -FlowStateT
 for page in add-two add-sentence add-question add-usda recipe portion; do shot "$page" -FlowStateTab food -FlowStatePage "$page"; done
 shot siri-food -FlowStateTab today -FlowStateHour 7 -FlowStatePage siri-food
 shot session -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session
+shot session-later -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session-later
 shot session-typing -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session-typing
 shot session-swap -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session-swap
 shot food-check-in-how -FlowStateTab food -FlowStatePage check-in-how

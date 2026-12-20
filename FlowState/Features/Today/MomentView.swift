@@ -17,11 +17,12 @@ struct GentleToggle: View {
 
     var body: some View {
         Toggle(isOn: Binding(get: { data.preferences.gentle }, set: { value in
-            data.setPreferences { $0.gentleMode = value }
+            data.setPreferences { $0.setGentle(value, on: Day(.now)) }
         })) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Gentle mode")
-                Text("Meal notes, hidden targets and a break from food and weight reminders.")
+                Text(data.preferences.gentle && data.preferences.gentleMode != true ? "Until tomorrow" :
+                     "Meal notes, hidden targets and a break from food and weight reminders.")
                     .font(.footnote).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
             }
         }.tint(Theme.accent)
@@ -99,6 +100,14 @@ struct MomentView: View {
                             }
                         }
                         GentleToggle(data: data)
+                        if data.preferences.gentleMode != true {
+                            Button(data.preferences.gentle ? "Keep Gentle mode on" : "Gentle just for today") {
+                                data.setPreferences {
+                                    if $0.gentle { $0.setGentle(true, on: Day(.now)) }
+                                    else { $0.choose(.gentle, on: Day(.now)) }
+                                }
+                            }.font(.subheadline)
+                        }
                         if !notes.contains(where: { $0.category == .message }) {
                             Button("Leave myself a message", systemImage: "envelope") {
                                 editing = PersonalNote(.message, day: Day(.now))
@@ -118,7 +127,7 @@ struct MomentView: View {
         }
         .task(id: data.revision) {
             let saved = data.personalNotes()
-            notes = [saved.first { $0.category == .message }, saved.first { $0.category == .helped }].compactMap { $0 }
+            notes = saved.filter { $0.category == .message || $0.category == .helped || $0.category == .idea }
         }
         .sheet(item: $editing) { NoteEditor(data: data, note: $0) }
         .modifier(PrivateSheet())
@@ -138,6 +147,15 @@ struct MomentView: View {
         Text(need.title).font(Theme.display(32)).accessibilityAddTraits(.isHeader)
         Text(need.guidance).font(.title3).fixedSize(horizontal: false, vertical: true)
         if let saved = notes.first(where: { $0.category == .helped }) { reminder(saved) }
+        if need == .hungry || need == .craving {
+            DetailSection("Foods I enjoy", symbol: "fork.knife") {
+                ForEach(notes.filter { $0.category == .idea }.prefix(5)) { item in
+                    Button { editing = item } label: { Text(item.text).multilineTextAlignment(.leading) }
+                        .buttonStyle(.plain)
+                }
+                Button("Save an idea", systemImage: "plus") { editing = PersonalNote(.idea, day: Day(.now)) }
+            }
+        }
         if step == 0 {
             Button("Try grounding", systemImage: "leaf") { step = 1 }.buttonStyle(.bordered)
         } else {

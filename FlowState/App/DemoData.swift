@@ -20,6 +20,9 @@ enum DemoData {
         let context = container.mainContext
         var prefs = DemoMode.preferences
         switch DemoMode.page {
+        case "day-busy": prefs.choose(.busy, on: today)
+        case "day-travel": prefs.choose(.travel, on: today)
+        case "day-rest": prefs.choose(.rest, on: today)
         case "gentle":
             let notes = RecordStore<PersonalNote>(context: context)
             try notes.save(PersonalNote(.meal, day: today, now: now, text: "Toast with eggs and tea on the balcony."))
@@ -65,6 +68,10 @@ enum DemoData {
         let set = try workout.addSet(to: first.id, reps: 8, load: 85, at: now.addingTimeInterval(-6 * 60))
         try workout.setRepsLeft(2, of: set.id, in: first.id)
         try workout.addSet(to: first.id, reps: 8, load: 85, at: now.addingTimeInterval(-2 * 60))
+        if DemoMode.page == "session-later", let waiting = workout.exercises.last {
+            for exercise in workout.exercises.dropLast() { try workout.skipRemaining(exercise.id) }
+            try workout.queue(waiting.id, later: true)
+        }
         try lifts.save(workout)
     }
 

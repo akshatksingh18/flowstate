@@ -29,9 +29,10 @@ extension LiftSessionView {
         problem = nil
         let warmUp = isWarmingUp(exercise)
         let drop = dropping == exercise.id && !warmUp
-        var set: LiftSet?
+        var updated = workout
         let logged = data.changeLift(workout, warmUp ? "Logging the warm-up" : "Logging the set") {
-            set = try $0.addSet(to: exercise.id, reps: reps, load: load, at: .now, warmUp: warmUp, drop: drop)
+            try $0.addSet(to: exercise.id, reps: reps, load: load, at: .now, warmUp: warmUp, drop: drop)
+            updated = $0
         }
         guard logged else {
             Haptics.refused()
@@ -51,16 +52,11 @@ extension LiftSessionView {
             return
         }
         dropping = nil
-        var done = exercise
-        if let set { done.sets.append(set) }
-        let more = done.working.count < planned(exercise, last: last)
-        let partner = Superset.partner(of: exercise, in: workout.exercises)
-        let next: LiftExercise? = partner.flatMap { $0.working.count < done.working.count ? $0 : nil }
-            ?? (more ? exercise : workout.exercises.first(where: { other in
-                other.id != exercise.id && other.working.count < planned(other, last: nil)
-            }))
-        let seconds = LiftPlan.restAfter(done, in: workout, split: split) { planned($0, last: nil) }
-        startRest(seconds, next: next?.name ?? exercise.name)
+        guard let done = updated.exercises.first(where: { $0.id == exercise.id }) else { return }
+        let lasts = lastTimes()
+        let next = LiftPlan.current(updated) { planned($0, last: lasts[$0.id]) }
+        let seconds = LiftPlan.restAfter(done, in: updated, split: split) { planned($0, last: lasts[$0.id]) }
+        startRest(seconds, next: updated.exercises.first { $0.id == next }?.name ?? name)
     }
 
     /// Logs every planned set left at the values shown, with no rest after: done as planned and
@@ -136,7 +132,8 @@ extension LiftSessionView {
     }
 
     func planned(_ exercise: LiftExercise, last: LiftExercise?) -> Int {
-        LiftPlan.plannedSets(exercise, in: split, last: last) + extraSets[exercise.id, default: 0]
+        if workout.stoppedIDs?.contains(exercise.id) == true { return exercise.working.count }
+        return LiftPlan.plannedSets(exercise, in: split, last: last) + extraSets[exercise.id, default: 0]
     }
 
     /// Last time's sets for each exercise of the session, from the newest comparable session.
@@ -174,7 +171,12 @@ extension LiftSessionView {
         }
         restEnds = moved.timeIntervalSince1970
         restLength = max(1, restLength + Int(seconds))
-        schedule(moved, next: workout.exercises.first { $0.working.count < planned($0, last: nil) }?.name ?? name)
+        updateRestTarget(current(lastTimes()))
+    }
+
+    func updateRestTarget(_ id: UUID?) {
+        guard let end = restEndDate, end > .now else { return }
+        schedule(end, next: workout.exercises.first { $0.id == id }?.name ?? name)
     }
 
     /// Vibrates as the rest runs out, unless the app was away at that moment.

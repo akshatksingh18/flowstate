@@ -12,6 +12,12 @@ the scores in [scores.md](scores.md).
   (20, 30 or 40 min) keeps the first exercises at up to two sets each. In Edit workout,
   **Finish by** estimates the full plan or the longest available slot that fits from now,
   using the chosen equipment. Applying it changes today's preview only. The clock never ends a session.
+- **Do later** moves the exercise or superset behind other work in this session.
+  Bring it forward or wait for the return prompt. Continue, swap before the first set,
+  or skip the rest and keep logged sets. The saved split stays intact. The finish
+  estimate uses remaining rest and planned timing until two working-set gaps of
+  10–600 seconds are available, then uses the middle gap. The starting plan's
+  duration stays with the session for future comparison.
 - **The session:** one table per exercise (set, last time, load, reps, ✓). Grey fields repeat
   the set before, else the same set last time; ✓ logs, a tap corrects a logged set, a swipe
   deletes. A bar over the keyboard steps the number (5 lb, 2.5 kg, 1 rep), names a barbell's

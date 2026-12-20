@@ -63,7 +63,13 @@ struct RootView: View {
         .task(id: data.revision) { await LogReminders.schedule(data) }
         .onChange(of: LaunchRequest.shared.asked, initial: true) { openAsked() }
         .onChange(of: pages.current, initial: true) { recordScreen() }
-        .onChange(of: scenePhase) { recordScreen() }
+        .onChange(of: scenePhase) {
+            if scenePhase == .active { data.refreshCalendar() }
+            recordScreen()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            data.refreshCalendar()
+        }
         .preferredColorScheme(.dark)
         .dynamicTypeSize(...TextSize.largest)
     }

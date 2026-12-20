@@ -6,7 +6,7 @@ code: [architecture.md](architecture.md)).
 Dependencies point down: screens (`Features/`) and `Shortcuts/` → `Food/`, `Lifts/`, `Body/`, `Workouts/`, `Tags/`, `Scores/` → `Health/`, `Store/` →
 Foundation. In each domain, `*Models.swift` holds the values, `*Log.swift` the stored operations
 and their rules, `*Progress.swift` the pure analysis. An area's tests are in
-`Tests/<Area>Tests.swift`. Cross-tab plan and comparison cases live in `Tests/SagePlanTests.swift` and `Tests/ExperienceTests.swift`.
+`Tests/<Area>Tests.swift`. Cross-tab cases live in `Tests/SagePlanTests.swift`, `Tests/ExperienceTests.swift` and `Tests/EverydayFlowTests.swift`.
 
 `Widgets/` sits beside the screens: `WidgetShare` reads Today's model and the lift session starts
 `RestActivity`. `Widgets/Shared/` imports only Foundation and ActivityKit and is compiled into the
@@ -89,6 +89,7 @@ folder.
 | Swap for today; exercise notes | `Lifts/LiftSwap.swift`, `ExerciseNote.swift`; `Features/Lifts/` (`SwapExerciseView`, `ExerciseNoteView`) |
 | Muscles, which an exercise works, the week's sets for each; the 8-week strength line | `Lifts/Muscle.swift`, `MuscleWeek.swift`, `StrengthTrend.swift` |
 | The split's rotation, session length, short sessions, planned sets and rest, the next set's suggestion, the week's count | `Lifts/LiftPlan.swift` |
+| Deferred exercises, skip remaining and estimated finish | `Lifts/SessionQueue.swift` |
 
 ## Body
 
@@ -157,4 +158,7 @@ folder.
 | Body sheets and pages: weigh-in and list, tape, goal, progress camera and capture, photo compare, thumbnails | `Features/Body/` (`WeighIn*`, `MeasurementsView`, `BodyGoalView`, `ProgressCameraView`, `Photo*`) |
 | Settings: wording, page, the export shared with the reminder; the CSV spreadsheet, zip and sheet | `Features/Settings/` (`Settings*`, `BackupExport`; `Spreadsheet*`), `App/ScreenDataSpreadsheet.swift` |
 | Automatic backup's setup | `Features/Settings/AutoBackupView.swift` |
+| Searchable sections and restore form | `Features/Settings/SettingsGroup.swift`, `RestorePasswordView.swift` |
+| Day selector and editable meal copies | `Features/Today/DayStyleMenu.swift`, `Features/Food/RepeatReview.swift` |
+| Local questions and weekly summary | `Features/Trends/RecordAnswers.swift`, `FindAnswersView.swift` |
 | A reminder's sheet and notifications; reminders that log | `Features/Settings/` (`ReminderView`, `ReminderAlerts`; `LogReminderPlan`, `LogReminders`) |

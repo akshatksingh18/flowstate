@@ -11,12 +11,12 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 
 | # | Item | Why | Effort | Needs |
 |---|---|---|---|---|
-| | Personal data brief and search | answer everyday questions from existing records | M | Now |
-| | Data readiness | show coverage, freshness, missing sources and backup status | S–M | Now |
+| | Pinned searches | reopen a frequent question | S | Now |
+| | Source coverage | show freshness and missing measurements | S–M | Now |
 | | Exact workout comparison | compare the same route or routine with clear matching criteria | M | Real sessions |
 | 15 | iOS 27: Apple's RMSSD and zones | may replace our own beat-to-beat work | S–M | iOS 27, real nights |
 
-The data brief and readiness come next. Item 15 waits for iOS 27
+Item 15 waits for iOS 27
 nights. A built idea leaves this file:
 [features.md](../features.md) says what the app does and [scores.md](../scores.md) holds the evidence.
 
@@ -36,14 +36,11 @@ HealthKit read was found for it or for hypertension notifications; total protein
 offer a user-initiated review of explicitly selected context, with sample counts and no predictions.
 Any separate export would need explicit controls for sensitive notes.
 
-**Personal data brief and search (proposed).** One chosen insight and next action on Today; a
-weekly brief on Trends with dates, paired observations and missing-data counts. Search days,
-meals, saved recipes and workouts with deterministic filters (no LLM), and pin common questions
-or pages. Include comparable routes or repeated strength routines once there are real sessions.
-Consider optional photos alongside meal notes.
+**Pinned searches (proposed).** Save common questions from [Find answers](../design.md#trends)
+and add comparable routes or repeated routines once there are real sessions.
 
-**Data readiness (proposed).** Consolidate source freshness, Health permissions, incomplete
-measurements, backup and signing state in one accessible page, linking to existing diagnostics.
+**Source coverage (proposed).** Extend App status with source freshness, Health permissions
+and incomplete measurements, linking to existing diagnostics.
 Surface only issues that need a user action on Today. Keep optional routine reminders and
 accessibility presets consistent across tabs, shortcuts and widgets.
 

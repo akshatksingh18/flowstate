@@ -134,16 +134,16 @@ extension ScreenData {
 
     /// Copies every meal of an earlier day into `day`.
     func copy(_ past: FoodPicker.PastDay, to day: Day) -> [FoodEntry]? {
-        made("Copying the day") { context in
-            let log = FoodLog(context: context)
-            return try MealSlot.allCases.flatMap { slot in
-                try log.copy(past.entries.filter { $0.slot == slot }, to: slot, on: day)
-            }
-        }
+        repeatEntries(past.entries, slot: nil, on: day)
     }
 
-    func logSaved(_ meal: SavedMeal, slot: MealSlot, on day: Day) -> [FoodEntry]? {
-        made("Logging \(meal.name)") { try FoodLog(context: $0).log(meal, slot: slot, on: day) }
+    func repeatEntries(_ entries: [FoodEntry], slot: MealSlot?, on day: Day) -> [FoodEntry]? {
+        guard !preferences.gentle, !entries.isEmpty else { return nil }
+        return made("Repeating food") { try FoodLog(context: $0).repeatEntries(entries, slot: slot, on: day) }
+    }
+
+    func previewMeal(_ meal: SavedMeal, slot: MealSlot, on day: Day) -> [FoodEntry]? {
+        read("Saved meal") { try FoodLog(context: $0).preview(meal, slot: slot, on: day) }
     }
 
     func weigh(_ value: Double, _ unit: MassUnit, at date: Date) -> WeightReading? {

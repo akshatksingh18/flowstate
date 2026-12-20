@@ -29,7 +29,7 @@ enum DemoMode {
 
     /// Whether the demo opens on a running session, full screen, as starting one does.
     static var opensSession: Bool {
-        opensLifts && ["session", "session-typing", "session-swap", "treadmill"].contains(page ?? "")
+        opensLifts && ["session", "session-later", "session-typing", "session-swap", "treadmill"].contains(page ?? "")
     }
 
     /// Whether `-FlowStateEmpty YES` asks for a store with nothing in it.

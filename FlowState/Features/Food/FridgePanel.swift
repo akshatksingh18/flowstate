@@ -1,11 +1,10 @@
 import SwiftUI
 
-/// The cooked dishes with portions left: + logs one, and what went another way is taken off.
+/// Either entry point reviews the portion.
 struct FridgePanel: View {
     let pots: [Pot]
     let units: Units
     let open: (Pot) -> Void
-    let log: (Pot) -> Void
     let take: (Pot) -> Void
     let finish: (Pot) -> Void
 
@@ -28,14 +27,14 @@ struct FridgePanel: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint("Opens its portions")
-                Button { log(pot) } label: {
+                Button { open(pot) } label: {
                     Image(systemName: "plus.circle.fill").font(Theme.font(26)).symbolRenderingMode(.hierarchical)
                         .frame(width: 48, height: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(Theme.accent)
-                .accessibilityLabel("Log a portion of \(pot.recipe.name)")
+                .accessibilityLabel("Choose a portion of \(pot.recipe.name)")
                 // The symbol, not its touch area, lines up with the panel's edge.
                 .padding(.trailing, -11)
             }

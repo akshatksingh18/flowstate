@@ -60,14 +60,16 @@ struct BudgetPreview: View {
 }
 
 struct DinnerIdeas: View {
+    let data: ScreenData
+    let day: Day
     let recipes: [Recipe]
     let model: FoodModel
     let units: Units
     let quiet: Bool
     let open: (Recipe) -> Void
-    let log: (SavedMeal) -> Void
+    let logged: ([FoodEntry]) -> Void
     var expanded = false
-    @State private var chosen: SavedMeal?
+    @State private var chosen: RepeatRequest?
 
     private var matches: [Recipe] {
         recipes.filter { recipe in
@@ -95,17 +97,18 @@ struct DinnerIdeas: View {
                     Text("\(Format.number(dinner.protein)) g protein left").font(.subheadline)
                     ForEach(dinner.options.indices, id: \.self) { index in
                         let option = dinner.options[index]
-                        Button { chosen = option.meal } label: {
+                        Button {
+                            if let meal = option.meal, let entries = data.previewMeal(meal, slot: .dinner, on: day) {
+                                chosen = RepeatRequest(entries: entries, day: day, slot: .dinner)
+                            }
+                        } label: {
                             RowView(item: RowItem(option.label, sub: option.sub, value: option.value, unit: units.energyName))
                         }.buttonStyle(.plain)
                     }
                 }
             }
         }
-        .confirmationDialog(chosen?.name ?? "Dinner", isPresented: Binding(get: { chosen != nil }, set: { if !$0 { chosen = nil } }),
-                            titleVisibility: .visible, presenting: chosen) { meal in
-            Button("Log saved dinner") { log(meal) }
-        }
+        .sheet(item: $chosen) { request in RepeatSheet(data: data, request: request, done: logged) }
     }
 }
 
@@ -124,12 +127,10 @@ struct TonightView: View {
         let quiet = data.preferences.quiet
         if browsing {
             if let model {
-                DinnerIdeas(recipes: recipes, model: model, units: data.preferences.units, quiet: quiet,
-                            open: { selected = $0 }, log: { meal in
-                    if let entries = data.logSaved(meal, slot: .dinner, on: day) {
-                        browsing = false
-                        logged(entries)
-                    }
+                DinnerIdeas(data: data, day: day, recipes: recipes, model: model, units: data.preferences.units, quiet: quiet,
+                            open: { selected = $0 }, logged: { entries in
+                    browsing = false
+                    logged(entries)
                 }, expanded: true)
                 .sheet(isPresented: Binding(get: { selected != nil }, set: { if !$0 { selected = nil } })) {
                     if let selected { RecipeSheet(data: data, recipe: selected, day: day, left: data.left(on: day)) }

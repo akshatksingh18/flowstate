@@ -71,6 +71,7 @@ struct FoodView: View {
     @State private var deletingMeal: FoodModel.Meal?
     @State private var past: [MealSlot: [FoodPicker.PastMeal]] = [:]
     @State private var copying: Copying?
+    @State private var repeatRequest: RepeatRequest?
     /// Earlier days to copy whole, offered while this one is empty.
     @State private var pastDays: [FoodPicker.PastDay] = []
     /// Every day with food, for the week strip's marks.
@@ -92,6 +93,7 @@ struct FoodView: View {
                         }
                         DetailSection(Format.dayTitle(day, today: Day(.now)), symbol: "calendar", expanded: DemoMode.page == "food-month") {
                             FoodWeekStrip(day: $chosenDay.orToday, foodDays: foodDays, history: sync.history, weekday: data.preferences.weekday)
+                            if !data.preferences.gentle && !data.preferences.partial(day) { PartialDayToggle(data: data, day: day) }
                         }
                         if data.preferences.gentle {
                             MealNotesPanel(data: data, day: day, toast: $toast)
@@ -144,7 +146,7 @@ struct FoodView: View {
                 pots = day == Day(.now) ? data.pots(now: .now) : []
                 recipes = data.recipes()
                 drafts = data.mealDrafts()
-                openDemoPot()
+                openDemoSheet()
             }
             .sheet(isPresented: $previewBank) {
                 if let diary, let bank = diary.bank { BudgetPreview(data: data, diary: diary, bank: bank) }
@@ -158,10 +160,13 @@ struct FoodView: View {
                 RecipeSheet(data: data, recipe: cooking.recipe, day: day, left: left)
             }
             .sheet(item: $copying) { copying in
-                CopyMealView(data: data, slot: copying.slot, day: day, past: past[copying.slot] ?? [])
+                CopyMealView(data: data, slot: copying.slot, day: day, past: past[copying.slot] ?? [], done: repeated)
             }
             .sheet(isPresented: $copyingDay) {
-                CopyDayView(data: data, past: pastDays, copy: copy)
+                CopyDayView(data: data, past: pastDays, destination: day, done: repeated)
+            }
+            .sheet(item: $repeatRequest) { request in
+                RepeatSheet(data: data, request: request, done: repeated)
             }
             .sheet(isPresented: $editingGoal) {
                 NavigationStack {
@@ -222,9 +227,10 @@ struct FoodView: View {
 
     @ViewBuilder
     private func content(_ model: FoodModel) -> some View {
-        if !data.preferences.quiet {
+        if data.preferences.partial(day) {
+            PartialDayToggle(data: data, day: day)
+        } else if !data.preferences.quiet {
             top(model)
-
         }
         if !insights {
             addButtons
@@ -252,8 +258,8 @@ struct FoodView: View {
     @ViewBuilder
     private func meals(_ model: FoodModel) -> some View {
         if !recipes.isEmpty || model.dinner != nil {
-            DinnerIdeas(recipes: recipes, model: model, units: units, quiet: data.preferences.quiet,
-                        open: { cooking = Cooking(recipe: $0) }, log: logDinner)
+            DinnerIdeas(data: data, day: day, recipes: recipes, model: model, units: units, quiet: data.preferences.quiet,
+                        open: { cooking = Cooking(recipe: $0) }, logged: repeated)
         }
         if !pastDays.isEmpty { copyDay }
 
@@ -262,7 +268,7 @@ struct FoodView: View {
         }
 
         if !pots.isEmpty && !data.preferences.quiet {
-            FridgePanel(pots: pots, units: units, open: { cooking = Cooking(recipe: $0.recipe) }, log: logPot, take: takePot, finish: finishPot)
+            FridgePanel(pots: pots, units: units, open: { cooking = Cooking(recipe: $0.recipe) }, take: takePot, finish: finishPot)
         }
 
         WaterPanel(data: data, day: day, units: units, toast: $toast).id("water")
@@ -377,20 +383,20 @@ struct FoodView: View {
         adding = Adding(start: .search, slot: meal.slot)
     }
 
-    private func copy(_ past: FoodPicker.PastMeal, to slot: MealSlot) {
-        if data.copy(past.entries, to: slot, on: day) { Haptics.saved() } else { Haptics.refused() }
+    private func repeated(_ entries: [FoodEntry]) {
+        _ = offerUndo(entries, "Food added")
     }
 
-    /// Offered while the day is empty: the day before with one tap, or any recent day.
+    /// Offered while the day is empty.
     private var copyDay: some View {
         let last = pastDays.first { $0.day == day.adding(days: -1) }
         return VStack(alignment: .leading, spacing: 0) {
             if let last {
                 let name = FoodModel.dayName(last.day, today: Day(.now))
                 Panel(flush: true) {
-                    AddRow(item: RowItem("Same as \(name)", sub: FoodModel.mealNames(last.entries),
+                    AddRow(item: RowItem("Review \(name)", sub: FoodModel.mealNames(last.entries),
                                          value: data.preferences.quiet ? nil : last.nutrients.energy.map { units.energyText($0) }, unit: data.preferences.quiet ? nil : units.energyName),
-                           name: "Copy all of \(name)") { _ = copy(last) }
+                           name: "Review \(name)") { repeatRequest = RepeatRequest(entries: last.entries, day: day, slot: nil) }
                 }
             }
             if last == nil || pastDays.count > 1 {
@@ -406,10 +412,6 @@ struct FoodView: View {
         }
     }
 
-    private func copy(_ past: FoodPicker.PastDay) -> Bool {
-        offerUndo(data.copy(past, to: day), "Copied \(FoodModel.dayName(past.day, today: Day(.now)))")
-    }
-
     private func useCheckIn(_ checkIn: GoalCheckIn) {
         guard let undo = data.use(checkIn, on: day), let suggested = checkIn.suggested else {
             Haptics.refused()
@@ -417,15 +419,6 @@ struct FoodView: View {
         }
         Haptics.saved()
         toast = UndoToast(text: "Food goal set to \(units.energyText(suggested)) \(units.energyName)", undo: undo)
-    }
-
-    private func logDinner(_ meal: SavedMeal) {
-        _ = offerUndo(data.logSaved(meal, slot: .dinner, on: day), "\(meal.name) logged to dinner")
-    }
-
-    private func logPot(_ pot: Pot) {
-        let slot = FoodPicker.slot(at: .now)
-        _ = offerUndo(data.log(pot, slot: slot, on: day), "\(pot.recipe.name) logged to \(slot.title.lowercased())")
     }
 
     private func takePot(_ pot: Pot) {
@@ -445,8 +438,10 @@ struct FoodView: View {
         toast = UndoToast(text: what) { [data] in data.restore(pot) }
     }
 
-    /// The demo's "portion" page: the first dish's sheet.
-    private func openDemoPot() {
+    private func openDemoSheet() {
+        if DemoMode.page == "repeat-review", repeatRequest == nil, let last = past[.breakfast]?.first {
+            repeatRequest = RepeatRequest(entries: last.entries, day: day, slot: .breakfast)
+        }
         guard DemoMode.page == "portion", cooking == nil, let pot = pots.first else { return }
         cooking = Cooking(recipe: pot.recipe)
     }
@@ -466,8 +461,12 @@ struct FoodView: View {
         Menu {
             if let last = past[meal.slot]?.first {
                 if last.day == day.adding(days: -1) {
-                    Button { copy(last, to: meal.slot) } label: {
-                        Label(FoodModel.copyTitle(meal.slot, from: last.day, today: Day(.now)), systemImage: "doc.on.doc")
+                    let source = FoodModel.dayName(last.day, today: Day(.now))
+                    Button { repeatRequest = RepeatRequest(entries: last.entries, day: day, slot: meal.slot) } label: {
+                        Label("Review \(source)’s \(meal.slot.title.lowercased())", systemImage: "doc.on.doc")
+                    }
+                    Button("Quick copy \(source) as is", systemImage: "bolt") {
+                        _ = offerUndo(data.repeatEntries(last.entries, slot: meal.slot, on: day), "Meal copied")
                     }
                 }
                 Button { copying = Copying(slot: meal.slot) } label: {

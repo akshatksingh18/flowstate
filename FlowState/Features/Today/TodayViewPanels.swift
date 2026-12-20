@@ -41,7 +41,13 @@ extension TodayView {
             && prefs.openingFocus != .food && focus != .bedtime && model.plan?.band != .red
             && WeekPlan.runFirst(due: model.runDue, carried: model.carriedRun,
                                  liftDue: !plan.liftDays.isEmpty && model.liftDue && model.next != nil)
-        if focus == .connect {
+        if model.isToday, focus != .resume, focus != .connect, prefs.isResting {
+            Text("Rest day").font(Theme.display(30))
+            night(model)
+            if model.bedtime != nil { focusButton(.bedtime, model) }
+            else { focusButton(.journal, model) }
+            Button("Optional walk", systemImage: "figure.walk") { _ = data.startTreadmill(.walk) }
+        } else if focus == .connect {
             FirstTaskPicker(data: data, meal: { addingFood = true }, train: { openLifts() },
                             weight: { weighing = true }) { focusButton(.connect, model) }
         } else if model.isToday, live == nil, let single = prefs.singleTask(on: day) {
@@ -52,6 +58,10 @@ extension TodayView {
                     .font(Theme.display(30)).accessibilityAddTraits(.isHeader)
                 Spacer()
                 ScheduleButton(data: data)
+            }
+            if model.isToday, prefs.style(on: day) == .travel {
+                Label(TimeZone.current.identifier.replacingOccurrences(of: "_", with: " "), systemImage: "clock")
+                    .font(.caption).foregroundStyle(Theme.text2)
             }
             let earlySleep = prefs.openingFocus == .sleep && focus != .resume
             if earlySleep { night(model) }
@@ -119,7 +129,7 @@ extension TodayView {
                 RowView(item: RowItem("Log food", sub: data.preferences.quiet ? nil : model.foodHeadline?.text, value: "+"))
             }.buttonStyle(.plain)
             if model.isToday {
-                TonightView(data: data, sync: sync, day: model.day) { logged($0, slot: .dinner) }
+                TonightView(data: data, sync: sync, day: model.day) { logged($0, slot: $0.first?.slot ?? .dinner) }
             }
         }
     }

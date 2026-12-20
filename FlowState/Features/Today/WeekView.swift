@@ -9,19 +9,29 @@ struct WeekView: View {
     @State private var model: StreaksModel?
     @State private var weeks: TrendsModel?
     @State private var review: WeekReview?
+    @State private var brief: [RecordAnswers.Answer] = []
     @State private var toast: UndoToast?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 if let model {
-                    if !data.preferences.quiet, let review { reviewPanel(review) }
-                    if let weeks, !data.preferences.quiet {
-                    DetailSection("Compare weekdays", symbol: "chart.bar") {
-                        WeeklyInsight(model: weeks, quiet: false, data: data, sync: sync)
+                    if !brief.isEmpty {
+                        Panel("Last week") {
+                            VStack(alignment: .leading, spacing: 12) {
+                                ForEach(brief.indices, id: \.self) { index in AnswerRow(answer: brief[index]) }
+                                ScheduleButton(data: data, title: "Adjust this week")
+                            }
+                        }
                     }
-                }
-                ScheduleButton(data: data, title: "Review week plan")
+                    if !data.preferences.quiet, let review {
+                        DetailSection("Full review", symbol: "list.bullet") { reviewPanel(review) }
+                    }
+                    if let weeks, !data.preferences.quiet {
+                        DetailSection("Compare weekdays", symbol: "chart.bar") {
+                            WeeklyInsight(model: weeks, quiet: false, data: data, sync: sync)
+                        }
+                    }
                     if !data.preferences.quiet { streaks(model.streaks) }
                     restPanel
                     if !data.preferences.quiet, !model.milestones.isEmpty { milestones(model.milestones) }
@@ -40,6 +50,8 @@ struct WeekView: View {
             let lifts = data.lifts()
             let today = Day(DemoMode.now)
             let preferences = data.preferences
+            brief = RecordAnswers(now: DemoMode.now, preferences: preferences, lifts: lifts.finished,
+                                  inputs: sync.history, treadmill: data.treadmillSessions()).brief
             let rest = preferences.rest(through: today)
             model = StreaksModel.make(
                 history: sync.history, foodDays: data.foodDays(), finishedLifts: lifts.finished, splitCount: lifts.splits.count,
@@ -67,6 +79,7 @@ struct WeekView: View {
     private var restPanel: some View {
         let preferences = data.preferences
         let since = preferences.restingSince.map { "On since \(Format.weekday($0)) · streaks paused" }
+            ?? (preferences.isResting ? "Today only" : nil)
         return Panel("Rest or sick days", footer: "Turn it on for days off training and logging. Streaks pause instead of breaking, and last week's review counts the days.") {
             Toggle(isOn: Binding(get: { preferences.isResting }, set: setResting)) {
                 VStack(alignment: .leading, spacing: 2) {

@@ -1,6 +1,21 @@
 import Charts
 import SwiftUI
 
+struct PartialDayToggle: View {
+    let data: ScreenData
+    let day: Day
+    var body: some View {
+        Toggle(isOn: Binding(get: { data.preferences.partial(day) }, set: { enabled in
+            data.setPreferences { $0.setPartial(enabled, day: day) }
+        })) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Partial log")
+                Text("Leave this day out of the weekly bank and estimates.").font(.caption).foregroundStyle(Theme.text2)
+            }
+        }.tint(Theme.accent)
+    }
+}
+
 struct MealNotesPanel: View {
     let data: ScreenData
     let day: Day

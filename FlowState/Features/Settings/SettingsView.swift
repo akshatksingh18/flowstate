@@ -28,32 +28,30 @@ struct SettingsView: View {
     @State private var working = false
     private let profile = ProvisioningProfile.installed()
     private let lock = AppLock.shared
+    @State private var search = ""
+    @State private var opened: SettingsGroup? = DemoMode.scroll == .marker("units") ? .units :
+        DemoMode.scroll == .marker("privacy") ? .privacy : DemoMode.scroll == .marker("backup") ? .backup : nil
 
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    DisplayPreferences(data: data)
-                    ScheduleButton(data: data)
-                    DetailSection("Goals and schedule", symbol: "calendar") {
-                        weekAndGoals
-                        WeekPlanPanel(data: data)
-                    }
-                    DetailSection("Units and controls", symbol: "slider.horizontal.3", expanded: DemoMode.scroll == .marker("units")) {
-                        units.id("units")
-                        feel
-                        shortcuts
-                    }
-                    DetailSection("Health and privacy", symbol: "heart", expanded: DemoMode.scroll == .marker("privacy")) {
-                        health
-                        privacy.id("privacy")
-                        foodLookup
-                    }
-                    DetailSection("Reminders", symbol: "bell") { reminders }
-                    DetailSection("Backup and app status", symbol: "externaldrive",
-                                  expanded: automatic?.failure != nil || DemoMode.scroll == .marker("backup")) {
-                        backup.id("backup")
-                        install
+                VStack(alignment: .leading, spacing: 6) {
+                    let groups = SettingsGroup.matching(search)
+                    if groups.isEmpty { ContentUnavailableView.search(text: search) }
+                    ForEach(groups) { group in
+                        SettingsGroupRow(group: group, open: opened == group, warning: warning(group)) {
+                            opened = opened == group ? nil : group
+                            if opened != nil {
+                                Task { @MainActor in
+                                    await Task.yield()
+                                    proxy.scrollTo(group.id, anchor: .top)
+                                }
+                            }
+                        }.id(group.id)
+                        if opened == group {
+                            VStack(alignment: .leading, spacing: 16) { controls(group) }.padding(.bottom)
+                        }
+                        Hairline()
                     }
                     if let notice { Text(notice).font(.caption).foregroundStyle(Theme.text2) }
                     if let error = data.error { Text(error).font(.caption).foregroundStyle(Theme.red) }
@@ -64,6 +62,11 @@ struct SettingsView: View {
             .task { await DemoMode.scrollToMarker(proxy) }
         }
         .tabPage()
+        .searchable(text: $search, prompt: "Find a setting")
+        .onChange(of: search) {
+            let matches = SettingsGroup.matching(search)
+            opened = matches.count == 1 ? matches.first : nil
+        }
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: data.revision) { goal = data.goal(on: Day(.now)) }
@@ -117,6 +120,42 @@ struct SettingsView: View {
     }
 
     // MARK: Sections
+
+    private func warning(_ group: SettingsGroup) -> String? {
+        if group == .backup, automatic?.failure != nil { return "Check automatic backup" }
+        if group == .status, let left = profile?.daysLeft(now: .now), left <= 2 { return SettingsModel.signingSub(daysLeft: left) }
+        return nil
+    }
+
+    @ViewBuilder private func controls(_ group: SettingsGroup) -> some View {
+        switch group {
+        case .display:
+            DisplayPreferences(data: data)
+            SettingsDayPicker(data: data)
+        case .plan:
+            ScheduleButton(data: data)
+            weekAndGoals
+            WeekPlanPanel(data: data)
+        case .units:
+            units.id("units")
+            feel
+            shortcuts
+        case .privacy:
+            health
+            privacy.id("privacy")
+            foodLookup
+        case .reminders: reminders
+        case .backup: backup.id("backup")
+        case .status:
+            Panel("Last update", flush: true) {
+                RowView(item: RowItem("Apple Health", sub: sync.lastSync?.formatted() ?? "No completed sync"))
+                Hairline()
+                let latest = [lastExport, automatic?.last].compactMap { $0 }.max()
+                RowView(item: RowItem("Encrypted backup", sub: latest?.formatted() ?? "No backup recorded"))
+            }
+            install
+        }
+    }
 
     private var weekAndGoals: some View {
         let preferences = data.preferences
@@ -404,72 +443,5 @@ private struct ToggleRow: View {
             RowView(item: RowItem(label, sub: sub))
         }
         .tint(Theme.accent)
-    }
-}
-
-/// The restore's password and its warning; the button is the confirmation.
-private struct RestorePasswordView: View {
-    let file: Data?
-    @State private var preview: Backup.RestoreSummary?
-    @State private var issue: String?
-    @State private var checking = false
-    let working: Bool
-    let error: String?
-    let onCancel: () -> Void
-    let onRestore: (String) -> Void
-
-    @State private var password = ""
-
-    var body: some View {
-        Form {
-            Section {
-                SecureField("Backup password", text: $password).textContentType(.password)
-            } footer: {
-                Text("Everything on this iPhone is replaced by the backup: food, lifts, body, goals and settings. A wrong password changes nothing.")
-                    .foregroundStyle(Theme.text2)
-            }
-            .listRowBackground(Theme.surface)
-            .disabled(checking || working)
-            .onChange(of: password) { preview = nil; issue = nil }
-            Section {
-                if let preview {
-                    Text("Created " + preview.createdAt.formatted())
-                    Text("\(preview.records) records · \(preview.dailySummaries) daily summaries")
-                    if let newest = preview.newest { Text("Latest saved change " + newest.formatted()) }
-                    Text("To keep your current data, cancel and export an encrypted backup first.")
-                } else {
-                    Button(checking ? "Checking…" : "Preview backup") {
-                        guard let file else { return }
-                        let key = password
-                        checking = true
-                        Task {
-                            do {
-                                let info = try await Task.detached { try Backup.preview(file, passphrase: key) }.value
-                                if key == password { preview = info; issue = nil }
-                            } catch { issue = Backup.message(error) }
-                            checking = false
-                        }
-                    }.disabled(checking || password.isEmpty)
-                }
-                if let issue { Text(issue).foregroundStyle(Theme.red) }
-                Button(role: .destructive) { onRestore(password) } label: {
-                    HStack {
-                        Text("Replace everything")
-                        if working { Spacer(); ProgressView() }
-                    }
-                }
-                .disabled(password.isEmpty || working || preview == nil)
-            }
-            .listRowBackground(Theme.surface)
-            if let error {
-                Text(error).font(.caption).foregroundStyle(Theme.red).listRowBackground(Color.clear)
-            }
-        }
-        .flowPage()
-        .navigationTitle("Restore backup")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onCancel).disabled(working) }
-        }
     }
 }

@@ -109,13 +109,19 @@ struct FoodLog {
     /// Logs every item of a saved meal under one group named after it.
     @discardableResult
     func log(_ meal: SavedMeal, slot: MealSlot? = nil, on day: Day, now: Date = .now) throws -> [FoodEntry] {
+        let entries = try preview(meal, slot: slot, on: day, now: now)
+        try entriesStore.saveTogether(entries, now: now)
+        return entries
+    }
+
+    func preview(_ meal: SavedMeal, slot: MealSlot? = nil, on day: Day, now: Date = .now) throws -> [FoodEntry] {
         let foods = Dictionary(uniqueKeysWithValues: try foodsStore.all().map { ($0.id, $0) })
         let resolved = try meal.items.map { item in
             guard let food = foods[item.foodID] else { throw Failure.unknownFood(item.foodID) }
             return (food, item.amount)
         }
         return try resolved.map { food, amount in
-            try log(food, amount: amount, slot: slot ?? meal.slot, on: day, group: meal.name, now: now)
+            try makeEntry(food, amount: amount, slot: slot ?? meal.slot, on: day, group: meal.name, now: now)
         }
     }
 
@@ -123,15 +129,20 @@ struct FoodLog {
     /// the ones logged before, so a food changed or deleted since copies as it was eaten.
     @discardableResult
     func copy(_ entries: [FoodEntry], to slot: MealSlot, on day: Day, now: Date = .now) throws -> [FoodEntry] {
-        try entries.map { old in
-            let entry = FoodEntry(
-                id: UUID(), day: day, slot: slot, group: old.group, foodID: old.foodID, name: old.name,
+        try repeatEntries(entries, slot: slot, on: day, now: now)
+    }
+
+    func repeatEntries(_ entries: [FoodEntry], slot: MealSlot?, on day: Day, now: Date = .now) throws -> [FoodEntry] {
+        let made = try entries.map { old -> FoodEntry in
+            guard old.amount.isFinite, old.amount > 0 else { throw Failure.invalidAmount }
+            return FoodEntry(
+                id: UUID(), day: day, slot: slot ?? old.slot, group: old.group, foodID: old.foodID, name: old.name,
                 amount: old.amount, unit: old.unit, nutrients: old.nutrients,
                 eatenAt: eatenAt(day, now: now), loggedAt: now, revision: 1, healthRevision: nil, measure: old.measure
             )
-            try entriesStore.save(entry)
-            return entry
         }
+        try entriesStore.saveTogether(made, now: now)
+        return made
     }
 
     /// Saves an edited entry, keeping its day and time consistent, and marks it for Health.

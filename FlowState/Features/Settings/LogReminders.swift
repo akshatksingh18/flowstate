@@ -45,7 +45,7 @@ enum LogReminders {
         guard !preferences.gentle, !preferences.isResting, preferences.remindsMeals || preferences.remindsWeight,
               await center.notificationSettings().authorizationStatus == .authorized else { return }
         var alerts: [LogReminderPlan.Alert] = []
-        if preferences.remindsMeals {
+        if preferences.remindsMeals && !preferences.partial(Day(now)) {
             alerts += LogReminderPlan.meals(data.recentEntries(now: now, days: LogReminderPlan.timeDays + 1),
                                             foods: data.myFoods(), now: now)
         }
@@ -101,6 +101,7 @@ enum LogReminders {
                 await tell("That weight wasn't saved", "Open FlowState to log it on Body.")
             }
         } else if parts.first == "meal", parts.count > 1, let slot = MealSlot(rawValue: String(parts[1])) {
+            guard !data.preferences.partial(Day(now)) else { return }
             guard action == logAction else {
                 LaunchRequest.shared.asked = .meal("")
                 return

@@ -21,6 +21,12 @@ The layout for phone review. [Architecture](architecture.md) owns the data rules
 
 ## Today
 
+The Day menu picks Normal, Busy, Travel, Rest or Gentle for the local date and
+shows or hides the date strip. Busy offers a 20-minute lift and Repeat a meal in Log.
+Travel shows the local time zone and favors dumbbells when available. The schedule
+can be adjusted for the week. Manual session choices take priority. Rest brings
+sleep and an optional walk forward. An active session still comes first.
+
 Beside the gear, a bell (with a dot while one is new since last opened) opens Notifications: every
 notification sent in the last 90 days by day, newest first, as the WHOOP app kept them. Each is
 recorded when it is set and dropped if cancelled before it is due; rest-over alerts aren't kept. The
@@ -73,7 +79,9 @@ optional untimed grounding and a way to ask for company. Done always exits.
 Choices leave no record. The latest **From me** message appears on entry and
 the latest **What helps** note appears after a choice. Tap either to edit it.
 
-**Gentle mode** in Pause or Display stays on until switched off. It preserves
+For hunger or cravings, **Foods I enjoy** keeps up to five recent ideas in reach.
+Save or edit an idea without adding a food entry. **Gentle mode** can last just
+today or stay on until switched off in Pause or Display. It preserves
 the Quiet schedule and existing diary, goals and reminder choices. Today keeps
 sleep, highlights, active sessions and health alerts. Food uses dated meal notes
 and optional water. Body focuses on highlights and strength. Trends keeps notes,
@@ -106,7 +114,7 @@ Every one-tap save shows a short toast with Undo (`UndoToast`) and a vibration.
   for 7 days. It never mentions streaks or missed days, and a higher weight is saved like any other: logging fades in
   most trials ([PMC6416539](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6416539/)), and weight rose before
   1,605 Withings users stopped weighing ([JMIR 2020](https://www.jmir.org/2020/3/e15790/)).
-- **Food:** a dinner idea has a +; an empty day can copy an earlier one, which is shown before it is copied.
+- **Food** opens a portion review for a dinner idea, a previous meal or an earlier day.
 - **Typed meal:** the add sheet's search field takes a whole meal; each food is a row, a question is yellow
   with chips, one button logs all. **Quick add calories** (on Recent) logs calories, and protein, carbs
   and fat if typed, as one portion named "Quick add" or a typed name; no food is made, so it never
@@ -115,9 +123,9 @@ Every one-tap save shows a short toast with Undo (`UndoToast`) and a vibration.
   reading a meal. **Favorites:** a leading swipe on any food, or the food form's Favorite switch,
   stars it; starred foods lead the Recent page by name, at the amount last logged, leave the Recent
   list below and carry a ★ in My foods. A logged entry's amount page has **Add again today**, the
-  same food as eaten into that meal today, the way back to a quick add.
+  same food as eaten, ready to review.
 - **The fridge** on the Food page: each pot cooked in the last 4 days with portions left, counted from
-  what was logged since. + logs one portion, Someone ate one takes one off unlogged, Finished ends the
+  what was logged since. + opens the portion picker, Someone ate one takes one off unlogged, Finished ends the
   pot; its name opens the portions, the recipe and Cook it again.
 - **Next set:** a lift session's next set is a large block: load and reps, −1 and +1, one Log button and
   Log and drop; the page scrolls to it after each set. A superset's pair is marked and alternates.
@@ -151,6 +159,16 @@ or a swipe a week back or on; its month marks food the same way and counts the d
   (`MotionNumber.swift`). Reduce Motion shows them still.
 
 ## Trends
+
+- **Find answers** uses local keywords and preset questions. Search exercises, muscle
+  groups and split names for logged sets, or foods and saved meals outside Gentle.
+  Busy days count distinct dates per food or group over eight weeks. Compare sleep
+  after training and marked rest with three nights each. Only a full marked week
+  without training counts as time off. Missing logs alone say nothing about rest.
+- **Your week** summarizes the last complete week, with eight-week strength changes
+  for lifts trained that week, sleep changes for four or more matched weekdays and
+  a schedule shortcut. A split runs long if at least two thirds of three or more
+  sessions with recorded plans exceed their estimates over eight weeks.
 
 - Choose one metric for the last seven complete days and the seven before. The phone remembers
   the choice and falls back to an available metric when needed. Show both counts
@@ -238,6 +256,13 @@ row a tag naming only what is clearly different, each opening Tags.
 
 ## Food
 
+**Review portions** keeps the original entries intact. Edit counts or amounts,
+omit rows, change meal slots or add from My foods. Save once as new entries
+using the original nutrition snapshots. Only **Quick copy yesterday as is**
+in the meal menu bypasses this review for a past meal. Undo removes the batch.
+Under the date, **Partial log** excludes an unfinished day from estimates.
+Entering or leaving Gentle marks the transition date partial. You can clear it.
+
 Food, Journal, add-food forms, shortcuts and widgets use today's adjusted allowance. Flag
 incomplete energy. Save a typed meal with open questions as a draft. Resume on its
 original date with resolved portions and meal slot intact. Confirmation logs all entries
@@ -304,7 +329,10 @@ inputs on the page.
 ## Settings
 
 Preview synthetic Today, widget, notification and detail examples without changing preferences.
-Open Settings from Today or Log. Display controls the opening focus and Quiet mode,
+Open Settings from Today or Log. Search seven sections by name or terms such as
+Face ID. Only one expands at a time. Backup and signing warnings remain visible
+on their rows. App status includes the latest sync and encrypted backup.
+Display controls the opening focus and Quiet mode,
 which reduces numbers on summaries and widgets until tomorrow, for seven days or until
 manually turned off. Explicit details and exports may include
 the underlying records. Restore previews dates and counts before replacement. The other

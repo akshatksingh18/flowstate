@@ -28,6 +28,7 @@ struct TrendsView: View {
                 VStack(alignment: .leading, spacing: 22) {
                     if data.preferences.gentle {
                         Text("Trends").font(Theme.display(34)).accessibilityAddTraits(.isHeader)
+                        FindAnswersLink(data: data, sync: sync)
                         NotesLink(data: data)
                         if let sleep = model?.comparison(.sleep) {
                             Panel("Sleep this past week") { Text(sleep.average).font(Theme.display(32)) }
@@ -48,6 +49,7 @@ struct TrendsView: View {
                 DayReplay(data: data, sync: sync, initial: Day(.now).adding(days: -1), comparing: Day(.now).adding(days: -8))
             }
             .demoPage("chart") { chartPage }
+            .demoPage("find-answers") { FindAnswersView(data: data, sync: sync) }
             .navigationDestination(for: MonthReviewRoute.self) { MonthReviewView(sync: sync, data: data, month: $0.month) }
             .demoPage("month-review") { MonthReviewView(sync: sync, data: data, month: Day(DemoMode.now).adding(days: -Day(DemoMode.now).day)) }
             .navigationDestination(for: YearReviewRoute.self) { YearReviewView(sync: sync, data: data, year: $0.year) }
@@ -126,10 +128,14 @@ struct TrendsView: View {
             Spacer()
             NavigationLink("Review") { WeekView(sync: sync, data: data) }
         }
+        FindAnswersLink(data: data, sync: sync)
         WeeklyInsight(model: model, quiet: quiet, data: data, sync: sync)
-        NotesLink(data: data)
-        NavigationLink { DayReplay(data: data, sync: sync, initial: model.today) } label: {
-            Label("Replay a day", systemImage: "book")
+        SideBySide(spacing: 14, from: .xxLarge) {
+            NotesLink(data: data)
+            SideGap()
+            NavigationLink { DayReplay(data: data, sync: sync, initial: model.today) } label: {
+                Label("Replay a day", systemImage: "book")
+            }
         }
         DetailSection("Explore patterns", symbol: "point.3.connected.trianglepath.dotted") {
             NightObservation(data: data, sync: sync)

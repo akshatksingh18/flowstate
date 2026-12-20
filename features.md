@@ -84,8 +84,11 @@ screen.
   none since the first launch; the install ending today or tomorrow comes first. Each is a Today row
   ("Remind me tomorrow" puts it off) and one 9:00 notification (the 15th day; the day before the
   install ends), set at each opening; permission is asked when the row is first opened.
-- **One tap, no taps:** the usual meal, the morning's weight, a dinner idea and an earlier day's food in one
-  or two taps with Undo; −1 and +1 rep on the next set; a daily automatic backup; the icon's long press
+- **Everyday controls** include day modes, deferred lifts, a live finish estimate, editable meal
+  and day copies, partial logs, personal food ideas, local questions, a weekly summary and
+  searchable Settings ([design.md](design.md)).
+- **Shortcuts** include the usual meal, morning weight and yesterday's meal with Undo,
+  −1 and +1 rep on the next set, a daily automatic backup, the icon's long press
   and Siri shortcuts ([design.md](design.md#one-tap)).
 - **Food: a meal in one sentence**, typed, dictated or said to Siri, and **recipes**: cook once, log a
   portion, with the fridge counting what is left ([architecture.md](architecture.md#food)).

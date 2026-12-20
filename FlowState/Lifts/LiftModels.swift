@@ -125,6 +125,9 @@ struct LiftWorkout: StoredValue {
     var healthWorkoutID: UUID?
     /// A short session's sets for each exercise (`LiftPlan.short`); nil follows the split.
     var setsEach: Int?
+    var laterIDs: [UUID]?
+    var stoppedIDs: Set<UUID>?
+    var plannedMinutes: Int?
 
     var date: Date { startedAt }
     var isActive: Bool { endedAt == nil }
@@ -167,6 +170,9 @@ struct LiftWorkout: StoredValue {
             skipped = short.skipped
         }
         sync(with: split)
+        var preview = plan(split) ?? split
+        preview.exercises.removeAll { skipped.contains($0.id) }
+        if !preview.exercises.isEmpty { plannedMinutes = LiftPlan.minutes(preview) }
     }
 
     /// The split as this workout follows it: a short session's sets capped.
