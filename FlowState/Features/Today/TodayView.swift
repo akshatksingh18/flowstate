@@ -77,6 +77,7 @@ struct TodayView: View {
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) { MomentButton() }
                 ToolbarItem(placement: .topBarLeading) { QuickLog(data: data, sync: sync, day: day) }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { path.append(Page.notifications) } label: {
@@ -300,13 +301,17 @@ struct TodayView: View {
             }.buttonStyle(.plain)
         }
         if model.isToday, let reminder { NoteRow(title: reminder.title, sub: reminder.sub) { reminding = true } }
-        dailyPlan(model, focus)
-        SideBySide(spacing: 4, from: .xxLarge) {
-            destination("Health", "heart", .health)
-            destination("Journal", "book", .journal)
-            destination("Week", "calendar", .week)
+        if data.preferences.gentle {
+            gentleDay(model)
+        } else {
+            dailyPlan(model, focus)
+            SideBySide(spacing: 4, from: .xxLarge) {
+                destination("Health", "heart", .health)
+                destination("Journal", "book", .journal)
+                destination("Week", "calendar", .week)
+            }
+            notices(model).id("notices")
         }
-        notices(model).id("notices")
     }
 
     func destination(_ title: String, _ symbol: String, _ page: Page) -> some View {

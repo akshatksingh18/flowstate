@@ -20,6 +20,7 @@ struct QuickLog: View {
     private var actions: [Entry.Kind] {
         var available: [Entry.Kind] = [.food, .water, .tags]
         if day == Day(.now) { available += [.weight, .workout] }
+        if data.preferences.gentle { available.removeAll { $0 == .weight } }
         let previous = recent.split(separator: ",").compactMap { Entry.Kind(rawValue: String($0)) }.filter { available.contains($0) }
         return previous + available.filter { !previous.contains($0) }
     }
@@ -29,7 +30,7 @@ struct QuickLog: View {
             Section(Format.dayTitle(day, today: Day(.now))) {
                 ForEach(actions, id: \.self) { kind in
                     switch kind {
-                    case .food: Button("Food", systemImage: "fork.knife") { show(kind) }
+                    case .food: Button(data.preferences.gentle ? "Meal note" : "Food", systemImage: "fork.knife") { show(kind) }
                     case .water: Button("Water", systemImage: "drop") { show(kind) }
                     case .tags: Button("Night tags", systemImage: "tag") { show(kind) }
                     case .weight: Button(data.preferences.quiet ? "Enter weight" : "Weigh in", systemImage: "scalemass") { show(kind) }
@@ -39,8 +40,9 @@ struct QuickLog: View {
                 }
             }
             if day != Day(.now) {
-                Button("Log food for today") { sheet = Entry(kind: .food, day: Day(.now)) }
+                Button(data.preferences.gentle ? "Meal note for today" : "Log food for today") { sheet = Entry(kind: .food, day: Day(.now)) }
             }
+            Button("Take a moment", systemImage: "leaf") { LaunchRequest.shared.asked = .moment }
             Button("Settings", systemImage: "slider.horizontal.3") { show(.settings) }
         } label: {
             HStack(spacing: 4) { Image(systemName: "plus"); Text("Log") }
@@ -50,7 +52,11 @@ struct QuickLog: View {
             switch item.kind {
             case .workout: EmptyView()
             case .food:
-                FoodAddView(data: data, day: item.day, start: .search, left: data.left(on: item.day))
+                if data.preferences.gentle {
+                    NoteEditor(data: data, note: PersonalNote(.meal, day: item.day))
+                } else {
+                    FoodAddView(data: data, day: item.day, start: .search, left: data.left(on: item.day))
+                }
             case .weight:
                 WeighInView(data: data, last: data.preferences.quiet ? nil : data.weighIns().max { $0.measuredAt < $1.measuredAt }) {
                     sheet = nil
@@ -93,26 +99,31 @@ struct DisplayPreferences: View {
 
     var body: some View {
         let prefs = data.preferences
-        Panel("Display", footer: "Quiet mode hides weight, calories, scores and streaks on the main screens. Opening a detailed record or editor may show its values.") {
+        Panel("Display", footer: prefs.gentle ? "Turn off Gentle mode to return to your previous display." : "Quiet mode hides weight, calories, scores and streaks on the main screens. Detailed records may show values.") {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Show first on Today")
-                Picker("Show first", selection: Binding(get: { prefs.openingFocus ?? .auto }, set: { focus in
-                    data.setPreferences { $0.openingFocus = focus }
-                })) {
-                    ForEach(Preferences.Focus.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                }.pickerStyle(.segmented)
-                Toggle("Quiet mode", isOn: Binding(get: { prefs.quiet }, set: { quiet in
-                    data.setPreferences { $0.setQuiet(quiet) }
-                }))
-                PrivacyPreview(initiallyQuiet: prefs.quiet)
-                BodyStartPicker(data: data)
-                if prefs.quiet {
-                    Menu(prefs.quietUntil.map { "Quiet until " + Format.shortDate($0) } ?? "Until I turn it off") {
-                        Button("Until tomorrow") { data.setPreferences { $0.setQuiet(true, until: Day(.now).adding(days: 1)) } }
-                        Button("For seven days") { data.setPreferences { $0.setQuiet(true, until: Day(.now).adding(days: 7)) } }
-                        Button("Until I turn it off") { data.setPreferences { $0.setQuiet(true) } }
-                    }
-                }
+                GentleToggle(data: data)
+                if !prefs.gentle { standardDisplay(prefs) }
+            }
+        }
+    }
+
+    @ViewBuilder private func standardDisplay(_ prefs: Preferences) -> some View {
+        Text("Show first on Today")
+        Picker("Show first", selection: Binding(get: { prefs.openingFocus ?? .auto }, set: { focus in
+            data.setPreferences { $0.openingFocus = focus }
+        })) {
+            ForEach(Preferences.Focus.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+        }.pickerStyle(.segmented)
+        Toggle("Quiet mode", isOn: Binding(get: { prefs.quiet }, set: { quiet in
+            data.setPreferences { $0.setQuiet(quiet) }
+        }))
+        PrivacyPreview(initiallyQuiet: prefs.quiet)
+        BodyStartPicker(data: data)
+        if prefs.quiet {
+            Menu(prefs.quietUntil.map { "Quiet until " + Format.shortDate($0) } ?? "Until I turn it off") {
+                Button("Until tomorrow") { data.setPreferences { $0.setQuiet(true, until: Day(.now).adding(days: 1)) } }
+                Button("For seven days") { data.setPreferences { $0.setQuiet(true, until: Day(.now).adding(days: 7)) } }
+                Button("Until I turn it off") { data.setPreferences { $0.setQuiet(true) } }
             }
         }
     }

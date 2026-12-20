@@ -71,6 +71,33 @@ enum LiftPlan {
 
     /// A short session's lengths to choose from, minutes.
     static let shortChoices = [20, 30, 40]
+
+    enum Fit: Equatable {
+        case full, shorter(Int)
+
+        var limit: Int? {
+            if case .shorter(let value) = self { return value }
+            return nil
+        }
+    }
+
+    /// Never round a deadline up or recommend a slot whose first set won't fit.
+    static func fit(_ split: LiftSplit, from start: Date, by deadline: Date) -> Fit? {
+        let available = Int(deadline.timeIntervalSince(start) / 60)
+        guard available > 0, !split.exercises.isEmpty else { return nil }
+        if minutes(split) <= available { return .full }
+        guard let cap = shortChoices.last(where: { $0 <= available }),
+              let plan = short(split, minutes: cap) else { return nil }
+        var preview = split
+        preview.exercises = split.exercises.prefix(plan.kept).map { exercise in
+            var result = exercise
+            result.targetSets = min(plan.setsEach, exercise.sets)
+            return result
+        }
+        guard minutes(preview) <= cap else { return nil }
+        return .shorter(cap)
+    }
+
     /// Sets for each exercise of a short session: a third of the volume kept strength and size for
     /// 16 weeks in younger adults (PubMed 21131862).
     static let shortSets = 2

@@ -26,6 +26,7 @@ folder.
 | Logging a sentence, recipes and the fridge's data | `App/ScreenDataMeals.swift`, `Food/SentenceLog.swift` |
 | Schema versions and migrations | `Store/Schema.swift` |
 | Saving and loading owned values; a new owned kind | `Store/RecordStore.swift` (a new kind is a `StoredValue` struct, no schema change) |
+| Journal data, per-day notes, search, Pause and Gentle mode | `Store/PersonalNote.swift`, `App/ScreenDataTaps.swift`, `Features/Today/PersonalNotesView.swift`, `Features/Today/MomentView.swift`, `Store/Preferences.swift` |
 | Stored daily digests; other apps' weights | `Store/SummaryStore.swift`, `HealthWeights.swift` |
 | Export and restore, encryption | `Store/Backup.swift`, `BackupCrypto.swift` |
 | The automatic backup: when it is due and what it keeps, the folder it writes to, its password in the Keychain | `Store/` (`AutoBackupState`, `AutoBackupFolder`, `AutoBackup`, `Keychain`) |

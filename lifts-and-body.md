@@ -9,7 +9,9 @@ the scores in [scores.md](scores.md).
 - **Between sessions:** the next workout in the split's order, when it was last done, its
   exercises, its length (40 s per planned set plus rest) and this morning's Recovery; the week's
   sessions and sets against last week's same days; recent sessions; a treadmill session. Short on time
-  (20, 30 or 40 min) keeps the first exercises at 2 sets each and skips the rest.
+  (20, 30 or 40 min) keeps the first exercises at up to two sets each. In Edit workout,
+  **Finish by** estimates the full plan or the longest available slot that fits from now,
+  using the chosen equipment. Applying it changes today's preview only. The clock never ends a session.
 - **The session:** one table per exercise (set, last time, load, reps, ✓). Grey fields repeat
   the set before, else the same set last time; ✓ logs, a tap corrects a logged set, a swipe
   deletes. A bar over the keyboard steps the number (5 lb, 2.5 kg, 1 rep), names a barbell's

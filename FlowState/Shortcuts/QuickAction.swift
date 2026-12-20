@@ -10,7 +10,8 @@ struct QuickAction: Equatable {
 
     /// The usual meal coming up, weight, the next or running session, and scan; what there is
     /// nothing for is left out.
-    static func items(usual: UsualMeal?, lastWeight: String?, lifts: ScreenData.Lifts, units: Units = Units()) -> [QuickAction] {
+    static func items(usual: UsualMeal?, lastWeight: String?, lifts: ScreenData.Lifts, units: Units = Units(),
+                      gentle: Bool = false) -> [QuickAction] {
         var items: [QuickAction] = []
         if let usual {
             let energy = usual.nutrients.energy.map { "\(units.energyText($0)) \(units.energyName)" }
@@ -21,6 +22,10 @@ struct QuickAction: Equatable {
             items.append(QuickAction(action: .session, title: "Continue \(active.splitName ?? "session")", sub: nil, symbol: "dumbbell"))
         } else if let next = LiftPlan.next(lifts.splits, finished: lifts.finished) {
             items.append(QuickAction(action: .session, title: "Start \(next.name)", sub: "About \(LiftPlan.minutes(next)) min", symbol: "dumbbell"))
+        }
+        if gentle {
+            return [QuickAction(action: .moment, title: "Take a moment", sub: nil, symbol: "leaf")]
+                + items.filter { $0.action == .session }
         }
         items.append(QuickAction(action: .scan, title: "Scan food", sub: nil, symbol: "barcode.viewfinder"))
         return items

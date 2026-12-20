@@ -5,6 +5,7 @@ import Foundation
 struct ShortcutFailure: Error, CustomLocalizedStringResourceConvertible {
     let text: String
     var localizedStringResource: LocalizedStringResource { "\(text)" }
+    static let mealPaused = ShortcutFailure(text: "Gentle mode is on. You can leave a meal note in Food.")
 }
 
 /// Logs the usual meal of this time of day, once its card is confirmed.
@@ -15,12 +16,14 @@ struct LogUsualMealIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog & ShowsSnippetIntent {
         let data = ScreenData.shared
+        guard !data.preferences.gentle else { throw ShortcutFailure.mealPaused }
         guard let meal = data.usualMeal(now: .now) else { throw ShortcutFailure(text: ShortcutWords.noUsualMeal) }
         let units = data.preferences.units
         try await requestConfirmation(actionName: .log, dialog: "\(meal.title)?") {
             MealCard(title: "\(meal.title)?", names: meal.names, energy: data.preferences.quiet ? nil : meal.nutrients.energy.map { units.energyText($0) },
                      energyName: units.energyName, note: ShortcutWords.leftAfter(meal.nutrients, left: data.left(on: Day(.now)), units: units))
         }
+        guard !data.preferences.gentle else { throw ShortcutFailure.mealPaused }
         guard let made = data.log(meal, on: Day(.now)) else { throw ShortcutFailure(text: data.error ?? "The meal couldn't be saved.") }
         QuickActionItems.refresh(data)
         return .result(dialog: "\(meal.slot.title) logged", snippetIntent: LoggedMealSnippet(entries: made.map(\.id.uuidString)))

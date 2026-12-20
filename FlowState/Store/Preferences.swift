@@ -38,6 +38,9 @@ struct Preferences: StoredValue {
         quiet && (bodyStart == nil || bodyStart == .weight || bodyStart == .photos) ? .strength : bodyStart ?? .weight
     }
     var quietMode: Bool?
+    /// An independent, untimed choice. Leave the user's Quiet schedule intact.
+    var gentleMode: Bool?
+    var gentle: Bool { gentleMode == true }
     var skippedSetup: Bool?
     var weekOverride: Day?
     var weekLiftDays: [Int]?
@@ -53,7 +56,7 @@ struct Preferences: StoredValue {
     var quiet: Bool { isQuiet(on: Day(.now)) }
 
     func isQuiet(on date: Day) -> Bool {
-        quietMode == true && (quietUntil.map { date < $0 } ?? true)
+        gentle || (quietMode == true && (quietUntil.map { date < $0 } ?? true))
     }
 
     mutating func setQuiet(_ enabled: Bool, until day: Day? = nil) {

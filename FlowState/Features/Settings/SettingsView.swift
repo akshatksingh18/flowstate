@@ -124,17 +124,19 @@ struct SettingsView: View {
         let goalText = SettingsModel.goal(goal, units: preferences.units)
         let spreads: [(Preferences.BankSpread, String)] = [(.even, "Spread evenly"), (.whole, "All at once")]
         return Panel("Week and goals", flush: true) {
-            ChoiceRow(label: "Week starts on", sub: "For the calorie bank, Strain and Body",
+            ChoiceRow(label: "Week starts on", sub: preferences.gentle ? "For your weekly plan" : "For the calorie bank, Strain and Body",
                       value: SettingsModel.weekdayName(preferences.weekday),
                       options: SettingsModel.weekdays.map { ($0, SettingsModel.weekdayName($0)) },
                       selection: preferences.weekday) { day in data.setPreferences { $0.weekStart = day } }
             Hairline()
-            ChoiceRow(label: "Calorie bank", sub: spread.sub, value: spread.value,
-                      options: spreads,
-                      selection: preferences.spread) { choice in data.setPreferences { $0.bankSpread = choice } }
-            Hairline()
-            LinkRow(item: RowItem("Calorie and macro goals", sub: goalText.sub, value: goalText.value, unit: goalText.unit)) { sheet = .goal }
-            Hairline()
+            if !preferences.gentle {
+                ChoiceRow(label: "Calorie bank", sub: spread.sub, value: spread.value,
+                          options: spreads,
+                          selection: preferences.spread) { choice in data.setPreferences { $0.bankSpread = choice } }
+                Hairline()
+                LinkRow(item: RowItem("Calorie and macro goals", sub: goalText.sub, value: goalText.value, unit: goalText.unit)) { sheet = .goal }
+                Hairline()
+            }
             ChoiceRow(label: "Sleep target", sub: "How long you want to sleep on a normal night",
                       value: Format.hoursMinutes(preferences.sleepTarget),
                       options: SettingsModel.sleepTargets.map { ($0, Format.hoursMinutes(Double($0) * 60)) },
@@ -204,13 +206,17 @@ struct SettingsView: View {
     /// Reminders that log, off until turned on; turning one on asks for notifications.
     private var reminders: some View {
         let preferences = data.preferences
-        return Panel("Reminders", footer: "Meals and weight come only when not logged yet, a while after your usual time. The morning note comes once the night reaches the phone, before noon, and is silent on ordinary nights.", flush: true) {
-            ToggleRow(label: "Usual meals", sub: "Log breakfast, lunch or dinner from the notification",
-                      isOn: reminderBinding(\.mealReminders, on: preferences.remindsMeals))
-            Hairline()
-            ToggleRow(label: "Morning weigh-in", sub: "Type your weight into the notification",
-                      isOn: reminderBinding(\.weightReminder, on: preferences.remindsWeight))
-            Hairline()
+        let footer = preferences.gentle ? "Meal and weight reminders are paused in Gentle mode."
+            : "Meals and weight come only when not logged yet, a while after your usual time. The morning note comes once the night reaches the phone, before noon, and is silent on ordinary nights."
+        return Panel("Reminders", footer: footer, flush: true) {
+            if !preferences.gentle {
+                ToggleRow(label: "Usual meals", sub: "Log breakfast, lunch or dinner from the notification",
+                          isOn: reminderBinding(\.mealReminders, on: preferences.remindsMeals))
+                Hairline()
+                ToggleRow(label: "Morning weigh-in", sub: "Type your weight into the notification",
+                          isOn: reminderBinding(\.weightReminder, on: preferences.remindsWeight))
+                Hairline()
+            }
             ToggleRow(label: "Morning note", sub: "Only when vitals sat outside your range or you slept an hour short",
                       isOn: morningNoteBinding(on: preferences.sendsMorningNote))
         }
@@ -275,11 +281,11 @@ struct SettingsView: View {
 
     private var shortcuts: some View {
         Panel("Shortcuts", footer: "For the Action button: iOS Settings, Action Button, Shortcut.", flush: true) {
-            ForEach(ShortcutWords.all, id: \.title) { shortcut in
+            ForEach(ShortcutWords.all.filter { !data.preferences.gentle || !$0.routineLog }, id: \.title) { shortcut in
                 RowView(item: RowItem(shortcut.title, sub: shortcut.phrase))
                 Hairline()
             }
-            RowView(item: RowItem("Long press the app icon", sub: "Scan, weight, meal and session"))
+            RowView(item: RowItem("Long press the app icon", sub: data.preferences.gentle ? "Take a moment or open a session" : "Scan, weight, meal and session"))
         }
     }
 

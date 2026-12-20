@@ -64,6 +64,29 @@ list stays on the phone, outside the backup.
   reads "Your day, logged 21:00"). Read only; nothing is inferred and no score uses it.
 - **Your usual** under a Watch value is the usual range below.
 
+## Take a moment
+
+**Pause** on Today and Food, **Log → Take a moment** on any tab and the shortcut
+“Take a moment in FlowState” open a single sheet. Choose hunger or uncertainty,
+a craving, overwhelm or having already eaten. Each path offers a short response,
+optional untimed grounding and a way to ask for company. Done always exits.
+Choices leave no record. The latest **From me** message appears on entry and
+the latest **What helps** note appears after a choice. Tap either to edit it.
+
+**Gentle mode** in Pause or Display stays on until switched off. It preserves
+the Quiet schedule and existing diary, goals and reminder choices. Today keeps
+sleep, highlights, active sessions and health alerts. Food uses dated meal notes
+and optional water. Body focuses on highlights and strength. Trends keeps notes,
+sleep and mood. Train keeps the plan. Food and weight log shortcuts and routine
+reminders pause, the icon offers Pause and an available session, and widgets use
+the Quiet snapshot. Numeric goals, budget adjustments and the eating window stay
+off the main pages. Detailed health and training records can still show numbers.
+
+**Trends → My notes** searches text and category. Edit or delete any saved note.
+Notes stay in the app and encrypted backups, separate from nutrition totals,
+Health, spreadsheet exports and widgets. Replay includes timed highlights and
+meal notes only. Backdated notes keep their selected date without a guessed time.
+
 ## One tap
 
 Every one-tap save shows a short toast with Undo (`UndoToast`) and a vibration.
@@ -129,7 +152,8 @@ or a swipe a week back or on; its month marks food the same way and counts the d
 
 ## Trends
 
-- Choose one metric for the last seven complete days and the seven before. Show both counts
+- Choose one metric for the last seven complete days and the seven before. The phone remembers
+  the choice and falls back to an available metric when needed. Show both counts
   and require four matched weekdays for the daily change. Tap a bar or date pair for both
   timelines. Week uses completed calendar weeks. Trends uses rolling weeks.
   Explain step totals only with seven matched pairs. Explore opens the longer charts.

@@ -5,6 +5,7 @@ enum LaunchAction: Equatable {
     case usualMeal(MealSlot)
     case weight
     case session
+    case moment
     case scan
     /// The add-food sheet with a meal already typed. It has no item on the icon's long press.
     case meal(String)
@@ -15,13 +16,14 @@ enum LaunchAction: Equatable {
         case .usualMeal(let slot): "usual.\(slot.rawValue)"
         case .weight: "weight"
         case .session: "session"
+        case .moment: "moment"
         case .scan: "scan"
         case .meal: "meal"
         }
     }
 
     init?(type: String) {
-        let known: [LaunchAction] = MealSlot.allCases.map { .usualMeal($0) } + [.weight, .session, .scan]
+        let known: [LaunchAction] = MealSlot.allCases.map { .usualMeal($0) } + [.weight, .session, .scan, .moment]
         guard let found = known.first(where: { $0.type == type }) else { return nil }
         self = found
     }
@@ -29,7 +31,7 @@ enum LaunchAction: Equatable {
     /// The tab it happens on.
     var tab: AppTab {
         switch self {
-        case .usualMeal: .today
+        case .usualMeal, .moment: .today
         case .weight: .body
         case .session: .train
         case .scan, .meal: .food

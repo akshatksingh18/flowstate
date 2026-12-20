@@ -1,6 +1,20 @@
 import Charts
 import SwiftUI
 
+struct MealNotesPanel: View {
+    let data: ScreenData
+    let day: Day
+    @Binding var toast: UndoToast?
+
+    var body: some View {
+        NotePanel(data: data, day: day, category: .meal)
+        NotesLink(data: data)
+        DetailSection("Water", symbol: "drop") {
+            WaterPanel(data: data, day: day, units: data.preferences.units, toast: $toast)
+        }
+    }
+}
+
 /// The Food tab's daily budget and macros; under This week the Calorie bank card (what's banked since the
 /// week's first day, today's choice to share it or use it all, and what today can eat), then the week's
 /// calories with their chart.

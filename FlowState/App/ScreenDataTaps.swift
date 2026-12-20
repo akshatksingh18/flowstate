@@ -54,6 +54,7 @@ extension ScreenData {
 
     /// The day's kcal and protein left against its goal.
     func left(on day: Day) -> (kcal: Double?, protein: Double?) {
+        guard !preferences.gentle else { return (nil, nil) }
         let sync = HealthSync.shared
         let book = diary(on: day, profile: sync.profile, history: sync.history)
         let totals = NutrientTotals(book.entries.map(\.nutrients))
@@ -147,5 +148,26 @@ extension ScreenData {
 
     func weigh(_ value: Double, _ unit: MassUnit, at date: Date) -> WeightReading? {
         made("Saving the weigh-in") { try BodyLog(context: $0).logWeight(value, unit, at: date) }
+    }
+}
+
+extension ScreenData {
+    /// Keep the chosen calendar day across time zone changes.
+    func personalNotes(on day: Day? = nil) -> [PersonalNote] {
+        read("Notes") { context in
+            let notes = try RecordStore<PersonalNote>(context: context).all()
+            return notes.reversed().filter { day == nil || $0.day == day }
+        } ?? []
+    }
+
+    func saveNote(_ note: PersonalNote) -> Bool {
+        var copy = note
+        copy.text = note.trimmed
+        guard !copy.text.isEmpty else { return false }
+        return write("Saving the note") { try RecordStore<PersonalNote>(context: $0).save(copy) }
+    }
+
+    func removeNote(_ note: PersonalNote) -> Bool {
+        write("Removing the note") { try RecordStore<PersonalNote>(context: $0).delete(note.id) }
     }
 }

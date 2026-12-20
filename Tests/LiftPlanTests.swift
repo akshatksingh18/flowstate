@@ -361,6 +361,20 @@ final class LiftPlanTests: XCTestCase {
         XCTAssertEqual(LiftPlan.minutes(split("Arms", exercises: [raise, pushdown])), 9)
     }
 
+    func testFinishTimeUsesOnlySlotsThatFit() {
+        let start = Date(timeIntervalSince1970: 0)
+        let plan = split("Full", exercises: ["Squat", "Bench press", "Row", "Press", "Deadlift"].map {
+            LiftSplit.Exercise(name: $0, loadMode: .platesPerSide, targetSets: 3, restSeconds: 150)
+        })
+        XCTAssertNil(LiftPlan.fit(plan, from: start, by: start.addingTimeInterval(-1)))
+        XCTAssertNil(LiftPlan.fit(plan, from: start, by: start.addingTimeInterval(1199)))
+        XCTAssertEqual(LiftPlan.fit(plan, from: start, by: start.addingTimeInterval(1799)), .shorter(20))
+        XCTAssertEqual(LiftPlan.fit(plan, from: start, by: start.addingTimeInterval(1800)), .shorter(30))
+        XCTAssertEqual(LiftPlan.fit(plan, from: start, by: start.addingTimeInterval(2400)), .shorter(40))
+        XCTAssertEqual(LiftPlan.fit(plan, from: start, by: start.addingTimeInterval(2880)), .full)
+        XCTAssertNil(LiftPlan.fit(split("Empty", exercises: []), from: start, by: start.addingTimeInterval(3600)))
+    }
+
     func testAShortSessionKeepsTheFirstExercisesAtTwoSets() throws {
         let names = ["Squat", "Bench press", "Row", "Press", "Deadlift"]
         let push = split("Full", exercises: names.map {

@@ -6,6 +6,8 @@ struct SessionPlanView: View {
     var compact = false
     var carried = false
     @State private var editing = false
+    @State private var deadline = Date.now.addingTimeInterval(45 * 60)
+    @State private var pickingTime = false
     @State private var starting = false
     @State private var previous: LiftWorkout?
     @Environment(\.openLifts) private var openLifts
@@ -50,7 +52,11 @@ struct SessionPlanView: View {
                     }
                     .buttonStyle(.plain).disabled(starting || session.preview.isEmpty)
                     SideBySide(spacing: 8, from: .xxLarge) {
-                        Button { editing = true } label: {
+                        Button {
+                            deadline = Date.now.addingTimeInterval(45 * 60)
+                            pickingTime = false
+                            editing = true
+                        } label: {
                             Label("Edit workout", systemImage: "clock")
                                 .font(Theme.font(14, weight: .medium))
                         }.buttonStyle(.plain).foregroundStyle(Theme.accent)
@@ -61,13 +67,22 @@ struct SessionPlanView: View {
             }
             if !compact { exercises(session) }
         }
-        .task(id: split.id) { previous = LiftPlan.lastDone(split, finished: data.lifts().finished) }
+        .task(id: split.id) {
+            previous = LiftPlan.lastDone(split, finished: data.lifts().finished)
+            if !compact, DemoMode.page == "finish-by" {
+                pickingTime = true
+                editing = true
+            }
+        }
         .sheet(isPresented: $editing) {
             NavigationStack {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         Text("Time available").font(.headline)
                         duration(session)
+                        DisclosureGroup("Finish by", isExpanded: $pickingTime) {
+                            finishPicker(session)
+                        }
                         Picker("Equipment", selection: Binding(get: { session.dumbbells }, set: { save(session.minutes, $0) })) {
                             Text("All equipment").tag(false)
                             Text("Dumbbells only").tag(true)
@@ -82,6 +97,30 @@ struct SessionPlanView: View {
                 .flowPage().navigationTitle("Edit workout")
                 .toolbar { Button("Done") { editing = false } }
             }
+        }
+    }
+
+    @ViewBuilder
+    private func finishPicker(_ session: SessionChoice) -> some View {
+        DatePicker(Calendar.current.isDateInTomorrow(deadline) ? "Tomorrow" : "End time", selection: $deadline,
+                   displayedComponents: .hourAndMinute)
+        TimelineView(.periodic(from: .now, by: 15)) { tick in
+            let fit = LiftPlan.fit(session.split, from: tick.date, by: deadline)
+            VStack(alignment: .leading, spacing: 8) {
+                if let fit {
+                    Button(fit.limit.map { "Use \($0) min" } ?? "Use full workout") {
+                        guard LiftPlan.fit(session.split, from: .now, by: deadline) == fit else {
+                            data.report("Time has moved on. Check the estimate again.")
+                            return
+                        }
+                        save(fit.limit, session.dumbbells)
+                        pickingTime = false
+                    }.buttonStyle(.bordered)
+                    Text("Estimate from sets and rest if you start now.")
+                } else {
+                    Text("No routine fits. Try a later time or change equipment.")
+                }
+            }.font(.subheadline).frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

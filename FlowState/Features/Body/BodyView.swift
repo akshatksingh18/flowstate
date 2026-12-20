@@ -44,7 +44,14 @@ struct BodyView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
-                    if let model, let records { content(model, records) } else { ProgressView().frame(maxWidth: .infinity).padding(.top, 80) }
+                    if data.preferences.gentle {
+                        Text("Body").font(Theme.display(34)).accessibilityAddTraits(.isHeader)
+                        NotePanel(data: data, day: Day(.now), category: .memory)
+                        NotesLink(data: data)
+                        Text("Strength").font(.headline)
+                        strength
+                        if let bloodPressure { BloodPressurePanel(summary: bloodPressure) }
+                    } else if let model, let records { content(model, records) } else { ProgressView().frame(maxWidth: .infinity).padding(.top, 80) }
                     if let error = data.error { Text(error).font(.caption).foregroundStyle(Theme.red) }
                 }
                 .padding(.horizontal, Theme.gutter)
@@ -71,7 +78,9 @@ struct BodyView: View {
             }
             .refreshable { await sync.sync(reason: "pulled to refresh") }
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) { Button("Goal") { sheet = .goal } }
+                if !data.preferences.gentle {
+                    ToolbarItem(placement: .topBarTrailing) { Button("Goal") { sheet = .goal } }
+                }
             }
             .task(id: Reload(revision: sync.revision, writes: data.revision)) {
                 let today = Day(.now)
@@ -181,11 +190,7 @@ struct BodyView: View {
         case .weight: weight(model, records)
         case .strength:
             Button("Compare progress", systemImage: "chart.line.uptrend.xyaxis") { comparing = true }
-            let trends = StrengthTrend.compute(sessions, now: DemoMode.now)
-            if trends.isEmpty { Text("A strength trend needs four sessions over at least three weeks.").foregroundStyle(Theme.text2) }
-            ForEach(trends) { trend in
-                RowView(item: RowItem(trend.exercise.name, sub: LiftText.strength(trend)))
-            }
+            strength
             if quiet { Button("Enter weight") { sheet = .weigh } }
         case .measures:
             measurements(model)
@@ -201,6 +206,14 @@ struct BodyView: View {
         }
         BodyStartPicker(data: data)
         HowLink(how: .body(units: data.preferences.units))
+    }
+
+    @ViewBuilder private var strength: some View {
+        let trends = StrengthTrend.compute(sessions, now: DemoMode.now)
+        if trends.isEmpty { Text("A strength trend needs four sessions over at least three weeks.").foregroundStyle(Theme.text2) }
+        ForEach(trends) { trend in
+            RowView(item: RowItem(trend.exercise.name, sub: LiftText.strength(trend)))
+        }
     }
 
     @ViewBuilder

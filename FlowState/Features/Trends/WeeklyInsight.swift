@@ -6,7 +6,7 @@ struct WeeklyInsight: View {
     let data: ScreenData
     let sync: HealthSync
     @State private var replay: Day?
-    @State private var choice = TrendsModel.Metric.steps
+    @AppStorage("weeklyInsightMetric") private var choice = TrendsModel.Metric.steps
     @State private var detail = false
 
     private var choices: [TrendsModel.Metric] {

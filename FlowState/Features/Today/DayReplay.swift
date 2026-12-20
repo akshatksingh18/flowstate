@@ -7,8 +7,11 @@ struct ReplayMoment {
     var meal: FoodEntry?
 
     static func ordered(sleepEnd: Date?, meals: [FoodEntry], water: [WaterDrink], done: [TodayDone],
-                        moods: [MoodLog] = [], lifts: [LiftWorkout] = []) -> [Self] {
+                        moods: [MoodLog] = [], lifts: [LiftWorkout] = [], notes: [PersonalNote] = []) -> [Self] {
         var events: [Self] = []
+        for note in notes where note.inReplay {
+            events.append(Self(time: note.date, title: note.text, source: note.category.rawValue))
+        }
         if let sleepEnd { events.append(Self(time: sleepEnd, title: "Woke up", source: "Apple Health · Sleep")) }
         for entry in meals {
             let coffee = (entry.nutrients.caffeine ?? 0) > 0 ? " · Caffeine" : ""
@@ -122,7 +125,8 @@ struct DayReplay: View {
         let input = ScoreHistory(sync.history)[date]
         let model = data.today(sync: sync, day: date, now: DemoMode.now)
         return ReplayMoment.ordered(sleepEnd: input?.sleep?.end, meals: data.entries(on: date), water: data.water(on: date),
-                                    done: model.done, moods: input?.moods ?? [], lifts: data.lifts().finished)
+                                    done: model.done, moods: input?.moods ?? [], lifts: data.lifts().finished,
+                                    notes: data.personalNotes(on: date))
     }
 
     private var aligned: some View {

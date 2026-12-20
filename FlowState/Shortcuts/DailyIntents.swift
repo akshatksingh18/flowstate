@@ -15,6 +15,7 @@ struct LogWeightIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let data = ScreenData.shared
+        guard !data.preferences.gentle else { throw ShortcutFailure(text: "Weight logging is paused in Gentle mode.") }
         let unit = BodyProgress.displayUnit(data.weighIns(), preferred: data.preferences.massUnit)
         guard (try? BodyLog.kilograms(weight, unit)) != nil else {
             throw $weight.needsValueError("What weight, in \(unit.rawValue)?")
@@ -36,8 +37,20 @@ struct HowAmIIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         await HealthSync.shared.sync(reason: "Siri asked")
+        if ScreenData.shared.preferences.gentle { return .result(dialog: "Gentle mode is on. Take today at your own pace.") }
         let model = ScreenData.shared.today(sync: .shared, day: Day(.now), now: .now)
         return .result(dialog: "\(ShortcutWords.today(model.sentence))")
+    }
+}
+
+struct TakeMomentIntent: AppIntent {
+    static let title: LocalizedStringResource = "Take a moment"
+    static let openAppWhenRun = true
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        LaunchRequest.shared.asked = .moment
+        return .result()
     }
 }
 

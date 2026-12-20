@@ -11,13 +11,12 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 
 | # | Item | Why | Effort | Needs |
 |---|---|---|---|---|
-| | Eating support | accessible help during difficult eating moments and less restrictive feedback | M | Now |
 | | Personal data brief and search | answer everyday questions from existing records | M | Now |
 | | Data readiness | show coverage, freshness, missing sources and backup status | S–M | Now |
 | | Exact workout comparison | compare the same route or routine with clear matching criteria | M | Real sessions |
 | 15 | iOS 27: Apple's RMSSD and zones | may replace our own beat-to-beat work | S–M | iOS 27, real nights |
 
-Recommended next: eating support, then the data brief and readiness. Item 15 waits for iOS 27
+The data brief and readiness come next. Item 15 waits for iOS 27
 nights. A built idea leaves this file:
 [features.md](../features.md) says what the app does and [scores.md](../scores.md) holds the evidence.
 
@@ -33,26 +32,15 @@ HealthKit read was found for it or for hypertension notifications; total protein
 
 ## Now: no Watch needed
 
-**Eating support (proposed).** A discreet, user-initiated action on Today and Food and through
-the app's shortcut. Open a simple check-in for hunger, difficult feelings or an episode that has
-already happened. Encourage eating adequately when hungry or unsure; offer optional grounding,
-contacting someone or mindful attention to feelings. Return to regular meals and snacks after an
-episode. An opt-in support setting would hide food/weight targets in all entry points, pause the
-weekly calorie-bank adjustment, energy-deficit prompts, eating-window comparisons and related
-streaks/reminders, and offer nonnumeric meal notes. No compensatory exercise or restriction, scores
-for resisting food, automated episode detection or mandatory logging. Keep self-reported mood,
-context and what helped local, editable and deletable, with explicit sensitive-data export controls.
-Optional pattern review uses sample counts and describes associations without prediction or blame.
-Guided support should encourage professional care when difficulties recur. Evidence: [NICE NG69,
-section 1.4](https://www.nice.org.uk/guidance/ng69/chapter/recommendations#treating-binge-eating-disorder),
-[NHS treatment advice](https://www.nhs.uk/mental-health/conditions/binge-eating/treatment/),
-[CCI self-help module](https://www.cci.health.wa.gov.au/~/media/CCI/Consumer-Modules/Break-Free-From-ED/Break-Free-From-ED---08---Binge-Eating.pdf).
+**Optional review (proposed).** Beyond [Pause and notes](../design.md#take-a-moment),
+offer a user-initiated review of explicitly selected context, with sample counts and no predictions.
+Any separate export would need explicit controls for sensitive notes.
 
 **Personal data brief and search (proposed).** One chosen insight and next action on Today; a
 weekly brief on Trends with dates, paired observations and missing-data counts. Search days,
 meals, saved recipes and workouts with deterministic filters (no LLM), and pin common questions
 or pages. Include comparable routes or repeated strength routines once there are real sessions.
-Offer a private, optional meal note or photo as an alternative to immediate numeric logging.
+Consider optional photos alongside meal notes.
 
 **Data readiness (proposed).** Consolidate source freshness, Health permissions, incomplete
 measurements, backup and signing state in one accessible page, linking to existing diagnostics.

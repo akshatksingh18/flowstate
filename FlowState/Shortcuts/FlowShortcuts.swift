@@ -3,6 +3,9 @@ import AppIntents
 /// The app's shortcuts for Siri, Spotlight, the Shortcuts app and the Action button.
 struct FlowShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
+        AppShortcut(intent: TakeMomentIntent(), phrases: [
+            "Take a moment in \(.applicationName)"
+        ], shortTitle: "Take a moment", systemImageName: "leaf")
         AppShortcut(intent: LogUsualMealIntent(), phrases: [
             "Log my usual meal in \(.applicationName)",
             "Log my usual in \(.applicationName)"

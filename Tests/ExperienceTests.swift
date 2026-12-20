@@ -6,6 +6,86 @@ final class ExperienceTests: XCTestCase {
     private let day = Day(year: 2026, month: 12, day: 18)
     private let calendar = TestCalendar.utc
 
+    func testGentleModeKeepsQuietScheduleAndWorksWithOldPreferences() throws {
+        var original = Preferences()
+        let until = day.adding(days: 1)
+        original.setQuiet(true, until: until)
+        let bytes = try JSONEncoder().encode(original)
+        XCTAssertFalse(String(decoding: bytes, as: UTF8.self).contains("gentleMode"))
+        var prefs = try JSONDecoder().decode(Preferences.self, from: bytes)
+        XCTAssertFalse(prefs.gentle)
+        prefs.gentleMode = true
+        XCTAssertTrue(prefs.isQuiet(on: until))
+        XCTAssertEqual(prefs.initialBodyView, .strength)
+        prefs.gentleMode = false
+        XCTAssertTrue(prefs.isQuiet(on: day))
+        XCTAssertFalse(prefs.isQuiet(on: until))
+    }
+
+    func testGentleIconHasNoFoodOrWeightDetails() {
+        let items = QuickAction.items(usual: nil, lastWeight: "80 kg", lifts: .empty, gentle: true)
+        XCTAssertEqual(items.map(\.action), [.moment])
+        XCTAssertNil(items.first?.sub)
+        XCTAssertEqual(LaunchAction(type: "moment"), .moment)
+    }
+
+    @MainActor
+    func testNotesCanBeEditedAndRemovedWithoutChangingFoodOrGoals() throws {
+        let container = try Persistence.makeContainer(inMemory: true)
+        let data = ScreenData(container: container, storeError: nil)
+        let now = TestCalendar.date(2026, 12, 18, 12)
+        let today = Day(now)
+        let yesterday = today.adding(days: -1)
+        let goal = Nutrients(energy: 2100, protein: 100)
+        try FoodLog(context: container.mainContext).setGoal(goal, from: yesterday)
+        XCTAssertTrue(data.setPreferences { $0.gentleMode = true })
+        XCTAssertFalse(data.saveNote(PersonalNote(.meal, day: today, now: now, text: "   ")))
+        let note = PersonalNote(.meal, day: yesterday, now: now, text: "  Rice and beans\n")
+        XCTAssertTrue(data.saveNote(note))
+        let reloaded = ScreenData(container: container, storeError: nil)
+        XCTAssertTrue(reloaded.preferences.gentle)
+        XCTAssertTrue(reloaded.personalNotes(on: today).isEmpty)
+        var saved = try XCTUnwrap(reloaded.personalNotes(on: yesterday).first)
+        XCTAssertEqual(saved.text, "Rice and beans")
+        XCTAssertTrue(saved.matches("BEANS"))
+        XCTAssertTrue(saved.matches("meal"))
+        XCTAssertFalse(saved.matches("coffee"))
+        saved.text = "Rice"
+        XCTAssertTrue(reloaded.saveNote(saved))
+        XCTAssertEqual(reloaded.personalNotes(), [saved])
+        XCTAssertTrue(reloaded.entries(on: yesterday).isEmpty)
+        XCTAssertTrue(reloaded.foodDays().isEmpty)
+        let diary = reloaded.diary(on: today, profile: DemoMode.profile, history: [])
+        XCTAssertNil(diary.goal)
+        XCTAssertNil(diary.bank)
+        XCTAssertNil(reloaded.left(on: today).protein)
+        XCTAssertTrue(reloaded.removeNote(saved))
+        XCTAssertTrue(reloaded.personalNotes().isEmpty)
+        XCTAssertTrue(reloaded.setPreferences { $0.gentleMode = false })
+        XCTAssertEqual(reloaded.diary(on: today, profile: DemoMode.profile, history: []).goal, goal)
+    }
+
+    func testReplayOmitsSupportAndBackdatedNotes() {
+        let now = day.start()
+        let notes = PersonalNote.Category.allCases.map { PersonalNote($0, day: day, now: now, text: $0.rawValue) }
+        let backdated = PersonalNote(.meal, day: day, now: day.adding(days: 1).start(), text: "Untimed")
+        let events = ReplayMoment.ordered(sleepEnd: nil, meals: [], water: [], done: [], notes: notes + [backdated])
+        XCTAssertEqual(Set(events.map(\.source)), Set(["Highlight", "Meal note"]))
+        XCTAssertEqual(events.count, 2)
+    }
+
+    @MainActor
+    func testNotesRoundTripThroughEncryptedBackup() throws {
+        let data = ScreenData(container: try Persistence.makeContainer(inMemory: true), storeError: nil)
+        let message = PersonalNote(.message, day: day, now: day.start(), text: "Take your time")
+        XCTAssertTrue(data.saveNote(message))
+        let password = UUID().uuidString
+        let file = try XCTUnwrap(data.exportBackup(passphrase: password))
+        XCTAssertTrue(data.removeNote(message))
+        XCTAssertNotNil(data.restoreBackup(file, passphrase: password))
+        XCTAssertEqual(data.personalNotes(), [message])
+    }
+
     func testPartialWeekComparesOnlyMatchingDays() {
         var pairs = (0..<7).map { index in
             TrendsModel.Pair(date: day.adding(days: index, calendar: calendar),

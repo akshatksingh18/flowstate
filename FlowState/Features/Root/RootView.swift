@@ -10,9 +10,12 @@ struct RootView: View {
 
     @Environment(\.scenePhase) private var scenePhase
     @State private var pages = TabPages(current: DemoMode.tab ?? .today)
-    @State private var trainPage: TrainView.Page = DemoMode.opensLifts ? .lifts : (DemoMode.page == nil || ["short-session", "run-plan"].contains(DemoMode.page ?? "") ? .plan : .workouts)
+    @State private var trainPage: TrainView.Page = DemoMode.opensLifts ? .lifts :
+        (DemoMode.page == nil || ["short-session", "run-plan", "finish-by", "gentle"].contains(DemoMode.page ?? "") ? .plan : .workouts)
     @State private var live: LiveSession?
     @State private var liveOpen = false
+    @State private var showMoment = false
+    @State private var liveMoment = false
     @State private var liveLoaded = false
 
     /// Set on every tap, also of the tab on screen.
@@ -37,8 +40,18 @@ struct RootView: View {
         .tint(Theme.accent)
         .tabBarMinimizeBehavior(.never)
         .sessionAccessory(live, open: { liveOpen = true })
+        .sheet(isPresented: $showMoment) { MomentView(data: data) }
         .fullScreenCover(isPresented: $liveOpen) {
             LiveSessionView(sync: sync, data: data, live: live) { liveOpen = false }
+                .sheet(isPresented: $liveMoment) { MomentView(data: data) }
+        }
+        .onChange(of: data.preferences.gentle) {
+            if data.preferences.gentle {
+                for tab in AppTab.allCases where tab != .train && (tab != .today || pages.current != .today || showMoment) {
+                    pages[tab] = NavigationPath()
+                }
+            }
+            if !DemoMode.isOn { QuickActionItems.refresh(data) }
         }
         .task { await DemoReady.shared.watch() }
         .task(id: data.revision) { findLive() }
@@ -64,6 +77,10 @@ struct RootView: View {
     private func openAsked() {
         guard let action = LaunchRequest.shared.asked else { return }
         LaunchRequest.shared.asked = nil
+        if action == .moment || (data.preferences.gentle && action != .session) {
+            if liveOpen { liveMoment = true } else { showMoment = true }
+            return
+        }
         guard action == .session else {
             pages.open(action.tab)
             LaunchRequest.shared.onScreen = action

@@ -2,6 +2,19 @@ import SwiftUI
 
 /// Completed workouts and the Watch readings for the selected day.
 extension TodayView {
+    @ViewBuilder
+    func gentleDay(_ model: TodayModel) -> some View {
+        Text(model.isToday ? DayFocus.greeting(hour: model.hour) : "Day in review")
+            .font(Theme.display(30)).accessibilityAddTraits(.isHeader)
+        if model.isToday, live != nil { focusButton(.resume, model) }
+        if let asleep = model.asleep {
+            Label("Sleep · " + Format.hoursMinutes(asleep), systemImage: "moon")
+        }
+        NotePanel(data: data, day: model.day, category: .memory)
+        NotesLink(data: data)
+        GentleToggle(data: data)
+    }
+
     func done(_ model: TodayModel) -> some View {
         RowsPanel(model.isToday ? "Done today" : "Done", items: model.done.map { row in
             RowItem(row.label, sub: row.sub, value: row.value, unit: row.unit)

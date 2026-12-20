@@ -36,6 +36,9 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
   schedule conflict, resume mid-set and confirm a draft from yesterday exactly once.
   Compare actual widgets and reminders after Quiet mode changes. Check missing days
   and chart selection after a paired replay.
+- [ ] On the next candidate, check Pause from each tab and Siri, exit without saving,
+  lock the note editor, search and delete a note, and verify Gentle mode across reminders,
+  widgets, shortcuts and day changes. Check Finish by with both equipment options.
 
 ### 3.1 Install and Health permissions
 

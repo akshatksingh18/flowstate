@@ -93,7 +93,9 @@ struct FoodView: View {
                         DetailSection(Format.dayTitle(day, today: Day(.now)), symbol: "calendar", expanded: DemoMode.page == "food-month") {
                             FoodWeekStrip(day: $chosenDay.orToday, foodDays: foodDays, history: sync.history, weekday: data.preferences.weekday)
                         }
-                        if let model { content(model) } else { ProgressView().frame(maxWidth: .infinity).padding(.top, 80) }
+                        if data.preferences.gentle {
+                            MealNotesPanel(data: data, day: day, toast: $toast)
+                        } else if let model { content(model) } else { ProgressView().frame(maxWidth: .infinity).padding(.top, 80) }
                         if let error = data.error { Text(error).font(.caption).foregroundStyle(Theme.red) }
                     }
                     .padding(.horizontal, Theme.gutter)
@@ -121,9 +123,18 @@ struct FoodView: View {
             .toolbar { ToolbarItem(placement: .topBarLeading) { QuickLog(data: data, sync: sync, day: day) } }
             .refreshable { await sync.sync(reason: "pulled to refresh") }
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) { Button("Goal") { editingGoal = true } }
+                ToolbarItem(placement: .principal) { MomentButton() }
+                if !data.preferences.gentle {
+                    ToolbarItem(placement: .topBarTrailing) { Button("Goal") { editingGoal = true } }
+                }
             }
             .task(id: DayLoad(day: day, revision: sync.revision, writes: data.revision)) {
+                if data.preferences.gentle {
+                    model = nil
+                    diary = nil
+                    foodDays = Set(data.personalNotes().filter { $0.category == .meal }.map(\.day))
+                    return
+                }
                 let loaded = data.diary(on: day, profile: sync.profile, history: sync.history)
                 diary = loaded
                 model = FoodModel.make(loaded, today: Day(.now), units: units)

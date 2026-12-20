@@ -41,7 +41,7 @@ struct TrainView: View {
                         RunPlanCard(data: data, plan: plan, carried: run?.carried == true) { schedule = true }
                     }
                     if let next = LiftPlan.next(lifts.splits, finished: lifts.finished) {
-                        if runFirst || data.preferences.isResting || (lift == nil && !plan.isEmpty) {
+                        if DemoMode.page != "finish-by" && (runFirst || data.preferences.isResting || (lift == nil && !plan.isEmpty)) {
                             DetailSection("Next routine · " + next.name, symbol: "dumbbell") {
                                 SessionPlanView(data: data, split: next, carried: lift?.carried == true).id(next.id)
                             }

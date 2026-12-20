@@ -42,7 +42,7 @@ enum LogReminders {
         let old = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
         SentNotifications.cancel(old, center: center)
         let preferences = data.preferences
-        guard !preferences.isResting, preferences.remindsMeals || preferences.remindsWeight,
+        guard !preferences.gentle, !preferences.isResting, preferences.remindsMeals || preferences.remindsWeight,
               await center.notificationSettings().authorizationStatus == .authorized else { return }
         var alerts: [LogReminderPlan.Alert] = []
         if preferences.remindsMeals {
@@ -51,6 +51,7 @@ enum LogReminders {
         }
         if preferences.remindsWeight && !preferences.quiet { alerts += LogReminderPlan.weight(data.weighIns().map(\.measuredAt), now: now) }
         for alert in alerts {
+            guard !Task.isCancelled, !data.preferences.gentle else { return }
             let content = UNMutableNotificationContent()
             content.title = alert.title
             content.body = alert.body
@@ -69,6 +70,7 @@ enum LogReminders {
                                                 trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false))
             do {
                 try await SentNotifications.add(request, center: center)
+                if data.preferences.gentle { SentNotifications.cancel([identifier], center: center) }
             } catch {
                 data.report("A reminder couldn't be set: \(error.localizedDescription)")
                 return
@@ -81,6 +83,7 @@ enum LogReminders {
     static func handle(action: String, identifier: String, text: String?) async {
         guard identifier.hasPrefix(prefix) else { return }
         let data = ScreenData.shared
+        guard !data.preferences.gentle else { return }
         let now = Date.now
         let parts = identifier.dropFirst(prefix.count).split(separator: ".")
         if parts.first == "weight" {

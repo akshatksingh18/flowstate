@@ -20,11 +20,18 @@ enum DemoData {
         let context = container.mainContext
         var prefs = DemoMode.preferences
         switch DemoMode.page {
+        case "gentle":
+            let notes = RecordStore<PersonalNote>(context: context)
+            try notes.save(PersonalNote(.meal, day: today, now: now, text: "Toast with eggs and tea on the balcony."))
+            try notes.save(PersonalNote(.memory, day: today, now: now, text: "Caught up with a friend after work."))
         case "single-task": prefs.simplify(.meal, on: today)
         case "body-strength": prefs.bodyStart = .strength
         case "run-plan":
             prefs.runDays = [WeekPlan.weekday(today, calendar: calendar)]
             prefs.liftDays = []
+        case "finish-by":
+            prefs.runDays = []
+            prefs.liftDays = [WeekPlan.weekday(today, calendar: calendar)]
         case "short-session":
             prefs.runDays = []
             prefs.liftDays = [WeekPlan.weekday(today, calendar: calendar)]

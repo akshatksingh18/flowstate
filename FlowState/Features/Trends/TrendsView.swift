@@ -26,7 +26,14 @@ struct TrendsView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
-                    if let model { content(model) } else { ProgressView().frame(maxWidth: .infinity).padding(.top, 80) }
+                    if data.preferences.gentle {
+                        Text("Trends").font(Theme.display(34)).accessibilityAddTraits(.isHeader)
+                        NotesLink(data: data)
+                        if let sleep = model?.comparison(.sleep) {
+                            Panel("Sleep this past week") { Text(sleep.average).font(Theme.display(32)) }
+                        }
+                        if let moods = MoodDays.make(history: ScoreHistory(sync.history), today: Day(.now)) { MoodPanel(moods: moods) }
+                    } else if let model { content(model) } else { ProgressView().frame(maxWidth: .infinity).padding(.top, 80) }
                     if let error = data.error { Text(error).font(.caption).foregroundStyle(Theme.red) }
                 }
                 .padding(.horizontal, Theme.gutter)
@@ -120,6 +127,7 @@ struct TrendsView: View {
             NavigationLink("Review") { WeekView(sync: sync, data: data) }
         }
         WeeklyInsight(model: model, quiet: quiet, data: data, sync: sync)
+        NotesLink(data: data)
         NavigationLink { DayReplay(data: data, sync: sync, initial: model.today) } label: {
             Label("Replay a day", systemImage: "book")
         }

@@ -17,6 +17,7 @@ struct LogFoodIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog & ShowsSnippetIntent {
         let data = ScreenData.shared
+        guard !data.preferences.gentle else { throw ShortcutFailure.mealPaused }
         let usual = FoodPicker.slot(at: .now)
         let choices = data.foodChoices(on: Day(.now), slot: usual)
         guard let reading = MealSentence.read(meal, choices, always: true) else {
@@ -34,6 +35,7 @@ struct LogFoodIntent: AppIntent {
                      energy: data.preferences.quiet ? nil : reading.total.energy.map { units.energyText($0) }, energyName: units.energyName,
                      note: ShortcutWords.leftAfter(reading.total, left: data.left(on: Day(.now)), units: units))
         }
+        guard !data.preferences.gentle else { throw ShortcutFailure.mealPaused }
         guard let made = data.log(reading, slot: usual, on: Day(.now)) else {
             throw ShortcutFailure(text: data.error ?? "The meal couldn't be saved.")
         }

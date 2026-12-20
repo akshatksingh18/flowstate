@@ -1,6 +1,6 @@
 # Features
 
-Accepted scope for the first daily-use build. All of it is built; its phone and Watch checks are in
+Accepted scope in the source tree. The verified package is in [setup.md](setup.md) and device checks are in
 [todo.md](todo.md). The lift log's and Body's rules are in [lifts-and-body.md](lifts-and-body.md).
 
 ## At launch
@@ -8,6 +8,12 @@ Accepted scope for the first daily-use build. All of it is built; its phone and 
 - **Today** follows the [daily plan](design.md#today). Choose a first task, try one task for today,
   open hourly steps or replay the day. Each tab has a date-aware Log menu. Quiet mode
   reduces visible counts and scores on summaries. Preview it and choose where Body opens.
+- **[Take a moment](design.md#take-a-moment)** offers a short, optional check-in and a
+  quieter food diary. The guidance encourages regular eating and seeking professional
+  support for recurring distress, following [NHS guidance](https://www.nhs.uk/mental-health/conditions/binge-eating/treatment/),
+  [NICE NG69](https://www.nice.org.uk/guidance/ng69/chapter/recommendations#treating-binge-eating-disorder)
+  and [CCI's self-help module](https://www.cci.health.wa.gov.au/~/media/CCI/Consumer-Modules/Break-Free-From-ED/Break-Free-From-ED---08---Binge-Eating.pdf).
+  It does not diagnose, track episodes, reward resisting food or suggest compensation.
 - **Planning and comparisons** include this week's schedule, a time and equipment preview
   for a single lift session, comparable runs, saved dinner suggestions and group portions,
   budget previews, four- and twelve-week body comparisons, paired weekly readings and a

@@ -5,12 +5,14 @@ enum ShortcutWords {
     struct Shortcut: Equatable {
         let title: String
         let phrase: String
+        var routineLog = false
     }
 
     static let all: [Shortcut] = [
-        Shortcut(title: "Log my usual meal", phrase: "“Log my usual meal in FlowState”"),
-        Shortcut(title: "Log food", phrase: "“Log food in FlowState”"),
-        Shortcut(title: "Log my weight", phrase: "“Log my weight in FlowState”"),
+        Shortcut(title: "Take a moment", phrase: "“Take a moment in FlowState”"),
+        Shortcut(title: "Log my usual meal", phrase: "“Log my usual meal in FlowState”", routineLog: true),
+        Shortcut(title: "Log food", phrase: "“Log food in FlowState”", routineLog: true),
+        Shortcut(title: "Log my weight", phrase: "“Log my weight in FlowState”", routineLog: true),
         Shortcut(title: "How am I today", phrase: "“How am I today in FlowState”"),
         Shortcut(title: "Start my session", phrase: "“Start my session in FlowState”"),
         Shortcut(title: "Tag last night", phrase: "“Tag last night Alcohol in FlowState”")

@@ -83,6 +83,7 @@ enum DemoMode {
             ? Preferences(distanceUnit: .mi, energyUnit: .kJ) : Preferences()
         preferences.liftDays = [2, 4, 6]
         preferences.runDays = [3, 7]
+        if page == "gentle" { preferences.gentleMode = true }
         return preferences
     }
 

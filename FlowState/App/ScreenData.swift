@@ -31,6 +31,7 @@ final class ScreenData {
 
     /// Today's food card: the day's totals, goal, calories burned and the week's bank.
     func food(on day: Day, profile: Profile, history: [DailyInputs]) -> FoodToday {
+        guard !preferences.gentle else { return .empty }
         let diary = diary(on: day, profile: profile, history: history)
         let totals = NutrientTotals(diary.entries.map(\.nutrients))
         let energy = diary.energy?.value
@@ -48,7 +49,7 @@ final class ScreenData {
 
     /// One day's diary for the Food page, with the week's bank as of that day.
     func diary(on day: Day, profile: Profile, history: [DailyInputs], calendar: Calendar = .current) -> FoodDiary {
-        guard let container else { return .empty(day) }
+        guard !preferences.gentle, let container else { return .empty(day) }
         do {
             let context = container.mainContext
             let log = FoodLog(context: context, calendar: calendar)
