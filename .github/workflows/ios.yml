@@ -207,6 +207,8 @@ jobs:
             today today-morning today-empty today-past today-scores today-journal today-large
             today-replay recovery settings train train-lifts food food-nutrition food-budget
             body body-measures body-progress trends trends-chart
+            app-status settings-backup health-report report-preview take-moment today-gentle
+            usual-portion repeat-review train-finish-by session-swap session-later today-week
         run: bash scripts/screenshots.sh
 
       - name: Save the preview screens

@@ -42,7 +42,8 @@ Confirm renewal and retained data during [device review](todo.md).
   fail the part. A status-bar override timeout leaves the simulator clock as is. Each part uploads partial results and replaces them on a retry.
   A push whose tip commit starts with `[preview]` uses one Mac when runner capacity is tight.
   It builds and checks both IPAs, runs the full test suite, then captures the main tabs and selected
-  expanded and large-text states using the tested simulator app. Other pushes keep the full matrix.
+  expanded and large-text states using the tested simulator app. These include support, meal
+  portions, swap, planning, weekly review, status and text export. Other pushes keep the full matrix.
   To check a few screens, run the workflow by hand with `only` set to their names
   (`gh workflow run ios.yml -f only="food-large today"`): one part, no tests or IPA, about 10
   minutes. A last Linux job merges the parts into

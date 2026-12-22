@@ -324,6 +324,10 @@ struct FoodAddView: View {
                             servingLabel: DemoMode.page == "add-empty-portion" ? "" : "1 pot")
             path = DemoMode.page == "add-label" ? [.newFood(food, .manual)] : [.amount(food)]
         }
+        if DemoMode.page == "usual-portion", path.isEmpty,
+           let example = fresh.foods.first(where: { $0.name == "Greek yogurt 2%" }) {
+            path = [.amount(example)]
+        }
         if DemoMode.page == "add-two", added.count == 0 {
             for item in fresh.recent.prefix(2) { data.log(item.food, amount: item.amount, slot: slot, on: day) }
         }

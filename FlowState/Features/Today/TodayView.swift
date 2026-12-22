@@ -12,8 +12,7 @@ struct TodayView: View {
     @Environment(\.openLifts) var openLifts
     @Environment(\.scenePhase) private var scenePhase
     @State private var model: TodayModel?
-    /// Nil while today is shown.
-    @State var chosenDay: Day?
+    @State var chosenDay: Day? // Nil while today is shown.
     @State var schedule = DemoMode.page == "schedule-preview"
     @State var chooseTask = false
     @State var showDates = DemoMode.page == "day-strip"
@@ -122,6 +121,7 @@ struct TodayView: View {
             .demoPage("privacy-preview") { VisibilityExamples(quiet: true) }
             .demoPage("settings") { SettingsView(sync: sync, data: data) }
             .demoPage("health-report") { HealthReportView(data: data, sync: sync) }
+            .demoPage("report-preview") { HealthReportView(data: data, sync: sync) }
             .demoPage("app-status") { SettingsView(sync: sync, data: data, initialGroup: .status) }
             .demoPage("notifications") { NotificationsView() }
             .demoPage("backup") { SettingsView(sync: sync, data: data) }

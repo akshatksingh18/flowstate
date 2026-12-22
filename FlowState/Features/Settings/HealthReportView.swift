@@ -48,6 +48,11 @@ struct HealthReportView: View {
                 }
             }
             .flowPage()
+            .task {
+                if DemoMode.page == "report-preview" {
+                    report = data.healthReport(options, sync: sync, today: Day(DemoMode.now))
+                }
+            }
             .navigationTitle(report == nil ? "Export health trends" : "Preview")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
