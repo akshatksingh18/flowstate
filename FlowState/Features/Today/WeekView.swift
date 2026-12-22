@@ -22,7 +22,7 @@ struct WeekView: View {
                             VStack(alignment: .leading, spacing: 12) {
                                 ForEach(brief.indices, id: \.self) { index in AnswerRow(answer: brief[index]) }
                                 if let observation {
-                                    Hairline()
+                                    Divider()
                                     Text(observation.detail).font(.subheadline)
                                     SideBySide(spacing: 12, from: .xxLarge) {
                                         ScheduleButton(data: data, title: "Adjust " + observation.title, focusDay: observation.weekday)
