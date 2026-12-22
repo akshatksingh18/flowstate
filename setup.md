@@ -1,17 +1,15 @@
 # Setup
 
-The source targets 0.66.0 build 94. Validation is pending.
+FlowState 0.66.0 build 94 (`c894443`) passed [single-Mac iOS CI](https://github.com/akshatksingh18/flowstate/actions/runs/51154982208)
+and [Docs](https://github.com/akshatksingh18/flowstate/actions/runs/51154981986) on `feature/calm-today`.
+All 767 app tests passed. Both IPAs passed signature, checksum, archive, version, identity
+and extension checks. All 32 selected simulator captures were reviewed. The full screenshot
+matrix was capacity-limited. The separate Widget Check probe was outside the preview run.
+The plain IPA is staged for [device review](todo.md). Impactor last installed and registered
+build 93 for Auto Refresh. Confirm renewal, installation and retained data on the device.
 
-FlowState 0.65.0 build 93 (`5ebd4be`) passed [all nine iOS jobs](https://github.com/akshatksingh18/flowstate/actions/runs/50651404464)
-and [Docs](https://github.com/akshatksingh18/flowstate/actions/runs/50651408627) on `feature/calm-today`.
-Checks covered 760 app tests, six widget probe tests, both IPAs and 199 simulator captures.
-Both downloads passed checksum, archive, version, identity and extension checks.
-Impactor reported a successful in-place update from build 92 to 93.
-Impactor's Auto Refresh cache holds the verified signed plain build 93 with the existing schedule.
-Confirm renewal and retained data during [device review](todo.md).
-
-- Plain SHA-256 `590cd51bd7023233436210182686ae811a9f7d607e8cbd5bcc47cd4f95bbb2ed`
-- Widgets SHA-256 `9094ea561d75771e196c669480886f39b5ae2e626a775199ac8dd96f0c091ff3`
+- Plain SHA-256 `55869235bae98a2f314b5364fcd9ce4259fee608353f7e705429f39331d782cb`
+- Widgets SHA-256 `01e1b3f6eef4ab63782cbcced6299131f6ee9650dad91a5b2e3f1f85606b7d94`
 
 ## Identity
 
@@ -128,6 +126,9 @@ Confirm renewal and retained data during [device review](todo.md).
   same IPA over itself kept the data. Impactor signs as the source ID plus the team ID and
   sends an upgrade. Build 1's First launch did not reach build 16. The cause is unknown.
   Package checksums for recovery, SHA-256
+  - Installed build 93 from `5ebd4be`, plain
+    `590cd51bd7023233436210182686ae811a9f7d607e8cbd5bcc47cd4f95bbb2ed`, widgets
+    `9094ea561d75771e196c669480886f39b5ae2e626a775199ac8dd96f0c091ff3`.
   - Build 92 from `174e775`, plain
     `5c1b43fd01e9986ee1b9217f3ee4647bb745f0ac014bbaa8b2db633954250179`, widgets
     `4fac7b9a13d63729a8226457c56a0c177a641bb9f63cf472ae2e7bd4849b3f92`.

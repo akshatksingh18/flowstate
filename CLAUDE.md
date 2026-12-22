@@ -5,7 +5,7 @@ Apple Health (HealthKit). The app adds what Apple's own apps don't have: a food 
 body tracking and Progress, plus its own Recovery, Strain and Sleep scores computed from the Watch
 data. No backend, account, telemetry or LLM calls.
 
-**Status:** Personal shortcuts and local trend exports await CI. See setup.md for the installed build and todo.md for device checks.
+**Status:** Personal shortcuts and local trend exports passed single-Mac CI. See setup.md for the candidate and todo.md for device checks.
 
 ## Files
 
