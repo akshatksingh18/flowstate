@@ -1,11 +1,14 @@
 # Setup
 
+The source targets 0.66.0 build 94. Validation is pending.
+
 FlowState 0.65.0 build 93 (`5ebd4be`) passed [all nine iOS jobs](https://github.com/akshatksingh18/flowstate/actions/runs/50651404464)
 and [Docs](https://github.com/akshatksingh18/flowstate/actions/runs/50651408627) on `feature/calm-today`.
 Checks covered 760 app tests, six widget probe tests, both IPAs and 199 simulator captures.
 Both downloads passed checksum, archive, version, identity and extension checks.
-The plain IPA is staged for [device review](todo.md). The last installation reported by
-Impactor was build 92 using the prior valid provisioning profile and certificate.
+Impactor reported a successful in-place update from build 92 to 93.
+Impactor's Auto Refresh cache holds the verified signed plain build 93 with the existing schedule.
+Confirm renewal and retained data during [device review](todo.md).
 
 - Plain SHA-256 `590cd51bd7023233436210182686ae811a9f7d607e8cbd5bcc47cd4f95bbb2ed`
 - Widgets SHA-256 `9094ea561d75771e196c669480886f39b5ae2e626a775199ac8dd96f0c091ff3`
@@ -89,7 +92,7 @@ Impactor was build 92 using the prior valid provisioning profile and certificate
   expires every seven days; the daemon checks every three minutes and schedules renewal three days
   before expiry. Staging a download leaves the existing refresh registration unchanged. Impactor starts
   in the tray at Windows sign-in. Keep the computer awake and the phone reachable over paired Wi-Fi
-  or USB. First successful automatic renewal awaits re-authentication. For a fresh registration,
+  or USB. The first renewal is unverified. If error 1100 returns, sign in again. For a new registration,
   install the latest plain IPA in Impactor with Auto Refresh enabled.
 - Repeat installs within a valid profile use `scripts/install-flowstate.cmd`. Install checks the
   staged plain IPA against the CI checksum, verifies the cached signing identity, certificate,

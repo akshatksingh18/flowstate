@@ -99,6 +99,7 @@ struct MomentView: View {
                                 }
                             }
                         }
+                        plan
                         GentleToggle(data: data)
                         if data.preferences.gentleMode != true {
                             Button(data.preferences.gentle ? "Keep Gentle mode on" : "Gentle just for today") {
@@ -127,10 +128,28 @@ struct MomentView: View {
         }
         .task(id: data.revision) {
             let saved = data.personalNotes()
-            notes = saved.filter { $0.category == .message || $0.category == .helped || $0.category == .idea }
+            notes = saved.filter { $0.category != .meal && $0.category != .memory }
         }
         .sheet(item: $editing) { NoteEditor(data: data, note: $0) }
         .modifier(PrivateSheet())
+    }
+
+    private var plan: some View {
+        DisclosureGroup("My support plan") {
+            VStack(alignment: .leading, spacing: 16) {
+                ForEach([PersonalNote.Category.message, .idea, .activity, .companion], id: \.self) { category in
+                    let items = notes.filter { $0.category == category }
+                    ForEach(items.prefix(category == .idea ? 5 : 1)) { reminder($0) }
+                    if items.isEmpty || category == .idea {
+                        Button(category == .idea ? "Add a food I enjoy" : category.rawValue, systemImage: "plus") {
+                            editing = PersonalNote(category, day: Day(.now))
+                        }
+                    }
+                }
+                Text("Tap a note to change or delete it. Only you decide when to reach out.")
+                    .font(.footnote).foregroundStyle(Theme.text2)
+            }.frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 12)
+        }
     }
 
     private func reminder(_ note: PersonalNote) -> some View {
@@ -156,6 +175,7 @@ struct MomentView: View {
                 Button("Save an idea", systemImage: "plus") { editing = PersonalNote(.idea, day: Day(.now)) }
             }
         }
+        if let activity = notes.first(where: { $0.category == .activity }) { reminder(activity) }
         if step == 0 {
             Button("Try grounding", systemImage: "leaf") { step = 1 }.buttonStyle(.bordered)
         } else {
@@ -169,6 +189,7 @@ struct MomentView: View {
         Button("Remember what helped", systemImage: "bookmark") { editing = PersonalNote(.helped, day: Day(.now)) }
         DetailSection("More support", symbol: "person.2") {
             VStack(alignment: .leading, spacing: 12) {
+                if let companion = notes.first(where: { $0.category == .companion }) { reminder(companion) }
                 Text("You could ask someone you trust, “Can you keep me company for a bit?”")
                 Text("If eating often feels out of control or upsetting, a clinician who understands eating difficulties can help.")
             }

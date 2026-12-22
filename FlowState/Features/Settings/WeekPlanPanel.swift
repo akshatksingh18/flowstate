@@ -96,6 +96,7 @@ struct WeekdayPicker: View {
 
 struct ScheduleEditor: View {
     let data: ScreenData
+    var focusDay: Int? = nil
     @Environment(\.dismiss) private var dismiss
     @State private var lifts = ScreenData.Lifts.empty
     @State private var preview: WeekPlan?
@@ -115,11 +116,15 @@ struct ScheduleEditor: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     Text("This week only").font(Theme.display(28))
+                    if let focusDay {
+                        Text(Calendar.current.weekdaySymbols[focusDay - 1] + " · " + plan.activity(on: focusDay))
+                            .font(.headline).foregroundStyle(Theme.accent)
+                    }
                     Text("Try a change. Nothing is saved or sent to your Watch until you decide.")
                         .font(.subheadline).foregroundStyle(Theme.text2)
                     if let lift = LiftPlan.next(lifts.splits, finished: lifts.finished) {
                         moveMenu(lift.name, plan, start: start)
-                    let session = SessionChoice(lift, preferences: prefs, day: opened)
+                    let session = SessionChoice(lift, preferences: prefs, day: opened, finished: lifts.finished)
                     Text("Today’s lift option · " + session.detail + (session.dumbbells ? " · Dumbbells" : ""))
                         .font(.footnote).foregroundStyle(Theme.text2)
                     }
@@ -205,7 +210,8 @@ struct ScheduleEditor: View {
 
     private func moveMenu(_ name: String, _ plan: WeekPlan, start: Day) -> some View {
         let dates = (0..<7).map { start.adding(days: $0) }.filter { $0 >= opened }
-        let source = dates.first { plan.liftDays.contains(WeekPlan.weekday($0)) }
+        let source = dates.first { WeekPlan.weekday($0) == focusDay && plan.liftDays.contains(WeekPlan.weekday($0)) }
+            ?? dates.first { plan.liftDays.contains(WeekPlan.weekday($0)) }
         let targets = dates.filter { !plan.liftDays.contains(WeekPlan.weekday($0)) }
         return Menu((source == nil ? "Schedule " : "Move ") + name) {
             ForEach(targets, id: \.self) { date in
@@ -235,6 +241,7 @@ struct ScheduleEditor: View {
 struct ScheduleButton: View {
     let data: ScreenData
     var title = "Week plan"
+    var focusDay: Int? = nil
     @State private var showing = false
 
     var body: some View {
@@ -242,6 +249,6 @@ struct ScheduleButton: View {
             Label(title, systemImage: "calendar").font(Theme.font(14, weight: .medium))
         }
         .buttonStyle(.plain).foregroundStyle(Theme.accent)
-        .sheet(isPresented: $showing) { ScheduleEditor(data: data) }
+        .sheet(isPresented: $showing) { ScheduleEditor(data: data, focusDay: focusDay) }
     }
 }

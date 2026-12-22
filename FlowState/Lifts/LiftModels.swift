@@ -163,16 +163,16 @@ struct LiftWorkout: StoredValue {
 
     /// A new active workout from a split, with every exercise ready to log; with `minutes`, a short
     /// one: the first exercises at fewer sets, the rest skipped for today.
-    init(split: LiftSplit, startedAt: Date, minutes: Int? = nil) {
+    init(split: LiftSplit, startedAt: Date, minutes: Int? = nil, timing: RoutineTiming? = nil) {
         self.init(startedAt: startedAt, splitID: split.id, splitName: split.name)
-        if let minutes, let short = LiftPlan.short(split, minutes: minutes) {
+        if let minutes, let short = LiftPlan.short(split, minutes: timing?.budget(minutes) ?? minutes) {
             setsEach = short.setsEach
             skipped = short.skipped
         }
         sync(with: split)
         var preview = plan(split) ?? split
         preview.exercises.removeAll { skipped.contains($0.id) }
-        if !preview.exercises.isEmpty { plannedMinutes = LiftPlan.minutes(preview) }
+        if !preview.exercises.isEmpty { plannedMinutes = max(1, Int((Double(LiftPlan.minutes(preview)) * (timing?.factor ?? 1)).rounded())) }
     }
 
     /// The split as this workout follows it: a short session's sets capped.

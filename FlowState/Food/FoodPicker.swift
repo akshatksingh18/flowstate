@@ -55,6 +55,27 @@ enum FoodPicker {
                        favorites: favorites)
     }
 
+    /// One observation per meal date. Use the middle observed portion, never an invented serving.
+    struct Portions: Equatable {
+        let usual: Double
+        let last: Double
+
+        static func learn(_ entries: [FoodEntry], food: Food, slot: MealSlot, through day: Day,
+                          preferences: Preferences) -> Self? {
+            let start = day.adding(days: -55)
+            var latest: [Day: FoodEntry] = [:]
+            for item in entries where item.foodID == food.id && item.unit == food.unit && item.slot == slot
+                && item.amount.isFinite && item.amount > 0 && item.day >= start && item.day <= day {
+                guard !preferences.partial(item.day), preferences.style(on: item.day) != .gentle else { continue }
+                if let saved = latest[item.day], saved.loggedAt >= item.loggedAt { continue }
+                latest[item.day] = item
+            }
+            guard latest.count >= 3, let mostRecent = latest.keys.max(), let last = latest[mostRecent] else { return nil }
+            let sorted = latest.values.map(\.amount).sorted()
+            return Self(usual: sorted[(sorted.count - 1) / 2], last: last.amount)
+        }
+    }
+
     static let recentLimit = 8
     static let recentDays = 14
     /// The days a food needs in a meal, of the recent ones, to count as usual there.

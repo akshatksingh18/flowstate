@@ -29,13 +29,30 @@ enum SettingsGroup: String, CaseIterable, Identifiable {
         case .units: "weight kg lb distance miles km length cm energy kJ kcal vibration haptics Siri Action button"
         case .privacy: "face id lock healthkit watch permissions write food lookup barcode camera"
         case .reminders: "notification alert meals weigh morning note"
-        case .backup: "restore export import files automatic spreadsheet csv whoop"
-        case .status: "sync last backup signing expiry expires profile renew version diagnostics problems crash"
+        case .backup: "restore export import files automatic spreadsheet csv whoop health trends report copy text ai"
+        case .status: "sync last backup signing expiry expires profile renew version diagnostics problems crash sleep freshness workouts diary"
         }
     }
 
     static func matching(_ query: String) -> [Self] {
         allCases.filter { FoodPicker.matches(query, $0.rawValue, $0.terms) || query.trimmingCharacters(in: .whitespaces).isEmpty }
+    }
+}
+
+struct StatusIntervention: View {
+    let sync: HealthSync
+    let data: ScreenData
+    @State private var signing = ProvisioningProfile.installed()
+
+    var body: some View {
+        let days = signing?.daysLeft(now: .now)
+        if let issue = SettingsModel.intervention(backupFailed: AutoBackup.shared.state?.failure != nil, signingDays: days) {
+            NavigationLink {
+                SettingsView(sync: sync, data: data, initialGroup: (days ?? 2) <= 1 ? .status : .backup)
+            } label: {
+                Label(issue, systemImage: "exclamationmark.circle").font(.subheadline)
+            }
+        }
     }
 }
 

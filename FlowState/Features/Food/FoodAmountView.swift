@@ -21,6 +21,7 @@ struct FoodAmountView: View {
     @State private var measure: FoodMeasure?
     @State private var slot: MealSlot
     @State private var day: Day
+    @State private var history: [FoodEntry] = []
     @State private var confirmDelete = false
     @State private var repeatRequest: RepeatRequest?
 
@@ -63,8 +64,22 @@ struct FoodAmountView: View {
                 }
                 AmountField(text: $text, unitName: measure.map { typed == 1 ? $0.name : String($0.count(2).dropFirst(2)) } ?? FoodModel.unitName(unit),
                             picks: quickPicks, focusWhenEmpty: !isEditing)
+                if let portions {
+                    SideBySide(spacing: 12, from: .xxLarge) {
+                        portion("Usually", portions.usual)
+                        if portions.last != portions.usual { portion("Last time", portions.last) }
+                    }
+                }
             } header: {
                 Text(name + " · How much did you eat?")
+                    .task(id: day) {
+                        guard case .log(let food, _) = mode, !data.preferences.gentle else { return }
+                        history = data.read("Recent portions") { context -> [FoodEntry] in
+                            guard try !RecipeLog(context: context).recipes().contains(where: { $0.foodID == food.id }) else { return [] }
+                            return try FoodLog(context: context, calendar: .current).entries(endingOn: day, days: 56)
+                                .filter { $0.foodID == food.id }
+                        } ?? []
+                    }
             } footer: {
                 if amount == nil {
                     Text("Type an amount above zero.").foregroundStyle(Theme.red)
@@ -175,12 +190,29 @@ struct FoodAmountView: View {
         measure = next
     }
 
+    private var portions: FoodPicker.Portions? {
+        guard case .log(let food, _) = mode, !data.preferences.gentle else { return nil }
+        return FoodPicker.Portions.learn(history, food: food, slot: slot, through: day, preferences: data.preferences)
+    }
+
+    private func portion(_ title: String, _ base: Double) -> some View {
+        Button {
+            measure = nil
+            text = AmountField.typed(base)
+        } label: {
+            VStack(alignment: .leading) {
+                Text(title).font(.caption)
+                Text(FoodModel.amount(base, unit)).font(.headline)
+            }.frame(maxWidth: .infinity, minHeight: 44)
+        }.buttonStyle(.bordered).accessibilityHint("Use this amount in \(slot.title)")
+    }
+
     private var quickPicks: [AmountPick] {
         guard case .log(let food, let last) = mode else { return [] }
         var picks = if let measure {
             OwnUnits.counts.map { AmountPick(label: FoodMeasure.number($0), sub: FoodModel.amount(OwnUnits.base($0, measure), unit), amount: $0) }
         } else {
-            AmountField.picks(food, last: last)
+            AmountField.picks(food, last: portions == nil ? last : nil)
         }
         // The amount that uses up today's calories, while adding to today.
         if day == shownDay, shownDay == Day(.now), let fit = OwnUnits.fitting(food, kcalLeft: left.kcal, measure: measure) {

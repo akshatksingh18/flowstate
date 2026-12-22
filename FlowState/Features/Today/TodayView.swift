@@ -53,6 +53,7 @@ struct TodayView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         dateHeader
+                        if chosenDay == nil { StatusIntervention(sync: sync, data: data) }
                         if let model {
                             switch DemoMode.page {
                             case "score-details", "watch-readings": health(model)
@@ -120,6 +121,8 @@ struct TodayView: View {
             .demoPage("replay") { DayReplay(data: data, sync: sync, initial: day) }
             .demoPage("privacy-preview") { VisibilityExamples(quiet: true) }
             .demoPage("settings") { SettingsView(sync: sync, data: data) }
+            .demoPage("health-report") { HealthReportView(data: data, sync: sync) }
+            .demoPage("app-status") { SettingsView(sync: sync, data: data, initialGroup: .status) }
             .demoPage("notifications") { NotificationsView() }
             .demoPage("backup") { SettingsView(sync: sync, data: data) }
             .demoPage("backup-password") { SettingsView(sync: sync, data: data) }
@@ -430,7 +433,7 @@ struct TodayView: View {
     private func start(_ split: LiftSplit) {
         starting = true
         Task {
-            let choice = SessionChoice(split, preferences: data.preferences, day: day)
+            let choice = SessionChoice(split, preferences: data.preferences, day: day, finished: data.lifts().finished)
             if !choice.preview.isEmpty, await data.startSession(choice.split, minutes: choice.minutes) { openLifts() }
             starting = false
         }

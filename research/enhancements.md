@@ -12,7 +12,6 @@ Effort: **S** under a day, **M** one build, **L** several builds. **Now** needs 
 | # | Item | Why | Effort | Needs |
 |---|---|---|---|---|
 | | Pinned searches | reopen a frequent question | S | Now |
-| | Source coverage | show freshness and missing measurements | S–M | Now |
 | | Exact workout comparison | compare the same route or routine with clear matching criteria | M | Real sessions |
 | 15 | iOS 27: Apple's RMSSD and zones | may replace our own beat-to-beat work | S–M | iOS 27, real nights |
 
@@ -38,11 +37,6 @@ Any separate export would need explicit controls for sensitive notes.
 
 **Pinned searches (proposed).** Save common questions from [Find answers](../design.md#trends)
 and add comparable routes or repeated routines once there are real sessions.
-
-**Source coverage (proposed).** Extend App status with source freshness, Health permissions
-and incomplete measurements, linking to existing diagnostics.
-Surface only issues that need a user action on Today. Keep optional routine reminders and
-accessibility presets consistent across tabs, shortcuts and widgets.
 
 **Also checked, lower:** Visual Intelligence pointing at a food to
 find it in My foods ([Apple](https://developer.apple.com/documentation/appintents/visual-intelligence)),

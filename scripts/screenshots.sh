@@ -168,6 +168,8 @@ shot settings-backup -FlowStateTab today -FlowStatePage settings -FlowStateScrol
 shot today-reminder-stopped -FlowStateTab today -FlowStatePage reminder-stopped
 shot food-session -FlowStateTab food -FlowStatePage session
 shot settings -FlowStateTab today -FlowStatePage settings
+shot health-report -FlowStateTab today -FlowStatePage health-report
+shot app-status -FlowStateTab today -FlowStatePage app-status
 for page in reminder reminder-sheet; do shot "today-$page" -FlowStateTab today -FlowStatePage "$page"; done
 shot food-burned -FlowStateTab food -FlowStatePage nutrition -FlowStateScroll burned
 shot food-protein -FlowStateTab food -FlowStatePage nutrition -FlowStateScroll protein

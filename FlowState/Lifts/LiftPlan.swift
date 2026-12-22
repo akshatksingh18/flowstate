@@ -82,19 +82,19 @@ enum LiftPlan {
     }
 
     /// Never round a deadline up or recommend a slot whose first set won't fit.
-    static func fit(_ split: LiftSplit, from start: Date, by deadline: Date) -> Fit? {
+    static func fit(_ split: LiftSplit, from start: Date, by deadline: Date, timing: RoutineTiming? = nil) -> Fit? {
         let available = Int(deadline.timeIntervalSince(start) / 60)
         guard available > 0, !split.exercises.isEmpty else { return nil }
-        if minutes(split) <= available { return .full }
+        if (timing?.minutes ?? minutes(split)) <= available { return .full }
         guard let cap = shortChoices.last(where: { $0 <= available }),
-              let plan = short(split, minutes: cap) else { return nil }
+              let plan = short(split, minutes: timing?.budget(cap) ?? cap) else { return nil }
         var preview = split
         preview.exercises = split.exercises.prefix(plan.kept).map { exercise in
             var result = exercise
             result.targetSets = min(plan.setsEach, exercise.sets)
             return result
         }
-        guard minutes(preview) <= cap else { return nil }
+        guard minutes(preview) <= (timing?.budget(cap) ?? cap) else { return nil }
         return .shorter(cap)
     }
 
@@ -358,7 +358,9 @@ struct SessionChoice: Equatable {
     let sets: Int?
     let dumbbells: Bool
 
-    init(_ original: LiftSplit, preferences: Preferences, day: Day) {
+    let timing: RoutineTiming
+
+    init(_ original: LiftSplit, preferences: Preferences, day: Day, finished: [LiftWorkout] = []) {
         let use = preferences.sessionDay == day && preferences.sessionSplit == original.id
         let style = preferences.style(on: day)
         var limited = use ? preferences.sessionDumbbells == true : style == .travel
@@ -376,7 +378,9 @@ struct SessionChoice: Equatable {
                 limited = false
             }
         }
-        let short = limit.flatMap { LiftPlan.short(working, minutes: $0) }
+        let estimate = RoutineTiming(working, finished: finished, now: day.adding(days: 1).start())
+        timing = estimate
+        let short = limit.flatMap { LiftPlan.short(working, minutes: estimate.budget($0)) }
         let kept = working.exercises.filter { !(short?.skipped.contains($0.id) ?? false) }
         let ids = Set(kept.map(\.id))
         omitted = original.exercises.filter { !ids.contains($0.id) }.map(\.name)
@@ -389,6 +393,11 @@ struct SessionChoice: Equatable {
 
     var detail: String {
         let count = preview.count == 1 ? "1 exercise" : "\(preview.count) exercises"
-        return preview.isEmpty ? "No matching exercises" : "\(min(minutes ?? Int.max, LiftPlan.minutes(split))) min · \(count)"
+        if preview.isEmpty { return "No matching exercises" }
+        let length = timing.typical ?? "\(timing.minutes) min"
+        if let minutes, minutes < timing.minutes {
+            return "\(minutes) min · \(count)" + (timing.typical.map { " · Full: \($0.lowercased())" } ?? "")
+        }
+        return "\(length) · \(count)"
     }
 }

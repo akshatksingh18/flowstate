@@ -8,6 +8,8 @@ struct PersonalNote: StoredValue {
         case helped = "What helps"
         case message = "From me"
         case idea = "Foods I enjoy"
+        case activity = "A calming activity"
+        case companion = "Someone I trust"
 
         var prompt: String {
             switch self {
@@ -16,6 +18,8 @@ struct PersonalNote: StoredValue {
             case .helped: "What helped you feel supported?"
             case .message: "What would you like to hear next time?"
             case .idea: "A favourite meal or snack"
+            case .activity: "What helps you feel settled?"
+            case .companion: "A first name or nickname to remember"
             }
         }
     }

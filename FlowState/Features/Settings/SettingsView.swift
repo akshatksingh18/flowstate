@@ -5,12 +5,15 @@ import SwiftUI
 /// and this install's signing and diagnostics.
 struct SettingsView: View {
     private enum Sheet: String, Identifiable {
-        case goal, autoBackup, restorePassword, diagnostics, spreadsheet, problems, whoopFoods
+        case goal, autoBackup, restorePassword, diagnostics, spreadsheet, problems, whoopFoods, report
         var id: String { rawValue }
     }
 
     let sync: HealthSync
     let data: ScreenData
+    var initialGroup: SettingsGroup? = nil
+    @State private var lastFood: Day?
+    @State private var lastTraining: Day?
 
     @AppStorage(LiftSummaryView.saveToHealthKey) private var saveLifts = false
     @AppStorage(Haptics.key) private var haptics = true
@@ -69,7 +72,16 @@ struct SettingsView: View {
         }
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
+        .task { if let initialGroup { opened = initialGroup } }
         .task(id: data.revision) { goal = data.goal(on: Day(.now)) }
+        .task(id: "\(opened?.rawValue ?? "")-\(data.revision)-\(sync.revision)") {
+            guard opened == .status else { return }
+            lastFood = data.foodDays().max()
+            let lifts = data.lifts().finished.map { Day($0.startedAt) }
+            let treadmill = data.treadmillSessions().filter { !$0.isActive }.map { Day($0.startedAt) }
+            let workouts = sync.history.filter { !$0.workouts.isEmpty }.map(\.day)
+            lastTraining = (lifts + treadmill + workouts).max()
+        }
         .task(id: sheet) { loadProblemReports() }
         .onChange(of: barcodeLookup) { _, allowed in OpenFoodFacts.setAllowed(allowed) }
         .sheet(item: $sheet) { sheet in
@@ -77,6 +89,8 @@ struct SettingsView: View {
                 ProbeView(probe: HealthProbe.shared, sync: sync, storeError: AppStore.error)
             } else if sheet == .autoBackup {
                 AutoBackupView(data: data)
+            } else if sheet == .report {
+                HealthReportView(data: data, sync: sync)
             } else if sheet == .spreadsheet {
                 SpreadsheetView(data: data)
             } else if sheet == .problems {
@@ -88,7 +102,7 @@ struct SettingsView: View {
                     switch sheet {
                     case .goal:
                         GoalEditorView(data: data, current: goal, maintenance: nil) { self.sheet = nil }
-                    case .restorePassword, .autoBackup, .diagnostics, .spreadsheet, .problems, .whoopFoods:
+                    case .restorePassword, .autoBackup, .diagnostics, .spreadsheet, .problems, .whoopFoods, .report:
                         RestorePasswordView(file: restoreFile, working: working, error: data.error, onCancel: cancelRestore, onRestore: restore)
                     }
                 }
@@ -147,11 +161,27 @@ struct SettingsView: View {
         case .reminders: reminders
         case .backup: backup.id("backup")
         case .status:
-            Panel("Last update", flush: true) {
-                RowView(item: RowItem("Apple Health", sub: sync.lastSync?.formatted() ?? "No completed sync"))
+            Panel("Latest records", footer: "A sync can finish without readings. Check Health access if expected data is missing.", flush: true) {
+                let today = Day(DemoMode.now)
+                let sleep = sync.history.filter { $0.sleep != nil }.map(\.day).max()
+                let stale = sync.lastSync.map { Date.now.timeIntervalSince($0) > 48 * 3600 } ?? false
+                let last = sync.lastSync?.formatted() ?? "No completed sync"
+                RowView(item: RowItem("Apple Health", sub: sync.isSyncing ? "Syncing…" : (stale ? "Last sync over 48 hours ago · " : "") + last))
+                Hairline()
+                RowView(item: RowItem("Sleep", sub: sleep == today ? "Last night available" : SettingsModel.recency(sleep, today: today)))
+                Hairline()
+                RowView(item: RowItem("Workout history", sub: SettingsModel.recency(lastTraining, today: today)))
+                if !data.preferences.gentle {
+                    Hairline()
+                    let partial = lastFood.map { data.preferences.partial($0) } ?? false
+                    RowView(item: RowItem("Food diary", sub: SettingsModel.recency(lastFood, today: today) + (partial ? " · Partial" : "")))
+                }
+                if stale && !sync.isSyncing {
+                    Button("Sync now") { Task { await sync.sync(reason: "App status") } }
+                }
                 Hairline()
                 let latest = [lastExport, automatic?.last].compactMap { $0 }.max()
-                RowView(item: RowItem("Encrypted backup", sub: latest?.formatted() ?? "No backup recorded"))
+                RowView(item: RowItem("Encrypted backup", sub: automatic?.failure == nil ? (latest?.formatted() ?? "No backup recorded") : "Automatic backup stopped · Check Backup and transfer"))
             }
             install
         }
@@ -309,6 +339,11 @@ struct SettingsView: View {
             LinkRow(item: RowItem("Import foods from WHOOP", sub: "Your saved foods, from WHOOP's database export")) {
                 notice = nil
                 sheet = .whoopFoods
+            }
+            Hairline()
+            LinkRow(item: RowItem("Export health trends", sub: "Preview, copy or save a text report")) {
+                notice = nil
+                sheet = .report
             }
             Hairline()
             LinkRow(item: RowItem("Export as spreadsheet", sub: "Food, weights, tape and sets as CSV")) {

@@ -5,6 +5,10 @@ Accepted scope in the source tree. The verified package is in [setup.md](setup.m
 
 ## At launch
 
+- **Personal shortcuts** use local history for meal portions, workout durations and preferred swaps.
+  Pause offers an optional personal plan. Settings includes a [selective text export](design.md#settings)
+  and a check of the latest readings, sessions, diary entries, backups and signing.
+
 - **Today** follows the [daily plan](design.md#today). Choose a first task, try one task for today,
   open hourly steps or replay the day. Each tab has a date-aware Log menu. Quiet mode
   reduces visible counts and scores on summaries. Preview it and choose where Body opens.

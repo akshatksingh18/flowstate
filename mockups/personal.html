@@ -1,0 +1,24 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>FlowState · Daily shortcuts</title>
+<style>
+*{box-sizing:border-box}body{margin:18px auto;background:#161917;color:#f7faf5;font:16px system-ui;max-width:840px;padding:12px}header,main{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}main>*{flex:1;min-width:min(100%,320px)}section{padding:22px;background:#080c09;border-radius:30px;min-height:690px}img{width:100%;border-radius:30px}h1,h2{font-family:Georgia;font-weight:400}p{color:#b7c3b6}article,button,select{background:#172018;color:inherit;padding:14px;border:0;border-radius:16px;font:inherit;margin-bottom:10px}button,select{cursor:pointer;color:#bddcb4}b{color:#bcdbb0}button.primary{background:#bcdbb0;color:#091009;width:100%}small{color:#bcdbb0}hr{border:none;border-bottom:1px solid #374638}
+</style>
+<h1>Daily shortcuts</h1><header><select id="page" aria-label="Screen"></select><button id="state">Change example</button></header>
+<p>Synthetic examples · The left column uses local simulator captures when available. The controls change the example only.</p>
+<main><div><h3>Build 93</h3><img id="old" alt="Current simulator capture in the review worktree"><p id="caption"></p></div>
+<div><h3>Selected changes</h3><section id="phone"></section></div></main>
+<script>
+const pages=[
+['Portion','add-portion','Greek yogurt · How much did you eat?','Grams · Serving|200 g~180 g|Usually 200 g / Last time 180 g|This adds · 146 kcal~This adds · 131 kcal|Protein · carbs · fat · fibre|Breakfast / Today|+Add to breakfast|Edit saved food'],
+['Take a moment','take-moment','What’s going on?','From me · I can take this one step at a time.|My support plan~Foods I enjoy · Toast / An activity · Music / Someone I trust · A friend|I’m hungry or unsure|I’m craving something|I feel overwhelmed|I’ve already eaten|Gentle mode / Gentle just for today|Done'],
+['Train','train','Push','Usually 58–65 min · 4 exercises|20 / 30 / 40 / Full|Full routine~40 min · 2 sets each|+Start Push|Edit workout / Move|Bench press|Overhead press|Incline dumbbell press|Triceps pushdown'],
+['Finish by','train-finish-by','Edit workout','20 / 30 / 40 / Full|End time · 18:45|Use 40 min~Use full workout|All equipment / Dumbbells only|Bench press|Overhead press|Incline dumbbell press|Triceps pushdown|Done'],
+['Swap','session-swap','Swap for today','Your usual alternative~Same main muscle|Pec deck · Last time 45 kg × 8|Same main muscle|Dumbbell fly · 10 kg × 10|All exercises|Your split stays as it is.|Cancel'],
+['Review','today-week','Your week','4 training days · 2 lift sessions|Trending up · Row, squat|Sleep · 22 min longer across 6 nights|Thursday · 20 min extra on 3 of 4 days~Adjust this week|Adjust Thursday / Dismiss~Full review|Compare weekdays|Streaks and goals|Rest or sick days|Records'],
+['App status','settings','App status','Apple Health · Synced today~Apple Health · Last sync 3 days ago|Sleep · Last night~Sleep · No nights recorded|Workout history · Yesterday|Food diary · Today|Encrypted backup · Yesterday|Signing · 5 days left|Diagnostics / Problem reports'],
+['Export','settings-backup','Export health trends','7 / 28 / 90 days · Through yesterday|Sleep & heart / Activity / Lifting|Food off / Weight off~Food on / Weight on|Show dates off|Preview · Day 1 / 434 min sleep / 7810 steps|Sensitive plain text · Review before sharing|Copy / Save file|Done']
+];let alt=false;
+pages.forEach(([title],i)=>page.add(new Option(title,i)));
+function show(){const [title,file,label,rows]=pages[+page.value];old.src='../local/merged-223/'+file+'.png';caption.textContent=title+' · '+file;phone.innerHTML='<small>FlowState</small><h2>'+label+'</h2>'+rows.split('|').map(row=>{const t=row.split('~')[+alt]||row.split('~')[0];return t[0]=='+'?'<button class="primary">'+t.slice(1)+'</button>':'<article>'+t.replaceAll(' / ','<hr>')+'</article>'}).join('')}
+page.onchange=show;state.onclick=()=>{alt=!alt;show()};show()
+</script></html>

@@ -21,7 +21,7 @@ struct QuickAction: Equatable {
         if let active = lifts.active {
             items.append(QuickAction(action: .session, title: "Continue \(active.splitName ?? "session")", sub: nil, symbol: "dumbbell"))
         } else if let next = LiftPlan.next(lifts.splits, finished: lifts.finished) {
-            items.append(QuickAction(action: .session, title: "Start \(next.name)", sub: "About \(LiftPlan.minutes(next)) min", symbol: "dumbbell"))
+            items.append(QuickAction(action: .session, title: "Start \(next.name)", sub: "About \(RoutineTiming(next, finished: lifts.finished).minutes) min", symbol: "dumbbell"))
         }
         if gentle {
             return [QuickAction(action: .moment, title: "Take a moment", sub: nil, symbol: "leaf")]

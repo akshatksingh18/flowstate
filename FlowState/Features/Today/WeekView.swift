@@ -11,6 +11,7 @@ struct WeekView: View {
     @State private var review: WeekReview?
     @State private var brief: [RecordAnswers.Answer] = []
     @State private var toast: UndoToast?
+    @State private var observation: RecordAnswers.Observation?
 
     var body: some View {
         ScrollView {
@@ -20,7 +21,18 @@ struct WeekView: View {
                         Panel("Last week") {
                             VStack(alignment: .leading, spacing: 12) {
                                 ForEach(brief.indices, id: \.self) { index in AnswerRow(answer: brief[index]) }
-                                ScheduleButton(data: data, title: "Adjust this week")
+                                if let observation {
+                                    Hairline()
+                                    Text(observation.detail).font(.subheadline)
+                                    SideBySide(spacing: 12, from: .xxLarge) {
+                                        ScheduleButton(data: data, title: "Adjust " + observation.title, focusDay: observation.weekday)
+                                        Button("Dismiss") {
+                                            data.setPreferences { $0.dismissedReviewWeek = Day(DemoMode.now).weekStart(weekday: $0.weekday) }
+                                        }.font(.subheadline)
+                                    }
+                                } else {
+                                    ScheduleButton(data: data, title: "Adjust this week")
+                                }
                             }
                         }
                     }
@@ -50,8 +62,10 @@ struct WeekView: View {
             let lifts = data.lifts()
             let today = Day(DemoMode.now)
             let preferences = data.preferences
-            brief = RecordAnswers(now: DemoMode.now, preferences: preferences, lifts: lifts.finished,
-                                  inputs: sync.history, treadmill: data.treadmillSessions()).brief
+            let answers = RecordAnswers(now: DemoMode.now, preferences: preferences, lifts: lifts.finished,
+                                  inputs: sync.history, treadmill: data.treadmillSessions())
+            brief = answers.brief
+            observation = answers.observation
             let rest = preferences.rest(through: today)
             model = StreaksModel.make(
                 history: sync.history, foodDays: data.foodDays(), finishedLifts: lifts.finished, splitCount: lifts.splits.count,

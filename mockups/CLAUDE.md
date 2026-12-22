@@ -8,6 +8,8 @@ D8 remains open in [research/enhancements.md](../research/enhancements.md).
 
 ## Files
 
+- [personal.html](personal.html) — selected daily shortcuts, support, weekly review, status and local export with example states.
+
 - [sage-plan.html](sage-plan.html) — B + C across all five tabs with a shared sample day, quick logging, workout planning, food budget, progress comparison, day replay and Quiet mode. Compare with local build 84 captures.
 
 - [dark.html](dark.html) — Carbon, Sage and Graphite across the five main tabs, with a current-layout comparison and sample interactions. B and C informed the combined preview. See the [experience review](../research/experience-review.md).

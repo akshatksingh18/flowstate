@@ -2,6 +2,18 @@ import Foundation
 
 /// What the Settings page says, computed without SwiftUI so tests pin the wording.
 enum SettingsModel {
+    static func recency(_ date: Day?, today: Day) -> String {
+        guard let date else { return "No records available" }
+        if date == today { return "Today" }
+        if date == today.adding(days: -1) { return "Yesterday" }
+        return date.key
+    }
+
+    static func intervention(backupFailed: Bool, signingDays: Int?) -> String? {
+        if let signingDays, signingDays <= 1 { return "Check signing in App status" }
+        return backupFailed ? "Check automatic backup" : nil
+    }
+
     /// The week-start choices, Monday first.
     static let weekdays = [2, 3, 4, 5, 6, 7, 1]
 

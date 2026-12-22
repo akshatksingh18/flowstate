@@ -16,6 +16,9 @@ enum WhatsNew {
 
     /// Newest first: a build with news adds its entry at the top.
     static let entries: [Entry] = [
+        Entry(build: 94, lines: [
+            "**Food** remembers portions by meal. **Train** learns routine times and swaps. Set up **My support plan** in Pause or export health trends from Settings → Backup and transfer.",
+        ]),
         Entry(build: 93, lines: [
             "**Pause** on Today or Food for a moment of support. Try **Gentle mode** for meal notes, find **My notes** in Trends or set a finish time in Edit workout.",
         ]),
@@ -29,8 +32,7 @@ enum WhatsNew {
             "**Food** supports your own units, WHOOP imports, What's left and a calendar. See **Notifications** behind Today's bell and highlights on Recovery. Streaks allow two rest days in seven.",
         ]),
         Entry(build: 77, lines: [
-            "**Starter splits** on the Split page: four ready-made plans with exercises, sets and rep ranges, among them Upper/Lower over 5 days. Adding one can also set your lift days.",
-            "**Exercises** on Train: everything you've logged with its progress, a page each, and Merge into… for two names of one lift. Rest now counts on past zero until your next set.",
+            "**Train** has four starter splits, exercise history and name merging. Rest counts past zero until your next set.",
         ]),
         Entry(build: 74, lines: [
             "**Week plan** in Settings: pick lift and run days. Today says what the day holds, a missed day moves to the next free one, and runs can go to the Watch's Workout app. **Widgets** for the home and lock screens, and the rest timer on the lock screen, in the FlowState-widgets build: it keeps your data.",

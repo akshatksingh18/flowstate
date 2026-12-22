@@ -79,6 +79,8 @@ optional untimed grounding and a way to ask for company. Done always exits.
 Choices leave no record. The latest **From me** message appears on entry and
 the latest **What helps** note appears after a choice. Tap either to edit it.
 
+**My support plan** gathers a personal message, food ideas, a calming activity and a trusted
+person's nickname in Pause. The editor can change or delete each note. Nothing contacts anyone.
 For hunger or cravings, **Foods I enjoy** keeps up to five recent ideas in reach.
 Save or edit an idea without adding a food entry. **Gentle mode** can last just
 today or stay on until switched off in Pause or Display. It preserves
@@ -169,6 +171,9 @@ or a swipe a week back or on; its month marks food the same way and counts the d
   for lifts trained that week, sleep changes for four or more matched weekdays and
   a schedule shortcut. A split runs long if at least two thirds of three or more
   sessions with recorded plans exceed their estimates over eight weeks.
+  The brief offers one weekday adjustment for three or more comparable days in eight
+  complete weeks when two thirds ran at least five minutes over, including last week.
+  Dismiss hides it until the next review. Adjust opens this week's schedule with the day highlighted.
 
 - Choose one metric for the last seven complete days and the seven before. The phone remembers
   the choice and falls back to an available metric when needed. Show both counts
@@ -256,6 +261,10 @@ row a tag naming only what is clearly different, each opening Tags.
 
 ## Food
 
+At three distinct dates within eight weeks, the portion editor offers the middle observed amount
+and, when different, the most recent one for that food, meal and base unit. Use the last entry
+per date. Exclude partial dates, Gentle dates and recipes. A tap fills the field for confirmation.
+
 **Review portions** keeps the original entries intact. Edit counts or amounts,
 omit rows, change meal slots or add from My foods. Save once as new entries
 using the original nutrition snapshots. Only **Quick copy yesterday as is**
@@ -327,6 +336,14 @@ Method text lives there; under a chart stays only what its marks mean, and every
 inputs on the page.
 
 ## Settings
+
+Backup and transfer → **Export health trends** previews 7, 28 or 90 finished days of selected
+numeric records, coverage and means. Sleep and heart, activity and lifting start on. Dates,
+nutrition and weight start off. Incomplete nutrient totals and missing readings stay unavailable.
+Copy uses the local clipboard for five minutes. Save writes plain UTF-8 text to Files.
+No identifiers, names, journal entries, photos, routes or automatic uploads. The report
+is sensitive and cannot be restored. App status shows actual record dates separately from
+sync time. Today links to failed automatic backup or signing with one day or less left.
 
 Preview synthetic Today, widget, notification and detail examples without changing preferences.
 Open Settings from Today or Log. Search seven sections by name or terms such as

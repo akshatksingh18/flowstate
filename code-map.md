@@ -79,6 +79,8 @@ folder.
 
 ## Lifts
 
+Routine time estimates live in `Lifts/RoutineTiming.swift`. The shared `SessionChoice` in `Lifts/LiftPlan.swift` applies them to previews.
+
 | To change | Go to (`FlowState/`) |
 |---|---|
 | Splits, workouts, sets; supersets | `Lifts/LiftModels.swift`, `LiftSplit.swift`, `LiftLog.swift`, `Superset.swift` |
@@ -161,4 +163,5 @@ folder.
 | Searchable sections and restore form | `Features/Settings/SettingsGroup.swift`, `RestorePasswordView.swift` |
 | Day selector and editable meal copies | `Features/Today/DayStyleMenu.swift`, `Features/Food/RepeatReview.swift` |
 | Local questions and weekly summary | `Features/Trends/RecordAnswers.swift`, `FindAnswersView.swift` |
+| Selected daily trend report and local preview, copy and save | `Features/Settings/HealthReport.swift`, `HealthReportView.swift` |
 | A reminder's sheet and notifications; reminders that log | `Features/Settings/` (`ReminderView`, `ReminderAlerts`; `LogReminderPlan`, `LogReminders`) |

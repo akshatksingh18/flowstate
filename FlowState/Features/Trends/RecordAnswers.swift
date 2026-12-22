@@ -154,6 +154,39 @@ struct RecordAnswers {
         return results.sorted { $0.title < $1.title }
     }
 
+    struct Observation {
+        let weekday: Int
+        let title: String
+        let detail: String
+        let extra: Int
+    }
+
+    /// Compare complete calendar days, so two short sessions cannot vote twice.
+    var observation: Observation? {
+        let end = today.weekStart(weekday: prefs.weekday)
+        guard prefs.dismissedReviewWeek != end, !prefs.quiet else { return nil }
+        let start = end.adding(days: -56)
+        var gaps: [Day: Int] = [:]
+        for session in sessions {
+            let day = Day(session.startedAt)
+            guard day >= start, day < end, let plan = session.plannedMinutes, plan > 0,
+                  let finish = session.endedAt, finish > session.startedAt, finish <= end.start(),
+                  finish.timeIntervalSince(session.startedAt) <= 4 * 3600 else { continue }
+            gaps[day, default: 0] += LiftText.minutes(from: session.startedAt, to: finish) - plan
+        }
+        return (1...7).compactMap { weekday -> Observation? in
+            let dates = gaps.keys.filter { WeekPlan.weekday($0) == weekday }
+            let late = dates.compactMap { gaps[$0] }.filter { $0 >= 5 }
+            guard dates.count >= 3, late.count * 3 >= dates.count * 2,
+                  dates.contains(where: { $0 >= end.adding(days: -7) && (gaps[$0] ?? 0) >= 5 }) else { return nil }
+            let extra = late.reduce(0, +) / late.count
+            let name = Calendar.current.weekdaySymbols[weekday - 1]
+            return Observation(weekday: weekday, title: name,
+                               detail: "\(late.count) of \(dates.count) \(name) workouts ran long in 8 weeks. About \(extra) min extra on those days.",
+                               extra: extra)
+        }.max { $0.extra < $1.extra }
+    }
+
     var brief: [Answer] {
         let end = today.weekStart(weekday: prefs.weekday)
         let start = end.adding(days: -7)
@@ -164,7 +197,9 @@ struct RecordAnswers {
             lifts.contains { workout in workout.exercises.contains { !$0.working.isEmpty && $0.isComparable(with: trend.exercise) } }
         }
         let dates = Format.shortDate(start) + " – " + Format.shortDate(end.adding(days: -1))
-        var lines = [Answer(title: dates, detail: "\(trained.count) training days logged · \(lifts.count) lifts")]
+        let count = LiftText.count(trained.count, "training day", "training days")
+        let strength = LiftText.count(lifts.count, "lift session", "lift sessions")
+        var lines = [Answer(title: dates, detail: "\(count) · \(strength)")]
         if !improved.isEmpty {
             lines.append(Answer(title: "Trending up over 8 weeks", detail: improved.prefix(3).map(\.exercise.name).joined(separator: ", ")))
         }
@@ -177,7 +212,6 @@ struct RecordAnswers {
             let line = minutes == 0 ? "Unchanged" : "\(abs(minutes)) min " + (minutes > 0 ? "longer" : "shorter")
             lines.append(Answer(title: "Sleep vs the prior week", detail: line + " · \(changes.count) matched nights"))
         }
-        if let observation = overruns.first { lines.append(observation) }
         return lines
     }
 }

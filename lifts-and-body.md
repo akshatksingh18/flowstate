@@ -7,11 +7,17 @@ the scores in [scores.md](scores.md).
 ## Lifts
 
 - **Between sessions:** the next workout in the split's order, when it was last done, its
-  exercises, its length (40 s per planned set plus rest) and this morning's Recovery; the week's
+  exercises, its length (initially 40 s per planned set plus rest) and this morning's Recovery; the week's
   sessions and sets against last week's same days; recent sessions; a treadmill session. Short on time
   (20, 30 or 40 min) keeps the first exercises at up to two sets each. In Edit workout,
   **Finish by** estimates the full plan or the longest available slot that fits from now,
   using the chosen equipment. Applying it changes today's preview only. The clock never ends a session.
+- **Personal timing** uses the median elapsed minutes from the latest eight matching full sessions
+  within sixteen weeks, starting at three. Matching requires the same routine, exercise identities
+  and working set counts. Trim outer quarters for the displayed range. Scale the time budget for
+  shorter previews and starts. Rest and transitions are included in elapsed time.
+- **Usual alternative** leads Swap after the same substitution has working sets in two of
+  the last sixty finished sessions. Rank by frequency then recency, excluding exercises already present.
 - **Do later** moves the exercise or superset behind other work in this session.
   Bring it forward or wait for the return prompt. Continue, swap before the first set,
   or skip the rest and keep logged sets. The saved split stays intact. The finish

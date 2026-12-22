@@ -95,7 +95,7 @@ struct RootView: View {
         openLifts()
         let lifts = data.lifts()
         guard lifts.active == nil, let next = LiftPlan.next(lifts.splits, finished: lifts.finished) else { return }
-        let choice = SessionChoice(next, preferences: data.preferences, day: Day(.now))
+        let choice = SessionChoice(next, preferences: data.preferences, day: Day(.now), finished: lifts.finished)
         guard !choice.preview.isEmpty else { trainPage = .plan; return }
         Task { await data.startSession(choice.split, minutes: choice.minutes) }
     }

@@ -161,7 +161,7 @@ struct LiftsView: View {
             } header: {
                 Text("Next session")
             } footer: {
-                Text(LiftPlan.minutes(next) > LiftPlan.shortChoices.min() ?? 0
+                Text(RoutineTiming(next, finished: lifts.finished).minutes > LiftPlan.shortChoices.min() ?? 0
                      ? "Short on time? Do fewer sets and exercises without counting any as missed."
                      : "Next in your split.")
                     .foregroundStyle(Theme.text2)
@@ -206,7 +206,8 @@ struct LiftsView: View {
     /// 20, 30 or 40 minutes of the next workout, each shorter than the whole.
     @ViewBuilder
     private func shortMenu(_ split: LiftSplit) -> some View {
-        let choices = LiftPlan.shortChoices.compactMap { minutes in LiftPlan.short(split, minutes: minutes).map { (minutes, $0) } }
+        let timing = RoutineTiming(split, finished: lifts.finished)
+        let choices = LiftPlan.shortChoices.compactMap { minutes in LiftPlan.short(split, minutes: timing.budget(minutes)).map { (minutes, $0) } }
         if !choices.isEmpty {
             Menu {
                 ForEach(choices.indices, id: \.self) { index in
@@ -269,7 +270,7 @@ struct LiftsView: View {
     private func nextLine(_ split: LiftSplit, now: Date) -> String {
         let last = LiftPlan.lastDone(split, finished: lifts.finished).map { "Last done \(LiftText.when($0.startedAt, now: now))" }
             ?? "Not done yet"
-        return [last, LiftText.count(split.exercises.count, "exercise", "exercises"), "about \(LiftPlan.minutes(split)) min"]
+        return [last, LiftText.count(split.exercises.count, "exercise", "exercises"), RoutineTiming(split, finished: lifts.finished).label]
             .joined(separator: " · ")
     }
 

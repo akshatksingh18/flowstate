@@ -10,10 +10,11 @@ struct SessionPlanView: View {
     @State private var pickingTime = false
     @State private var starting = false
     @State private var previous: LiftWorkout?
+    @State private var finished: [LiftWorkout] = []
     @Environment(\.openLifts) private var openLifts
 
     private var day: Day { Day(DemoMode.now) }
-    private var choice: SessionChoice { SessionChoice(split, preferences: data.preferences, day: day) }
+    private var choice: SessionChoice { SessionChoice(split, preferences: data.preferences, day: day, finished: finished) }
 
     var body: some View {
         let session = choice
@@ -67,8 +68,9 @@ struct SessionPlanView: View {
             }
             if !compact { exercises(session) }
         }
-        .task(id: split.id) {
-            previous = LiftPlan.lastDone(split, finished: data.lifts().finished)
+        .task(id: "\(split.id)-\(data.revision)") {
+            finished = data.lifts().finished
+            previous = LiftPlan.lastDone(split, finished: finished)
             if !compact, DemoMode.page == "finish-by" {
                 pickingTime = true
                 editing = true
@@ -105,18 +107,18 @@ struct SessionPlanView: View {
         DatePicker(Calendar.current.isDateInTomorrow(deadline) ? "Tomorrow" : "End time", selection: $deadline,
                    displayedComponents: .hourAndMinute)
         TimelineView(.periodic(from: .now, by: 15)) { tick in
-            let fit = LiftPlan.fit(session.split, from: tick.date, by: deadline)
+            let fit = LiftPlan.fit(session.split, from: tick.date, by: deadline, timing: session.timing)
             VStack(alignment: .leading, spacing: 8) {
                 if let fit {
                     Button(fit.limit.map { "Use \($0) min" } ?? "Use full workout") {
-                        guard LiftPlan.fit(session.split, from: .now, by: deadline) == fit else {
+                        guard LiftPlan.fit(session.split, from: .now, by: deadline, timing: session.timing) == fit else {
                             data.report("Time has moved on. Check the estimate again.")
                             return
                         }
                         save(fit.limit, session.dumbbells)
                         pickingTime = false
                     }.buttonStyle(.bordered)
-                    Text("Estimate from sets and rest if you start now.")
+                    Text(session.timing.typical == nil ? "Estimate from sets and rest if you start now." : "Estimate based on your completed sessions, including rests.")
                 } else {
                     Text("No routine fits. Try a later time or change equipment.")
                 }

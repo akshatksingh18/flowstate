@@ -17,9 +17,16 @@ struct SwapExerciseView: View {
         NavigationStack {
             List {
                 Group {
-                    if !choices.isEmpty {
+                    if let usual = choices.first, usual.preferred {
+                        Section("Your usual alternative") {
+                            Button { swap(usual.exercise) } label: {
+                                RowView(item: RowItem(usual.exercise.name, sub: Self.detail(usual)))
+                            }.buttonStyle(.plain).listRowInsets(RowView.listInsets)
+                        }
+                    }
+                    if choices.contains(where: { !$0.preferred }) {
                         Section {
-                            ForEach(choices.indices, id: \.self) { index in
+                            ForEach(choices.indices.filter { !choices[$0].preferred }, id: \.self) { index in
                                 let choice = choices[index]
                                 Button { swap(choice.exercise) } label: {
                                     RowView(item: RowItem(choice.exercise.name, sub: Self.detail(choice)))

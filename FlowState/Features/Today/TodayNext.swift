@@ -19,7 +19,7 @@ struct TodayNext: Equatable {
               let next = LiftPlan.next(splits, finished: finished) else { return nil }
         let last = LiftPlan.lastDone(next, finished: finished)
             .map { "last done \(LiftText.when($0.startedAt, now: now, calendar: calendar, locale: locale))" } ?? "not done yet"
-        let detail = [LiftText.count(next.exercises.count, "exercise", "exercises"), "about \(LiftPlan.minutes(next)) min", last]
+        let detail = [LiftText.count(next.exercises.count, "exercise", "exercises"), RoutineTiming(next, finished: finished, now: now).label, last]
         return TodayNext(split: next, detail: detail.joined(separator: " · "))
     }
 }

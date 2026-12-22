@@ -45,6 +45,7 @@ struct Preferences: StoredValue {
     }
     var dayStyles: [String: DayStyle]?
     var partialDays: Set<Day>?
+    var dismissedReviewWeek: Day?
 
     func style(on day: Day) -> DayStyle {
         if gentleMode == true { return .gentle }

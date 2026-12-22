@@ -32,16 +32,15 @@ Use the candidate in setup.md. Section 3.9 needs several nights of real Watch da
 screen's facts live: [design.md](design.md), [features.md](features.md).
 
 - [ ] Repeat the [experience review](research/experience-review.md#review-the-native-app)
-  at larger text sizes and with VoiceOver. Check the next day after one task, cancel a
-  schedule conflict, resume mid-set and confirm a draft from yesterday exactly once.
-  Compare actual widgets and reminders after Quiet mode changes. Check missing days
-  and chart selection after a paired replay.
+  with large text and VoiceOver. Check task rollover, conflict cancellation, mid-set resume,
+  single draft confirmation, Quiet widgets and reminders, missing days and chart selection after replay.
 - [ ] Check Pause from each tab and Siri, exit without saving,
   lock the note editor, search and delete a note, and verify Gentle mode across reminders,
   widgets, shortcuts and day changes. Check Finish by with both equipment options.
 - [ ] Check day modes over midnight, meal edits and undo, partial logs, deferred supersets
   across relaunch, rest alerts, weekly answers and Settings search at large text.
-- [ ] Fix singular counts in Your week and check the light label on the Review portions save button.
+- [ ] Verify meal picks, save contrast, learned timing, swaps, support notes, weekday dismissal,
+  status warnings and report preview against copied and saved text.
 
 ### 3.1 Install and Health permissions
 

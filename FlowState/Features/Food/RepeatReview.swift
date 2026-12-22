@@ -101,7 +101,7 @@ struct RepeatReview: View {
                 saved = true
                 done(made)
             }
-            .buttonStyle(.borderedProminent).controlSize(.large)
+            .buttonStyle(.borderedProminent).tint(Theme.accent).foregroundStyle(Theme.page).controlSize(.large)
             .disabled(saved || entries.isEmpty || entries.count != rows.count || data.preferences.gentle)
             .padding().frame(maxWidth: .infinity).background(Theme.page)
         }
