@@ -5,8 +5,8 @@ and [Docs](https://github.com/akshatksingh18/flowstate/actions/runs/51154981986)
 All 767 app tests passed. Both IPAs passed signature, checksum, archive, version, identity
 and extension checks. All 32 selected simulator captures were reviewed. The full screenshot
 matrix was capacity-limited. The separate Widget Check probe was outside the preview run.
-The plain IPA is staged for [device review](todo.md). Impactor last installed and registered
-build 93 for Auto Refresh. Confirm renewal, installation and retained data on the device.
+IPA Installer put the plain IPA over build 93 on Dec 23, 2026, with HealthKit and background
+delivery granted (profile expires Dec 30). Akshat confirmed the data was kept; [device review](todo.md) is open.
 
 - Plain SHA-256 `55869235bae98a2f314b5364fcd9ce4259fee608353f7e705429f39331d782cb`
 - Widgets SHA-256 `01e1b3f6eef4ab63782cbcced6299131f6ee9650dad91a5b2e3f1f85606b7d94`
@@ -69,7 +69,7 @@ build 93 for Auto Refresh. Confirm renewal, installation and retained data on th
   Notifications and HealthKit Estimate Recalibration are not. **Sideloadly does not work for FlowState:** it never enables
   HealthKit on the App ID, so its profile carries only `get-task-allow` (probe result, build 1).
 - Signer: Impactor (open source, native Windows ARM64 build), with default options: no custom
-  entitlements file, Mode Install, Signing Apple ID. FlowState uses Auto Refresh. It reads the binary's
+  entitlements file, Mode Install, Signing Apple ID. It reads the binary's
   entitlements and enables each matching capability on the App ID unless the capability is on
   its free-account blocklist; HealthKit is not on it. On the phone its profile grants HealthKit
   and background delivery. With a free
@@ -80,6 +80,10 @@ build 93 for Auto Refresh. Confirm renewal, installation and retained data on th
   `ef4a1fdceece04b35a14b099c336bc24fb81489a3297fca38727b34a754fc4a7` (matches the release
   digest), in `../installers/impactor-2.7.3/`. It needs Apple's device drivers (iTunes or Apple
   Devices), as Sideloadly does.
+- **IPA Installer** (`../ipa-installer/`, its `setup.md`) installs and renews FlowState; its first
+  automatic renewal is unverified. Impactor holds no FlowState refresh entry; do not enable Auto
+  Refresh there, since it could put an older build back. `install-flowstate.py --status` reads only
+  Impactor's cache, not the phone. The Impactor notes below apply to it as the fallback signer.
 - When Impactor fails before signing with an Anisette response decoding error, check
   `https://mac-ani.jkcoxson.com/v3/client_info` for an HTTP 200 JSON response containing
   `client_info` and `user_agent`. An HTTP 502 is a signing-service failure. Retry once it
@@ -91,8 +95,7 @@ build 93 for Auto Refresh. Confirm renewal, installation and retained data on th
   expires every seven days; the daemon checks every three minutes and schedules renewal three days
   before expiry. Staging a download leaves the existing refresh registration unchanged. Impactor starts
   in the tray at Windows sign-in. Keep the computer awake and the phone reachable over paired Wi-Fi
-  or USB. The first renewal is unverified. If error 1100 returns, sign in again. For a new registration,
-  install the latest plain IPA in Impactor with Auto Refresh enabled.
+  or USB. If error 1100 returns, sign in again.
 - Repeat installs within a valid profile use `scripts/install-flowstate.cmd`. Install checks the
   staged plain IPA against the CI checksum, verifies the cached signing identity, certificate,
   keychain groups and HealthKit entitlements, and targets the profiled iPhone over its paired
@@ -126,7 +129,7 @@ build 93 for Auto Refresh. Confirm renewal, installation and retained data on th
   same IPA over itself kept the data. Impactor signs as the source ID plus the team ID and
   sends an upgrade. Build 1's First launch did not reach build 16. The cause is unknown.
   Package checksums for recovery, SHA-256
-  - Installed build 93 from `5ebd4be`, plain
+  - Build 93 from `5ebd4be`, plain
     `590cd51bd7023233436210182686ae811a9f7d607e8cbd5bcc47cd4f95bbb2ed`, widgets
     `9094ea561d75771e196c669480886f39b5ae2e626a775199ac8dd96f0c091ff3`.
   - Build 92 from `174e775`, plain
@@ -143,7 +146,7 @@ build 93 for Auto Refresh. Confirm renewal, installation and retained data on th
 
 ## Probe test
 
-1. In Impactor, install the newest IPA over the installed FlowState with the same Apple ID, never
+1. In IPA Installer, install the newest IPA over the installed FlowState with the same Apple ID, never
    deleting it first; a re-install of the same IPA keeps the data. Export a backup beforehand.
 2. Open Settings → App status → Diagnostics. Under Signing, HealthKit and background delivery are granted and Build shows
    the new version.
@@ -152,7 +155,7 @@ build 93 for Auto Refresh. Confirm renewal, installation and retained data on th
    Daily inputs lists the stored days (steps and energy only until the Watch is worn); Health
    write-back shows Wrote 0, removed 0 until food or a weigh-in is logged.
 5. Tap the write test: it saves a 70 kg weight, reads it back and deletes it.
-6. Verify Impactor's Auto Refresh advances the profile expiry before the seven days run out.
+6. Verify IPA Installer's renewal advances the profile expiry before the seven days run out.
    Afterwards, First launch keeps its date and the Background wakes count has risen.
 7. Check WHOOP still opens; re-sign it in Sideloadly if a certificate was revoked.
 
