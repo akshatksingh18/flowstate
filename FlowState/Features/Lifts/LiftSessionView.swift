@@ -179,7 +179,7 @@ struct LiftSessionView: View {
 
     private func headerRow(_ lasts: [UUID: LiftExercise]) -> some View {
         let planned = workout.exercises.reduce(0) { $0 + self.planned($1, last: lasts[$1.id]) }
-        let done = workout.setCount
+        let done = workout.workingCount
         return HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 6) {
                 TimelineView(.everyMinute) { context in

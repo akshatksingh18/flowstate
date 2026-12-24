@@ -49,6 +49,24 @@ final class LiftSwapTests: XCTestCase {
         XCTAssertTrue(workout.skipped.isEmpty)
     }
 
+    func testSwapKeepsThePlannedSets() throws {
+        var workout = LiftWorkout(split: LiftSplit(name: "Push", exercises: [bench, row]), startedAt: start)
+        let id = try XCTUnwrap(workout.exercises.first?.id)
+        _ = try workout.swap(id, for: machine, plannedSets: 2)
+        XCTAssertEqual(LiftPlan.plannedSets(workout.exercises[0], in: nil, last: nil), 2)
+        // A second swap keeps them too.
+        _ = try workout.swap(id, for: LiftSplit.Exercise(name: "Cable fly", loadMode: .stack))
+        XCTAssertEqual(LiftPlan.plannedSets(workout.exercises[0], in: nil, last: nil), 2)
+    }
+
+    func testDropSetsNeverFillThePlan() throws {
+        var workout = LiftWorkout(split: LiftSplit(name: "Push", exercises: [bench, row]), startedAt: start)
+        workout.exercises[0].sets = [LiftSet(reps: 8, load: 45, completedAt: start),
+                                     LiftSet(reps: 8, load: 35, completedAt: start, drop: true)]
+        XCTAssertEqual(workout.setCount, 2)
+        XCTAssertEqual(workout.workingCount, 1)
+    }
+
     func testSwapRefusesStartedAndFinishedWork() throws {
         var workout = LiftWorkout(split: LiftSplit(name: "Push", exercises: [bench, row]), startedAt: start)
         let id = try XCTUnwrap(workout.exercises.first?.id)

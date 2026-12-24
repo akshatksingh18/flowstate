@@ -36,7 +36,7 @@ struct SessionPlanView: View {
                         HStack {
                             Text("Today only").font(.caption).foregroundStyle(Theme.text2)
                             Spacer()
-                            Button("Reset for today") { save(nil, false) }.font(.subheadline)
+                            Button("Reset for today") { save(nil, false) }.font(.subheadline).foregroundStyle(Theme.accent).buttonStyle(TapArea())
                         }
                     }
                     Button {

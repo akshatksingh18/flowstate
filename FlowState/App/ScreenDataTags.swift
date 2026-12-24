@@ -33,10 +33,22 @@ extension ScreenData {
         return name
     }
 
-    /// Takes one of your tags off the card (nights already tagged keep it); returns what puts it back.
-    func removeOwnTag(_ name: String) -> (@MainActor () -> Bool)? {
+    /// Takes one of your tags off the card and off `night` (other nights keep it), since a tagged night
+    /// still shows its chip; returns what puts both back.
+    func removeOwnTag(_ name: String, night: Day? = nil, now: Date = .now) -> (@MainActor () -> Bool)? {
         let before = preferences.ownTags
-        guard setPreferences({ $0.ownTags = ($0.ownTags ?? []).filter { $0 != name } }) else { return nil }
-        return { [weak self] in self?.setPreferences { $0.ownTags = before } ?? false }
+        var untag: (@MainActor () -> Bool)?
+        if let night {
+            untag = changeTags(on: night, now: now) { if $0.tapped.contains(name) { $0.toggle(name) } }
+            guard untag != nil else { return nil }
+        }
+        guard setPreferences({ $0.ownTags = ($0.ownTags ?? []).filter { $0 != name } }) else {
+            _ = untag?()
+            return nil
+        }
+        return { [weak self] in
+            let retagged = untag?() ?? true
+            return (self?.setPreferences { $0.ownTags = before } ?? false) && retagged
+        }
     }
 }

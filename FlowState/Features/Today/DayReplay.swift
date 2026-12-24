@@ -95,7 +95,7 @@ struct DayReplay: View {
                         }
                     }.buttonStyle(.plain)
                 }
-                if !tags.isEmpty { Text("Night tags · " + tags.joined(separator: ", ")) }
+                if !tags.isEmpty { Text("Night tags · " + tags.map(TagName.shown).joined(separator: ", ")) }
                 SourceNote(sync: sync)
                 if let error = data.error { Text(error).foregroundStyle(Theme.red) }
             }.padding(Theme.gutter)

@@ -80,6 +80,13 @@ final class TagsTests: XCTestCase {
         XCTAssertEqual(data.preferences.ownTags, [])
         XCTAssertTrue(back())
         XCTAssertEqual(data.preferences.ownTags, ["Magnesium"])
+
+        _ = data.changeTags(on: morning, now: bed) { $0.toggle("Magnesium") }
+        let both = try XCTUnwrap(data.removeOwnTag("Magnesium", night: morning, now: bed))
+        XCTAssertNil(data.tagLogs(endingOn: morning, days: 1, calendar: calendar).tags[morning], "the chip leaves the card")
+        XCTAssertTrue(both())
+        XCTAssertEqual(data.tagLogs(endingOn: morning, days: 1, calendar: calendar).tags[morning]?.tapped, ["Magnesium"])
+        XCTAssertEqual(data.preferences.ownTags, ["Magnesium"])
     }
 
     func testTagsGoInTheBackup() throws {

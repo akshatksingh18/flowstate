@@ -121,7 +121,9 @@ struct RepeatReview: View {
             HStack {
                 Text(row.original.name).font(.headline)
                 Spacer()
-                Button { rows.removeAll { $0.id == row.id } } label: { Image(systemName: "minus.circle") }
+                Button { rows.removeAll { $0.id == row.id } } label: {
+                    Image(systemName: "minus.circle").frame(width: 44, height: 44, alignment: .trailing).contentShape(Rectangle())
+                }
                     .accessibilityLabel("Omit " + row.original.name).buttonStyle(.borderless)
             }
             if request.slot == nil { slotPicker(item.slot) }

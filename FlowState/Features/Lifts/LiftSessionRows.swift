@@ -85,7 +85,7 @@ extension LiftSessionView {
                 if exercise.sets.isEmpty {
                     Button { swapping = exercise } label: {
                         Image(systemName: "arrow.left.arrow.right")
-                            .frame(width: 40, height: 32)
+                            .frame(width: 44, height: 44)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.borderless)
@@ -118,7 +118,7 @@ extension LiftSessionView {
                     }
                 } label: {
                     Image(systemName: "ellipsis.circle")
-                        .frame(width: 44, height: 32)
+                        .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                         .accessibilityLabel("\(exercise.name) options")
                 }
@@ -262,7 +262,7 @@ extension LiftSessionView {
                 Button("Continue") { moveLater(exercise, false) }
                 if exercise.sets.isEmpty { Button("Swap") { swapping = exercise } }
                 Button("Skip") { data.changeLift(workout, "Skipping") { try $0.skipRemaining(exercise.id) } }
-            }.buttonStyle(.borderless).frame(minHeight: 44)
+            }.buttonStyle(TapArea()).foregroundStyle(Theme.accent)
         }.listRowBackground(Theme.surface)
     }
 

@@ -124,21 +124,21 @@ extension FoodAddView {
         }
     }
 
-    /// USDA's foods matching the search, stored on the phone. Picking one copies it into My foods.
+    /// USDA's foods matching the search, stored on the phone. Logging one copies it into My foods.
     @ViewBuilder
     var usdaSection: some View {
         let found = USDAFoods.search(query, excluding: Set(choices.foods.map(\.name)))
         if !found.isEmpty {
             Section {
                 ForEach(found) { item in
-                    Button { copy(item) } label: {
+                    Button { openPortion(.amount(item.food)) } label: {
                         RowView(item: RowItem(item.name, sub: "USDA · per 100 g", value: energy(item.nutrients),
                                               unit: data.preferences.units.energyName))
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .listRowInsets(RowView.listInsets)
-                    .accessibilityHint("Adds it to My foods and opens the amount")
+                    .accessibilityHint("Opens the amount")
                 }
                 .listRowBackground(Theme.surface)
             } header: {
@@ -152,14 +152,6 @@ extension FoodAddView {
             }
             .listRowBackground(Color.clear)
         }
-    }
-
-    private func copy(_ item: USDAFood) {
-        guard let saved = data.save(item.food) else {
-            Haptics.refused()
-            return
-        }
-        path.append(.amount(saved))
     }
 
     /// Both entry points open the same portion or meal review. Only its confirmation logs food.

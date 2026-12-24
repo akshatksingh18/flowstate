@@ -79,7 +79,7 @@ struct LiftSummaryView: View {
                     }
                     Section {
                         Button { done() } label: {
-                            Text("Done").font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 36)
+                            Text("Done").font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .buttonStyle(.borderedProminent)
                         .tint(Theme.accent)

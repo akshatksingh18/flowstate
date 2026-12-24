@@ -135,7 +135,7 @@ Akshat's request.
 ## Iteration 28: the whole app on the iPhone
 
 Every reachable screen of build 94 walked on the phone, then every button of build 95 tried on a
-second iPhone with made-up data. The fixes are in builds 95 and 96.
+second iPhone with made-up data. The fixes are in builds 95 and 96, and the last three rows wait for the next build.
 
 - [ ] **Rows take a tap anywhere:** Steps, Log food and other rows answered only on their words; Steps'
   middle folded the section above it.
@@ -150,6 +150,11 @@ second iPhone with made-up data. The fixes are in builds 95 and 96.
 - [ ] **Everything can be undone:** tape sessions can be corrected or deleted, a saved food or recipe
   deleted from its own page, and a calorie or body goal removed.
 - [ ] **Bigger tap areas:** small text buttons take a 44-point tap, and greyed-out buttons look it.
+- [ ] **Goal keeps its targets:** on a Partial log day Goal opened blank, so Save would have wiped them; on
+  a past day it offered that day's old ones.
+- [ ] **Only what you log is kept:** looking at a USDA food no longer adds it to My foods.
+- [ ] **Lift counts:** drop sets no longer fill the plan, a swap keeps its planned sets, and every page
+  says Sick day.
 - [ ] **Not testable without the person or a Watch:** Watch data, Face ID lock, sending runs to the
   Watch, reading a real barcode or label, restore and export, widgets.
 

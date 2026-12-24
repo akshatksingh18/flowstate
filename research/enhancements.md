@@ -19,6 +19,24 @@ Item 15 waits for iOS 27
 nights. A built idea leaves this file:
 [features.md](../features.md) says what the app does and [scores.md](../scores.md) holds the evidence.
 
+## From StrongSplit and openGym
+
+Compared Dec 2026 ([strongsplit.com](https://strongsplit.com/),
+[openGym](https://github.com/DuarteSantos8/openGym), AGPL-3.0: ideas only, never its code). FlowState already
+has splits, supersets, drop sets, warm-up ramps, short sessions, stall notes, swaps, weekly sets per
+muscle and the rest timer. Missing here, best first; none is accepted:
+
+1. **Finished sessions:** open, correct and re-date one, and log one done on paper (M).
+2. **Timed exercises:** planks, hangs and carries in seconds (M).
+3. **Left and right:** reps per side for single-arm and single-leg work (M).
+4. **Plates and machine steps you own:** suggested loads you can load (S–M).
+5. **Muscle map:** a body lit by this week's sets per muscle (M, a mockup first).
+6. **Rest timer on the lock screen:** tick a set, add 15 seconds or skip (S–M, waits on todo.md 3.10).
+7. **When a lift stalls:** one tap to swap it, lighten it or aim for more reps; no automatic deload (S).
+
+Smaller: a training year at a glance, a before and after photo slider, a planned backup exercise per
+slot. Left out: AI coach, accounts, sync, sharing, Watch rep counting, thousands of animated demos.
+
 ## Open ideas
 
 - **D8 Running form:** power, stride length, ground contact time and vertical oscillation on the run

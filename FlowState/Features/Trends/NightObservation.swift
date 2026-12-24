@@ -29,7 +29,7 @@ struct NightObservation: View {
                                     Text("Does sleep duration differ on nights with this tag?").font(Theme.display(26))
                                     Picker("Night tag", selection: $selection) {
                                         Text("Choose a tag").tag("")
-                                        ForEach(choices, id: \.self) { Text($0).tag($0) }
+                                        ForEach(choices, id: \.self) { Text(TagName.shown($0)).tag($0) }
                                     }
                                     Text("Add your own tags in Log → Night tags. Use the same tag for 14 nights when it applies.")
                                         .foregroundStyle(Theme.text2)
@@ -70,7 +70,7 @@ struct NightObservation: View {
         }
         let withTag = rows.filter { $0.tags.contains(tag) }
         let other = rows.filter { !$0.tags.contains(tag) }
-        Text(tag).font(Theme.display(28))
+        Text(TagName.shown(tag)).font(Theme.display(28))
         Text(Format.dateRange(start, start.adding(days: 13)))
         Text("\(withTag.count) tagged · \(other.count) without this tag · \(days.count - rows.count) missing")
         if let difference = ObservationSample.difference(withTag, other) {
@@ -80,7 +80,7 @@ struct NightObservation: View {
             Text("A comparison needs at least \(TagEffect.minimumNights) recorded nights in each group.")
         }
         ForEach(rows, id: \.day) { row in
-            RowView(item: RowItem(Format.shortDate(row.day), sub: row.tags.joined(separator: ", "), value: Format.hoursMinutes(row.seconds)))
+            RowView(item: RowItem(Format.shortDate(row.day), sub: row.tags.map(TagName.shown).joined(separator: ", "), value: Format.hoursMinutes(row.seconds)))
         }
     }
 }

@@ -113,7 +113,8 @@ extension LiftSessionView {
     /// Swaps today's exercise and offers Undo; true closes the swap sheet.
     func swap(_ exercise: LiftExercise, for choice: LiftSplit.Exercise) -> Bool {
         var replaced: LiftExercise?
-        guard data.changeLift(workout, "Swapping \(exercise.name)", { replaced = try $0.swap(exercise.id, for: choice) }),
+        let sets = planned(exercise, last: lastTimes()[exercise.id])
+        guard data.changeLift(workout, "Swapping \(exercise.name)", { replaced = try $0.swap(exercise.id, for: choice, plannedSets: sets) }),
               let planned = replaced else {
             Haptics.refused()
             return false

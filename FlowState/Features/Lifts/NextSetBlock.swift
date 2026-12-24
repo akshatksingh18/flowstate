@@ -76,7 +76,7 @@ struct NextSetBlock<Field: Hashable>: View {
             if let logSetsLeft {
                 Button(action: logSetsLeft.action) {
                     Text(logSetsLeft.title).font(Theme.font(14, weight: .semibold))
-                        .frame(maxWidth: .infinity, minHeight: 36)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.borderless)

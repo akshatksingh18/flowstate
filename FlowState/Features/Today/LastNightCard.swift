@@ -146,7 +146,7 @@ struct LastNightCard: View {
     }
 
     private func remove(_ name: String) {
-        guard let undo = data.removeOwnTag(name) else {
+        guard let undo = data.removeOwnTag(name, night: tags.day, now: DemoMode.now) else {
             Haptics.refused()
             return
         }

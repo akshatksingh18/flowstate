@@ -71,10 +71,13 @@ struct FoodLog {
         NutrientTotals(try entries(on: day).map(\.nutrients))
     }
 
+    /// Logs a portion. A USDA food picked from the search joins My foods here, so only looking at
+    /// one leaves nothing behind.
     @discardableResult
     func log(_ food: Food, amount: Double, measure: FoodMeasure? = nil, slot: MealSlot, on day: Day, group: String = "",
              now: Date = .now) throws -> FoodEntry {
         let entry = try makeEntry(food, amount: amount, measure: measure, slot: slot, on: day, group: group, now: now)
+        if food.source == .usda, try !foodsStore.all().contains(where: { $0.id == food.id }) { try save(food) }
         try entriesStore.save(entry)
         return entry
     }

@@ -186,7 +186,7 @@ enum LiftPlan {
 
     /// Sets planned for an exercise, warm-ups aside, never fewer than already logged.
     static func plannedSets(_ exercise: LiftExercise, in split: LiftSplit?, last: LiftExercise?) -> Int {
-        let planned = source(exercise, in: split)?.sets ?? last?.working.count ?? LiftSplit.defaultSets
+        let planned = source(exercise, in: split)?.sets ?? exercise.plannedSets ?? last?.working.count ?? LiftSplit.defaultSets
         return max(planned, exercise.working.count)
     }
 

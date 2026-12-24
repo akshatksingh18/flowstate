@@ -87,7 +87,7 @@ struct FoodView: View {
                             Text("Food").font(Theme.display(34)).accessibilityAddTraits(.isHeader)
                             Spacer()
                             if model?.bank != nil && !data.preferences.quiet {
-                                Button("Budget", systemImage: "slider.horizontal.3") { previewBank = true }
+                                Button("Budget", systemImage: "slider.horizontal.3") { previewBank = true }.buttonStyle(TapArea())
                             }
                         }
                         DetailSection(Format.dayTitle(day, today: Day(.now)), symbol: "calendar", expanded: DemoMode.page == "food-month") {
@@ -169,7 +169,7 @@ struct FoodView: View {
             }
             .sheet(isPresented: $editingGoal) {
                 NavigationStack {
-                    GoalEditorView(data: data, current: diary?.goal, maintenance: diary?.energy?.value?.total,
+                    GoalEditorView(data: data, current: data.goal(on: Day(.now)), maintenance: diary?.energy?.value?.total,
                                    learned: diary?.learned?.daily) { editingGoal = false }
                 }
             }

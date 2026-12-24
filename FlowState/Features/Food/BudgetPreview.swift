@@ -143,7 +143,7 @@ struct TonightView: View {
             Button(quiet ? "Browse saved recipes" : "What fits tonight?") {
                 load()
                 browsing = true
-            }
+            }.buttonStyle(TapArea())
         }
     }
 

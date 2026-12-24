@@ -221,9 +221,9 @@ struct LiftsView: View {
             } label: {
                 Label("Short on time", systemImage: "clock")
                     .font(Theme.font(15, weight: .semibold))
-                    .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
             }
-            .padding(.vertical, 2)
             .listRowSeparator(.hidden, edges: .top)
         }
     }

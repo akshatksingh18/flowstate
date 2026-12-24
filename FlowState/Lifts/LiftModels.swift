@@ -67,6 +67,8 @@ struct LiftExercise: Codable, Equatable, Identifiable {
     var repRange: RepRange?
     /// The planned exercise this one stands in for today, when swapped.
     var insteadOf: String?
+    /// The sets planned for the exercise this one stands in for; nil when nothing was swapped.
+    var plannedSets: Int?
     /// Shared with the one exercise it is a superset with.
     var pair: UUID?
 
@@ -133,6 +135,8 @@ struct LiftWorkout: StoredValue {
     var isActive: Bool { endedAt == nil }
     /// Warm-ups aren't counted; drop sets are.
     var setCount: Int { exercises.reduce(0) { $0 + $1.counted.count } }
+    /// The straight sets, the ones a plan counts: a drop set never stands in for a planned set.
+    var workingCount: Int { exercises.reduce(0) { $0 + $1.working.count } }
     /// Whether anything was logged, warm-ups included.
     var isEmpty: Bool { exercises.allSatisfy(\.sets.isEmpty) }
 
@@ -245,7 +249,7 @@ struct LiftWorkout: StoredValue {
     /// keeps the planned one, and a split sync will not bring it back. Returns the one replaced,
     /// for `unswap`.
     @discardableResult
-    mutating func swap(_ exerciseID: UUID, for choice: LiftSplit.Exercise) throws -> LiftExercise {
+    mutating func swap(_ exerciseID: UUID, for choice: LiftSplit.Exercise, plannedSets: Int? = nil) throws -> LiftExercise {
         try requireActive()
         let index = try indexOf(exerciseID)
         let planned = exercises[index]
@@ -256,6 +260,7 @@ struct LiftWorkout: StoredValue {
         var placed = swapped
         placed.insteadOf = planned.insteadOf ?? planned.name
         placed.pair = planned.pair
+        placed.plannedSets = plannedSets ?? planned.plannedSets
         exercises[index] = placed
         if let linked = planned.splitExerciseID, !skipped.contains(linked) { skipped.append(linked) }
         return planned

@@ -8,6 +8,9 @@ D8 remains open in [research/enhancements.md](../research/enhancements.md).
 
 ## Files
 
+- [color.html](color.html) — a color for each kind of data in three looks (wash, posters, on black) beside
+  the current one, with bold or serif headings; open, awaiting the pick.
+
 - [personal.html](personal.html) — selected daily shortcuts, support, weekly review, status and local export with example states.
 
 - [sage-plan.html](sage-plan.html) — B + C across all five tabs with a shared sample day, quick logging, workout planning, food budget, progress comparison, day replay and Quiet mode. Compare with local build 84 captures.

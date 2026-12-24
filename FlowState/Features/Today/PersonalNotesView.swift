@@ -44,7 +44,7 @@ struct NoteEditor: View {
                     Text("Saved in FlowState and its encrypted backups.").font(.footnote).foregroundStyle(Theme.text2)
                     if existing {
                         Button("Delete note", role: .destructive) { confirming = true }
-                            .foregroundStyle(Theme.red)
+                            .foregroundStyle(Theme.red).buttonStyle(TapArea())
                             .confirmationDialog("Delete this note?", isPresented: $confirming, titleVisibility: .visible) {
                                 Button("Delete", role: .destructive) { if data.removeNote(note) { dismiss() } }
                             }

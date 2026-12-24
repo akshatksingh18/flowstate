@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>FlowState · Color</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#1d1d20;color:#f5f5f5;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+h1,h2,p{margin:0}svg{display:block;flex:none}
+header{max-width:1720px;margin:auto;padding:24px 24px 8px;display:flex;gap:14px 26px;flex-wrap:wrap;align-items:center}
+header h1{font-size:21px;margin-right:auto}
+.seg{display:flex;flex-wrap:wrap;background:#2c2c30;border-radius:12px;padding:4px;gap:3px}
+.seg button{padding:9px 14px;border-radius:9px;font-size:13.5px;font-weight:550;color:#d2d2d6}
+.seg button[aria-pressed=true]{background:#fff;color:#111}
+#say{max-width:1720px;margin:0 auto;padding:4px 24px 14px;color:#c4c4c9;min-height:40px}
+#stage{display:flex;flex-wrap:wrap;gap:26px 20px;justify-content:center;padding:6px 20px 50px}
+figure{margin:0;width:320px}figcaption{font-size:13px;color:#c4c4c9;padding:0 8px 9px;font-weight:600}
+/* phone */
+.phone{--c:#b8d9ac;--c2:#b8d9ac;--bg:#090c09;--panel:#151b15;--text:#f0f1e9;--mut:#acb6a9;--track:#2a3229;--on:#0a0a0a;
+position:relative;height:690px;border-radius:42px;overflow:hidden;background:var(--bg);color:var(--text);box-shadow:0 0 0 1px #ffffff2b,0 0 0 5px #000}
+.scr{position:absolute;inset:0;overflow:auto;padding:14px 17px 100px;scrollbar-width:none}.scr::-webkit-scrollbar{display:none}
+.stat{display:flex;justify-content:space-between;font-size:13px;font-weight:650;padding:0 10px 14px}
+.row,.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pill{background:#ffffff17;border-radius:30px;height:38px;padding:0 14px;display:flex;align-items:center;gap:7px;font-size:14px;font-weight:550}
+.pill svg{color:var(--c)}
+.h{font-size:31px;letter-spacing:-.8px;line-height:1.12;margin:15px 0 4px}
+.big{font-size:47px;letter-spacing:-1.8px;line-height:1.05}.big small{font:500 15px -apple-system,"Segoe UI",sans-serif;letter-spacing:0;color:var(--mut)}
+.mid{font-size:25px;letter-spacing:-.6px;line-height:1.15}
+.serif .h,.serif .big,.serif .mid{font-family:Georgia,serif;font-weight:400}
+.bold .h,.bold .big,.bold .mid{font-weight:750}
+.mut{color:var(--mut);font-size:13px}.eye{font-size:11.5px;letter-spacing:.7px;text-transform:uppercase;font-weight:700;color:var(--k,var(--c))}
+.card{background:var(--panel);border-radius:20px;padding:15px;margin-top:13px;position:relative;overflow:hidden}
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;border-radius:26px;background:var(--b,var(--c));color:var(--on);font-weight:680;font-size:15.5px;margin-top:13px}
+.li{display:flex;align-items:center;gap:12px;padding:10px 0;min-height:50px;font-size:14.5px}.li+.li{border-top:1px solid #ffffff12}
+.li>div{flex:1;min-width:0}.li b{font-weight:600}.li small{display:block;color:var(--mut);font-size:12.5px}
+.ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:var(--k,var(--c));background:color-mix(in srgb,var(--k,var(--c)) 17%,transparent)}
+.chips{display:flex;gap:7px;margin:12px 0;overflow:hidden}.chip{padding:8px 13px;border-radius:20px;background:#ffffff17;font-size:13px;font-weight:570;white-space:nowrap}
+.chip.on{background:var(--k,var(--c));color:var(--on)}
+.sg{display:flex;background:#ffffff14;border-radius:17px;padding:3px;margin-top:12px}.sg span{flex:1;text-align:center;font-size:12.5px;font-weight:570;padding:6px 0;border-radius:15px}.sg .on{background:#ffffff2e}
+.bar{height:9px;border-radius:6px;background:var(--track);overflow:hidden;margin:9px 0 5px;display:flex}.bar i{display:block;border-radius:6px;background:var(--k,var(--c))}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:13px}
+.tile{border-radius:18px;padding:11px 9px;background:var(--panel);min-height:102px;position:relative;overflow:hidden}.tile b{font-size:23px;letter-spacing:-.7px;display:block;margin-top:9px}.tile small{font-size:12px;color:var(--mut)}
+.nav{position:absolute;left:13px;right:13px;bottom:17px;height:60px;border-radius:32px;background:#252628f2;border:1px solid #ffffff1c;display:flex;padding:4px}
+.nav button{flex:1;display:grid;justify-items:center;align-content:center;gap:3px;font-size:10px;font-weight:620;border-radius:28px;color:#e9e9e9}
+.nav .on{background:#0000005c;color:var(--c)}
+.big-ic{position:absolute;right:-12px;bottom:-16px;transform:rotate(-14deg);opacity:.16;color:#fff}
+.hero>:not(.big-ic),.tile>:not(.big-ic){position:relative;z-index:1}
+.hero .big-ic{bottom:auto;top:-14px}
+/* 1 wash */
+.wash{--bg:#0b0b0d;--panel:color-mix(in srgb,var(--c) 11%,#161618);--text:#fafafa;--mut:#b9b9c0;--track:#ffffff1f}
+.wash:before{content:"";position:absolute;inset:0 0 auto;height:370px;background:linear-gradient(180deg,color-mix(in srgb,var(--c2) 78%,#0b0b0d),color-mix(in srgb,var(--c2) 34%,#0b0b0d) 48%,transparent)}
+.wash .tile{background:color-mix(in srgb,var(--k) 20%,#141416)}
+/* 2 posters */
+.poster{--bg:#121212;--panel:#1f1f21;--text:#fff;--mut:#b7b7bd;--track:#ffffff24}
+.poster .hero,.poster .tile{background:linear-gradient(140deg,var(--p1),var(--p2));color:#fff}
+.poster .hero{--mut:#ffffffe0;--track:#00000047;--k:#fff!important}.poster .hero .cta{background:#fff;color:#111}.poster .hero .sg{background:#0000003b}.poster .hero .sg .on{background:#ffffff40}
+.poster .tile small{color:#fffffff0}.poster .hero .line{stroke:#fff}.poster .hero .eye{color:#fff}
+/* 3 color on black */
+.data{--bg:#000;--panel:#161618;--text:#fff;--mut:#b2b2b8;--track:#ffffff1f}
+.data .ic{background:var(--k,var(--c));color:#0b0b0b}
+.now .ic{background:none;width:22px}.now .hero{}
+.phone:not(.poster) .big-ic{display:none}
+.plain .hero.bare{background:none;padding:0;border-radius:0;overflow:visible}
+</style>
+</head>
+<body>
+<header><h1>FlowState · Color</h1>
+<div class="seg" id="look" role="group" aria-label="Look"></div>
+<div class="seg" id="view" role="group" aria-label="View"></div>
+<div class="seg" id="type" role="group" aria-label="Headings"></div></header>
+<p id="say" aria-live="polite"></p>
+<main id="stage"></main>
+<script>
+const P={sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.8 1.8M17.2 17.2 19 19M5 19l1.8-1.8M17.2 6.8 19 5"/>',
+lift:'<path d="M3 9v6M6.5 6v12M17.5 6v12M21 9v6M6.5 12h11"/>',food:'<path d="M7 3v7a3 3 0 0 1-3-3V3M7 10v11M16 21v-8c-2-1-3-3-3-5 0-3 1.500-5 3-5s3 2 3 5c0 2-1 4-3 5"/>',
+body:'<circle cx="12" cy="4.500" r="2"/><path d="M4 9.500l8-1 8 1M12 8.500v6M12 14.500l-3 7M12 14.500l3 7"/>',trend:'<path d="M3 3v18h18M7 15l4-5 3 3 6-8"/>',
+moon:'<path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/>',heart:'<path d="M12 20s-8-5-8-11a4.500 4.500 0 0 1 8-2.500A4.500 4.500 0 0 1 20 9c0 6-8 11-8 11z"/>',
+bolt:'<path d="M13 2 5 14h6l-1 8 8-12h-6z"/>',leaf:'<path d="M5 19C5 9 11 5 20 4c0 10-4 15-12 14M5 20l7-8"/>',plus:'<path d="M12 5v14M5 12h14"/>',steps:'<path d="M4 20h5v-5h5v-5h5V5"/>',play:'<path d="M7 4l13 8-13 8z"/>',drop:'<path d="M12 3s7 7.500 7 12a7 7 0 0 1-14 0c0-4.500 7-12 7-12z"/>'};
+const ic=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+// family: bright (on black), poster from, poster to
+const F={today:['#7fe08a','#1c7f46','#0f6266'],train:['#ff8a4f','#c43d12','#a3205a'],food:['#ffc83f','#a15c00','#b03a1c'],body:['#45cfe6','#0b7190','#2747a8'],trends:['#f584cb','#a52a86','#5f35b5'],sleep:['#9d98ff','#4b3fc4','#2c2a86'],strain:['#ff8a4f','#c43d12','#a3205a'],recovery:['#7fe08a','#1c7f46','#0f6266'],heart:['#ff7d90','#b4234c','#7d1f6c'],water:['#5cb8ff','#1764b8','#143f96']};
+const SAGE='#b8d9ac';let look='poster',view='all',type='bold';
+const k=f=>look==='now'?`--k:${SAGE};--b:${SAGE}`:`--k:${F[f][0]};--b:${F[f][0]};--p1:${F[f][1]};--p2:${F[f][2]}`;
+const LOOKS={now:['Now','The app today: one soft green for every kind of data.'],
+wash:['1 · Color wash','Each tab has its own color, fading down from the top like an album page in the Music App. Cards take a hint of it.'],
+poster:['2 · Color posters','Closest to the Music App: grey-black pages, with the main cards as solid, saturated posters. Each kind of data has its own color everywhere.'],
+data:['3 · Color on black','True black pages and plain cards. Only the numbers, icons, charts and buttons are bright.']};
+const li=(f,i,t,s,v='')=>`<div class="li" style="${k(f)}"><span class="ic">${ic(i,18)}</span><div>${t}<small>${s}</small></div><b>${v}</b></div>`;
+const tile=(f,i,n,v,s)=>`<div class="tile" style="${k(f)}"><span class="row" style="justify-content:flex-start;gap:5px;font-size:12.500px;font-weight:650"><span style="color:${look==='poster'?'#fff':'var(--k)'}">${ic(i,15)}</span>${n}</span><b>${v}</b><small>${s}</small><span class="big-ic">${ic(i,58)}</span></div>`;
+const hero=(f,html,i,bare)=>`<section class="card hero ${bare?'bare':''}" style="${k(f)}">${html}<span class="big-ic">${ic(i,130)}</span></section>`;
+const line=(d,c='var(--k)',h=120)=>`<svg viewBox="0 0 286 ${h}" width="100%" style="margin-top:10px" role="img" aria-label="Weight falling over twelve weeks"><path class="line" d="${d}" fill="none" stroke="${c}" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const pages={
+today:()=>`<div class="row"><h2 class="h">Good evening</h2><span class="mut">Wed, Dec 23</span></div>
+${hero('sleep',`<p class="eye">Tonight</p><p class="mid" style="margin-top:4px">In bed by 22:40</p><p class="mut" style="margin-top:3px">For 8 h 10 m of sleep</p><button class="cta">${ic('moon',18)}Plan tonight’s sleep</button>`,'moon')}
+<div class="three">${tile('recovery','leaf','Recovery','58','Medium')}${tile('strain','bolt','Strain','9.6','of 21')}${tile('sleep','moon','Sleep','85','7 h 24 m')}</div>
+<div class="card">${li('food','food','Log food','1,252 kcal and 48 g protein left','+')}${li('train','lift','Push · done','31 min · 4 exercises','✓')}${li('today','steps','Steps','Busiest around 18:00','7,942')}${li('water','drop','Water','Last at 15:10','1.4 L')}</div>`,
+train:()=>`<div class="sg"><span class="on">Plan</span><span>Workouts</span><span>Lifts</span></div><div class="row"><h2 class="h">Train</h2><span class="mut">Week plan</span></div>
+${hero('train',`<p class="eye">Scheduled today</p><p class="mid" style="margin-top:4px">Push</p><p class="mut">Usually 31 min · 4 exercises</p><div class="sg"><span>20 min</span><span>30 min</span><span>40 min</span><span class="on">Full</span></div><button class="cta">${ic('play',17)}Start Push</button>`,'lift')}
+<div class="card">${li('train','lift','Bench press','Last time · 82.5 × 8 lb','3 sets')}${li('train','lift','Overhead press','Last time · 112.5 × 8 lb','3 sets')}${li('train','lift','Incline dumbbell press','Last time · 60 × 8 lb','3 sets')}</div>
+<div class="card" style="${k('heart')}"><div class="row"><b>Heart rate zones</b><span class="mut">Tuesday’s run</span></div><div class="bar" style="height:14px;gap:3px;background:none">${[['#7d8ba1',12],['#57a9cc',26],['#e8c24a',34],['#ff8c42',20],['#ff4d5e',8]].map(z=>`<i style="background:${z[0]};width:${z[1]}%"></i>`).join('')}</div><p class="mut">Mostly zone 3, moderate</p></div>`,
+food:()=>`<div class="row"><h2 class="h">Food</h2><span class="mut">Today</span></div>
+${hero('food',`<p class="big">1,252 <small>kcal left</small></p><div class="bar" style="height:12px"><i style="width:53%"></i></div><p class="mut">1,427 of 2,679 kcal · Includes bank</p><button class="cta">${ic('plus',18)}Add food</button>`,'food')}
+<div class="card">${[['Protein','92 of 140 g',66,'heart'],['Carbs','148 of 270 g',55,'food'],['Fat','44 of 80 g',55,'body'],['Fibre','19 of 30 g',63,'today']].map(m=>`<div style="${k(m[3])};margin-bottom:9px"><div class="row" style="font-size:13.500px"><b>${m[0]}</b><span class="mut">${m[1]}</span></div><div class="bar"><i style="width:${m[2]}%"></i></div></div>`).join('')}</div>
+<div class="row" style="margin-top:16px"><b style="font-size:17px">Breakfast</b><span class="mut">614 kcal</span></div><div class="card" style="margin-top:8px">${li('food','food','Rolled oats','110 g','417')}${li('food','food','Greek yogurt 2%','267 g','195')}</div>`,
+body:()=>`<div class="row"><h2 class="h">Body</h2><span class="mut">Quiet mode</span></div><div class="sg"><span class="on">Weight</span><span>Strength</span><span>Measures</span><span>Photos</span></div>
+${hero('body',`<p class="mut">Your weight, averaged over 7 days</p><p class="big">78.4 <small>kg</small></p><b style="font-size:14px;color:var(--k)">Down 0.2 kg a week. Right on your goal.</b>${line('M4 14 C30 20 34 34 60 32 S96 44 120 50 S160 58 184 72 S240 84 282 102')}`,'body')}
+<button class="cta" style="${k('body')}">${ic('plus',18)}Log weight</button>
+<div class="card">${li('body','body','Waist','2 cm less than November','81 cm')}${li('train','lift','Bench press','Best set this month','85 × 8 lb')}${li('heart','heart','Resting heart rate','Your usual','54 bpm')}</div>`,
+trends:()=>{const d=[[62,45],[78,46],[90,58],[94,72],[88,80],[68,82],[56,74]],n=['W','T','F','S','S','M','T'],c=look==='poster'?'#fff':'var(--k)';return`<div class="row"><h2 class="h">Trends</h2><span class="mut">Review</span></div>
+<div class="chips" style="${k('trends')}"><span class="chip on">Steps</span><span class="chip">Time asleep</span><span class="chip">Strain</span><span class="chip">Protein</span></div>
+${hero('trends',`<p class="mut">Daily average · Dec 16 – 22</p><p class="big">7,942</p><p class="mut">1,602 fewer than the week before</p><div style="display:flex;gap:11px;height:112px;margin-top:12px" role="img" aria-label="Steps each day beside the week before">${d.map((x,i)=>`<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:11.500px"><div style="display:flex;gap:3px;align-items:flex-end;height:92px"><i style="flex:1;height:${x[0]}%;border-radius:5px;background:${c};opacity:.38"></i><i style="flex:1;height:${x[1]}%;border-radius:5px;background:${c}"></i></div>${n[i]}</div>`).join('')}</div>`,'trend')}
+<div class="card">${li('sleep','moon','Time asleep','Up 12 min a night','7 h 24 m')}${li('recovery','leaf','Recovery','About your usual','61')}${li('strain','bolt','Strain','A little lower','10.2')}${li('food','food','Protein','Goal met on 5 days','131 g')}</div>`}};
+const tabs=[['today','sun','Today'],['train','lift','Train'],['food','food','Food'],['body','body','Body'],['trends','trend','Trends']];
+function phone(p,l){look=l;const f=F[p];const now=l==='now';const s=now?'':`--c:${f[0]};--c2:${f[1]}`;
+return`<div class="phone ${l} ${type}" style="${s}"><div class="scr"><div class="stat"><span>9:41</span><span>100%</span></div><div class="top"><span class="pill">${ic('plus',17)}Log</span><span class="pill">${ic('leaf',16)}Pause</span></div>${pages[p]()}</div><nav class="nav" aria-label="Tabs">${tabs.map(t=>`<button data-p="${t[0]}" class="${t[0]===p?'on':''}" ${t[0]===p?'aria-current="page"':''}>${ic(t[1],21)}${t[2]}</button>`).join('')}</nav></div>`}
+let picked='poster',page='today';
+function seg(id,items,cur,set){const e=document.getElementById(id);e.innerHTML=items.map(i=>`<button data-v="${i[0]}" aria-pressed="${i[0]===cur}">${i[1]}</button>`).join('');e.onclick=x=>{const v=x.target.dataset.v;if(v){set(v);draw()}}}
+function draw(){seg('look',Object.entries(LOOKS).map(([a,b])=>[a,b[0]]),view==='all'?picked:'',v=>{picked=v;view='all'});seg('view',[['all','All five tabs'],['side','One tab, all looks']],view,v=>view=v);seg('type',[['bold','Bold headings'],['serif','Serif, as now']],type,v=>type=v);
+document.getElementById('say').textContent=view==='all'?LOOKS[picked][1]:'The same page in every look. Tap a tab in any phone to change the page.';
+document.getElementById('stage').innerHTML=(view==='all'?tabs.map(t=>[t[2],t[0],picked]):Object.entries(LOOKS).map(([a,b])=>[b[0],page,a])).map(x=>`<figure><figcaption>${x[0]}</figcaption>${phone(x[1],x[2])}</figure>`).join('')}
+document.getElementById('stage').onclick=e=>{const b=e.target.closest('[data-p]');if(b){page=b.dataset.p;view='side';draw()}};
+draw();
+</script>
+</body>
+</html>

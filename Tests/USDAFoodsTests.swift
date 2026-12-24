@@ -1,3 +1,4 @@
+import SwiftData
 import XCTest
 @testable import FlowState
 
@@ -49,6 +50,19 @@ final class USDAFoodsTests: XCTestCase {
         XCTAssertTrue(USDAFoods.search("chicken", in: foods, excluding: ["chicken, BREAST, raw"]).isEmpty)
         // A name starting with the first word comes first.
         XCTAssertEqual(USDAFoods.search("beef", in: foods).first?.id, 4)
+    }
+
+    @MainActor
+    func testOnlyLoggingAFoodCopiesItIntoMyFoods() throws {
+        let container = try Persistence.makeContainer(inMemory: true)
+        let log = FoodLog(context: container.mainContext, calendar: TestCalendar.utc)
+        let day = Day(year: 2026, month: 7, day: 1)
+        let oats = try XCTUnwrap(try USDAFoods.decode(sample).first).food
+        XCTAssertThrowsError(try log.log(oats, amount: 0, slot: .breakfast, on: day))
+        XCTAssertTrue(try log.foods().isEmpty)
+        try log.log(oats, amount: 40, slot: .breakfast, on: day)
+        try log.log(oats, amount: 40, slot: .lunch, on: day)
+        XCTAssertEqual(try log.foods().map(\.id), [oats.id])
     }
 
     func testACopiedFoodIsInGramsAndMarkedUSDA() throws {
