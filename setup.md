@@ -1,15 +1,17 @@
 # Setup
 
-FlowState 0.66.0 build 94 (`c894443`) passed [single-Mac iOS CI](https://github.com/akshatksingh18/flowstate/actions/runs/51154982208)
-and [Docs](https://github.com/akshatksingh18/flowstate/actions/runs/51154981986) on `feature/calm-today`.
-All 767 app tests passed. Both IPAs passed signature, checksum, archive, version, identity
-and extension checks. All 32 selected simulator captures were reviewed. The full screenshot
-matrix was capacity-limited. The separate Widget Check probe was outside the preview run.
-IPA Installer put the plain IPA over build 93 on Dec 23, 2026, with HealthKit and background
-delivery granted (profile expires Dec 30). Akshat confirmed the data was kept; [device review](todo.md) is open.
+FlowState 0.66.1 build 95 (`985c72a`) passed [single-Mac iOS CI](https://github.com/akshatksingh18/flowstate/actions/runs/51475755915)
+and [Docs](https://github.com/akshatksingh18/flowstate/actions/runs/51475755893) on `feature/calm-today`.
+All 771 app tests passed. Both IPAs passed signature, checksum, archive, version, identity
+and extension checks. All 31 selected simulator captures were reviewed. The full screenshot
+matrix and the Widget Check probe were outside the preview run. Build 95 is not installed yet.
 
-- Plain SHA-256 `55869235bae98a2f314b5364fcd9ce4259fee608353f7e705429f39331d782cb`
-- Widgets SHA-256 `01e1b3f6eef4ab63782cbcced6299131f6ee9650dad91a5b2e3f1f85606b7d94`
+- Plain SHA-256 `0e701debb1309c636aa35330bb982bb2cc3e9ba776c09f66936f06fdd6a34c28`
+- Widgets SHA-256 `9d47748af4e1a7467fa581c931e118bb449a0d7a3334c35ad8d249c011fa612d`
+
+Installed: build 94 (`c894443`). IPA Installer put its plain IPA over build 93 on Dec 23, 2026, with
+HealthKit and background delivery granted (profile expires Dec 30). Akshat confirmed the data was
+kept; [device review](todo.md) is open.
 
 ## Identity
 
@@ -129,6 +131,9 @@ delivery granted (profile expires Dec 30). Akshat confirmed the data was kept; [
   same IPA over itself kept the data. Impactor signs as the source ID plus the team ID and
   sends an upgrade. Build 1's First launch did not reach build 16. The cause is unknown.
   Package checksums for recovery, SHA-256
+  - Build 94 from `c894443`, plain
+    `55869235bae98a2f314b5364fcd9ce4259fee608353f7e705429f39331d782cb`, widgets
+    `01e1b3f6eef4ab63782cbcced6299131f6ee9650dad91a5b2e3f1f85606b7d94`.
   - Build 93 from `5ebd4be`, plain
     `590cd51bd7023233436210182686ae811a9f7d607e8cbd5bcc47cd4f95bbb2ed`, widgets
     `9094ea561d75771e196c669480886f39b5ae2e626a775199ac8dd96f0c091ff3`.
