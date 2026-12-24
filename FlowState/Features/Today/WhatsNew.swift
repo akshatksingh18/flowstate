@@ -33,14 +33,10 @@ enum WhatsNew {
             "**Today** now follows your day. Choose your focus and **Quiet mode** in Settings. Use **Log** on any tab, adjust a session on **Train**, preview your **Food** budget or replay a day in **Trends**.",
         ]),
         Entry(build: 82, lines: [
-            "**Calorie bank** has its own card on Food: what you've banked since the week began, and **All today** to put all of it into one day. A goal under your resting burn is no longer raised to it.",
-        ]),
-        Entry(build: 81, lines: [
-            "**Food** supports your own units, WHOOP imports, What's left and a calendar. See **Notifications** behind Today's bell and highlights on Recovery. Streaks allow two rest days in seven.",
+            "**Calorie bank** has its own card on Food: what you've banked since the week began, and **All today** to put all of it into one day. **Food** also supports your own units, WHOOP imports, What's left and a calendar. See **Notifications** behind Today's bell and highlights on Recovery. Streaks allow two rest days in seven.",
         ]),
         Entry(build: 77, lines: [
-            "**Train** has four starter splits, exercise history and name merging. Rest counts past zero until your next set.",
-            "**Week plan** in Settings: pick lift and run days. Today says what the day holds, a missed day moves to the next free one, and runs can go to the Watch's Workout app. **Widgets** for the home and lock screens, and the rest timer on the lock screen, in the FlowState-widgets build: it keeps your data. Earlier updates added quick food logging, sleep and heart insights, night tags, mood, backups and Face ID.",
+            "**Train** has four starter splits, exercise history and name merging. Rest counts past zero until your next set. **Week plan** in Settings: pick lift and run days. Today says what the day holds, a missed day moves to the next free one, and runs can go to the Watch's Workout app. **Widgets** for the home and lock screens, and the rest timer on the lock screen, in the FlowState-widgets build: it keeps your data. Earlier updates added quick food logging, sleep and heart insights, night tags, mood, backups and Face ID.",
         ]),
     ]
 

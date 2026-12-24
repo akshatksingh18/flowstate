@@ -210,7 +210,7 @@ final class LiftPlanTests: XCTestCase {
 
     func testLiftWording() {
         XCTAssertEqual(LoadMode.allCases.map(LiftText.mode),
-                       ["Plates per side", "Per hand", "Stack", "Added weight", "Plate-loaded", "Total"])
+                       ["Plates per side", "Per hand", "Stack", "Added weight", "Plate-loaded", "Total", "Timed hold"])
         XCTAssertEqual(LiftText.load(77.5, locale: us), "77.5")
         XCTAssertEqual(LiftText.load(80, locale: us), "80")
         XCTAssertEqual(LiftText.load(1.25, locale: us), "1.25")
