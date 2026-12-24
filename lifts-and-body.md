@@ -36,7 +36,7 @@ the scores in [scores.md](scores.md).
   triceps, shoulders, calves or abs, as past 90 s adds no growth
   ([2024](https://doi.org/10.3389/fspor.2024.1429789)); else 2:30), with −15 s,
   +15 s and Skip; an alert marks its end. Past its end the strip turns yellow and counts up ("Rest
-  over by +0:25", for up to 15 minutes) until the next set or Done. It asks how many more reps the set had in it (0 to 4+),
+  over by +0:25", for up to 15 minutes) until the next set or Done. It asks how many more reps the set had in it (0 to 4+; not after a timed hold),
   optional: 1–3 left does about as well as failure
   ([2026](https://doi.org/10.3390/muscles5030061), [2024](https://doi.org/10.1007/s40279-024-02069-2)).
 - **Sets left:** one button logs the planned sets left at the shown load and reps, for sets done as

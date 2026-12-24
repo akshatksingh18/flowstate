@@ -121,7 +121,7 @@ struct RecoveryDial: View {
     var body: some View {
         ZStack {
             arc(1, Theme.track)
-            if score.fraction > 0 { arc(score.fraction, Theme.accent) }
+            if score.fraction > 0 { arc(score.fraction, Theme.color(score.tone)) }
             DialTicks().stroke(Theme.text2.opacity(0.55), lineWidth: 1.2).padding(13)
             VStack(spacing: 0) {
                 Text("Recovery")

@@ -77,6 +77,12 @@ extension TodayView {
                     if focus == .food, !prefs.quiet, let line = model.foodHeadline { Text(line.text).font(Theme.display(24)) }
                     if focus == .meal, let usual { Text(usual.names).font(.subheadline) }
                     if focus == .bedtime, let bedtime = model.bedtime { Text(bedtime.title).font(Theme.display(24)) }
+                    if focus == .workouts {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(model.done.count == 1 ? "Workout complete" : "\(model.done.count) workouts complete").font(Theme.display(24))
+                            Text(model.done.map(\.name).joined(separator: " · ")).font(.subheadline).foregroundStyle(Theme.text2)
+                        }
+                    }
                     focusButton(focus, model)
                 }
                 }

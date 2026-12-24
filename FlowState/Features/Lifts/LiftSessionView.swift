@@ -228,9 +228,9 @@ struct LiftSessionView: View {
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
-    /// The newest counted set's question; none while a field is open, where it would cover the sets.
+    /// The newest counted set's question; none for a timed hold, or while a field is open, where it would cover the sets.
     private var question: RestStrip.Question? {
-        guard focus == nil, let newest = workout.newestSet else { return nil }
+        guard focus == nil, let newest = workout.newestSet, newest.exercise.loadMode != .timed else { return nil }
         return RestStrip.Question(number: newest.number, answer: newest.set.repsLeft) { answer in
             let saved = data.changeLift(workout, "Saving the reps left") {
                 try $0.setRepsLeft(answer, of: newest.set.id, in: newest.exercise.id)

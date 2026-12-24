@@ -151,19 +151,20 @@ struct LiftsView: View {
             EmptyView()
         } else if let next = LiftPlan.next(lifts.splits, finished: lifts.finished) {
             Section {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(next.name).font(Theme.font(20, weight: .semibold))
+                Poster(family: .train, symbol: "dumbbell.fill") {
+                    Text(next.name).font(Theme.display(27)).padding(.bottom, 4)
                     Text(nextLine(next, now: now)).font(Theme.font(13.5)).foregroundStyle(Theme.text2)
                     if !data.preferences.quiet, let recovery = recoveryLine { recovery.font(Theme.font(13.5)).foregroundStyle(Theme.text2) }
+                    Button { start(next) } label: {
+                        Label("Start session", systemImage: "play")
+                            .font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 48)
+                            .background(Theme.train, in: Capsule()).foregroundStyle(Theme.page)
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 14)
+                    shortMenu(next).buttonStyle(.plain).padding(.top, 6)
                 }
-                .padding(.vertical, 4)
-                Button { start(next) } label: {
-                    Text("Start session").font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(Theme.train)
-                .foregroundStyle(Color.black)
-                shortMenu(next)
+                .listRowInsets(EdgeInsets())
             } header: {
                 Text("Next session")
             } footer: {
@@ -172,7 +173,7 @@ struct LiftsView: View {
                      : "Next in your split.")
                     .foregroundStyle(Theme.text2)
             }
-            .listRowBackground(Theme.surface)
+            .listRowBackground(Color.clear)
             Section {
                 Menu {
                     ForEach(lifts.splits.filter { $0.id != next.id }) { split in
@@ -230,7 +231,6 @@ struct LiftsView: View {
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .contentShape(Rectangle())
             }
-            .listRowSeparator(.hidden, edges: .top)
         }
     }
 

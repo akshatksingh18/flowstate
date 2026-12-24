@@ -63,6 +63,7 @@ struct LiveSessionView: View {
             .listStyle(.insetGrouped)
             .listGutter()
             .flowPage()
+            .tint(Theme.train)
             .navigationTitle(live?.title ?? "")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
