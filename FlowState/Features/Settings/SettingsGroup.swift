@@ -22,6 +22,18 @@ enum SettingsGroup: String, CaseIterable, Identifiable {
         }
     }
 
+    var tone: Tone {
+        switch self {
+        case .display: .sleep
+        case .plan: .strain
+        case .units: .water
+        case .privacy: .heart
+        case .reminders: .food
+        case .backup: .body
+        case .status: .recovery
+        }
+    }
+
     var terms: String {
         switch self {
         case .display: "gentle quiet focus opening body today busy rest travel show first preview visibility"
@@ -65,7 +77,7 @@ struct SettingsGroupRow: View {
     var body: some View {
         Button(action: tap) {
             HStack(spacing: 12) {
-                Image(systemName: group.icon).frame(width: 24).foregroundStyle(Theme.accent)
+                FamilyIcon(symbol: group.icon, color: Theme.color(group.tone))
                 VStack(alignment: .leading, spacing: 4) {
                     Text(group.rawValue)
                     if let warning { Text(warning).font(.caption).foregroundStyle(Theme.yellow) }

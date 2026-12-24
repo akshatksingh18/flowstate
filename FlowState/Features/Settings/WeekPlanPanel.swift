@@ -265,6 +265,6 @@ struct ScheduleButton: View {
                 .frame(minHeight: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain).foregroundStyle(Theme.accent)
-        .sheet(isPresented: $showing) { ScheduleEditor(data: data, focusDay: focusDay) }
+        .sheet(isPresented: $showing) { ScheduleEditor(data: data, focusDay: focusDay).pageInk() }
     }
 }

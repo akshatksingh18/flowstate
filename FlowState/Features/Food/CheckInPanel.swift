@@ -24,7 +24,7 @@ struct CheckInPanel: View {
                 if let title = words.use {
                     Button(action: use) { Text(title).frame(maxWidth: .infinity) }
                         .buttonStyle(.borderedProminent).foregroundStyle(Theme.page)
-                        .tint(Theme.accent)
+                        .tint(Theme.food)
                 }
                 Button(action: dismiss) { Text(words.use == nil ? "OK" : "Not now").frame(maxWidth: .infinity) }
                     .buttonStyle(.bordered)

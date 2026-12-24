@@ -62,7 +62,7 @@ struct MealFillView: View {
                     Text(items.isEmpty ? "Log" : "Log \(items.count == 1 ? "1 food" : "\(items.count) foods")")
                         .font(Theme.font(16, weight: .semibold))
                         .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(Capsule().fill(Theme.accent.opacity(items.isEmpty ? 0.35 : 1)))
+                        .background(Capsule().fill(Theme.food.opacity(items.isEmpty ? 0.35 : 1)))
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.borderless)
@@ -85,7 +85,7 @@ struct MealFillView: View {
                 }
                 .buttonStyle(.borderless)
                 .font(Theme.font(15, weight: .semibold))
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.food)
                 .listRowSeparator(.hidden, edges: .top)
             }
             .listRowBackground(Theme.surface)
@@ -146,12 +146,12 @@ struct MealFillView: View {
                     } label: {
                         Text("Last \(FoodModel.amount(last, food.unit))").font(Theme.font(13, weight: .semibold))
                             .padding(.horizontal, 10).padding(.vertical, 4)
-                            .background(Capsule().fill(Theme.accent.opacity(0.14)))
+                            .background(Capsule().fill(Theme.food.opacity(0.14)))
                             .frame(minHeight: 32)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.borderless)
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.food)
                     .accessibilityLabel("Last time \(FoodModel.amount(last, food.unit))")
                     .accessibilityHint("Types it in")
                 } else if !sub.isEmpty {
@@ -174,7 +174,7 @@ struct MealFillView: View {
             .frame(minHeight: 44)
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(Theme.surfaceHigh)
-                .stroke(amount != nil ? Theme.accent : .clear, lineWidth: 1.5))
+                .stroke(amount != nil ? Theme.food : .clear, lineWidth: 1.5))
             .contentShape(Rectangle())
             .onTapGesture { focus = food.id }
         }

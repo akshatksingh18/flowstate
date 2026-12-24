@@ -45,7 +45,7 @@ struct NextSetBlock<Field: Hashable>: View {
                     Text("Last time \(last)").font(Theme.font(14)).foregroundStyle(Theme.text2).lineLimit(1).minimumScaleFactor(0.7)
                 }
             }
-            Text(LiftText.mode(loadMode) + " · " + unit.rawValue).font(.subheadline).foregroundStyle(Theme.accent)
+            Text(LiftText.mode(loadMode) + " · " + unit.rawValue).font(.subheadline).foregroundStyle(Theme.train)
             SideBySide(spacing: 8, from: .xxLarge) {
                 stepper(isLoad: true, text: $load, prompt: suggestion.map { LiftText.load($0.load) }, unit: unit.rawValue,
                         size: LiftText.load(LiftPlan.loadStep(unit)), field: loadField)
@@ -55,7 +55,7 @@ struct NextSetBlock<Field: Hashable>: View {
                 Button(action: log) {
                     Text(isWarmUp ? "Log warm-up" : isDrop ? "Log drop set" : "Log " + title.lowercased()).font(Theme.font(16, weight: .semibold))
                         .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(Capsule().fill(Theme.accent))
+                        .background(Capsule().fill(Theme.train))
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.borderless)
@@ -69,7 +69,7 @@ struct NextSetBlock<Field: Hashable>: View {
                                 .contentShape(Capsule())
                     }
                     .buttonStyle(.borderless)
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.train)
                     .accessibilityHint("Logs it, then opens a lighter set with no rest")
                 }
             }
@@ -80,7 +80,7 @@ struct NextSetBlock<Field: Hashable>: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.borderless)
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.train)
                 .accessibilityHint("Logs each set left at the weight and reps shown, with no rest")
             }
         }

@@ -73,7 +73,7 @@ struct RecipePortionView: View {
                         .frame(maxWidth: .infinity, minHeight: 36)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(Theme.accent)
+                .tint(Theme.food)
                 .foregroundStyle(Theme.page)
                 .disabled(amount == nil)
             } footer: {

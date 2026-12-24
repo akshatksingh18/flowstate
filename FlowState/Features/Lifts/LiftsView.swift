@@ -108,11 +108,11 @@ struct LiftsView: View {
                 Button(action: openLifts) {
                     HStack(spacing: 12) {
                         Image(systemName: lifts.active == nil ? "figure.walk.treadmill" : "dumbbell")
-                            .foregroundStyle(Theme.accent).accessibilityHidden(true)
+                            .foregroundStyle(Theme.train).accessibilityHidden(true)
                         TimelineView(.everyMinute) { context in
                             RowView(item: RowItem(runningTitle(walk), sub: runningLine(walk, now: context.date)))
                         }
-                        Text("Continue").font(Theme.font(15, weight: .semibold)).foregroundStyle(Theme.accent)
+                        Text("Continue").font(Theme.font(15, weight: .semibold)).foregroundStyle(Theme.train)
                     }
                     .contentShape(Rectangle())
                 }
@@ -155,7 +155,7 @@ struct LiftsView: View {
                     Text("Start session").font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(Theme.accent)
+                .tint(Theme.train)
                 .foregroundStyle(Color.black)
                 shortMenu(next)
             } header: {

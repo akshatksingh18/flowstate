@@ -38,7 +38,7 @@ struct WaterPanel: View {
                                 .fixedSize()
                                 .padding(.horizontal, 12)
                                 .frame(minHeight: 44)
-                                .background(Theme.accent.opacity(0.18), in: Capsule())
+                                .background(Theme.water.opacity(0.18), in: Capsule())
                         }
                             .buttonStyle(TapArea())
                             .foregroundStyle(Theme.text)

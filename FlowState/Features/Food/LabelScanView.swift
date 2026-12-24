@@ -36,7 +36,7 @@ struct LabelScanView: View {
                     Button(action: onType) {
                         Text("Type it in instead").font(Theme.font(15, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.food)
                 }
                 .padding(Theme.gutter)
             }

@@ -34,7 +34,7 @@ struct WeighInView: View {
                     if savedID == nil { Text(note).font(Theme.font(13)).foregroundStyle(Theme.text2) }
                 }
                 Spacer(minLength: 0)
-                if savedID == nil { Button("Cancel", action: onDone).foregroundStyle(Theme.accent) }
+                if savedID == nil { Button("Cancel", action: onDone).foregroundStyle(Theme.body) }
             }
 
             if let id = savedID {
@@ -94,7 +94,7 @@ struct WeighInView: View {
                 Text(correcting == nil ? "Save" : "Save change")
                     .font(Theme.font(16, weight: .semibold))
                     .frame(maxWidth: .infinity, minHeight: 50)
-                    .background(Capsule().fill(Theme.accent))
+                    .background(Capsule().fill(Theme.body))
                     .foregroundStyle(.black)
             }
             .buttonStyle(.plain)

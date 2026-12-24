@@ -27,7 +27,7 @@ struct LiftHistoryView: View {
                                 }
                                 Spacer(minLength: 8)
                                 if set.id == session.best.id {
-                                    Text("Best set").font(.caption).foregroundStyle(Theme.accent)
+                                    Text("Best set").font(.caption).foregroundStyle(Theme.train)
                                 }
                             }
                             .font(Theme.number(15, weight: .regular))

@@ -41,7 +41,7 @@ struct HeartAlertView: View {
                     openURL(url) { opened in failed = !opened }
                 }
                 .buttonStyle(.borderedProminent).foregroundStyle(Theme.page)
-                .tint(Theme.accent)
+                .tint(Theme.heart)
                 .frame(maxWidth: .infinity)
                 if failed {
                     Text(HeartAlertWords.healthFailed).font(Theme.font(14)).foregroundStyle(Theme.text2)

@@ -82,7 +82,7 @@ extension FoodAddView {
                     .font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 36)
             }
             .buttonStyle(.borderedProminent)
-            .tint(Theme.accent)
+            .tint(Theme.food)
             .foregroundStyle(reading.isReady ? Theme.page : Theme.text2)
             .disabled(!reading.isReady)
         }

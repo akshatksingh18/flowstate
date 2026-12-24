@@ -15,7 +15,7 @@ struct StepButton: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.borderless)
-        .foregroundStyle(Theme.accent)
+        .foregroundStyle(.tint)
         .opacity(isEnabled ? 1 : 0.4)
         .accessibilityLabel(name)
         .buttonRepeatBehavior(.enabled)

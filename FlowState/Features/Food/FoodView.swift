@@ -215,9 +215,16 @@ struct FoodView: View {
         if data.preferences.partial(day) {
             PartialDayToggle(data: data, day: day)
         }
-        if !data.preferences.quiet { top(model) }
+        if !data.preferences.quiet {
+            Poster(family: .food, symbol: "fork.knife") {
+                VStack(alignment: .leading, spacing: 16) {
+                    top(model)
+                    if !insights { addButtons }
+                }
+            }
+        }
         if !insights {
-            addButtons
+            if data.preferences.quiet { addButtons }
             if !drafts.isEmpty {
                 DraftList(data: data, drafts: drafts) { draft in
                     adding = Adding(start: .search, slot: draft.slot, draft: draft)
@@ -298,7 +305,7 @@ struct FoodView: View {
                     .font(Theme.font(16, weight: .semibold))
                     .frame(maxWidth: .infinity, minHeight: 50)
                     .foregroundStyle(Theme.page)
-                    .background(Capsule().fill(Theme.accent))
+                    .background(Capsule().fill(Theme.food))
             }
             .buttonStyle(.plain)
             Button { adding = Adding(start: .scan) } label: {
@@ -335,7 +342,7 @@ struct FoodView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.food)
                 .accessibilityLabel(FoodModel.addTitle(meal.slot))
             }
             .padding(.leading, 4)
@@ -386,7 +393,7 @@ struct FoodView: View {
             if last == nil || pastDays.count > 1 {
                 Button { copyingDay = true } label: {
                     Text(last == nil ? "Copy an earlier day" : "Choose another day")
-                        .font(Theme.font(15, weight: .semibold)).foregroundStyle(Theme.accent)
+                        .font(Theme.font(15, weight: .semibold)).foregroundStyle(Theme.food)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }

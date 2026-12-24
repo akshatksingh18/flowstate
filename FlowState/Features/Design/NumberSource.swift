@@ -27,7 +27,7 @@ struct NumberSource: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Text(kind).font(.headline).foregroundStyle(Theme.accent)
+                    Text(kind).font(.headline).foregroundStyle(.tint)
                     Text(title).font(Theme.display(32))
                     Text(explanation).fixedSize(horizontal: false, vertical: true)
                     if let first = coverage.dates.first, let last = coverage.dates.last {

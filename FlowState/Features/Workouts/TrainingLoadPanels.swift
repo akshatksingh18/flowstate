@@ -50,7 +50,7 @@ struct ActivityWeekPanel: View {
                 if day.isStrength {
                     PointMark(x: .value("Day", Format.weekday(day.day)), y: .value("Lift", -top * 0.12))
                         .symbolSize(30)
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.train)
                 }
             }
             RuleMark(y: .value("Even pace", pace))

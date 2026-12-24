@@ -115,7 +115,7 @@ struct FoodAmountView: View {
                 Button(action: save) {
                     Text(isEditing ? "Save" : FoodModel.addTitle(slot)).font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent).controlSize(.large).tint(Theme.accent).foregroundStyle(Theme.page)
+                .buttonStyle(.borderedProminent).controlSize(.large).tint(Theme.food).foregroundStyle(Theme.page)
                 .disabled(amount == nil)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())

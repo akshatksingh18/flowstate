@@ -17,8 +17,8 @@ settings:
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
     # FlowState's version, shared by its widget extension; Widget Check sets its own.
-    MARKETING_VERSION: "0.66.2"
-    CURRENT_PROJECT_VERSION: "96"
+    MARKETING_VERSION: "0.67.0"
+    CURRENT_PROJECT_VERSION: "97"
 
 targets:
   FlowState:
@@ -30,6 +30,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.akshat.personal.flowstate
         PRODUCT_NAME: FlowState
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         GENERATE_INFOPLIST_FILE: "YES"
         INFOPLIST_KEY_CFBundleDisplayName: FlowState
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.healthcare-fitness

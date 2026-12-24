@@ -72,12 +72,18 @@ extension TodayView {
             } else if focus == .lift, let next = model.next {
                 SessionPlanView(data: data, split: next.split, compact: true, carried: model.carriedLift)
             } else {
-                VStack(alignment: .leading, spacing: 9) {
+                Poster(family: focus.family, symbol: focus.posterSymbol) {
+                VStack(alignment: .leading, spacing: 14) {
                     if focus == .food, !prefs.quiet, let line = model.foodHeadline { Text(line.text).font(Theme.display(24)) }
                     if focus == .meal, let usual { Text(usual.names).font(.subheadline) }
                     if focus == .bedtime, let bedtime = model.bedtime { Text(bedtime.title).font(Theme.display(24)) }
                     focusButton(focus, model)
                 }
+                }
+            }
+            if !prefs.quiet {
+                let ready = model.scores.filter(\.isReady)
+                if !ready.isEmpty { ScoreTiles(scores: ready) }
             }
             if model.isToday && focus != .resume {
                 HStack {
@@ -105,13 +111,6 @@ extension TodayView {
                         RowView(item: RowItem("Steps", sub: "By hour", value: Format.number(steps)))
                     }.buttonStyle(.plain)
                 }
-                if !prefs.quiet {
-                    ForEach(model.scores.filter { $0.isReady && $0.kind != .sleep }, id: \.kind) { score in
-                        NavigationLink(value: score.kind) {
-                            RowView(item: RowItem(score.kind.rawValue, sub: score.sub, value: score.text))
-                        }.buttonStyle(.plain)
-                    }
-                }
                 destination("View health details", "heart", .health)
             }
         }
@@ -120,7 +119,7 @@ extension TodayView {
     @ViewBuilder
     private func night(_ model: TodayModel) -> some View {
         if let asleep = model.asleep {
-            PlanEvent(title: model.isToday ? "Last night" : "Sleep", symbol: "moon") {
+            PlanEvent(title: model.isToday ? "Last night" : "Sleep", symbol: "moon", color: Theme.sleep) {
                 SleepGlance(asleep: asleep, timeline: SleepTimeline.make(ScoreHistory(sync.history)[day]?.sleep),
                             comparison: model.sleepComparison)
             }
@@ -128,7 +127,7 @@ extension TodayView {
     }
 
     private func mealEvent(_ model: TodayModel) -> some View {
-        PlanEvent(title: "Meals", symbol: "fork.knife") {
+        PlanEvent(title: "Meals", symbol: "fork.knife", color: Theme.food) {
             Button { addingFood = true } label: {
                 RowView(item: RowItem("Log food", sub: data.preferences.quiet ? nil : model.foodHeadline?.text, value: "+"))
             }.buttonStyle(.plain)

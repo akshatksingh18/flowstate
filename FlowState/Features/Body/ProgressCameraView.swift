@@ -95,8 +95,8 @@ struct ProgressCameraView: View {
                     Text(taken.contains(item) ? "\(item.name) ✓" : item.name)
                         .font(Theme.font(13, weight: .semibold))
                         .frame(maxWidth: .infinity, minHeight: 36)
-                        .background(Capsule().fill(item == pose ? Theme.accent.opacity(0.22) : Theme.surfaceHigh))
-                        .foregroundStyle(item == pose ? Theme.accent : Theme.text)
+                        .background(Capsule().fill(item == pose ? Theme.body.opacity(0.22) : Theme.surfaceHigh))
+                        .foregroundStyle(item == pose ? Theme.body : Theme.text)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(item == pose ? .isSelected : [])
@@ -121,7 +121,7 @@ struct ProgressCameraView: View {
                 Button { timer.toggle() } label: {
                     Label(timer ? "\(Self.timerSeconds) s" : "Timer", systemImage: "timer")
                         .font(Theme.font(13, weight: .semibold))
-                        .foregroundStyle(timer ? Theme.accent : Theme.text)
+                        .foregroundStyle(timer ? Theme.body : Theme.text)
                         .frame(width: 80, height: 44)
                 }
                 Button(action: shoot) {
@@ -145,7 +145,7 @@ struct ProgressCameraView: View {
         Button(action: action) {
             Text(title).font(Theme.font(16, weight: .semibold))
                 .frame(maxWidth: .infinity, minHeight: 50)
-                .background(Capsule().fill(solid ? Theme.accent : Theme.surfaceHigh))
+                .background(Capsule().fill(solid ? Theme.body : Theme.surfaceHigh))
                 .foregroundStyle(solid ? Color.black : Theme.text)
         }
         .buttonStyle(.plain)

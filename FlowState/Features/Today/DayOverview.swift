@@ -38,13 +38,14 @@ struct PlanStrip: View {
 struct PlanEvent<Content: View>: View {
     let title: String
     let symbol: String
+    var color = Theme.accent
     @ViewBuilder let content: () -> Content
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: symbol).frame(width: 20).foregroundStyle(Theme.accent)
+            Image(systemName: symbol).frame(width: 20).foregroundStyle(color)
             VStack(alignment: .leading, spacing: 7) {
-                Text(title.uppercased()).tracking(1.2).font(.caption.weight(.semibold)).foregroundStyle(Theme.accent)
+                Text(title.uppercased()).tracking(1.2).font(.caption.weight(.semibold)).foregroundStyle(color)
                 content()
             }.frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -71,7 +72,7 @@ struct SleepGlance: View {
                     GeometryReader { frame in
                         ForEach(timeline.spans.indices, id: \.self) { index in
                             let span = timeline.spans[index]
-                            Capsule().fill(Theme.accent.opacity(span.lane == 2 ? 1 : 0.65))
+                            Capsule().fill(Theme.sleep.opacity(span.lane == 2 ? 1 : 0.65))
                                 .frame(width: max(1, frame.size.width * CGFloat(span.to - span.from)), height: 6)
                                 .offset(x: frame.size.width * CGFloat(span.from), y: CGFloat(span.lane) * 11)
                         }
@@ -80,6 +81,37 @@ struct SleepGlance: View {
                 Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.text2)
             }
         }.buttonStyle(.plain)
+    }
+}
+
+/// The day's scores, each on its own small poster.
+struct ScoreTiles: View {
+    let scores: [ScoreSummary]
+
+    var body: some View {
+        SideBySide(spacing: 10, from: .xxLarge) {
+            ForEach(scores, id: \.kind) { score in
+                NavigationLink(value: score.kind) {
+                    Poster(family: Self.family(score.kind), symbol: Self.symbol(score.kind), padding: 13, symbolSize: 54) {
+                        Text(score.kind.rawValue).font(Theme.font(13, weight: .semibold))
+                        Text(score.text).font(Theme.number(28)).padding(.top, 14)
+                        Text(score.sub).font(Theme.font(12)).foregroundStyle(Theme.text2)
+                    }
+                    .lineLimit(1).minimumScaleFactor(0.75)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    private static func family(_ kind: ScoreSummary.Kind) -> Family {
+        kind == .sleep ? .sleep : kind == .strain ? .train : .today
+    }
+
+    private static func symbol(_ kind: ScoreSummary.Kind) -> String {
+        kind == .sleep ? "moon.fill" : kind == .strain ? "flame.fill" : "heart.fill"
     }
 }
 

@@ -91,7 +91,7 @@ struct ExercisePageView: View {
                 .accessibilityElement(children: .combine)
             }
             if points.count >= 2 {
-                ExerciseChart(points: points, color: Theme.accent)
+                ExerciseChart(points: points, color: Theme.train)
             } else {
                 Text(points.isEmpty ? "No set of 10 reps or fewer to estimate from yet." : "The chart starts at a second session.")
                     .font(Theme.font(13)).foregroundStyle(Theme.text2)

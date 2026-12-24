@@ -68,7 +68,7 @@ struct MealSentenceRows: View {
 
     private func chip(_ title: String, isAction: Bool = false, _ tap: @escaping () -> Void) -> some View {
         Button(action: tap) {
-            Text(title).font(Theme.font(14, weight: .medium)).foregroundStyle(isAction ? Theme.accent : Theme.text)
+            Text(title).font(Theme.font(14, weight: .medium)).foregroundStyle(isAction ? Theme.food : Theme.text)
                 .padding(.horizontal, 12)
                 .frame(minHeight: 36)
                 .background(Capsule().fill(Theme.track))

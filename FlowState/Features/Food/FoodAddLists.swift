@@ -163,7 +163,7 @@ extension FoodAddView {
             Button { openPortion(route) } label: {
                 VStack(spacing: 0) {
                     Image(systemName: "plus.circle.fill").font(Theme.font(24))
-                        .symbolRenderingMode(.hierarchical).foregroundStyle(Theme.accent)
+                        .symbolRenderingMode(.hierarchical).foregroundStyle(Theme.food)
                     if times > 0 { Text("×\(times)").font(.caption2).foregroundStyle(Theme.text2) }
                 }.frame(width: 48, height: 44).contentShape(Rectangle())
             }

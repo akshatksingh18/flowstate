@@ -81,7 +81,7 @@ struct AnswerRow: View {
                 Text(answer.detail).font(.subheadline).foregroundStyle(Theme.text2)
             }
             Spacer()
-            if opens { Image(systemName: "chevron.right").foregroundStyle(Theme.accent).font(.caption) }
+            if opens { Image(systemName: "chevron.right").foregroundStyle(Theme.trends).font(.caption) }
         }.multilineTextAlignment(.leading).frame(minHeight: 48).contentShape(Rectangle())
     }
 }

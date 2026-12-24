@@ -17,6 +17,7 @@ struct ChartBubble: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
         .background(Capsule().fill(Theme.track).overlay(Capsule().stroke(Theme.edge)))
+        .pageInk()
         .fixedSize()
         .accessibilityElement(children: .combine)
     }

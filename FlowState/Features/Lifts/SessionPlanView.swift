@@ -19,16 +19,12 @@ struct SessionPlanView: View {
     var body: some View {
         let session = choice
         VStack(alignment: .leading, spacing: 14) {
-            Panel {
+            Poster(family: .train, symbol: "dumbbell.fill") {
                 VStack(alignment: .leading, spacing: 10) {
-                    HStack {
-                        Text(split.name).font(Theme.display(27))
-                        Spacer()
-                        Image(systemName: "dumbbell").foregroundStyle(Theme.accent)
-                    }
+                    Text(split.name).font(Theme.display(27))
                     Text(session.detail + (session.dumbbells ? " · Dumbbells" : "")).font(.subheadline).foregroundStyle(Theme.text2)
                     if carried { Text("Carried over from earlier this week").font(.subheadline).foregroundStyle(Theme.text2) }
-                    if !compact { duration(session) }
+                    if !compact { duration(session).pageInk() }
                     if session.minutes != nil || session.dumbbells {
                         if !session.omitted.isEmpty {
                             Text("Left out · " + session.omitted.joined(separator: ", ")).font(.footnote)
@@ -36,7 +32,7 @@ struct SessionPlanView: View {
                         HStack {
                             Text("Today only").font(.caption).foregroundStyle(Theme.text2)
                             Spacer()
-                            Button("Reset for today") { save(nil, false) }.font(.subheadline).foregroundStyle(Theme.accent).buttonStyle(TapArea())
+                            Button("Reset for today") { save(nil, false) }.font(.subheadline).foregroundStyle(Theme.train).buttonStyle(TapArea())
                         }
                     }
                     Button {
@@ -49,7 +45,7 @@ struct SessionPlanView: View {
                     } label: {
                         Label("Start " + split.name, systemImage: "play")
                             .font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 48)
-                            .background(Theme.accent, in: Capsule()).foregroundStyle(Theme.page)
+                            .background(Theme.train, in: Capsule()).foregroundStyle(Theme.page)
                     }
                     .buttonStyle(.plain).disabled(starting || session.preview.isEmpty)
                     SideBySide(spacing: 8, from: .xxLarge) {
@@ -61,7 +57,7 @@ struct SessionPlanView: View {
                             Label("Edit workout", systemImage: "clock")
                                 .font(Theme.font(14, weight: .medium))
                                 .frame(minHeight: 44).contentShape(Rectangle())
-                        }.buttonStyle(.plain).foregroundStyle(Theme.accent)
+                        }.buttonStyle(.plain).foregroundStyle(Theme.train)
                         SideGap()
                         ScheduleButton(data: data, title: "Move")
                     }

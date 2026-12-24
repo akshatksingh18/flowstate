@@ -35,7 +35,7 @@ struct StrainView: View {
     private func content(_ model: StrainModel) -> some View {
         let summary = model.summary
         HeroPanel(name: "Strain", fraction: summary.fraction, tone: summary.tone, text: summary.text,
-                  unit: summary.unit, title: model.headline, sub: model.explanation)
+                  unit: summary.unit, symbol: "flame.fill", title: model.headline, sub: model.explanation)
 
         if model.heartRate.count >= 2 {
             Panel(day == Day(.now) ? "Heart rate today" : "Heart rate that day", footer: footer(model)) { heartRateChart(model) }

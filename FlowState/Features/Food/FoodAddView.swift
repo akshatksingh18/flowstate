@@ -235,7 +235,7 @@ struct FoodAddView: View {
                     answering = nil
                     scanning = true
                 } label: {
-                    Image(systemName: "barcode.viewfinder").font(Theme.font(20)).foregroundStyle(Theme.accent)
+                    Image(systemName: "barcode.viewfinder").font(Theme.font(20)).foregroundStyle(Theme.food)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
@@ -245,7 +245,7 @@ struct FoodAddView: View {
                     answering = nil
                     readingLabel = true
                 } label: {
-                    Image(systemName: "text.viewfinder").font(Theme.font(20)).foregroundStyle(Theme.accent)
+                    Image(systemName: "text.viewfinder").font(Theme.font(20)).foregroundStyle(Theme.food)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
@@ -283,7 +283,7 @@ struct FoodAddView: View {
                 if data.delete(added.latest) { Haptics.tick() } else { Haptics.refused() }
             }
             .buttonStyle(.bordered)
-            .tint(Theme.accent)
+            .tint(Theme.food)
             .accessibilityHint("Removes what was added last")
         }
         .padding(.horizontal, 16)

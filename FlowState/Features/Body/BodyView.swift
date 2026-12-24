@@ -246,6 +246,43 @@ struct BodyView: View {
     @ViewBuilder
     private func weight(_ model: BodyModel, _ records: ScreenData.BodyRecords) -> some View {
         if let hero = model.hero {
+            Poster(family: .body, symbol: "figure") { heroCard(hero, model) }
+            if !hero.detail.isEmpty {
+                Text(hero.detail).font(Theme.font(15)).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity).multilineTextAlignment(.center)
+            }
+        } else {
+            VStack(spacing: 14) {
+                Image(systemName: "scalemass").font(.system(size: 60, weight: .light)).foregroundStyle(Theme.body)
+                Text("Your weight trend").font(Theme.font(26, weight: .medium))
+                Text("Weigh in to start tracking your 7-day average.").foregroundStyle(Theme.text2)
+            }.frame(maxWidth: .infinity).multilineTextAlignment(.center).padding(.vertical, 40)
+            weighButton("Log your first weigh-in")
+        }
+        compareButton("Compare strength, measurements and photos")
+        if let cut = model.cut { NoteRow(title: cut.title, sub: cut.sub) { explainsCut = true } }
+        if !records.readings.isEmpty {
+            allRow("All weigh-ins", records.readings.count, .weighIns)
+        }
+        DetailSection("Weekly change & food log", symbol: "chart.bar", expanded: DemoMode.page == "weekly-change") {
+            if !model.weeks.isEmpty {
+                Panel("Weekly change", trailing: model.unit.rawValue, footer: model.weeksFooter) { weeklyChart(model) }
+            }
+            Panel("Does your food log match the scale?", flush: !model.scale.isEmpty) {
+                if model.scale.isEmpty {
+                    Text("Log food on seven days and this compares what you ate with what the scale says.").font(Theme.font(14)).foregroundStyle(Theme.text2)
+                }
+                ForEach(model.scale.indices, id: \.self) { index in
+                    if index > 0 { Rectangle().fill(Theme.line).frame(height: 1) }
+                    RowView(item: RowItem(model.scale[index].label, sub: model.scale[index].sub, value: model.scale[index].value))
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func heroCard(_ hero: BodyModel.Hero, _ model: BodyModel) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(hero.caption).font(Theme.font(15)).foregroundStyle(Theme.text2)
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
@@ -268,43 +305,18 @@ struct BodyView: View {
                         .font(.caption).foregroundStyle(Theme.text2)
                 }
             }
-            if !hero.detail.isEmpty {
-                Text(hero.detail).font(Theme.font(15)).fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity).multilineTextAlignment(.center)
-            }
-        } else {
-            VStack(spacing: 14) {
-                Image(systemName: "scalemass").font(.system(size: 60, weight: .light)).foregroundStyle(Theme.body)
-                Text("Your weight trend").font(Theme.font(26, weight: .medium))
-                Text("Weigh in to start tracking your 7-day average.").foregroundStyle(Theme.text2)
-            }.frame(maxWidth: .infinity).multilineTextAlignment(.center).padding(.vertical, 40)
+            weighButton("Log weight")
         }
+    }
+
+    private func weighButton(_ title: String) -> some View {
         Button { sheet = .weigh } label: {
-            Label(model.hero == nil ? "Log your first weigh-in" : "Log weight", systemImage: "plus")
+            Label(title, systemImage: "plus")
                 .font(Theme.font(16, weight: .semibold))
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .foregroundStyle(Theme.page)
-                .background(Capsule().fill(Theme.accent))
+                .background(Capsule().fill(Theme.body))
         }.buttonStyle(.plain)
-        compareButton("Compare strength, measurements and photos")
-        if let cut = model.cut { NoteRow(title: cut.title, sub: cut.sub) { explainsCut = true } }
-        if !records.readings.isEmpty {
-            allRow("All weigh-ins", records.readings.count, .weighIns)
-        }
-        DetailSection("Weekly change & food log", symbol: "chart.bar", expanded: DemoMode.page == "weekly-change") {
-            if !model.weeks.isEmpty {
-                Panel("Weekly change", trailing: model.unit.rawValue, footer: model.weeksFooter) { weeklyChart(model) }
-            }
-            Panel("Does your food log match the scale?", flush: !model.scale.isEmpty) {
-                if model.scale.isEmpty {
-                    Text("Log food on seven days and this compares what you ate with what the scale says.").font(Theme.font(14)).foregroundStyle(Theme.text2)
-                }
-                ForEach(model.scale.indices, id: \.self) { index in
-                    if index > 0 { Rectangle().fill(Theme.line).frame(height: 1) }
-                    RowView(item: RowItem(model.scale[index].label, sub: model.scale[index].sub, value: model.scale[index].value))
-                }
-            }
-        }
     }
 
     /// The 7-day average nearest the finger.
@@ -421,7 +433,7 @@ struct BodyView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .foregroundStyle(Theme.accent)
+            .foregroundStyle(Theme.body)
         }
     }
 

@@ -12,7 +12,7 @@ struct PartialDayToggle: View {
                 Text("Partial log")
                 Text("Leave this day out of the weekly bank and estimates.").font(.caption).foregroundStyle(Theme.text2)
             }
-        }.tint(Theme.accent)
+        }.tint(Theme.food)
     }
 }
 
@@ -49,7 +49,7 @@ extension FoodView {
                 let fraction = goal > 0 ? min(1, max(0, model.eaten / goal)) : 0
                 HStack(spacing: 3) {
                     ForEach(0..<32, id: \.self) { index in
-                        Capsule().fill(Double(index) < (fraction * 32).rounded() ? Theme.accent : Theme.track)
+                        Capsule().fill(Double(index) < (fraction * 32).rounded() ? Theme.food : Theme.track)
                             .frame(height: 12)
                     }
                 }.accessibilityHidden(true)
@@ -64,6 +64,16 @@ extension FoodView {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// Each macro keeps one colour, always beside its name.
+    private static func color(_ macro: String) -> Color {
+        switch macro {
+        case "Protein": Theme.heart
+        case "Fat": Theme.body
+        case "Fibre", "Fiber": Theme.recovery
+        default: Theme.food
+        }
+    }
+
     @ViewBuilder
     func macroStrip(_ model: FoodModel) -> some View {
         SideBySide(spacing: 14, from: .xxLarge) {
@@ -72,7 +82,7 @@ extension FoodView {
                     Text(macro.name).font(.caption).foregroundStyle(Theme.text2)
                     Text(macro.known ? "\(macro.amount) g" + (macro.complete ? "" : " · partial") : macro.amount).font(.subheadline.bold())
                     if let target = macro.goal, target > 0 {
-                        ProgressView(value: min(1, max(0, macro.eaten / target))).tint(Theme.accent)
+                        ProgressView(value: min(1, max(0, macro.eaten / target))).tint(Self.color(macro.name))
                     }
                 }.frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -90,7 +100,7 @@ extension FoodView {
                             .font(Theme.number(15)).foregroundStyle(Theme.text2)
                     }
                     if let target = macro.goal, target > 0 {
-                        ProgressView(value: min(1, max(0, macro.eaten / target))).tint(Theme.food)
+                        ProgressView(value: min(1, max(0, macro.eaten / target))).tint(Self.color(macro.name))
                     }
                     if !macro.complete { Text(macro.known ? "Partial total" : "Not given by any food logged").font(.caption).foregroundStyle(Theme.yellow) }
                 }

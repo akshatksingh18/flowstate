@@ -68,7 +68,7 @@ struct TrendsView: View {
         return NavigationLink(value: YearReviewRoute(year: year)) {
             Panel(flush: true) {
                 HStack(spacing: 12) {
-                    Image(systemName: "calendar").font(Theme.font(17)).foregroundStyle(Theme.accent).accessibilityHidden(true)
+                    Image(systemName: "calendar").font(Theme.font(17)).foregroundStyle(Theme.trends).accessibilityHidden(true)
                     RowView(item: RowItem(
                         year == Day(.now).year ? "\(year) so far" : "Your \(year)",
                         sub: "Recovery by month, running, lifting, sleep and weight",
@@ -86,7 +86,7 @@ struct TrendsView: View {
         NavigationLink(value: TagsRoute()) {
             Panel(flush: true) {
                 HStack(spacing: 12) {
-                    Image(systemName: "tag").font(Theme.font(17)).foregroundStyle(Theme.accent).accessibilityHidden(true)
+                    Image(systemName: "tag").font(Theme.font(17)).foregroundStyle(Theme.trends).accessibilityHidden(true)
                     RowView(item: RowItem(
                         "Tags", sub: "Your tagged nights against your others, over \(TagEffect.days) days",
                         viz: AnyView(Image(systemName: "chevron.right").font(Theme.font(13, weight: .semibold)).foregroundStyle(Theme.text2))
@@ -156,7 +156,7 @@ struct TrendsView: View {
                 .font(Theme.font(16, weight: .semibold))
                 .frame(maxWidth: .infinity, minHeight: 50)
                 .foregroundStyle(Theme.page)
-                .background(Capsule().fill(Theme.accent))
+                .background(Capsule().fill(Theme.trends))
         }.buttonStyle(.plain)
         Text("Look back").font(Theme.font(22, weight: .semibold)).accessibilityAddTraits(.isHeader)
         if !quiet {
@@ -318,7 +318,7 @@ struct TrendsView: View {
                 Image(systemName: "chart.xyaxis.line").foregroundStyle(Self.color(metric))
                 Text(metric.rawValue).font(Theme.font(19, weight: .semibold)).foregroundStyle(Theme.text)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.up.chevron.down").foregroundStyle(Theme.accent)
+                Image(systemName: "chevron.up.chevron.down").foregroundStyle(Theme.trends)
             }
             .padding(.horizontal, 16)
             .frame(minHeight: 54)

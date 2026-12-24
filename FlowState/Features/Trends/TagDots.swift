@@ -26,7 +26,7 @@ struct TagDots: View {
         Chart {
             ForEach(dots) { dot in
                 PointMark(x: .value("HRV", dot.value), y: .value("Nights", dot.group))
-                    .foregroundStyle(dot.group == TagDots.otherRow ? Theme.text2.opacity(0.55) : Theme.accent)
+                    .foregroundStyle(dot.group == TagDots.otherRow ? Theme.text2.opacity(0.55) : Theme.trends)
                     .symbolSize(dot.group == TagDots.otherRow ? 30 : 42)
             }
             ForEach([(TagDots.otherRow, Statistics.median(others)), (name, Statistics.median(tagged))], id: \.0) { group, median in

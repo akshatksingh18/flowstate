@@ -67,7 +67,7 @@ struct SavedMealLogView: View {
                 } label: {
                     Text(FoodModel.addTitle(slot)).font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent).controlSize(.large).tint(Theme.accent).foregroundStyle(Theme.page)
+                .buttonStyle(.borderedProminent).controlSize(.large).tint(Theme.food).foregroundStyle(Theme.page)
                 .disabled(adjusted == nil)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())

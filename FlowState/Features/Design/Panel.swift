@@ -132,7 +132,7 @@ struct RowView: View {
     }
 }
 
-/// A score's big ring with its headline and explanation, at the top of a score page.
+/// A score's big ring with its headline and explanation, on its family's poster at the top of a score page.
 struct HeroPanel: View {
     /// The score's name, read before the value by VoiceOver.
     let name: String
@@ -142,11 +142,13 @@ struct HeroPanel: View {
     let unit: String?
     /// The score's band, as a symbol and a word.
     var tag: String?
+    /// The poster's large symbol.
+    let symbol: String
     let title: String
     let sub: String
 
     var body: some View {
-        Panel {
+        Poster(family: Family.of(tone), symbol: symbol) {
             VStack(spacing: 10) {
                 ScoreRing(fraction: fraction, color: Theme.color(tone), size: 150, text: text, sub: unit, name: name)
                 if let tag {

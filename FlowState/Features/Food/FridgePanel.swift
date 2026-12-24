@@ -33,7 +33,7 @@ struct FridgePanel: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.food)
                 .accessibilityLabel("Choose a portion of \(pot.recipe.name)")
                 // The symbol, not its touch area, lines up with the panel's edge.
                 .padding(.trailing, -11)
@@ -52,7 +52,7 @@ struct FridgePanel: View {
 
     private func textButton(_ title: String, _ tap: @escaping () -> Void) -> some View {
         Button(action: tap) {
-            Text(title).font(Theme.font(14, weight: .medium)).foregroundStyle(Theme.accent)
+            Text(title).font(Theme.font(14, weight: .medium)).foregroundStyle(Theme.food)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
         }

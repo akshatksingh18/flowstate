@@ -66,7 +66,7 @@ struct MuscleSection: View {
         return GeometryReader { box in
             ZStack(alignment: .leading) {
                 Capsule().fill(Theme.track)
-                Capsule().fill(Theme.accent).frame(width: box.size.width * row.sets / full)
+                Capsule().fill(Theme.train).frame(width: box.size.width * row.sets / full)
                 if let usual = row.usual {
                     Rectangle().fill(Theme.text).frame(width: 2)
                         .offset(x: max(0, box.size.width * usual / full - 2))

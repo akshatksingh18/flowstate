@@ -73,7 +73,7 @@ struct LiftSummaryView: View {
                                 Text("As a strength workout, \(minutes) min").font(Theme.font(12.5)).foregroundStyle(Theme.text2)
                             }
                         }
-                        .tint(Theme.accent)
+                        .tint(Theme.train)
                     } footer: {
                         Text("Off by default and remembered for next time. Only the start and end are saved; Apple's own readings stay the source for energy and heart rate.").foregroundStyle(Theme.text2)
                     }
@@ -82,7 +82,7 @@ struct LiftSummaryView: View {
                             Text("Done").font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .buttonStyle(.borderedProminent)
-                        .tint(Theme.accent)
+                        .tint(Theme.train)
                         .foregroundStyle(Color.black)
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets())
@@ -193,7 +193,7 @@ struct LiftSummaryView: View {
     private func comparisonRow(_ comparison: Comparison) -> some View {
         let mode = comparison.exercise.loadMode
         let colour: Color = switch comparison.verdict {
-        case "better": Theme.accent
+        case "better": Theme.train
         case "fewer reps", "lower": Theme.yellow
         default: Theme.text2
         }
@@ -202,7 +202,7 @@ struct LiftSummaryView: View {
                 Text(comparison.exercise.name).font(Theme.font(15))
                 if comparison.today.load == comparison.last.load && comparison.today.reps != comparison.last.reps {
                     Text("\(comparison.today.reps > comparison.last.reps ? "+" : "")\(comparison.today.reps - comparison.last.reps) reps at the same load")
-                        .font(.subheadline).foregroundStyle(Theme.accent)
+                        .font(.subheadline).foregroundStyle(Theme.train)
                 }
                 Text("Best set \(LiftText.set(comparison.today, mode: mode)) vs \(LiftText.set(comparison.last, mode: mode))")
                     .font(Theme.font(12.5)).foregroundStyle(Theme.text2)

@@ -61,7 +61,7 @@ struct TreadmillView: View {
                                     if let sub = model.railsSub { Text(sub).font(Theme.font(12.5)).foregroundStyle(Theme.text2) }
                                 }
                             }
-                            .tint(Theme.accent)
+                            .tint(Theme.train)
                         }
                     } footer: {
                         Text("Set what the machine shows; each change starts a new part. If the Watch records a workout too, FlowState's number is used for these minutes.")
@@ -78,7 +78,7 @@ struct TreadmillView: View {
                             Text("Finish").font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 36)
                         }
                         .buttonStyle(.borderedProminent)
-                        .tint(Theme.accent)
+                        .tint(Theme.train)
                         .foregroundStyle(Color.black)
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets())

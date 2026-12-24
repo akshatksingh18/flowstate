@@ -11,12 +11,12 @@ struct SessionAccessory: View {
     var body: some View {
         Button(action: open) {
             HStack(spacing: 10) {
-                Image(systemName: live.symbol).foregroundStyle(Theme.accent).accessibilityHidden(true)
+                Image(systemName: live.symbol).foregroundStyle(Theme.train).accessibilityHidden(true)
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     Text(text(now: context.date)).monospacedDigit().lineLimit(1)
                 }
                 Spacer(minLength: 8)
-                Text("Open").foregroundStyle(Theme.accent)
+                Text("Open").foregroundStyle(Theme.train)
             }
             .font(Theme.font(15, weight: .semibold))
             .padding(.horizontal, 18)

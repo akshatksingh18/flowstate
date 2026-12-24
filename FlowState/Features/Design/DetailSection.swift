@@ -22,7 +22,7 @@ struct DetailSection<Content: View>: View {
                 withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { open.toggle() }
             } label: {
                 HStack(spacing: 12) {
-                    Image(systemName: symbol).frame(width: 22).foregroundStyle(Theme.accent)
+                    Image(systemName: symbol).frame(width: 22).foregroundStyle(.tint)
                     Text(title).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.down")

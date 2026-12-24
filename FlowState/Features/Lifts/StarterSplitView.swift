@@ -50,7 +50,7 @@ struct StarterSplitView: View {
                 .listRowBackground(Theme.surface)
                 Section {
                     Toggle(isOn: $setDays) { Text("Set the week plan's lift days").font(Theme.font(15)) }
-                        .tint(Theme.accent)
+                        .tint(Theme.train)
                     if setDays {
                         WeekdayPicker(label: "Lift days", chosen: days,
                                       order: WeekPlan.ordered(Set(1...7), weekday: data.preferences.weekday)) { days = $0 }

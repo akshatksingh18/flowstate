@@ -47,7 +47,7 @@ struct TrainView: View {
                             }
                         } else {
                             Text(lift == nil ? "Next routine" : lift?.carried == true ? "Next lift" : "Scheduled today")
-                                .font(.subheadline).foregroundStyle(Theme.accent)
+                                .font(.subheadline).foregroundStyle(Theme.train)
                             SessionPlanView(data: data, split: next, carried: lift?.carried == true).id(next.id)
                         }
                     } else {
@@ -85,7 +85,7 @@ struct TrainView: View {
     private func link(_ title: String, _ symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                Image(systemName: symbol).foregroundStyle(Theme.accent).frame(width: 24).accessibilityHidden(true)
+                Image(systemName: symbol).foregroundStyle(Theme.train).frame(width: 24).accessibilityHidden(true)
                 RowView(item: RowItem(title))
                 Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.text2).accessibilityHidden(true)
             }

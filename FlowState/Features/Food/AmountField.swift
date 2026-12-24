@@ -50,7 +50,7 @@ struct AmountField: View {
             .frame(maxWidth: .infinity, minHeight: 32)
         }
         .buttonStyle(.bordered)
-        .tint(chosen ? Theme.accent : Theme.text2)
+        .tint(chosen ? Theme.food : Theme.text2)
         .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 

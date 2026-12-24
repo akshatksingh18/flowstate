@@ -22,7 +22,7 @@ struct TagCompanionPanel: View {
         HStack(spacing: 12) {
             Text(TagName.shown(companion.name)).font(Theme.font(14.5)).frame(maxWidth: .infinity, alignment: .leading)
             VStack(spacing: 5) {
-                meter(companion.tagShare, Theme.accent)
+                meter(companion.tagShare, Theme.trends)
                 meter(companion.otherShare, Theme.text2.opacity(0.6))
             }
             .frame(width: 96)

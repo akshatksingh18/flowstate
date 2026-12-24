@@ -72,10 +72,10 @@ struct FoodWeekStrip: View {
             VStack(spacing: 4) {
                 Text(letter).font(Theme.font(11)).foregroundStyle(Theme.text2)
                 Text(verbatim: "\(cell.day)").font(Theme.number(15, weight: cell == today ? .bold : .regular))
-                    .foregroundStyle(selected ? Color.black : cell == today ? Theme.accent : Theme.text)
+                    .foregroundStyle(selected ? Color.black : cell == today ? Theme.food : Theme.text)
                     .lineLimit(1).minimumScaleFactor(0.7)
                     .frame(width: 32, height: 32)
-                    .background(Circle().fill(selected ? Theme.accent : .clear))
+                    .background(Circle().fill(selected ? Theme.food : .clear))
                 FoodWeek.MarkView(mark: mark)
             }
             .frame(maxWidth: .infinity, minHeight: 64)
@@ -146,7 +146,7 @@ struct FoodWeek: Equatable {
 
         var body: some View {
             switch mark {
-            case .logged: Circle().fill(Theme.accent).frame(width: 7, height: 7)
+            case .logged: Circle().fill(Theme.food).frame(width: 7, height: 7)
             case .empty: Circle().strokeBorder(Theme.text2.opacity(0.6), lineWidth: 1).frame(width: 7, height: 7)
             case .future: Color.clear.frame(width: 7, height: 7)
             }

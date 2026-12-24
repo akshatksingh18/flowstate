@@ -232,7 +232,7 @@ struct RecipeEditorView: View {
                 Text("Save recipe").font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 36)
             }
             .buttonStyle(.borderedProminent)
-            .tint(Theme.accent)
+            .tint(Theme.food)
             .foregroundStyle(Theme.page)
             .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)

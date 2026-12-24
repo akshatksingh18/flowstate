@@ -218,7 +218,7 @@ extension LiftSessionView {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(LiftText.load(set.load)).frame(width: column.load, alignment: .leading)
                 Text("\(set.reps)").frame(width: column.reps, alignment: .leading)
-                Image(systemName: "checkmark").foregroundStyle(Theme.accent).frame(width: 44)
+                Image(systemName: "checkmark").foregroundStyle(Theme.train).frame(width: 44)
             }
             .font(Theme.number(15, weight: .regular))
             .opacity(set.isWarmUp ? 0.5 : 0.75)
@@ -262,7 +262,7 @@ extension LiftSessionView {
                 Button("Continue") { moveLater(exercise, false) }
                 if exercise.sets.isEmpty { Button("Swap") { swapping = exercise } }
                 Button("Skip") { data.changeLift(workout, "Skipping") { try $0.skipRemaining(exercise.id) } }
-            }.buttonStyle(TapArea()).foregroundStyle(Theme.accent)
+            }.buttonStyle(TapArea()).foregroundStyle(Theme.train)
         }.listRowBackground(Theme.surface)
     }
 
@@ -291,7 +291,7 @@ extension LiftSessionView {
             logDrop: warmUp ? nil : { log(exercise, last: last, suggestion: suggestion, thenDrop: true) },
             logSetsLeft: leftTitle.map { title in (title: title, action: { logSetsLeft(exercise, last: last, suggestion: suggestion) }) }
         )
-        .listRowBackground(Theme.surface.overlay(Theme.accent.opacity(0.14)))
+        .listRowBackground(Theme.surface.overlay(Theme.train.opacity(0.14)))
         .id(Self.nextSetID)
     }
 
@@ -322,7 +322,7 @@ extension LiftSessionView {
                 .focused($focus, equals: .reps(id))
                 .frame(width: column.reps)
             Button { log(exercise, last: last, suggestion: suggestion) } label: {
-                Image(systemName: "checkmark.circle").font(Theme.font(30)).foregroundStyle(Theme.accent)
+                Image(systemName: "checkmark.circle").font(Theme.font(30)).foregroundStyle(Theme.train)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }

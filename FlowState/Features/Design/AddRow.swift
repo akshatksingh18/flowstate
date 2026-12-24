@@ -30,7 +30,7 @@ struct AddRow: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .foregroundStyle(Theme.accent)
+            .foregroundStyle(.tint)
             .accessibilityLabel(name)
             // The symbol, not its touch area, lines up with the panel's edge.
             .padding(.trailing, -11)

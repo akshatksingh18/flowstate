@@ -98,7 +98,7 @@ struct RepeatReview: View {
                 Text(request.slot == nil ? "Log selected foods" : "Log " + destination.title.lowercased())
                     .font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent).tint(Theme.accent).foregroundStyle(Theme.page).controlSize(.large)
+            .buttonStyle(.borderedProminent).tint(Theme.food).foregroundStyle(Theme.page).controlSize(.large)
             .disabled(saved || entries.isEmpty || entries.count != rows.count || data.preferences.gentle)
             .padding().frame(maxWidth: .infinity).background(Theme.page)
         }

@@ -19,12 +19,21 @@ struct WeeklyInsight: View {
         let pairs = model.pairs(metric)
         if let summary = model.comparison(metric) {
             VStack(alignment: .leading, spacing: 14) {
+                Poster(family: .trends, symbol: "chart.line.uptrend.xyaxis") {
+                VStack(alignment: .leading, spacing: 14) {
                 if choices.count > 1 {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack {
                             ForEach(choices, id: \.self) { item in
-                                Button(item.rawValue) { choice = item }
-                                    .buttonStyle(.bordered).tint(metric == item ? Theme.accent : Theme.text2)
+                                Button { choice = item } label: {
+                                    Text(item.rawValue).font(Theme.font(15, weight: .semibold))
+                                        .padding(.horizontal, 14).frame(minHeight: 44)
+                                        .foregroundStyle(metric == item ? Theme.page : Theme.text)
+                                        .background(Capsule().fill(metric == item ? Theme.trends : Theme.surfaceHigh))
+                                        .contentShape(Capsule())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityAddTraits(metric == item ? .isSelected : [])
                             }
                         }
                     }
@@ -41,6 +50,8 @@ struct WeeklyInsight: View {
                                                           values: (model.series[metric] ?? []).map(\.day)))
                 }
                 Text("Tap a day to compare its timeline with the week before.").font(.footnote).foregroundStyle(Theme.text2)
+                }
+                }
                 Panel(flush: true) {
                     Button { detail = true } label: {
                         Label("Compare weekdays", systemImage: "arrow.right")
@@ -121,7 +132,7 @@ struct WeeklyInsight: View {
 
     @ViewBuilder private func bar(_ value: Double?, _ high: Double) -> some View {
         if let value {
-            Capsule().fill(Theme.accent).frame(width: 10, height: max(2, CGFloat(value / high) * 96))
+            Capsule().fill(Theme.trends).frame(width: 10, height: max(2, CGFloat(value / high) * 96))
         } else { Text("–").font(.caption) }
     }
 }

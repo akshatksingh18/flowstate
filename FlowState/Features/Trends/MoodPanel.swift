@@ -29,7 +29,7 @@ struct MoodPanel: View {
                         PointMark(x: .value("Day", point.day.start(calendar: calendar), unit: .day),
                                   y: .value("Feeling", point.feeling.rawValue))
                             .symbolSize(point.isLow ? 55 : 40)
-                            .foregroundStyle(point.isLow ? Theme.accent : Theme.text2)
+                            .foregroundStyle(point.isLow ? Theme.trends : Theme.text2)
                     }
                     if let picked {
                         readingRule(x: picked.day.start(calendar: calendar),
@@ -68,7 +68,7 @@ struct MoodPanel: View {
                     + "\(moods.lowDays) day\(moods.lowDays == 1 ? "" : "s") slightly unpleasant or below.")
                 HStack(spacing: 14) {
                     legend(Theme.text2, "Day's mood")
-                    legend(Theme.accent, "Slightly unpleasant or below")
+                    legend(Theme.trends, "Slightly unpleasant or below")
                 }
                 .font(Theme.font(12)).foregroundStyle(Theme.text2)
                 if let picked, !picked.labels.isEmpty {

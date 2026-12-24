@@ -58,7 +58,7 @@ struct RecoveryView: View {
         } else {
         HeroPanel(name: "Recovery", fraction: summary.fraction, tone: summary.tone, text: summary.text,
                   unit: summary.isReady ? "of 100" : summary.unit, tag: summary.isReady ? summary.sub : nil,
-                  title: model.headline, sub: model.explanation)
+                  symbol: "heart.fill", title: model.headline, sub: model.explanation)
         }
         if let tagLine {
             Text(tagLine).font(Theme.font(14)).foregroundStyle(Theme.text2)

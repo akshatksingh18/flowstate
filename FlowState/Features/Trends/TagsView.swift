@@ -102,7 +102,7 @@ struct StepBar: View {
     var body: some View {
         HStack(spacing: 4) {
             ForEach(0..<need, id: \.self) { step in
-                Capsule().fill(step < have ? Theme.accent : Theme.track).frame(height: 6)
+                Capsule().fill(step < have ? Theme.trends : Theme.track).frame(height: 6)
             }
         }
         .accessibilityElement(children: .ignore)

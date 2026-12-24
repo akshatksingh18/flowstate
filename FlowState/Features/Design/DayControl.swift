@@ -139,9 +139,9 @@ struct MonthView: View {
             } label: {
                 VStack(spacing: 4) {
                     Text(verbatim: "\(cell.day)").font(Theme.number(15, weight: cell == today ? .bold : .regular))
-                        .foregroundStyle(selected ? Color.black : cell == today ? Theme.accent : Theme.text)
+                        .foregroundStyle(selected ? AnyShapeStyle(Color.black) : cell == today ? AnyShapeStyle(.tint) : AnyShapeStyle(Theme.text))
                         .frame(width: 34, height: 34)
-                        .background(Circle().fill(selected ? Theme.accent : .clear))
+                        .background(Circle().fill(selected ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.clear)))
                     if let foodDays {
                         FoodWeek.MarkView(mark: FoodWeek.mark(cell, foodDays: foodDays, today: today))
                     } else {

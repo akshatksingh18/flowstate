@@ -10,6 +10,17 @@ enum AppTab: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// The tab's colour, for its symbol while selected and its buttons.
+    var tone: Tone {
+        switch self {
+        case .today: .recovery
+        case .train: .strain
+        case .food: .food
+        case .body: .body
+        case .trends: .trends
+        }
+    }
+
     var symbol: String {
         switch self {
         case .today: "sun.max"

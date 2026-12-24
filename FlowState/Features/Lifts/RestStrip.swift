@@ -27,7 +27,7 @@ struct RestStrip: View {
                 countdown
             }
             ProgressView(value: over != nil ? 1 : length > 0 ? min(1, left / Double(length)) : 0)
-                .tint(over == nil ? Theme.accent : Theme.yellow)
+                .tint(over == nil ? Theme.train : Theme.yellow)
                 .accessibilityHidden(true)
             if let question { ask(question) }
         }
@@ -94,7 +94,7 @@ struct RestStrip: View {
             }
             .foregroundStyle(chosen ? Theme.page : Theme.text)
             .frame(maxWidth: .infinity, minHeight: 44)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(chosen ? Theme.accent : Theme.track))
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(chosen ? Theme.train : Theme.track))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

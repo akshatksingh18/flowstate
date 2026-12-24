@@ -44,7 +44,6 @@ private struct UndoToastBar: ViewModifier {
                 toast = nil
             }
             .buttonStyle(.bordered)
-            .tint(Theme.accent)
             .accessibilityHint("Takes back what was just saved")
         }
         .padding(.horizontal, 16)

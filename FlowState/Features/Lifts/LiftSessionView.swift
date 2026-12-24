@@ -193,12 +193,12 @@ struct LiftSessionView: View {
                     Text((workout.exercises.isEmpty ? "No exercises yet" : "\(done) of \(LiftText.count(planned, "set", "sets"))") + (end.map { " · ends about " + Format.clock($0) } ?? ""))
                         .font(Theme.font(13)).foregroundStyle(Theme.text2)
                 }
-                MeterBar(fraction: Double(done) / Double(max(planned, 1)), color: Theme.accent, width: 160)
+                MeterBar(fraction: Double(done) / Double(max(planned, 1)), color: Theme.train, width: 160)
             }
             Spacer(minLength: 0)
             Button("Finish") { finish() }
                 .buttonStyle(.bordered)
-                .tint(Theme.accent)
+                .tint(Theme.train)
         }
         .padding(.vertical, 6)
     }
@@ -277,7 +277,7 @@ struct LiftSessionView: View {
                     Text(isWarmingUp(exercise) ? "Log warm-up" : "Log set \(exercise.working.count + 1)").font(Theme.font(15, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
                         .foregroundStyle(Theme.page)
                         .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(Capsule().fill(Theme.accent))
+                        .background(Capsule().fill(Theme.train))
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)

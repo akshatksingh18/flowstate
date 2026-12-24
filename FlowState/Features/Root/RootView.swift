@@ -31,13 +31,14 @@ struct RootView: View {
             ForEach(AppTab.allCases) { tab in
                 Tab(tab.rawValue, systemImage: tab.symbol, value: tab) {
                     content(tab)
+                        .tint(Theme.color(tab.tone))
                         .environment(\.tabIsCurrent, tab == pages.current)
                         .environment(\.tabStarts, pages.starts(tab))
                         .environment(\.openLifts, openLifts)
                 }
             }
         }
-        .tint(Theme.accent)
+        .tint(Theme.color(pages.current.tone))
         .tabBarMinimizeBehavior(.never)
         .sessionAccessory(live, open: { liveOpen = true })
         .sheet(isPresented: $showMoment) { MomentView(data: data) }
