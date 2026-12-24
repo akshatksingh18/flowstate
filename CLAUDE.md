@@ -41,7 +41,7 @@ data. No backend, account, telemetry or LLM calls.
 - `FlowState/` — app source: `App/`, `Health/` (HealthKit reads, sync, write-back), `Scores/`
   (pure daily-input and score math), `Food/`, `Lifts/`, `Body/` (owned data and its rules),
   `Workouts/` (pure workout analysis), `Tags/` (night tags and their effects), `Store/` (SwiftData, backup, preferences), `Shortcuts/`
-  (icon long press, Siri), `Features/` (design system and screens), `Probe/` (diagnostic screen), `Widgets/` (what the
+  (icon long press, Siri), `Features/` (design system and screens), `Assets.xcassets` (app icon), `Probe/` (diagnostic screen), `Widgets/` (what the
   widgets share); where each change goes is the [code map](code-map.md).
   `Support/*.entitlements` — capabilities applied by the CI ad-hoc signature (setup.md).
 - `FlowStateWidget/` — the widget extension (Today widgets, the rest timer's Live Activity), only in
