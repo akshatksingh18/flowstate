@@ -1,10 +1,29 @@
 # FlowState roadmap loop
 
 The working log of Akshat's continuous improvement loop: audit, plan a batch of 5–8, build,
-push, check CI, repeat. Every third iteration is consolidation and polish only, with no new
+push, check CI, install, check the changes on the real iPhone, repeat. Every third iteration is consolidation and polish only, with no new
 features. Ideas with evidence live in [research/enhancements.md](research/enhancements.md),
 phone checks in [todo.md](todo.md), and what the app does in [features.md](features.md); this
 file holds only the loop's batches and its rejected ideas.
+
+## The iPhone check
+
+An iteration is finished only when its changes are checked on Akshat's iPhone over USB, with the
+build that holds them installed. CI's screenshots use sample data on a simulator, so they miss what
+real data, sparse records and a finger show.
+
+1. Read the iphone-control guide on this PC first (`oss-trials/agent-optimization-trial/iphone-testing-trial.md`). Close the
+   signing tools only while no job runs, and start them again after.
+2. Confirm the build in Settings, App status. Then check each change of the batch: open it, use it, and
+   look at it at the top and scrolled.
+3. Walk every tab, sheet, menu and expanded row of the areas it touched; every third iteration, of the
+   whole app. Tap a row in its middle, not on its words. Look for text under the top bar, pale
+   text on a filled button, a sheet with no way out, raw dates or codes, and a claim the data denies.
+4. Look only: cancel every sheet. Ask Akshat before anything that logs, starts, deletes, shares or
+   changes a setting, and before opening progress photos, notes or the support plan. A session
+   starts at one tap on Train.
+5. Fix what is found in the same batch, or list it as the next one. A fix is done when it is seen on
+   the phone in a newer build. Delete the screenshots: they hold health data.
 
 ## Done (builds 63–70)
 
@@ -112,6 +131,21 @@ Akshat's request.
   All today, the whole bank on one day.
 - [x] **A goal under BMR is kept:** the bank's floor is the lower of BMR and the goal.
 - [x] **Starter splits** pre-fill the lift days from Settings.
+
+## Iteration 28: the whole app on the iPhone
+
+Every reachable screen of build 94 walked on the phone. The fixes are in build 95.
+
+- [ ] **Rows take a tap anywhere:** Steps, Log food and other rows answered only on their words; Steps'
+  middle folded the section above it.
+- [ ] **Filled buttons are readable:** seven had pale text on the light accent; `check-docs.py` now fails on one.
+- [ ] **Weekly change** compares only with the week just before, so a gap of months is no longer one bar.
+- [ ] **A way out:** Discard on a treadmill session, Cancel on the weigh-in sheet, and the session page
+  closes after its summary instead of staying blank.
+- [ ] **Top of the page:** Body, Trends and Train no longer show text through the bar; search fields always show.
+- [ ] **Plain words:** dates and times read "Today at 18:22", problem reports say what iOS did, and
+  renewal names IPA Installer.
+- [ ] **Not walked:** a live lift, an exercise's own form, photos, notes, widgets.
 
 ## Next iterations
 

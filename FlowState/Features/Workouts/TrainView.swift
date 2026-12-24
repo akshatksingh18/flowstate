@@ -35,7 +35,7 @@ struct TrainView: View {
                 let runFirst = !data.preferences.isResting && WeekPlan.runFirst(due: run != nil, carried: run?.carried == true,
                                                                                   liftDue: lift != nil && !lifts.splits.isEmpty)
                 if running {
-                    Button("Resume session") { resume() }.buttonStyle(.borderedProminent)
+                    Button("Resume session") { resume() }.buttonStyle(.borderedProminent).foregroundStyle(Theme.page)
                 } else {
                     if runFirst {
                         RunPlanCard(data: data, plan: plan, carried: run?.carried == true) { schedule = true }
@@ -100,6 +100,8 @@ struct TrainView: View {
                 picker
                     .padding(.horizontal, Theme.gutter)
                     .padding(.vertical, 8)
+                    // Solid up to the top edge, so the page doesn't show through as it scrolls under.
+                    .background { Theme.page.ignoresSafeArea(edges: .top) }
             }
             .tabPage()
             .navigationTitle(page == .plan ? "" : "Train")

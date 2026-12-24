@@ -52,6 +52,7 @@ struct WeekView: View {
                 }
             }
             .padding(.horizontal, Theme.gutter)
+            .padding(.top, 8)
             .padding(.bottom, 24)
         }
         .tabPage()

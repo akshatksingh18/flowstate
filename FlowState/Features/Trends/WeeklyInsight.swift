@@ -105,7 +105,7 @@ struct WeeklyInsight: View {
                                 bar(pair.recent, high)
                             }
                             Text(Format.weekday(pair.date)).font(.caption)
-                        }.frame(maxWidth: .infinity)
+                        }.frame(maxWidth: .infinity).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(Format.shortDate(pair.date) + ", change " + (pair.delta == nil ? "unavailable" : change(pair, metric)))

@@ -14,10 +14,8 @@ struct TodayView: View {
     @State private var model: TodayModel?
     @State var chosenDay: Day? // Nil while today is shown.
     @State var schedule = DemoMode.page == "schedule-preview"
-    @State var chooseTask = false
     @State var showDates = DemoMode.page == "day-strip"
     @State var deferredFocus: Day?
-    @State var explainingFocus = false
     @State private var reviewMeal = false
     @State var addingFood = false
     @State var weighing = false
@@ -105,7 +103,7 @@ struct TodayView: View {
                 case .alerts: HeartAlertView(day: day, alerts: heartAlerts ?? [])
                 case .settings: SettingsView(sync: sync, data: data)
                 case .week: WeekView(sync: sync, data: data)
-                case .notifications: NotificationsView()
+                case .notifications: NotificationsView().onDisappear { readUnread() }
                 }
             }
             .navigationDestination(for: ScoreSummary.Kind.self) { kind in
@@ -163,22 +161,7 @@ struct TodayView: View {
             }
         }
         .task(id: DayLoad(day: day, revision: sync.revision, writes: data.revision)) { reload() }
-        .confirmationDialog("Why this?", isPresented: $explainingFocus, titleVisibility: .visible) {
-            Button("Later") { deferredFocus = day }
-            Button("Show preferences") { path.append(Page.settings) }
-        } message: {
-            Text("The next step uses your schedule, time of day, completed sessions and usual meals. Rest mode and a low recovery keep lifting out of the suggestion.")
-        }
-        .confirmationDialog("Pick one thing for today", isPresented: $chooseTask, titleVisibility: .visible) {
-            ForEach(Preferences.SingleTask.allCases, id: \.self) { task in
-                Button(task.rawValue) { data.setPreferences { $0.simplify(task, on: day) } }
-            }
-        } message: { Text("Only Today changes. Your regular plan returns tomorrow.") }
         .sheet(isPresented: $schedule) { ScheduleEditor(data: data) }
-        .confirmationDialog(usual?.title ?? "Log meal", isPresented: $reviewMeal, titleVisibility: .visible) {
-            if let usual { Button("Log meal") { log(usual) } }
-            Button("Choose food") { addingFood = true }
-        } message: { Text(usual?.names ?? "") }
         .sheet(isPresented: $weighing) {
             WeighInView(data: data, last: data.preferences.quiet ? nil : data.weighIns().max { $0.measuredAt < $1.measuredAt }) { weighing = false }
                 .presentationDetents([.medium, .large])
@@ -220,7 +203,7 @@ struct TodayView: View {
 
     private func reload() {
         if !reminding { reminder = ReminderAlerts.current() }
-        unread = DemoMode.isOn ? DemoMode.page == "notifications-new" : SentNotifications.standard()?.hasUnread() ?? false
+        readUnread()
         live = LiveSession.current(data)
         weight = MorningWeight.current(data.weighIns(), preferred: data.preferences.massUnit, now: DemoMode.now)
         usual = data.usualMeal(now: DemoMode.now)
@@ -233,6 +216,11 @@ struct TodayView: View {
         heartAlerts = inputs?.heartAlerts
         problemNote = findProblemNote()
         news = findNews()
+    }
+
+    /// The bell's dot; reading Notifications clears it.
+    private func readUnread() {
+        unread = DemoMode.isOn ? DemoMode.page == "notifications-new" : SentNotifications.standard()?.hasUnread() ?? false
     }
 
     /// What the update brought; the demo's "whats-new" pages show the jump from build 16.
@@ -359,6 +347,10 @@ struct TodayView: View {
         }
         .buttonStyle(.plain)
         .disabled(starting || connecting)
+        .confirmationDialog(usual?.title ?? "Log meal", isPresented: $reviewMeal, titleVisibility: .visible) {
+            if let usual { Button("Log meal") { log(usual) } }
+            Button("Choose food") { addingFood = true }
+        } message: { Text(usual?.names ?? "") }
     }
 
     @ViewBuilder

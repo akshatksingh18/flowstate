@@ -89,6 +89,14 @@ enum Format {
         return "\(weekday(day, calendar: calendar, locale: locale)), \(shortDate(day, calendar: calendar, locale: locale))"
     }
 
+    /// "Today at 18:22", "Wed, Dec 16 at 09:05"; another year is named.
+    static func stamp(_ date: Date, now: Date = .now, calendar: Calendar = .current, locale: Locale = .current) -> String {
+        let day = Day(date, calendar: calendar)
+        let year = calendar.component(.year, from: date)
+        let named = year == calendar.component(.year, from: now) ? "" : ", \(year)"
+        return "\(dayTitle(day, today: Day(now, calendar: calendar), calendar: calendar, locale: locale))\(named) at \(clock(date, calendar: calendar))"
+    }
+
     /// "1st", "2nd", "3rd", "11th".
     static func ordinal(_ value: Int) -> String {
         let teen = (11...13).contains(value % 100)

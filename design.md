@@ -313,8 +313,15 @@ today, About … by midnight, the inputs, a bar of each part's share and a row p
 (asleep, awake, walking, each session, digestion, the weight match), Apple's number in grey; then
 Learned from your weight. A treadmill session on Train's Lifts: Walk · Run · Stair climber, the clock,
 calories so far and per hour, − and + for speed (0.1 mph or km/h) and incline (1%) or steps (5), Held the
-rails, its parts and Finish; its summary adds any Watch workout over it. A lift session's summary shows
+rails, its parts, Finish and Discard session (asks first); its summary adds any Watch workout over it. A lift session's summary shows
 its calories as a range with Apple's beside.
+
+## Controls everywhere
+
+A row inside a button takes a tap anywhere on it (`RowView`). A filled button on the accent sets dark text
+(`.foregroundStyle(Theme.page)`; `scripts/check-docs.py` fails without it). A page whose large title is in its
+content shows the small title in a blurred bar once scrolled (`scrolledTitle`). Search fields always show. A time in
+the past reads "Today at 18:22" or "Wed, Dec 16 at 09:05" (`Format.stamp`).
 
 ## Body
 
@@ -374,7 +381,7 @@ signing row is green, amber at 2 days left and red at 1.
   at launch and after 1 minute away ("FlowState is locked", Unlock with Face ID, the passcode as
   fallback); the app switcher shows the cover. Siri and the icon's long press still log.
 - **Backup, Import foods from WHOOP** ([mockups/whoop-foods.html](mockups/whoop-foods.html) 1A, 2A):
-  Files opens for WHOOP's database export; the sheet counts the saved foods, says what is skipped
+  its button opens Files for WHOOP's database export; the sheet counts the saved foods, says what is skipped
   (already in My foods by name and brand, or no name or nutrients), lists the first 5 with calories
   and macros per 100 g or ml (or per piece, for a food WHOOP counted in its own unit such as
   links: WHOOP stores those per 100 pieces; WHOOP's measures, "1 scoop = 29 g", become the serving),

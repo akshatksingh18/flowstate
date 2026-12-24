@@ -107,7 +107,7 @@ extension FoodAddView {
     private func foodRow(_ food: Food, amount: Double) -> some View {
         let recipe = choices.recipe(food)
         let reference = FoodPicker.labelAmount(food)
-        let portion = recipe.map { RecipeModel.oneLine($0) } ?? servingLine(food, amount: reference)
+        let portion = recipe.map { RecipeModel.oneLine($0) } ?? ServingText.line(food, amount: reference)
         let brand = food.source == .usda ? "USDA" : food.brand
         let sub = brand.isEmpty ? portion : "\(brand) · \(portion)"
         return row(RowItem(food.name, sub: food.isFavorite ? "★ \(sub)" : sub,
@@ -122,16 +122,6 @@ extension FoodAddView {
             }
             .tint(Theme.yellow)
         }
-    }
-
-    private func servingLine(_ food: Food, amount: Double) -> String {
-        let base = FoodModel.amount(amount, food.unit)
-        if !food.servingLabel.isEmpty, food.servingAmount != nil {
-            return food.servingLabel == base ? base : "\(food.servingLabel) · \(base)"
-        }
-        if food.servingAmount != nil { return "Serving · \(base)" }
-        if let own = food.ownUnits.first { return "\(own.count(1)) · \(base)" }
-        return "Per \(base)"
     }
 
     /// USDA's foods matching the search, stored on the phone. Picking one copies it into My foods.

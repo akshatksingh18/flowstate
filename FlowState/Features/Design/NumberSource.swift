@@ -31,9 +31,9 @@ struct NumberSource: View {
                     Text(title).font(Theme.display(32))
                     Text(explanation).fixedSize(horizontal: false, vertical: true)
                     if let first = coverage.dates.first, let last = coverage.dates.last {
-                        Panel(first == last ? first.description : first.description + " – " + last.description) {
+                        Panel(first == last ? Format.shortDate(first) : Format.shortDate(first) + " – " + Format.shortDate(last)) {
                             Text("\(coverage.available.count) of \(coverage.dates.count) days with a value").font(.headline)
-                            Text(coverage.available.last.map { "Latest result · " + $0.description } ?? "No result in this period")
+                            Text(coverage.available.last.map { "Latest result · " + Format.shortDate($0) } ?? "No result in this period")
                                 .foregroundStyle(Theme.text2)
                         }
                     }
@@ -45,7 +45,7 @@ struct NumberSource: View {
                         Text("A missing value can mean an incomplete log, missing permissions or too little history. It doesn’t count as zero.")
                     }
                     if let syncDate {
-                        Text("Last Health sync · " + syncDate.formatted()).font(.footnote).foregroundStyle(Theme.text2)
+                        Text("Last Health sync · " + Format.stamp(syncDate)).font(.footnote).foregroundStyle(Theme.text2)
                     }
                 }.padding(Theme.gutter)
             }.flowPage().navigationTitle("Behind the number").navigationBarTitleDisplayMode(.inline)

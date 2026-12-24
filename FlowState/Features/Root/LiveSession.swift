@@ -84,8 +84,9 @@ struct LiveSessionView: View {
         .onChange(of: live?.id) { closeIfOver() }
     }
 
-    /// Closes once nothing runs and no summary is showing.
+    /// Closes once nothing runs and no summary is showing. It asks the log: a sheet's onDismiss can
+    /// hold the `live` from before the session ended.
     private func closeIfOver() {
-        if live == nil, liftSummary == nil, treadmillSummary == nil { close() }
+        if LiveSession.current(data) == nil, liftSummary == nil, treadmillSummary == nil { close() }
     }
 }

@@ -29,7 +29,7 @@ struct WeekPlanPanel: View {
                     .tint(Theme.accent)
                     HStack {
                         Button(sending ? "Sending…" : "Send runs to the Watch") { send(plan) }
-                            .buttonStyle(.borderedProminent).tint(Theme.accent).disabled(sending)
+                            .buttonStyle(.borderedProminent).foregroundStyle(Theme.page).tint(Theme.accent).disabled(sending)
                         Button("Remove") { remove() }.buttonStyle(.bordered).disabled(sending)
                     }
                 }
@@ -187,6 +187,8 @@ struct ScheduleEditor: View {
                 }
             }
         }
+        // The page that opens this sheet may use plain buttons.
+        .buttonStyle(.automatic).tint(Theme.accent)
     }
 
     private func update(_ plan: WeekPlan) {
@@ -213,13 +215,16 @@ struct ScheduleEditor: View {
         let source = dates.first { WeekPlan.weekday($0) == focusDay && plan.liftDays.contains(WeekPlan.weekday($0)) }
             ?? dates.first { plan.liftDays.contains(WeekPlan.weekday($0)) }
         let targets = dates.filter { !plan.liftDays.contains(WeekPlan.weekday($0)) }
-        return Menu((source == nil ? "Schedule " : "Move ") + name) {
+        return Menu {
             ForEach(targets, id: \.self) { date in
                 let target = WeekPlan.weekday(date)
                 Button(Format.shortDate(date) + " · " + plan.activity(on: target)) {
                     update(plan.movingLift(from: source.map { WeekPlan.weekday($0) }, to: target))
                 }
             }
+        } label: {
+            Label((source == nil ? "Schedule " : "Move ") + name, systemImage: "arrow.left.arrow.right")
+                .font(Theme.font(15, weight: .medium)).frame(minHeight: 44).contentShape(Rectangle())
         }.disabled(targets.isEmpty)
     }
 

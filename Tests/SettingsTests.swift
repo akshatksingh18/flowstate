@@ -148,6 +148,14 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(SettingsModel.signing(daysLeft: -1).value, "Expired")
         XCTAssertEqual(SettingsModel.signing(daysLeft: nil).value, "Not signed")
         XCTAssertEqual(SettingsModel.signingSub(daysLeft: nil), "Simulator or unsigned build")
+        XCTAssertEqual(SettingsModel.signingSub(daysLeft: 2), "Renew with IPA Installer before it expires")
+    }
+
+    func testRecencyReadsAsADate() {
+        let today = Day(year: 2026, month: 12, day: 23)
+        XCTAssertEqual(SettingsModel.recency(today, today: today, calendar: calendar, locale: locale), "Today")
+        XCTAssertEqual(SettingsModel.recency(Day(year: 2026, month: 12, day: 22), today: today, calendar: calendar, locale: locale), "Yesterday")
+        XCTAssertEqual(SettingsModel.recency(Day(year: 2026, month: 12, day: 16), today: today, calendar: calendar, locale: locale), "Wed, Dec 16")
     }
 
     func testExportLine() {

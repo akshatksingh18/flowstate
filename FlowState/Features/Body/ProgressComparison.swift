@@ -41,7 +41,7 @@ struct ProgressComparison: View {
                         NavigationLink("Compare private photos") {
                             PhotoCompareView(photos: photos, readings: quiet ? [] : records.readings, unit: model.unit)
                         }
-                    } else { Text("Two photos in this period are needed to compare.").font(.footnote) }
+                    } else { Text("Two photos in this period are needed to compare.").foregroundStyle(Theme.text2) }
                 }.padding()
             }.flowPage().navigationTitle("Compare progress")
                 .toolbar { Button("Done") { dismiss() } }

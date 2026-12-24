@@ -72,6 +72,14 @@ final class FormatTests: XCTestCase {
         XCTAssertEqual(Format.weekday(saturday, wide: true, calendar: TestCalendar.utc, locale: posix), "Saturday")
     }
 
+    func testStampsNameTheDayAndTheTime() {
+        let now = TestCalendar.date(2026, 12, 23, 20)
+        func stamp(_ date: Date) -> String { Format.stamp(date, now: now, calendar: TestCalendar.utc, locale: Locale(identifier: "en_US")) }
+        XCTAssertEqual(stamp(TestCalendar.date(2026, 12, 23, 18, 22)), "Today at 18:22")
+        XCTAssertEqual(stamp(TestCalendar.date(2026, 12, 16, 9, 5)), "Wed, Dec 16 at 09:05")
+        XCTAssertEqual(stamp(TestCalendar.date(2025, 12, 16, 9, 5)), "Tue, Dec 16, 2025 at 09:05")
+    }
+
     func testShortDurationsLeaveOutAZeroPart() {
         XCTAssertEqual(Format.shortDuration(8 * 3_600), "8h")
         XCTAssertEqual(Format.shortDuration(4_320), "1h 12m")

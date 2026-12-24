@@ -97,6 +97,9 @@ final class PersonalShortcutsTests: XCTestCase {
         let report = HealthReport(options: options, today: today, history: history, profile: Profile(),
                                   prefs: Preferences(), sessions: [session], food: [], readings: [])
         XCTAssertEqual(report.populated, 1)
+        XCTAssertTrue(report.sections.notes.contains("1 day with selected data"))
+        XCTAssertTrue(report.sections.tables.hasPrefix("metric,"))
+        XCTAssertEqual(report.sections.notes + "\n\n" + report.sections.tables, report.text)
         XCTAssertTrue(report.text.contains("steps,1,0.00"))
         XCTAssertTrue(report.text.contains("lift_sets,1,9.00"))
         for secret in ["PRIVATE", day.key, session.id.uuidString, "98765", "weight_kg", "logged_kcal"] {

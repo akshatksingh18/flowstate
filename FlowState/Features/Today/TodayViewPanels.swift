@@ -81,9 +81,9 @@ extension TodayView {
             }
             if model.isToday && focus != .resume {
                 HStack {
-                    if deferredFocus != day { Button("Why this?") { explainingFocus = true } }
+                    if deferredFocus != day { WhyThisButton(later: { deferredFocus = day }, preferences: { path.append(Page.settings) }) }
                     Spacer()
-                    Button(back == nil ? "One task today" : "Ease back in", systemImage: "leaf") { chooseTask = true }
+                    OneTaskButton(data: data, day: day, title: back == nil ? "One task today" : "Ease back in", symbol: "leaf")
                 }.font(.subheadline)
             }
             if prefs.openingFocus == .food && focus != .resume && focus != .food { mealEvent(model) }

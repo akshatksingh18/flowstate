@@ -17,6 +17,12 @@ struct HealthReport {
     let text: String
     let populated: Int
 
+    /// The notes above the first blank line, and the tables below it.
+    var sections: (notes: String, tables: String) {
+        guard let gap = text.range(of: "\n\n") else { return (text, "") }
+        return (String(text[..<gap.lowerBound]), String(text[gap.upperBound...]))
+    }
+
     init(options: Options, today: Day, history: [DailyInputs], profile: Profile, prefs: Preferences,
          sessions: [LiftWorkout], food: [FoodEntry], readings: [WeightReading]) {
         let days = (1...max(1, min(90, options.days))).reversed().map { today.adding(days: -$0) }
@@ -81,7 +87,7 @@ struct HealthReport {
         }
         let recorded = rows.filter { $0.contains(where: { $0 != nil }) }.count
         populated = recorded
-        var lines = ["FlowState | \(days.count) complete calendar days, oldest first. \(recorded) days with selected data.",
+        var lines = ["FlowState | \(days.count) complete calendar days, oldest first. \(recorded == 1 ? "1 day" : "\(recorded) days") with selected data.",
                      "NA means unavailable or unlogged, never assumed zero or rest. Coverage may vary by source.",
                      "Summarize changes, coverage and uncertainty. Avoid diagnoses and causal claims."]
         if options.nights { lines.append("Sleep belongs to the wake day. RMSSD and SDNN are distinct. Recovery is an app estimate.") }

@@ -101,10 +101,11 @@ enum LiftText {
     }
 
     /// "Plates per side · 3 sets of 8–10 · rest 2:30", with the setup when there is one.
-    static func detail(_ exercise: LiftSplit.Exercise) -> String {
+    static func detail(_ exercise: LiftSplit.Exercise, sets today: Int? = nil) -> String {
         var parts = [mode(exercise.loadMode)]
         if !exercise.equipmentNote.isEmpty { parts.append(exercise.equipmentNote) }
-        let sets = exercise.sets == 1 ? "1 set" : "\(exercise.sets) sets"
+        let count = today ?? exercise.sets
+        let sets = count == 1 ? "1 set" : "\(count) sets"
         parts.append(exercise.repRange.map { "\(sets) of \($0.low)–\($0.high)" } ?? sets)
         parts.append("rest \(rest(exercise.rest))")
         return parts.joined(separator: " · ")

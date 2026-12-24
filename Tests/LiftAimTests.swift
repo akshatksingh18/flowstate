@@ -95,6 +95,7 @@ final class LiftAimTests: XCTestCase {
                        "Aim: 8 to 10 reps. Every set reached 10 last time, so go up to 90 lb.")
         let plan = LiftSplit.Exercise(name: "Bench press", loadMode: .platesPerSide, repRange: range)
         XCTAssertEqual(LiftText.detail(plan), "Plates per side · 3 sets of 8–10 · rest 2:30")
+        XCTAssertEqual(LiftText.detail(plan, sets: 2), "Plates per side · 2 sets of 8–10 · rest 2:30", "a shorter session")
     }
 
     func testRangeComesFromTheSplitExerciseFirst() {

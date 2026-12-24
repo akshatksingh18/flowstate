@@ -8,7 +8,8 @@ run IDs or numbers, "fixed in build N" notes, release-by-release lists, a ticked
 finished item is deleted), a Status past 2 lines, or dates in CLAUDE.md, features.md and
 architecture.md. setup.md's paragraph starting "Current:" is its one build line and may name the
 build. Warns (GitHub annotation, no failure) when a doc passes 95% of its budget or a Swift file
-passes SOURCE_LINES lines. The patterns match the workspace's budget hook, so any agent's edit is
+passes SOURCE_LINES lines. Fails too when a filled button sets no text colour: the system's is too
+pale to read on the light accent. The patterns match the workspace's budget hook, so any agent's edit is
 caught here, whatever tool made it.
 """
 import re
@@ -39,6 +40,7 @@ RELEASE_LIST = re.compile(r"\bv?\d+\.\d+(\.\d+|\.x)?\s+\(builds?\s+\d+")
 DONE_ITEM = re.compile(r"^\s*[-*+]\s+\[[xX]\]\s")
 STATUS = re.compile(r"^\*\*Status:?\*\*")
 DATED = re.compile(rf"\b(on|since|as of)\s+(\d{{1,2}}\s+({MONTHS})|({MONTHS})\s+\d{{1,2}})\b|\b20\d\d-\d\d-\d\d\b")
+PROMINENT = re.compile(r"\.buttonStyle\(\.borderedProminent\)")
 FENCE = re.compile(r"^\s*(```|~~~)")
 
 
@@ -86,11 +88,16 @@ def main():
             print(f"::error file={name},line={number}::{reason}: {line}")
     for folder in SOURCE_DIRS:
         for path in sorted((root / folder).rglob("*.swift")):
-            lines = sum(1 for _ in path.open(encoding="utf-8"))
+            source = path.read_text(encoding="utf-8").splitlines()
+            lines = len(source)
+            rel = path.relative_to(root).as_posix()
+            for index, line in enumerate(source):
+                if PROMINENT.search(line) and ".foregroundStyle(" not in "".join(source[index:index + 3]):
+                    failures += 1
+                    print(f"::error file={rel},line={index + 1}::filled button without a text colour: add .foregroundStyle(Theme.page)")
             if lines > SOURCE_LINES:
-                rel = path.relative_to(root).as_posix()
                 print(f"::warning file={rel}::{lines} lines (over {SOURCE_LINES}): split it by subject when next changed")
-    print(f"check-docs: {'FAIL' if failures else 'OK'}, {failures} problem(s) in the docs")
+    print(f"check-docs: {'FAIL' if failures else 'OK'}, {failures} problem(s)")
     return 1 if failures else 0
 
 

@@ -58,7 +58,7 @@ struct BodyView: View {
                 .padding(.bottom, 24)
             }
             .tabPage()
-            .navigationTitle("")
+            .scrolledTitle("Body")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarLeading) { QuickLog(data: data, sync: sync) } }
             .onAppear {
@@ -204,7 +204,7 @@ struct BodyView: View {
             if let bloodPressure { BloodPressurePanel(summary: bloodPressure) }
         case .photos: photos(model, records)
         }
-        BodyStartPicker(data: data)
+        Panel { BodyStartPicker(data: data) }
         HowLink(how: .body(units: data.preferences.units))
     }
 

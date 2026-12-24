@@ -170,7 +170,7 @@ struct SourceNote: View {
     var body: some View {
         DetailSection("Data sources", symbol: "info.circle") {
             Panel("Apple Health", trailing: sync.isSyncing ? "Syncing" : nil) {
-                Text(sync.lastSync.map { "Last sync · " + $0.formatted() } ?? "No completed sync yet")
+                Text(sync.lastSync.map { "Last sync · " + Format.stamp($0) } ?? "No completed sync yet")
                 Text(sync.status).font(.footnote).foregroundStyle(Theme.text2)
                 Text("Steps and sleep come from Health. Sleep stages and recovery are estimates. Meals, tags and lifts come from your log.")
                     .font(.footnote).padding(.top, 8)

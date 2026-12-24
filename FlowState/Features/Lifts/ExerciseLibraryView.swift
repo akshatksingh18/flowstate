@@ -44,7 +44,8 @@ struct ExerciseLibraryView: View {
         }
         .listStyle(.insetGrouped)
         .listGutter()
-        .searchable(text: $search, prompt: "Search \(LiftText.count(library?.entries.count ?? 0, "exercise", "exercises"))")
+        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: "Search \(LiftText.count(library?.entries.count ?? 0, "exercise", "exercises"))")
         .navigationTitle("Exercises")
         .task(id: data.revision) {
             let lifts = data.lifts()

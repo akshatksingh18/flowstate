@@ -48,7 +48,7 @@ struct FindAnswersView: View {
             }.frame(maxWidth: .infinity, alignment: .leading).padding(Theme.gutter)
         }
         .flowPage().navigationTitle("Find answers").navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $query, prompt: data.preferences.gentle ? "Exercise or muscle" : "Exercise, muscle or food")
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: data.preferences.gentle ? "Exercise or muscle" : "Exercise, muscle or food")
         .task(id: [sync.revision, data.revision]) {
             let prefs = data.preferences
             let now = DemoMode.now

@@ -40,7 +40,7 @@ struct HeartAlertView: View {
                     guard let url = URL(string: "x-apple-health://") else { failed = true; return }
                     openURL(url) { opened in failed = !opened }
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.borderedProminent).foregroundStyle(Theme.page)
                 .tint(Theme.accent)
                 .frame(maxWidth: .infinity)
                 if failed {

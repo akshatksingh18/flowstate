@@ -111,7 +111,7 @@ struct WorkoutsView: View {
                     .accessibilityLabel("\(mark.label), \(mark.activity.map { Format.activity($0) } ?? "no workout"), \(Format.duration(mark.seconds))")
                 }
             }
-            .frame(minHeight: 118, alignment: .bottom)
+            .frame(minHeight: recent.activeDays == 0 ? nil : 118, alignment: .bottom)
             if recent.activeDays == 0 { Text(recent.headline).font(Theme.font(16, weight: .medium)) }
             if let detail = recent.context ?? recent.detail { Text(detail).font(Theme.font(14)).foregroundStyle(Theme.text2) }
         }

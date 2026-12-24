@@ -26,9 +26,9 @@ struct RestorePasswordView: View {
             .onChange(of: password) { preview = nil; issue = nil }
             Section {
                 if let preview {
-                    Text("Created " + preview.createdAt.formatted())
+                    Text("Created " + Format.stamp(preview.createdAt))
                     Text("\(preview.records) records · \(preview.dailySummaries) daily summaries")
-                    if let newest = preview.newest { Text("Latest saved change " + newest.formatted()) }
+                    if let newest = preview.newest { Text("Latest saved change " + Format.stamp(newest)) }
                     Text("To keep your current data, cancel and export an encrypted backup first.")
                 } else {
                     Button(checking ? "Checking…" : "Preview backup") {

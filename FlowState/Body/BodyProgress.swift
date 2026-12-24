@@ -34,7 +34,7 @@ enum BodyProgress {
         let start: Day
         let kilograms: Double
         let days: Int
-        /// Against the previous block that had readings.
+        /// Against the week just before; nil when that week had no weigh-in.
         let change: Double?
     }
 
@@ -42,13 +42,15 @@ enum BodyProgress {
     /// with its tape session. Newest first.
     static func weekBlocks(_ readings: [WeightReading], weekday: Int, calendar: Calendar = .current) -> [WeekBlock] {
         let grouped = Dictionary(grouping: dailyWeights(readings)) { blockStart($0.day, weekday: weekday, calendar: calendar) }
-        var previous: Double?
+        var previous: WeekBlock?
         var blocks: [WeekBlock] = []
         for start in grouped.keys.sorted() {
             let values = grouped[start, default: []].map(\.kilograms)
             let mean = values.reduce(0, +) / Double(values.count)
-            blocks.append(WeekBlock(start: start, kilograms: mean, days: values.count, change: previous.map { mean - $0 }))
-            previous = mean
+            let before = previous.flatMap { $0.start.adding(days: 7, calendar: calendar) == start ? $0 : nil }
+            let block = WeekBlock(start: start, kilograms: mean, days: values.count, change: before.map { mean - $0.kilograms })
+            blocks.append(block)
+            previous = block
         }
         return blocks.reversed()
     }

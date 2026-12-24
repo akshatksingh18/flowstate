@@ -2,11 +2,9 @@ import Foundation
 
 /// What the Settings page says, computed without SwiftUI so tests pin the wording.
 enum SettingsModel {
-    static func recency(_ date: Day?, today: Day) -> String {
+    static func recency(_ date: Day?, today: Day, calendar: Calendar = .current, locale: Locale = .current) -> String {
         guard let date else { return "No records available" }
-        if date == today { return "Today" }
-        if date == today.adding(days: -1) { return "Yesterday" }
-        return date.key
+        return Format.dayTitle(date, today: today, calendar: calendar, locale: locale)
     }
 
     static func intervention(backupFailed: Bool, signingDays: Int?) -> String? {
@@ -77,7 +75,7 @@ enum SettingsModel {
     }
 
     static func signingSub(daysLeft: Int?) -> String {
-        daysLeft == nil ? "Simulator or unsigned build" : "Refresh with Impactor before it expires"
+        daysLeft == nil ? "Simulator or unsigned build" : "Renew with IPA Installer before it expires"
     }
 
     /// "Last one today at 8:41 · 24 MB".

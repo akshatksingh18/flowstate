@@ -150,8 +150,10 @@ struct SessionPlanView: View {
                 let note = last.flatMap { exercise in
                     exercise.working.first.map { "Last time · " + LiftText.set($0, mode: exercise.loadMode) + " " + exercise.unit.rawValue }
                 }
-                RowView(item: RowItem(item.name, sub: note ?? LiftText.detail(item),
-                                      value: "\(min(item.sets, session.sets ?? item.sets))", unit: "sets"))
+                // A shorter session does fewer sets; without a last time, the line under the name says how many.
+                let sets = min(item.sets, session.sets ?? item.sets)
+                RowView(item: note.map { RowItem(item.name, sub: $0, value: "\(sets)", unit: sets == 1 ? "set" : "sets") }
+                    ?? RowItem(item.name, sub: LiftText.detail(item, sets: sets)))
                 Divider()
             }
             if editing && !session.omitted.isEmpty {

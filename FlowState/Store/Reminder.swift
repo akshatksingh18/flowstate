@@ -93,7 +93,7 @@ enum Reminder: Equatable {
         case .backup(let days?): "Last backup \(days) days ago"
         case .backup(nil): "They are only on this phone, with no backup yet"
         case .backupStopped: "Tap to see why and start it again"
-        case .installEnds: "Refresh it with Impactor to keep the app opening"
+        case .installEnds: "Renew it with IPA Installer to keep the app opening"
         }
     }
 }

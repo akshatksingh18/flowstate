@@ -41,7 +41,7 @@ struct TrendsView: View {
                 .padding(.bottom, 24)
             }
             .tabPage()
-            .navigationTitle("")
+            .scrolledTitle("Trends")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarLeading) { QuickLog(data: data, sync: sync) } }
             .navigationDestination(for: Page.self) { _ in chartPage }

@@ -60,7 +60,7 @@ data. No backend, account, telemetry or LLM calls.
   named shots, for a quick check by hand).
 - `scripts/check-screenshots.sh` — exercises launch recovery, text size and missing captures without Xcode.
 - `scripts/check-docs.py`, run by `.github/workflows/docs.yml` on every push — fails on doc history,
-  ticked TODO items, a long Status or an over-budget doc; warns near budget and on long Swift files.
+  ticked TODO items, a long Status, an over-budget doc or a filled button with no text colour; warns near budget and on long Swift files.
 
 ## Code rules
 

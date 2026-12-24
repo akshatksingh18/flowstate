@@ -104,6 +104,13 @@ final class BodyTests: XCTestCase {
         ])
     }
 
+    func testWeeklyChangeNeedsTheWeekJustBefore() {
+        // Weighed on 2026-11-07, then not again until 2026-11-21 and 2026-11-28.
+        let readings = [reading(90, 7, 7), reading(81, 21, 7), reading(79, 28, 7)]
+        let blocks = BodyProgress.weekBlocks(readings, weekday: 7, calendar: TestCalendar.utc)
+        XCTAssertEqual(blocks.map(\.change), [-2, nil, nil])
+    }
+
     @MainActor
     func testMeasurementsAreValidatedRoundedAndCompared() throws {
         let container = try Persistence.makeContainer(inMemory: true)

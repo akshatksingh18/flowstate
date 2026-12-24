@@ -93,7 +93,7 @@ struct PersonalNotesView: View {
             }.padding(Theme.gutter)
         }
         .flowPage().navigationTitle("My notes")
-        .searchable(text: $search, prompt: "Find a note")
+        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Find a note")
         .toolbar {
             Menu {
                 ForEach(PersonalNote.Category.allCases, id: \.self) { category in
@@ -123,6 +123,7 @@ struct NotePanel: View {
                     Button { editing = note } label: {
                         Text(note.text).lineLimit(3).multilineTextAlignment(.leading)
                             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            .contentShape(Rectangle())
                     }.buttonStyle(.plain)
                 }
             }

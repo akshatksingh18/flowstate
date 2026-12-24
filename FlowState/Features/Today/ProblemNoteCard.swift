@@ -21,7 +21,7 @@ struct ProblemNoteCard: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityElement(children: .combine)
                 HStack(spacing: 10) {
-                    share.font(Theme.font(14, weight: .semibold)).buttonStyle(.borderedProminent).tint(Theme.accent)
+                    share.font(Theme.font(14, weight: .semibold)).buttonStyle(.borderedProminent).foregroundStyle(Theme.page).tint(Theme.accent)
                     Button("Dismiss", action: dismiss).font(Theme.font(14)).buttonStyle(.bordered)
                 }
             }

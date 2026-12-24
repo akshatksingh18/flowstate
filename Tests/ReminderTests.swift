@@ -66,5 +66,6 @@ final class ReminderTests: XCTestCase {
         XCTAssertEqual(Reminder.backup(days: nil).sub, "They are only on this phone, with no backup yet")
         XCTAssertEqual(Reminder.installEnds(today: false).title, "The install ends tomorrow")
         XCTAssertEqual(Reminder.installEnds(today: true).title, "The install ends today")
+        XCTAssertEqual(Reminder.installEnds(today: true).sub, "Renew it with IPA Installer to keep the app opening")
     }
 }

@@ -28,7 +28,7 @@ struct BarcodeScanView: View {
                     Button(action: onType) {
                         Text("Type it in instead").font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity).padding(.vertical, 6)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.borderedProminent).foregroundStyle(Theme.page)
                 }
                 .padding(Theme.gutter)
             }

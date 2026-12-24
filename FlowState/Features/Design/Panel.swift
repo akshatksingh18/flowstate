@@ -98,8 +98,8 @@ struct RowsPanel: View {
 
 struct RowView: View {
     /// A list row's own vertical inset would add to the padding below. A button or link around a
-    /// row in a list sets this itself.
-    static let listInsets = EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16)
+    /// row in a list sets this itself. The sides match iOS's own list rows.
+    static let listInsets = EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20)
 
     let item: RowItem
 
@@ -125,6 +125,8 @@ struct RowView: View {
         }
         .padding(.vertical, 11)
         .frame(minHeight: 44)
+        // A button around a row takes a tap anywhere on it, not only on its words.
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .listRowInsets(Self.listInsets)
     }

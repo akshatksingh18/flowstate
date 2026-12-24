@@ -23,7 +23,7 @@ struct CheckInPanel: View {
             HStack(spacing: 8) {
                 if let title = words.use {
                     Button(action: use) { Text(title).frame(maxWidth: .infinity) }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.borderedProminent).foregroundStyle(Theme.page)
                         .tint(Theme.accent)
                 }
                 Button(action: dismiss) { Text(words.use == nil ? "OK" : "Not now").frame(maxWidth: .infinity) }

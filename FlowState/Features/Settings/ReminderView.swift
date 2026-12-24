@@ -77,7 +77,7 @@ struct ReminderView: View {
         case .backupStopped:
             let why = AutoBackup.shared.state?.failure ?? "The last one failed."
             return "\(why) Your records are safe on this phone; only the automatic copy stopped."
-        case .installEnds: return "Refresh the install with Impactor and your records stay. A backup first keeps them safe either way. \(backup)"
+        case .installEnds: return "Renew the install with IPA Installer and your records stay. A backup first keeps them safe either way. \(backup)"
         }
     }
 }

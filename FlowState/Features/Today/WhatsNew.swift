@@ -16,6 +16,9 @@ enum WhatsNew {
 
     /// Newest first: a build with news adds its entry at the top.
     static let entries: [Entry] = [
+        Entry(build: 95, lines: [
+            "**Tidied after a full check on the iPhone:** rows take a tap anywhere, a finished session closes by itself, **Discard** ends a treadmill session started by accident, and Weekly change compares only with the week just before.",
+        ]),
         Entry(build: 94, lines: [
             "**Food** remembers portions by meal. **Train** learns routine times and swaps. Set up **My support plan** in Pause or export health trends from Settings → Backup and transfer.",
         ]),
@@ -35,10 +38,7 @@ enum WhatsNew {
             "**Train** has four starter splits, exercise history and name merging. Rest counts past zero until your next set.",
         ]),
         Entry(build: 74, lines: [
-            "**Week plan** in Settings: pick lift and run days. Today says what the day holds, a missed day moves to the next free one, and runs can go to the Watch's Workout app. **Widgets** for the home and lock screens, and the rest timer on the lock screen, in the FlowState-widgets build: it keeps your data.",
-        ]),
-        Entry(build: 72, lines: [
-            "**Earlier updates** include quick food logging, sleep and heart insights, workout tools, night tags, mood tracking, backups and Face ID.",
+            "**Week plan** in Settings: pick lift and run days. Today says what the day holds, a missed day moves to the next free one, and runs can go to the Watch's Workout app. **Widgets** for the home and lock screens, and the rest timer on the lock screen, in the FlowState-widgets build: it keeps your data. Earlier updates added quick food logging, sleep and heart insights, night tags, mood, backups and Face ID.",
         ]),
     ]
 

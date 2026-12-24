@@ -28,9 +28,13 @@ struct WeighInView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(correcting == nil ? "Weigh-in" : "Correct weigh-in").font(Theme.font(17, weight: .semibold))
-                Text(note).font(Theme.font(13)).foregroundStyle(Theme.text2)
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(correcting == nil ? "Weigh-in" : "Correct weigh-in").font(Theme.font(17, weight: .semibold))
+                    if savedID == nil { Text(note).font(Theme.font(13)).foregroundStyle(Theme.text2) }
+                }
+                Spacer(minLength: 0)
+                if savedID == nil { Button("Cancel", action: onDone).foregroundStyle(Theme.accent) }
             }
 
             if let id = savedID {
@@ -97,11 +101,10 @@ struct WeighInView: View {
 
     private var note: String {
         if let correcting {
-            return "\(Format.weekday(correcting.day, wide: true)) · \(Format.clock(correcting.measuredAt))"
+            return Format.stamp(correcting.measuredAt)
         }
         guard let last else { return "Your first weigh-in. The first of each day counts as that day's weight." }
-        let weekday = Format.weekday(last.day, wide: true)
-        return "Starts at your last one, \(BodyModel.weight(last.kilograms, last.enteredUnit)) \(last.enteredUnit.rawValue) on \(weekday)"
+        return "Starts at your last one, \(BodyModel.weight(last.kilograms, last.enteredUnit)) \(last.enteredUnit.rawValue) · \(Format.dayTitle(last.day, today: Day(.now)))"
     }
 
     private var value: Double? { FoodForm.number(text) }

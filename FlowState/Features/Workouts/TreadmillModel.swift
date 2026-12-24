@@ -37,14 +37,17 @@ struct TreadmillModel: Equatable {
     let railsSub: String?
     let parts: [Part]
 
+    /// Calories use the week's mean weight, so an older weigh-in is not enough.
+    static let needsWeight = "Calories need a weigh-in from the last 7 days"
+
     static func make(_ session: TreadmillSession, kilograms: Double?, now: Date = .now, units: Units = Units(),
-                     locale: Locale = .current) -> TreadmillModel {
+                     calendar: Calendar = .current, locale: Locale = .current) -> TreadmillModel {
         let end = session.endedAt ?? now
         let current = session.segments.last
         let mode = current?.mode ?? .walk
         let shown = session.isActive ? mode : session.mode(now: now)
         func kcal(_ value: Double) -> String { units.energyText(value, locale: locale) }
-        func time(_ date: Date) -> String { date.formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(locale)) }
+        func time(_ date: Date) -> String { Format.clock(date, calendar: calendar) }
         func offset(_ date: Date) -> String { clock(date.timeIntervalSince(session.startedAt)) }
 
         let spans = session.spans(until: now)

@@ -87,12 +87,13 @@ the scores in [scores.md](scores.md).
 
 - **The page:** the 7-day mean with the 4-week trend (the least-squares slope of the daily
   weights, needing four weighed days over two weeks) and the body goal; the 12-week chart of
-  daily weights, the mean and the goal's target line; the weekly change, accented on target; the
+  daily weights, the mean and the goal's target line; the weekly change (none after a week with
+  no weigh-in), accented on target; the
   latest tape with each site's change over four weeks; the newest two photo sets; the scale
   against the food log. Weights read in the Settings unit, else as weighed (the page
   in the latest weigh-in's); tape in inches or cm.
 - **Weighing in:** the hero's Log weight opens a sheet starting at the last weigh-in, with ±0.1 steps,
-  kg or lb and the time; it saves to Apple Health. The day's first weigh-in is its weight; later
+  kg or lb, the time and Cancel; it saves to Apple Health. The day's first weigh-in is its weight; later
   ones are listed as not counted. The list under the chart groups them by week with the week's
   mean; a tap corrects one, a swipe deletes it, and Health follows. Another app's weights (a smart
   scale) join every use, marked with the app, and change only there.

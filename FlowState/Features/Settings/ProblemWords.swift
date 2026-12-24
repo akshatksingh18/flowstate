@@ -32,11 +32,22 @@ enum ProblemWords {
     static func cause(_ report: ProblemReport) -> String? {
         guard report.kind == .crash else { return nil }
         let names = [report.exception.flatMap(exceptionName), report.signal.flatMap(signalName)].compactMap { $0 }
-        let words: String? = report.reason.map { "iOS ended it: \($0)" }
+        let words: String? = report.reason.map { "iOS ended it: \(plain($0))" }
             ?? report.exception.flatMap(exceptionWords)
             ?? (report.signal == 9 ? "iOS ended it" : nil)
         let line = [words, names.isEmpty ? nil : names.joined(separator: ", ")].compactMap { $0 }.joined(separator: " · ")
         return line.isEmpty ? nil : line
+    }
+
+    /// iOS writes some reasons as a code inside a system object: the known ones in words, else the code alone.
+    private static func plain(_ reason: String) -> String {
+        let codes = [("8badf00d", "it took too long to respond"), ("dead10cc", "it held a file while in the background"),
+                     ("c00010ff", "the iPhone was too hot"), ("baadca11", "it didn't report a call")]
+        let lower = reason.lowercased()
+        if let known = codes.first(where: { lower.contains($0.0) }) { return known.1 }
+        guard reason.contains("<") || reason.count > 80 else { return reason }
+        let code = reason.range(of: "0x[0-9a-fA-F]+", options: .regularExpression).map { " (code \(reason[$0]))" } ?? ""
+        return "no plain reason given" + code
     }
 
     /// Today's note: "FlowState closed unexpectedly last night".

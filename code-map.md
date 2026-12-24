@@ -139,7 +139,9 @@ Routine time estimates live in `Lifts/RoutineTiming.swift`. The shared `SessionC
 
 ## Screens
 
-- `Features/Today/DailyActions.swift` owns date navigation, first use and one-task days.
+- `Features/Today/DailyActions.swift` owns date navigation, first use, one-task days and why Today suggests its focus.
+- `Features/Design/ScrolledTitle.swift` owns the blurred bar and small title a tab shows once scrolled.
+- `Features/Food/ServingText.swift` owns a food's serving line in the add lists.
 - `Features/Workouts/RunPlanCard.swift` presents the same scheduled run in Today and Train.
 - `Features/Design/NumberSource.swift` owns coverage and the source sheet.
 - `Features/Settings/PrivacyPreview.swift` owns synthetic visibility examples and Body defaults.

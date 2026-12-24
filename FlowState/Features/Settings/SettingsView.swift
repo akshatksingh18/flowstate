@@ -65,7 +65,7 @@ struct SettingsView: View {
             .task { await DemoMode.scrollToMarker(proxy) }
         }
         .tabPage()
-        .searchable(text: $search, prompt: "Find a setting")
+        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Find a setting")
         .onChange(of: search) {
             let matches = SettingsGroup.matching(search)
             opened = matches.count == 1 ? matches.first : nil
@@ -145,7 +145,7 @@ struct SettingsView: View {
         switch group {
         case .display:
             DisplayPreferences(data: data)
-            SettingsDayPicker(data: data)
+            Panel { SettingsDayPicker(data: data) }
         case .plan:
             ScheduleButton(data: data)
             weekAndGoals
@@ -165,7 +165,7 @@ struct SettingsView: View {
                 let today = Day(DemoMode.now)
                 let sleep = sync.history.filter { $0.sleep != nil }.map(\.day).max()
                 let stale = sync.lastSync.map { Date.now.timeIntervalSince($0) > 48 * 3600 } ?? false
-                let last = sync.lastSync?.formatted() ?? "No completed sync"
+                let last = sync.lastSync.map { Format.stamp($0) } ?? "No completed sync"
                 RowView(item: RowItem("Apple Health", sub: sync.isSyncing ? "Syncing…" : (stale ? "Last sync over 48 hours ago · " : "") + last))
                 Hairline()
                 RowView(item: RowItem("Sleep", sub: sleep == today ? "Last night available" : SettingsModel.recency(sleep, today: today)))
@@ -181,7 +181,7 @@ struct SettingsView: View {
                 }
                 Hairline()
                 let latest = [lastExport, automatic?.last].compactMap { $0 }.max()
-                RowView(item: RowItem("Encrypted backup", sub: automatic?.failure == nil ? (latest?.formatted() ?? "No backup recorded") : "Automatic backup stopped · Check Backup and transfer"))
+                RowView(item: RowItem("Encrypted backup", sub: automatic?.failure == nil ? (latest.map { Format.stamp($0) } ?? "No backup recorded") : "Automatic backup stopped · Check Backup and transfer"))
             }
             install
         }

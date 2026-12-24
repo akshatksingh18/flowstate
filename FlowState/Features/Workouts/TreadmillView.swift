@@ -1,13 +1,14 @@
 import SwiftUI
 
 /// A treadmill or stair climber session while it runs: the mode, the clock and calories, what the
-/// machine shows (each change starts a new part), the rails switch and Finish.
+/// machine shows (each change starts a new part), the rails switch, Finish and Discard.
 struct TreadmillView: View {
     let data: ScreenData
     let session: TreadmillSession
     let onFinish: (TreadmillSession) -> Void
 
     @State private var kilograms: Double?
+    @State private var discarding = false
 
     var body: some View {
         let units = data.preferences.units
@@ -31,7 +32,7 @@ struct TreadmillView: View {
                             if let kcal = model.kcal {
                                 Text("\(kcal) \(units.energyName) so far").font(Theme.font(16, weight: .semibold))
                             } else {
-                                Text("Add a weigh-in to see calories").font(Theme.font(15)).foregroundStyle(Theme.text2)
+                                Text(TreadmillModel.needsWeight).font(Theme.font(15)).foregroundStyle(Theme.text2)
                             }
                             if let rate = model.rate { Text(rate).font(Theme.font(13.5)).foregroundStyle(Theme.text2) }
                             Text(model.span).font(Theme.font(13)).foregroundStyle(Theme.text2)
@@ -81,6 +82,15 @@ struct TreadmillView: View {
                         .foregroundStyle(Color.black)
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets())
+                    }
+                    Section {
+                        Button("Discard session", role: .destructive) { discarding = true }
+                            .frame(maxWidth: .infinity)
+                            .confirmationDialog("Discard this session?", isPresented: $discarding, titleVisibility: .visible) {
+                                Button("Discard session", role: .destructive) { data.deleteTreadmill(session.id) }
+                            } message: {
+                                Text("Nothing from it is kept.")
+                            }
                     }
                     if let error = data.error {
                         Section { Text(error).font(.caption).foregroundStyle(Theme.red) }.listRowBackground(Color.clear)
@@ -178,7 +188,7 @@ struct TreadmillSummaryView: View {
                                 }
                                 .padding(.top, 4)
                             } else {
-                                Text("Add a weigh-in to see calories").font(Theme.font(14)).foregroundStyle(Theme.text2)
+                                Text(TreadmillModel.needsWeight).font(Theme.font(14)).foregroundStyle(Theme.text2)
                             }
                         }
                         .padding(.vertical, 4)

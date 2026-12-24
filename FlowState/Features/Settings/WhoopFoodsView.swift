@@ -37,11 +37,6 @@ struct WhoopFoodsView: View {
             }
         }
         .fileImporter(isPresented: $picking, allowedContentTypes: [.data]) { read($0) }
-        .task {
-            // Files opens once the sheet is up.
-            try? await Task.sleep(for: .milliseconds(450))
-            if plan == nil { picking = true }
-        }
     }
 
     private var start: some View {

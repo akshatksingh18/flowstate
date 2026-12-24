@@ -40,11 +40,48 @@ extension TodayView {
             }
             Text("Checkmarks stay here. Your regular plan returns tomorrow.").font(.footnote).foregroundStyle(Theme.text2)
             HStack {
-                Button("Change task") { chooseTask = true }
+                OneTaskButton(data: data, day: day, title: "Change task")
                 Spacer()
                 Button("Full day") { data.setPreferences { $0.simplify(nil, on: day) } }
             }
         }.padding(.vertical, 8)
+    }
+}
+
+/// Why Today suggests its next step. The dialog belongs to the button, so it points at it.
+struct WhyThisButton: View {
+    let later: () -> Void
+    let preferences: () -> Void
+    @State private var isOpen = false
+
+    var body: some View {
+        Button("Why this?") { isOpen = true }
+            .confirmationDialog("Why this?", isPresented: $isOpen, titleVisibility: .visible) {
+                Button("Later", action: later)
+                Button("Show preferences", action: preferences)
+            } message: {
+                Text("The next step uses your schedule, time of day, completed sessions and usual meals. Rest mode and a low recovery keep lifting out of the suggestion.")
+            }
+    }
+}
+
+/// Picks the one thing Today shows until tomorrow.
+struct OneTaskButton: View {
+    let data: ScreenData
+    let day: Day
+    let title: String
+    var symbol: String?
+    @State private var isOpen = false
+
+    var body: some View {
+        Button { isOpen = true } label: {
+            if let symbol { Label(title, systemImage: symbol) } else { Text(title) }
+        }
+        .confirmationDialog("Pick one thing for today", isPresented: $isOpen, titleVisibility: .visible) {
+            ForEach(Preferences.SingleTask.allCases, id: \.self) { task in
+                Button(task.rawValue) { data.setPreferences { $0.simplify(task, on: day) } }
+            }
+        } message: { Text("Only Today changes. Your regular plan returns tomorrow.") }
     }
 }
 

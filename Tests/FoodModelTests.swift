@@ -339,6 +339,20 @@ final class FoodModelTests: XCTestCase {
         XCTAssertNil(ProteinMeals.make([entries[2]], kilograms: 78))
     }
 
+    func testServingLinesSayTheWeightOnce() {
+        func line(_ label: String, _ amount: Double) -> String {
+            ServingText.line(Food(name: "Oats", nutrientsPerBase: Nutrients(energy: 100), servingAmount: amount, servingLabel: label), amount: amount)
+        }
+        XCTAssertEqual(line("30g", 30), "30 g")
+        XCTAssertEqual(line("150.0 g", 150), "150 g")
+        XCTAssertEqual(line("1 pieces", 14.2), "1 piece · 14.2 g")
+        XCTAssertEqual(line("1 scoop (30 g)", 30), "1 scoop (30 g)")
+        XCTAssertEqual(line("1 scoop", 30), "1 scoop · 30 g")
+        XCTAssertEqual(line("", 30), "Serving · 30 g")
+        XCTAssertEqual(ServingText.tidy("1.05 g"), "1.05 g")
+        XCTAssertEqual(ServingText.line(Food(name: "Oats", nutrientsPerBase: Nutrients(energy: 100)), amount: 100), "Per 100 g")
+    }
+
     @MainActor
     func testGroupPortionEditScalesAmountsAndRejectsStaleInputs() throws {
         let store = try Persistence.makeContainer(inMemory: true)

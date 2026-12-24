@@ -16,9 +16,13 @@ struct HealthReportView: View {
             Form {
                 if let report {
                     Section {
-                        Text(report.text).font(.system(.footnote, design: .monospaced))
-                            .fixedSize(horizontal: false, vertical: true)
+                        // The notes wrap; the tables keep one line a row and scroll sideways.
+                        let parts = report.sections
+                        Text(parts.notes).fixedSize(horizontal: false, vertical: true)
+                        ScrollView(.horizontal) { Text(parts.tables).fixedSize() }
                     } header: { Text("Exact file contents") }
+                        .font(.system(.footnote, design: .monospaced))
+                        .listRowBackground(Theme.surface)
                 } else {
                     Section("Through yesterday") {
                         Picker("Days", selection: $options.days) {
@@ -30,12 +34,12 @@ struct HealthReportView: View {
                         Toggle("Logged nutrition", isOn: $options.nutrition)
                         Toggle("Weight", isOn: $options.weight)
                         Toggle("Include calendar dates", isOn: $options.dates)
-                    }
+                    }.tint(Theme.accent).listRowBackground(Theme.surface)
                     Section {
                         Text("Daily totals and averages. No names, notes, photos, food names, locations or account details.")
                         Text("The text is unencrypted and may identify you. Review it before sharing. FlowState does not upload it.")
-                    }.font(.footnote)
-                    Button("Preview report") {
+                    }.font(.footnote).listRowBackground(Theme.surface)
+                    Button {
                         notice = nil
                         guard let result = data.healthReport(options, sync: sync, today: Day(DemoMode.now)) else { return }
                         guard result.populated > 0 else {
@@ -43,7 +47,12 @@ struct HealthReportView: View {
                             return
                         }
                         report = result
-                    }.disabled(!options.selected)
+                    } label: {
+                        Text("Preview report").font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent).controlSize(.large).tint(Theme.accent).foregroundStyle(Theme.page)
+                    .disabled(!options.selected)
+                    .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
                     if let error = data.error { Text(error).foregroundStyle(Theme.red) }
                 }
             }

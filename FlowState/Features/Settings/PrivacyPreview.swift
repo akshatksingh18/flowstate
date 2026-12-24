@@ -4,6 +4,15 @@ struct BodyStartPicker: View {
     let data: ScreenData
 
     var body: some View {
+        // A menu picker outside a form shows only its value, so the row names it.
+        HStack {
+            Text("Open Body on")
+            Spacer()
+            picker
+        }
+    }
+
+    private var picker: some View {
         Picker("Open Body on", selection: Binding(get: { data.preferences.bodyStart ?? .weight },
                                                  set: { value in data.setPreferences { $0.bodyStart = value } })) {
             ForEach(Preferences.BodyStart.allCases, id: \.self) { Text($0.rawValue).tag($0) }

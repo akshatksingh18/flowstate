@@ -72,6 +72,14 @@ final class ProblemReportTests: XCTestCase {
         let killed = ProblemReport(id: UUID(), kind: .crash, at: now, build: nil, tab: nil, exception: 10, signal: 9,
                                    reason: "Watchdog timeout", hangSeconds: nil)
         XCTAssertEqual(ProblemWords.cause(killed), "iOS ended it: Watchdog timeout · EXC_CRASH, SIGKILL")
+        func ended(_ reason: String) -> String? {
+            ProblemWords.cause(ProblemReport(id: UUID(), kind: .crash, at: now, build: nil, tab: nil, exception: nil, signal: 9,
+                                             reason: reason, hangSeconds: nil))
+        }
+        XCTAssertEqual(ended("<RBSTerminateContext| domain:10 code:0x8BADF00D explanation:scene-create watchdog>"),
+                       "iOS ended it: it took too long to respond · SIGKILL")
+        XCTAssertEqual(ended("<RBSTerminateContext| domain:15 code:0x1234 explanation:other>"),
+                       "iOS ended it: no plain reason given (code 0x1234) · SIGKILL")
         let hang = report(.hang, at: now)
         XCTAssertEqual(ProblemWords.title(hang), "Stopped responding for 4 s")
         XCTAssertNil(ProblemWords.cause(hang))
