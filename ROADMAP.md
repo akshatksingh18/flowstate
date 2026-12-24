@@ -134,7 +134,8 @@ Akshat's request.
 
 ## Iteration 28: the whole app on the iPhone
 
-Every reachable screen of build 94 walked on the phone. The fixes are in build 95.
+Every reachable screen of build 94 walked on the phone, then every button of build 95 tried on a
+second iPhone with made-up data. The fixes are in builds 95 and 96.
 
 - [ ] **Rows take a tap anywhere:** Steps, Log food and other rows answered only on their words; Steps'
   middle folded the section above it.
@@ -145,7 +146,12 @@ Every reachable screen of build 94 walked on the phone. The fixes are in build 9
 - [ ] **Top of the page:** Body, Trends and Train no longer show text through the bar; search fields always show.
 - [ ] **Plain words:** dates and times read "Today at 18:22", problem reports say what iOS did, and
   renewal names IPA Installer.
-- [ ] **Not walked:** a live lift, an exercise's own form, photos, notes, widgets.
+- [ ] **Nothing typed is lost:** forms ask before a swipe or Cancel throws away changes.
+- [ ] **Everything can be undone:** tape sessions can be corrected or deleted, a saved food or recipe
+  deleted from its own page, and a calorie or body goal removed.
+- [ ] **Bigger tap areas:** small text buttons take a 44-point tap, and greyed-out buttons look it.
+- [ ] **Not testable without the person or a Watch:** Watch data, Face ID lock, sending runs to the
+  Watch, reading a real barcode or label, restore and export, widgets.
 
 ## Next iterations
 

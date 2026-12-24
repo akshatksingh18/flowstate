@@ -41,6 +41,13 @@ final class HealthWriteBackTests: XCTestCase {
         XCTAssertTrue(HealthCatalog.quantityReads.contains(.dietaryWater), "other apps' water is read")
     }
 
+    func testAnEntryWaitsOnlyUntilHealthHasBeenAsked() {
+        XCTAssertTrue(HealthWriteBack.mustWait([.notDetermined, .notDetermined]))
+        XCTAssertTrue(HealthWriteBack.mustWait([.sharingAuthorized, .notDetermined]))
+        XCTAssertFalse(HealthWriteBack.mustWait([.sharingAuthorized, .sharingDenied]))
+        XCTAssertFalse(HealthWriteBack.mustWait([]))
+    }
+
     func testEveryWrittenFieldIsInTheSharePermission() {
         let shared = Set(HealthCatalog.quantityWrites)
         for field in HealthField.allCases {

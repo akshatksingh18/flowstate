@@ -22,22 +22,27 @@ struct ExerciseNoteView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    TextField("Seat height, grip, how a joint felt", text: $text, axis: .vertical)
-                        .lineLimit(3...6)
-                        .focused($focused)
-                        .onChange(of: text) { _, typed in
-                            if typed.count > ExerciseNote.maxLength { text = String(typed.prefix(ExerciseNote.maxLength)) }
-                        }
-                } footer: {
-                    Text("Shows under \(name) the next time it comes up, in any workout.").foregroundStyle(Theme.text2)
-                }
-                if current != nil {
+                Group {
                     Section {
-                        Button("Delete note", role: .destructive) { save("") }
+                        TextField("Seat height, grip, how a joint felt", text: $text, axis: .vertical)
+                            .lineLimit(3...6)
+                            .focused($focused)
+                            .onChange(of: text) { _, typed in
+                                if typed.count > ExerciseNote.maxLength { text = String(typed.prefix(ExerciseNote.maxLength)) }
+                            }
+                    } footer: {
+                        Text("Shows under \(name) the next time it comes up, in any workout.").foregroundStyle(Theme.text2)
+                    }
+                    if current != nil {
+                        Section {
+                            Button("Delete note", role: .destructive) { save("") }.foregroundStyle(Theme.red)
+                        }
                     }
                 }
+                .listRowBackground(Theme.surface)
             }
+            .flowPage()
+            .keepsTyping(text)
             .navigationTitle("Note")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

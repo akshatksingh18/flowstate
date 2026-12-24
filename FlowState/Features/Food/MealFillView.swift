@@ -71,15 +71,17 @@ struct MealFillView: View {
                 .listRowSeparator(.hidden, edges: .bottom)
                 SideBySide(spacing: 8, from: .accessibility1) {
                     if fill.canRepeat {
-                        Button("Same as last time") {
+                        Button {
                             typed = fill.lastAmounts.mapValues { FoodForm.text($0) }
                             focus = nil
                             Haptics.tick()
+                        } label: {
+                            wide("Same as last time", .leading)
                         }
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     }
-                    Button(editing ? "Done editing" : "Edit list") { editing.toggle() }
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: fill.canRepeat ? .trailing : .leading)
+                    Button { editing.toggle() } label: {
+                        wide(editing ? "Done editing" : "Edit list", fill.canRepeat ? .trailing : .leading)
+                    }
                 }
                 .buttonStyle(.borderless)
                 .font(Theme.font(15, weight: .semibold))
@@ -94,17 +96,24 @@ struct MealFillView: View {
         }
         .scrollDismissesKeyboard(.immediately)
         .flowPage()
+        .keepsTyping(typed)
         .navigationTitle(slot.title)
         .navigationBarTitleDisplayMode(.inline)
         .task(id: data.revision) { fill = data.mealFill(slot, on: day) }
         .sheet(isPresented: $picking) {
             NavigationStack {
-                MealFoodPicker(foods: data.myFoods().filter { food in !fill.rows.contains { $0.id == food.id } }) { food in
+                MealFoodPicker(foods: data.myFoods().filter { food in !fill.rows.contains { $0.id == food.id } },
+                               nothing: "Every food in My foods is on the list.") { food in
                     data.changeMealList(slot) { $0.add(food.id) }
                     picking = false
                 }
             }
         }
+    }
+
+    /// A label whose whole width takes the tap, not only its words.
+    private func wide(_ words: String, _ alignment: Alignment) -> some View {
+        Text(words).frame(maxWidth: .infinity, minHeight: 44, alignment: alignment).contentShape(Rectangle())
     }
 
     private func fillRow(_ row: MealFill.Row) -> some View {
@@ -191,8 +200,10 @@ struct MealFillView: View {
 }
 
 /// My foods to pick one from, searchable by name.
-private struct MealFoodPicker: View {
+struct MealFoodPicker: View {
     let foods: [Food]
+    /// Said when there is no food to pick.
+    let nothing: String
     let pick: (Food) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -203,7 +214,7 @@ private struct MealFoodPicker: View {
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
         List {
             if shown.isEmpty {
-                Text(foods.isEmpty ? "Every food in My foods is on the list." : "Nothing called “\(query)”.").foregroundStyle(Theme.text2)
+                Text(foods.isEmpty ? nothing : "Nothing called “\(query)”.").foregroundStyle(Theme.text2)
             }
             ForEach(shown, id: \.id) { food in
                 Button { pick(food) } label: {

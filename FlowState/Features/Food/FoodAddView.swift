@@ -370,7 +370,7 @@ struct FoodAddView: View {
                 path = []
             }
         case .editFood(let food):
-            FoodEditorView(data: data, draft: food, lookup: .manual, editing: true) { saved in
+            FoodEditorView(data: data, draft: food, lookup: .manual, editing: true, onDeleted: { back() }) { saved in
                 path = [.amount(saved)]
             }
         case .meal(let meal):
@@ -379,6 +379,7 @@ struct FoodAddView: View {
             RecipePortionView(data: data, recipe: recipe, day: day, slot: slot, left: leftNow,
                               onEdit: { path.append(.recipe(recipe, again: false)) },
                               onCookAgain: { path.append(.recipe(recipe, again: true)) },
+                              onDeleted: { back() },
                               onDone: { back() })
                 .id(recipe)
         case .recipe(let recipe, let again):

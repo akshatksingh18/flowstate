@@ -69,7 +69,7 @@ final class HealthWriteBack {
         } catch let error as HKError where error.code == .errorDatabaseInaccessible {
             status = "Waiting for the phone to unlock"
         } catch {
-            status = "Health write failed: \(error.localizedDescription)"
+            status = "Health write failed: \(HealthProblem.words(error))"
         }
     }
 
@@ -77,6 +77,8 @@ final class HealthWriteBack {
         let values = RecordStore<Value>(context: context)
         var written = 0
         for pending in try values.all() where pending.needsHealthWrite {
+            // Kept pending until Health has been asked, so nothing logged before connecting is lost.
+            if Self.mustWait(pending.healthSamples.map { store.authorizationStatus(for: $0.field.quantityType) }) { continue }
             try await remove(Value.syncIdentifiers(pending.id))
             let samples = pending.healthSamples.filter { isAuthorized($0.field) }.map(Self.quantitySample)
             if !samples.isEmpty { try await store.save(samples) }
@@ -118,6 +120,10 @@ final class HealthWriteBack {
             }
         }
     }
+
+    /// An entry waits while Health was never asked about one of its fields. A refusal is an answer:
+    /// the entry goes out without that field.
+    nonisolated static func mustWait(_ statuses: [HKAuthorizationStatus]) -> Bool { statuses.contains(.notDetermined) }
 
     private func isAuthorized(_ field: HealthField) -> Bool {
         store.authorizationStatus(for: field.quantityType) == .sharingAuthorized

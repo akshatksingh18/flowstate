@@ -47,9 +47,9 @@ struct NextSetBlock<Field: Hashable>: View {
             }
             Text(LiftText.mode(loadMode) + " · " + unit.rawValue).font(.subheadline).foregroundStyle(Theme.accent)
             SideBySide(spacing: 8, from: .xxLarge) {
-                stepper(isLoad: true, text: $load, prompt: suggestion.map { LiftText.load($0.load) } ?? "0", unit: unit.rawValue,
+                stepper(isLoad: true, text: $load, prompt: suggestion.map { LiftText.load($0.load) }, unit: unit.rawValue,
                         size: LiftText.load(LiftPlan.loadStep(unit)), field: loadField)
-                stepper(isLoad: false, text: $reps, prompt: suggestion.map { "\($0.reps)" } ?? "0", unit: "reps", size: "1", field: repsField)
+                stepper(isLoad: false, text: $reps, prompt: suggestion.map { "\($0.reps)" }, unit: "reps", size: "1", field: repsField)
             }
             VStack(spacing: 4) {
                 Button(action: log) {
@@ -87,15 +87,18 @@ struct NextSetBlock<Field: Hashable>: View {
         .padding(.vertical, 8)
     }
 
-    private func stepper(isLoad: Bool, text: Binding<String>, prompt: String, unit: String, size: String, field: Field) -> some View {
+    /// An empty field shows what Log set would log, or a grey dash while there is nothing to log yet.
+    private func stepper(isLoad: Bool, text: Binding<String>, prompt: String?, unit: String, size: String, field: Field) -> some View {
         HStack(spacing: 0) {
-            StepButton(symbol: "minus", name: "\(size) \(unit) less") { step(isLoad, false) }
+            StepButton(symbol: "minus", name: "\(size) \(size == "1" && !isLoad ? "rep" : unit) less") { step(isLoad, false) }
             HStack(alignment: .firstTextBaseline, spacing: 3) {
-                TextField(isLoad ? "Load" : "Reps", text: text, prompt: Text(prompt).foregroundStyle(Theme.text))
+                TextField(isLoad ? "Load" : "Reps", text: text, prompt: Text(prompt ?? "–").foregroundStyle(prompt == nil ? Theme.text2 : Theme.text))
                     .keyboardType(isLoad ? .decimalPad : .numberPad)
                     .focused(focus, equals: field)
                     .font(Theme.number(20, weight: .semibold))
                     .multilineTextAlignment(.trailing)
+                    // The page's scale factor would shrink a typed number but not the suggested one.
+                    .minimumScaleFactor(1)
                     .fixedSize()
                 Text(unit).font(Theme.font(12)).foregroundStyle(Theme.text2)
             }
@@ -104,7 +107,7 @@ struct NextSetBlock<Field: Hashable>: View {
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
             .onTapGesture { focus.wrappedValue = field }
-            StepButton(symbol: "plus", name: "\(size) \(unit) more") { step(isLoad, true) }
+            StepButton(symbol: "plus", name: "\(size) \(size == "1" && !isLoad ? "rep" : unit) more") { step(isLoad, true) }
         }
         .padding(3)
         .background(Capsule().fill(Color.black.opacity(0.35)))

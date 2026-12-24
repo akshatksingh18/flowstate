@@ -50,6 +50,7 @@ struct RestorePasswordView: View {
                         Text("Replace everything")
                         if working { Spacer(); ProgressView() }
                     }
+                    .foregroundStyle(password.isEmpty || working || preview == nil ? Theme.text2 : Theme.red)
                 }
                 .disabled(password.isEmpty || working || preview == nil)
             }

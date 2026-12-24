@@ -23,7 +23,7 @@ struct WeighInsView: View {
                                 .buttonStyle(.plain)
                                 .listRowInsets(RowView.listInsets)
                                 .swipeActions {
-                                    Button(role: .destructive) { data.deleteWeight(row.reading.id) } label: { Label("Delete", systemImage: "trash") }
+                                    Button(role: .destructive) { data.deleteWeight(row.reading.id) } label: { Label("Delete", systemImage: "trash") }.tint(.red)
                                 }
                         } else {
                             item.listRowInsets(RowView.listInsets)

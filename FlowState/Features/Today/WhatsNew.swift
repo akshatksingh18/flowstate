@@ -16,8 +16,8 @@ enum WhatsNew {
 
     /// Newest first: a build with news adds its entry at the top.
     static let entries: [Entry] = [
-        Entry(build: 95, lines: [
-            "**Tidied after a full check on the iPhone:** rows take a tap anywhere, a finished session closes by itself, **Discard** ends a treadmill session started by accident, and Weekly change compares only with the week just before.",
+        Entry(build: 96, lines: [
+            "**Tidied after trying every button on the iPhone:** rows and buttons take a tap anywhere, typed changes ask before they're thrown away, measurements and goals can be corrected or removed, and a finished session closes by itself.",
         ]),
         Entry(build: 94, lines: [
             "**Food** remembers portions by meal. **Train** learns routine times and swaps. Set up **My support plan** in Pause or export health trends from Settings → Backup and transfer.",

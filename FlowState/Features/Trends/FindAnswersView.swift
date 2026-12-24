@@ -24,7 +24,7 @@ struct FindAnswersView: View {
                             }
                         }
                         if let last = answers.sessions.first?.exercises.first(where: { !$0.working.isEmpty }) {
-                            Button("Last time · " + last.name) { query = last.name }
+                            Button("Last time · " + last.name) { query = last.name }.buttonStyle(TapArea())
                         }
                     } else {
                         let rows = answers.results(query)
@@ -41,7 +41,7 @@ struct FindAnswersView: View {
                                 } else { AnswerRow(answer: row) }
                             }
                         }
-                        Button("All questions") { query = "" }
+                        Button("All questions") { query = "" }.buttonStyle(TapArea())
                     }
                 } else { ProgressView() }
                 if let error = data.error { Text(error).foregroundStyle(Theme.red) }

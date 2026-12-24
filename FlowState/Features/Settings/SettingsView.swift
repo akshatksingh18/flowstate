@@ -61,8 +61,11 @@ struct SettingsView: View {
                 }
                 .padding(.horizontal, Theme.gutter)
                 .padding(.bottom, 24)
+                .id("settings-top")
             }
             .task { await DemoMode.scrollToMarker(proxy) }
+            // Matches start at the top, wherever the page was.
+            .onChange(of: search) { proxy.scrollTo("settings-top", anchor: .top) }
         }
         .tabPage()
         .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Find a setting")
@@ -145,7 +148,7 @@ struct SettingsView: View {
         switch group {
         case .display:
             DisplayPreferences(data: data)
-            Panel { SettingsDayPicker(data: data) }
+            Panel(flush: true) { SettingsDayPicker(data: data) }
         case .plan:
             ScheduleButton(data: data)
             weekAndGoals
@@ -243,10 +246,17 @@ struct SettingsView: View {
         let preferences = data.preferences
         return Panel("Apple Health", footer: "Turning a switch off keeps what is already in Health; turning it back on writes what was logged meanwhile.",
                      flush: true) {
-            LinkRow(item: RowItem("Health access", sub: "Opens the Health app; FlowState's access is under your profile, Apps")) {
-                guard let url = URL(string: "x-apple-health://") else { return }
-                openURL(url) { opened in
-                    if !opened { data.report("The Health app didn't open. Find FlowState in it under your profile, Apps.") }
+            if HealthProbe.shared.isUnasked && !DemoMode.isOn {
+                // The Health app lists FlowState only once it has asked.
+                LinkRow(item: RowItem("Connect Apple Health", sub: "Choose what FlowState may read and write")) {
+                    Task { if let message = await HealthProbe.shared.requestAccess() { data.report(message) } }
+                }
+            } else {
+                LinkRow(item: RowItem("Health access", sub: "Opens the Health app; FlowState's access is under your profile, Apps")) {
+                    guard let url = URL(string: "x-apple-health://") else { return }
+                    openURL(url) { opened in
+                        if !opened { data.report("The Health app didn't open. Find FlowState in it under your profile, Apps.") }
+                    }
                 }
             }
             Hairline()
@@ -436,32 +446,6 @@ private struct LinkRow: View {
                 RowView(item: item)
                 Image(systemName: "chevron.right").font(Theme.font(13, weight: .semibold)).foregroundStyle(Theme.text2)
             }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-/// A row whose value is chosen from a short menu.
-private struct ChoiceRow<Value: Hashable>: View {
-    let label: String
-    let sub: String
-    let value: String
-    let options: [(Value, String)]
-    let selection: Value
-    let choose: (Value) -> Void
-
-    var body: some View {
-        Menu {
-            Picker(label, selection: Binding(get: { selection }, set: choose)) {
-                ForEach(options.indices, id: \.self) { index in Text(options[index].1).tag(options[index].0) }
-            }
-        } label: {
-            HStack(spacing: 10) {
-                RowView(item: RowItem(label, sub: sub, value: value))
-                Image(systemName: "chevron.up.chevron.down").font(Theme.font(12, weight: .semibold)).foregroundStyle(Theme.text2)
-            }
-            .foregroundStyle(Theme.text)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

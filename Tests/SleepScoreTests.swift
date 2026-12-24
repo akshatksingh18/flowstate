@@ -82,6 +82,12 @@ final class SleepScoreTests: XCTestCase {
         XCTAssertEqual(SleepModel.needWhy(SleepScore.Need(target: 8 * 3_600, debt: 0, naps: 0, need: 8 * 3_600)), "")
     }
 
+    func testSleepDebtIsUnknownWithoutNights() {
+        XCTAssertEqual(SleepModel.debtWords(0, nights: 0), "No nights recorded, so none is added")
+        XCTAssertEqual(SleepModel.debtWords(0, nights: 7), "You're caught up")
+        XCTAssertEqual(SleepModel.debtWords(2 * 3_600, nights: 5), "You're 2h 00m short; tonight makes up a quarter")
+    }
+
     func testTonightsBedtimeIsTheNeedBeforeYourUsualWake() throws {
         let history = ScoreHistory(prior(7), calendar: calendar)
         let plan = try XCTUnwrap(BedtimePlan.tonight(today, history: history, profile: thirty, target: 8 * 3_600))

@@ -44,6 +44,7 @@ final class HealthProbe {
             try await store.requestAuthorization(toShare: HealthCatalog.shareTypes, read: HealthCatalog.readTypes)
             await HealthSync.shared.enableBackgroundDelivery()
             await HealthSync.shared.sync(reason: "access granted", rereading: true)
+            await HealthWriteBack.shared.flush()
             await refresh()
             return nil
         } catch {

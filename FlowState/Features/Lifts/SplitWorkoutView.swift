@@ -61,7 +61,7 @@ struct SplitWorkoutView: View {
                 } header: {
                     Text("Exercises")
                 } footer: {
-                    Text("About \(LiftPlan.minutes(split)) min. Hold and drag to reorder; swipe left to remove; swipe right to pair one with the next as a superset, done back to back and resting after both. Changes also reach a session already under way.").foregroundStyle(Theme.text2)
+                    Text(split.exercises.isEmpty ? "Add the exercises you do in this workout." : "About \(LiftPlan.minutes(split)) min. Hold and drag to reorder; swipe left to remove; swipe right to pair one with the next as a superset, done back to back and resting after both. Changes also reach a session already under way.").foregroundStyle(Theme.text2)
                 }
                 .listRowBackground(Theme.surface)
             } else {

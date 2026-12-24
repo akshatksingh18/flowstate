@@ -18,6 +18,8 @@ struct FoodEditorView: View {
     let draft: Food?
     let lookup: Lookup
     let editing: Bool
+    /// Set when an edited food can be deleted here.
+    var onDeleted: (() -> Void)?
     let onSaved: (Food) -> Void
 
     @State private var name: String
@@ -39,11 +41,13 @@ struct FoodEditorView: View {
     @State private var favorite: Bool
     @State private var tried = false
 
-    init(data: ScreenData, draft: Food?, lookup: Lookup, editing: Bool = false, onSaved: @escaping (Food) -> Void) {
+    init(data: ScreenData, draft: Food?, lookup: Lookup, editing: Bool = false, onDeleted: (() -> Void)? = nil,
+         onSaved: @escaping (Food) -> Void) {
         self.data = data
         self.draft = draft
         self.lookup = lookup
         self.editing = editing
+        self.onDeleted = onDeleted
         self.onSaved = onSaved
         let unit = draft?.unit ?? .gram
         let serving = (draft?.servingAmount).flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
@@ -140,7 +144,7 @@ struct FoodEditorView: View {
                 ForEach(FoodForm.foodFields.indices, id: \.self) { index in
                     let field = FoodForm.foodFields[index]
                     HStack {
-                        Text(field.0 == .energy ? "\(field.1) (required)" : field.1)
+                        Text(field.0 == .energy ? "\(field.1) (required)" : field.1).lineLimit(1).fixedSize()
                         TextField("—", text: binding(field.0))
                             .accessibilityLabel(field.1)
                             .keyboardType(.decimalPad)
@@ -169,6 +173,7 @@ struct FoodEditorView: View {
                         Text(FoodModel.unitName(unit)).foregroundStyle(Theme.text2)
                             .frame(minWidth: 44, alignment: .leading)
                     }
+                    .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
                 }
             } header: {
                 Text("Its own units")
@@ -195,11 +200,26 @@ struct FoodEditorView: View {
                 }
             }
             .listRowBackground(Theme.surface)
+
+            if editing, let draft, let onDeleted {
+                DeleteFoodSection(data: data, food: draft, kind: "food", onDeleted: onDeleted)
+            }
         }
         .flowPage()
+        .keepsTyping(filledIn)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: servingAmount) { basisNotice = nil }
+    }
+
+    /// Everything the form would lose, as text.
+    private var filledIn: [String] {
+        var parts: [String] = [name, brand, servingAmount, servingLabel, countedName, countedAmount, category, barcode]
+        parts.append(unit.rawValue)
+        parts.append(favorite ? "favorite" : "")
+        parts += ownNames + ownAmounts
+        parts += FoodForm.foodFields.map { fields[$0.0] ?? "" }
+        return parts
     }
 
     private var title: String {
@@ -299,6 +319,9 @@ struct FoodEditorView: View {
         }
         if !trimmedBarcode.isEmpty, !OpenFoodFacts.isValidBarcode(trimmedBarcode) {
             result.append("The barcode isn't a valid EAN or UPC number.")
+        }
+        if OwnUnits.hasHalfRow(names: ownNames, amounts: ownAmounts) {
+            result.append("Give each of its own units a name and an amount, or clear both.")
         }
         if unit == .gram || unit == .milliliter {
             if (!countedName.isEmpty || !countedAmount.isEmpty), countedMeasure == nil {

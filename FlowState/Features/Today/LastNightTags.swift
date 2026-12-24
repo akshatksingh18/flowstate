@@ -63,9 +63,13 @@ struct LastNightTags: Equatable {
     }
 
     var footer: String {
+        rules + (chips.contains(where: \.isOwn) ? " Hold a tag of your own to take it off the card." : "")
+    }
+
+    private var rules: String {
         autos.isEmpty ? "Optional. A tap saves with Undo; tap again to remove."
             : "From Food: caffeine within \(hours(AutoTags.caffeineWindow)) h of bed, food within \(hours(AutoTags.mealWindow)) h. "
-            + "From Workouts: a workout ending within \(hours(AutoTags.workoutWindow)) h. Rest mode counts as Ill. "
+            + "From Workouts: a workout ending within \(hours(AutoTags.workoutWindow)) h. Rest mode counts as a sick day. "
             + "From Health: an unpleasant mood, or \(Format.number(AutoTags.mindfulMinimum)) min or more of mindful sessions, "
             + "logged the day before. Tap one to drop it for this night."
     }

@@ -58,6 +58,9 @@ final class FoodModelTests: XCTestCase {
         XCTAssertEqual(model.macros.map(\.name), ["Protein", "Carbs", "Fat", "Fibre"])
         XCTAssertEqual(model.macros[0].eaten, 56)
         XCTAssertEqual(model.macros[0].goal, 150)
+        XCTAssertEqual(model.macros[0].amount, "56")
+        XCTAssertEqual(model.macros[1].amount, "—", "no food gave carbs, so none is claimed")
+        XCTAssertFalse(model.macros[1].known)
         XCTAssertTrue(model.summary.hasSuffix(" 1 item has no calories, so this is a little low."))
         XCTAssertNil(model.burned)
         XCTAssertNil(model.burnedNote)
@@ -365,5 +368,16 @@ final class FoodModelTests: XCTestCase {
         XCTAssertEqual(try records.value(entries[0].id)?.nutrients.energy, 150)
         XCTAssertFalse(data.scaleMeal(entries, by: 2))
         XCTAssertEqual(try records.value(entries[1].id)?.amount, 0.5)
+    }
+
+    func testAnEmptyDayHasEatenNoneOfAMacro() {
+        XCTAssertEqual(FoodModel.make(diary([]), today: sunday, calendar: calendar).macros[1].amount, "0")
+    }
+
+    func testTheUnitIsSingularForOne() {
+        XCTAssertEqual(FoodModel.unitName(.portion, count: 1), "portion")
+        XCTAssertEqual(FoodModel.unitName(.portion, count: 2), "portions")
+        XCTAssertEqual(FoodModel.unitName(.piece, count: nil), "pieces")
+        XCTAssertEqual(FoodModel.unitName(.gram, count: 1), "g")
     }
 }

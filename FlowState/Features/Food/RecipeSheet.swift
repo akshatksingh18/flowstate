@@ -27,6 +27,7 @@ struct RecipeSheet: View {
             RecipePortionView(data: data, recipe: recipe, day: day, left: left,
                               onEdit: { path = [Editing(recipe: recipe, again: false)] },
                               onCookAgain: { path = [Editing(recipe: recipe, again: true)] },
+                              onDeleted: { dismiss() },
                               onDone: { dismiss() })
                 .id(recipe)
                 .toolbar {

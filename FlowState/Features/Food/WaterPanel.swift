@@ -31,13 +31,17 @@ struct WaterPanel: View {
                 SideGap()
                 HStack(spacing: 8) {
                     ForEach(WaterAmounts.buttons(units.distance), id: \.self) { millilitres in
-                        Button("+" + WaterWords.amount(millilitres, units.distance)) { add(millilitres) }
-                            .font(Theme.number(15, weight: .semibold))
-                            .lineLimit(1)
-                            .fixedSize()
-                            .buttonStyle(.bordered)
-                            .tint(Theme.accent)
-                            .frame(minHeight: 44)
+                        Button { add(millilitres) } label: {
+                            Text("+" + WaterWords.amount(millilitres, units.distance))
+                                .font(Theme.number(15, weight: .semibold))
+                                .lineLimit(1)
+                                .fixedSize()
+                                .padding(.horizontal, 12)
+                                .frame(minHeight: 44)
+                                .background(Theme.accent.opacity(0.18), in: Capsule())
+                        }
+                            .buttonStyle(TapArea())
+                            .foregroundStyle(Theme.text)
                             .accessibilityLabel("Add \(WaterWords.amount(millilitres, units.distance)) of water")
                     }
                 }
@@ -65,14 +69,22 @@ struct WaterPanel: View {
     private var list: some View {
         NavigationStack {
             List {
-                ForEach(drinks.reversed(), id: \.id) { drink in
-                    RowView(item: RowItem(Format.clock(drink.drankAt), value: WaterWords.amount(drink.millilitres, units.distance)))
+                Section {
+                    ForEach(drinks.reversed(), id: \.id) { drink in
+                        RowView(item: RowItem(Format.clock(drink.drankAt), value: WaterWords.amount(drink.millilitres, units.distance)))
+                            .listRowInsets(RowView.listInsets)
+                    }
+                    .onDelete { offsets in
+                        let shown = Array(drinks.reversed())
+                        for index in offsets { data.deleteWater(shown[index].id) }
+                    }
+                } footer: {
+                    Text("Swipe a drink to delete it.").foregroundStyle(Theme.text2)
                 }
-                .onDelete { offsets in
-                    let shown = Array(drinks.reversed())
-                    for index in offsets { data.deleteWater(shown[index].id) }
-                }
+                .listRowBackground(Theme.surface)
             }
+            .onChange(of: drinks.isEmpty) { _, empty in if empty { listing = false } }
+            .flowPage()
             .navigationTitle("Water added")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -95,7 +107,7 @@ struct OtherWater: Equatable {
             return OtherWater(day: day, millilitres: try await load(day), problem: nil)
         } catch {
             return OtherWater(day: day, millilitres: nil,
-                              problem: "Water from other apps couldn't be read from Health: \(error.localizedDescription)")
+                              problem: "Water from other apps couldn't be read from Health: \(HealthProblem.words(error))")
         }
     }
 

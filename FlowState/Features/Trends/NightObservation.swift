@@ -12,13 +12,14 @@ struct NightObservation: View {
     var body: some View {
         let prefs = data.preferences
         if prefs.hideObservation == true {
-            Button("Show personal experiments") { data.setPreferences { $0.hideObservation = false } }
+            Button("Show personal experiments") { data.setPreferences { $0.hideObservation = false } }.buttonStyle(TapArea())
         } else {
             Button("Personal experiment", systemImage: "tag") { showing = true }
+                .buttonStyle(TapArea())
                 .sheet(isPresented: $showing) {
                     NavigationStack {
                         ScrollView {
-                            VStack(alignment: .leading, spacing: 16) {
+                            VStack(alignment: .leading, spacing: 8) {
                                 if let tag = prefs.observationTag, let start = prefs.observationStart {
                                     results(tag, start)
                                     Button("End observation") {
@@ -44,7 +45,7 @@ struct NightObservation: View {
                                     data.setPreferences { $0.hideObservation = true }
                                 }
                                 if let error = data.error { Text(error).foregroundStyle(Theme.red) }
-                            }.padding()
+                            }.buttonStyle(TapArea()).padding()
                         }
                         .flowPage().navigationTitle("Personal experiment")
                         .toolbar { Button("Done") { showing = false } }
@@ -70,7 +71,7 @@ struct NightObservation: View {
         let withTag = rows.filter { $0.tags.contains(tag) }
         let other = rows.filter { !$0.tags.contains(tag) }
         Text(tag).font(Theme.display(28))
-        Text("\(Format.shortDate(start)) – \(Format.shortDate(start.adding(days: 13)))")
+        Text(Format.dateRange(start, start.adding(days: 13)))
         Text("\(withTag.count) tagged · \(other.count) without this tag · \(days.count - rows.count) missing")
         if let difference = ObservationSample.difference(withTag, other) {
             Text(Format.signedDuration(difference) + " asleep on tagged nights").font(.headline)

@@ -78,12 +78,13 @@ struct QuickLog: View {
                         } else {
                             let tags = LastNightTags.make(day: item.day, logs: data.tagLogs(endingOn: item.day, days: 1),
                                                           history: ScoreHistory(sync.history), own: data.preferences.ownTags ?? [])
-                            LastNightCard(data: data, tags: tags, isToday: false, toast: $toast) {}.padding()
+                            LastNightCard(data: data, tags: tags, isToday: item.day == Day(.now), closesAtNoon: false, toast: $toast) {}.padding()
                         }
                         if let error = data.error { Text(error).foregroundStyle(Theme.red) }
                     }
                     .flowPage().undoToast($toast)
                     .navigationTitle(Format.dayTitle(item.day, today: Day(.now)))
+                    .navigationBarTitleDisplayMode(.inline)
                     .toolbar { Button("Done") { sheet = nil } }
                 }
             }
@@ -111,6 +112,7 @@ struct DisplayPreferences: View {
                 GentleToggle(data: data)
                 if !prefs.gentle { standardDisplay(prefs) }
             }
+            .font(Theme.font(15))
         }
     }
 

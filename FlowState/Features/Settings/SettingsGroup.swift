@@ -24,11 +24,11 @@ enum SettingsGroup: String, CaseIterable, Identifiable {
 
     var terms: String {
         switch self {
-        case .display: "gentle quiet focus opening body today busy rest travel"
-        case .plan: "week move lift run training calories macros budget bank sleep target"
-        case .units: "weight kg lb distance miles km length cm energy kJ kcal vibration haptics Siri Action button"
-        case .privacy: "face id lock healthkit watch permissions write food lookup barcode camera"
-        case .reminders: "notification alert meals weigh morning note"
+        case .display: "gentle quiet focus opening body today busy rest travel show first preview visibility"
+        case .plan: "week move lift run training calories macros budget bank sleep target treadmill"
+        case .units: "weight kg lb distance miles km length cm measurements pace energy kJ kcal vibration haptics Siri Action button"
+        case .privacy: "face id lock healthkit watch permissions write food weight lift workouts lookup barcode camera"
+        case .reminders: "notification alert meals breakfast lunch dinner weigh-in weight morning note"
         case .backup: "restore export import files automatic spreadsheet csv whoop health trends report copy text ai"
         case .status: "sync last backup signing expiry expires profile renew version diagnostics problems crash sleep freshness workouts diary"
         }

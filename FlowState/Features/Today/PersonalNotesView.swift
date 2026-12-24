@@ -44,6 +44,7 @@ struct NoteEditor: View {
                     Text("Saved in FlowState and its encrypted backups.").font(.footnote).foregroundStyle(Theme.text2)
                     if existing {
                         Button("Delete note", role: .destructive) { confirming = true }
+                            .foregroundStyle(Theme.red)
                             .confirmationDialog("Delete this note?", isPresented: $confirming, titleVisibility: .visible) {
                                 Button("Delete", role: .destructive) { if data.removeNote(note) { dismiss() } }
                             }
@@ -51,7 +52,7 @@ struct NoteEditor: View {
                     if let error = data.error { Text(error).foregroundStyle(Theme.red) }
                 }.padding(Theme.gutter)
             }
-            .flowPage().navigationTitle(note.category.rawValue).navigationBarTitleDisplayMode(.inline)
+            .flowPage().keepsTyping(note.text).navigationTitle(note.category.rawValue).navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
@@ -139,5 +140,6 @@ struct NotesLink: View {
     let data: ScreenData
     var body: some View {
         NavigationLink { PersonalNotesView(data: data) } label: { Label("My notes", systemImage: "note.text") }
+            .buttonStyle(TapArea())
     }
 }

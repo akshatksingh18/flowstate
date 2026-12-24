@@ -39,6 +39,7 @@ folder.
 |---|---|
 | Which Health types are read, written or observed | `Health/HealthCatalog.swift` |
 | One day's raw Health values | `Health/HealthReader.swift` |
+| A failed Health read in plain words | `Health/HealthProblem.swift` |
 | Observers, anchors, which days recompute | `Health/HealthSync.swift`, `SyncState.swift`, `HealthChanges.swift`, `Scores/AffectedDays.swift` |
 | Samples as plain values, Apple's merged samples | `Health/HealthSamples.swift` |
 | What an owned value writes to Health, tombstones | `Health/HealthWritable.swift` |
@@ -140,6 +141,9 @@ Routine time estimates live in `Lifts/RoutineTiming.swift`. The shared `SessionC
 ## Screens
 
 - `Features/Today/DailyActions.swift` owns date navigation, first use, one-task days and why Today suggests its focus.
+- `Features/Design/ChoiceRow.swift` is a row that opens a menu of choices.
+- `Features/Design/TapArea.swift` gives text buttons a 44-point tap height.
+- `Features/Design/KeepsTyping.swift` keeps a sheet's form open while it has unsaved changes.
 - `Features/Design/ScrolledTitle.swift` owns the blurred bar and small title a tab shows once scrolled.
 - `Features/Food/ServingText.swift` owns a food's serving line in the add lists.
 - `Features/Workouts/RunPlanCard.swift` presents the same scheduled run in Today and Train.
@@ -159,10 +163,12 @@ Routine time estimates live in `Lifts/RoutineTiming.swift`. The shared `SessionC
 | Lift screens; the session, its rows and taps (`LiftSessionView`, `LiftSessionRows`, `LiftSessionActions`), wording (`LiftText`), rest alert, next set (`NextSetBlock`), bottom strip (`RestStrip`), rep range and muscles, muscle and strength lists | `Features/Lifts/` |
 | A lift session as a shared image | `Features/Lifts/LiftShare.swift` |
 | Where weight is heading, in words | `Features/Body/BodyHeading.swift` |
-| Body sheets and pages: weigh-in and list, tape, goal, progress camera and capture, photo compare, thumbnails | `Features/Body/` (`WeighIn*`, `MeasurementsView`, `BodyGoalView`, `ProgressCameraView`, `Photo*`) |
+| Body sheets and pages: weigh-in and list, tape and its sessions, goal, progress camera and capture, photo compare, thumbnails | `Features/Body/` (`WeighIn*`, `Measurement*`, `BodyGoalView`, `ProgressCameraView`, `Photo*`) |
 | Settings: wording, page, the export shared with the reminder; the CSV spreadsheet, zip and sheet | `Features/Settings/` (`Settings*`, `BackupExport`; `Spreadsheet*`), `App/ScreenDataSpreadsheet.swift` |
 | Automatic backup's setup | `Features/Settings/AutoBackupView.swift` |
 | Searchable sections and restore form | `Features/Settings/SettingsGroup.swift`, `RestorePasswordView.swift` |
+| Deleting a saved food or recipe | `Features/Food/DeleteFoodSection.swift` |
+| Saving a logged meal under Saved meals | `Features/Food/SaveMealPrompt.swift` |
 | Day selector and editable meal copies | `Features/Today/DayStyleMenu.swift`, `Features/Food/RepeatReview.swift` |
 | Local questions and weekly summary | `Features/Trends/RecordAnswers.swift`, `FindAnswersView.swift` |
 | Selected daily trend report and local preview, copy and save | `Features/Settings/HealthReport.swift`, `HealthReportView.swift` |

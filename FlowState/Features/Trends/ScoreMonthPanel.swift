@@ -29,12 +29,13 @@ struct ScoreMonthPanel: View {
                         ForEach([ScoreSummary.Kind.recovery, .sleep, .strain], id: \.self) { Text($0.rawValue).tag($0) }
                     }
                     .pickerStyle(.segmented)
-                    Button { step(-1) } label: { Image(systemName: "chevron.left").frame(minWidth: 36, minHeight: 36) }
+                    Button { step(-1) } label: { Image(systemName: "chevron.left").frame(minWidth: 40) }
                         .accessibilityLabel("Earlier month")
-                    Button { step(1) } label: { Image(systemName: "chevron.right").frame(minWidth: 36, minHeight: 36) }
+                    Button { step(1) } label: { Image(systemName: "chevron.right").frame(minWidth: 40) }
                         .disabled(month.year == today.year && month.month == today.month)
                         .accessibilityLabel("Later month")
                 }
+                .buttonStyle(TapArea())
                 .foregroundStyle(Theme.text2)
                 if let model { calendar(model) } else { ProgressView().frame(maxWidth: .infinity, minHeight: 200) }
                 Text(reading).font(Theme.font(13)).foregroundStyle(Theme.text2)
@@ -45,9 +46,8 @@ struct ScoreMonthPanel: View {
                             Spacer()
                             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Theme.text2)
                         }
-                        .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(TapArea())
                 }
             }
         }
@@ -80,13 +80,19 @@ struct ScoreMonthPanel: View {
     }
 
     private func calendar(_ model: ScoreMonth) -> some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 5), count: 7)
-        return LazyVGrid(columns: columns, spacing: 5) {
-            ForEach(model.grid.letters.indices, id: \.self) { index in
-                Text(model.grid.letters[index]).font(Theme.font(11)).foregroundStyle(Theme.text2)
+        // Not a lazy grid: that one first guesses its height and the text below covers the last week.
+        Grid(horizontalSpacing: 5, verticalSpacing: 5) {
+            GridRow {
+                ForEach(model.grid.letters.indices, id: \.self) { index in
+                    Text(model.grid.letters[index]).font(Theme.font(11)).foregroundStyle(Theme.text2).frame(maxWidth: .infinity)
+                }
             }
-            ForEach(Array(model.grid.weeks.joined().enumerated()), id: \.offset) { _, cell in
-                if let cell { dayCell(cell, model: model) } else { Color.clear.frame(height: 40) }
+            ForEach(model.grid.weeks.indices, id: \.self) { week in
+                GridRow {
+                    ForEach(model.grid.weeks[week].indices, id: \.self) { index in
+                        if let cell = model.grid.weeks[week][index] { dayCell(cell, model: model) } else { Color.clear.frame(height: 40) }
+                    }
+                }
             }
         }
         .dynamicTypeSize(...TextSize.largestInCharts)

@@ -117,6 +117,7 @@ struct MomentView: View {
                     }
                     if let error = data.error { Text(error).foregroundStyle(Theme.red) }
                 }.frame(maxWidth: .infinity, alignment: .leading).padding(Theme.gutter)
+                    .buttonStyle(TapArea())
             }
             .flowPage().navigationTitle("Take a moment").navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -136,12 +137,12 @@ struct MomentView: View {
 
     private var plan: some View {
         DisclosureGroup("My support plan") {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 4) {
                 ForEach([PersonalNote.Category.message, .idea, .activity, .companion], id: \.self) { category in
                     let items = notes.filter { $0.category == category }
                     ForEach(items.prefix(category == .idea ? 5 : 1)) { reminder($0) }
                     if items.isEmpty || category == .idea {
-                        Button(category == .idea ? "Add a food I enjoy" : category.rawValue, systemImage: "plus") {
+                        Button(Self.adding(category), systemImage: "plus") {
                             editing = PersonalNote(category, day: Day(.now))
                         }
                     }
@@ -152,13 +153,21 @@ struct MomentView: View {
         }
     }
 
+    private static func adding(_ category: PersonalNote.Category) -> String {
+        switch category {
+        case .idea: "Add a food I enjoy"
+        case .message: "Leave myself a message"
+        default: category.rawValue
+        }
+    }
+
     private func reminder(_ note: PersonalNote) -> some View {
         Button { editing = note } label: {
             VStack(alignment: .leading, spacing: 6) {
                 Text(note.category.rawValue).font(.caption).foregroundStyle(Theme.accent)
                 Text(note.text).lineLimit(3).multilineTextAlignment(.leading)
             }
-        }.buttonStyle(.plain).accessibilityHint("Edit note")
+        }.buttonStyle(TapArea()).accessibilityHint("Edit note")
     }
 
     @ViewBuilder
@@ -170,7 +179,6 @@ struct MomentView: View {
             DetailSection("Foods I enjoy", symbol: "fork.knife") {
                 ForEach(notes.filter { $0.category == .idea }.prefix(5)) { item in
                     Button { editing = item } label: { Text(item.text).multilineTextAlignment(.leading) }
-                        .buttonStyle(.plain)
                 }
                 Button("Save an idea", systemImage: "plus") { editing = PersonalNote(.idea, day: Day(.now)) }
             }

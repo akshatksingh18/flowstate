@@ -16,7 +16,7 @@ enum LiveSession {
     var title: String {
         switch self {
         case .lift(let workout): workout.splitName ?? "Lift session"
-        case .treadmill(let session): Treadmill.title(session.mode())
+        case .treadmill(let session): session.liveTitle
         }
     }
 

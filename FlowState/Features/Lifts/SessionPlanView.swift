@@ -60,10 +60,11 @@ struct SessionPlanView: View {
                         } label: {
                             Label("Edit workout", systemImage: "clock")
                                 .font(Theme.font(14, weight: .medium))
+                                .frame(minHeight: 44).contentShape(Rectangle())
                         }.buttonStyle(.plain).foregroundStyle(Theme.accent)
                         SideGap()
                         ScheduleButton(data: data, title: "Move")
-                    }.frame(minHeight: 34)
+                    }
                 }
             }
             if !compact { exercises(session) }

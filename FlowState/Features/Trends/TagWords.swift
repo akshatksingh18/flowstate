@@ -83,13 +83,13 @@ enum TagWords {
 
     /// "Late meal: 6 of 10 Alcohol nights, 8 of 41 other nights".
     static func companionLabel(_ companion: TagCompanions.Companion, tag: String) -> String {
-        "\(companion.name): \(companion.withTag) of \(companion.tagNights) \(tag) nights, "
+        "\(TagName.shown(companion.name)): \(companion.withTag) of \(companion.tagNights) \(tag) nights, "
             + "\(companion.withOthers) of \(companion.otherNights) other nights"
     }
 
     /// "Alcohol without late meal"; "Alcohol, not on a Friday or Saturday".
     static func alone(_ name: String, without: String) -> String {
-        without == TagCompanions.weekend ? "\(name), not on a Friday or Saturday" : "\(name) without \(without.lowercased())"
+        without == TagCompanions.weekend ? "\(name), not on a Friday or Saturday" : "\(name) without \(TagName.shown(without).lowercased())"
     }
 
     /// "4 nights"; "6 nights against 41 others" once it can be compared.
@@ -112,7 +112,7 @@ enum TagWords {
     /// "Last night: Alcohol · 2, Late meal"; nil without tags.
     static func night(_ tags: [String], drinks: Int?, isToday: Bool) -> String? {
         guard !tags.isEmpty else { return nil }
-        let names = tags.map { $0 == TagName.alcohol ? drinks.map { "\(TagName.alcohol) · \($0)" } ?? $0 : $0 }
+        let names = tags.map { $0 == TagName.alcohol ? drinks.map { "\(TagName.alcohol) · \($0)" } ?? $0 : TagName.shown($0) }
         return "\(isToday ? "Last night" : "That night"): \(names.joined(separator: ", "))"
     }
 

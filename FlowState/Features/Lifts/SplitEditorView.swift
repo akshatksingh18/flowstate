@@ -15,8 +15,8 @@ struct SplitEditorView: View {
             Section {
                 ForEach(splits) { split in
                     NavigationLink(value: LiftRoute.workout(split.id)) {
-                        RowView(item: RowItem(split.name, sub: LiftText.count(split.exercises.count, "exercise", "exercises")
-                            + " · about \(LiftPlan.minutes(split)) min"))
+                        RowView(item: RowItem(split.name, sub: split.exercises.isEmpty ? "No exercises yet"
+                            : LiftText.count(split.exercises.count, "exercise", "exercises") + " · about \(LiftPlan.minutes(split)) min"))
                     }
                     .listRowInsets(RowView.listInsets)
                 }

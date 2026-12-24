@@ -151,7 +151,7 @@ final class HealthSync {
         } catch let error as HKError where error.code == .errorDatabaseInaccessible {
             status = "Waiting for the phone to unlock"
         } catch {
-            status = "Sync failed: \(error.localizedDescription)"
+            status = "Sync failed: \(HealthProblem.words(error))"
         }
     }
 
@@ -162,7 +162,7 @@ final class HealthSync {
         do {
             rows = try SummaryStore(context: container.mainContext).recentRows(limit: days)
         } catch {
-            status = "Reading stored days failed: \(error.localizedDescription)"
+            status = "Reading stored days failed: \(HealthProblem.words(error))"
             return []
         }
         return await Task.detached(priority: .userInitiated) { SummaryStore.decode(rows) }.value
@@ -174,7 +174,7 @@ final class HealthSync {
         do {
             history = try SummaryStore(context: container.mainContext).recent(limit: ScoreHistory.span)
         } catch {
-            status = "Reading stored days failed: \(error.localizedDescription)"
+            status = "Reading stored days failed: \(HealthProblem.words(error))"
         }
         revision += 1
     }

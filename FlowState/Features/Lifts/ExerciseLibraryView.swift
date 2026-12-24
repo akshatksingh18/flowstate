@@ -24,6 +24,7 @@ struct ExerciseLibraryView: View {
                                 RowView(item: RowItem(entry.exercise.name, sub: LiftText.libraryLine(entry, now: .now),
                                                       value: LiftText.trendShort(entry.trend)))
                             }
+                            .listRowInsets(RowView.listInsets)
                         }
                     } header: {
                         Text(group.muscle.map(LiftText.muscle) ?? "Other")
@@ -44,6 +45,7 @@ struct ExerciseLibraryView: View {
         }
         .listStyle(.insetGrouped)
         .listGutter()
+        .tabPage()
         .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "Search \(LiftText.count(library?.entries.count ?? 0, "exercise", "exercises"))")
         .navigationTitle("Exercises")

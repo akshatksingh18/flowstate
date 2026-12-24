@@ -33,6 +33,9 @@ struct TreadmillSession: StoredValue {
     var date: Date { startedAt }
     var isActive: Bool { endedAt == nil }
 
+    /// The machine it is on now, for a session still running; the finished one is named by `mode()`.
+    var liveTitle: String { Treadmill.title(segments.last?.mode ?? .walk) }
+
     /// The mode with the most minutes, for the session's name.
     func mode(now: Date = .now) -> Mode {
         let spans = spans(until: now)

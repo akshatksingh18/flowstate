@@ -233,4 +233,11 @@ final class RecipeTests: XCTestCase {
         XCTAssertNotNil(problem(cooked: nil))
         XCTAssertNotNil(problem(asking: true))
     }
+
+    func testSwitchingUnitKeepsTheAmount() {
+        let en = Locale(identifier: "en_US")
+        XCTAssertEqual(RecipeModel.converted("0.5", toGrams: true, portion: 200, locale: en), "100")
+        XCTAssertEqual(RecipeModel.converted("300", toGrams: false, portion: 200, locale: en), "1.5")
+        XCTAssertNil(RecipeModel.converted("", toGrams: true, portion: 200, locale: en))
+    }
 }

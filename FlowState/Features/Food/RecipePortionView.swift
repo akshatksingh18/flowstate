@@ -9,6 +9,7 @@ struct RecipePortionView: View {
     let left: (kcal: Double?, protein: Double?)
     let onEdit: () -> Void
     let onCookAgain: () -> Void
+    let onDeleted: () -> Void
     let onDone: () -> Void
 
     @State private var slot: MealSlot
@@ -17,13 +18,14 @@ struct RecipePortionView: View {
     @State private var grams: String
 
     init(data: ScreenData, recipe: Recipe, day: Day, slot: MealSlot? = nil, left: (kcal: Double?, protein: Double?),
-         onEdit: @escaping () -> Void, onCookAgain: @escaping () -> Void, onDone: @escaping () -> Void) {
+         onEdit: @escaping () -> Void, onCookAgain: @escaping () -> Void, onDeleted: @escaping () -> Void, onDone: @escaping () -> Void) {
         self.data = data
         self.recipe = recipe
         self.day = day
         self.left = left
         self.onEdit = onEdit
         self.onCookAgain = onCookAgain
+        self.onDeleted = onDeleted
         self.onDone = onDone
         _slot = State(initialValue: slot ?? FoodPicker.slot(at: .now))
         _grams = State(initialValue: AmountField.typed((recipe.portionGrams ?? 0).rounded()))
@@ -38,6 +40,10 @@ struct RecipePortionView: View {
                         Text("Grams").tag(true)
                     }
                     .pickerStyle(.segmented)
+                    .onChange(of: byGrams) {
+                        guard let same = RecipeModel.converted(byGrams ? portions : grams, toGrams: byGrams, portion: recipe.portionAmount) else { return }
+                        if byGrams { grams = same } else { portions = same }
+                    }
                 }
                 if byGrams {
                     AmountField(text: $grams, unitName: "g", picks: [])
@@ -82,6 +88,8 @@ struct RecipePortionView: View {
                 Button("Cook it again", action: onCookAgain)
             }
             .listRowBackground(Theme.surface)
+
+            DeleteFoodSection(data: data, food: recipe.food, kind: "recipe", onDeleted: onDeleted)
 
             if let error = data.error {
                 Text(error).font(.caption).foregroundStyle(Theme.red).listRowBackground(Color.clear)

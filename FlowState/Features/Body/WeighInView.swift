@@ -39,10 +39,18 @@ struct WeighInView: View {
 
             if let id = savedID {
                 Text("Weigh-in saved").font(.headline)
-                Button("Undo weigh-in") {
-                    if data.deleteWeight(id) { savedID = nil; Haptics.tick() }
+                HStack {
+                    Button {
+                        if data.deleteWeight(id) { savedID = nil; Haptics.tick() }
+                    } label: {
+                        Text("Undo weigh-in").frame(minHeight: 44).contentShape(Rectangle())
+                    }
+                    Spacer()
+                    Button(action: onDone) {
+                        Text("Done").fontWeight(.semibold).frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+                            .contentShape(Rectangle())
+                    }
                 }
-                Button("Done", action: onDone)
             } else {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 TextField("0.0", text: $text)
@@ -90,8 +98,8 @@ struct WeighInView: View {
                     .foregroundStyle(.black)
             }
             .buttonStyle(.plain)
-            .disabled(value == nil)
-            .opacity(value == nil ? 0.5 : 1)
+            .disabled(value == nil || problem != nil)
+            .opacity(value == nil || problem != nil ? 0.5 : 1)
             }
             Spacer(minLength: 0)
         }
@@ -103,6 +111,7 @@ struct WeighInView: View {
         if let correcting {
             return Format.stamp(correcting.measuredAt)
         }
+        if data.preferences.quiet { return "The first of each day counts as that day's weight." }
         guard let last else { return "Your first weigh-in. The first of each day counts as that day's weight." }
         return "Starts at your last one, \(BodyModel.weight(last.kilograms, last.enteredUnit)) \(last.enteredUnit.rawValue) · \(Format.dayTitle(last.day, today: Day(.now)))"
     }

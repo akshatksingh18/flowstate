@@ -89,8 +89,8 @@ the scores in [scores.md](scores.md).
   weights, needing four weighed days over two weeks) and the body goal; the 12-week chart of
   daily weights, the mean and the goal's target line; the weekly change (none after a week with
   no weigh-in), accented on target; the
-  latest tape with each site's change over four weeks; the newest two photo sets; the scale
-  against the food log. Weights read in the Settings unit, else as weighed (the page
+  latest tape with each site's change over four weeks; the newest two photo
+  sets, older ones on request; the scale against the food log. Weights read in the Settings unit, else as weighed (the page
   in the latest weigh-in's); tape in inches or cm.
 - **Weighing in:** the hero's Log weight opens a sheet starting at the last weigh-in, with ±0.1 steps,
   kg or lb, the time and Cancel; it saves to Apple Health. The day's first weigh-in is its weight; later
@@ -108,11 +108,12 @@ the scores in [scores.md](scores.md).
   says each kg lost lowered the top number by about 1 mmHg
   ([Neter 2003](https://doi.org/10.1161/01.HYP.0000094221.86888.AE)).
 - **Tape:** one form with every site, last time's value in grey; a blank site is skipped; again the
-  same day edits that day's session.
+  same day edits that day's session. All measurements lists every session: a tap corrects one, a
+  swipe deletes it.
 - **Photos:** front, side and back in turn with last time's same-pose photo faint on top, a
-  10-second timer and the camera switch; each is checked before it is kept. Comparing shows two
-  days side by side for one pose, each with that day's 7-day mean.
-- **The body goal:** cut, maintain or bulk, an optional goal weight, a rate per week (up to 1.5 kg)
+  10-second timer and the camera switch; each is checked before it is kept. Comparing needs
+  photos from two days and shows them side by side for one pose, each with that day's 7-day mean.
+- **The body goal** (removable; the one before it then counts): cut, maintain or bulk, an optional goal weight, a rate per week (up to 1.5 kg)
   and an optional end date, with where the rate ends near. It starts today; earlier days keep
   their phase. Without a goal weight, where the rate leads by the end date is one. The arrival date
   extends the 4-week trend in a line (none under 0.05 kg a week, away from the goal or past 104

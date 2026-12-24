@@ -40,6 +40,9 @@ final class TagsTests: XCTestCase {
         XCTAssertNil(TagName.cleaned("alcohol", existing: []), "already offered, in any case")
         XCTAssertNil(TagName.cleaned("late MEAL", existing: []))
         XCTAssertNil(TagName.cleaned("Hot room", existing: ["hot room"]))
+        XCTAssertNil(TagName.cleaned("sick day", existing: []), "the words shown for Ill")
+        XCTAssertEqual(TagName.shown(TagName.ill), "Sick day")
+        XCTAssertEqual(TagName.shown(TagName.alcohol), TagName.alcohol)
         XCTAssertNil(TagName.cleaned("Other nights", existing: []), "the Tags page's own row")
         XCTAssertNil(TagName.cleaned(String(repeating: "a", count: TagName.maximumLength + 1), existing: []))
     }
@@ -313,6 +316,7 @@ final class TagsTests: XCTestCase {
         XCTAssertEqual(card.chips.filter(\.isOn).map(\.name), [TagName.alcohol, "Sauna"])
         XCTAssertEqual(card.label(card.chips[0]), "Alcohol · 2")
         XCTAssertTrue(card.footer.contains("caffeine within 8 h of bed, food within 3 h"), card.footer)
+        XCTAssertTrue(card.footer.hasSuffix("Hold a tag of your own to take it off the card."), card.footer)
         XCTAssertTrue(card.footer.contains("From Health: an unpleasant mood, or 5 min or more of mindful sessions, logged the day before."),
                       card.footer)
         XCTAssertEqual(TagWords.night([TagName.alcohol, TagName.lateMeal], drinks: 2, isToday: true), "Last night: Alcohol · 2, Late meal")

@@ -42,6 +42,7 @@ struct ExercisePageView: View {
         }
         .listStyle(.insetGrouped)
         .listGutter()
+        .tabPage()
         .navigationTitle(entry?.exercise.name ?? "Exercise")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

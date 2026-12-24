@@ -18,13 +18,18 @@ struct DraftList: View {
                             Text(data.preferences.quiet ? "Resume draft" : draft.text)
                                 .lineLimit(2).foregroundStyle(Theme.text2).font(.subheadline)
                         }
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
                     }
-                    Spacer()
-                    Button("Discard", systemImage: "trash", role: .destructive) { deleting = draft }
-                        .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
+                    Button(role: .destructive) { deleting = draft } label: {
+                        Image(systemName: "trash").foregroundStyle(Theme.red)
+                            .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                    }
+                    .accessibilityLabel("Discard")
                 }
             }
-            Text("Not logged yet. Resume opens the original date.").font(.footnote).foregroundStyle(Theme.text2)
+            Text("Not logged yet. Tap one to go on with it, on its own date.").font(.footnote).foregroundStyle(Theme.text2)
         }
         .confirmationDialog("Discard this draft?", isPresented: Binding(get: { deleting != nil },
             set: { if !$0 { deleting = nil } }), titleVisibility: .visible, presenting: deleting) { draft in

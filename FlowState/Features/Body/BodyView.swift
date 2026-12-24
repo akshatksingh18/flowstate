@@ -9,7 +9,7 @@ struct BodyView: View {
         let writes: Int
     }
 
-    private enum Page: Hashable { case weighIns, comparePhotos }
+    private enum Page: Hashable { case weighIns, measurements, comparePhotos }
 
     private enum Sheet: String, Identifiable {
         case weigh, tape, camera, goal
@@ -35,6 +35,7 @@ struct BodyView: View {
     @State private var deletingPhoto: ProgressPhoto?
     /// Whether the measurements that didn't move are listed.
     @State private var showsUnchanged = false
+    @State private var showsOlderPhotos = false
     /// Where a finger is on the weight chart.
     @State private var chosenDate: Date?
     @State private var explainsWaist = false
@@ -97,6 +98,7 @@ struct BodyView: View {
             .navigationDestination(for: Page.self) { page in
                 switch page {
                 case .weighIns: WeighInsView(data: data)
+                case .measurements: MeasurementSessionsView(data: data)
                 case .comparePhotos:
                     PhotoCompareView(photos: records?.photos ?? [], readings: data.preferences.quiet ? [] : (records?.readings ?? []), unit: data.preferences.massUnit)
                 }
@@ -145,7 +147,7 @@ struct BodyView: View {
         do {
             return BodyFat.trend(try await HealthReader.otherBodyFat(since: since), today: today)
         } catch {
-            data.report("Reading body fat failed: \(error.localizedDescription)")
+            if !HealthProblem.isUnconnected(error) { data.report("Reading body fat failed: \(HealthProblem.words(error))") }
             return nil
         }
     }
@@ -157,7 +159,7 @@ struct BodyView: View {
         do {
             return BloodPressure.summary(try await HealthReader.bloodPressure(since: since), today: today)
         } catch {
-            data.report("Reading blood pressure failed: \(error.localizedDescription)")
+            if !HealthProblem.isUnconnected(error) { data.report("Reading blood pressure failed: \(HealthProblem.words(error))") }
             return nil
         }
     }
@@ -189,11 +191,14 @@ struct BodyView: View {
         switch quiet && section == .weight ? Section.strength : section {
         case .weight: weight(model, records)
         case .strength:
-            Button("Compare progress", systemImage: "chart.line.uptrend.xyaxis") { comparing = true }
+            compareButton("Compare progress")
             strength
-            if quiet { Button("Enter weight") { sheet = .weigh } }
+            if quiet {
+                Button { sheet = .weigh } label: { Text("Enter weight").frame(minHeight: 44).contentShape(Rectangle()) }
+            }
         case .measures:
             measurements(model)
+            if !records.measurements.isEmpty { allRow("All measurements", records.measurements.count, .measurements) }
             if let bodyFat {
                 Panel("Body fat", trailing: bodyFat.source, footer: BodyHeading.bodyFatLimit) {
                     Text(BodyHeading.bodyFat(bodyFat)).font(Theme.font(15)).foregroundStyle(Theme.text)
@@ -204,7 +209,7 @@ struct BodyView: View {
             if let bloodPressure { BloodPressurePanel(summary: bloodPressure) }
         case .photos: photos(model, records)
         }
-        Panel { BodyStartPicker(data: data) }
+        Panel(flush: true) { BodyStartPicker(data: data) }
         HowLink(how: .body(units: data.preferences.units))
     }
 
@@ -214,6 +219,28 @@ struct BodyView: View {
         ForEach(trends) { trend in
             RowView(item: RowItem(trend.exercise.name, sub: LiftText.strength(trend)))
         }
+    }
+
+    private func compareButton(_ title: String) -> some View {
+        Button { comparing = true } label: {
+            Label(title, systemImage: "chart.line.uptrend.xyaxis").frame(minHeight: 44).contentShape(Rectangle())
+        }
+    }
+
+    /// Opens every entry of a kind, with how many there are.
+    private func allRow(_ title: String, _ count: Int, _ page: Page) -> some View {
+        NavigationLink(value: page) {
+            HStack {
+                Text(title).font(Theme.font(15))
+                Spacer()
+                Text("\(count)").font(Theme.number(14, weight: .regular)).foregroundStyle(Theme.text2)
+                Image(systemName: "chevron.right").font(Theme.font(13, weight: .semibold)).foregroundStyle(Theme.text2)
+            }
+            .padding(.top, 12)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     @ViewBuilder
@@ -229,14 +256,17 @@ struct BodyView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if !model.dots.isEmpty {
-                weightChart(model)
+                // One weigh-in is a dot in an empty box: the chart starts at the second.
+                if model.dots.count >= 2 { weightChart(model) }
                 SourceLink {
                     NumberSource(title: "Weight trend", kind: "Calculated",
                                  explanation: "The line averages weigh-ins over seven days. Coverage counts days with actual weigh-ins in this chart, including today.",
                                  coverage: SourceCoverage(end: Day(.now), days: 84, values: model.dots.map(\.day)))
                 }
-                Text(model.target.isEmpty ? "12 weeks  ·  7-day average" : "12 weeks  ·  7-day average  ·  Dashed goal")
-                    .font(.caption).foregroundStyle(Theme.text2)
+                if model.dots.count >= 2 {
+                    Text(model.target.isEmpty ? "12 weeks  ·  7-day average" : "12 weeks  ·  7-day average  ·  Dashed goal")
+                        .font(.caption).foregroundStyle(Theme.text2)
+                }
             }
             if !hero.detail.isEmpty {
                 Text(hero.detail).font(Theme.font(15)).fixedSize(horizontal: false, vertical: true)
@@ -256,21 +286,10 @@ struct BodyView: View {
                 .foregroundStyle(Theme.page)
                 .background(Capsule().fill(Theme.accent))
         }.buttonStyle(.plain)
-        Button("Compare strength, measurements and photos", systemImage: "chart.line.uptrend.xyaxis") { comparing = true }
+        compareButton("Compare strength, measurements and photos")
         if let cut = model.cut { NoteRow(title: cut.title, sub: cut.sub) { explainsCut = true } }
         if !records.readings.isEmpty {
-            NavigationLink(value: Page.weighIns) {
-                HStack {
-                    Text("All weigh-ins").font(Theme.font(15))
-                    Spacer()
-                    Text("\(records.readings.count)").font(Theme.number(14, weight: .regular)).foregroundStyle(Theme.text2)
-                    Image(systemName: "chevron.right").font(Theme.font(13, weight: .semibold)).foregroundStyle(Theme.text2)
-                }
-                .padding(.top, 12)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+            allRow("All weigh-ins", records.readings.count, .weighIns)
         }
         DetailSection("Weekly change & food log", symbol: "chart.bar", expanded: DemoMode.page == "weekly-change") {
             if !model.weeks.isEmpty {
@@ -328,7 +347,7 @@ struct BodyView: View {
         .chartYScale(domain: .automatic(includesZero: false))
         .chartXScale(range: .plotDimension(endPadding: lastLabelRoom))
         .chartXAxis {
-            AxisMarks(preset: .aligned, values: .stride(by: .day, count: 28)) { _ in
+            AxisMarks(preset: .aligned, values: .stride(by: .day, count: model.dateStride)) { _ in
                 AxisGridLine().foregroundStyle(Theme.line)
                 AxisValueLabel(format: .dateTime.month(.abbreviated).day()).foregroundStyle(Theme.text2)
             }
@@ -422,7 +441,8 @@ struct BodyView: View {
                     .font(Theme.font(14)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, 12)
             }
-            ForEach(model.photoSets, id: \.day) { set in
+            // The newest two days, until the older ones are asked for.
+            ForEach(showsOlderPhotos ? model.photoSets : Array(model.photoSets.prefix(2)), id: \.day) { set in
                 Text(set.label).font(.caption).foregroundStyle(Theme.text2).padding(.bottom, 6)
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
                     ForEach(set.photos) { photo in
@@ -441,9 +461,13 @@ struct BodyView: View {
                 }
                 .padding(.bottom, 12)
             }
+            if model.photoSets.count > 2 {
+                photoButton(showsOlderPhotos ? "Hide older photos" : "Show older photos", showsOlderPhotos ? "chevron.up" : "chevron.down") { showsOlderPhotos.toggle() }
+                    .padding(.bottom, 8)
+            }
             HStack(spacing: 8) {
                 photoButton("Take photos", "camera") { sheet = .camera }
-                if records.photos.count >= 2 { photoButton("Compare", "square.split.2x1") { path.append(Page.comparePhotos) } }
+                if model.photoSets.count >= 2 { photoButton("Compare", "square.split.2x1") { path.append(Page.comparePhotos) } }
             }
         }
     }

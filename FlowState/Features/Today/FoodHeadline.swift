@@ -19,6 +19,11 @@ struct FoodHeadline: Equatable {
         }
         func protein(_ grams: Double) -> Part { Part(text: "\(Format.number(grams, locale: locale)) g protein", isStrong: true) }
 
+        if food.isPartial {
+            guard food.entryCount > 0 else { return nil }
+            let logged = food.eaten.energy.map { [energy($0), Part(text: " logged")] } ?? [Part(text: "Food logged")]
+            return FoodHeadline(parts: logged + [Part(text: " · Partial log")])
+        }
         if food.incompleteEnergy { return FoodHeadline(parts: [Part(text: "Food logged · Energy incomplete")]) }
         let eaten = food.eaten.energy ?? 0
         let eatenProtein = food.eaten.protein ?? 0

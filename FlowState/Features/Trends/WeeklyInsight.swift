@@ -41,9 +41,12 @@ struct WeeklyInsight: View {
                                                           values: (model.series[metric] ?? []).map(\.day)))
                 }
                 Text("Tap a day to compare its timeline with the week before.").font(.footnote).foregroundStyle(Theme.text2)
-                Panel {
-                    Button("Compare weekdays", systemImage: "arrow.right") { detail = true }
-                        .padding(.top, 8)
+                Panel(flush: true) {
+                    Button { detail = true } label: {
+                        Label("Compare weekdays", systemImage: "arrow.right")
+                            .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
                 }
             }
             .navigationDestination(isPresented: Binding(get: { replay != nil }, set: { if !$0 { replay = nil } })) {
@@ -53,11 +56,10 @@ struct WeeklyInsight: View {
                 NavigationStack {
                     ScrollView {
                         VStack(alignment: .leading) {
-                            Text(span(-14, -8) + " → " + span(-7, -1))
+                            Text(span(-14, -8) + " → " + span(-7, -1) + (model.units[metric].map { $0.isEmpty ? "" : " · " + $0 } ?? ""))
                             if metric == .steps, let words = TrendsModel.explanation(pairs) {
                                 Text(words).fixedSize(horizontal: false, vertical: true).padding(.vertical, 10)
                             }
-                            Text(model.units[metric] ?? "").foregroundStyle(Theme.text2)
                             ForEach(pairs, id: \.date) { pair in
                                 let values = [pair.previous, pair.recent].map { value in
                                     value.map { TrendsModel.text(metric, $0) } ?? "—"

@@ -186,6 +186,7 @@ final class EverydayFlowTests: XCTestCase {
         XCTAssertEqual(SettingsGroup.matching("face id"), [.privacy])
         XCTAssertEqual(SettingsGroup.matching("signing"), [.status])
         XCTAssertEqual(SettingsGroup.matching("gentle"), [.display])
+        XCTAssertEqual(SettingsGroup.matching("weight"), [.units, .privacy, .reminders])
         XCTAssertEqual(SettingsGroup.matching(""), SettingsGroup.allCases)
     }
 }

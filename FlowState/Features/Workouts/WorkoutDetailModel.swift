@@ -49,6 +49,11 @@ struct WorkoutDetailModel: Equatable {
     /// "Run · Dec 6": the title of a shared image, which outlives "today".
     var shareTitle = ""
 
+    /// Nothing on the page comes from a heart rate, as for a session saved without the Watch.
+    var hasNoHeartRate: Bool {
+        heartRuns.isEmpty && zones.isEmpty && recovery == nil && !stats.contains { $0.label.hasSuffix("bpm") }
+    }
+
     struct HeartRun: Equatable {
         /// 0 for the easiest zone.
         let zone: Int

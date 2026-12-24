@@ -31,6 +31,13 @@ final class FormatTests: XCTestCase {
         XCTAssertEqual(Format.number(-0.6, locale: posix), "-1")
     }
 
+    func testDateRangeShowsYearsOnlyWhenTheyDiffer() {
+        let end = Day(year: 2026, month: 12, day: 24)
+        XCTAssertEqual(Format.dateRange(Day(year: 2026, month: 11, day: 25), end, calendar: TestCalendar.utc, locale: posix), "Nov 25 – Dec 24")
+        XCTAssertEqual(Format.dateRange(Day(year: 2025, month: 12, day: 25), end, calendar: TestCalendar.utc, locale: Locale(identifier: "en_US")),
+                       "Dec 25, 2025 – Dec 24, 2026")
+    }
+
     func testClocks() {
         XCTAssertEqual(Format.clock(TestCalendar.date(2026, 11, 27, 23, 42), calendar: TestCalendar.utc), "23:42")
         XCTAssertEqual(Format.clock(minutesAfterNoon: 678), "23:18")

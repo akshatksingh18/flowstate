@@ -38,6 +38,13 @@ enum RecipeModel {
         }
     }
 
+    /// The typed amount said in the other unit, so switching between portions and grams keeps it; nil
+    /// when there is nothing to convert.
+    static func converted(_ text: String, toGrams: Bool, portion: Double, locale: Locale = .current) -> String? {
+        guard let value = FoodForm.number(text, locale: locale), portion > 0 else { return nil }
+        return FoodForm.amountText(toGrams ? value * portion : value / portion, locale: locale)
+    }
+
     /// Why a recipe can't be saved yet; nil when it can.
     static func problem(name: String, ingredients: Int, isWeighed: Bool, cooked: Double?, isAsking: Bool) -> String? {
         if isAsking { return "Answer the question above, or clear it." }

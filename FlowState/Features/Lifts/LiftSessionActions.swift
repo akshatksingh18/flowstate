@@ -84,6 +84,11 @@ extension LiftSessionView {
         endRest()
     }
 
+    /// Takes the exercise's message away once its numbers change.
+    func clearProblem(_ id: UUID) {
+        if problem?.exerciseID == id { problem = nil }
+    }
+
     private func refuse(_ exercise: LiftExercise, _ text: String) {
         problem = Problem(exerciseID: exercise.id, text: text)
         Haptics.refused()

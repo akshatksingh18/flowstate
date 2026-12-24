@@ -71,10 +71,15 @@ struct DayReplay: View {
                             if let previous = earlier(meal) {
                                 Text("Same food · " + Format.shortDate(previous.day) + " → " + Format.shortDate(day))
                                     .font(.caption).padding(.top, 8)
-                                Text(Format.number(previous.amount, digits: 2) + " → " + Format.number(meal.amount, digits: 2) + " " + meal.unit.rawValue)
-                                Button("View earlier day") { day = previous.day }
+                                Text(FoodModel.amount(previous.amount, previous.unit) + " → " + FoodModel.amount(meal.amount, meal.unit))
                             }
-                            Button("Edit entry") { editing = meal }
+                            SideBySide(spacing: 20, from: .accessibility1) {
+                                Button { editing = meal } label: { link("Edit entry") }
+                                if let previous = earlier(meal) {
+                                    Button { day = previous.day } label: { link("View earlier day") }
+                                }
+                            }
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.accent)
                         }
                     }
                 }
@@ -107,10 +112,16 @@ struct DayReplay: View {
             if let editing {
                 NavigationStack {
                     FoodAmountView(data: data, mode: .edit(editing), day: day, left: data.left(on: day)) { self.editing = nil }
+                        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { self.editing = nil } } }
                 }
             }
         }
     }
+    /// A text button tall enough to tap.
+    private func link(_ words: String) -> some View {
+        Text(words).frame(minHeight: 44).contentShape(Rectangle())
+    }
+
     private func earlier(_ meal: FoodEntry) -> FoodEntry? {
         for group in previousMeals[meal.slot] ?? [] {
             let matches = group.entries.filter {
@@ -166,15 +177,34 @@ struct DayReplay: View {
 
 struct SourceNote: View {
     let sync: HealthSync
+    @State private var problem: String?
+    @State private var connecting = false
 
     var body: some View {
+        let unasked = HealthProbe.shared.isUnasked && !DemoMode.isOn
         DetailSection("Data sources", symbol: "info.circle") {
             Panel("Apple Health", trailing: sync.isSyncing ? "Syncing" : nil) {
                 Text(sync.lastSync.map { "Last sync · " + Format.stamp($0) } ?? "No completed sync yet")
-                Text(sync.status).font(.footnote).foregroundStyle(Theme.text2)
+                Text(unasked ? "Not connected" : sync.status).font(.footnote).foregroundStyle(Theme.text2)
                 Text("Steps and sleep come from Health. Sleep stages and recovery are estimates. Meals, tags and lifts come from your log.")
                     .font(.footnote).padding(.top, 8)
+                if unasked {
+                    Button { connect() } label: {
+                        Label("Connect Apple Health", systemImage: "heart")
+                            .font(.headline).frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain).foregroundStyle(Theme.accent).disabled(connecting)
+                }
+                if let problem { Text(problem).font(.footnote).foregroundStyle(Theme.red) }
             }
+        }
+    }
+
+    private func connect() {
+        connecting = true
+        Task {
+            problem = await HealthProbe.shared.requestAccess()
+            connecting = false
         }
     }
 }

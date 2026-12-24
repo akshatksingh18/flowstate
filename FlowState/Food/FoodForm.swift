@@ -127,6 +127,11 @@ enum FoodForm {
         return parts.isEmpty ? nil : parts.reduce(0, +)
     }
 
+    /// Which of protein, carbs and fat have a target, as said in a sentence.
+    static func energyMacros(_ targets: Nutrients) -> [String] {
+        [(targets.protein, "protein"), (targets.carbs, "carbs"), (targets.fat, "fat")].compactMap { $0 == nil ? nil : $1 }
+    }
+
     /// What is left of the goal after `eaten`: kcal and protein, each nil without a target.
     static func left(goal: Nutrients?, eaten: Nutrients) -> (kcal: Double?, protein: Double?) {
         (goal?.energy.map { $0 - (eaten.energy ?? 0) }, goal?.protein.map { $0 - (eaten.protein ?? 0) })

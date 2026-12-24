@@ -67,10 +67,17 @@ struct SavedMealLogView: View {
                 } label: {
                     Text(FoodModel.addTitle(slot)).font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity)
                 }
+                .buttonStyle(.borderedProminent).controlSize(.large).tint(Theme.accent).foregroundStyle(Theme.page)
                 .disabled(adjusted == nil)
-                Button("Delete saved meal", role: .destructive) { confirmDelete = true }.frame(maxWidth: .infinity)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
             } footer: {
                 Text("Amounts apply only to this log. Your saved meal stays the same.").foregroundStyle(Theme.text2)
+            }
+
+            Section {
+                Button("Delete saved meal", role: .destructive) { confirmDelete = true }
+                    .foregroundStyle(Theme.red).frame(maxWidth: .infinity)
             }
             .listRowBackground(Theme.surface)
 

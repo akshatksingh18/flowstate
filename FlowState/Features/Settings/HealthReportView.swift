@@ -53,10 +53,12 @@ struct HealthReportView: View {
                     .buttonStyle(.borderedProminent).controlSize(.large).tint(Theme.accent).foregroundStyle(Theme.page)
                     .disabled(!options.selected)
                     .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
+                    if let notice { Text(notice).font(.footnote).listRowBackground(Color.clear) }
                     if let error = data.error { Text(error).foregroundStyle(Theme.red) }
                 }
             }
             .flowPage()
+            .onChange(of: options) { notice = nil }
             .task {
                 if DemoMode.page == "report-preview" {
                     report = data.healthReport(options, sync: sync, today: Day(DemoMode.now))
@@ -72,8 +74,8 @@ struct HealthReportView: View {
             }
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 8) {
-                    if let notice { Text(notice).font(.footnote) }
                     if let report {
+                        if let notice { Text(notice).font(.footnote) }
                         Text("Sensitive plain text · Copy expires in 5 minutes on this device.").font(.caption)
                         HStack {
                             Button("Copy", systemImage: "doc.on.doc") {

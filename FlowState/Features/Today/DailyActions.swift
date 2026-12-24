@@ -8,7 +8,7 @@ extension TodayView {
                 if (chosenDay ?? Day(.now)) == Day(.now) {
                     DayStyleMenu(data: data, showDates: $showDates)
                 } else {
-                    Button(showDates ? "Hide week" : "Week") { showDates.toggle() }
+                    Button(showDates ? "Hide week" : "Week") { showDates.toggle() }.buttonStyle(TapArea())
                 }
             }
             if showDates {
@@ -44,7 +44,7 @@ extension TodayView {
                 Spacer()
                 Button("Full day") { data.setPreferences { $0.simplify(nil, on: day) } }
             }
-        }.padding(.vertical, 8)
+        }.buttonStyle(TapArea()).padding(.vertical, 8)
     }
 }
 
@@ -56,6 +56,7 @@ struct WhyThisButton: View {
 
     var body: some View {
         Button("Why this?") { isOpen = true }
+            .buttonStyle(TapArea())
             .confirmationDialog("Why this?", isPresented: $isOpen, titleVisibility: .visible) {
                 Button("Later", action: later)
                 Button("Show preferences", action: preferences)

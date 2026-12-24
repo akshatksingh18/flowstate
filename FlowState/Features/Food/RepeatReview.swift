@@ -18,7 +18,7 @@ struct RepeatSheet: View {
             RepeatReview(data: data, request: request) { entries in
                 dismiss()
                 done(entries)
-            }.toolbar { Button("Cancel") { dismiss() } }
+            }.toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
         }
     }
 }
@@ -65,8 +65,6 @@ struct RepeatReview: View {
     let done: ([FoodEntry]) -> Void
     @State private var rows: [RepeatPortion]
     @State private var destination: MealSlot
-    @State private var foods: [Food] = []
-    @State private var search = ""
     @State private var adding = false
     @State private var saved = false
 
@@ -86,20 +84,19 @@ struct RepeatReview: View {
                 ForEach($rows) { $row in
                     portion($row)
                 }
-                Button("Add another item", systemImage: "plus") {
-                    foods = data.myFoods()
-                    search = ""
-                    adding = true
-                }
+                Button("Add another item", systemImage: "plus") { adding = true }
             }.listRowBackground(Theme.surface)
             if let error = data.error { Text(error).foregroundStyle(Theme.red) }
         }
         .flowPage().navigationTitle("Review portions").navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
-            Button(request.slot == nil ? "Log selected foods" : "Log " + destination.title.lowercased()) {
+            Button {
                 guard !saved, let made = data.repeatEntries(entries, slot: request.slot == nil ? nil : destination, on: request.day) else { return }
                 saved = true
                 done(made)
+            } label: {
+                Text(request.slot == nil ? "Log selected foods" : "Log " + destination.title.lowercased())
+                    .font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent).tint(Theme.accent).foregroundStyle(Theme.page).controlSize(.large)
             .disabled(saved || entries.isEmpty || entries.count != rows.count || data.preferences.gentle)
@@ -107,13 +104,7 @@ struct RepeatReview: View {
         }
         .sheet(isPresented: $adding) {
             NavigationStack {
-                List {
-                    ForEach(foods.filter { search.isEmpty || FoodPicker.matches(search, $0.name) }) { food in
-                        Button(food.name) { append(food) }
-                    }
-                    if foods.isEmpty { Text("Save a food in My foods to add it here.") }
-                }.searchable(text: $search).navigationTitle("My foods")
-                    .toolbar { Button("Cancel") { adding = false } }
+                MealFoodPicker(foods: data.myFoods(), nothing: "Save a food in My foods to add it here.", pick: append)
             }
         }
     }
@@ -136,8 +127,8 @@ struct RepeatReview: View {
             if request.slot == nil { slotPicker(item.slot) }
             HStack {
                 TextField("Amount", text: item.amount).keyboardType(.decimalPad)
-                    .accessibilityLabel("Amount of " + row.original.name).textFieldStyle(.roundedBorder)
-                let unit = FoodModel.unitName(row.original.unit)
+                    .accessibilityLabel("Amount of " + row.original.name).font(Theme.number(19))
+                let unit = FoodModel.unitName(row.original.unit, count: row.measure == nil ? FoodForm.number(row.amount) : nil)
                 if row.measures.isEmpty { Text(unit) }
                 else {
                     Menu(row.measure?.name ?? unit) {

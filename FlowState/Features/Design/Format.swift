@@ -76,6 +76,13 @@ enum Format {
         return day.start(calendar: calendar).formatted(style)
     }
 
+    /// "Nov 25 – Dec 24", with each year when they differ: "Dec 25, 2025 – Dec 24, 2026".
+    static func dateRange(_ first: Day, _ last: Day, calendar: Calendar = .current, locale: Locale = .current) -> String {
+        let plain = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone).month(.abbreviated).day()
+        let style = first.year == last.year ? plain : plain.year()
+        return [first, last].map { $0.start(calendar: calendar).formatted(style) }.joined(separator: " – ")
+    }
+
     /// "Mon", or "Monday" when `wide`.
     static func weekday(_ day: Day, wide: Bool = false, calendar: Calendar = .current, locale: Locale = .current) -> String {
         let style = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone).weekday(wide ? .wide : .abbreviated)

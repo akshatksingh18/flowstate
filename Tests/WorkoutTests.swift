@@ -373,4 +373,11 @@ final class TrainingLoadTests: XCTestCase {
         XCTAssertEqual(after.last, "Run done · 2 of 2 this week")
         XCTAssertEqual(WeekPlanLine.lines(WeekPlan(), finished: lifts, splits: [], history: history, treadmill: [], now: now, weekday: 2), [])
     }
+
+    func testARunningTreadmillSessionIsNamedByTheMachineItIsOn() {
+        var session = TreadmillSession.start(at: TestCalendar.date(2026, 12, 24, 8))
+        XCTAssertEqual(session.liveTitle, Treadmill.title(.walk))
+        session.set(at: TestCalendar.date(2026, 12, 24, 8, 20)) { $0.mode = .stairs }
+        XCTAssertEqual(session.liveTitle, Treadmill.title(.stairs))
+    }
 }

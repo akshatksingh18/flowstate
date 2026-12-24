@@ -24,7 +24,7 @@ struct BusyMealPicker: View {
                     }
                 }
             }.flowPage().navigationTitle("Repeat a meal")
-                .toolbar { Button("Cancel") { dismiss() } }
+                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
                 .task {
                     let recent = data.pastMeals(before: day)
                     meals = MealSlot.allCases.flatMap { Array((recent[$0] ?? []).prefix(3)) }.sorted { $0.day > $1.day }

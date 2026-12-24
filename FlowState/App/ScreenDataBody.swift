@@ -59,6 +59,11 @@ extension ScreenData {
         read("Weigh-ins") { try Self.weights($0) } ?? []
     }
 
+    /// Every tape session, newest first.
+    func bodyMeasurements() -> [BodyMeasurement] {
+        read("Measurements") { try BodyLog(context: $0).measurements() } ?? []
+    }
+
     /// FlowState's weigh-ins merged with the weights other apps wrote to Apple Health.
     static func weights(_ context: ModelContext, calendar: Calendar = .current) throws -> [WeightReading] {
         BodyProgress.merged(try BodyLog(context: context, calendar: calendar).readings(),
@@ -99,6 +104,11 @@ extension ScreenData {
 
     func deletePhoto(_ id: UUID) {
         write("Deleting the photo") { try BodyLog(context: $0).deletePhoto(id) }
+    }
+
+    @discardableResult
+    func deletePhase(_ id: UUID) -> Bool {
+        write("Removing the body goal") { try BodyLog(context: $0).deletePhase(id) }
     }
 
     /// Starts `phase` on `day`; `rate` is the kg per week to move, unsigned.

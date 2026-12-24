@@ -75,7 +75,7 @@ struct TreadmillView: View {
                     }
                     Section {
                         Button { finish() } label: {
-                            Text("Finish").font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity)
+                            Text("Finish").font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 36)
                         }
                         .buttonStyle(.borderedProminent)
                         .tint(Theme.accent)
@@ -85,6 +85,7 @@ struct TreadmillView: View {
                     }
                     Section {
                         Button("Discard session", role: .destructive) { discarding = true }
+                            .foregroundStyle(Theme.red)
                             .frame(maxWidth: .infinity)
                             .confirmationDialog("Discard this session?", isPresented: $discarding, titleVisibility: .visible) {
                                 Button("Discard session", role: .destructive) { data.deleteTreadmill(session.id) }
@@ -207,14 +208,14 @@ struct TreadmillSummaryView: View {
                         }
                     }
                     Section {
-                        Button("Delete session", role: .destructive) { deleting = true }
+                        Button("Delete session", role: .destructive) { deleting = true }.foregroundStyle(Theme.red)
                     }
                 }
                 .listRowBackground(Theme.surface)
             }
             .listStyle(.insetGrouped)
             .flowPage()
-            .navigationTitle("Treadmill")
+            .navigationTitle("Session")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }

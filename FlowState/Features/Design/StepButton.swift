@@ -5,6 +5,7 @@ struct StepButton: View {
     let symbol: String
     let name: String
     let step: () -> Void
+    @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
         Button(action: step) {
@@ -15,6 +16,7 @@ struct StepButton: View {
         }
         .buttonStyle(.borderless)
         .foregroundStyle(Theme.accent)
+        .opacity(isEnabled ? 1 : 0.4)
         .accessibilityLabel(name)
         .buttonRepeatBehavior(.enabled)
     }

@@ -31,16 +31,16 @@ struct NumberSource: View {
                     Text(title).font(Theme.display(32))
                     Text(explanation).fixedSize(horizontal: false, vertical: true)
                     if let first = coverage.dates.first, let last = coverage.dates.last {
-                        Panel(first == last ? Format.shortDate(first) : Format.shortDate(first) + " – " + Format.shortDate(last)) {
-                            Text("\(coverage.available.count) of \(coverage.dates.count) days with a value").font(.headline)
+                        Panel(first == last ? Format.shortDate(first) : Format.dateRange(first, last)) {
+                            Text("\(coverage.available.count) of \(coverage.dates.count) \(coverage.dates.count == 1 ? "day" : "days") with a value").font(.headline)
                             Text(coverage.available.last.map { "Latest result · " + Format.shortDate($0) } ?? "No result in this period")
                                 .foregroundStyle(Theme.text2)
                         }
                     }
                     if !coverage.missing.isEmpty {
                         DisclosureGroup("Missing days (\(coverage.missing.count))") {
-                            Text(coverage.missing.map(\.description).joined(separator: ", "))
-                                .font(.subheadline).padding(.vertical, 8)
+                            Text(coverage.missing.map { Format.shortDate($0) }.joined(separator: ", "))
+                                .font(.subheadline).padding(.vertical, 8).frame(maxWidth: .infinity, alignment: .leading)
                         }
                         Text("A missing value can mean an incomplete log, missing permissions or too little history. It doesn’t count as zero.")
                     }
@@ -60,7 +60,7 @@ struct SourceLink: View {
 
     var body: some View {
         Button("Where this comes from", systemImage: "info.circle") { open = true }
-            .font(.subheadline).sheet(isPresented: $open) { content() }
+            .font(.subheadline).buttonStyle(TapArea()).sheet(isPresented: $open) { content() }
     }
 }
 

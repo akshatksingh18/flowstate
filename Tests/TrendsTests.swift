@@ -213,6 +213,7 @@ final class TrendsTests: XCTestCase {
         XCTAssertEqual(lines["Lifting"]?.sub, "1 session")
         XCTAssertEqual(lines["Sleep"]?.value, Format.hoursMinutes((29 * 7 + 8.5) / 30 * 3_600))
         XCTAssertNil(lines["Weight"], "the year's first week has no weigh-in")
+        XCTAssertEqual(review.empty, "Nothing to add up yet. Your year counts up to yesterday.")
         XCTAssertEqual(YearReview.offered(today: Day(year: 2027, month: 1, day: 5)), 2026)
         XCTAssertEqual(YearReview.offered(today: day(12, 7)), 2026)
     }

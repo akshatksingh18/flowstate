@@ -22,6 +22,8 @@ struct YearReview: Equatable {
     let sub: String
     let months: [Month]
     let lines: [MonthReview.Line]
+    /// Shown without any lines; today's own records don't count yet in the current year.
+    var empty: String { title == "\(year)" ? "Nothing was recorded this year." : "Nothing to add up yet. Your year counts up to yesterday." }
 
     /// The year to offer on Trends: last year in January, this year after.
     static func offered(today: Day) -> Int { today.month == 1 ? today.year - 1 : today.year }

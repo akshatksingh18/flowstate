@@ -62,7 +62,7 @@ struct FoodAmountView: View {
                     }
                     .pickerStyle(.segmented)
                 }
-                AmountField(text: $text, unitName: measure.map { typed == 1 ? $0.name : String($0.count(2).dropFirst(2)) } ?? FoodModel.unitName(unit),
+                AmountField(text: $text, unitName: measure.map { typed == 1 ? $0.name : String($0.count(2).dropFirst(2)) } ?? FoodModel.unitName(unit, count: typed),
                             picks: quickPicks, focusWhenEmpty: !isEditing)
                 if let portions {
                     SideBySide(spacing: 12, from: .xxLarge) {
@@ -129,8 +129,11 @@ struct FoodAmountView: View {
                 if case .edit(let entry) = mode {
                     Button("Add again today") {
                         repeatRequest = RepeatRequest(entries: [entry], day: Day(.now), slot: entry.slot)
-                    }.frame(maxWidth: .infinity)
-                    Button("Delete \(name)", role: .destructive) { confirmDelete = true }.frame(maxWidth: .infinity)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+                    Button("Delete \(name)", role: .destructive) { confirmDelete = true }
+                        .foregroundStyle(Theme.red).frame(maxWidth: .infinity)
                 }
             }
             .listRowBackground(Theme.surface)

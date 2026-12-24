@@ -98,19 +98,20 @@ struct SleepView: View {
         do {
             return NightHeart.make(try await HeartRateReader.read(window), window: window)
         } catch {
-            data.report("Overnight heart rate couldn't be read: \(error.localizedDescription)")
+            if !HealthProblem.isUnconnected(error) { data.report("Overnight heart rate couldn't be read: \(HealthProblem.words(error))") }
             return nil
         }
     }
 
     private func needPanel(_ model: SleepModel) -> some View {
-        RowsPanel("Sleep you need tonight", items: [
+        let recorded = !model.owedNights.isEmpty
+        return RowsPanel("Sleep you need tonight", items: [
             RowItem("Your target", value: Format.hoursMinutes(model.need.target)),
             RowItem("Sleep debt, \(SleepScore.debtNights) nights",
-                    sub: model.need.debt < 60 ? "You're caught up" : "You're \(Format.hoursMinutes(model.need.debt)) short; tonight makes up a quarter",
-                    value: Format.signedDuration(model.need.debt / 4)),
-            RowItem("Nap today", value: Format.signedDuration(-model.need.naps)),
-            RowItem("Aim for", sub: "Kept within \(Format.number(model.needRange.lowerBound))–\(Format.number(model.needRange.upperBound)) h for your age",
+                    sub: SleepModel.debtWords(model.need.debt, nights: model.owedNights.count),
+                    value: recorded ? Format.signedDuration(model.need.debt / 4) : "—"),
+            RowItem("Nap today", value: recorded || model.need.naps > 0 ? Format.signedDuration(-model.need.naps) : "—"),
+            RowItem("Aim for", sub: "Kept within \(Format.number(model.needRange.lowerBound))–\(Format.number(model.needRange.upperBound)) h",
                     value: Format.hoursMinutes(model.need.need), emphasised: true),
         ])
     }

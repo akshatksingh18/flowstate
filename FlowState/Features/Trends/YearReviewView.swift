@@ -44,7 +44,7 @@ struct YearReviewView: View {
             }
         }
         if review.lines.isEmpty {
-            Text("Nothing was recorded this year.").font(Theme.font(14)).foregroundStyle(Theme.text2)
+            Text(review.empty).font(Theme.font(14)).foregroundStyle(Theme.text2)
         } else {
             RowsPanel("In review", footer: "Scores as on their pages; distance from the Watch's runs; weight from the first and last week's weigh-ins.",
                       items: review.lines.map { RowItem($0.label, sub: $0.sub, value: $0.value, unit: $0.unit) })

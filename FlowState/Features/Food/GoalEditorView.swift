@@ -63,6 +63,7 @@ struct GoalEditorView: View {
             }
         }
         .flowPage()
+        .keepsTyping(fields)
         .navigationTitle("Goal")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -89,11 +90,14 @@ struct GoalEditorView: View {
     private var footer: String {
         if tried, !invalid.isEmpty { return "Type a number for \(invalid.joined(separator: ", "))." }
         guard let macros = FoodForm.macroEnergy(targets) else {
-            return "Leave a target blank to skip it. Protein, carbs and fat count \(units.energyPerGram)."
+            return "Leave a target blank to skip it, or all of them for no goal. Protein, carbs and fat count \(units.energyPerGram)."
         }
-        let total = "Protein, carbs and fat add up to \(units.energyText(macros)) \(units.energyName)"
+        let set = FoodForm.energyMacros(targets)
+        let total = "\(set.formatted(.list(type: .and)).capitalizedFirst) \(set.count == 1 ? "is" : "add up to") \(units.energyText(macros)) \(units.energyName)"
         guard let kcal = targets.energy else { return "\(total)." }
         let gap = kcal - macros
+        // With a macro left blank, the rest of the calories are its, so only going over says anything.
+        guard set.count == 3 || gap <= -1 else { return "\(total) of your calories." }
         let rest = abs(gap) < 1 ? "exactly your calories" : "\(units.energyText(abs(gap))) \(units.energyName) \(gap > 0 ? "under" : "over") your calories"
         return "\(total), \(rest)."
     }

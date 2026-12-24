@@ -17,16 +17,21 @@ enum LiftHealthWriter {
         }
     }
 
-    /// Returns the saved workout's Health ID. Asks for the workout permission first if it was
-    /// never asked.
+    /// Asks for the workout permission if it was never asked. A screen calls this before it closes:
+    /// iOS can't show the permission page over a closing sheet, and the save would then wait forever. True when it asked.
+    @discardableResult
+    static func askIfNeeded(store: HKHealthStore = HealthCatalog.store) async throws -> Bool {
+        guard HKHealthStore.isHealthDataAvailable() else { throw Failure.unavailable }
+        guard store.authorizationStatus(for: HKObjectType.workoutType()) == .notDetermined else { return false }
+        try await store.requestAuthorization(toShare: HealthCatalog.shareTypes, read: HealthCatalog.readTypes)
+        return true
+    }
+
+    /// Returns the saved workout's Health ID.
     static func save(name: String, sessionID: UUID, start: Date, end: Date,
                      store: HKHealthStore = HealthCatalog.store) async throws -> UUID {
-        guard HKHealthStore.isHealthDataAvailable() else { throw Failure.unavailable }
-        let type = HKObjectType.workoutType()
-        if store.authorizationStatus(for: type) == .notDetermined {
-            try await store.requestAuthorization(toShare: HealthCatalog.shareTypes, read: HealthCatalog.readTypes)
-        }
-        guard store.authorizationStatus(for: type) == .sharingAuthorized else { throw Failure.notAllowed }
+        try await askIfNeeded(store: store)
+        guard store.authorizationStatus(for: HKObjectType.workoutType()) == .sharingAuthorized else { throw Failure.notAllowed }
 
         let configuration = HKWorkoutConfiguration()
         configuration.activityType = .traditionalStrengthTraining

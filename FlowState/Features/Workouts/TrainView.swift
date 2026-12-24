@@ -51,15 +51,21 @@ struct TrainView: View {
                             SessionPlanView(data: data, split: next, carried: lift?.carried == true).id(next.id)
                         }
                     } else {
-                        Button("Choose a routine or start an empty session") { page = .lifts }
+                        Panel(flush: true) { link("Choose a routine or start an empty session", "dumbbell") { page = .lifts } }
                     }
-                    Button("Treadmill or stair climber", systemImage: "figure.walk.treadmill") { data.startTreadmill() }
                 }
                 if !plan.isEmpty {
                     Text(plan.summary(weekday: data.preferences.weekday)).font(.subheadline).foregroundStyle(Theme.text2)
                 }
-                Button("Lift history and exercise library") { page = .lifts }
-                Button("Runs and activity history") { page = .workouts }
+                Panel(flush: true) {
+                    if !running {
+                        link("Start treadmill or stair climber", "figure.walk.treadmill") { data.startTreadmill() }
+                        Divider()
+                    }
+                    link("Lift history and exercise library", "list.bullet") { page = .lifts }
+                    Divider()
+                    link("Runs and activity history", "figure.run") { page = .workouts }
+                }
                 if let error = data.error { Text(error).foregroundStyle(Theme.red) }
             }
             .padding(Theme.gutter)
@@ -73,6 +79,19 @@ struct TrainView: View {
                                              now: DemoMode.now, weekday: prefs.weekday)
             running = LiveSession.current(data) != nil
         }
+    }
+
+    /// A row that opens another part of Train, tappable along its whole width.
+    private func link(_ title: String, _ symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Image(systemName: symbol).foregroundStyle(Theme.accent).frame(width: 24).accessibilityHidden(true)
+                RowView(item: RowItem(title))
+                Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.text2).accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     @Environment(\.openLifts) private var resume

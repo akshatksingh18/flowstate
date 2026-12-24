@@ -183,6 +183,14 @@ final class BodyModelTests: XCTestCase {
         XCTAssertNil(records.phases.first?.endDay)
         XCTAssertEqual(records.readings.count, 1)
         XCTAssertNil(records.scale)
+
+        // Removing the goal brings back the one before it, and removing that leaves none.
+        XCTAssertTrue(data.setPhase(.bulk, from: today.adding(days: -30), rate: 0.25, endDay: nil))
+        XCTAssertTrue(data.deletePhase(try XCTUnwrap(records.phases.first).id))
+        let left = data.body(on: today, profile: Profile(), history: []).phases
+        XCTAssertEqual(left.map(\.phase), [.bulk])
+        XCTAssertTrue(data.deletePhase(try XCTUnwrap(left.first).id))
+        XCTAssertTrue(data.body(on: today, profile: Profile(), history: []).phases.isEmpty)
         XCTAssertNil(data.error)
     }
 
@@ -256,6 +264,17 @@ final class BodyModelTests: XCTestCase {
         let model = BodyModel.make(records, today: day(11, 28), weekday: 2, calendar: calendar, locale: us)
         XCTAssertEqual(model.shownSites.map(\.site), [.waistNavel])
         XCTAssertEqual(model.unchangedNames, "Neck, upper arm")
+    }
+
+    func testTheWeightChartDatesAYoungLogMoreOften() {
+        func stride(_ days: [Int]) -> Int {
+            let records = ScreenData.BodyRecords(readings: days.map { reading(80, $0) }, measurements: [], photos: [], phases: [],
+                                                 scale: nil, foodGoal: nil, maintenance: nil)
+            return BodyModel.make(records, today: day(11, 28), weekday: 2, calendar: calendar, locale: us).dateStride
+        }
+        XCTAssertEqual(stride([]), 28)
+        XCTAssertEqual(stride([10, 11]), 1)
+        XCTAssertEqual(stride([1, 21]), 5)
     }
 
     func testEmptyPageAndWording() {

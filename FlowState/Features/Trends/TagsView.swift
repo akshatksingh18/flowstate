@@ -53,7 +53,7 @@ struct TagsView: View {
     @ViewBuilder
     private func panel(_ effect: TagEffect) -> some View {
         if effect.isReady {
-            Panel(effect.name, trailing: TagWords.counts(effect)) {
+            Panel(TagName.shown(effect.name), trailing: TagWords.counts(effect)) {
                 if effect.differences.contains(where: \.isClear) {
                     VStack(alignment: .leading, spacing: 12) {
                         ForEach(effect.differences, id: \.metric) { difference in row(difference) }
@@ -62,15 +62,15 @@ struct TagsView: View {
                     Text(TagWords.unclear).font(Theme.font(14)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
                 }
                 if effect.differences.contains(where: { $0.metric == .hrv }) {
-                    TagDots(name: effect.name, tagged: effect.taggedHRV, others: effect.otherHRV).padding(.top, 14)
+                    TagDots(name: TagName.shown(effect.name), tagged: effect.taggedHRV, others: effect.otherHRV).padding(.top, 14)
                 }
             }
             if let companions = effect.companions {
-                TagCompanionPanel(name: effect.name, companions: companions) { AnyView(row($0)) }
+                TagCompanionPanel(name: TagName.shown(effect.name), companions: companions) { AnyView(row($0)) }
             }
         } else {
             let progress = TagWords.progress(effect)
-            Panel(effect.name, trailing: progress.title) {
+            Panel(TagName.shown(effect.name), trailing: progress.title) {
                 StepBar(have: progress.have, need: TagEffect.minimumNights)
                 Text(progress.sub).font(Theme.font(13.5)).foregroundStyle(Theme.text2).padding(.top, 8)
             }

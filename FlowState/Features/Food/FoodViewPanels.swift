@@ -70,7 +70,7 @@ extension FoodView {
             ForEach(Array(model.macros.prefix(3)), id: \.name) { macro in
                 VStack(alignment: .leading, spacing: 6) {
                     Text(macro.name).font(.caption).foregroundStyle(Theme.text2)
-                    Text("\(Format.number(macro.eaten)) g" + (macro.complete ? "" : " · partial")).font(.subheadline.bold())
+                    Text(macro.known ? "\(macro.amount) g" + (macro.complete ? "" : " · partial") : macro.amount).font(.subheadline.bold())
                     if let target = macro.goal, target > 0 {
                         ProgressView(value: min(1, max(0, macro.eaten / target))).tint(Theme.accent)
                     }
@@ -86,13 +86,13 @@ extension FoodView {
                     SideBySide(spacing: 6) {
                         Text(macro.name).font(Theme.font(15, weight: .medium))
                         SideGap()
-                        Text("\(Format.number(macro.eaten))\(macro.goal.map { " / \(Format.number($0))" } ?? "") g")
+                        Text("\(macro.amount)\(macro.goal.map { " / \(Format.number($0))" } ?? "")\(macro.known || macro.goal != nil ? " g" : "")")
                             .font(Theme.number(15)).foregroundStyle(Theme.text2)
                     }
                     if let target = macro.goal, target > 0 {
                         ProgressView(value: min(1, max(0, macro.eaten / target))).tint(Theme.food)
                     }
-                    if !macro.complete { Text("Partial total").font(.caption).foregroundStyle(Theme.yellow) }
+                    if !macro.complete { Text(macro.known ? "Partial total" : "Not given by any food logged").font(.caption).foregroundStyle(Theme.yellow) }
                 }
                 .padding(.vertical, 8)
             }

@@ -149,11 +149,15 @@ struct ScheduleEditor: View {
                     if !plan.runDays.isEmpty {
                         Text("\(plan.runMinutes) min · \(plan.runIndoor ? "Treadmill" : "Outdoor run")")
                         if plan.runIndoor && preview == nil {
-                            Button("Open treadmill") { if data.startTreadmill(.run) { dismiss() } }
+                            Button { if data.startTreadmill(.run) { dismiss() } } label: {
+                                Self.action("Open treadmill", "figure.run.treadmill")
+                            }.buttonStyle(.plain)
                         }
                     }
                     if prefs.weekOverride == start || preview != nil {
-                        Button("Use recurring plan") { update(recurring); reset = true }
+                        Button { update(recurring); reset = true } label: {
+                            Self.action("Use recurring plan", "arrow.uturn.backward")
+                        }.buttonStyle(.plain)
                     }
                     Panel("Next week", trailing: Format.shortDate(next)) {
                         Text(recurring.summary(weekday: prefs.weekday))
@@ -210,6 +214,12 @@ struct ScheduleEditor: View {
         }) { dismiss() }
     }
 
+    /// A text button in the page's own column, a full 44 points tall.
+    private static func action(_ title: String, _ symbol: String) -> some View {
+        Label(title, systemImage: symbol).font(Theme.font(15, weight: .medium)).foregroundStyle(Theme.accent)
+            .frame(minHeight: 44).contentShape(Rectangle())
+    }
+
     private func moveMenu(_ name: String, _ plan: WeekPlan, start: Day) -> some View {
         let dates = (0..<7).map { start.adding(days: $0) }.filter { $0 >= opened }
         let source = dates.first { WeekPlan.weekday($0) == focusDay && plan.liftDays.contains(WeekPlan.weekday($0)) }
@@ -252,6 +262,7 @@ struct ScheduleButton: View {
     var body: some View {
         Button { showing = true } label: {
             Label(title, systemImage: "calendar").font(Theme.font(14, weight: .medium))
+                .frame(minHeight: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain).foregroundStyle(Theme.accent)
         .sheet(isPresented: $showing) { ScheduleEditor(data: data, focusDay: focusDay) }

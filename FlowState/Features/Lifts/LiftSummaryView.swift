@@ -14,6 +14,7 @@ struct LiftSummaryView: View {
 
     @Environment(\.dismiss) private var dismiss
     @AppStorage(LiftSummaryView.saveToHealthKey) private var saveToHealth = false
+    @State private var finishing = false
     @AppStorage(RestAlerts.endsKey) private var restEnds: Double = 0
     @AppStorage(RestAlerts.lengthKey) private var restLength: Int = 0
     @State private var openedAt = Date.now
@@ -78,7 +79,7 @@ struct LiftSummaryView: View {
                     }
                     Section {
                         Button { done() } label: {
-                            Text("Done").font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity)
+                            Text("Done").font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 36)
                         }
                         .buttonStyle(.borderedProminent)
                         .tint(Theme.accent)
@@ -126,7 +127,7 @@ struct LiftSummaryView: View {
             do {
                 samples = try await HeartRateReader.read(interval)
             } catch {
-                data.report("The session's heart rate couldn't be read: \(error.localizedDescription)")
+                if !HealthProblem.isUnconnected(error) { data.report("The session's heart rate couldn't be read: \(HealthProblem.words(error))") }
                 return nil
             }
         }
@@ -220,7 +221,22 @@ struct LiftSummaryView: View {
 
     // MARK: Done
 
+    /// The Health permission page comes first, while this sheet can still show it.
     private func done() {
+        guard saveToHealth else { return finish() }
+        guard !finishing else { return }
+        finishing = true
+        Task {
+            // A refusal is reported by the save itself, after the session is safely finished.
+            let asked = (try? await LiftHealthWriter.askIfNeeded()) ?? false
+            finish()
+            finishing = false
+            // Already answered, so this shows nothing: it starts the syncs the new access allows.
+            if asked, let message = await HealthProbe.shared.requestAccess() { data.report(message) }
+        }
+    }
+
+    private func finish() {
         guard let saved = data.finishLift(workout) else { return }
         restEnds = 0
         restLength = 0
@@ -233,8 +249,9 @@ struct LiftSummaryView: View {
                 let id = try await LiftHealthWriter.save(name: saved.splitName ?? "Strength", sessionID: saved.id,
                                                          start: saved.startedAt, end: end)
                 data.changeLift(saved, "Linking the Apple Health workout") { $0.healthWorkoutID = id }
+                await HealthSync.shared.sync(reason: "lift session saved")
             } catch {
-                data.report("The session is saved in FlowState but not in Apple Health: \(error.localizedDescription)")
+                data.report("The session is saved in FlowState but not in Apple Health: \(HealthProblem.words(error))")
             }
         }
     }

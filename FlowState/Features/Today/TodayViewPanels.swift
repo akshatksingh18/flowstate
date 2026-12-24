@@ -60,13 +60,13 @@ extension TodayView {
                 ScheduleButton(data: data)
             }
             if model.isToday, prefs.style(on: day) == .travel {
-                Label(TimeZone.current.identifier.replacingOccurrences(of: "_", with: " "), systemImage: "clock")
+                Label(TimeZone.current.localizedName(for: .generic, locale: .current) ?? TimeZone.current.identifier, systemImage: "clock")
                     .font(.caption).foregroundStyle(Theme.text2)
             }
             let earlySleep = prefs.openingFocus == .sleep && focus != .resume
             if earlySleep { night(model) }
             if deferredFocus == day && focus != .resume {
-                Button("Show next step") { deferredFocus = nil }
+                EmptyView()
             } else if runFirst {
                 RunPlanCard(data: data, plan: plan, carried: model.carriedRun) { schedule = true }
             } else if focus == .lift, let next = model.next {
@@ -74,14 +74,18 @@ extension TodayView {
             } else {
                 VStack(alignment: .leading, spacing: 9) {
                     if focus == .food, !prefs.quiet, let line = model.foodHeadline { Text(line.text).font(Theme.display(24)) }
-                if focus == .meal, let usual { Text(usual.names).font(.subheadline) }
+                    if focus == .meal, let usual { Text(usual.names).font(.subheadline) }
                     if focus == .bedtime, let bedtime = model.bedtime { Text(bedtime.title).font(Theme.display(24)) }
                     focusButton(focus, model)
                 }
             }
             if model.isToday && focus != .resume {
                 HStack {
-                    if deferredFocus != day { WhyThisButton(later: { deferredFocus = day }, preferences: { path.append(Page.settings) }) }
+                    if deferredFocus == day {
+                        Button("Show next step") { deferredFocus = nil }
+                    } else {
+                        WhyThisButton(later: { deferredFocus = day }, preferences: { path.append(Page.settings) })
+                    }
                     Spacer()
                     OneTaskButton(data: data, day: day, title: back == nil ? "One task today" : "Ease back in", symbol: "leaf")
                 }.font(.subheadline)

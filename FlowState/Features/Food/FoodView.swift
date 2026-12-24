@@ -67,7 +67,6 @@ struct FoodView: View {
     @State private var editingGoal = false
     @State private var editing: EntrySheet?
     @State private var savingMeal: FoodModel.Meal?
-    @State private var mealName = ""
     @State private var deletingMeal: FoodModel.Meal?
     @State private var past: [MealSlot: [FoodPicker.PastMeal]] = [:]
     @State private var copying: Copying?
@@ -186,21 +185,7 @@ struct FoodView: View {
                     }
                 }
             }
-            .alert("Save \(savingMeal?.title ?? "") as a meal", isPresented: Binding(
-                get: { savingMeal != nil }, set: { if !$0 { savingMeal = nil } }
-            )) {
-                TextField("Name", text: $mealName)
-                Button("Save") {
-                    if let meal = savingMeal {
-                        data.saveMeal(name: mealName, slot: meal.slot, entries: meal.entries)
-                    }
-                    savingMeal = nil
-                }
-                .disabled(mealName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                Button("Cancel", role: .cancel) { savingMeal = nil }
-            } message: {
-                Text("It joins Saved meals with these foods at these amounts.")
-            }
+            .modifier(SaveMealPrompt(data: data, meal: $savingMeal))
             .confirmationDialog(
                 "Delete everything in \(deletingMeal?.title ?? "this meal")?",
                 isPresented: Binding(get: { deletingMeal != nil }, set: { if !$0 { deletingMeal = nil } }),
@@ -229,9 +214,8 @@ struct FoodView: View {
     private func content(_ model: FoodModel) -> some View {
         if data.preferences.partial(day) {
             PartialDayToggle(data: data, day: day)
-        } else if !data.preferences.quiet {
-            top(model)
         }
+        if !data.preferences.quiet { top(model) }
         if !insights {
             addButtons
             if !drafts.isEmpty {
@@ -319,7 +303,7 @@ struct FoodView: View {
             .buttonStyle(.plain)
             Button { adding = Adding(start: .scan) } label: {
                 Label("Scan", systemImage: "barcode.viewfinder")
-                    .frame(minWidth: 92, minHeight: 50)
+                    .frame(minWidth: 92, minHeight: 50).contentShape(Rectangle())
             }.buttonStyle(.plain)
             Menu {
                 Button("My foods", systemImage: "fork.knife") { adding = Adding(start: .myFoods) }
@@ -474,10 +458,7 @@ struct FoodView: View {
                 }
             }
             if !meal.lines.isEmpty {
-                Button {
-                    mealName = meal.title
-                    savingMeal = meal
-                } label: { Label("Save as a meal", systemImage: "bookmark") }
+                Button { savingMeal = meal } label: { Label("Save as a meal", systemImage: "bookmark") }
                 Button { editing = EntrySheet(title: meal.title, entries: meal.entries) } label: {
                     Label("Edit amounts", systemImage: "slider.horizontal.3")
                 }

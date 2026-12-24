@@ -33,6 +33,7 @@ extension LiftSessionView {
                             Button("Delete", role: .destructive) {
                                 data.changeLift(workout, "Deleting the set") { try $0.removeSet(set.id, from: exercise.id) }
                             }
+                            .tint(.red)
                         }
                 }
             }
@@ -281,8 +282,8 @@ extension LiftSessionView {
         return NextSetBlock(
             title: warmUp ? "Warm-up" : drop ? "Drop set" : "Set \(exercise.working.count + 1)", isWarmUp: warmUp, isDrop: drop,
             last: before(exercise, last: last), unit: exercise.unit, loadMode: exercise.loadMode,
-            load: Binding(get: { loadText[id] ?? "" }, set: { loadText[id] = $0 }),
-            reps: Binding(get: { repsText[id] ?? "" }, set: { repsText[id] = $0 }),
+            load: Binding(get: { loadText[id] ?? "" }, set: { loadText[id] = $0; clearProblem(id) }),
+            reps: Binding(get: { repsText[id] ?? "" }, set: { repsText[id] = $0; clearProblem(id) }),
             suggestion: suggestion, focus: $focus, loadField: .load(id), repsField: .reps(id),
             toggleWarmUp: { toggleWarmUp(id) },
             step: { isLoad, up in change(exercise, entered(exercise, suggestion: suggestion), isLoad: isLoad, up: up) },

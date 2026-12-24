@@ -91,6 +91,16 @@ final class RunTraceTests: XCTestCase {
         XCTAssertEqual(model.effort?.word, "Moderate")
     }
 
+    func testAWorkoutWithoutHeartRateSaysSo() {
+        func model(_ samples: [HeartRateSample]) -> WorkoutDetailModel {
+            let record = WorkoutRecord(activity: 50, start: start, end: at(600), activeEnergy: nil, fromWatch: false)
+            return .make(record: record, day: today, today: today, detail: WorkoutDetail(heartRate: samples),
+                         anchors: nil, strain: nil, calendar: calendar)
+        }
+        XCTAssertTrue(model([]).hasNoHeartRate)
+        XCTAssertFalse(model([HeartRateSample(time: at(10), bpm: 120), HeartRateSample(time: at(500), bpm: 130)]).hasNoHeartRate)
+    }
+
     func testTheHeartLineSplitsByZoneAndStaysJoined() {
         let anchors = Strain.Anchors(restingHeartRate: 50, maximumHeartRate: 190, sex: .male)
         let samples = [100.0, 160, 160, 100].enumerated().map { HeartRateSample(time: at(Double($0.offset) * 60), bpm: $0.element) }

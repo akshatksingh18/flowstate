@@ -35,7 +35,7 @@ extension FoodAddView {
                 newFoodRow
                 newRecipeRow
             } footer: {
-                if recent.isEmpty {
+                if recent.isEmpty, choices.favorites.isEmpty {
                     Text("Foods you log show up here. Scan a barcode or create a food to get started.").foregroundStyle(Theme.text2)
                 } else {
                     Text("Tap a food or + to enter how much you ate. Or type a whole meal, like “2 eggs, toast”.").foregroundStyle(Theme.text2)
@@ -61,7 +61,7 @@ extension FoodAddView {
             ForEach(foods.filter { food in query.isEmpty || !recent.contains { $0.food.id == food.id } }, id: \.id) { food in
                 foodRow(food, amount: FoodPicker.defaultAmount(food, last: choices.lastAmounts[food.id]))
                     .swipeActions {
-                        Button("Delete", role: .destructive) { data.deleteFood(food.id) }
+                        Button("Delete", role: .destructive) { data.deleteFood(food.id) }.tint(.red)
                     }
             }
         }
@@ -85,7 +85,7 @@ extension FoodAddView {
     }
 
     private var newRecipeRow: some View {
-        Button { path.append(.recipe(nil, again: false)) } label: { Label("New recipe", systemImage: "frying.pan") }
+        Button { path.append(.recipe(nil, again: false)) } label: { Label { Text("New recipe") } icon: { Image(systemName: "frying.pan").imageScale(.small) } }
             .listRowBackground(Theme.surface)
     }
 

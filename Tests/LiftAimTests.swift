@@ -20,6 +20,16 @@ final class LiftAimTests: XCTestCase {
         return LiftWorkout(startedAt: date, endedAt: date.addingTimeInterval(3_600), exercises: [bench(sets)])
     }
 
+    @MainActor
+    func testStrengthIsComparedAcrossDaysOnly() {
+        let calendar = TestCalendar.utc
+        let today = [workout([set(60, 5)], daysAgo: 0), workout([set(50, 5)], daysAgo: 0.01)]
+        XCTAssertTrue(ProgressComparison.changes(today, calendar: calendar).isEmpty)
+        let rows = ProgressComparison.changes(today + [workout([set(40, 8)], daysAgo: 14)], calendar: calendar)
+        XCTAssertEqual(rows.map(\.label), ["Bench press"])
+        XCTAssertEqual(rows.first?.value?.contains("40"), true)
+    }
+
     // MARK: Rep range
 
     func testAimGoesUpOnlyWhenEveryPlannedSetReachedTheTop() {

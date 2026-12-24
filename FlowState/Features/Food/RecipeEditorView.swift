@@ -67,6 +67,7 @@ struct RecipeEditorView: View {
         }
         .scrollDismissesKeyboard(.immediately)
         .flowPage()
+        .keepsTyping(filledIn)
         .navigationTitle(recipe == nil ? "New recipe" : again ? "Cook it again" : "Edit recipe")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: data.revision) { load() }
@@ -86,6 +87,13 @@ struct RecipeEditorView: View {
                 }
             }
         }
+    }
+
+    /// Everything the form would lose, as text; the pot's weight counts only once typed.
+    private var filledIn: [String] {
+        var parts: [String] = [name, typed, withPot, isRemembered ? "" : pot, String(portions)]
+        for line in lines { parts += [line.ingredient.name, line.text] }
+        return parts
     }
 
     // MARK: Goes in
@@ -149,7 +157,7 @@ struct RecipeEditorView: View {
             }
         }
         .swipeActions {
-            Button("Remove", role: .destructive) { lines.removeAll { $0.id == line.wrappedValue.id } }
+            Button("Remove", role: .destructive) { lines.removeAll { $0.id == line.wrappedValue.id } }.tint(.red)
         }
         .listRowBackground(Theme.surface)
     }

@@ -157,7 +157,7 @@ struct RecoveryView: View {
                 if index > 0 { Rectangle().fill(Theme.line).frame(height: 1) }
                 NavigationLink(value: TagsRoute()) {
                     RowView(item: RowItem(
-                        effect.name, sub: effect.isReady ? "\(TagWords.counts(effect)) · \(TagWords.summary(effect))" : TagWords.summary(effect),
+                        TagName.shown(effect.name), sub: effect.isReady ? "\(TagWords.counts(effect)) · \(TagWords.summary(effect))" : TagWords.summary(effect),
                         viz: AnyView(Image(systemName: "chevron.right").font(Theme.font(13, weight: .semibold)).foregroundStyle(Theme.text2))
                     ))
                     .contentShape(Rectangle())

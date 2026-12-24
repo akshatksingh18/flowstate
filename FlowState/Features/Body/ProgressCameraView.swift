@@ -90,7 +90,6 @@ struct ProgressCameraView: View {
         HStack(spacing: 8) {
             ForEach(PhotoPose.allCases, id: \.self) { item in
                 Button {
-                    guard preview == nil, countdown == nil else { return }
                     pose = item
                 } label: {
                     Text(taken.contains(item) ? "\(item.name) ✓" : item.name)
@@ -100,8 +99,10 @@ struct ProgressCameraView: View {
                         .foregroundStyle(item == pose ? Theme.accent : Theme.text)
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(item == pose ? .isSelected : [])
             }
         }
+        .disabled(preview != nil || countdown != nil || working)
     }
 
     @ViewBuilder

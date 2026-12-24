@@ -6,6 +6,8 @@ struct LastNightCard: View {
     let data: ScreenData
     let tags: LastNightTags
     let isToday: Bool
+    /// Today's own card goes at noon; the Log menu's stays.
+    var closesAtNoon = true
     @Binding var toast: UndoToast?
     /// Called after a tap, so today's card stays open once something is tagged.
     let tapped: () -> Void
@@ -14,7 +16,7 @@ struct LastNightCard: View {
     @State private var newTag = ""
 
     var body: some View {
-        Panel(isToday ? "Last night" : "That night", trailing: isToday ? "until noon" : nil, footer: tags.footer) {
+        Panel(isToday ? "Last night" : "That night", trailing: isToday && closesAtNoon ? "until noon" : nil, footer: tags.footer) {
             VStack(alignment: .leading, spacing: 10) {
                 if !tags.autos.isEmpty {
                     Text("From what you logged").font(Theme.font(13.5)).foregroundStyle(Theme.text2)
@@ -72,7 +74,7 @@ struct LastNightCard: View {
     private func autoChip(_ auto: LastNightTags.Auto) -> some View {
         Button { drop(auto.name) } label: {
             HStack(spacing: 6) {
-                Text(auto.name).strikethrough(auto.isDropped)
+                Text(TagName.shown(auto.name)).strikethrough(auto.isDropped)
                 if let detail = auto.detail { Text(detail).font(Theme.font(12.5)).foregroundStyle(Theme.text2) }
             }
             .font(Theme.font(14, weight: .medium))
@@ -83,7 +85,7 @@ struct LastNightCard: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(auto.isDropped ? "\(auto.name), dropped" : auto.name)
+        .accessibilityLabel(TagName.shown(auto.name) + (auto.isDropped ? ", dropped" : ""))
         .accessibilityValue(auto.detail ?? "")
         .accessibilityHint(auto.isDropped ? "Counts it for this night again" : "Drops it for this night")
     }
@@ -111,7 +113,7 @@ struct LastNightCard: View {
 
     private func drop(_ name: String) {
         let isDropped = tags.autos.first { $0.name == name }?.isDropped ?? false
-        save(isDropped ? "\(name) counted again" : "\(name) dropped for this night") { $0.toggleDropped(name) }
+        save(TagName.shown(name) + (isDropped ? " counted again" : " dropped for this night")) { $0.toggleDropped(name) }
     }
 
     private func setDrinks(_ count: Int) {

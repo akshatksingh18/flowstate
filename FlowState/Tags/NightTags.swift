@@ -85,6 +85,9 @@ enum TagName {
     /// Tags from the food diary, which say nothing about a night without food logged.
     static let fromFood: Set<String> = [lateCaffeine, lateMeal]
 
+    /// The words on screen. "Ill" stays the stored name, but reads as three bars in the app's font.
+    static func shown(_ name: String) -> String { name == ill ? "Sick day" : name }
+
     /// The tags one can tap: the offered ones, then your own.
     static func tappable(own: [String]) -> [String] {
         offered + own.filter { !offered.contains($0) }
@@ -99,7 +102,7 @@ enum TagName {
     static func cleaned(_ text: String, existing: [String]) -> String? {
         let name = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty, name.count <= maximumLength else { return nil }
-        let taken = (offered + automatic + existing + [reserved]).map { $0.lowercased() }
+        let taken = (offered + automatic + automatic.map(shown) + existing + [reserved]).map { $0.lowercased() }
         return taken.contains(name.lowercased()) ? nil : name
     }
 }

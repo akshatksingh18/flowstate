@@ -83,6 +83,9 @@ struct DinnerIdeas: View {
         DetailSection(quiet || model.incompleteEnergy || model.remaining == nil ? "Saved recipes" : "What fits tonight?",
                       symbol: "fork.knife", expanded: expanded) {
             Panel {
+                if !quiet, let dinner = model.dinner {
+                    Text("\(Format.number(dinner.protein)) g protein left").font(.subheadline).foregroundStyle(Theme.text2)
+                }
                 if matches.isEmpty && (model.dinner == nil || quiet) {
                     Text("No matching full servings. Open My foods to adjust a portion.")
                 }
@@ -94,7 +97,6 @@ struct DinnerIdeas: View {
                     }.buttonStyle(.plain)
                 }
                 if !quiet, let dinner = model.dinner {
-                    Text("\(Format.number(dinner.protein)) g protein left").font(.subheadline)
                     ForEach(dinner.options.indices, id: \.self) { index in
                         let option = dinner.options[index]
                         Button {

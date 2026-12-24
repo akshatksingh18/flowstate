@@ -32,7 +32,7 @@ struct QuickAddView: View {
                 ForEach(QuickAddForm.fields.indices, id: \.self) { index in
                     let field = QuickAddForm.fields[index]
                     HStack {
-                        Text(field.0 == .energy ? "\(field.1) (required)" : field.1)
+                        Text(field.0 == .energy ? "\(field.1) (required)" : field.1).lineLimit(1).fixedSize()
                         TextField("—", text: binding(field.0))
                             .accessibilityLabel(field.1)
                             .keyboardType(.decimalPad)
@@ -74,6 +74,7 @@ struct QuickAddView: View {
             }
         }
         .flowPage()
+        .keepsTyping([name] + QuickAddForm.fields.map { fields[$0.0] ?? "" })
         .navigationTitle("Quick add")
         .navigationBarTitleDisplayMode(.inline)
         .task {

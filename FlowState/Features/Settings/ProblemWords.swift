@@ -4,7 +4,7 @@ import Foundation
 enum ProblemWords {
     static let footer = "Apple hands these to FlowState on this iPhone after the next launch. They stay here, the newest "
         + "\(ProblemLog.keep) within \(ProblemLog.days) days, and leave only if you share one."
-    static let empty = "No crashes or freezes reported. Apple hands any to FlowState after the next launch."
+    static let empty = "No crashes or freezes reported."
 
     /// "Closed unexpectedly"; "Stopped responding for 4 s".
     static func title(_ report: ProblemReport) -> String {

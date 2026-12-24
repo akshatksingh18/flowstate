@@ -239,4 +239,10 @@ final class LiftLibraryTests: XCTestCase {
         XCTAssertEqual(try log.lastPerformance(of: target)?.best.load, 120)
         XCTAssertEqual(try log.notes(), [LiftName.key("Lat pulldown"): "Thighs under the pad"])
     }
+
+    func testClosingTheSearchKeepsTheNameItFilledIn() {
+        XCTAssertEqual(AddExerciseView.name("", search: "bench", before: "benc"), "bench")
+        XCTAssertEqual(AddExerciseView.name("bench", search: "", before: "bench"), "bench", "closed or cleared")
+        XCTAssertEqual(AddExerciseView.name("b", search: "", before: "b"), "", "deleted letter by letter")
+    }
 }

@@ -148,7 +148,7 @@ struct MonthView: View {
                         Circle().fill(band.map { Theme.color(.band($0)) } ?? .clear).frame(width: 6, height: 6)
                     }
                 }
-                .frame(maxWidth: .infinity, minHeight: 50)
+                .frame(maxWidth: .infinity, minHeight: 50, alignment: .top)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -158,10 +158,11 @@ struct MonthView: View {
             .accessibilityAddTraits(selected ? .isSelected : [])
         } else if let cell {
             Text(verbatim: "\(cell.day)").font(Theme.number(15, weight: .regular)).foregroundStyle(Theme.text2.opacity(0.4))
-                .frame(maxWidth: .infinity, minHeight: 50)
+                .frame(height: 34)
+                .frame(maxWidth: .infinity, minHeight: 50, alignment: .top)
                 .accessibilityHidden(true)
         } else {
-            Color.clear.frame(maxWidth: .infinity, minHeight: 50)
+            Color.clear.frame(height: 50).frame(maxWidth: .infinity)
         }
     }
 }

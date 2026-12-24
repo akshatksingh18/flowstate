@@ -126,6 +126,8 @@ final class FoodFormTests: XCTestCase {
         XCTAssertEqual(FoodForm.macroEnergy(Nutrients(protein: 100, carbs: 200, fat: 50)), 1650)
         XCTAssertEqual(FoodForm.macroEnergy(Nutrients(energy: 2000, protein: 150)), 600)
         XCTAssertNil(FoodForm.macroEnergy(Nutrients(energy: 2000)))
+        XCTAssertEqual(FoodForm.energyMacros(Nutrients(energy: 2000, protein: 150)), ["protein"])
+        XCTAssertEqual(FoodForm.energyMacros(Nutrients(protein: 100, carbs: 200, fat: 50)), ["protein", "carbs", "fat"])
     }
 
     func testLeftNeedsATarget() {

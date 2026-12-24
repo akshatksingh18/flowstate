@@ -84,7 +84,7 @@ struct LiftSessionView: View {
             } footer: {
                 if Date.now.timeIntervalSince(workout.lastActivity) > LiftWorkout.inactivityLimit {
                     Text("Nothing logged for over an hour. Finish the session if you're done.").foregroundStyle(Theme.text2)
-                } else {
+                } else if !workout.exercises.isEmpty {
                     Text("Tap a number to type. Tap the set name for a warm-up. Expand logged sets to correct one.")
                         .foregroundStyle(Theme.text2)
                 }
@@ -95,7 +95,7 @@ struct LiftSessionView: View {
             }
             Section {
                 Button { adding = true } label: { Label("Add exercise", systemImage: "plus") }
-                Button("Discard session", role: .destructive) { discarding = true }
+                Button("Discard session", role: .destructive) { discarding = true }.foregroundStyle(Theme.red)
             }
             .listRowBackground(Theme.surface)
             if let error = data.error {
@@ -190,7 +190,7 @@ struct LiftSessionView: View {
                     let end = workout.estimatedEnd(now: tick.date, restEnd: restEndDate, split: split) {
                         self.planned($0, last: lasts[$0.id])
                     }
-                    Text("\(done) of \(planned) sets" + (end.map { " · Est. " + Format.clock($0) } ?? ""))
+                    Text((workout.exercises.isEmpty ? "No exercises yet" : "\(done) of \(LiftText.count(planned, "set", "sets"))") + (end.map { " · ends about " + Format.clock($0) } ?? ""))
                         .font(Theme.font(13)).foregroundStyle(Theme.text2)
                 }
                 MeterBar(fraction: Double(done) / Double(max(planned, 1)), color: Theme.accent, width: 160)
@@ -307,6 +307,7 @@ struct LiftSessionView: View {
         } else {
             repsText[exercise.id] = "\(LiftPlan.stepped(reps: values.reps ?? 0, up: up))"
         }
+        clearProblem(exercise.id)
         Haptics.tick()
     }
 

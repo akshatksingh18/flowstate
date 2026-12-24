@@ -289,7 +289,7 @@ when the night's sleep began, never from body data, so a night counts whether or
   observational only, OR 1.43 for night waking ([PMC7215804](https://pmc.ncbi.nlm.nih.gov/articles/PMC7215804/)).
 - Late workout: a workout ending within 4 h of bed; ending 4 h or more before sleep had no effect in
   4 million nights ([10.1038/s41467-025-58271-x](https://doi.org/10.1038/s41467-025-58271-x)).
-- Ill: Rest mode on the day before or the day. A food tag counts, tagged or not, only on nights with
+- Sick day (stored as Ill): Rest mode on the day before or the day. A food tag counts, tagged or not, only on nights with
   food logged the day before; a dropped tag leaves that night.
 - Low mood: the day before's State of Mind from Health (its daily mood, else its latest moment) was
   slightly unpleasant or worse in Apple's seven steps (FlowState's own line). It counts only on nights

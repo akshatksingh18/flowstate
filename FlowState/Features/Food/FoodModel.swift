@@ -46,6 +46,10 @@ struct FoodModel: Equatable {
         let eaten: Double
         let goal: Double?
         var complete = true
+        /// Whether any food gave it; "0 g" would claim a value nobody entered.
+        var known = true
+
+        var amount: String { known ? Format.number(eaten) : "—" }
     }
 
     struct Line: Equatable {
@@ -158,7 +162,8 @@ struct FoodModel: Equatable {
             eaten: eaten,
             goal: goal,
             macros: macroNames.map { name, nutrient in
-                Macro(name: name, eaten: totals.total[nutrient] ?? 0, goal: diary.goal?[nutrient], complete: totals.isComplete(nutrient))
+                Macro(name: name, eaten: totals.total[nutrient] ?? 0, goal: diary.goal?[nutrient], complete: totals.isComplete(nutrient),
+                      known: totals.isComplete(nutrient) || totals.total[nutrient] != nil)
             },
             summary: summary(totals, goal: goal, allowance: diary.day == today ? diary.bank?.todayAllowance : nil, units: units),
             meals: MealSlot.allCases.map { meal($0, diary.entries) },
@@ -275,6 +280,16 @@ struct FoodModel: Equatable {
     }
 
     /// The unit beside a typed amount.
+    /// The unit's name beside an amount, singular for exactly one.
+    static func unitName(_ unit: FoodUnit, count: Double?) -> String {
+        guard count == 1 else { return unitName(unit) }
+        return switch unit {
+        case .piece: "piece"
+        case .portion: "portion"
+        default: unitName(unit)
+        }
+    }
+
     static func unitName(_ unit: FoodUnit) -> String {
         switch unit {
         case .gram: "g"

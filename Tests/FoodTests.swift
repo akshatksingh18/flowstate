@@ -168,6 +168,10 @@ final class FoodTests: XCTestCase {
         XCTAssertEqual(try log.goal(on: Day(year: 2026, month: 11, day: 27))?.targets.energy, 2_400)
         XCTAssertEqual(try log.goal(on: day)?.targets.energy, 2_100)
         XCTAssertEqual(try RecordStore<NutritionGoal>(context: container.mainContext).all().count, 2)
+
+        try log.setGoal(Nutrients(), from: day)
+        XCTAssertNil(try log.goal(on: day), "every target blank is no goal")
+        XCTAssertEqual(try log.goal(on: Day(year: 2026, month: 11, day: 27))?.targets.energy, 2_400)
     }
 
     func testEntryWritesOnlyKnownNutrients() {

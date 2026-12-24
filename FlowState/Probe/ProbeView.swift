@@ -6,22 +6,31 @@ struct ProbeView: View {
     let probe: HealthProbe
     let sync: HealthSync
     let storeError: String?
+    @Environment(\.dismiss) private var dismiss
     private let planned = PlannedWorkoutProbe.shared
     private let profile = ProvisioningProfile.installed()
 
     var body: some View {
         NavigationStack {
             List {
-                signing
-                access
-                values
-                writing
-                plannedWorkouts
-                syncing
-                RMSSDComparisonSection(history: sync.history)
-                daily
+                Group {
+                    signing
+                    access
+                    values
+                    writing
+                    plannedWorkouts
+                    syncing
+                    RMSSDComparisonSection(history: sync.history)
+                    daily
+                }
+                .listRowBackground(Theme.surface)
             }
+            .flowPage()
             .navigationTitle("Diagnostics")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
             .refreshable {
                 await sync.sync(reason: "pulled to refresh")
                 await probe.refresh()

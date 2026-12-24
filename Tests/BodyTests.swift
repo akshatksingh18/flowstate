@@ -128,6 +128,12 @@ final class BodyTests: XCTestCase {
         XCTAssertEqual(sessions.first?[.waistNavel], 33.46)
         XCTAssertEqual(BodyProgress.change(at: .waistNavel, in: sessions[0], history: sessions) ?? 0, -0.54, accuracy: 0.0001)
         XCTAssertNil(BodyProgress.change(at: .neck, in: sessions[0], history: sessions))
+        let us = Locale(identifier: "en_US")
+        XCTAssertEqual(MeasurementSessionsView.line(sessions[1], .inch, locale: us), "Waist at navel 34.0 · Neck 15.5 in")
+        XCTAssertEqual(MeasurementSessionsView.line(sessions[1], .cm, locale: us), "Waist at navel 86.4 · Neck 39.4 cm")
+
+        try log.deleteMeasurement(sessions[1].id)
+        XCTAssertEqual(try log.measurements().map(\.id), [sessions[0].id])
     }
 
     @MainActor

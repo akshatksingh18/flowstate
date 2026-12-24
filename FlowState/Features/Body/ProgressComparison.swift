@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// Weight, tape, strength and photos over 4 or 12 weeks, each its first day against its last.
 struct ProgressComparison: View {
     let model: BodyModel
     let records: ScreenData.BodyRecords
@@ -20,7 +21,7 @@ struct ProgressComparison: View {
                         Text("4 weeks").tag(4)
                         Text("12 weeks").tag(12)
                     }.pickerStyle(.segmented)
-                    Text(Format.shortDate(start) + " – " + Format.shortDate(today))
+                    Text(Format.dateRange(start, today))
                     let weight = model.mean.filter { $0.day >= start }
                     if !quiet {
                         pair("Average weight", weight.map { ($0.day, $0.value) }, model.unit.rawValue)
@@ -35,13 +36,15 @@ struct ProgressComparison: View {
                     Text("Strength").font(.headline)
                     let workouts = sessions.filter { $0.startedAt >= start.start() && Day($0.startedAt) <= today }
                     let changes = Self.changes(workouts)
-                    if changes.isEmpty { Text("No repeated lifts with matching equipment and units yet.").foregroundStyle(Theme.text2) }
+                    if changes.isEmpty { Text("No lift on two days with matching equipment and units yet.").foregroundStyle(Theme.text2) }
                     ForEach(changes.indices, id: \.self) { index in RowView(item: changes[index]) }
-                    if photos.count >= 2 {
-                        NavigationLink("Compare private photos") {
+                    if Set(photos.map(\.day)).count >= 2 {
+                        NavigationLink {
                             PhotoCompareView(photos: photos, readings: quiet ? [] : records.readings, unit: model.unit)
+                        } label: {
+                            Text("Compare private photos").frame(minHeight: 44).contentShape(Rectangle())
                         }
-                    } else { Text("Two photos in this period are needed to compare.").foregroundStyle(Theme.text2) }
+                    } else { Text("Photos from two days in this period are needed to compare.").foregroundStyle(Theme.text2) }
                 }.padding()
             }.flowPage().navigationTitle("Compare progress")
                 .toolbar { Button("Done") { dismiss() } }
@@ -55,14 +58,15 @@ struct ProgressComparison: View {
         } else { Text(label + " · Need readings on two days").font(.subheadline).foregroundStyle(Theme.text2) }
     }
 
-    private static func changes(_ workouts: [LiftWorkout]) -> [RowItem] {
+    /// Each lift's best set on its latest day against its first day in `workouts`.
+    static func changes(_ workouts: [LiftWorkout], calendar: Calendar = .current) -> [RowItem] {
         var seen = Set<String>()
         var rows: [RowItem] = []
         for workout in workouts.sorted(by: { $0.startedAt > $1.startedAt }) {
             for exercise in workout.exercises {
                 let key = LiftName.key(exercise.name)
                 guard let best = LiftProgress.bestSet(exercise.working), seen.insert(key).inserted else { continue }
-                let candidates = workouts.filter { $0.startedAt < workout.startedAt }.sorted { $0.startedAt < $1.startedAt }
+                let candidates = workouts.filter { Day($0.startedAt, calendar: calendar) < Day(workout.startedAt, calendar: calendar) }.sorted { $0.startedAt < $1.startedAt }
                 for earlier in candidates {
                     guard let match = earlier.exercises.first(where: {
                         LiftName.key($0.name) == key && $0.unit == exercise.unit && $0.loadMode == exercise.loadMode

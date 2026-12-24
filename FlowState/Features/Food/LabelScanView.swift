@@ -31,7 +31,7 @@ struct LabelScanView: View {
                     Button(action: read) {
                         Text("Read label").font(Theme.font(16, weight: .semibold)).frame(maxWidth: .infinity).padding(.vertical, 6)
                     }
-                    .buttonStyle(.borderedProminent).foregroundStyle(Theme.page)
+                    .buttonStyle(.borderedProminent).foregroundStyle(pieces.isEmpty ? Theme.text2 : Theme.page)
                     .disabled(pieces.isEmpty)
                     Button(action: onType) {
                         Text("Type it in instead").font(Theme.font(15, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 44)

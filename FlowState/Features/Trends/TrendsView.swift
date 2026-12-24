@@ -37,6 +37,7 @@ struct TrendsView: View {
                     } else if let model { content(model) } else { ProgressView().frame(maxWidth: .infinity).padding(.top, 80) }
                     if let error = data.error { Text(error).font(.caption).foregroundStyle(Theme.red) }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Theme.gutter)
                 .padding(.bottom, 24)
             }
@@ -126,7 +127,7 @@ struct TrendsView: View {
         HStack {
             Text("Trends").font(Theme.display(34)).accessibilityAddTraits(.isHeader)
             Spacer()
-            NavigationLink("Review") { WeekView(sync: sync, data: data) }
+            NavigationLink("Review") { WeekView(sync: sync, data: data) }.buttonStyle(TapArea())
         }
         FindAnswersLink(data: data, sync: sync)
         WeeklyInsight(model: model, quiet: quiet, data: data, sync: sync)
@@ -136,6 +137,7 @@ struct TrendsView: View {
             NavigationLink { DayReplay(data: data, sync: sync, initial: model.today) } label: {
                 Label("Replay a day", systemImage: "book")
             }
+            .buttonStyle(TapArea())
         }
         DetailSection("Explore patterns", symbol: "point.3.connected.trianglepath.dotted") {
             NightObservation(data: data, sync: sync)

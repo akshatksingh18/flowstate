@@ -86,6 +86,13 @@ struct BodyModel: Equatable {
     /// nil without a waist at the navel or a height from Apple Health.
     var waistToHeight: Ratio?
 
+    /// Days between the weight chart's dates: four weeks, closer together while the log is young.
+    var dateStride: Int {
+        guard let first = dots.first?.day, let last = dots.last?.day else { return 28 }
+        let span = Int((last.start().timeIntervalSince(first.start()) / 86_400).rounded())
+        return span >= 56 ? 28 : max(1, (span + 3) / 4)
+    }
+
     /// Sites that didn't move, folded into one row when there are two or more.
     var unchanged: [Site] {
         let same = sites.filter { !$0.changed }
@@ -161,8 +168,8 @@ struct BodyModel: Equatable {
                         trend: trend, changed: moved)
         }
 
-        // Photos: the newest two days.
-        let photoSets = BodyProgress.photoSets(records.photos).prefix(2).map {
+        // Photos, newest day first.
+        let photoSets = BodyProgress.photoSets(records.photos).map {
             PhotoSet(day: $0.day, label: Format.shortDate($0.day, calendar: calendar, locale: locale), photos: $0.photos)
         }
 
@@ -185,7 +192,7 @@ struct BodyModel: Equatable {
         return BodyModel(unit: unit, length: length, hero: hero, dots: dots, mean: meanLine, target: target, weeks: weeks,
                          weeksFooter: weeksFooter(phase, unit, locale: locale),
                          tapeDay: sessions.first.map { Format.shortDate($0.day, calendar: calendar, locale: locale) },
-                         sites: sites, photoSets: Array(photoSets), scale: scale, cut: cut.map { cutNote($0, locale: locale) },
+                         sites: sites, photoSets: photoSets, scale: scale, cut: cut.map { cutNote($0, locale: locale) },
                          waistToHeight: height.flatMap { ratio(sessions, height: $0, since: first, length: length, calendar: calendar, locale: locale) })
     }
 

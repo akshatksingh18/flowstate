@@ -24,6 +24,8 @@ struct FitnessView: View {
                     ProgressView().frame(maxWidth: .infinity).padding(.top, 80)
                 }
             }
+            // An error alone is narrower than the page, which would shrink the scroll view to it.
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Theme.gutter)
             .padding(.bottom, 24)
         }
@@ -37,7 +39,7 @@ struct FitnessView: View {
                     : FitnessReader.read(since: now.addingTimeInterval(-365 * 86_400))
                 model = FitnessModel.make(readings, now: now, profile: profile)
             } catch {
-                self.error = "Fitness couldn't be read from Health: \(error.localizedDescription)"
+                self.error = "Fitness couldn't be read from Health: \(HealthProblem.words(error))"
             }
         }
     }

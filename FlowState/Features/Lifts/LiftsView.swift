@@ -127,7 +127,7 @@ struct LiftsView: View {
 
     private func runningTitle(_ walk: TreadmillSession?) -> String {
         if let active = lifts.active { return name(active) }
-        return walk.map { Treadmill.title($0.mode()) } ?? ""
+        return walk?.liveTitle ?? ""
     }
 
     private func runningLine(_ walk: TreadmillSession?, now: Date) -> String {
@@ -175,6 +175,8 @@ struct LiftsView: View {
                     Button("Empty session") { start(nil) }
                 } label: {
                     Label("Start another", systemImage: "play")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
                 }
                 treadmillButton
                 NavigationLink(value: LiftRoute.split) { Label("Edit split", systemImage: "list.bullet") }
@@ -227,7 +229,7 @@ struct LiftsView: View {
     }
 
     private var treadmillButton: some View {
-        Button { data.startTreadmill() } label: { Label("Treadmill or stair climber", systemImage: "figure.walk.treadmill") }
+        Button { data.startTreadmill() } label: { Label("Start treadmill or stair climber", systemImage: "figure.walk.treadmill") }
     }
 
     @ViewBuilder
@@ -303,7 +305,7 @@ struct LiftsView: View {
                     RowView(item: RowItem(name(workout), sub: recentLine(workout, now: now),
                                           value: records == 0 ? nil : LiftText.count(records, "record", "records")))
                         .swipeActions {
-                            Button("Delete", role: .destructive) { deleting = workout }
+                            Button("Delete", role: .destructive) { deleting = workout }.tint(.red)
                         }
                 }
             } header: {

@@ -108,7 +108,9 @@ struct PageBackground: View {
 extension View {
     /// Dark background, dark scheme, light text.
     func flowPage() -> some View {
-        background(PageBackground())
+        // A scroll view is only as wide as its content; the page always fills the screen.
+        frame(maxWidth: .infinity)
+            .background(PageBackground())
             .scrollContentBackground(.hidden)
             .preferredColorScheme(.dark)
             .foregroundStyle(Theme.text)

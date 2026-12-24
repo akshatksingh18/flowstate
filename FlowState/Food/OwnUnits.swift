@@ -76,6 +76,14 @@ enum OwnUnits {
         return rows.isEmpty ? nil : Array(rows.prefix(FoodMeasure.limit))
     }
 
+    /// A row with only a name or only an amount, which `measures` would leave out.
+    static func hasHalfRow(names: [String], amounts: [String]) -> Bool {
+        zip(names, amounts).contains { name, amount in
+            name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                != amount.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+    }
+
     static func isQuarters(_ value: Double) -> Bool {
         value > 0 && abs(value * 4 - (value * 4).rounded()) < 0.001
     }

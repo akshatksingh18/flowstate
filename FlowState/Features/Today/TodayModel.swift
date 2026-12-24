@@ -10,6 +10,8 @@ struct FoodToday: Equatable {
     /// The week's calorie bank as of today; nil without a goal.
     let bank: CalorieBank?
     var incompleteEnergy = false
+    /// Marked as a Partial log, so nothing is counted down from it.
+    var isPartial = false
     /// kcal, Apple's active plus basal energy so far, shown beside the estimate; nil unless both are known.
     var appleEnergy: Double?
     /// kcal, about where today ends if the evening stays quiet; nil for a past day.

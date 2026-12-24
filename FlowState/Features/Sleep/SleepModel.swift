@@ -209,6 +209,13 @@ struct SleepModel: Equatable {
         ]
     }
 
+    /// What the last nights left owed. Without a recorded night the debt is unknown, not zero.
+    static func debtWords(_ debt: TimeInterval, nights: Int) -> String {
+        if nights == 0 { return "No nights recorded, so none is added" }
+        if debt < 60 { return "You're caught up" }
+        return "You're \(Format.hoursMinutes(debt)) short; tonight makes up a quarter"
+    }
+
     /// Why the need isn't the target: " · 8h target + 1h 12m owed", or naps taken off;
     /// empty within a minute of the target.
     static func needWhy(_ need: SleepScore.Need) -> String {

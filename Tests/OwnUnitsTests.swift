@@ -51,6 +51,9 @@ final class OwnUnitsTests: XCTestCase {
     func testTheFormKeepsNamedRowsWithAnAmount() {
         XCTAssertEqual(OwnUnits.measures(names: [" scoop ", "slice"], amounts: ["29", ""]), [scoop])
         XCTAssertNil(OwnUnits.measures(names: ["", ""], amounts: ["", ""]))
+        XCTAssertTrue(OwnUnits.hasHalfRow(names: ["scoop", ""], amounts: ["29", "30"]))
+        XCTAssertTrue(OwnUnits.hasHalfRow(names: ["scoop", "slice"], amounts: ["29", " "]))
+        XCTAssertFalse(OwnUnits.hasHalfRow(names: ["scoop", ""], amounts: ["29", " "]))
     }
 
     func testCountedLabelAndServingCanBeLoggedInEitherUnit() throws {

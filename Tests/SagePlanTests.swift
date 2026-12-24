@@ -54,6 +54,10 @@ final class SagePlanTests: XCTestCase {
         XCTAssertEqual(food.goal?.energy, 2700)
         food.incompleteEnergy = true
         XCTAssertEqual(FoodHeadline.make(food, isToday: true)?.text, "Food logged · Energy incomplete")
+        food.isPartial = true
+        XCTAssertEqual(FoodHeadline.make(food, isToday: true)?.text, Units().energyText(1427) + " kcal logged · Partial log")
+        XCTAssertNil(FoodHeadline.make(FoodToday(eaten: Nutrients(), entryCount: 0, goal: nil, maintenance: nil, bank: nil, isPartial: true),
+                                       isToday: true), "nothing logged says nothing")
     }
 
     func testNoMissingDayIsTreatedAsZero() {

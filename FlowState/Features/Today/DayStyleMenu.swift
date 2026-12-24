@@ -4,13 +4,11 @@ struct SettingsDayPicker: View {
     let data: ScreenData
     var body: some View {
         let today = Day(.now)
-        LabeledContent("Day type") {
-            Picker("Day type", selection: Binding(get: { data.preferences.style(on: today) }, set: { style in
-                data.setPreferences { $0.choose(style, on: today) }
-            })) {
-                ForEach(Preferences.DayStyle.allCases, id: \.self) { style in Text(style.rawValue).tag(style) }
-            }.pickerStyle(.menu).labelsHidden()
-        }.frame(minHeight: 44)
+        let style = data.preferences.style(on: today)
+        ChoiceRow(label: "Day type", sub: "For today", value: style.rawValue,
+                  options: Preferences.DayStyle.allCases.map { ($0, $0.rawValue) }, selection: style) { choice in
+            data.setPreferences { $0.choose(choice, on: today) }
+        }
     }
 }
 

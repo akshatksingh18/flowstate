@@ -135,7 +135,7 @@ screen.
 - **Caffeine:** caffeine on foods, written to Apple Health, and the day's last caffeine against bedtime on
   Today's evening card ([design.md](design.md#food), [scores.md](scores.md)).
 - **Night tags:** open Tag last night on Today before noon to tap Alcohol (with drinks), Travel, Stress or
-  your own, beside tags from your logs (late caffeine, a late meal, a late workout, Rest mode as Ill,
+  your own, beside tags from your logs (late caffeine, a late meal, a late workout, Rest mode as Sick day,
   an unpleasant mood logged in Health as Low mood, mindful sessions as Mindful);
   a Tags page from Trends with each tag's nights against the others over 90 days, and Recovery's tags;
   Siri's "Tag last night" tags it hands-free; the Tags page says what usually came with a tag and

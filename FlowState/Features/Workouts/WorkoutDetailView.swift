@@ -57,7 +57,7 @@ struct WorkoutDetailView: View {
         } catch {
             model = WorkoutDetailModel.make(record: record, day: ref.day, today: Day(.now), detail: WorkoutDetail(), anchors: anchors,
                                             units: units, runs: RunJump.runs(sync.history))
-            self.error = "The workout's samples couldn't be read from Health: \(error.localizedDescription)"
+            self.error = "The workout's samples couldn't be read from Health: \(HealthProblem.words(error))"
         }
     }
 
@@ -114,6 +114,11 @@ struct WorkoutDetailView: View {
         if model.heartRuns.count >= 1 || model.recovery != nil { heart(model) }
 
         if !model.zones.isEmpty { zones(model.zones) }
+
+        if model.hasNoHeartRate {
+            Text("No heart rate was recorded, so there's no strain or heart-rate zones for this workout.")
+                .font(Theme.font(14)).foregroundStyle(Theme.text2).fixedSize(horizontal: false, vertical: true)
+        }
 
         if let best = model.bestFiveKm {
             RowsPanel("Best effort", items: [RowItem("Fastest 5 km in this workout", value: Format.elapsed(best))])

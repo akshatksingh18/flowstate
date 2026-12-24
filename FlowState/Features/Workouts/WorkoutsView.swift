@@ -41,7 +41,7 @@ struct WorkoutsView: View {
                 effort = WorkoutsModel.effort(series)
                 effortError = nil
             } catch {
-                effortError = "Run distances couldn't be read from Health: \(error.localizedDescription)"
+                effortError = "Run distances couldn't be read from Health: \(HealthProblem.words(error))"
             }
         }
         .sheet(item: $treadmillSummary) { walk in

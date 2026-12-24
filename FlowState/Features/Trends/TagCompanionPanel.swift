@@ -20,7 +20,7 @@ struct TagCompanionPanel: View {
 
     private func companionRow(_ companion: TagCompanions.Companion) -> some View {
         HStack(spacing: 12) {
-            Text(companion.name).font(Theme.font(14.5)).frame(maxWidth: .infinity, alignment: .leading)
+            Text(TagName.shown(companion.name)).font(Theme.font(14.5)).frame(maxWidth: .infinity, alignment: .leading)
             VStack(spacing: 5) {
                 meter(companion.tagShare, Theme.accent)
                 meter(companion.otherShare, Theme.text2.opacity(0.6))

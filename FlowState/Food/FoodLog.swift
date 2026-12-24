@@ -191,7 +191,9 @@ struct FoodLog {
 
     /// The goal in force on `day`: the latest one effective on or before it.
     func goal(on day: Day) throws -> NutritionGoal? {
-        try goalsStore.all().filter { $0.effectiveFrom <= day }.max { $0.effectiveFrom < $1.effectiveFrom }
+        let latest = try goalsStore.all().filter { $0.effectiveFrom <= day }.max { $0.effectiveFrom < $1.effectiveFrom }
+        // One saved with every target blank ends the goal before it.
+        return latest?.targets == Nutrients() ? nil : latest
     }
 
     /// Sets targets from `day` onward, replacing a goal that started the same day.

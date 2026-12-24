@@ -31,7 +31,7 @@ struct MealItemView: View {
             Form {
                 if let food {
                     Section {
-                        AmountField(text: $text, unitName: FoodModel.unitName(food.unit),
+                        AmountField(text: $text, unitName: FoodModel.unitName(food.unit, count: FoodForm.number(text)),
                                     picks: AmountField.picks(food, last: choices.lastAmounts[food.id]))
                     } header: {
                         Text(food.name)

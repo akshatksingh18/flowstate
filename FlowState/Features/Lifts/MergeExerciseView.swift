@@ -46,6 +46,7 @@ struct MergeExerciseView: View {
             }
             .listStyle(.insetGrouped)
             .listGutter()
+            .flowPage()
             .searchable(text: $search, prompt: "Search")
             .navigationTitle("Merge into…")
             .navigationBarTitleDisplayMode(.inline)

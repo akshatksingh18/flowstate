@@ -65,6 +65,7 @@ struct AddExerciseView: View {
                 .listRowBackground(Theme.surface)
             }
             .flowPage()
+            .keepsTyping([name, setup])
             .searchable(text: $query, prompt: "Search exercises")
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
@@ -78,9 +79,9 @@ struct AddExerciseView: View {
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
-            .onChange(of: query) { _, text in
+            .onChange(of: query) { old, text in
                 // The search doubles as the new exercise's name until the name is typed in.
-                if name.isEmpty || !primed { name = text }
+                if name.isEmpty || !primed { name = Self.name(name, search: text, before: old) }
             }
             .onChange(of: name) { _, text in primed = text != query }
             .onAppear {
@@ -88,6 +89,12 @@ struct AddExerciseView: View {
             }
         }
         .preferredColorScheme(.dark)
+    }
+
+    /// The new exercise's name after the search changes. Closing or clearing the search keeps it, since
+    /// Add only shows once the search is closed; deleting its last letter empties it.
+    static func name(_ name: String, search: String, before old: String) -> String {
+        search.isEmpty && old.count > 1 ? name : search
     }
 
     private var matches: [LiftSplit.Exercise] {

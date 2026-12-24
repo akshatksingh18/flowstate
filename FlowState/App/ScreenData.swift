@@ -47,6 +47,7 @@ final class ScreenData {
         let energy = diary.energy?.value
         return FoodToday(eaten: totals.total, entryCount: totals.entryCount, goal: diary.goal,
                          maintenance: energy?.total, bank: diary.bank, incompleteEnergy: preferences.partial(day) || !totals.isComplete(.energy),
+                         isPartial: preferences.partial(day),
                          appleEnergy: energy?.appleEnergy, byMidnight: energy?.byMidnight, sessions: energy?.sessions ?? [],
                          lastCaffeine: diary.entries.filter { ($0.nutrients.caffeine ?? 0) > 0 }.map(\.eatenAt).max(),
                          plannedGap: (read("The body goal") { try BodyLog(context: $0).phase(on: day) } ?? nil).flatMap(FuelLine.plannedGap))
@@ -187,7 +188,8 @@ final class ScreenData {
         return write(favorite ? "Starring \(food.name)" : "Unstarring \(food.name)") { try FoodLog(context: $0).save(changed) }
     }
 
-    func deleteFood(_ id: UUID) {
+    @discardableResult
+    func deleteFood(_ id: UUID) -> Bool {
         write("Deleting the food") { try FoodLog(context: $0).deleteFood(id) }
     }
 
@@ -227,13 +229,13 @@ final class ScreenData {
         }
     }
 
-    /// Saves a meal's logged entries as a saved meal; entries whose food was deleted are left out.
+    /// Saves a meal's logged entries as a saved meal; entries of no saved food (quick adds, deleted foods) are left out.
     @discardableResult
     func saveMeal(name: String, slot: MealSlot, entries: [FoodEntry]) -> Bool {
         guard let foods = read("Foods", { try FoodLog(context: $0).foods() }) else { return false }
         let items = FoodPicker.mealItems(entries, foods: foods)
         guard !items.isEmpty else {
-            error = "Nothing in this meal can be saved: its foods are no longer in My foods."
+            error = "A saved meal is made of foods from My foods, and this meal has none."
             return false
         }
         return write("Saving the meal") { try FoodLog(context: $0).save(SavedMeal(id: UUID(), name: name, slot: slot, items: items, createdAt: .now)) }
@@ -414,6 +416,12 @@ final class ScreenData {
     /// Shows a failure from work done outside the store, such as a Health write.
     func report(_ message: String) {
         error = message
+    }
+
+    /// The last failure, cleared: for a screen that shows it once itself.
+    func takeError() -> String? {
+        defer { error = nil }
+        return error
     }
 
     // MARK: Helpers

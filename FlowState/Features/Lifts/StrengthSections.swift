@@ -58,7 +58,7 @@ struct MuscleSection: View {
         }
         .lineLimit(1)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(LiftText.muscle(row.muscle)): \(LiftText.half(row.sets)) sets this week\(usual)")
+        .accessibilityLabel("\(LiftText.muscle(row.muscle)): \(LiftText.half(row.sets)) \(row.sets == 1 ? "set" : "sets") this week\(usual)")
     }
 
     private func bar(_ row: MuscleWeek.Row) -> some View {

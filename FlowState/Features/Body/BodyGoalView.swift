@@ -12,6 +12,9 @@ struct BodyGoalView: View {
     @State private var goal: String
     @State private var hasEnd: Bool
     @State private var end: Date
+    @State private var removing = false
+    /// The goal in force, which can be removed.
+    private let current: GoalPhase?
     private let today = Day(.now)
     private let unit: MassUnit
 
@@ -22,6 +25,7 @@ struct BodyGoalView: View {
         let unit = BodyProgress.displayUnit(records.readings, preferred: data.preferences.massUnit)
         self.unit = unit
         let current = BodyProgress.phase(on: Day(.now), in: records.phases)
+        self.current = current
         _phase = State(initialValue: current?.phase ?? .cut)
         _rate = State(initialValue: current?.ratePerWeek.map { FoodForm.text(unit.value(fromKilograms: abs($0))) } ?? "")
         _goal = State(initialValue: current?.targetKilograms.map { FoodForm.text((unit.value(fromKilograms: $0) * 10).rounded() / 10) } ?? "")
@@ -95,11 +99,14 @@ struct BodyGoalView: View {
             }
             .listRowBackground(Theme.surface)
 
+            if let current { removal(current) }
+
             if let error = data.error {
                 Text(error).font(.caption).foregroundStyle(Theme.red).listRowBackground(Color.clear)
             }
         }
         .flowPage()
+        .keepsTyping([phase.rawValue, rate, goal, hasEnd ? "\(Day(end))" : ""])
         .navigationTitle("Body goal")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -112,6 +119,22 @@ struct BodyGoalView: View {
                 }
             }
         }
+    }
+
+    private func removal(_ current: GoalPhase) -> some View {
+        Section {
+            Button("Remove body goal", role: .destructive) { removing = true }
+                .foregroundStyle(Theme.red)
+                .confirmationDialog("Remove this body goal?", isPresented: $removing, titleVisibility: .visible) {
+                    Button("Remove", role: .destructive) {
+                        if data.deletePhase(current.id) { onDone() } else { Haptics.refused() }
+                    }
+                } message: {
+                    Text(records.phases.contains { $0.startDay < current.startDay }
+                        ? "The goal before it counts again. Your weigh-ins stay." : "Your weigh-ins stay.")
+                }
+        }
+        .listRowBackground(Theme.surface)
     }
 
     /// The typed rate, unsigned, in `unit`.
