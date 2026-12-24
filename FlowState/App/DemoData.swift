@@ -72,6 +72,11 @@ enum DemoData {
             for exercise in workout.exercises.dropLast() { try workout.skipRemaining(exercise.id) }
             try workout.queue(waiting.id, later: true)
         }
+        if DemoMode.page == "session-hold" {
+            for exercise in workout.exercises { try workout.skipRemaining(exercise.id) }
+            let plank = try workout.addExercise("Plank", loadMode: .timed, unit: .kg, repRange: .timedUsual)
+            try workout.addSet(to: plank, reps: 45, load: 0, at: now.addingTimeInterval(-60))
+        }
         try lifts.save(workout)
     }
 

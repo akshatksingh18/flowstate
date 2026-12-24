@@ -23,7 +23,7 @@ extension LiftSessionView {
             return
         }
         guard let reps = values.reps, reps > 0 else {
-            refuse(exercise, "Type how many reps you did.")
+            refuse(exercise, exercise.loadMode == .timed ? "Type how many seconds you held." : "Type how many reps you did.")
             return
         }
         problem = nil
@@ -41,6 +41,7 @@ extension LiftSessionView {
         Haptics.saved()
         loadText[exercise.id] = nil
         repsText[exercise.id] = nil
+        endHold()
         focus = nil
         guard !warmUp else {
             warmingUp.remove(exercise.id)
@@ -64,7 +65,7 @@ extension LiftSessionView {
     func logSetsLeft(_ exercise: LiftExercise, last: LiftExercise?, suggestion: (load: Double, reps: Int)?) {
         let values = entered(exercise, suggestion: suggestion)
         guard let load = values.load, let reps = values.reps, reps > 0 else {
-            refuse(exercise, "Type the weight and reps of the sets first.")
+            refuse(exercise, "Type the weight and \(LiftText.repsUnit(exercise.loadMode)) of the sets first.")
             return
         }
         let count = planned(exercise, last: last) - exercise.working.count
@@ -80,6 +81,7 @@ extension LiftSessionView {
         Haptics.saved()
         loadText[exercise.id] = nil
         repsText[exercise.id] = nil
+        endHold()
         focus = nil
         endRest()
     }
@@ -96,7 +98,7 @@ extension LiftSessionView {
 
     func correct(_ edit: SetEdit, warmUp: Bool) {
         guard let load = FoodForm.number(editLoad), let reps = Int(editReps.trimmingCharacters(in: .whitespaces)), reps > 0 else {
-            refuse(edit.exercise, "The set is unchanged: the weight and reps both need a number.")
+            refuse(edit.exercise, "The set is unchanged: the weight and \(LiftText.repsUnit(edit.exercise.loadMode)) both need a number.")
             return
         }
         problem = nil
@@ -149,6 +151,42 @@ extension LiftSessionView {
             if let session = LiftProgress.history(of: exercise, in: lifts.finished).first { result[exercise.id] = session.exercise }
         }
         return result
+    }
+
+    // MARK: Timed holds
+
+    /// When the exercise's running hold began; nil when none runs.
+    func holdStart(_ exercise: LiftExercise) -> Date? {
+        holdStarted > 0 && holdExercise == exercise.id.uuidString ? Date(timeIntervalSince1970: holdStarted) : nil
+    }
+
+    /// Starts timing a hold, or stops it and puts its seconds in the open set.
+    func toggleHold(_ exercise: LiftExercise) {
+        if let start = holdStart(exercise) {
+            repsText[exercise.id] = "\(max(1, Int(Date.now.timeIntervalSince(start).rounded())))"
+            clearProblem(exercise.id)
+            endHold()
+        } else {
+            focus = nil
+            endRest()
+            holdExercise = exercise.id.uuidString
+            holdStarted = Date.now.timeIntervalSince1970
+        }
+        Haptics.tick()
+    }
+
+    func endHold() {
+        holdStarted = 0
+        holdExercise = ""
+    }
+
+    /// Vibrates once a running hold reaches the seconds the set shows.
+    func signalHold(_ exercise: LiftExercise, target: Int?) async {
+        guard let start = holdStart(exercise), let target else { return }
+        let left = start.addingTimeInterval(TimeInterval(target)).timeIntervalSinceNow
+        guard left > 0 else { return }
+        do { try await Task.sleep(for: .seconds(left)) } catch { return }
+        Haptics.restEnded()
     }
 
     // MARK: Rest

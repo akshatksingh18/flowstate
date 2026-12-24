@@ -22,7 +22,7 @@ struct ExerciseLibraryView: View {
                         ForEach(group.entries) { entry in
                             NavigationLink(value: LiftRoute.libraryExercise(entry.id)) {
                                 RowView(item: RowItem(entry.exercise.name, sub: LiftText.libraryLine(entry, now: .now),
-                                                      value: LiftText.trendShort(entry.trend)))
+                                                      value: LiftText.trendShort(entry.trend, mode: entry.exercise.loadMode)))
                             }
                             .listRowInsets(RowView.listInsets)
                         }

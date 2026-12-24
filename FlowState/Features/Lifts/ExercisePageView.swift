@@ -73,13 +73,18 @@ struct ExercisePageView: View {
     // MARK: Progress
 
     private func progress(_ entry: LiftLibrary.Entry) -> some View {
+        // Seconds estimate no max.
+        let timed = entry.exercise.loadMode == .timed
+        let measure = timed ? Measure.best : self.measure
         let points = Self.points(entry, measure)
         let unit = entry.exercise.unit.rawValue
         return Section {
-            Picker("Show", selection: $measure) {
-                ForEach(Measure.allCases) { Text($0.rawValue).tag($0) }
+            if !timed {
+                Picker("Show", selection: $measure) {
+                    ForEach(Measure.allCases) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
             }
-            .pickerStyle(.segmented)
             if let newest = points.last {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(measure == .estimate ? "\(Format.number(newest.value)) \(unit)" : newest.label)
@@ -96,13 +101,13 @@ struct ExercisePageView: View {
                 Text(points.isEmpty ? "No set of 10 reps or fewer to estimate from yet." : "The chart starts at a second session.")
                     .font(Theme.font(13)).foregroundStyle(Theme.text2)
             }
-            if let trend = LiftText.trendLine(entry.trend) {
+            if let trend = LiftText.trendLine(entry.trend, mode: entry.exercise.loadMode) {
                 Text(trend).font(Theme.font(14))
             }
         } footer: {
             Text(measure == .estimate
                  ? "Each session's best set as an estimated one-rep \(StrengthTrend.wholeLoad(1, entry.exercise) == nil ? "load on this setup" : "max") (Epley, sets of 10 reps or fewer). An estimate, not a test."
-                 : "The best set of each session: the heaviest for its reps. Warm-ups and drop sets are left out.")
+                 : "The best set of each session: \(timed ? "the heaviest, then the longest" : "the heaviest for its reps"). Warm-ups and drop sets are left out.")
                 .foregroundStyle(Theme.text2)
         }
         .listRowBackground(Theme.surface)
@@ -119,7 +124,7 @@ struct ExercisePageView: View {
                                            label: Format.number(StrengthTrend.wholeLoad(score, entry.exercise) ?? score))
             case .best:
                 let load = session.best.load
-                return ExerciseChart.Point(date: session.date, value: load > 0 ? load : Double(session.best.reps),
+                return ExerciseChart.Point(date: session.date, value: load > 0 && mode != .timed ? load : Double(session.best.reps),
                                            label: LiftText.set(session.best, mode: mode))
             }
         }
@@ -138,7 +143,7 @@ struct ExercisePageView: View {
                                           value: LiftText.set(heaviest.set, mode: mode), unit: unit))
                 }
                 if let most = entry.mostReps {
-                    RowView(item: RowItem("Most reps", sub: LiftText.when(most.date, now: .now).capitalizedFirst,
+                    RowView(item: RowItem(mode == .timed ? "Longest" : "Most reps", sub: LiftText.when(most.date, now: .now).capitalizedFirst,
                                           value: LiftText.set(most.set, mode: mode), unit: most.set.load > 0 ? unit : nil))
                 }
             }

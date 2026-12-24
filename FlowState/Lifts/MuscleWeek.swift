@@ -26,6 +26,14 @@ struct MuscleWeek: Equatable {
     /// What a full bar stands for.
     var largest: Double { rows.map { max($0.sets, $0.usual ?? 0) }.max() ?? 0 }
 
+    /// How far this week's sets fill a muscle, 0 to 1: against its usual week, or the most worked
+    /// muscle while there is no usual.
+    func level(_ muscle: Muscle) -> Double {
+        guard let row = rows.first(where: { $0.muscle == muscle }), row.sets > 0 else { return 0 }
+        let full = row.usual.flatMap { $0 > 0 ? $0 : nil } ?? largest
+        return min(1, row.sets / full)
+    }
+
     static func compute(_ finished: [LiftWorkout], book: MuscleBook, now: Date, weekday: Int, calendar: Calendar) -> MuscleWeek {
         let start = Day(now, calendar: calendar).weekStart(weekday: weekday, calendar: calendar).start(calendar: calendar)
         let done = finished.filter { !$0.isActive && $0.startedAt <= now }

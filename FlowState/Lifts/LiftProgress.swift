@@ -12,9 +12,9 @@ enum LiftProgress {
     /// One-rep estimates degrade above about 10 reps (Reynolds et al. 2006; Mayhew et al. 2008).
     static let maxEstimatedReps = 10
 
-    /// The estimated one-rep load, or nil with no load or too many reps to estimate.
-    static func setScore(_ set: LiftSet) -> Double? {
-        guard (1...maxEstimatedReps).contains(set.reps), set.load > 0 else { return nil }
+    /// The estimated one-rep load, or nil with no load, too many reps to estimate, or a timed set.
+    static func setScore(_ set: LiftSet, mode: LoadMode = .total) -> Double? {
+        guard mode != .timed, (1...maxEstimatedReps).contains(set.reps), set.load > 0 else { return nil }
         return set.load * (1 + Double(set.reps) / 30)
     }
 
@@ -22,12 +22,12 @@ enum LiftProgress {
     /// estimate covers (a tie goes to the heavier); a set beyond the estimate's range wins only
     /// with at least as much load and as many reps; with no scorable set, the most reps at the
     /// heaviest load. Nil for no sets.
-    static func bestSet(_ sets: [LiftSet]) -> LiftSet? {
+    static func bestSet(_ sets: [LiftSet], mode: LoadMode = .total) -> LiftSet? {
         func heavier(_ a: LiftSet, _ b: LiftSet) -> Bool { a.load > b.load || (a.load == b.load && a.reps > b.reps) }
         var scored: (set: LiftSet, score: Double)?
         var unscored: LiftSet?
         for set in sets {
-            if let score = setScore(set) {
+            if let score = setScore(set, mode: mode) {
                 if let best = scored, score < best.score || (score == best.score && !heavier(set, best.set)) { continue }
                 scored = (set, score)
             } else if unscored.map({ heavier(set, $0) }) ?? true {
@@ -52,8 +52,8 @@ enum LiftProgress {
     static func history(of exercise: LiftExercise, in workouts: [LiftWorkout], excluding workoutID: UUID? = nil) -> [Session] {
         workouts.filter { !$0.isActive && $0.id != workoutID }.flatMap { workout in
             workout.exercises.compactMap { past -> Session? in
-                guard past.isComparable(with: exercise), let best = bestSet(past.working) else { return nil }
-                return Session(date: workout.startedAt, exercise: past, best: best, score: setScore(best),
+                guard past.isComparable(with: exercise), let best = bestSet(past.working, mode: past.loadMode) else { return nil }
+                return Session(date: workout.startedAt, exercise: past, best: best, score: setScore(best, mode: past.loadMode),
                                totalReps: past.working.reduce(0) { $0 + $1.reps })
             }
         }
@@ -112,9 +112,9 @@ enum LiftProgress {
     /// The one set comparator, for the live workout and Progress. Both sets estimable: the
     /// estimate decides (within 0.5 is the same). Otherwise reps at the same load. Otherwise
     /// only an unambiguous step counts; heavier-for-fewer or lighter-for-more is incomparable.
-    static func compare(_ now: LiftSet, with last: LiftSet) -> Verdict {
+    static func compare(_ now: LiftSet, with last: LiftSet, mode: LoadMode = .total) -> Verdict {
         if now.load == last.load && now.reps == last.reps { return .same }
-        if let a = setScore(now), let b = setScore(last) {
+        if let a = setScore(now, mode: mode), let b = setScore(last, mode: mode) {
             if abs(a - b) < 0.5 { return .same }
             return a > b ? .better : .worse
         }
@@ -149,7 +149,7 @@ enum LiftProgress {
         let then = last.working
         let count = min(now.count, then.count)
         guard count > 0 else { return nil }
-        let verdicts = (0..<count).map { compare(now[$0], with: then[$0]) }
+        let verdicts = (0..<count).map { compare(now[$0], with: then[$0], mode: today.loadMode) }
         let reps = { (sets: [LiftSet]) in sets.prefix(count).reduce(0) { $0 + $1.reps } }
         return VersusLast(
             compared: count,

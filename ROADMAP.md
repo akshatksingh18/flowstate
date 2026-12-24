@@ -158,6 +158,15 @@ second iPhone with made-up data. The fixes are in builds 95 and 96, and the last
 - [ ] **Not testable without the person or a Watch:** Watch data, Face ID lock, sending runs to the
   Watch, reading a real barcode or label, restore and export, widgets.
 
+## Iteration 29: colour and the lift log (build 97)
+
+Akshat asked for more than one dull colour and for the best of StrongSplit and openGym. Phone checks:
+
+- [ ] **Colour posters:** each area has its own colour, poster cards and bold headings; the app has an icon.
+- [ ] **Finished sessions** open to correct, re-date or delete, and a past one can be logged.
+- [ ] **Timed exercises** log seconds, with a stopwatch that vibrates at the target.
+- [ ] **Muscle picture** above the sets per muscle.
+
 ## Next iterations
 
 Before a change alters a rule, search the tests for the old behaviour: build 70 first failed on a

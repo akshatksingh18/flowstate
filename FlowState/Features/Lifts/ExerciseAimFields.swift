@@ -1,13 +1,14 @@
 import SwiftUI
 
-/// The reps an exercise aims for, in the add and edit forms.
+/// The reps an exercise aims for, or a timed one's seconds, in the add and edit forms.
 struct RepRangePicker: View {
     @Binding var range: RepRange?
+    var mode: LoadMode = .total
 
     var body: some View {
-        Picker("Reps per set", selection: $range) {
+        Picker(mode == .timed ? "Seconds per set" : "Reps per set", selection: $range) {
             Text("No aim").tag(RepRange?.none)
-            ForEach(RepRange.choices(including: range), id: \.self) { choice in
+            ForEach(RepRange.choices(including: range, mode: mode), id: \.self) { choice in
                 Text("\(choice.low) to \(choice.high)").tag(RepRange?.some(choice))
             }
         }

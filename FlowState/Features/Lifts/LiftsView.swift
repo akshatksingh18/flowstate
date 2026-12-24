@@ -24,6 +24,7 @@ struct LiftsView: View {
     @State private var loaded = false
     @State private var summary: LiftWorkout?
     @State private var deleting: LiftWorkout?
+    @State private var editing: SessionEditView.Subject?
     @State private var treadmill: [TreadmillSession] = []
     @State private var treadmillSummary: TreadmillSession?
 
@@ -49,9 +50,7 @@ struct LiftsView: View {
                     ), titleVisibility: .visible, presenting: deleting) { workout in
                         Button("Delete session", role: .destructive) { data.deleteLift(workout.id) }
                     } message: { workout in
-                        Text(workout.healthWorkoutID == nil
-                             ? "Its sets leave the lift log and its records."
-                             : "Its sets leave the lift log and its records. The workout saved to Apple Health stays there; delete it in the Health app.")
+                        Text(LiftText.deleteNote(workout))
                     }
                     .task {
                         guard let scroll = DemoMode.scroll else { return }
@@ -72,6 +71,10 @@ struct LiftsView: View {
             lifts = data.lifts()
             treadmill = data.treadmillSessions()
             loaded = true
+            if DemoMode.page == "edit-session" || DemoMode.page == "past-session", editing == nil {
+                try? await Task.sleep(for: .seconds(1))
+                if DemoMode.page == "past-session" { logPast(lifts.splits.first) } else { editing = lifts.finished.first.map { .init(workout: $0, isNew: false) } }
+            }
             // Demo mode's finish summaries, shown as a tap would.
             if DemoMode.page == "treadmill-done" || DemoMode.page == "lift-summary" || DemoMode.page == "lift-share", summary == nil, treadmillSummary == nil {
                 try? await Task.sleep(for: .seconds(1))
@@ -80,6 +83,9 @@ struct LiftsView: View {
         }
         .sheet(item: $summary) { workout in
             LiftSummaryView(data: data, workout: workout, finished: lifts.finished, profile: sync.profile, history: sync.history)
+        }
+        .sheet(item: $editing) { subject in
+            SessionEditView(data: data, lifts: lifts, subject: subject)
         }
         .sheet(item: $treadmillSummary) { walk in
             TreadmillSummaryView(data: data, session: walk,
@@ -298,23 +304,45 @@ struct LiftsView: View {
     @ViewBuilder
     private func recent(now: Date) -> some View {
         let recent = Array(lifts.finished.prefix(6))
-        if !recent.isEmpty {
-            Section {
-                ForEach(recent) { workout in
-                    let records = LiftProgress.records(in: workout, earlier: lifts.finished).count
+        Section {
+            ForEach(recent) { workout in
+                let records = LiftProgress.records(in: workout, earlier: lifts.finished).count
+                Button { editing = .init(workout: workout, isNew: false) } label: {
                     RowView(item: RowItem(name(workout), sub: recentLine(workout, now: now),
                                           value: records == 0 ? nil : LiftText.count(records, "record", "records")))
-                        .swipeActions {
-                            Button("Delete", role: .destructive) { deleting = workout }.tint(.red)
-                        }
                 }
-            } header: {
-                Text("Recent")
-            } footer: {
-                Text("Swipe a session to delete it.").foregroundStyle(Theme.text2)
+                .buttonStyle(.plain)
+                .listRowInsets(RowView.listInsets)
+                .accessibilityHint("Opens it to correct")
+                .swipeActions {
+                    Button("Delete", role: .destructive) { deleting = workout }.tint(.red)
+                }
             }
-            .listRowBackground(Theme.surface)
+            Menu {
+                ForEach(lifts.splits) { split in
+                    Button(split.name) { logPast(split) }
+                }
+                Button("Empty session") { logPast(nil) }
+            } label: {
+                Label("Log a past session", systemImage: "calendar.badge.plus")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+        } header: {
+            Text("Recent")
+        } footer: {
+            if !recent.isEmpty {
+                Text("Tap a session to correct it, or swipe to delete it.").foregroundStyle(Theme.text2)
+            }
         }
+        .listRowBackground(Theme.surface)
+    }
+
+    /// Opens the editor on an hour that ended just now, with the split's exercises to fill in.
+    private func logPast(_ split: LiftSplit?) {
+        let minutes = split.map { RoutineTiming($0, finished: lifts.finished).minutes } ?? 60
+        let start = Date.now.addingTimeInterval(-TimeInterval(minutes) * 60)
+        editing = .init(workout: .past(split: split, startedAt: start, minutes: minutes), isNew: true)
     }
 
     private func recentLine(_ workout: LiftWorkout, now: Date) -> String {

@@ -54,7 +54,7 @@ struct AddExerciseView: View {
                         }
                         .pickerStyle(.segmented)
                         TextField("Setup, such as cable, rope", text: $setup)
-                        RepRangePicker(range: $range)
+                        RepRangePicker(range: $range, mode: mode)
                         MuscleFields(name: name, muscles: $muscles)
                     } header: {
                         Text("New exercise")
@@ -83,6 +83,7 @@ struct AddExerciseView: View {
                 // The search doubles as the new exercise's name until the name is typed in.
                 if name.isEmpty || !primed { name = Self.name(name, search: text, before: old) }
             }
+            .onChange(of: mode) { old, new in range = RepRange.kept(range, from: old, to: new) }
             .onChange(of: name) { _, text in primed = text != query }
             .onAppear {
                 if let recent = doneBefore.first { unit = recent.unit }

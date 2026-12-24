@@ -15,6 +15,10 @@ on:
         description: "Screenshot names, space-separated: only those, on one runner, with no tests or IPA"
         required: false
         default: ""
+      tests:
+        description: "With screenshot names: run the unit tests too, still with no IPA"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -59,7 +63,7 @@ jobs:
   # Run the full suite on the deployment OS and compile it for the release SDK as well.
   tests:
     name: Unit tests
-    if: ${{ inputs.only == '' && !startsWith(github.event.head_commit.message, '[preview]') }}
+    if: ${{ (inputs.only == '' || inputs.tests) && !startsWith(github.event.head_commit.message, '[preview]') }}
     runs-on: macos-26
     env: &simulator26
       XCODE_PATH: /Applications/Xcode_26.6.app/Contents/Developer
@@ -208,7 +212,7 @@ jobs:
             today-replay recovery settings train train-lifts food split session
             body body-middle body-weigh weigh-ins body-progress trends trends-chart find-answers
             app-status settings-backup health-report report-preview take-moment today-gentle
-            train-finish-by today-week
+            train-finish-by today-week-end sleep-heart session-hold session-edit session-past lifts-muscles
         run: bash scripts/screenshots.sh
 
       - name: Save the preview screens

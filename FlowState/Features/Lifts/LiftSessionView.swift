@@ -36,6 +36,10 @@ struct LiftSessionView: View {
 
     @AppStorage(RestAlerts.endsKey) var restEnds: Double = 0
     @AppStorage(RestAlerts.lengthKey) var restLength: Int = 0
+    /// The timed hold under way: its start (seconds since 1970, 0 for none) and its exercise, so it
+    /// survives leaving the session.
+    @AppStorage("liftHoldStarted") var holdStarted: Double = 0
+    @AppStorage("liftHoldExercise") var holdExercise = ""
     @FocusState var focus: Field?
     @ScaledMetric(relativeTo: .subheadline) var textScale: CGFloat = 1
     @State var loadText: [UUID: String] = [:]
@@ -114,12 +118,12 @@ struct LiftSessionView: View {
             get: { editing != nil }, set: { if !$0 { editing = nil } }
         ), presenting: editing) { edit in
             TextField("Load in \(edit.exercise.unit.rawValue)", text: $editLoad).keyboardType(.decimalPad)
-            TextField("Reps", text: $editReps).keyboardType(.numberPad)
+            TextField(LiftText.repsUnit(edit.exercise.loadMode).capitalizedFirst, text: $editReps).keyboardType(.numberPad)
             Button("Save") { correct(edit, warmUp: edit.set.isWarmUp) }
             Button(edit.set.isWarmUp ? "Save as a counted set" : "Save as a warm-up") { correct(edit, warmUp: !edit.set.isWarmUp) }
             Button("Cancel", role: .cancel) {}
         } message: { edit in
-            Text("Load in \(edit.exercise.unit.rawValue), then reps.")
+            Text("Load in \(edit.exercise.unit.rawValue), then \(LiftText.repsUnit(edit.exercise.loadMode)).")
         }
         .confirmationDialog(removing.map { "Remove \($0.name) from this session?" } ?? "", isPresented: Binding(
             get: { removing != nil }, set: { if !$0 { removing = nil } }
@@ -261,8 +265,8 @@ struct LiftSessionView: View {
     private func typingBar(_ exercise: LiftExercise, isLoad: Bool, last: LiftExercise?) -> some View {
         let suggestion = self.suggestion(exercise, last: last)
         let values = entered(exercise, suggestion: suggestion)
-        let step = isLoad ? LiftText.load(LiftPlan.loadStep(exercise.unit)) : "1"
-        let what = isLoad ? exercise.unit.rawValue : "rep"
+        let step = isLoad ? LiftText.load(LiftPlan.loadStep(exercise.unit)) : "\(LiftPlan.repStep(exercise.loadMode))"
+        let what = isLoad ? exercise.unit.rawValue : exercise.loadMode == .timed ? "seconds" : "rep"
         return VStack(alignment: .leading, spacing: 8) {
             if let load = values.load, let plates = LiftText.plates(load: load, mode: exercise.loadMode, unit: exercise.unit) {
                 Text(plates).font(Theme.font(13)).foregroundStyle(Theme.text2)
@@ -272,7 +276,7 @@ struct LiftSessionView: View {
                     .accessibilityLabel("\(step) \(what) less")
                 BarButton(title: "+\(step)") { change(exercise, values, isLoad: isLoad, up: true) }
                     .accessibilityLabel("\(step) \(what) more")
-                BarButton(title: isLoad ? "Reps" : "Load") { focus = isLoad ? .reps(exercise.id) : .load(exercise.id) }
+                BarButton(title: isLoad ? (exercise.loadMode == .timed ? "Time" : "Reps") : "Load") { focus = isLoad ? .reps(exercise.id) : .load(exercise.id) }
                 Button { log(exercise, last: last, suggestion: suggestion) } label: {
                     Text(isWarmingUp(exercise) ? "Log warm-up" : "Log set \(exercise.working.count + 1)").font(Theme.font(15, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
                         .foregroundStyle(Theme.page)
@@ -305,7 +309,7 @@ struct LiftSessionView: View {
         if isLoad {
             loadText[exercise.id] = LiftText.load(LiftPlan.stepped(load: values.load ?? 0, unit: exercise.unit, up: up))
         } else {
-            repsText[exercise.id] = "\(LiftPlan.stepped(reps: values.reps ?? 0, up: up))"
+            repsText[exercise.id] = "\(LiftPlan.stepped(reps: values.reps ?? 0, up: up, mode: exercise.loadMode))"
         }
         clearProblem(exercise.id)
         Haptics.tick()

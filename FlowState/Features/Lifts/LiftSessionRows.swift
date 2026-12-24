@@ -23,7 +23,7 @@ extension LiftSessionView {
                 .buttonStyle(.borderless).listRowBackground(Theme.surface)
             }
             if expandedSets.contains(exercise.id) || !isCurrent {
-                columns(unit: exercise.unit).listRowBackground(Theme.surface)
+                columns(exercise).listRowBackground(Theme.surface)
             }
             if expandedSets.contains(exercise.id) {
                 ForEach(exercise.sets) { set in
@@ -155,11 +155,12 @@ extension LiftSessionView {
             parts = ["No rest before \(partner.name); rest \(LiftText.rest(rest)) after both."]
         }
         if let range = LiftPlan.repRange(exercise, in: split) {
-            let aim = range.aim(today: exercise.working, last: last?.working ?? [], planned: planned(exercise, last: last), unit: exercise.unit)
-            parts = [LiftText.aim(range, aim, unit: exercise.unit)]
+            let aim = range.aim(today: exercise.working, last: last?.working ?? [], planned: planned(exercise, last: last), unit: exercise.unit,
+                                mode: exercise.loadMode)
+            parts = [LiftText.aim(range, aim, unit: exercise.unit, mode: exercise.loadMode)]
             if exercise.working.isEmpty, !isWarmingUp(exercise) {
                 let offered = LiftPlan.suggestion(exercise, last: last, range: range, planned: planned(exercise, last: last))
-                if let words = LiftText.oneMore(last: last?.working.first, offered: offered?.reps) { parts.append(words) }
+                if let words = LiftText.oneMore(last: last?.working.first, offered: offered?.reps, mode: exercise.loadMode) { parts.append(words) }
             }
         } else if let last, let beat = LiftProgress.nextToBeat(exercise, last) {
             parts.append("Set \(exercise.working.count + 1) last time: \(LiftText.set(beat, mode: exercise.loadMode)).")
@@ -168,7 +169,7 @@ extension LiftSessionView {
             parts.append("Set \(exercise.working.count): \(LiftText.left(left)).")
         }
         if isWarmingUp(exercise), (last?.warmUps ?? []).isEmpty, exercise.warmUps.count < LiftPlan.warmUpShares.count,
-           exercise.loadMode != .addedWeight {
+           exercise.loadMode != .addedWeight, exercise.loadMode != .timed {
             parts.append(LiftText.warmUpRamp)
         }
         if exercise.sets.isEmpty,
@@ -185,12 +186,12 @@ extension LiftSessionView {
         return (number: 30 * scale, load: 68 * scale, reps: 48 * scale)
     }
 
-    private func columns(unit: LoadUnit) -> some View {
+    private func columns(_ exercise: LiftExercise) -> some View {
         HStack(spacing: 8) {
             Text("Set").frame(width: column.number, alignment: .leading)
             Text("Last time").frame(maxWidth: .infinity, alignment: .leading)
-            Text(unit.rawValue).frame(width: column.load, alignment: .leading)
-            Text("Reps").frame(width: column.reps, alignment: .leading)
+            Text(exercise.unit.rawValue).frame(width: column.load, alignment: .leading)
+            Text(exercise.loadMode == .timed ? "Sec" : "Reps").frame(width: column.reps, alignment: .leading)
             Text("").frame(width: 44)
         }
         .font(.caption)
@@ -287,12 +288,14 @@ extension LiftSessionView {
             suggestion: suggestion, focus: $focus, loadField: .load(id), repsField: .reps(id),
             toggleWarmUp: { toggleWarmUp(id) },
             step: { isLoad, up in change(exercise, entered(exercise, suggestion: suggestion), isLoad: isLoad, up: up) },
+            hold: exercise.loadMode == .timed ? (start: holdStart(exercise), toggle: { toggleHold(exercise) }) : nil,
             log: { log(exercise, last: last, suggestion: suggestion) },
             logDrop: warmUp ? nil : { log(exercise, last: last, suggestion: suggestion, thenDrop: true) },
             logSetsLeft: leftTitle.map { title in (title: title, action: { logSetsLeft(exercise, last: last, suggestion: suggestion) }) }
         )
         .listRowBackground(Theme.surface.overlay(Theme.train.opacity(0.14)))
         .id(Self.nextSetID)
+        .task(id: holdStarted) { await signalHold(exercise, target: entered(exercise, suggestion: suggestion).reps) }
     }
 
     private func nextRow(_ exercise: LiftExercise, last: LiftExercise?, suggestion: (load: Double, reps: Int)?) -> some View {
@@ -316,8 +319,8 @@ extension LiftSessionView {
                 .keyboardType(.decimalPad)
                 .focused($focus, equals: .load(id))
                 .frame(width: column.load)
-            TextField("Reps", text: Binding(get: { repsText[id] ?? "" }, set: { repsText[id] = $0 }),
-                      prompt: Text(suggestion.map { "\($0.reps)" } ?? "reps"))
+            TextField(LiftText.repsUnit(exercise.loadMode).capitalizedFirst, text: Binding(get: { repsText[id] ?? "" }, set: { repsText[id] = $0 }),
+                      prompt: Text(suggestion.map { "\($0.reps)" } ?? (exercise.loadMode == .timed ? "sec" : "reps")))
                 .keyboardType(.numberPad)
                 .focused($focus, equals: .reps(id))
                 .frame(width: column.reps)

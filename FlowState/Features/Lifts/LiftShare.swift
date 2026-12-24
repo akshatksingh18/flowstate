@@ -7,7 +7,7 @@ enum LiftShare {
         let done = workout.exercises.filter { !$0.working.isEmpty }
         let shown = done.count > ShareCard.maximumLines ? Array(done.prefix(ShareCard.maximumLines - 1)) : done
         var lines = shown.map { exercise in
-            let best = LiftProgress.bestSet(exercise.working).map { set in bestText(set, exercise) }
+            let best = LiftProgress.bestSet(exercise.working, mode: exercise.loadMode).map { set in bestText(set, exercise) }
             return ShareCard.Line(label: exercise.name,
                                   value: [LiftText.count(exercise.working.count, "set", "sets"), best].compactMap { $0 }.joined(separator: " · "))
         }

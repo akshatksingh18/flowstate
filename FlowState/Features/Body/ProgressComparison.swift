@@ -65,16 +65,16 @@ struct ProgressComparison: View {
         for workout in workouts.sorted(by: { $0.startedAt > $1.startedAt }) {
             for exercise in workout.exercises {
                 let key = LiftName.key(exercise.name)
-                guard let best = LiftProgress.bestSet(exercise.working), seen.insert(key).inserted else { continue }
+                guard let best = LiftProgress.bestSet(exercise.working, mode: exercise.loadMode), seen.insert(key).inserted else { continue }
                 let candidates = workouts.filter { Day($0.startedAt, calendar: calendar) < Day(workout.startedAt, calendar: calendar) }.sorted { $0.startedAt < $1.startedAt }
                 for earlier in candidates {
                     guard let match = earlier.exercises.first(where: {
                         LiftName.key($0.name) == key && $0.unit == exercise.unit && $0.loadMode == exercise.loadMode
                             && $0.equipmentNote == exercise.equipmentNote
-                    }), let prior = LiftProgress.bestSet(match.working) else { continue }
+                    }), let prior = LiftProgress.bestSet(match.working, mode: match.loadMode) else { continue }
                     let dates = Format.shortDate(Day(earlier.startedAt)) + " → " + Format.shortDate(Day(workout.startedAt))
                     let sets = LiftText.set(prior, mode: match.loadMode) + " → " + LiftText.set(best, mode: exercise.loadMode)
-                    rows.append(RowItem(exercise.name, sub: dates + " · " + exercise.unit.rawValue + " × reps", value: sets))
+                    rows.append(RowItem(exercise.name, sub: dates + " · " + exercise.unit.rawValue + (exercise.loadMode == .timed ? " × seconds" : " × reps"), value: sets))
                     break
                 }
             }

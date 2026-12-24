@@ -18,6 +18,25 @@ final class MuscleTests: XCTestCase {
         LiftWorkout(startedAt: date, endedAt: date.addingTimeInterval(3_600), exercises: exercises)
     }
 
+    // MARK: The muscle picture
+
+    func testAMuscleFillsAgainstItsUsualWeek() {
+        let week = MuscleWeek(rows: [.init(muscle: .chest, sets: 6, usual: 12), .init(muscle: .back, sets: 15, usual: 10),
+                                     .init(muscle: .biceps, sets: 3, usual: nil), .init(muscle: .quads, sets: 0, usual: 8)], unknown: [])
+        XCTAssertEqual(week.level(.chest), 0.5)
+        XCTAssertEqual(week.level(.back), 1)
+        XCTAssertEqual(week.level(.biceps), 0.2, accuracy: 0.001)
+        XCTAssertEqual(week.level(.quads), 0)
+        XCTAssertEqual(week.level(.calves), 0)
+        XCTAssertEqual(LiftText.figure(week), "Trained this week: chest, back and biceps. Not yet: quads.")
+    }
+
+    @MainActor
+    func testEveryMuscleIsOnTheFigure() {
+        let drawn = Set((MuscleShapes.front + MuscleShapes.back).map(\.muscle))
+        XCTAssertEqual(drawn, Set(Muscle.allCases))
+    }
+
     // MARK: Muscles
 
     func testNamesAreGuessed() {

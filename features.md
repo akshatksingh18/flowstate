@@ -75,7 +75,7 @@ screen.
   labelled, with a rough kg ([architecture.md](architecture.md#food)). Today's food card shows
   the bank and what is left.
 - **Lifts:** the next planned session (last done, exercises, length); reps left, warm-ups and rep
-  ranges; sets per muscle this week and strength over 8 weeks ([Lifts](lifts-and-body.md#lifts)).
+  ranges; timed holds; finished sessions corrected and past ones logged; sets per muscle this week with a muscle picture, and strength over 8 weeks ([Lifts](lifts-and-body.md#lifts)).
 - **Energy v2** (Akshat's request): calories burned minute by minute, so far today and by midnight, its
   parts as a bar and rows, matched to the calories learned from food and weight, Apple's number beside
   ([scores.md](scores.md)). **Treadmill sessions** start on Lifts and stay in FlowState: walk, run or

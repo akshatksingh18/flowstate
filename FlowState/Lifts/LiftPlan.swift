@@ -22,9 +22,12 @@ enum LiftPlan {
         max(0, load + (up ? loadStep(unit) : -loadStep(unit)))
     }
 
-    /// One rep more or fewer, never below one.
-    static func stepped(reps: Int, up: Bool) -> Int {
-        max(1, reps + (up ? 1 : -1))
+    /// How far − and + move a set's reps, or a timed set's seconds.
+    static func repStep(_ mode: LoadMode) -> Int { mode == .timed ? 5 : 1 }
+
+    /// One step of reps or seconds more or fewer, never below one.
+    static func stepped(reps: Int, up: Bool, mode: LoadMode = .total) -> Int {
+        max(1, reps + (up ? repStep(mode) : -repStep(mode)))
     }
 
     /// The split's workouts in rotation order: by position, then by creation.
@@ -195,7 +198,7 @@ enum LiftPlan {
     }
 
     /// What the next set's fields show greyed: the set before it today, else last time's first set.
-    /// With a rep range, the first set adds reps before load: last time's load with one more rep, up
+    /// With a rep range, the first set adds reps before load: last time's load with one more step of reps, up
     /// to the top, or once every planned set reached the top, the next load at the bottom
     /// (`RepRange.aim`). A warm-up offers last time's same one, else the one before it.
     static func suggestion(_ exercise: LiftExercise, last: LiftExercise?, warmUp: Bool = false,
@@ -214,9 +217,9 @@ enum LiftPlan {
         if let set = exercise.working.last { return (set.load, set.reps) }
         guard let last, let first = last.working.first else { return nil }
         guard let range else { return (first.load, first.reps) }
-        switch range.aim(today: [], last: last.working, planned: planned, unit: exercise.unit) {
+        switch range.aim(today: [], last: last.working, planned: planned, unit: exercise.unit, mode: exercise.loadMode) {
         case .goUp(let next, _): return (next, range.low)
-        case .reach: return (first.load, first.reps >= range.high ? first.reps : first.reps + 1)
+        case .reach: return (first.load, first.reps >= range.high ? first.reps : min(range.high, first.reps + repStep(exercise.loadMode)))
         }
     }
 
@@ -231,7 +234,7 @@ enum LiftPlan {
         let step = loadStep(exercise.unit)
         func rounded(_ value: Double) -> Double { max(0, (value / step).rounded() * step) }
         switch exercise.loadMode {
-        case .addedWeight: return nil
+        case .addedWeight, .timed: return nil
         case .platesPerSide:
             let bar = LiftPlates.bar(exercise.unit)
             return rounded((share * (working * 2 + bar) - bar) / 2)

@@ -126,7 +126,10 @@ struct SplitExerciseView: View {
             if let draft = Binding($draft) {
                 Section {
                     TextField("Name", text: draft.name).textInputAutocapitalization(.words)
-                    Picker("Load", selection: draft.loadMode) {
+                    Picker("Load", selection: Binding(get: { draft.wrappedValue.loadMode }, set: { mode in
+                        draft.wrappedValue.repRange = RepRange.kept(draft.wrappedValue.repRange, from: draft.wrappedValue.loadMode, to: mode)
+                        draft.wrappedValue.loadMode = mode
+                    })) {
                         ForEach(LoadMode.allCases, id: \.self) { Text(LiftText.mode($0)).tag($0) }
                     }
                     Picker("Unit", selection: draft.unit) {
@@ -149,9 +152,9 @@ struct SplitExerciseView: View {
                             Text(seconds == 0 ? "None" : LiftText.rest(seconds)).tag(seconds)
                         }
                     }
-                    RepRangePicker(range: draft.repRange)
+                    RepRangePicker(range: draft.repRange, mode: draft.wrappedValue.loadMode)
                 } footer: {
-                    Text("The rest counts down after each set and alerts you when it ends. When every set reaches the top of the reps, the session says to add weight.").foregroundStyle(Theme.text2)
+                    Text("The rest counts down after each set and alerts you when it ends. When every set reaches the top, the session says to add weight.").foregroundStyle(Theme.text2)
                 }
                 .listRowBackground(Theme.surface)
                 Section {

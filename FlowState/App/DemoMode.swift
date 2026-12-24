@@ -29,7 +29,7 @@ enum DemoMode {
 
     /// Whether the demo opens on a running session, full screen, as starting one does.
     static var opensSession: Bool {
-        opensLifts && ["session", "session-later", "session-typing", "session-swap", "treadmill"].contains(page ?? "")
+        opensLifts && ["session", "session-later", "session-typing", "session-swap", "session-hold", "treadmill"].contains(page ?? "")
     }
 
     /// Whether `-FlowStateEmpty YES` asks for a store with nothing in it.
@@ -43,7 +43,8 @@ enum DemoMode {
     /// (Body's waist to height explained), session-swap (a lift session's swap sheet),
     /// add-breakfast (the food sheet), add-two (with two foods just added), add-portion, add-empty-portion,
     /// add-label (serving-based food editor), session (a lift session
-    /// under way) or session-typing (with its load field open), lift-summary (a session's finish
+    /// under way) or session-typing (with its load field open) or session-hold (a plank to time), edit-session (a finished session
+    /// to correct) or past-session (one to log), lift-summary (a session's finish
     /// summary), treadmill (a treadmill session under way) or treadmill-done (today's, finished),
     /// cut (weight falling too fast) or cut-how (with what that means), reminder (Today's note) or
     /// reminder-sheet (what it opens), muscles (a lift session done today), reminder-stopped (automatic backup's note), backup (its setup)

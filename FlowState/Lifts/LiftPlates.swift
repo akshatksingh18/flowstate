@@ -24,7 +24,7 @@ enum LiftPlates {
         switch mode {
         case .platesPerSide: return load
         case .total: return load >= bar(unit) ? (load - bar(unit)) / 2 : nil
-        case .perHand, .stack, .addedWeight, .weightLoaded: return nil
+        case .perHand, .stack, .addedWeight, .weightLoaded, .timed: return nil
         }
     }
 

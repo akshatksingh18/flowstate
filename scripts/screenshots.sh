@@ -214,6 +214,9 @@ shot siri-food -FlowStateTab today -FlowStateHour 7 -FlowStatePage siri-food
 shot session -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session
 shot session-later -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session-later
 shot session-typing -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session-typing
+shot session-hold -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session-hold
+shot session-edit -FlowStateTab train -FlowStateTrain lifts -FlowStatePage edit-session
+shot session-past -FlowStateTab train -FlowStateTrain lifts -FlowStatePage past-session
 shot session-swap -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session-swap
 shot food-check-in-how -FlowStateTab food -FlowStatePage check-in-how
 shot body-waist-how -FlowStateTab body -FlowStatePage waist-how

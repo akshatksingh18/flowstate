@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Sets per muscle this week, as bars with a white mark at the usual week.
+/// Sets per muscle this week: the muscle picture, then bars with a white mark at the usual week.
 struct MuscleSection: View {
     let week: MuscleWeek
 
@@ -10,6 +10,7 @@ struct MuscleSection: View {
 
     var body: some View {
         Section {
+            MuscleFigure(week: week)
             ForEach(week.rows) { row in
                 line(row)
             }

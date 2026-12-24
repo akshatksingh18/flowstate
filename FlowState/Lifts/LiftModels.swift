@@ -14,6 +14,8 @@ enum LoadMode: String, Codable, CaseIterable {
     case weightLoaded
     /// Everything lifted, bar included.
     case total
+    /// A hold or carry: a set's `reps` are its seconds, its load any weight held.
+    case timed
 }
 
 enum LoadUnit: String, Codable, CaseIterable {
@@ -22,6 +24,7 @@ enum LoadUnit: String, Codable, CaseIterable {
 
 struct LiftSet: Codable, Equatable, Identifiable {
     let id: UUID
+    /// Repetitions; seconds in a `LoadMode.timed` exercise.
     var reps: Int
     /// In the exercise's `loadMode` and `unit`, as entered.
     var load: Double
@@ -103,8 +106,8 @@ enum LiftName {
     static func key(_ name: String) -> String { name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
 }
 
-/// One workout's set log. While `endedAt` is nil it is the active workout; editing a finished
-/// one is limited to correcting or removing sets.
+/// One workout's set log. While `endedAt` is nil it is the active workout; a finished
+/// one is corrected through `SessionEdit`.
 struct LiftWorkout: StoredValue {
     static let kind = "liftWorkout"
     /// How long a workout can sit with nothing logged before the app asks whether it is finished.

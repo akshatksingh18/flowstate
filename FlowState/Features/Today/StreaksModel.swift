@@ -176,10 +176,10 @@ struct StreaksModel: Equatable {
             let date = Format.shortDate(Day(workout.startedAt, calendar: calendar), calendar: calendar, locale: locale)
             let set = record.set
             if set.load <= 0 {
-                return Milestone(value: "\(set.reps)", label: exercise.name, sub: "reps · \(date)", fraction: 1)
+                return Milestone(value: "\(set.reps)", label: exercise.name, sub: "\(LiftText.repsUnit(exercise.loadMode)) · \(date)", fraction: 1)
             }
             let load = Format.number(set.load, digits: set.load.rounded() == set.load ? 0 : 1, locale: locale)
-            return Milestone(value: "\(load)×\(set.reps)", label: exercise.name, sub: "\(exercise.unit.rawValue) · \(date)", fraction: 1)
+            return Milestone(value: "\(load)×\(set.reps)\(exercise.loadMode == .timed ? "s" : "")", label: exercise.name, sub: "\(exercise.unit.rawValue) · \(date)", fraction: 1)
         }
         return nil
     }

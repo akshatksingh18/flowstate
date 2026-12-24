@@ -168,8 +168,9 @@ struct LiftSummaryView: View {
         let mode = exercise?.loadMode ?? .total
         let unit = exercise?.unit.rawValue ?? ""
         let sub = switch record.kind {
+        case .moreReps where mode == .timed: record.set.load > 0 ? "Longest with \(LiftText.load(record.set.load)) \(unit)" : "Longest hold"
         case .moreReps: "Most reps at \(LiftText.load(record.set.load)) \(unit)"
-        case .moreLoad: "Heaviest for \(record.set.reps)"
+        case .moreLoad: "Heaviest for \(record.set.reps)\(mode == .timed ? " seconds" : "")"
         }
         return RowView(item: RowItem(exercise?.name ?? "Exercise", sub: sub, value: LiftText.set(record.set, mode: mode)))
     }
@@ -185,7 +186,7 @@ struct LiftSummaryView: View {
         preview.exercises.compactMap { exercise in
             guard let last = LiftProgress.history(of: exercise, in: finished, excluding: workout.id).first,
                   let versus = LiftProgress.versusLast(exercise, last.exercise),
-                  let today = LiftProgress.bestSet(exercise.working) else { return nil }
+                  let today = LiftProgress.bestSet(exercise.working, mode: exercise.loadMode) else { return nil }
             return Comparison(exercise: exercise, today: today, last: last.best, verdict: LiftPlan.verdictLabel(versus))
         }
     }
@@ -201,14 +202,14 @@ struct LiftSummaryView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(comparison.exercise.name).font(Theme.font(15))
                 if comparison.today.load == comparison.last.load && comparison.today.reps != comparison.last.reps {
-                    Text("\(comparison.today.reps > comparison.last.reps ? "+" : "")\(comparison.today.reps - comparison.last.reps) reps at the same load")
+                    Text("\(comparison.today.reps > comparison.last.reps ? "+" : "")\(comparison.today.reps - comparison.last.reps) \(LiftText.repsUnit(mode)) at the same load")
                         .font(.subheadline).foregroundStyle(Theme.train)
                 }
                 Text("Best set \(LiftText.set(comparison.today, mode: mode)) vs \(LiftText.set(comparison.last, mode: mode))")
                     .font(Theme.font(12.5)).foregroundStyle(Theme.text2)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            Text(comparison.verdict)
+            Text(mode == .timed && comparison.verdict == "fewer reps" ? "shorter" : comparison.verdict)
                 .font(Theme.font(12, weight: .semibold))
                 .foregroundStyle(colour)
                 .padding(.horizontal, 8)

@@ -31,7 +31,7 @@ struct StrengthTrend: Equatable, Identifiable {
         switch exercise.loadMode {
         case .platesPerSide: load * 2 + LiftPlates.bar(exercise.unit)
         case .total: load
-        case .perHand, .stack, .weightLoaded, .addedWeight: nil
+        case .perHand, .stack, .weightLoaded, .addedWeight, .timed: nil
         }
     }
 
@@ -47,8 +47,8 @@ struct StrengthTrend: Equatable, Identifiable {
         var seen: [LiftExercise] = []
         var trends: [StrengthTrend] = []
         for exercise in recent.flatMap(\.exercises) {
-            // Added weight leaves the body out, so its percent would mean nothing.
-            guard exercise.loadMode != .addedWeight, !seen.contains(where: { $0.isComparable(with: exercise) }) else { continue }
+            // Added weight leaves the body out, so its percent would mean nothing; seconds estimate no max.
+            guard exercise.loadMode != .addedWeight, exercise.loadMode != .timed, !seen.contains(where: { $0.isComparable(with: exercise) }) else { continue }
             seen.append(exercise)
             if let trend = trend(of: exercise, in: recent) { trends.append(trend) }
         }

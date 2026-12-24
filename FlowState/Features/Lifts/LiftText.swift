@@ -10,6 +10,7 @@ enum LiftText {
         case .weightLoaded: "Plate-loaded"
         case .addedWeight: "Added weight"
         case .total: "Total"
+        case .timed: "Timed hold"
         }
     }
 
@@ -22,6 +23,7 @@ enum LiftText {
         case .weightLoaded: "Plates on a machine"
         case .addedWeight: "On top of bodyweight"
         case .total: "Everything, bar included"
+        case .timed: "Planks, hangs and carries, in seconds. The load is any weight you hold"
         }
     }
 
@@ -30,8 +32,12 @@ enum LiftText {
         value.formatted(.number.precision(.fractionLength(0...2)).grouping(.never).locale(locale))
     }
 
-    /// "77.5 × 8"; a bodyweight set of an added-weight exercise is "BW × 12".
+    /// "reps", or "seconds" for a timed exercise.
+    static func repsUnit(_ mode: LoadMode) -> String { mode == .timed ? "seconds" : "reps" }
+
+    /// "77.5 × 8"; a bodyweight set of an added-weight exercise is "BW × 12", a timed one "45 s" or "20 × 45 s".
     static func set(load: Double, reps: Int, mode: LoadMode, locale: Locale = .current) -> String {
+        if mode == .timed { return load == 0 ? "\(reps) s" : "\(self.load(load, locale: locale)) × \(reps) s" }
         let weight = mode == .addedWeight && load == 0 ? "BW" : self.load(load, locale: locale)
         return "\(weight) × \(reps)"
     }
@@ -106,7 +112,7 @@ enum LiftText {
         if !exercise.equipmentNote.isEmpty { parts.append(exercise.equipmentNote) }
         let count = today ?? exercise.sets
         let sets = count == 1 ? "1 set" : "\(count) sets"
-        parts.append(exercise.repRange.map { "\(sets) of \($0.low)–\($0.high)" } ?? sets)
+        parts.append(exercise.repRange.map { "\(sets) of \($0.low)–\($0.high)\(exercise.loadMode == .timed ? " s" : "")" } ?? sets)
         parts.append("rest \(rest(exercise.rest))")
         return parts.joined(separator: " · ")
     }
@@ -119,8 +125,8 @@ enum LiftText {
     }
 
     /// "Aim: 8 to 10 reps. When every set reaches 10, go up to 90 lb."
-    static func aim(_ range: RepRange, _ aim: RepRange.Aim, unit: LoadUnit, locale: Locale = .current) -> String {
-        let reps = "Aim: \(range.low) to \(range.high) reps."
+    static func aim(_ range: RepRange, _ aim: RepRange.Aim, unit: LoadUnit, mode: LoadMode = .total, locale: Locale = .current) -> String {
+        let reps = "Aim: \(range.low) to \(range.high) \(repsUnit(mode))."
         switch aim {
         case .reach(nil):
             return reps
@@ -148,35 +154,35 @@ enum LiftText {
 
     /// "+6%", "−2%", "+2 reps", "level", "stalled" or "new", beside an exercise of the library;
     /// nil when its sessions can't be compared.
-    static func trendShort(_ trend: LiftProgress.Trend) -> String? {
+    static func trendShort(_ trend: LiftProgress.Trend, mode: LoadMode = .total) -> String? {
         switch trend {
         case .tooFew: "new"
         case .incomparable: nil
         case .stalled: "stalled"
         case .level: "level"
-        case .up(let change, let byEstimate, _, _, _): "+" + amount(change, byEstimate)
-        case .down(let change, let byEstimate, _, _, _): "−" + amount(change, byEstimate)
+        case .up(let change, let byEstimate, _, _, _): "+" + amount(change, byEstimate, mode)
+        case .down(let change, let byEstimate, _, _, _): "−" + amount(change, byEstimate, mode)
         }
     }
 
     /// "Up 4% over the last 6 sessions", under an exercise's chart; nil with one session.
-    static func trendLine(_ trend: LiftProgress.Trend) -> String? {
+    static func trendLine(_ trend: LiftProgress.Trend, mode: LoadMode = .total) -> String? {
         switch trend {
         case .tooFew: nil
-        case .incomparable: "Earlier best sets were at other loads, so their reps can't be compared."
+        case .incomparable: "Earlier best sets were at other loads, so their \(repsUnit(mode)) can't be compared."
         case .stalled: stall(trend)
         case .level(let sessions, _, _): "Level over the last \(sessions) sessions."
         case .up(let change, let byEstimate, let sessions, _, _):
-            "Up \(amount(change, byEstimate))\(byEstimate ? "" : " at the same load") over the last \(sessions) sessions."
+            "Up \(amount(change, byEstimate, mode))\(byEstimate ? "" : " at the same load") over the last \(sessions) sessions."
         case .down(let change, let byEstimate, let sessions, _, _):
-            "Down \(amount(change, byEstimate))\(byEstimate ? "" : " at the same load") over the last \(sessions) sessions."
+            "Down \(amount(change, byEstimate, mode))\(byEstimate ? "" : " at the same load") over the last \(sessions) sessions."
         }
     }
 
     /// "6%" with the estimate, "2 reps" without.
-    private static func amount(_ change: Double, _ byEstimate: Bool) -> String {
+    private static func amount(_ change: Double, _ byEstimate: Bool, _ mode: LoadMode) -> String {
         let whole = Int(abs(change).rounded())
-        return byEstimate ? "\(whole)%" : count(whole, "rep", "reps")
+        return byEstimate ? "\(whole)%" : mode == .timed ? "\(whole) s" : count(whole, "rep", "reps")
     }
 
     /// "No new best in your last 3 sessions." when the trend has stalled; nil otherwise.
@@ -185,8 +191,10 @@ enum LiftText {
     }
 
     /// "8 reps last time; one more today." when the first set offers one rep over last time's first.
-    static func oneMore(last: LiftSet?, offered: Int?) -> String? {
-        guard let last, let offered, offered == last.reps + 1 else { return nil }
+    static func oneMore(last: LiftSet?, offered: Int?, mode: LoadMode = .total) -> String? {
+        guard let last, let offered, offered > last.reps else { return nil }
+        if mode == .timed { return "\(last.reps) seconds last time; \(offered - last.reps) more today." }
+        guard offered == last.reps + 1 else { return nil }
         return "\(last.reps) \(last.reps == 1 ? "rep" : "reps") last time; one more today."
     }
 
@@ -237,6 +245,21 @@ enum LiftText {
     }
 
     /// What stands under the muscle bars.
+    /// The muscle picture in words: "Trained this week: chest and triceps. Not yet: back."
+    static func figure(_ week: MuscleWeek) -> String {
+        let trained = week.rows.filter { $0.sets > 0 }.map(\.muscle.rawValue)
+        var text = trained.isEmpty ? "No muscles trained yet this week." : "Trained this week: \(list(trained))."
+        if !trained.isEmpty, !week.missing.isEmpty { text += " Not yet: \(list(week.missing.map(\.rawValue)))." }
+        return text
+    }
+
+    /// What deleting a finished session takes with it.
+    static func deleteNote(_ workout: LiftWorkout) -> String {
+        workout.healthWorkoutID == nil
+            ? "Its sets leave the lift log and its records."
+            : "Its sets leave the lift log and its records. The workout saved to Apple Health stays there; delete it in the Health app."
+    }
+
     static func muscleNote(_ week: MuscleWeek) -> String {
         var parts: [String] = []
         if week.rows.contains(where: { $0.usual != nil }) { parts.append("The white mark is your usual week, not a target.") }

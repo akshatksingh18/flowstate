@@ -309,6 +309,11 @@ final class ScreenData {
         return finished
     }
 
+    /// Saves a corrected finished session, or a past one logged now.
+    func saveSession(_ workout: LiftWorkout) -> Bool {
+        write("Saving the session") { try LiftLog(context: $0).save(workout) }
+    }
+
     func deleteLift(_ id: UUID) {
         write("Deleting the session") { try LiftLog(context: $0).delete(id) }
     }

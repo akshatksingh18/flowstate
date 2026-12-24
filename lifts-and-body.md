@@ -66,6 +66,15 @@ the scores in [scores.md](scores.md).
   yours (a taken name gets "(2)"), in lb or kg, and can set the week plan's lift days (the picker
   starts from those already in Settings, else the template's). Every workout
   stays under 11 sets a muscle (`Lifts/StarterSplit.swift` cites the evidence).
+- **Finished sessions:** a tap on a recent session opens it to correct sets, exercises, start and length;
+  its sets move with it. Log a past session fills in a split's workout or an empty one and spreads its
+  sets evenly over the length, since calories read the gaps. Nothing saves until Save, and a workout
+  already in Apple Health keeps its time.
+- **Timed exercises:** the Timed hold load type logs seconds, with any weight held as the load. − and +
+  move 5 seconds and Time this hold fills them in, vibrating at the target. Longer is better at the
+  same load; a hold estimates no max, so it has no strength line.
+- **Muscle picture:** a front and back body above the bars, each muscle filled by this week's sets
+  against its usual week.
 - **Sets per muscle:** this week's sets (drop sets too) beside a usual week (the mean of the lifted weeks in
   the last 8, from 2). A main muscle counts one, a helper half, the best-fitting count in 67 studies
   ([2025](https://doi.org/10.1007/s40279-025-02344-w)); no target is set. The muscles are guessed from

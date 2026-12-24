@@ -3,13 +3,13 @@
 Full pages with synthetic data and switchable options, shown to Akshat before each UI build; the
 picked option is what was built ([features.md](../features.md)). Open each file in a browser.
 
-**Status:** Sage with Graphite’s daily plan is implemented on the review branch.
+**Status:** Colour posters (color.html, option 2) with Graphite’s daily plan is implemented on the review branch.
 D8 remains open in [research/enhancements.md](../research/enhancements.md).
 
 ## Files
 
 - [color.html](color.html) — a color for each kind of data in three looks (wash, posters, on black) beside
-  the current one, with bold or serif headings; open, awaiting the pick.
+  the current one, with bold or serif headings; posters with bold headings were built.
 
 - [personal.html](personal.html) — selected daily shortcuts, support, weekly review, status and local export with example states.
 

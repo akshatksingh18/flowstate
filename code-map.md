@@ -92,6 +92,7 @@ Routine time estimates live in `Lifts/RoutineTiming.swift`. The shared `SessionC
 | Swap for today; exercise notes | `Lifts/LiftSwap.swift`, `ExerciseNote.swift`; `Features/Lifts/` (`SwapExerciseView`, `ExerciseNoteView`) |
 | Muscles, which an exercise works, the week's sets for each; the 8-week strength line | `Lifts/Muscle.swift`, `MuscleWeek.swift`, `StrengthTrend.swift` |
 | The split's rotation, session length, short sessions, planned sets and rest, the next set's suggestion, the week's count | `Lifts/LiftPlan.swift` |
+| Correcting a finished session, logging a past one | `Lifts/SessionEdit.swift`, `Features/Lifts/SessionEditView.swift` |
 | Deferred exercises, skip remaining and estimated finish | `Lifts/SessionQueue.swift` |
 
 ## Body
@@ -131,7 +132,7 @@ Routine time estimates live in `Lifts/RoutineTiming.swift`. The shared `SessionC
 
 | To change | Go to (`FlowState/`) |
 |---|---|
-| Colours, type, panels, rings, charts and touch reading, wording, motion, vibrations, share picture | `Features/Design/` (`Theme`, `Tone`, `Panel`, `Ring`, `Charts`, `ChartReading`, `ZoneStack`, `ShareCard`, `Format`, `MotionNumber`, `Haptics`) |
+| Colours, type, panels, rings, charts and touch reading, wording, motion, vibrations, share picture | `Features/Design/` (`Theme`, `Tone`, `Poster` (each area's colour and poster cards), `Panel`, `Ring`, `Charts`, `ChartReading`, `ZoneStack`, `ShareCard`, `Format`, `MotionNumber`, `Haptics`) |
 | What each page's explanation says, and the line and sheet that show it; a note that opens something | `Features/Design/` (`HowItWorks`, `HowLink`; `NoteRow`) |
 | The toast with Undo, a row with +, a − or + button, chips that wrap | `Features/Design/` (`UndoToast`, `AddRow`, `StepButton`, `ChipRow`, `DetailSection` (expandable rows)) |
 | Text size, rows that stack at large sizes | `Features/Design/TextSize.swift` |
@@ -160,7 +161,7 @@ Routine time estimates live in `Lifts/RoutineTiming.swift`. The shared `SessionC
 | Tags on screen: Today's Last night card, the Tags page, its words and dots (Recovery's card and line use them) | `Features/Today/` (`LastNightTags`, `LastNightCard`), `Features/Trends/` (`TagsView`, `TagWords`, `TagDots`, `TagCompanionPanel`) |
 | Food tab, daily budget and week (`FoodView`, `FoodViewPanels`, `BudgetPreview`); add-food sheet, its lists, typed meal and barcode (`FoodAddView`, `FoodAddLists`, `FoodAddMeal`, `FoodAddBarcode`), the goal, copying a meal or day, barcode and label cameras, calories burned (`CaloriesBurnedPanel`, `BurnedModel`), protein by meal (`ProteinMeals*`), the eating window (`EatingWindowPanel`), an amount and its picks, a meal to fill in, quick add (`QuickAddView`) | `Features/Food/` |
 | A typed meal's words, rows, one food's sheet; a recipe's words, editor, portions, pot; the fridge | `Features/Food/` (`DraftList`, `MealSentenceModel`, `MealSentenceRows`, `MealItemView`; `RecipeModel`, `RecipeEditorView`, `RecipePortionView`, `RecipeSheet`, `FridgePanel`) |
-| Lift screens; the session, its rows and taps (`LiftSessionView`, `LiftSessionRows`, `LiftSessionActions`), wording (`LiftText`), rest alert, next set (`NextSetBlock`), bottom strip (`RestStrip`), rep range and muscles, muscle and strength lists | `Features/Lifts/` |
+| Lift screens; the session, its rows and taps (`LiftSessionView`, `LiftSessionRows`, `LiftSessionActions`), wording (`LiftText`), rest alert, next set (`NextSetBlock`), bottom strip (`RestStrip`), rep range and muscles, muscle picture (`MuscleFigure`) and strength lists | `Features/Lifts/` |
 | A lift session as a shared image | `Features/Lifts/LiftShare.swift` |
 | Where weight is heading, in words | `Features/Body/BodyHeading.swift` |
 | Body sheets and pages: weigh-in and list, tape and its sessions, goal, progress camera and capture, photo compare, thumbnails | `Features/Body/` (`WeighIn*`, `Measurement*`, `BodyGoalView`, `ProgressCameraView`, `Photo*`) |

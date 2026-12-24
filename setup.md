@@ -46,7 +46,7 @@ kept; [device review](todo.md) is open.
   expanded and large-text states using the tested simulator app. These include support, meal
   portions, swap, planning, weekly review, status and text export. Other pushes keep the full matrix.
   To check a few screens, run the workflow by hand with `only` set to their names
-  (`gh workflow run ios.yml -f only="food-large today"`): one part, no tests or IPA, about 10
+  (`gh workflow run ios.yml -f only="food-large today"`; add `-f tests=true` for the unit tests): one part, no IPA, about 10
   minutes. A last Linux job merges the parts into
   `flowstate-screenshots-<run>` (kept 14 days). **Build and package the IPA** builds the device app, ad-hoc signs it with `Support/FlowState.entitlements`, checks the bundle and IPA
   with `scripts/check-app.py`, then builds the widget extension (scheme `FlowStateWidget`), adds it

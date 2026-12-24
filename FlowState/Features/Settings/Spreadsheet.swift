@@ -54,8 +54,9 @@ struct Spreadsheet: Equatable {
             let session = workout.splitName ?? "Workout"
             return workout.exercises.flatMap { exercise in
                 exercise.sets.sorted { $0.completedAt < $1.completedAt }.enumerated().map { index, lift in
-                    [day, session, exercise.name, "\(index + 1)", number(lift.load), exercise.unit.rawValue, "\(lift.reps)",
-                     lift.isWarmUp ? "yes" : "no", lift.isDrop ? "yes" : "no"]
+                    [day, session, exercise.name, "\(index + 1)", number(lift.load), exercise.unit.rawValue, exercise.loadMode == .timed ? "" : "\(lift.reps)",
+                     lift.isWarmUp ? "yes" : "no", lift.isDrop ? "yes" : "no",
+                     exercise.loadMode == .timed ? "\(lift.reps)" : ""]
                 }
             }
         }
@@ -72,7 +73,7 @@ struct Spreadsheet: Equatable {
             File(name: "water.csv", header: ["date", "time", "amount", "unit"], rows: waterRows),
             File(name: "weights.csv", header: ["date", "time", "weight", "unit"], rows: weightRows),
             File(name: "measurements.csv", header: ["date", "site", "value", "unit"], rows: tapeRows),
-            File(name: "sets.csv", header: ["date", "session", "exercise", "set", "weight", "unit", "reps", "warm_up", "drop"], rows: setRows),
+            File(name: "sets.csv", header: ["date", "session", "exercise", "set", "weight", "unit", "reps", "warm_up", "drop", "seconds"], rows: setRows),
             File(name: "tags.csv", header: ["date", "tag", "kind", "drinks"], rows: tagRows),
         ])
     }

@@ -5,9 +5,11 @@ The layout for phone review. [Architecture](architecture.md) owns the data rules
 
 ## Look
 
-- Sage uses a near-black background, dark green panels, warm white text and a single soft
-  green accent. Keep zone colours and pair status colours with words or symbols.
-- Serif display text leads each plan. SF Pro and tabular digits keep controls and readings legible.
+- **Colour posters:** a near-black page with grey panels, where each area has its own colour (`Family` in
+  `Poster.swift`): a gradient poster leads each page and the tab, buttons and icons follow it. Keep zone
+  colours and pair status colours with words or symbols.
+- Bold sans-serif headings lead each page. SF Pro and tabular digits keep controls and readings legible.
+- The app icon is three waves, white, yellow and orange, on green to blue to violet.
 - **Text size:** text follows the phone's setting up to about twice the standard size (`TextSize`).
   Rows stack at accessibility sizes; tables and rows of rings stop growing earlier. Rings, chart labels and
   page titles keep their size.
