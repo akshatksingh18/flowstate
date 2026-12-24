@@ -17,6 +17,7 @@ extension LiftSessionView {
 
     /// Logs the next set. A warm-up starts no rest; with `thenDrop` a drop set opens with none.
     func log(_ exercise: LiftExercise, last: LiftExercise?, suggestion: (load: Double, reps: Int)?, thenDrop: Bool = false) {
+        stopHold(exercise)
         let values = entered(exercise, suggestion: suggestion)
         guard let load = values.load else {
             refuse(exercise, "Type the weight you lifted; 0 if there was none.")
@@ -63,6 +64,7 @@ extension LiftSessionView {
     /// Logs every planned set left at the values shown, with no rest after: done as planned and
     /// logged at once.
     func logSetsLeft(_ exercise: LiftExercise, last: LiftExercise?, suggestion: (load: Double, reps: Int)?) {
+        stopHold(exercise)
         let values = entered(exercise, suggestion: suggestion)
         guard let load = values.load, let reps = values.reps, reps > 0 else {
             refuse(exercise, "Type the weight and \(LiftText.repsUnit(exercise.loadMode)) of the sets first.")
@@ -162,17 +164,23 @@ extension LiftSessionView {
 
     /// Starts timing a hold, or stops it and puts its seconds in the open set.
     func toggleHold(_ exercise: LiftExercise) {
-        if let start = holdStart(exercise) {
-            repsText[exercise.id] = "\(max(1, Int(Date.now.timeIntervalSince(start).rounded())))"
-            clearProblem(exercise.id)
-            endHold()
-        } else {
+        if !stopHold(exercise) {
             focus = nil
             endRest()
             holdExercise = exercise.id.uuidString
             holdStarted = Date.now.timeIntervalSince1970
         }
         Haptics.tick()
+    }
+
+    /// Puts a running hold's seconds in the open set, so logging mid-hold keeps the time held; false when none runs.
+    @discardableResult
+    func stopHold(_ exercise: LiftExercise) -> Bool {
+        guard let start = holdStart(exercise) else { return false }
+        repsText[exercise.id] = "\(max(1, Int(Date.now.timeIntervalSince(start).rounded())))"
+        clearProblem(exercise.id)
+        endHold()
+        return true
     }
 
     func endHold() {
