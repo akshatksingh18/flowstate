@@ -150,9 +150,9 @@ second iPhone with made-up data. The fixes are in builds 95 and 96, and the last
 - [ ] **Everything can be undone:** tape sessions can be corrected or deleted, a saved food or recipe
   deleted from its own page, and a calorie or body goal removed.
 - [ ] **Bigger tap areas:** small text buttons take a 44-point tap, and greyed-out buttons look it.
-- [ ] **Goal keeps its targets:** on a Partial log day Goal opened blank, so Save would have wiped them; on
+- [x] **Goal keeps its targets:** on a Partial log day Goal opened blank, so Save would have wiped them; on
   a past day it offered that day's old ones.
-- [ ] **Only what you log is kept:** looking at a USDA food no longer adds it to My foods.
+- [x] **Only what you log is kept:** looking at a USDA food no longer adds it to My foods.
 - [ ] **Lift counts:** drop sets no longer fill the plan, a swap keeps its planned sets, and every page
   says Sick day.
 - [ ] **Not testable without the person or a Watch:** Watch data, Face ID lock, sending runs to the
@@ -162,10 +162,20 @@ second iPhone with made-up data. The fixes are in builds 95 and 96, and the last
 
 Akshat asked for more than one dull colour and for the best of StrongSplit and openGym. Phone checks:
 
-- [ ] **Colour posters:** each area has its own colour, poster cards and bold headings; the app has an icon.
-- [ ] **Finished sessions** open to correct, re-date or delete, and a past one can be logged.
-- [ ] **Timed exercises** log seconds, with a stopwatch that vibrates at the target.
-- [ ] **Muscle picture** above the sets per muscle.
+- [x] **Colour posters:** each area has its own colour, poster cards and bold headings; the app has an icon.
+- [x] **Finished sessions** open to correct, re-date or delete, and a past one can be logged.
+- [x] **Timed exercises** log seconds, with a stopwatch.
+- [ ] **The vibration** at a hold's target needs a person holding the phone.
+- [x] **Muscle picture** above the sets per muscle.
+
+Fixes from that check, in build 98:
+
+- [ ] **Add set and Resume** answer anywhere on their row, not only on the words.
+- [ ] **A set with no load:** a hold or bodyweight set can be corrected with the load left empty, and
+  "last 50 s" no longer names a unit. Column headings go when no rows are under them.
+- [ ] **A Save that can't be used looks it** on every sheet.
+- [ ] **Small ones:** Train's Week plan link is orange, fewer seconds show a real minus, Stop timing keeps
+  one spoken name, no drop set after an unweighted hold, the line under the muscle picture is gone.
 
 ## Next iterations
 

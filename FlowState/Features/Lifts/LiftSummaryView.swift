@@ -202,7 +202,7 @@ struct LiftSummaryView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(comparison.exercise.name).font(Theme.font(15))
                 if comparison.today.load == comparison.last.load && comparison.today.reps != comparison.last.reps {
-                    Text("\(comparison.today.reps > comparison.last.reps ? "+" : "")\(comparison.today.reps - comparison.last.reps) \(LiftText.repsUnit(mode)) at the same load")
+                    Text("\(Format.signed(Double(comparison.today.reps - comparison.last.reps))) \(LiftText.repsUnit(mode)) at the same load")
                         .font(.subheadline).foregroundStyle(Theme.train)
                 }
                 Text("Best set \(LiftText.set(comparison.today, mode: mode)) vs \(LiftText.set(comparison.last, mode: mode))")

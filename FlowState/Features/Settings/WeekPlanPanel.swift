@@ -171,9 +171,9 @@ struct ScheduleEditor: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    SheetButton("Save", disabled: plan == original && !reset) {
                         if !plan.conflicts.isEmpty { acknowledge = true } else { save(plan) }
-                    }.disabled(plan == original && !reset)
+                    }
                 }
             }
             .confirmationDialog("Keep both sessions on the same day?", isPresented: $acknowledge, titleVisibility: .visible) {
@@ -257,6 +257,7 @@ struct ScheduleButton: View {
     let data: ScreenData
     var title = "Week plan"
     var focusDay: Int? = nil
+    var color: Color = Theme.accent
     @State private var showing = false
 
     var body: some View {
@@ -264,7 +265,7 @@ struct ScheduleButton: View {
             Label(title, systemImage: "calendar").font(Theme.font(14, weight: .medium))
                 .frame(minHeight: 44).contentShape(Rectangle())
         }
-        .buttonStyle(.plain).foregroundStyle(Theme.accent)
+        .buttonStyle(.plain).foregroundStyle(color)
         .sheet(isPresented: $showing) { ScheduleEditor(data: data, focusDay: focusDay).pageInk() }
     }
 }

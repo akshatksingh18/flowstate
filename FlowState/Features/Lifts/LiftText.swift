@@ -46,6 +46,18 @@ enum LiftText {
         self.set(load: set.load, reps: set.reps, mode: mode, locale: locale)
     }
 
+    /// A set outside a table, with its unit only when it has a load: "10 × 12 kg", "50 s".
+    static func setWithUnit(_ set: LiftSet, mode: LoadMode, unit: LoadUnit, locale: Locale = .current) -> String {
+        self.set(set, mode: mode, locale: locale) + (set.load > 0 ? " \(unit.rawValue)" : "")
+    }
+
+    /// The load typed. Left empty it is zero where a set often has none (a hold, or only the body's
+    /// weight), and otherwise nil, as it is when it isn't a number.
+    static func typedLoad(_ text: String, mode: LoadMode, locale: Locale = .current) -> Double? {
+        if text.trimmingCharacters(in: .whitespaces).isEmpty { return mode == .timed || mode == .addedWeight ? 0 : nil }
+        return FoodForm.number(text, locale: locale)
+    }
+
     /// "Each side: 45 + 10", with the bar named when the load counts it; nil when the load isn't a
     /// barbell's.
     static func plates(load: Double, mode: LoadMode, unit: LoadUnit, locale: Locale = .current) -> String? {

@@ -144,6 +144,7 @@ Routine time estimates live in `Lifts/RoutineTiming.swift`. The shared `SessionC
 - `Features/Today/DailyActions.swift` owns date navigation, first use, one-task days and why Today suggests its focus.
 - `Features/Design/ChoiceRow.swift` is a row that opens a menu of choices.
 - `Features/Design/TapArea.swift` gives text buttons a 44-point tap height.
+- `Features/Design/SheetButton.swift` is a sheet's Save or Export, dimmed while it can't be used.
 - `Features/Design/KeepsTyping.swift` keeps a sheet's form open while it has unsaved changes.
 - `Features/Design/ScrolledTitle.swift` owns the blurred bar and small title a tab shows once scrolled.
 - `Features/Food/ServingText.swift` owns a food's serving line in the add lists.

@@ -69,8 +69,8 @@ struct SwapExerciseView: View {
     /// "Last time 135 × 8 lb, Nov 12", or "Not done yet".
     static func detail(_ choice: LiftSwap.Choice, calendar: Calendar = .current, locale: Locale = .current) -> String {
         guard let last = choice.last else { return "Not done yet" }
-        let set = LiftText.set(last.best, mode: choice.exercise.loadMode, locale: locale)
-        return "Last time \(set) \(choice.exercise.unit.rawValue), \(Format.shortDate(Day(last.date, calendar: calendar), calendar: calendar, locale: locale))"
+        let set = LiftText.setWithUnit(last.best, mode: choice.exercise.loadMode, unit: choice.exercise.unit, locale: locale)
+        return "Last time \(set), \(Format.shortDate(Day(last.date, calendar: calendar), calendar: calendar, locale: locale))"
     }
 
     private func swap(_ choice: LiftSplit.Exercise) {

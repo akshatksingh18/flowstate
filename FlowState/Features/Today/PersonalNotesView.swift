@@ -56,7 +56,7 @@ struct NoteEditor: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { if data.saveNote(note) { dismiss() } }.disabled(note.trimmed.isEmpty)
+                    SheetButton("Save", disabled: note.trimmed.isEmpty) { if data.saveNote(note) { dismiss() } }
                 }
             }
             .onAppear { focused = true }

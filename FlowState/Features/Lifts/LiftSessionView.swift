@@ -302,7 +302,8 @@ struct LiftSessionView: View {
     func entered(_ exercise: LiftExercise, suggestion: (load: Double, reps: Int)?) -> (load: Double?, reps: Int?) {
         let load = (loadText[exercise.id] ?? "").trimmingCharacters(in: .whitespaces)
         let reps = (repsText[exercise.id] ?? "").trimmingCharacters(in: .whitespaces)
-        return (load.isEmpty ? suggestion?.load : FoodForm.number(load), reps.isEmpty ? suggestion?.reps : Int(reps))
+        return (load.isEmpty ? suggestion?.load ?? LiftText.typedLoad(load, mode: exercise.loadMode) : FoodForm.number(load),
+                reps.isEmpty ? suggestion?.reps : Int(reps))
     }
 
     func change(_ exercise: LiftExercise, _ values: (load: Double?, reps: Int?), isLoad: Bool, up: Bool) {

@@ -107,7 +107,7 @@ private struct ExportPasswordView: View {
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onCancel).disabled(working) }
             ToolbarItem(placement: .confirmationAction) {
-                Button("Export") { onExport(password) }.disabled(problem != nil || working)
+                SheetButton("Export", disabled: problem != nil || working) { onExport(password) }
             }
         }
     }

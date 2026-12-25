@@ -14,6 +14,7 @@ struct MuscleFigure: View {
         .padding(.vertical, 8)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(LiftText.figure(week))
+        .listRowSeparator(.hidden, edges: .bottom)
     }
 
     private func side(_ shapes: [MuscleShapes.Part], _ title: String) -> some View {

@@ -175,7 +175,7 @@ struct SplitExerciseView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save") { if save() { dismiss() } }.disabled(draft == nil)
+                SheetButton("Save", disabled: draft == nil) { if save() { dismiss() } }
             }
         }
         .task {

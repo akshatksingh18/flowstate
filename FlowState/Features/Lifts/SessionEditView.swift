@@ -68,7 +68,7 @@ struct SessionEditView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(changed || subject.isNew ? "Cancel" : "Close") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button("Save") { save() }.disabled(!changed) }
+                ToolbarItem(placement: .confirmationAction) { SheetButton("Save", disabled: !changed) { save() } }
             }
             .alert(editing.map { $0.set == nil ? "Add a set" : "Correct \($0.exercise.name)" } ?? "", isPresented: Binding(
                 get: { editing != nil }, set: { if !$0 { editing = nil } }
@@ -195,7 +195,7 @@ struct SessionEditView: View {
     }
 
     private func apply(_ edit: SetEdit, warmUp: Bool) {
-        guard let load = FoodForm.number(editLoad), let reps = Int(editReps.trimmingCharacters(in: .whitespaces)), reps > 0 else {
+        guard let load = LiftText.typedLoad(editLoad, mode: edit.exercise.loadMode), let reps = Int(editReps.trimmingCharacters(in: .whitespaces)), reps > 0 else {
             problem = "The set wasn't saved: the weight and \(LiftText.repsUnit(edit.exercise.loadMode)) both need a number."
             Haptics.refused()
             return

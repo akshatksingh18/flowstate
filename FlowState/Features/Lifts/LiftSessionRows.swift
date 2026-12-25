@@ -17,12 +17,12 @@ extension LiftSessionView {
                         Label("\(exercise.sets.count) logged · Review", systemImage: "checkmark.circle")
                         Spacer()
                         Image(systemName: expanded ? "chevron.up" : "chevron.down")
-                    }.font(.subheadline).frame(minHeight: 40)
+                    }.font(.subheadline).frame(minHeight: 40).contentShape(Rectangle())
                 }
                 .accessibilityValue(expanded ? "Expanded" : "Collapsed")
                 .buttonStyle(.borderless).listRowBackground(Theme.surface)
             }
-            if expandedSets.contains(exercise.id) || !isCurrent {
+            if (expandedSets.contains(exercise.id) && !exercise.sets.isEmpty) || (!isCurrent && exercise.working.count < planned) {
                 columns(exercise).listRowBackground(Theme.surface)
             }
             if expandedSets.contains(exercise.id) {
@@ -64,6 +64,7 @@ extension LiftSessionView {
                 extraSets[exercise.id, default: 0] += 1
             } label: {
                 Label(workout.stoppedIDs?.contains(exercise.id) == true ? "Resume" : "Add set", systemImage: "plus").font(Theme.font(14))
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
             .listRowBackground(Theme.surface)
@@ -257,7 +258,7 @@ extension LiftSessionView {
     private func returnRow(_ exercise: LiftExercise, remaining: Int, last: LiftExercise?) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("\(remaining) \(remaining == 1 ? "set" : "sets") left" +
-                 (before(exercise, last: last).map { " · Last time " + $0 + " " + exercise.unit.rawValue } ?? ""))
+                 (before(exercise, last: last).map { " · Last time " + $0 } ?? ""))
                 .font(.subheadline)
             HStack(spacing: 20) {
                 Button("Continue") { moveLater(exercise, false) }
@@ -290,7 +291,7 @@ extension LiftSessionView {
             step: { isLoad, up in change(exercise, entered(exercise, suggestion: suggestion), isLoad: isLoad, up: up) },
             hold: exercise.loadMode == .timed ? (start: holdStart(exercise), toggle: { toggleHold(exercise) }) : nil,
             log: { log(exercise, last: last, suggestion: suggestion) },
-            logDrop: warmUp ? nil : { log(exercise, last: last, suggestion: suggestion, thenDrop: true) },
+            logDrop: warmUp || (exercise.loadMode == .timed && entered(exercise, suggestion: suggestion).load == 0) ? nil : { log(exercise, last: last, suggestion: suggestion, thenDrop: true) },
             logSetsLeft: leftTitle.map { title in (title: title, action: { logSetsLeft(exercise, last: last, suggestion: suggestion) }) }
         )
         .listRowBackground(Theme.surface.overlay(Theme.train.opacity(0.14)))

@@ -91,6 +91,23 @@ final class SessionEditTests: XCTestCase {
     }
 
     @MainActor
+    func testAnEmptyLoadIsZeroOnlyWhereASetOftenHasNone() {
+        let us = Locale(identifier: "en_US")
+        XCTAssertEqual(LiftText.typedLoad("", mode: .timed, locale: us), 0)
+        XCTAssertEqual(LiftText.typedLoad(" ", mode: .addedWeight, locale: us), 0)
+        XCTAssertNil(LiftText.typedLoad("", mode: .total, locale: us))
+        XCTAssertEqual(LiftText.typedLoad("7.5", mode: .timed, locale: us), 7.5)
+        XCTAssertNil(LiftText.typedLoad("heavy", mode: .timed, locale: us))
+    }
+
+    func testASetNamesItsUnitOnlyWithALoad() {
+        let us = Locale(identifier: "en_US")
+        let hold = LiftSet(reps: 50, load: 0, completedAt: start)
+        XCTAssertEqual(LiftText.setWithUnit(hold, mode: .timed, unit: .kg, locale: us), "50 s")
+        XCTAssertEqual(LiftText.setWithUnit(hold, mode: .addedWeight, unit: .kg, locale: us), "BW × 50")
+        XCTAssertEqual(LiftText.setWithUnit(LiftSet(reps: 12, load: 10, completedAt: start), mode: .perHand, unit: .kg, locale: us), "10 × 12 kg")
+    }
+
     func testTheLengthStepsByFiveMinuteMarks() {
         XCTAssertEqual(SessionEditView.stepped(48 * 60, up: true), 50 * 60)
         XCTAssertEqual(SessionEditView.stepped(48 * 60, up: false), 45 * 60)

@@ -59,7 +59,7 @@ struct SessionPlanView: View {
                                 .frame(minHeight: 44).contentShape(Rectangle())
                         }.buttonStyle(.plain).foregroundStyle(Theme.train)
                         SideGap()
-                        ScheduleButton(data: data, title: "Move")
+                        ScheduleButton(data: data, title: "Move", color: Theme.train)
                     }
                 }
             }

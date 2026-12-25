@@ -110,7 +110,7 @@ struct AddExerciseView: View {
         if !exercise.equipmentNote.isEmpty { parts.append(exercise.equipmentNote) }
         let probe = LiftExercise(name: exercise.name, loadMode: exercise.loadMode, unit: exercise.unit, equipmentNote: exercise.equipmentNote)
         if let best = LiftProgress.history(of: probe, in: finished).first?.best {
-            parts.append("last \(LiftText.set(best, mode: exercise.loadMode)) \(exercise.unit.rawValue)")
+            parts.append("last \(LiftText.setWithUnit(best, mode: exercise.loadMode, unit: exercise.unit))")
         }
         return parts.joined(separator: " · ")
     }

@@ -24,7 +24,7 @@ struct TrainView: View {
                 HStack {
                     Text("Train").font(Theme.display(34)).accessibilityAddTraits(.isHeader)
                     Spacer()
-                    ScheduleButton(data: data)
+                    ScheduleButton(data: data, color: Theme.train)
                 }
                 let plan = data.preferences.schedule(on: Day(DemoMode.now))
                 if data.preferences.isResting {

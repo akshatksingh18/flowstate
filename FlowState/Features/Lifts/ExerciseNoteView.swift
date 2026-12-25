@@ -48,8 +48,7 @@ struct ExerciseNoteView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save(text) }
-                        .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && current == nil)
+                    SheetButton("Save", disabled: text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && current == nil) { save(text) }
                 }
             }
             .onAppear { focused = current == nil }

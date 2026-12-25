@@ -99,7 +99,7 @@ extension LiftSessionView {
     }
 
     func correct(_ edit: SetEdit, warmUp: Bool) {
-        guard let load = FoodForm.number(editLoad), let reps = Int(editReps.trimmingCharacters(in: .whitespaces)), reps > 0 else {
+        guard let load = LiftText.typedLoad(editLoad, mode: edit.exercise.loadMode), let reps = Int(editReps.trimmingCharacters(in: .whitespaces)), reps > 0 else {
             refuse(edit.exercise, "The set is unchanged: the weight and \(LiftText.repsUnit(edit.exercise.loadMode)) both need a number.")
             return
         }

@@ -111,6 +111,7 @@ struct NextSetBlock<Field: Hashable>: View {
         }
         .buttonStyle(.borderless)
         .foregroundStyle(Theme.train)
+        .accessibilityLabel(start == nil ? "Time this hold" : "Stop timing")
         .accessibilityHint(start == nil ? "Starts a stopwatch" : "Puts the seconds in this set")
     }
 
