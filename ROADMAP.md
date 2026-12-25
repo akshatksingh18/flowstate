@@ -170,11 +170,12 @@ Akshat asked for more than one dull colour and for the best of StrongSplit and o
 
 Fixes from that check, in build 98:
 
-- [ ] **Add set and Resume** answer anywhere on their row, not only on the words.
-- [ ] **A set with no load:** a hold or bodyweight set can be corrected with the load left empty, and
+- [x] **Add set and Resume** answer anywhere on their row, not only on the words.
+- [x] **A set with no load:** a hold or bodyweight set can be corrected with the load left empty, and
   "last 50 s" no longer names a unit. Column headings go when no rows are under them.
-- [ ] **A Save that can't be used looks it** on every sheet.
-- [ ] **Small ones:** Train's Week plan link is orange, fewer seconds show a real minus, Stop timing keeps
+- [x] **A Save that can't be used looks it.**
+- [ ] **The same for Add exercise's Add and a meal item's Done,** found on the phone; they come after build 98.
+- [x] **Small ones:** Train's Week plan link is orange, fewer seconds show a real minus, Stop timing keeps
   one spoken name, no drop set after an unweighted hold, the line under the muscle picture is gone.
 
 ## Next iterations

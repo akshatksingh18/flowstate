@@ -66,11 +66,10 @@ struct MealItemView: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 if food != nil {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") {
+                        SheetButton("Done", disabled: amount == nil) {
                             if let amount { setAmount(amount) }
                             dismiss()
                         }
-                        .disabled(amount == nil)
                     }
                 }
             }

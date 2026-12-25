@@ -72,11 +72,10 @@ struct AddExerciseView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(action) {
+                    SheetButton(action, disabled: name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) {
                         add(LiftSplit.Exercise(name: name, loadMode: mode, unit: unit, equipmentNote: setup,
                                                repRange: range, muscles: muscles))
                     }
-                    .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
             .onChange(of: query) { old, text in

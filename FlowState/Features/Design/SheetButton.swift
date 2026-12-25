@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A sheet's Save or Export in the toolbar, dimmed while it can't be used: the page's own text colour
+/// A sheet's Save, Add or Export in the toolbar, dimmed while it can't be used: the page's own text colour
 /// otherwise hides that.
 struct SheetButton: View {
     let title: String

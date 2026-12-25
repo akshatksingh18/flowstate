@@ -1,14 +1,15 @@
 # Setup
 
-FlowState 0.66.2 build 96 (`7cef6ed`) passed [single-Mac iOS CI](https://github.com/akshatksingh18/flowstate/actions/runs/51596202152)
-and [Docs](https://github.com/akshatksingh18/flowstate/actions/runs/51596202245) on `feature/calm-today`.
-All 786 app tests passed, on a rerun: the first try's test runner timed out before any test ran. Both IPAs passed signature, checksum, archive, version, identity
-and extension checks. All 31 selected simulator captures were reviewed. The full screenshot
-matrix and the Widget Check probe were outside the preview run. Build 96 is on the spare iPhone
-with made-up data, not on Akshat's main one yet.
+FlowState 0.67.1 build 98 (`39d7d7a`): both IPAs were built, signed and checked in a
+[single-Mac run](https://github.com/akshatksingh18/flowstate/actions/runs/51700204771) whose simulator never
+answered, twice, so its tests didn't start. [A run by hand](https://github.com/akshatksingh18/flowstate/actions/runs/51739605738)
+on the same commit passed all 807 tests on `macos-26`, and its 11 captures of the changed screens were reviewed.
+[Docs](https://github.com/akshatksingh18/flowstate/actions/runs/51700204432) passed. The full screenshot matrix
+and the Widget Check probe weren't run. Build 98 is on the spare iPhone with
+made-up data, where its fixes were checked by hand (ROADMAP.md, Iteration 29).
 
-- Plain SHA-256 `afdff7a782e9a078ef3a062768a4de66f4554568c5ec17813f41fb4622146b96`
-- Widgets SHA-256 `ac6ba6c3e8351737fb9703ca516f33567faa82f69c6be7a91816753705e3bb7f`
+- Plain SHA-256 `808dfaf32ccb729e129a1b8496dd5e9a53f2e40780b461eae6f9bd9dd58fd1aa`
+- Widgets SHA-256 `863528c5e65f32b4114df4c895778b6746a540a35bda3948441ae27e951e8955`
 
 Installed: build 94 (`c894443`). IPA Installer put its plain IPA over build 93 on Dec 23, 2026, with
 HealthKit and background delivery granted (profile expires Dec 30). Akshat confirmed the data was
