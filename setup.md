@@ -11,7 +11,8 @@ Runner"): `gh run rerun <id> --failed`.
 
 Installed on Dec 26, 2026 by IPA Installer, with HealthKit, background delivery and the shared data granted
 (profile expires Jan 2): on the spare iPhone, with made-up data, and on the main one over build 94.
-On the main one the data and the [device review](todo.md) are still to be checked.
+Akshat confirmed that the main one kept its data and
+shows its scores on Today; the [device review](todo.md) is open.
 
 ## Identity
 
