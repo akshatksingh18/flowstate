@@ -184,9 +184,8 @@ correction, a past session and the split; your own plates changing suggestions a
 more reps on a stuck lift; Add staying pale until it can be used; the widgets and the rest timer.
 
 Build 100: widgets follow a change made on any page once you leave the app, the medium one has colour bars, the
-lock screen plan fits, and the widgets come in the one IPA. Phone check:
-
-- [ ] **Widgets:** log on Food or Train, leave the app without opening Today, and the widget has it.
+lock screen plan fits, and the widgets come in the one IPA. On the spare iPhone a meal logged on Food, and its undo, reached the home
+and lock screen widgets without opening Today. Build 101 shortens What's new.
 
 ## Next iterations
 

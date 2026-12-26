@@ -30,16 +30,13 @@ enum WhatsNew {
             "**Tidied after trying every button on the iPhone:** rows and buttons take a tap anywhere, typed changes ask before they're thrown away, measurements and goals can be corrected or removed, and a finished session closes by itself.",
         ]),
         Entry(build: 94, lines: [
-            "**Food** remembers portions by meal. **Train** learns routine times and swaps. Set up **My support plan** in Pause or export health trends from Settings → Backup and transfer.",
-        ]),
-        Entry(build: 93, lines: [
-            "**Pause** on Today or Food for a moment of support. Try **Gentle mode** for meal notes, find **My notes** in Trends or set a finish time in Edit workout.",
+            "**Food** remembers portions by meal. **Train** learns routine times and swaps. Set up **My support plan** in Pause or export health trends from Settings → Backup and transfer. Try **Gentle mode** for meal notes, find **My notes** in Trends or set a finish time in Edit workout.",
         ]),
         Entry(build: 85, lines: [
             "**Today** now follows your day. Choose your focus and **Quiet mode** in Settings. Use **Log** on any tab, adjust a session on **Train**, preview your **Food** budget or replay a day in **Trends**.",
         ]),
         Entry(build: 77, lines: [
-            "**Train** has four starter splits, exercise history and name merging. Rest counts past zero until your next set. **Week plan** in Settings: pick lift and run days. Today says what the day holds, a missed day moves to the next free one, and runs can go to the Watch's Workout app. **Widgets** for the home and lock screens, and the rest timer on the lock screen, in the FlowState-widgets build: it keeps your data. **Food** has a calorie bank card, your own units, WHOOP imports and a calendar. Earlier updates added quick food logging, sleep and heart insights, night tags, mood, backups and Face ID.",
+            "**Train** has four starter splits, exercise history and name merging. Rest counts past zero until your next set. **Week plan** in Settings: pick lift and run days. Today says what the day holds, a missed day moves to the next free one, and runs can go to the Watch's Workout app. **Food** has a calorie bank card, your own units, WHOOP imports and a calendar. Earlier updates added quick food logging, sleep and heart insights, night tags, mood, backups and Face ID.",
         ]),
     ]
 
