@@ -167,9 +167,9 @@ final class LiftPlanTests: XCTestCase {
     // MARK: Steps and plates
 
     func testStepsFollowTheUnitAndStopAtTheBottom() {
-        XCTAssertEqual(LiftPlan.stepped(load: 85, unit: .lb, up: true), 90)
-        XCTAssertEqual(LiftPlan.stepped(load: 60, unit: .kg, up: false), 57.5)
-        XCTAssertEqual(LiftPlan.stepped(load: 2.5, unit: .lb, up: false), 0)
+        XCTAssertEqual(LiftGear().stepped(85, up: true, mode: .platesPerSide, unit: .lb), 90)
+        XCTAssertEqual(LiftGear().stepped(60, up: false, mode: .platesPerSide, unit: .kg), 57.5)
+        XCTAssertEqual(LiftGear().stepped(2.5, up: false, mode: .platesPerSide, unit: .lb), 0)
         XCTAssertEqual(LiftPlan.stepped(reps: 8, up: false), 7)
         XCTAssertEqual(LiftPlan.stepped(reps: 1, up: false), 1)
         XCTAssertEqual(LiftPlan.stepped(reps: 0, up: true), 1)

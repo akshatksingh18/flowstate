@@ -42,6 +42,7 @@ extension LiftSessionView {
                     if workout.isLater(exercise) {
                         returnRow(exercise, remaining: planned - exercise.working.count, last: last)
                     }
+                    if isStalled(exercise) { stallRow(exercise, last: last) }
                     nextBlock(exercise, last: last, suggestion: suggestion)
                 } else {
                     nextRow(exercise, last: last, suggestion: suggestion)
@@ -52,7 +53,7 @@ extension LiftSessionView {
             }
             if (!isCurrent || expandedSets.contains(exercise.id)) && exercise.working.count + 1 < planned {
                 ForEach(exercise.working.count + 1 ..< planned, id: \.self) { index in
-                    laterRow(index: index, last: last, mode: exercise.loadMode)
+                    laterRow(index: index, last: last, exercise: exercise)
                         .listRowBackground(Theme.surface)
                 }
             }
@@ -71,7 +72,7 @@ extension LiftSessionView {
         } header: {
             header(exercise, lasts: lasts)
         } footer: {
-            Text(footer(exercise, last: last)).foregroundStyle(Theme.text2)
+            Text(footer(exercise, last: last, isCurrent: isCurrent)).foregroundStyle(Theme.text2)
         }
     }
 
@@ -103,6 +104,9 @@ extension LiftSessionView {
                     Button { history = exercise } label: { Label("History", systemImage: "clock.arrow.circlepath") }
                     Button { noting = exercise } label: {
                         Label(note == nil ? "Add a note" : "Change the note", systemImage: "square.and.pencil")
+                    }
+                    Button { setPerSide(exercise.perSide != true, exercise) } label: {
+                        Label(exercise.perSide == true ? "Log both sides as one" : "Log left and right", systemImage: "arrow.left.and.right")
                     }
                     if exercise.pair != nil {
                         Button { data.changeLift(workout, "Ending the superset") { try $0.unpair(exercise.id) } } label: {
@@ -149,7 +153,7 @@ extension LiftSessionView {
         .textCase(nil)
     }
 
-    func footer(_ exercise: LiftExercise, last: LiftExercise?) -> String {
+    func footer(_ exercise: LiftExercise, last: LiftExercise?, isCurrent: Bool) -> String {
         var parts = ["Rest \(LiftText.rest(LiftPlan.rest(exercise, in: split))) after each set."]
         if let partner = Superset.partner(of: exercise, in: workout.exercises) {
             let rest = max(LiftPlan.rest(exercise, in: split), LiftPlan.rest(partner, in: split))
@@ -157,10 +161,10 @@ extension LiftSessionView {
         }
         if let range = LiftPlan.repRange(exercise, in: split) {
             let aim = range.aim(today: exercise.working, last: last?.working ?? [], planned: planned(exercise, last: last), unit: exercise.unit,
-                                mode: exercise.loadMode)
+                                mode: exercise.loadMode, gear: gear)
             parts = [LiftText.aim(range, aim, unit: exercise.unit, mode: exercise.loadMode)]
             if exercise.working.isEmpty, !isWarmingUp(exercise) {
-                let offered = LiftPlan.suggestion(exercise, last: last, range: range, planned: planned(exercise, last: last))
+                let offered = LiftPlan.suggestion(exercise, last: last, range: range, planned: planned(exercise, last: last), gear: gear)
                 if let words = LiftText.oneMore(last: last?.working.first, offered: offered?.reps, mode: exercise.loadMode) { parts.append(words) }
             }
         } else if let last, let beat = LiftProgress.nextToBeat(exercise, last) {
@@ -173,7 +177,8 @@ extension LiftSessionView {
            exercise.loadMode != .addedWeight, exercise.loadMode != .timed {
             parts.append(LiftText.warmUpRamp)
         }
-        if exercise.sets.isEmpty,
+        // The open exercise has a row for it.
+        if !isCurrent, exercise.sets.isEmpty,
            let stall = LiftText.stall(LiftProgress.trend(LiftProgress.history(of: exercise, in: lifts.finished, excluding: workout.id))) {
             parts.append(stall)
         }
@@ -187,12 +192,22 @@ extension LiftSessionView {
         return (number: 30 * scale, load: 68 * scale, reps: 48 * scale)
     }
 
+    /// The reps column, or both sides' while they are logged on their own.
+    private func repsWidth(_ exercise: LiftExercise) -> CGFloat {
+        exercise.perSide == true ? column.reps * 2 + 8 : column.reps
+    }
+
     private func columns(_ exercise: LiftExercise) -> some View {
         HStack(spacing: 8) {
             Text("Set").frame(width: column.number, alignment: .leading)
             Text("Last time").frame(maxWidth: .infinity, alignment: .leading)
             Text(exercise.unit.rawValue).frame(width: column.load, alignment: .leading)
-            Text(exercise.loadMode == .timed ? "Sec" : "Reps").frame(width: column.reps, alignment: .leading)
+            if exercise.perSide == true {
+                Text("Left").frame(width: column.reps, alignment: .leading)
+                Text("Right").frame(width: column.reps, alignment: .leading)
+            } else {
+                Text(exercise.loadMode == .timed ? "Sec" : "Reps").frame(width: column.reps, alignment: .leading)
+            }
             Text("").frame(width: 44)
         }
         .font(.caption)
@@ -211,7 +226,8 @@ extension LiftSessionView {
         let name = set.isWarmUp ? "Warm-up" : "Set \(number)"
         return Button {
             editLoad = LiftText.load(set.load)
-            editReps = "\(set.reps)"
+            editReps = "\(set.sides?.left ?? set.reps)"
+            editRight = "\(set.sides?.right ?? set.reps)"
             editing = SetEdit(exercise: exercise, set: set)
         } label: {
             HStack(spacing: 8) {
@@ -219,7 +235,7 @@ extension LiftSessionView {
                 Text(before).foregroundStyle(Theme.text2).lineLimit(1).minimumScaleFactor(0.6).padding(.trailing, 6)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(LiftText.load(set.load)).frame(width: column.load, alignment: .leading)
-                Text("\(set.reps)").frame(width: column.reps, alignment: .leading)
+                Text(LiftText.reps(set)).lineLimit(1).minimumScaleFactor(0.6).frame(width: repsWidth(exercise), alignment: .leading)
                 Image(systemName: "checkmark").foregroundStyle(Theme.train).frame(width: 44)
             }
             .font(Theme.number(15, weight: .regular))
@@ -268,6 +284,24 @@ extension LiftSessionView {
         }.listRowBackground(Theme.surface)
     }
 
+    /// Ways past a stall before the first set: another exercise today, 10% lighter, or more reps at
+    /// last time's load. Each only fills the set in; nothing changes by itself.
+    private func stallRow(_ exercise: LiftExercise, last: LiftExercise?) -> some View {
+        let help = StallHelp(exercise, last: last, gear: gear)
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(LiftText.stall(.stalled) ?? "").font(.subheadline)
+            SideBySide(spacing: 18, from: .xLarge) {
+                if exercise.sets.isEmpty { Button("Swap") { swapping = exercise } }
+                if let lighter = help.lighter {
+                    Button("Lighter: \(LiftText.load(lighter)) \(exercise.unit.rawValue)") { fill(exercise, load: lighter, reps: help.reps) }
+                }
+                if let more = help.moreReps, let load = help.load {
+                    Button("Try \(more)\(exercise.loadMode == .timed ? " s" : " reps")") { fill(exercise, load: load, reps: more) }
+                }
+            }.buttonStyle(TapArea()).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.train).lineLimit(1)
+        }.listRowBackground(Theme.surface)
+    }
+
     /// Last time's matching set or warm-up; nil when there was none.
     func before(_ exercise: LiftExercise, last: LiftExercise?) -> String? {
         let sets = (isWarmingUp(exercise) ? last?.warmUps : last?.working) ?? []
@@ -279,6 +313,10 @@ extension LiftSessionView {
         let id = exercise.id
         let warmUp = isWarmingUp(exercise)
         let drop = dropping == id
+        let values = entered(exercise, suggestion: suggestion)
+        let right = exercise.perSide == true ? NextSetBlock<Field>.Right(
+            text: Binding(get: { rightText[id] ?? "" }, set: { rightText[id] = $0; clearProblem(id) }),
+            prompt: sides(exercise, left: values.reps).map { "\($0.right)" }, field: .right(id)) : nil
         let leftTitle = warmUp || drop || Superset.partner(of: exercise, in: workout.exercises) != nil ? nil
             : LiftPlan.setsLeftTitle(planned(exercise, last: last) - exercise.working.count)
         return NextSetBlock(
@@ -286,10 +324,13 @@ extension LiftSessionView {
             last: before(exercise, last: last), unit: exercise.unit, loadMode: exercise.loadMode,
             load: Binding(get: { loadText[id] ?? "" }, set: { loadText[id] = $0; clearProblem(id) }),
             reps: Binding(get: { repsText[id] ?? "" }, set: { repsText[id] = $0; clearProblem(id) }),
-            suggestion: suggestion, focus: $focus, loadField: .load(id), repsField: .reps(id),
+            right: right, suggestion: suggestion,
+            loadSteps: (down: gear.jump(values.load, up: false, mode: exercise.loadMode, unit: exercise.unit),
+                        up: gear.jump(values.load, up: true, mode: exercise.loadMode, unit: exercise.unit)),
+            focus: $focus, loadField: .load(id), repsField: .reps(id),
             toggleWarmUp: { toggleWarmUp(id) },
-            step: { isLoad, up in change(exercise, entered(exercise, suggestion: suggestion), isLoad: isLoad, up: up) },
-            hold: exercise.loadMode == .timed ? (start: holdStart(exercise), toggle: { toggleHold(exercise) }) : nil,
+            step: { part, up in change(exercise, values, part, up: up) },
+            hold: exercise.loadMode == .timed ? (start: holdStart(exercise), side: exercise.perSide == true ? (timesRight(exercise) ? "right" : "left") : nil, toggle: { toggleHold(exercise) }) : nil,
             log: { log(exercise, last: last, suggestion: suggestion) },
             logDrop: warmUp || (exercise.loadMode == .timed && entered(exercise, suggestion: suggestion).load == 0) ? nil : { log(exercise, last: last, suggestion: suggestion, thenDrop: true) },
             logSetsLeft: leftTitle.map { title in (title: title, action: { logSetsLeft(exercise, last: last, suggestion: suggestion) }) }
@@ -325,6 +366,14 @@ extension LiftSessionView {
                 .keyboardType(.numberPad)
                 .focused($focus, equals: .reps(id))
                 .frame(width: column.reps)
+                .accessibilityLabel(LiftText.repsUnit(exercise.loadMode).capitalizedFirst + (exercise.perSide == true ? ", left side" : ""))
+            if exercise.perSide == true {
+                TextField("Right side", text: Binding(get: { rightText[id] ?? "" }, set: { rightText[id] = $0 }),
+                          prompt: Text(sides(exercise, left: entered(exercise, suggestion: suggestion).reps).map { "\($0.right)" } ?? "–"))
+                    .keyboardType(.numberPad)
+                    .focused($focus, equals: .right(id))
+                    .frame(width: column.reps)
+            }
             Button { log(exercise, last: last, suggestion: suggestion) } label: {
                 Image(systemName: "checkmark.circle").font(Theme.font(30)).foregroundStyle(Theme.train)
                     .frame(width: 44, height: 44)
@@ -338,12 +387,12 @@ extension LiftSessionView {
         .listRowBackground(Theme.surface)
     }
 
-    private func laterRow(index: Int, last: LiftExercise?, mode: LoadMode) -> some View {
+    private func laterRow(index: Int, last: LiftExercise?, exercise: LiftExercise) -> some View {
         HStack(spacing: 8) {
             Text("\(index + 1)").frame(width: column.number, alignment: .leading)
-            Text(lastText(last, index: index, mode: mode)).frame(maxWidth: .infinity, alignment: .leading)
+            Text(lastText(last, index: index, mode: exercise.loadMode)).frame(maxWidth: .infinity, alignment: .leading)
             Text("").frame(width: column.load)
-            Text("").frame(width: column.reps)
+            Text("").frame(width: repsWidth(exercise))
             Text("").frame(width: 44)
         }
         .font(Theme.number(15, weight: .regular))

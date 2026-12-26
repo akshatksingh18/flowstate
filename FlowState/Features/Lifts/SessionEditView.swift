@@ -14,6 +14,7 @@ struct SessionEditView: View {
         let exercise: LiftExercise
         /// Nil adds a set.
         let set: LiftSet?
+        var sides: Bool { set.map { $0.sides != nil } ?? (exercise.perSide == true) }
     }
 
     static let shortest: TimeInterval = 5 * 60
@@ -28,6 +29,7 @@ struct SessionEditView: View {
     @State private var editing: SetEdit?
     @State private var editLoad = ""
     @State private var editReps = ""
+    @State private var editRight = ""
     @State private var adding = false
     @State private var deleting = false
     @State private var problem: String?
@@ -76,11 +78,12 @@ struct SessionEditView: View {
                 let warmUp = edit.set?.isWarmUp ?? false
                 TextField("Load in \(edit.exercise.unit.rawValue)", text: $editLoad).keyboardType(.decimalPad)
                 TextField(LiftText.repsUnit(edit.exercise.loadMode).capitalizedFirst, text: $editReps).keyboardType(.numberPad)
+                if edit.sides { TextField("Right side", text: $editRight).keyboardType(.numberPad) }
                 Button(edit.set == nil ? "Add" : "Save") { apply(edit, warmUp: warmUp) }
                 Button(warmUp ? "Save as a counted set" : edit.set == nil ? "Add as a warm-up" : "Save as a warm-up") { apply(edit, warmUp: !warmUp) }
                 Button("Cancel", role: .cancel) {}
             } message: { edit in
-                Text("Load in \(edit.exercise.unit.rawValue), then \(LiftText.repsUnit(edit.exercise.loadMode)).")
+                Text(LiftText.correctHint(edit.exercise, sides: edit.sides))
             }
             .confirmationDialog("Delete this session?", isPresented: $deleting, titleVisibility: .visible) {
                 Button("Delete session", role: .destructive) {
@@ -190,21 +193,22 @@ struct SessionEditView: View {
         let from = set ?? exercise.sets.last
             ?? LiftProgress.history(of: exercise, in: lifts.finished, excluding: draft.id).first?.best
         editLoad = from.map { LiftText.load($0.load) } ?? ""
-        editReps = from.map { "\($0.reps)" } ?? ""
+        editReps = from.map { "\($0.sides?.left ?? $0.reps)" } ?? ""
+        editRight = from.map { "\($0.sides?.right ?? $0.reps)" } ?? ""
         editing = SetEdit(exercise: exercise, set: set)
     }
 
     private func apply(_ edit: SetEdit, warmUp: Bool) {
-        guard let load = LiftText.typedLoad(editLoad, mode: edit.exercise.loadMode), let reps = Int(editReps.trimmingCharacters(in: .whitespaces)), reps > 0 else {
+        guard let load = LiftText.typedLoad(editLoad, mode: edit.exercise.loadMode), let typed = SideReps.typed(editReps, right: edit.sides ? editRight : nil) else {
             problem = "The set wasn't saved: the weight and \(LiftText.repsUnit(edit.exercise.loadMode)) both need a number."
             Haptics.refused()
             return
         }
         do {
             if let set = edit.set {
-                try draft.updateSet(set.id, in: edit.exercise.id, reps: reps, load: load, warmUp: warmUp)
+                try draft.updateSet(set.id, in: edit.exercise.id, reps: typed.reps, load: load, warmUp: warmUp, sides: typed.sides)
             } else {
-                try draft.insertSet(in: edit.exercise.id, reps: reps, load: load, warmUp: warmUp)
+                try draft.insertSet(in: edit.exercise.id, reps: typed.reps, load: load, warmUp: warmUp, sides: typed.sides)
             }
             problem = nil
             Haptics.tick()

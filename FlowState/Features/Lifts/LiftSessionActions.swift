@@ -23,7 +23,8 @@ extension LiftSessionView {
             refuse(exercise, "Type the weight you lifted; 0 if there was none.")
             return
         }
-        guard let reps = values.reps, reps > 0 else {
+        let sides = self.sides(exercise, left: values.reps)
+        guard let reps = values.reps, reps > 0, sides.map({ $0.right > 0 }) ?? true else {
             refuse(exercise, exercise.loadMode == .timed ? "Type how many seconds you held." : "Type how many reps you did.")
             return
         }
@@ -32,7 +33,7 @@ extension LiftSessionView {
         let drop = dropping == exercise.id && !warmUp
         var updated = workout
         let logged = data.changeLift(workout, warmUp ? "Logging the warm-up" : "Logging the set") {
-            try $0.addSet(to: exercise.id, reps: reps, load: load, at: .now, warmUp: warmUp, drop: drop)
+            try $0.addSet(to: exercise.id, reps: reps, load: load, at: .now, warmUp: warmUp, drop: drop, sides: sides)
             updated = $0
         }
         guard logged else {
@@ -42,6 +43,7 @@ extension LiftSessionView {
         Haptics.saved()
         loadText[exercise.id] = nil
         repsText[exercise.id] = nil
+        rightText[exercise.id] = nil
         endHold()
         focus = nil
         guard !warmUp else {
@@ -66,7 +68,8 @@ extension LiftSessionView {
     func logSetsLeft(_ exercise: LiftExercise, last: LiftExercise?, suggestion: (load: Double, reps: Int)?) {
         stopHold(exercise)
         let values = entered(exercise, suggestion: suggestion)
-        guard let load = values.load, let reps = values.reps, reps > 0 else {
+        let sides = self.sides(exercise, left: values.reps)
+        guard let load = values.load, let reps = values.reps, reps > 0, sides.map({ $0.right > 0 }) ?? true else {
             refuse(exercise, "Type the weight and \(LiftText.repsUnit(exercise.loadMode)) of the sets first.")
             return
         }
@@ -74,7 +77,7 @@ extension LiftSessionView {
         guard count > 0 else { return }
         problem = nil
         let logged = data.changeLift(workout, "Logging the sets") {
-            _ = try LiftPlan.logSetsLeft(&$0, exerciseID: exercise.id, count: count, reps: reps, load: load, at: .now)
+            _ = try LiftPlan.logSetsLeft(&$0, exerciseID: exercise.id, count: count, reps: reps, load: load, sides: sides, at: .now)
         }
         guard logged else {
             Haptics.refused()
@@ -83,6 +86,7 @@ extension LiftSessionView {
         Haptics.saved()
         loadText[exercise.id] = nil
         repsText[exercise.id] = nil
+        rightText[exercise.id] = nil
         endHold()
         focus = nil
         endRest()
@@ -99,19 +103,45 @@ extension LiftSessionView {
     }
 
     func correct(_ edit: SetEdit, warmUp: Bool) {
-        guard let load = LiftText.typedLoad(editLoad, mode: edit.exercise.loadMode), let reps = Int(editReps.trimmingCharacters(in: .whitespaces)), reps > 0 else {
+        guard let load = LiftText.typedLoad(editLoad, mode: edit.exercise.loadMode), let typed = SideReps.typed(editReps, right: edit.sides ? editRight : nil) else {
             refuse(edit.exercise, "The set is unchanged: the weight and \(LiftText.repsUnit(edit.exercise.loadMode)) both need a number.")
             return
         }
         problem = nil
         let saved = data.changeLift(workout, "Correcting the set") {
-            try $0.updateSet(edit.set.id, in: edit.exercise.id, reps: reps, load: load, warmUp: warmUp)
+            try $0.updateSet(edit.set.id, in: edit.exercise.id, reps: typed.reps, load: load, warmUp: warmUp, sides: typed.sides)
         }
         if saved { Haptics.saved() } else { Haptics.refused() }
     }
 
     func keepAwake(_ awake: Bool) {
         UIApplication.shared.isIdleTimerDisabled = awake
+    }
+
+    /// Logs each side on its own from here on, or both as one: in this session and in the split.
+    func setPerSide(_ on: Bool, _ exercise: LiftExercise) {
+        if var split = lifts.splits.first(where: { $0.id == workout.splitID }),
+           let index = split.exercises.firstIndex(where: { $0.id == exercise.splitExerciseID }) {
+            split.exercises[index].perSide = on
+            guard data.save(split) else { return Haptics.refused() }
+        }
+        rightText[exercise.id] = nil
+        if data.changeLift(workout, "Changing \(exercise.name)", { try $0.setPerSide(on, for: exercise.id) }) { Haptics.tick() } else { Haptics.refused() }
+    }
+
+    /// Whether the exercise has had no new best lately and its first set today is still open.
+    func isStalled(_ exercise: LiftExercise) -> Bool {
+        exercise.working.isEmpty && !isWarmingUp(exercise)
+            && LiftProgress.trend(LiftProgress.history(of: exercise, in: lifts.finished, excluding: workout.id)) == .stalled
+    }
+
+    /// Fills the next set with a way past a stall, to change or log like any other.
+    func fill(_ exercise: LiftExercise, load: Double, reps: Int?) {
+        loadText[exercise.id] = LiftText.load(load)
+        repsText[exercise.id] = reps.map { "\($0)" }
+        rightText[exercise.id] = nil
+        clearProblem(exercise.id)
+        Haptics.tick()
     }
 
     /// Swaps today's exercise and offers Undo; true closes the swap sheet.
@@ -173,11 +203,17 @@ extension LiftSessionView {
         Haptics.tick()
     }
 
+    /// Whether the next hold timed is the right side's: the left already has its seconds.
+    func timesRight(_ exercise: LiftExercise) -> Bool {
+        exercise.perSide == true && !(repsText[exercise.id] ?? "").isEmpty
+    }
+
     /// Puts a running hold's seconds in the open set, so logging mid-hold keeps the time held; false when none runs.
     @discardableResult
     func stopHold(_ exercise: LiftExercise) -> Bool {
         guard let start = holdStart(exercise) else { return false }
-        repsText[exercise.id] = "\(max(1, Int(Date.now.timeIntervalSince(start).rounded())))"
+        let seconds = "\(max(1, Int(Date.now.timeIntervalSince(start).rounded())))"
+        if timesRight(exercise) { rightText[exercise.id] = seconds } else { repsText[exercise.id] = seconds }
         clearProblem(exercise.id)
         endHold()
         return true

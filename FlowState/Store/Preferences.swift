@@ -78,6 +78,10 @@ struct Preferences: StoredValue {
         dayStyles = styles.isEmpty ? nil : styles
     }
     var skippedSetup: Bool?
+    /// The plates owned and the steps dumbbells and machines come in, by weight unit (`LiftGear`).
+    var plateSizes: [String: [Double]]?
+    var dumbbellSteps: [String: Double]?
+    var machineSteps: [String: Double]?
     var weekOverride: Day?
     var weekLiftDays: [Int]?
     var weekRunDays: [Int]?

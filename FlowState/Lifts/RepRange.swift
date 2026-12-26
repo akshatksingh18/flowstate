@@ -42,12 +42,13 @@ struct RepRange: Codable, Equatable, Hashable {
     }
 
     /// Where the exercise stands, from today's working sets, or last time's before the first.
-    func aim(today: [LiftSet], last: [LiftSet], planned: Int, unit: LoadUnit, mode: LoadMode = .total) -> Aim {
+    func aim(today: [LiftSet], last: [LiftSet], planned: Int, unit: LoadUnit, mode: LoadMode = .total,
+             gear: LiftGear = LiftGear()) -> Aim {
         let sets = today.isEmpty ? last : today
         guard let heaviest = sets.map(\.load).max() else { return .reach(next: nil) }
         // A hold with no weight only gets longer.
         guard mode != .timed || heaviest > 0 else { return .reach(next: nil) }
-        let next = LiftPlan.stepped(load: heaviest, unit: unit, up: true)
+        let next = gear.stepped(heaviest, up: true, mode: mode, unit: unit)
         let done = sets.count >= planned && sets.allSatisfy { $0.reps >= high && $0.load == heaviest }
         return done ? .goUp(next: next, today: !today.isEmpty) : .reach(next: next)
     }

@@ -88,6 +88,7 @@ Routine time estimates live in `Lifts/RoutineTiming.swift`. The shared `SessionC
 | Starter split templates and their page | `Lifts/StarterSplit.swift`, `Features/Lifts/StarterSplitView.swift` |
 | The exercise library, an exercise's page, merging two names of one exercise | `Lifts/LiftLibrary.swift`, `LiftMerge.swift`; `Features/Lifts/` (`ExerciseLibraryView`, `ExercisePageView`, `MergeExerciseView`) |
 | Best set, trend, records; a barbell's plates | `Lifts/LiftProgress.swift`, `LiftPlates.swift` |
+| Reps for each side; the plates and steps you have, and the loads they make; ways past a stall | `Lifts/SideReps.swift`, `LiftGear.swift` (Settings: `Features/Settings/LiftGearPanel.swift`), `StallHelp.swift` |
 | Rep ranges and when to go up | `Lifts/RepRange.swift` |
 | Swap for today; exercise notes | `Lifts/LiftSwap.swift`, `ExerciseNote.swift`; `Features/Lifts/` (`SwapExerciseView`, `ExerciseNoteView`) |
 | Muscles, which an exercise works, the week's sets for each; the 8-week strength line | `Lifts/Muscle.swift`, `MuscleWeek.swift`, `StrengthTrend.swift` |

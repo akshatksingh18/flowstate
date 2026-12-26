@@ -23,7 +23,7 @@ enum LiftShare {
     static func bestText(_ set: LiftSet, _ exercise: LiftExercise) -> String {
         let load = exercise.loadMode == .platesPerSide ? StrengthTrend.wholeLoad(set.load, exercise) ?? set.load : set.load
         let mode: LoadMode = exercise.loadMode == .platesPerSide ? .total : exercise.loadMode
-        var text = LiftText.set(load: load, reps: set.reps, mode: mode)
+        var text = LiftText.set(load: load, repsText: LiftText.reps(set), mode: mode)
         if load > 0 { text += " \(exercise.unit.rawValue)" + (exercise.loadMode == .perHand ? " each" : "") }
         return text
     }

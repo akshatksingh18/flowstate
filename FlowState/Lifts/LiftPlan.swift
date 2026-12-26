@@ -9,17 +9,12 @@ enum LiftPlan {
     /// How far the rest timer's buttons move it.
     static let restStep: TimeInterval = 15
 
-    /// How far the session's + and − move a load: the smallest usual jump.
+    /// How far the session's + and − move a load with no weights of your own chosen (`LiftGear`).
     static func loadStep(_ unit: LoadUnit) -> Double {
         switch unit {
         case .lb: 5
         case .kg: 2.5
         }
-    }
-
-    /// The load one step up or down, never below zero.
-    static func stepped(load: Double, unit: LoadUnit, up: Bool) -> Double {
-        max(0, load + (up ? loadStep(unit) : -loadStep(unit)))
     }
 
     /// How far − and + move a set's reps, or a timed set's seconds.
@@ -154,12 +149,10 @@ enum LiftPlan {
     /// How much lighter a drop set goes.
     static let dropShare = 0.2
 
-    /// A drop set's load: about `dropShare` lighter, rounded to the unit's step, at least one step
-    /// lighter and never below zero.
-    static func dropLoad(from load: Double, unit: LoadUnit) -> Double {
-        let step = loadStep(unit)
-        let rounded = (load * (1 - dropShare) / step).rounded() * step
-        return max(0, min(rounded, load - step))
+    /// A drop set's load: about `dropShare` lighter, rounded to one that can be loaded, at least
+    /// one step lighter and never below zero.
+    static func dropLoad(from load: Double, unit: LoadUnit, mode: LoadMode = .platesPerSide, gear: LiftGear = LiftGear()) -> Double {
+        min(gear.rounded(load * (1 - dropShare), mode: mode, unit: unit), gear.stepped(load, up: false, mode: mode, unit: unit))
     }
 
     /// The exercise whose next set is open: one being dropped; else, in a superset, the side with
@@ -202,14 +195,14 @@ enum LiftPlan {
     /// to the top, or once every planned set reached the top, the next load at the bottom
     /// (`RepRange.aim`). A warm-up offers last time's same one, else the one before it.
     static func suggestion(_ exercise: LiftExercise, last: LiftExercise?, warmUp: Bool = false,
-                           range: RepRange? = nil, planned: Int = 0) -> (load: Double, reps: Int)? {
+                           range: RepRange? = nil, planned: Int = 0, gear: LiftGear = LiftGear()) -> (load: Double, reps: Int)? {
         if warmUp {
             let next = exercise.warmUps.count
             let past = last?.warmUps ?? []
             if past.indices.contains(next) { return (past[next].load, past[next].reps) }
             if past.isEmpty, warmUpShares.indices.contains(next),
-               let working = suggestion(exercise, last: last, range: range, planned: planned)?.load,
-               let load = warmUpLoad(working, share: warmUpShares[next], exercise) {
+               let working = suggestion(exercise, last: last, range: range, planned: planned, gear: gear)?.load,
+               let load = warmUpLoad(working, share: warmUpShares[next], exercise, gear: gear) {
                 return (load, warmUpReps)
             }
             return exercise.warmUps.last.map { ($0.load, $0.reps) }
@@ -217,7 +210,7 @@ enum LiftPlan {
         if let set = exercise.working.last { return (set.load, set.reps) }
         guard let last, let first = last.working.first else { return nil }
         guard let range else { return (first.load, first.reps) }
-        switch range.aim(today: [], last: last.working, planned: planned, unit: exercise.unit, mode: exercise.loadMode) {
+        switch range.aim(today: [], last: last.working, planned: planned, unit: exercise.unit, mode: exercise.loadMode, gear: gear) {
         case .goUp(let next, _): return (next, range.low)
         case .reach: return (first.load, first.reps >= range.high ? first.reps : min(range.high, first.reps + repStep(exercise.loadMode)))
         }
@@ -230,9 +223,8 @@ enum LiftPlan {
 
     /// `share` of the working load in the exercise's own terms: with plates per side the bar
     /// counts in the whole; nil for added weight, where the load is not what is lifted.
-    static func warmUpLoad(_ working: Double, share: Double, _ exercise: LiftExercise) -> Double? {
-        let step = loadStep(exercise.unit)
-        func rounded(_ value: Double) -> Double { max(0, (value / step).rounded() * step) }
+    static func warmUpLoad(_ working: Double, share: Double, _ exercise: LiftExercise, gear: LiftGear = LiftGear()) -> Double? {
+        func rounded(_ value: Double) -> Double { gear.rounded(value, mode: exercise.loadMode, unit: exercise.unit) }
         switch exercise.loadMode {
         case .addedWeight, .timed: return nil
         case .platesPerSide:
@@ -251,8 +243,8 @@ enum LiftPlan {
     /// Logs `count` straight sets at one load and reps, for sets done as planned but not logged one
     /// by one; none is a warm-up or a drop set.
     static func logSetsLeft(_ workout: inout LiftWorkout, exerciseID: UUID, count: Int, reps: Int, load: Double,
-                            at date: Date) throws -> [LiftSet] {
-        try (0..<max(0, count)).map { _ in try workout.addSet(to: exerciseID, reps: reps, load: load, at: date) }
+                            sides: SideReps? = nil, at date: Date) throws -> [LiftSet] {
+        try (0..<max(0, count)).map { _ in try workout.addSet(to: exerciseID, reps: reps, load: load, at: date, sides: sides) }
     }
 
     /// The same set of last time: warm-ups against warm-ups, the rest against the rest.
@@ -314,7 +306,7 @@ enum LiftPlan {
     static func doneBefore(_ workouts: [LiftWorkout], splits: [LiftSplit]) -> [LiftSplit.Exercise] {
         var places: [String: Int] = [:]
         var result: [LiftSplit.Exercise] = []
-        /// Adds a new one, or fills the rep range and muscles the first left open.
+        /// Adds a new one, or fills what the first left open.
         func add(_ exercise: LiftSplit.Exercise) {
             let key = [LiftName.key(exercise.name), exercise.loadMode.rawValue, exercise.unit.rawValue, LiftName.key(exercise.equipmentNote)]
                 .joined(separator: "|")
@@ -322,6 +314,7 @@ enum LiftPlan {
             if let place = places[key] {
                 result[place].repRange = result[place].repRange ?? exercise.repRange
                 result[place].muscles = result[place].muscles ?? exercise.muscles
+                result[place].perSide = result[place].perSide ?? exercise.perSide
             } else {
                 places[key] = result.count
                 result.append(exercise)
@@ -330,12 +323,14 @@ enum LiftPlan {
         for workout in workouts.sorted(by: { $0.startedAt > $1.startedAt }) {
             for exercise in workout.exercises {
                 add(LiftSplit.Exercise(name: exercise.name, loadMode: exercise.loadMode, unit: exercise.unit,
-                                       equipmentNote: exercise.equipmentNote, repRange: exercise.repRange, muscles: exercise.muscles))
+                                       equipmentNote: exercise.equipmentNote, repRange: exercise.repRange, muscles: exercise.muscles,
+                                       perSide: exercise.perSide))
             }
         }
         for exercise in splits.flatMap(\.exercises) {
             add(LiftSplit.Exercise(name: exercise.name, loadMode: exercise.loadMode, unit: exercise.unit,
-                                   equipmentNote: exercise.equipmentNote, repRange: exercise.repRange, muscles: exercise.muscles))
+                                   equipmentNote: exercise.equipmentNote, repRange: exercise.repRange, muscles: exercise.muscles,
+                                   perSide: exercise.perSide))
         }
         return result
     }

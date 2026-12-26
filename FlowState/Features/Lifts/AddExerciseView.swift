@@ -19,6 +19,8 @@ struct AddExerciseView: View {
     @State private var setup = ""
     @State private var range: RepRange? = .usual
     @State private var muscles: MuscleWork?
+    /// Nil follows the name.
+    @State private var perSide: Bool?
     @State private var primed = false
 
     var body: some View {
@@ -55,6 +57,7 @@ struct AddExerciseView: View {
                         .pickerStyle(.segmented)
                         TextField("Setup, such as cable, rope", text: $setup)
                         RepRangePicker(range: $range, mode: mode)
+                        EachSideToggle(isOn: Binding(get: { perSide ?? SideReps.guess(name) }, set: { perSide = $0 }))
                         MuscleFields(name: name, muscles: $muscles)
                     } header: {
                         Text("New exercise")
@@ -74,7 +77,8 @@ struct AddExerciseView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     SheetButton(action, disabled: name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) {
                         add(LiftSplit.Exercise(name: name, loadMode: mode, unit: unit, equipmentNote: setup,
-                                               repRange: range, muscles: muscles))
+                                               repRange: range, muscles: muscles,
+                                               perSide: perSide ?? (SideReps.guess(name) ? true : nil)))
                     }
                 }
             }
@@ -117,7 +121,7 @@ struct AddExerciseView: View {
     private func add(_ exercise: LiftSplit.Exercise) {
         let fresh = LiftSplit.Exercise(name: exercise.name, loadMode: exercise.loadMode, unit: exercise.unit,
                                        equipmentNote: exercise.equipmentNote, repRange: exercise.repRange,
-                                       muscles: exercise.muscles)
+                                       muscles: exercise.muscles, perSide: exercise.perSide)
         if onAdd(fresh) { dismiss() }
     }
 }

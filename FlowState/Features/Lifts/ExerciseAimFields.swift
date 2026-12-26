@@ -15,6 +15,21 @@ struct RepRangePicker: View {
     }
 }
 
+/// Whether an exercise's left and right sides are logged on their own, in the add and edit forms.
+struct EachSideToggle: View {
+    @Binding var isOn: Bool
+
+    var body: some View {
+        Toggle(isOn: $isOn) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Log left and right")
+                Text("For one arm or leg at a time").font(.caption).foregroundStyle(Theme.text2)
+            }
+        }
+        .tint(Theme.train)
+    }
+}
+
 /// What an exercise works: the guess from its name, or the choice made here, one muscle a line.
 struct MuscleFields: View {
     let name: String

@@ -32,7 +32,7 @@ struct SettingsView: View {
     private let profile = ProvisioningProfile.installed()
     private let lock = AppLock.shared
     @State private var search = ""
-    @State private var opened: SettingsGroup? = DemoMode.scroll == .marker("units") ? .units :
+    @State private var opened: SettingsGroup? = DemoMode.scroll == .marker("units") || DemoMode.scroll == .marker("plates") ? .units :
         DemoMode.scroll == .marker("privacy") ? .privacy : DemoMode.scroll == .marker("backup") ? .backup : nil
 
     var body: some View {
@@ -155,6 +155,7 @@ struct SettingsView: View {
             WeekPlanPanel(data: data)
         case .units:
             units.id("units")
+            LiftGearPanel(data: data).id("plates")
             feel
             shortcuts
         case .privacy:

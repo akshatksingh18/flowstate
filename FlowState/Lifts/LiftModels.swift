@@ -24,7 +24,7 @@ enum LoadUnit: String, Codable, CaseIterable {
 
 struct LiftSet: Codable, Equatable, Identifiable {
     let id: UUID
-    /// Repetitions; seconds in a `LoadMode.timed` exercise.
+    /// Repetitions; seconds in a `LoadMode.timed` exercise. The side with fewer when `sides` holds both.
     var reps: Int
     /// In the exercise's `loadMode` and `unit`, as entered.
     var load: Double
@@ -35,6 +35,8 @@ struct LiftSet: Codable, Equatable, Identifiable {
     var warmUp: Bool?
     /// Done straight after the set before it at a lighter load, with no rest.
     var drop: Bool?
+    /// Each side's reps, in an exercise done one side at a time.
+    var sides: SideReps?
 
     static let mostRepsLeft = 4
 
@@ -43,14 +45,16 @@ struct LiftSet: Codable, Equatable, Identifiable {
     /// A drop set counts toward the week's sets but is never compared or a record.
     var isDrop: Bool { drop == true && !isWarmUp }
 
-    init(id: UUID = UUID(), reps: Int, load: Double, completedAt: Date, repsLeft: Int? = nil, warmUp: Bool = false, drop: Bool = false) {
+    init(id: UUID = UUID(), reps: Int, load: Double, completedAt: Date, repsLeft: Int? = nil, warmUp: Bool = false, drop: Bool = false,
+         sides: SideReps? = nil) {
         self.id = id
-        self.reps = reps
+        self.reps = sides?.fewer ?? reps
         self.load = load
         self.completedAt = completedAt
         self.repsLeft = repsLeft
         self.warmUp = warmUp ? true : nil
         self.drop = drop && !warmUp ? true : nil
+        self.sides = sides
     }
 }
 
@@ -74,6 +78,8 @@ struct LiftExercise: Codable, Equatable, Identifiable {
     var plannedSets: Int?
     /// Shared with the one exercise it is a superset with.
     var pair: UUID?
+    /// Whether each side's reps are logged on their own; nil when never chosen.
+    var perSide: Bool?
 
     /// The straight sets: the ones numbered, compared with last time and made records.
     var working: [LiftSet] { sets.filter { !$0.isWarmUp && !$0.isDrop } }
@@ -83,7 +89,8 @@ struct LiftExercise: Codable, Equatable, Identifiable {
     var counted: [LiftSet] { sets.filter { !$0.isWarmUp } }
 
     init(id: UUID = UUID(), name: String, loadMode: LoadMode, unit: LoadUnit = .lb, equipmentNote: String = "",
-         sets: [LiftSet] = [], splitExerciseID: UUID? = nil, muscles: MuscleWork? = nil, repRange: RepRange? = nil) {
+         sets: [LiftSet] = [], splitExerciseID: UUID? = nil, muscles: MuscleWork? = nil, repRange: RepRange? = nil,
+         perSide: Bool? = nil) {
         self.id = id
         self.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         self.loadMode = loadMode
@@ -93,6 +100,7 @@ struct LiftExercise: Codable, Equatable, Identifiable {
         self.splitExerciseID = splitExerciseID
         self.muscles = muscles
         self.repRange = repRange
+        self.perSide = perSide
     }
 
     /// Sessions compare only with the same name, load meaning, setup and unit.
@@ -195,10 +203,11 @@ struct LiftWorkout: StoredValue {
 
     @discardableResult
     mutating func addExercise(_ name: String, loadMode: LoadMode, unit: LoadUnit = .lb, equipmentNote: String = "",
-                              splitExerciseID: UUID? = nil, muscles: MuscleWork? = nil, repRange: RepRange? = nil) throws -> UUID {
+                              splitExerciseID: UUID? = nil, muscles: MuscleWork? = nil, repRange: RepRange? = nil,
+                              perSide: Bool? = nil) throws -> UUID {
         try requireActive()
         let exercise = LiftExercise(name: name, loadMode: loadMode, unit: unit, equipmentNote: equipmentNote,
-                                    splitExerciseID: splitExerciseID, muscles: muscles, repRange: repRange)
+                                    splitExerciseID: splitExerciseID, muscles: muscles, repRange: repRange, perSide: perSide)
         guard !exercise.name.isEmpty else { throw Failure.emptyName }
         exercises.append(exercise)
         return exercise.id
@@ -207,9 +216,10 @@ struct LiftWorkout: StoredValue {
     /// Logs a set. An exercise's first set moves it up to sit after those already done, so the
     /// third exercise done sits third.
     @discardableResult
-    mutating func addSet(to exerciseID: UUID, reps: Int, load: Double, at date: Date, warmUp: Bool = false, drop: Bool = false) throws -> LiftSet {
+    mutating func addSet(to exerciseID: UUID, reps: Int, load: Double, at date: Date, warmUp: Bool = false, drop: Bool = false,
+                         sides: SideReps? = nil) throws -> LiftSet {
         try requireActive()
-        try Self.validate(reps: reps, load: load)
+        try Self.validate(reps: sides?.fewer ?? reps, load: load)
         var index = try indexOf(exerciseID)
         if exercises[index].sets.isEmpty {
             let done = exercises.filter { !$0.sets.isEmpty }.count
@@ -217,7 +227,7 @@ struct LiftWorkout: StoredValue {
             index = min(done, exercises.count)
             exercises.insert(exercise, at: index)
         }
-        let set = LiftSet(reps: reps, load: load, completedAt: date, warmUp: warmUp, drop: drop)
+        let set = LiftSet(reps: reps, load: load, completedAt: date, warmUp: warmUp, drop: drop, sides: sides)
         exercises[index].sets.append(set)
         return set
     }
@@ -234,6 +244,12 @@ struct LiftWorkout: StoredValue {
         let exercise = exercises.remove(at: try indexOf(exerciseID))
         if let linked = exercise.splitExerciseID { skipped.append(linked) }
         Superset.tidy(&exercises)
+    }
+
+    /// Logs the exercise's sets for each side on its own from here on, or for both as one.
+    mutating func setPerSide(_ on: Bool, for exerciseID: UUID) throws {
+        try requireActive()
+        exercises[try indexOf(exerciseID)].perSide = on
     }
 
     /// Makes the exercise a superset with the one after it in today's list.
@@ -258,7 +274,7 @@ struct LiftWorkout: StoredValue {
         let planned = exercises[index]
         guard planned.sets.isEmpty else { throw Failure.started }
         let swapped = LiftExercise(id: planned.id, name: choice.name, loadMode: choice.loadMode, unit: choice.unit, equipmentNote: choice.equipmentNote,
-                                   muscles: choice.muscles, repRange: choice.repRange)
+                                   muscles: choice.muscles, repRange: choice.repRange, perSide: choice.perSide)
         guard !swapped.name.isEmpty else { throw Failure.emptyName }
         var placed = swapped
         placed.insteadOf = planned.insteadOf ?? planned.name
@@ -297,10 +313,11 @@ struct LiftWorkout: StoredValue {
     // MARK: Any workout
 
     /// Corrects a set's reps and load, and whether it was a warm-up; it keeps its logged time.
-    mutating func updateSet(_ setID: UUID, in exerciseID: UUID, reps: Int, load: Double, warmUp: Bool? = nil) throws {
-        try Self.validate(reps: reps, load: load)
+    mutating func updateSet(_ setID: UUID, in exerciseID: UUID, reps: Int, load: Double, warmUp: Bool? = nil, sides: SideReps? = nil) throws {
+        try Self.validate(reps: sides?.fewer ?? reps, load: load)
         try change(setID, in: exerciseID) { set in
-            set.reps = reps
+            set.reps = sides?.fewer ?? reps
+            set.sides = sides
             set.load = load
             guard let warmUp else { return }
             set.warmUp = warmUp ? true : nil
@@ -355,6 +372,7 @@ struct LiftWorkout: StoredValue {
                     exercise.equipmentNote = source.equipmentNote
                     exercise.muscles = source.muscles
                     exercise.repRange = source.repRange
+                    exercise.perSide = source.perSide
                 }
                 return exercise
             }
@@ -367,7 +385,7 @@ struct LiftWorkout: StoredValue {
         for source in split.exercises where !linked.contains(source.id) && !skipped.contains(source.id) {
             var added = LiftExercise(name: source.name, loadMode: source.loadMode, unit: source.unit,
                                      equipmentNote: source.equipmentNote, splitExerciseID: source.id,
-                                     muscles: source.muscles, repRange: source.repRange)
+                                     muscles: source.muscles, repRange: source.repRange, perSide: source.perSide)
             added.pair = source.pair
             exercises.append(added)
         }

@@ -43,7 +43,7 @@ struct StarterSplit: Identifiable, Equatable {
             taken.insert(LiftName.key(name))
             var exercises = workout.exercises.map {
                 LiftSplit.Exercise(name: $0.name, loadMode: $0.loadMode, unit: unit, equipmentNote: $0.setup,
-                                   targetSets: $0.sets, repRange: $0.repRange)
+                                   targetSets: $0.sets, repRange: $0.repRange, perSide: SideReps.guess($0.name) ? true : nil)
             }
             for index in workout.exercises.indices where workout.exercises[index].pairWithNext {
                 Superset.pairWithNext(&exercises, at: index)

@@ -212,7 +212,7 @@ jobs:
             today-replay recovery settings train train-lifts food split session
             body body-middle body-weigh weigh-ins body-progress trends trends-chart find-answers
             app-status settings-backup health-report report-preview take-moment today-gentle
-            train-finish-by today-week-end sleep-heart session-hold session-edit session-past lifts-muscles lift-summary
+            train-finish-by today-week-end sleep-heart session-hold session-sides session-stalled settings-plates session-edit session-past lifts-muscles lift-summary
         run: bash scripts/screenshots.sh
 
       - name: Save the preview screens

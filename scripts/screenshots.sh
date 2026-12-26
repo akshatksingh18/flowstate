@@ -215,6 +215,8 @@ shot session -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session
 shot session-later -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session-later
 shot session-typing -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session-typing
 shot session-hold -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session-hold
+shot session-sides -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session-sides
+shot session-stalled -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session-stalled
 shot session-edit -FlowStateTab train -FlowStateTrain lifts -FlowStatePage edit-session
 shot session-past -FlowStateTab train -FlowStateTrain lifts -FlowStatePage past-session
 shot session-swap -FlowStateTab train -FlowStateTrain lifts -FlowStatePage session-swap
@@ -229,6 +231,7 @@ for tab in today train food body trends; do shot "$tab-empty" -FlowStateTab "$ta
 shot lifts-empty -FlowStateTab train -FlowStateTrain lifts -FlowStateEmpty YES
 shot body-empty-end -FlowStateTab body -FlowStateEmpty YES -FlowStateScroll end
 other=(-FlowStateUnits mi-kJ)
+shot settings-plates -FlowStateTab today -FlowStatePage settings -FlowStateScroll plates
 shot settings-units -FlowStateTab today -FlowStatePage settings -FlowStateScroll units "${other[@]}"
 for tab in today food; do shot "$tab-middle-units" -FlowStateTab "$tab" -FlowStateScroll 640 "${other[@]}"; done
 shot food-units -FlowStateTab food "${other[@]}"

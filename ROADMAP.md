@@ -178,7 +178,18 @@ Fixes from that check, in build 98:
 - [x] **Small ones:** Train's Week plan link is orange, fewer seconds show a real minus, Stop timing keeps
   one spoken name, no drop set after an unweighted hold, the line under the muscle picture is gone.
 
+## Iteration 30: sides, plates and stalls (build 99)
+
+From the StrongSplit and openGym comparison. Phone checks:
+
+- [ ] **Left and right:** each side's reps in a session, a correction, a past session and the split.
+- [ ] **Your weights:** plates and steps in Settings change what a session suggests and how − and + move.
+- [ ] **Stuck lifts:** swap, lighter or more reps before the first set.
+- [ ] **Iteration 29's Add and Done,** pale until they can be used.
+
 ## Next iterations
+
+A scheduled run on Akshat's PC starts the next iteration on Mondays, Wednesdays and Fridays, one at a time.
 
 Before a change alters a rule, search the tests for the old behaviour: build 70 first failed on a
 test that pinned "no warm-up offer without history".
@@ -187,7 +198,7 @@ test that pinned "no warm-up offer without history".
 
 - Bevel's Biological Age and health records vault, MacroFactor's AI food logging: no validated
   formula for the first, and the rules allow no LLM calls.
-- A plate calculator: the lift session already names the plates for each set.
+- A separate plate calculator: the lift session already names the plates for each set.
 - CI: a compile cache (the simulator build takes 1.5 minutes, the Release build is off the critical
   path) and booting the simulator during the build (it slowed the build to 8 minutes).
 - An AI coach or chat: the project rules allow no LLM calls or network beyond the barcode lookup.

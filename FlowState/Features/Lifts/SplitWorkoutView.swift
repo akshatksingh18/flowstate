@@ -153,6 +153,7 @@ struct SplitExerciseView: View {
                         }
                     }
                     RepRangePicker(range: draft.repRange, mode: draft.wrappedValue.loadMode)
+                    EachSideToggle(isOn: Binding(get: { draft.wrappedValue.perSide == true }, set: { draft.wrappedValue.perSide = $0 }))
                 } footer: {
                     Text("The rest counts down after each set and alerts you when it ends. When every set reaches the top, the session says to add weight.").foregroundStyle(Theme.text2)
                 }
@@ -197,7 +198,7 @@ struct SplitExerciseView: View {
         split.exercises[index] = LiftSplit.Exercise(id: draft.id, name: draft.name, loadMode: draft.loadMode, unit: draft.unit,
                                                     equipmentNote: draft.equipmentNote, targetSets: draft.targetSets,
                                                     restSeconds: draft.restSeconds, repRange: draft.repRange,
-                                                    muscles: draft.muscles, pair: draft.pair)
+                                                    muscles: draft.muscles, pair: draft.pair, perSide: draft.perSide)
         guard data.save(split) else { return false }
         saved = draft
         return true

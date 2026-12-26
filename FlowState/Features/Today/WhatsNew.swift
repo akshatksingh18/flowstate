@@ -16,6 +16,9 @@ enum WhatsNew {
 
     /// Newest first: a build with news adds its entry at the top.
     static let entries: [Entry] = [
+        Entry(build: 99, lines: [
+            "**Train:** log left and right on their own for one arm or leg at a time. Say which plates, dumbbells and machines you have in Settings, Units and shortcuts, and suggested weights keep to them. When a lift stops improving, one tap swaps it, goes lighter or tries more reps.",
+        ]),
         Entry(build: 97, lines: [
             "**A colourful new look:** each area has its own colour, with bold headings and an app icon.",
             "**Train:** tap a finished session to correct or re-date it, or log a past one. Time planks, hangs and carries in seconds. A body picture shows the muscles you trained this week.",
@@ -32,11 +35,8 @@ enum WhatsNew {
         Entry(build: 85, lines: [
             "**Today** now follows your day. Choose your focus and **Quiet mode** in Settings. Use **Log** on any tab, adjust a session on **Train**, preview your **Food** budget or replay a day in **Trends**.",
         ]),
-        Entry(build: 82, lines: [
-            "**Calorie bank** has its own card on Food: what you've banked since the week began, and **All today** to put all of it into one day. **Food** also supports your own units, WHOOP imports, What's left and a calendar. See **Notifications** behind Today's bell and highlights on Recovery. Streaks allow two rest days in seven.",
-        ]),
         Entry(build: 77, lines: [
-            "**Train** has four starter splits, exercise history and name merging. Rest counts past zero until your next set. **Week plan** in Settings: pick lift and run days. Today says what the day holds, a missed day moves to the next free one, and runs can go to the Watch's Workout app. **Widgets** for the home and lock screens, and the rest timer on the lock screen, in the FlowState-widgets build: it keeps your data. Earlier updates added quick food logging, sleep and heart insights, night tags, mood, backups and Face ID.",
+            "**Train** has four starter splits, exercise history and name merging. Rest counts past zero until your next set. **Week plan** in Settings: pick lift and run days. Today says what the day holds, a missed day moves to the next free one, and runs can go to the Watch's Workout app. **Widgets** for the home and lock screens, and the rest timer on the lock screen, in the FlowState-widgets build: it keeps your data. **Food** has a calorie bank card, your own units, WHOOP imports and a calendar. Earlier updates added quick food logging, sleep and heart insights, night tags, mood, backups and Face ID.",
         ]),
     ]
 

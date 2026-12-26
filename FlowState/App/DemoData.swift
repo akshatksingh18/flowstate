@@ -62,6 +62,16 @@ enum DemoData {
     static func startSession(_ context: ModelContext, now: Date) throws {
         let lifts = LiftLog(context: context)
         let push = try lifts.splits().first { $0.name == "Push" }
+        if DemoMode.page == "session-stalled" {
+            // A best four sessions ago, and none since.
+            for (back, load) in [(16, 60.0), (12, 57.5), (8, 57.5), (4, 57.5)] {
+                let start = now.addingTimeInterval(-Double(back) * 86_400 - 6 * 3_600)
+                var past = LiftWorkout(startedAt: start)
+                let id = try past.addExercise("Lat pulldown", loadMode: .stack, unit: .kg, repRange: .usual)
+                for set in 1...3 { try past.addSet(to: id, reps: 8, load: load, at: start.addingTimeInterval(Double(set) * 180)) }
+                try lifts.finish(past, at: start.addingTimeInterval(900))
+            }
+        }
         var workout = try lifts.start(split: push, at: now.addingTimeInterval(-9 * 60))
         guard let first = workout.exercises.first else { return }
         try workout.addSet(to: first.id, reps: 10, load: 45, at: now.addingTimeInterval(-8 * 60), warmUp: true)
@@ -76,6 +86,15 @@ enum DemoData {
             for exercise in workout.exercises { try workout.skipRemaining(exercise.id) }
             let plank = try workout.addExercise("Plank", loadMode: .timed, unit: .kg, repRange: .timedUsual)
             try workout.addSet(to: plank, reps: 45, load: 0, at: now.addingTimeInterval(-60))
+        }
+        if DemoMode.page == "session-sides" || DemoMode.page == "session-stalled" {
+            for exercise in workout.exercises { try workout.skipRemaining(exercise.id) }
+            if DemoMode.page == "session-stalled" {
+                _ = try workout.addExercise("Lat pulldown", loadMode: .stack, unit: .kg, repRange: .usual)
+            } else {
+                let squat = try workout.addExercise("Bulgarian split squat", loadMode: .perHand, unit: .kg, repRange: .usual, perSide: true)
+                try workout.addSet(to: squat, reps: 10, load: 14, at: now.addingTimeInterval(-60), sides: SideReps(left: 10, right: 9))
+            }
         }
         try lifts.save(workout)
     }

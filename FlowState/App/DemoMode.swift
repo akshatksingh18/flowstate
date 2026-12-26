@@ -29,7 +29,7 @@ enum DemoMode {
 
     /// Whether the demo opens on a running session, full screen, as starting one does.
     static var opensSession: Bool {
-        opensLifts && ["session", "session-later", "session-typing", "session-swap", "session-hold", "treadmill"].contains(page ?? "")
+        opensLifts && ["session", "session-later", "session-typing", "session-swap", "session-hold", "session-sides", "session-stalled", "treadmill"].contains(page ?? "")
     }
 
     /// Whether `-FlowStateEmpty YES` asks for a store with nothing in it.
@@ -43,7 +43,8 @@ enum DemoMode {
     /// (Body's waist to height explained), session-swap (a lift session's swap sheet),
     /// add-breakfast (the food sheet), add-two (with two foods just added), add-portion, add-empty-portion,
     /// add-label (serving-based food editor), session (a lift session
-    /// under way) or session-typing (with its load field open) or session-hold (a plank to time), edit-session (a finished session
+    /// under way) or session-typing (with its load field open) or session-hold (a plank to time) or
+    /// session-sides (a single-leg exercise) or session-stalled (one with no new best lately), edit-session (a finished session
     /// to correct) or past-session (one to log), lift-summary (a session's finish
     /// summary), treadmill (a treadmill session under way) or treadmill-done (today's, finished),
     /// cut (weight falling too fast) or cut-how (with what that means), reminder (Today's note) or
@@ -58,7 +59,7 @@ enum DemoMode {
     /// reports), problem-note (Today's note after a crash), whats-new (Today's row after an update) or
     /// whats-new-sheet (what it opens). Expanded rows use score-details, night-tags, energy-details,
     /// watch-readings, weekly-change, nutrition, training-insights or workout-history. Settings
-    /// uses the units, privacy and backup scroll markers to open the corresponding panel.
+    /// uses the units, plates, privacy and backup scroll markers to open the corresponding panel.
     static var page: String? {
         isOn ? UserDefaults.standard.string(forKey: "FlowStatePage")?.lowercased() : nil
     }

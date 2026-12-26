@@ -1,5 +1,8 @@
 import SwiftUI
 
+/// A number of a set. `reps` is the left side's when the sides are logged on their own.
+enum SetPart { case load, reps, right }
+
 /// The set to do now: its number, last time's, the weight and reps with − and +, and Log set. Tapping
 /// a number types it, and tapping the set's own number makes it a warm-up. Log and drop logs the set
 /// and opens a drop set about 20% lighter, with no rest.
@@ -14,21 +17,31 @@ struct NextSetBlock<Field: Hashable>: View {
     let loadMode: LoadMode
     @Binding var load: String
     @Binding var reps: String
+    /// The right side's reps; nil when both sides are one number.
+    var right: Right? = nil
     /// What the empty fields show and Log set would log.
     let suggestion: (load: Double, reps: Int)?
+    /// How far − and + move the load.
+    let loadSteps: (down: Double, up: Double)
     let focus: FocusState<Field?>.Binding
     let loadField: Field
     let repsField: Field
     let toggleWarmUp: () -> Void
-    /// Steps the load (true) or the reps, up or down.
-    let step: (_ isLoad: Bool, _ up: Bool) -> Void
-    /// A timed exercise's running hold and its start and stop; nil for reps.
-    var hold: (start: Date?, toggle: () -> Void)? = nil
+    /// Steps one of the numbers, up or down.
+    let step: (_ part: SetPart, _ up: Bool) -> Void
+    /// A timed exercise's running hold, the side it times, and its start and stop; nil for reps.
+    var hold: (start: Date?, side: String?, toggle: () -> Void)? = nil
     let log: () -> Void
     /// Logs the set and opens a drop set after it; nil for a warm-up.
     let logDrop: (() -> Void)?
     /// Logs every planned set left as shown, under its title; nil with fewer than 2 left.
     var logSetsLeft: (title: String, action: () -> Void)? = nil
+
+    struct Right {
+        let text: Binding<String>
+        let prompt: String?
+        let field: Field
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -49,12 +62,16 @@ struct NextSetBlock<Field: Hashable>: View {
             }
             Text(LiftText.mode(loadMode) + " · " + unit.rawValue).font(.subheadline).foregroundStyle(Theme.train)
             SideBySide(spacing: 8, from: .xxLarge) {
-                stepper(isLoad: true, text: $load, prompt: suggestion.map { LiftText.load($0.load) }, unit: unit.rawValue,
-                        size: LiftText.load(LiftPlan.loadStep(unit)), field: loadField)
-                stepper(isLoad: false, text: $reps, prompt: suggestion.map { "\($0.reps)" }, unit: loadMode == .timed ? "sec" : "reps",
-                        size: "\(LiftPlan.repStep(loadMode))", field: repsField)
+                stepper(.load, text: $load, prompt: suggestion.map { LiftText.load($0.load) }, unit: unit.rawValue, field: loadField)
+                if right == nil { leftStepper }
             }
-            if let hold { holdButton(start: hold.start, toggle: hold.toggle) }
+            if let right {
+                SideBySide(spacing: 8, from: .xxLarge) {
+                    leftStepper
+                    stepper(.right, text: right.text, prompt: right.prompt, unit: "right", field: right.field)
+                }
+            }
+            if let hold { holdButton(start: hold.start, side: hold.side, toggle: hold.toggle) }
             VStack(spacing: 4) {
                 Button(action: log) {
                     Text(isWarmUp ? "Log warm-up" : isDrop ? "Log drop set" : "Log " + title.lowercased()).font(Theme.font(16, weight: .semibold))
@@ -92,8 +109,9 @@ struct NextSetBlock<Field: Hashable>: View {
     }
 
     /// Times the hold: Stop puts its seconds in the set, which can still be changed before logging.
-    private func holdButton(start: Date?, toggle: @escaping () -> Void) -> some View {
-        Button(action: toggle) {
+    private func holdButton(start: Date?, side: String?, toggle: @escaping () -> Void) -> some View {
+        let title = side.map { "Time the \($0) side" } ?? "Time this hold"
+        return Button(action: toggle) {
             HStack(spacing: 10) {
                 Image(systemName: start == nil ? "stopwatch" : "stop.fill").accessibilityHidden(true)
                 if let start {
@@ -101,7 +119,7 @@ struct NextSetBlock<Field: Hashable>: View {
                         Text("Stop at \(LiftText.rest(Int(tick.date.timeIntervalSince(start))))").monospacedDigit()
                     }
                 } else {
-                    Text("Time this hold")
+                    Text(title)
                 }
             }
             .font(Theme.font(16, weight: .semibold))
@@ -111,17 +129,38 @@ struct NextSetBlock<Field: Hashable>: View {
         }
         .buttonStyle(.borderless)
         .foregroundStyle(Theme.train)
-        .accessibilityLabel(start == nil ? "Time this hold" : "Stop timing")
+        .accessibilityLabel(start == nil ? title : "Stop timing")
         .accessibilityHint(start == nil ? "Starts a stopwatch" : "Puts the seconds in this set")
     }
 
+    /// The reps of the set, or of its left side.
+    private var leftStepper: some View {
+        stepper(.reps, text: $reps, prompt: suggestion.map { "\($0.reps)" },
+                unit: right != nil ? "left" : loadMode == .timed ? "sec" : "reps", field: repsField)
+    }
+
+    /// "5 kg less", "1 rep more", "1 rep more, left side", for VoiceOver.
+    private func stepName(_ part: SetPart, up: Bool) -> String {
+        let word = up ? "more" : "less"
+        if part == .load { return "\(LiftText.load(up ? loadSteps.up : loadSteps.down)) \(unit.rawValue) \(word)" }
+        let size = LiftPlan.repStep(loadMode)
+        let side = right == nil ? "" : part == .right ? ", right side" : ", left side"
+        return "\(size) \(loadMode == .timed ? "sec" : size == 1 ? "rep" : "reps") \(word)\(side)"
+    }
+
+    private func fieldName(_ part: SetPart) -> String {
+        if part == .load { return "Load" }
+        let name = LiftText.repsUnit(loadMode).capitalizedFirst
+        return right == nil ? name : "\(name), \(part == .right ? "right" : "left") side"
+    }
+
     /// An empty field shows what Log set would log, or a grey dash while there is nothing to log yet.
-    private func stepper(isLoad: Bool, text: Binding<String>, prompt: String?, unit: String, size: String, field: Field) -> some View {
+    private func stepper(_ part: SetPart, text: Binding<String>, prompt: String?, unit: String, field: Field) -> some View {
         HStack(spacing: 0) {
-            StepButton(symbol: "minus", name: "\(size) \(size == "1" && !isLoad ? "rep" : unit) less") { step(isLoad, false) }
+            StepButton(symbol: "minus", name: stepName(part, up: false)) { step(part, false) }
             HStack(alignment: .firstTextBaseline, spacing: 3) {
-                TextField(isLoad ? "Load" : LiftText.repsUnit(loadMode).capitalizedFirst, text: text, prompt: Text(prompt ?? "–").foregroundStyle(prompt == nil ? Theme.text2 : Theme.text))
-                    .keyboardType(isLoad ? .decimalPad : .numberPad)
+                TextField(fieldName(part), text: text, prompt: Text(prompt ?? "–").foregroundStyle(prompt == nil ? Theme.text2 : Theme.text))
+                    .keyboardType(part == .load ? .decimalPad : .numberPad)
                     .focused(focus, equals: field)
                     .font(Theme.number(20, weight: .semibold))
                     .multilineTextAlignment(.trailing)
@@ -135,7 +174,7 @@ struct NextSetBlock<Field: Hashable>: View {
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
             .onTapGesture { focus.wrappedValue = field }
-            StepButton(symbol: "plus", name: "\(size) \(size == "1" && !isLoad ? "rep" : unit) more") { step(isLoad, true) }
+            StepButton(symbol: "plus", name: stepName(part, up: true)) { step(part, true) }
         }
         .padding(3)
         .background(Capsule().fill(Color.black.opacity(0.35)))

@@ -20,11 +20,12 @@ struct LiftSessionView: View {
     /// The open block's place in the list.
     static let nextSetID = "next-set"
 
-    enum Field: Hashable { case load(UUID), reps(UUID) }
+    enum Field: Hashable { case load(UUID), reps(UUID), right(UUID) }
 
     struct SetEdit {
         let exercise: LiftExercise
         let set: LiftSet
+        var sides: Bool { set.sides != nil || exercise.perSide == true }
     }
 
     struct Problem {
@@ -43,7 +44,9 @@ struct LiftSessionView: View {
     @FocusState var focus: Field?
     @ScaledMetric(relativeTo: .subheadline) var textScale: CGFloat = 1
     @State var loadText: [UUID: String] = [:]
+    /// The reps of both sides, or of the left one while sides are logged on their own.
     @State var repsText: [UUID: String] = [:]
+    @State var rightText: [UUID: String] = [:]
     @State var extraSets: [UUID: Int] = [:]
     /// Exercises whose next set is a warm-up.
     @State var warmingUp: Set<UUID> = []
@@ -62,8 +65,10 @@ struct LiftSessionView: View {
     @State var editing: SetEdit?
     @State var editLoad = ""
     @State var editReps = ""
+    @State var editRight = ""
 
     var split: LiftSplit? { workout.plan(lifts.splits.first { $0.id == workout.splitID }) }
+    var gear: LiftGear { data.preferences.gear }
     var name: String { workout.splitName ?? "Session" }
 
     var body: some View {
@@ -119,11 +124,12 @@ struct LiftSessionView: View {
         ), presenting: editing) { edit in
             TextField("Load in \(edit.exercise.unit.rawValue)", text: $editLoad).keyboardType(.decimalPad)
             TextField(LiftText.repsUnit(edit.exercise.loadMode).capitalizedFirst, text: $editReps).keyboardType(.numberPad)
+            if edit.sides { TextField("Right side", text: $editRight).keyboardType(.numberPad) }
             Button("Save") { correct(edit, warmUp: edit.set.isWarmUp) }
             Button(edit.set.isWarmUp ? "Save as a counted set" : "Save as a warm-up") { correct(edit, warmUp: !edit.set.isWarmUp) }
             Button("Cancel", role: .cancel) {}
         } message: { edit in
-            Text("Load in \(edit.exercise.unit.rawValue), then \(LiftText.repsUnit(edit.exercise.loadMode)).")
+            Text(LiftText.correctHint(edit.exercise, sides: edit.sides))
         }
         .confirmationDialog(removing.map { "Remove \($0.name) from this session?" } ?? "", isPresented: Binding(
             get: { removing != nil }, set: { if !$0 { removing = nil } }
@@ -173,7 +179,7 @@ struct LiftSessionView: View {
                 data.changeLift(workout, "Adding \(exercise.name)") {
                     _ = try $0.addExercise(exercise.name, loadMode: exercise.loadMode, unit: exercise.unit,
                                            equipmentNote: exercise.equipmentNote, muscles: exercise.muscles,
-                                           repRange: exercise.repRange)
+                                           repRange: exercise.repRange, perSide: exercise.perSide)
                 }
             }
         }
@@ -221,7 +227,7 @@ struct LiftSessionView: View {
                     }
                 }
             }
-            if let typing { typingBar(typing.exercise, isLoad: typing.isLoad, last: lasts[typing.exercise.id]) }
+            if let typing { typingBar(typing.exercise, typing.part, last: lasts[typing.exercise.id]) }
         }
         .padding(.horizontal, Theme.gutter)
         .padding(.vertical, 6)
@@ -243,17 +249,18 @@ struct LiftSessionView: View {
 
     func suggestion(_ exercise: LiftExercise, last: LiftExercise?) -> (load: Double, reps: Int)? {
         if dropping == exercise.id, let set = exercise.counted.last {
-            return (LiftPlan.dropLoad(from: set.load, unit: exercise.unit), set.reps)
+            return (LiftPlan.dropLoad(from: set.load, unit: exercise.unit, mode: exercise.loadMode, gear: gear), set.reps)
         }
         return LiftPlan.suggestion(exercise, last: last, warmUp: isWarmingUp(exercise),
-                                   range: LiftPlan.repRange(exercise, in: split), planned: planned(exercise, last: last))
+                                   range: LiftPlan.repRange(exercise, in: split), planned: planned(exercise, last: last), gear: gear)
     }
 
     /// What the field being typed in belongs to.
-    private var typing: (exercise: LiftExercise, isLoad: Bool)? {
+    private var typing: (exercise: LiftExercise, part: SetPart)? {
         switch focus {
-        case .load(let id): session(id).map { (exercise: $0, isLoad: true) }
-        case .reps(let id): session(id).map { (exercise: $0, isLoad: false) }
+        case .load(let id): session(id).map { (exercise: $0, part: .load) }
+        case .reps(let id): session(id).map { (exercise: $0, part: .reps) }
+        case .right(let id): session(id).map { (exercise: $0, part: .right) }
         case nil: nil
         }
     }
@@ -262,21 +269,24 @@ struct LiftSessionView: View {
         workout.exercises.first { $0.id == exerciseID }
     }
 
-    private func typingBar(_ exercise: LiftExercise, isLoad: Bool, last: LiftExercise?) -> some View {
+    private func typingBar(_ exercise: LiftExercise, _ part: SetPart, last: LiftExercise?) -> some View {
+        let isLoad = part == .load
         let suggestion = self.suggestion(exercise, last: last)
         let values = entered(exercise, suggestion: suggestion)
-        let step = isLoad ? LiftText.load(LiftPlan.loadStep(exercise.unit)) : "\(LiftPlan.repStep(exercise.loadMode))"
+        func step(_ up: Bool) -> String {
+            isLoad ? LiftText.load(gear.jump(values.load, up: up, mode: exercise.loadMode, unit: exercise.unit)) : "\(LiftPlan.repStep(exercise.loadMode))"
+        }
         let what = isLoad ? exercise.unit.rawValue : exercise.loadMode == .timed ? "seconds" : "rep"
         return VStack(alignment: .leading, spacing: 8) {
-            if let load = values.load, let plates = LiftText.plates(load: load, mode: exercise.loadMode, unit: exercise.unit) {
+            if let load = values.load, let plates = LiftText.plates(load: load, mode: exercise.loadMode, unit: exercise.unit, sizes: gear.sizes(exercise.unit)) {
                 Text(plates).font(Theme.font(13)).foregroundStyle(Theme.text2)
             }
             HStack(spacing: 6) {
-                BarButton(title: "−\(step)") { change(exercise, values, isLoad: isLoad, up: false) }
-                    .accessibilityLabel("\(step) \(what) less")
-                BarButton(title: "+\(step)") { change(exercise, values, isLoad: isLoad, up: true) }
-                    .accessibilityLabel("\(step) \(what) more")
-                BarButton(title: isLoad ? (exercise.loadMode == .timed ? "Time" : "Reps") : "Load") { focus = isLoad ? .reps(exercise.id) : .load(exercise.id) }
+                BarButton(title: "−\(step(false))") { change(exercise, values, part, up: false) }
+                    .accessibilityLabel("\(step(false)) \(what) less")
+                BarButton(title: "+\(step(true))") { change(exercise, values, part, up: true) }
+                    .accessibilityLabel("\(step(true)) \(what) more")
+                nextField(exercise, after: part)
                 Button { log(exercise, last: last, suggestion: suggestion) } label: {
                     Text(isWarmingUp(exercise) ? "Log warm-up" : "Log set \(exercise.working.count + 1)").font(Theme.font(15, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
                         .foregroundStyle(Theme.page)
@@ -298,6 +308,24 @@ struct LiftSessionView: View {
         .background(PanelSurface())
     }
 
+    /// Moves on to the set's next number: the load, the reps, and the right side's where it has one.
+    private func nextField(_ exercise: LiftExercise, after part: SetPart) -> some View {
+        let sides = exercise.perSide == true
+        return switch part {
+        case .load: BarButton(title: sides ? "Left" : exercise.loadMode == .timed ? "Time" : "Reps") { focus = .reps(exercise.id) }
+        case .reps where sides: BarButton(title: "Right") { focus = .right(exercise.id) }
+        case .reps, .right: BarButton(title: "Load") { focus = .load(exercise.id) }
+        }
+    }
+
+    /// Both sides' reps as the next set would log them, the right the same as the left until it is
+    /// typed; nil when they aren't logged on their own.
+    func sides(_ exercise: LiftExercise, left: Int?) -> SideReps? {
+        guard exercise.perSide == true, let left else { return nil }
+        let right = (rightText[exercise.id] ?? "").trimmingCharacters(in: .whitespaces)
+        return SideReps(left: left, right: right.isEmpty ? left : Int(right) ?? 0)
+    }
+
     /// What the next set would log: the typed numbers, else the ones shown in grey.
     func entered(_ exercise: LiftExercise, suggestion: (load: Double, reps: Int)?) -> (load: Double?, reps: Int?) {
         let load = (loadText[exercise.id] ?? "").trimmingCharacters(in: .whitespaces)
@@ -306,11 +334,13 @@ struct LiftSessionView: View {
                 reps.isEmpty ? suggestion?.reps : Int(reps))
     }
 
-    func change(_ exercise: LiftExercise, _ values: (load: Double?, reps: Int?), isLoad: Bool, up: Bool) {
-        if isLoad {
-            loadText[exercise.id] = LiftText.load(LiftPlan.stepped(load: values.load ?? 0, unit: exercise.unit, up: up))
-        } else {
-            repsText[exercise.id] = "\(LiftPlan.stepped(reps: values.reps ?? 0, up: up, mode: exercise.loadMode))"
+    func change(_ exercise: LiftExercise, _ values: (load: Double?, reps: Int?), _ part: SetPart, up: Bool) {
+        func stepped(_ reps: Int?) -> String { "\(LiftPlan.stepped(reps: reps ?? 0, up: up, mode: exercise.loadMode))" }
+        switch part {
+        case .load:
+            loadText[exercise.id] = LiftText.load(gear.stepped(values.load ?? 0, up: up, mode: exercise.loadMode, unit: exercise.unit))
+        case .reps: repsText[exercise.id] = stepped(values.reps)
+        case .right: rightText[exercise.id] = stepped(sides(exercise, left: values.reps)?.right)
         }
         clearProblem(exercise.id)
         Haptics.tick()

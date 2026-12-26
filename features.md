@@ -103,7 +103,7 @@ screen.
   [Lifts](lifts-and-body.md#lifts)).
 - **A gentle way back** on Today after a break from logging, a **Face ID lock** and a **CSV export**
   ([design.md](design.md#today), [design.md](design.md#settings)).
-- **Lifts:** drop sets, supersets and shorter rest for small lifts; **Food:** a meal to fill in, offline
+- **Lifts:** left and right reps, suggestions from the weights you have, ways past a stall, drop sets, supersets and shorter rest for small lifts; **Food:** a meal to fill in, offline
   USDA foods and a nutrition label scan ([architecture.md](architecture.md#food)).
 - **Ease of use:** a running session full screen, a 20, 30 or 40 min short session, reminders
   that log a usual meal or a typed weight from the notification, last week in review, rest mode that

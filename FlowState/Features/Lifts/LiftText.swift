@@ -37,13 +37,27 @@ enum LiftText {
 
     /// "77.5 × 8"; a bodyweight set of an added-weight exercise is "BW × 12", a timed one "45 s" or "20 × 45 s".
     static func set(load: Double, reps: Int, mode: LoadMode, locale: Locale = .current) -> String {
+        set(load: load, repsText: "\(reps)", mode: mode, locale: locale)
+    }
+
+    static func set(load: Double, repsText reps: String, mode: LoadMode, locale: Locale = .current) -> String {
         if mode == .timed { return load == 0 ? "\(reps) s" : "\(self.load(load, locale: locale)) × \(reps) s" }
         let weight = mode == .addedWeight && load == 0 ? "BW" : self.load(load, locale: locale)
         return "\(weight) × \(reps)"
     }
 
     static func set(_ set: LiftSet, mode: LoadMode, locale: Locale = .current) -> String {
-        self.set(load: set.load, reps: set.reps, mode: mode, locale: locale)
+        self.set(load: set.load, repsText: reps(set), mode: mode, locale: locale)
+    }
+
+    /// "8", or "8/7" with the left side first.
+    static func reps(_ set: LiftSet) -> String {
+        set.sides.map { "\($0.left)/\($0.right)" } ?? "\(set.reps)"
+    }
+
+    /// "Load in kg, then reps on the left and on the right.", over the fields that correct a set.
+    static func correctHint(_ exercise: LiftExercise, sides: Bool) -> String {
+        "Load in \(exercise.unit.rawValue), then \(repsUnit(exercise.loadMode))\(sides ? " on the left and on the right" : "")."
     }
 
     /// A set outside a table, with its unit only when it has a load: "10 × 12 kg", "50 s".
@@ -60,11 +74,11 @@ enum LiftText {
 
     /// "Each side: 45 + 10", with the bar named when the load counts it; nil when the load isn't a
     /// barbell's.
-    static func plates(load: Double, mode: LoadMode, unit: LoadUnit, locale: Locale = .current) -> String? {
+    static func plates(load: Double, mode: LoadMode, unit: LoadUnit, sizes: [Double]? = nil, locale: Locale = .current) -> String? {
         guard let side = LiftPlates.side(load: load, mode: mode, unit: unit) else { return nil }
         let weight = "\(self.load(LiftPlates.bar(unit), locale: locale)) \(unit.rawValue)"
         let bar = mode == .total ? " (\(weight) bar)" : ""
-        let (stacks, left) = LiftPlates.plates(side, unit: unit)
+        let (stacks, left) = LiftPlates.plates(side, unit: unit, sizes: sizes)
         let over = left > 0 ? "\(self.load(left, locale: locale)) \(unit.rawValue) that no plate makes" : nil
         guard !stacks.isEmpty else {
             return over.map { "Each side: \($0)\(bar)" } ?? (mode == .total ? "Just the bar, \(weight)" : "Just the bar")

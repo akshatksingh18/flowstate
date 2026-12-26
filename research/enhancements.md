@@ -23,13 +23,10 @@ nights. A built idea leaves this file:
 
 Compared Dec 2026 ([strongsplit.com](https://strongsplit.com/),
 [openGym](https://github.com/DuarteSantos8/openGym), AGPL-3.0: ideas only, never its code). FlowState already
-has splits, supersets, drop sets, warm-up ramps, short sessions, stall notes, swaps, weekly sets per
-muscle, a muscle picture, timed holds, session corrections and the rest timer. Missing here, best first; none is accepted:
+has splits, supersets, drop sets, left and right reps, loads from the plates you own, warm-up ramps, short sessions, help with a stall, swaps, weekly sets per
+muscle, a muscle picture, timed holds, session corrections and the rest timer. Missing here; not accepted:
 
-1. **Left and right:** reps per side for single-arm and single-leg work (M).
-2. **Plates and machine steps you own:** suggested loads you can load (S–M).
-3. **Rest timer on the lock screen:** tick a set, add 15 seconds or skip (S–M, waits on todo.md 3.10).
-4. **When a lift stalls:** one tap to swap it, lighten it or aim for more reps; no automatic deload (S).
+- **Rest timer on the lock screen:** tick a set, add 15 seconds or skip (S–M, waits on todo.md 3.10).
 
 Smaller: a training year at a glance, a before and after photo slider, a planned backup exercise per
 slot. Left out: AI coach, accounts, sync, sharing, Watch rep counting, thousands of animated demos.

@@ -33,14 +33,14 @@ extension LiftWorkout {
 
     /// Adds a set that was done but not logged, timed halfway to whatever came after it.
     @discardableResult
-    mutating func insertSet(in exerciseID: UUID, reps: Int, load: Double, warmUp: Bool = false) throws -> LiftSet {
-        try Self.validate(reps: reps, load: load)
+    mutating func insertSet(in exerciseID: UUID, reps: Int, load: Double, warmUp: Bool = false, sides: SideReps? = nil) throws -> LiftSet {
+        try Self.validate(reps: sides?.fewer ?? reps, load: load)
         guard let index = exercises.firstIndex(where: { $0.id == exerciseID }) else { throw Failure.exerciseNotFound }
         let before = exercises[...index].flatMap(\.sets).map(\.completedAt).max() ?? startedAt
         let next = exercises.flatMap(\.sets).map(\.completedAt).filter { $0 > before }.min()
         let after = max(next ?? endedAt ?? before, before)
         let set = LiftSet(reps: reps, load: load, completedAt: before.addingTimeInterval(after.timeIntervalSince(before) / 2),
-                          warmUp: warmUp, drop: false)
+                          warmUp: warmUp, drop: false, sides: sides)
         exercises[index].sets.append(set)
         return set
     }
@@ -49,7 +49,7 @@ extension LiftWorkout {
     @discardableResult
     mutating func insertExercise(_ choice: LiftSplit.Exercise) throws -> UUID {
         let exercise = LiftExercise(name: choice.name, loadMode: choice.loadMode, unit: choice.unit, equipmentNote: choice.equipmentNote,
-                                    muscles: choice.muscles, repRange: choice.repRange)
+                                    muscles: choice.muscles, repRange: choice.repRange, perSide: choice.perSide)
         guard !exercise.name.isEmpty else { throw Failure.emptyName }
         exercises.append(exercise)
         return exercise.id

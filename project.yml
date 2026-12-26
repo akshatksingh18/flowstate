@@ -17,8 +17,8 @@ settings:
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
     # FlowState's version, shared by its widget extension; Widget Check sets its own.
-    MARKETING_VERSION: "0.67.1"
-    CURRENT_PROJECT_VERSION: "98"
+    MARKETING_VERSION: "0.68.0"
+    CURRENT_PROJECT_VERSION: "99"
 
 targets:
   FlowState:

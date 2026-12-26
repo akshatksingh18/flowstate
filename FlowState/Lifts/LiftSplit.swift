@@ -42,9 +42,12 @@ struct LiftSplit: StoredValue {
         var muscles: MuscleWork?
         /// Shared with the one exercise it is a superset with.
         var pair: UUID?
+        /// Whether each side's reps are logged on their own; nil when never chosen.
+        var perSide: Bool?
 
         init(id: UUID = UUID(), name: String, loadMode: LoadMode, unit: LoadUnit = .lb, equipmentNote: String = "",
-             targetSets: Int? = nil, restSeconds: Int? = nil, repRange: RepRange? = nil, muscles: MuscleWork? = nil, pair: UUID? = nil) {
+             targetSets: Int? = nil, restSeconds: Int? = nil, repRange: RepRange? = nil, muscles: MuscleWork? = nil, pair: UUID? = nil,
+             perSide: Bool? = nil) {
             self.id = id
             self.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
             self.loadMode = loadMode
@@ -55,6 +58,7 @@ struct LiftSplit: StoredValue {
             self.repRange = repRange
             self.muscles = muscles
             self.pair = pair
+            self.perSide = perSide
         }
 
         var sets: Int { targetSets ?? LiftSplit.defaultSets }

@@ -26,9 +26,16 @@ the scores in [scores.md](scores.md).
   duration stays with the session for future comparison.
 - **The session:** one table per exercise (set, last time, load, reps, ✓). Grey fields repeat
   the set before, else the same set last time; ✓ logs, a tap corrects a logged set, a swipe
-  deletes. A bar over the keyboard steps the number (5 lb, 2.5 kg, 1 rep), names a barbell's
+  deletes. A bar over the keyboard steps the number (5 lb, 2.5 kg or your own steps, 1 rep), names a barbell's
   plates and logs the set. The screen stays on; changes apply to the stored session. An
   exercise's ••• shows its history.
+- **Left and right:** an exercise done one side at a time (guessed from names such as "single-arm" or
+  "split squat", or chosen in its form or •••) logs each side's reps, shown "20 × 10/8". The set
+  counts the side with fewer, so records and the next aim never credit reps one side didn't do. The
+  choice made in a session also changes its split. A timed exercise times each side in turn.
+- **Your weights:** Settings, Units and shortcuts, takes the plates you have and the steps between your
+  dumbbells and machine pins, for kg and lb apart. Suggested loads, warm-ups, drop sets, − and + and
+  the plates named keep to them; nothing chosen keeps a commercial gym's. How many of each plate isn't asked.
 - **Swap for today:** before an exercise's first set, swap offers past ones with its main muscle (up to
   8, with last time), then all; the split stays, and Undo returns it.
 - **Notes:** one per exercise name, up to 200 characters, under the name in any workout.
@@ -55,7 +62,8 @@ the scores in [scores.md](scores.md).
   with one more rep, up to the top, then the next load at the bottom; its footer names last time's
   reps beside the one more.
 - **A stall:** before an exercise's first set, its footer says when its last three sessions beat none
-  of the earlier ones (Hevy's reminder), with no advice.
+  of the earlier ones (Hevy's reminder). The open exercise shows it as a row with Swap, about 10%
+  lighter and 2 more reps at last time's load; the last two only fill the set in. No load drops by itself.
 - **Adding an exercise:** one form, past exercises above it; loads compare only within the same
   name, load type and setup.
 - **The split:** workouts in rotation order, each a page of exercises (drag, swipe to remove)
