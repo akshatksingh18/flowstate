@@ -85,8 +85,7 @@ results are checked on the phone (todo.md).
   categories ([2025 guideline](https://doi.org/10.1161/CIR.0000000000001356)).
 - [x] **Week plan** (build 74): lift and run days in Settings, Today's line with a missed day carried,
   runs sent to the Watch's Workout app through WorkoutKit.
-- [x] **Widgets and the lock-screen rest timer** (build 74): a widgets IPA beside the plain one,
-  since free signing of extensions is unproven (todo.md 3.10).
+- [x] **Widgets and the lock-screen rest timer** (build 74), in the one IPA from build 100.
 - [x] **Watch calories** research in calories.md: accuracy by workout type and how to set up the Watch.
 - [x] **Docs consolidation:** the code map in code-map.md (folder by folder, every file), the lift
   and Body rules in lifts-and-body.md, the mockup index in mockups/CLAUDE.md.
@@ -180,12 +179,14 @@ Fixes from that check, in build 98:
 
 ## Iteration 30: sides, plates and stalls (build 99)
 
-From the StrongSplit and openGym comparison. Phone checks:
+From the StrongSplit and openGym comparison. Checked on the spare iPhone: each side's reps in a session, a
+correction, a past session and the split; your own plates changing suggestions and − and +; swap, lighter and
+more reps on a stuck lift; Add staying pale until it can be used; the widgets and the rest timer.
 
-- [ ] **Left and right:** each side's reps in a session, a correction, a past session and the split.
-- [ ] **Your weights:** plates and steps in Settings change what a session suggests and how − and + move.
-- [ ] **Stuck lifts:** swap, lighter or more reps before the first set.
-- [ ] **Iteration 29's Add and Done,** pale until they can be used.
+Build 100: widgets follow a change made on any page once you leave the app, the medium one has colour bars, the
+lock screen plan fits, and the widgets come in the one IPA. Phone check:
+
+- [ ] **Widgets:** log on Food or Train, leave the app without opening Today, and the widget has it.
 
 ## Next iterations
 

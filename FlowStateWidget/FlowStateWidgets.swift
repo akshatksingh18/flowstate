@@ -2,7 +2,7 @@ import SwiftUI
 import WidgetKit
 
 /// FlowState's widget extension: Today on the home and lock screens, and the lift rest timer as a
-/// Live Activity. Only the widgets IPA carries it.
+/// Live Activity. CI adds it when packaging the IPA.
 @main
 struct FlowStateWidgets: WidgetBundle {
     var body: some Widget {

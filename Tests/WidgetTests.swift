@@ -24,6 +24,8 @@ final class WidgetTests: XCTestCase {
         var snapshot = WidgetSnapshot.placeholder(now: now, calendar: calendar)
         XCTAssertEqual(TodayWidgetText.scores(snapshot), "R 64 · S 9.8 · Sl 82")
         XCTAssertEqual(TodayWidgetText.inline(snapshot), "Recovery 64 · 640 kcal left")
+        XCTAssertEqual(TodayWidgetText.shortPlan("Lift day: Push A · 1 of 3 done this week"), "Lift day: Push A")
+        XCTAssertEqual(TodayWidgetText.shortPlan("Lift day: Push A"), "Lift day: Push A")
         XCTAssertTrue(snapshot.isCurrent(at: TestCalendar.date(2026, 12, 12, 23), calendar: calendar))
         XCTAssertFalse(snapshot.isCurrent(at: TestCalendar.date(2026, 12, 13, 0, 1), calendar: calendar))
         snapshot = WidgetSnapshot(day: snapshot.day, written: now,

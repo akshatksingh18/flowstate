@@ -26,7 +26,7 @@ Compared Dec 2026 ([strongsplit.com](https://strongsplit.com/),
 has splits, supersets, drop sets, left and right reps, loads from the plates you own, warm-up ramps, short sessions, help with a stall, swaps, weekly sets per
 muscle, a muscle picture, timed holds, session corrections and the rest timer. Missing here; not accepted:
 
-- **Rest timer on the lock screen:** tick a set, add 15 seconds or skip (S–M, waits on todo.md 3.10).
+- **Rest timer on the lock screen:** tick a set, add 15 seconds or skip (S–M).
 
 Smaller: a training year at a glance, a before and after photo slider, a planned backup exercise per
 slot. Left out: AI coach, accounts, sync, sharing, Watch rep counting, thousands of animated demos.
@@ -97,8 +97,8 @@ Our RMSSD stays until the two agree on real nights: Watch beat-to-beat intervals
 a free account HealthKit, App Groups and Background Modes; not CloudKit, Push, SiriKit, Time
 Sensitive Notifications or Journaling Suggestions.
 
-- **Live Activity rest timer, widgets (16):** built into the widgets IPA (build 74); the phone test
-  (todo.md 3.10) settles whether free signing takes it.
+- **Live Activity rest timer, widgets (16):** built, and free signing takes both
+  (setup.md); this is what the signing rests on.
   - Each extension needs its own App ID; a free account registers 10 a week
     ([Apple forums](https://developer.apple.com/forums/thread/705834)) and AltStore counts one per
     extension ([FAQ](https://faq.altstore.io/altstore-classic/app-ids)).
@@ -112,9 +112,6 @@ Sensitive Notifications or Journaling Suggestions.
   - A Live Activity needs only an `ActivityConfiguration` in the widget extension,
     `NSSupportsLiveActivities` in the app's Info.plist and a local `Activity.request`; push only
     updates it remotely ([Apple](https://developer.apple.com/documentation/activitykit/displaying-live-data-with-live-activities)).
-  - Unknown: whether an extension counts toward the three-app limit (no source says), and whether
-    iOS shows a free-signed widget and its group. The test app costs 2 App IDs and a slot;
-    FlowState's own widget later adds 1 App ID, and `check-app.py` would allow that extension.
 - **AlarmKit rest alert:** rings through silent and Focus, but a countdown expects an extension and
   a forum thread reports late alarms on iOS 26.
 - **Paid program, $99 a year:** one-year profiles, plus CloudKit, push and Time Sensitive. The fix

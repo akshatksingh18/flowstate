@@ -56,16 +56,11 @@ struct RootView: View {
         }
         .task { await DemoReady.shared.watch() }
         .task(id: data.revision) { findLive() }
-        .onChange(of: data.preferences.quiet) {
-            guard !DemoMode.isOn else { return }
-            let today = data.today(sync: sync, day: Day(.now), now: .now)
-            if let issue = WidgetShare.write(today, quiet: data.preferences.quiet) { data.report(issue) }
-        }
         .task(id: data.revision) { await LogReminders.schedule(data) }
         .onChange(of: LaunchRequest.shared.asked, initial: true) { openAsked() }
         .onChange(of: pages.current, initial: true) { recordScreen() }
         .onChange(of: scenePhase) {
-            if scenePhase == .active { data.refreshCalendar() }
+            if scenePhase == .active { data.refreshCalendar() } else if scenePhase == .inactive { shareToday() }
             recordScreen()
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
@@ -79,6 +74,13 @@ struct RootView: View {
     private func recordScreen() {
         guard !DemoMode.isOn else { return }
         ProblemLog.recordScreen(scenePhase == .active ? pages.current.rawValue : nil)
+    }
+
+    /// Leaving the app hands today to the widgets, so a set or meal logged on any page shows there.
+    private func shareToday() {
+        guard !DemoMode.isOn else { return }
+        let today = data.today(sync: sync, day: Day(.now), now: .now)
+        if let issue = WidgetShare.write(today, quiet: data.preferences.quiet) { data.report(issue) }
     }
 
     private func openAsked() {

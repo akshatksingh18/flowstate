@@ -17,8 +17,8 @@ settings:
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
     # FlowState's version, shared by its widget extension; Widget Check sets its own.
-    MARKETING_VERSION: "0.68.0"
-    CURRENT_PROJECT_VERSION: "99"
+    MARKETING_VERSION: "0.68.1"
+    CURRENT_PROJECT_VERSION: "100"
 
 targets:
   FlowState:
@@ -49,7 +49,7 @@ targets:
         SUPPORTS_MACCATALYST: "NO"
 
   # The widgets and the lock-screen rest timer. Not a dependency of FlowState: CI builds it with its
-  # own scheme and adds it only to the widgets IPA, so the plain IPA stays free of extensions.
+  # own scheme and adds it to the packaged app, so the simulator's tests and captures run without it.
   FlowStateWidget:
     type: app-extension
     platform: iOS

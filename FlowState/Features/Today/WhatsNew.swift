@@ -16,6 +16,9 @@ enum WhatsNew {
 
     /// Newest first: a build with news adds its entry at the top.
     static let entries: [Entry] = [
+        Entry(build: 100, lines: [
+            "**Widgets** for the home and lock screens now come with every update: touch and hold the screen, then add FlowState. In a lift session, the lock screen counts down your rest.",
+        ]),
         Entry(build: 99, lines: [
             "**Train:** log left and right on their own for one arm or leg at a time. Say which plates, dumbbells and machines you have in Settings, Units and shortcuts, and suggested weights keep to them. When a lift stops improving, one tap swaps it, goes lighter or tries more reps.",
         ]),

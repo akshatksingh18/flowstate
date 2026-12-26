@@ -86,7 +86,7 @@ struct TodayWidgetView: View {
         VStack(alignment: .leading, spacing: 1) {
             Text(TodayWidgetText.scores(snapshot)).font(.headline).widgetAccentable()
             if let food = snapshot.food { Text(food).font(.caption) }
-            if let plan = snapshot.plan.first { Text(plan).font(.caption2).lineLimit(1) }
+            if let plan = snapshot.plan.first { Text(TodayWidgetText.shortPlan(plan)).font(.caption2).lineLimit(1) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -106,19 +106,32 @@ struct TodayWidgetView: View {
     }
 
     private func medium(_ snapshot: WidgetSnapshot) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 14) {
                 ForEach(snapshot.scores, id: \.name) { score in
-                    VStack(alignment: .leading) {
+                    VStack(alignment: .leading, spacing: 4) {
                         Text(score.name).font(.caption).foregroundStyle(WidgetColors.text2)
-                        Text(score.text).font(.title2.weight(.semibold)).foregroundStyle(WidgetColors.score(score.name))
+                        Text(score.text).font(.title.weight(.bold)).foregroundStyle(WidgetColors.score(score.name))
+                        bar(score)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            if let food = snapshot.food { Text(food).font(.footnote).foregroundStyle(.white) }
-            ForEach(snapshot.plan, id: \.self) { Text($0).font(.caption).foregroundStyle(WidgetColors.text2).lineLimit(1) }
             Spacer(minLength: 0)
+            if let food = snapshot.food { Text(food).font(.subheadline.weight(.semibold)).foregroundStyle(.white).lineLimit(1) }
+            ForEach(snapshot.plan, id: \.self) { Text($0).font(.caption).foregroundStyle(WidgetColors.text2).lineLimit(1) }
         }
+    }
+
+    /// How full the score is; an empty track while it waits.
+    private func bar(_ score: WidgetSnapshot.Score) -> some View {
+        let color = WidgetColors.score(score.name)
+        return Capsule().fill(color.opacity(0.25)).frame(height: 6)
+            .overlay {
+                GeometryReader { space in
+                    Capsule().fill(color).frame(width: score.isReady ? space.size.width * min(max(score.fraction, 0), 1) : 0)
+                }
+            }
+            .accessibilityHidden(true)
     }
 }

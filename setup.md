@@ -49,11 +49,11 @@ kept; [device review](todo.md) is open.
   To check a few screens, run the workflow by hand with `only` set to their names
   (`gh workflow run ios.yml -f only="food-large today"`; add `-f tests=true` for the unit tests): one part, no IPA, about 10
   minutes. A last Linux job merges the parts into
-  `flowstate-screenshots-<run>` (kept 14 days). **Build and package the IPA** builds the device app, ad-hoc signs it with `Support/FlowState.entitlements`, checks the bundle and IPA
+  `flowstate-screenshots-<run>` (kept 14 days). **Build and package the IPA** builds the device app, ad-hoc signs it with `Support/FlowState.entitlements`, checks the bundle
   with `scripts/check-app.py`, then builds the widget extension (scheme `FlowStateWidget`), adds it
   to a copy with Live Activities on, signs both with `Support/FlowStateWidget.entitlements` and
   `Support/FlowState-widgets.entitlements` and checks it with `check-app.py --widgets`. It uploads
-  `flowstate-ipa-<run>` (both IPAs, `SHA256SUMS`, `build-info.txt`; kept 14 days). On `probe/` branches and on demand, its `widget-check` job
+  `flowstate-ipa-<run>` (the IPA, `SHA256SUMS`, `build-info.txt`; kept 14 days). On `probe/` branches and on demand, its `widget-check` job
   tests and builds the separate Widget Check app (scheme `WidgetCheck`), ad-hoc signs its widget
   extension and app with `Support/WidgetCheck.entitlements`, checks them with
   `scripts/check-widget-check.py` and uploads `flowstate-widget-check-<run>`
@@ -100,8 +100,9 @@ kept; [device review](todo.md) is open.
   before expiry. Staging a download leaves the existing refresh registration unchanged. Impactor starts
   in the tray at Windows sign-in. Keep the computer awake and the phone reachable over paired Wi-Fi
   or USB. If error 1100 returns, sign in again.
-- Repeat installs within a valid profile use `scripts/install-flowstate.cmd`. Install checks the
-  staged plain IPA against the CI checksum, verifies the cached signing identity, certificate,
+- IPA Installer (its own project) installs and renews FlowState. `scripts/install-flowstate.cmd` can't sign the
+  widgets, so it serves only IPAs without them, up to build 99's plain one. Install checks the
+  staged IPA against the CI checksum, verifies the cached signing identity, certificate,
   keychain groups and HealthKit entitlements, and targets the profiled iPhone over its paired
   connection. It keeps any existing Auto Refresh cache aligned with the staged build, retaining
   the account, schedule and prior cached app; it refuses a downgrade or cache change when renewal
@@ -121,11 +122,11 @@ kept; [device review](todo.md) is open.
 - WorkoutKit scheduling adds no entitlement or Info.plist key (Apple's docs name none); whether
   free signing allows it is Diagnostics → Planned workouts (todo.md 3.7).
 - Capabilities: HealthKit (read and write, background delivery); no push notifications or iCloud.
-  Two IPAs, same bundle ID and data: the plain `FlowState-…` without extensions, and
-  `FlowState-widgets-…` adding the widget extension (`com.akshat.personal.flowstate.widget`), the App
-  Group `group.com.akshat.personal.flowstate` (Impactor appends the team; code reads the granted name
-  from the profile) and Live Activities. Whether free signing takes the extension is todo.md 3.10;
-  the plain IPA is the fallback. Widget Check, a separate test app, stays as the narrower probe.
+  One IPA per build, with the widget extension (`com.akshat.personal.flowstate.widget`), the App Group
+  `group.com.akshat.personal.flowstate` (the signer appends the team; code reads the granted name from the
+  profile) and Live Activities; free signing grants all three. A second IPA of the same build would tie with it
+  when IPA Installer renews. On a first install Apple may report the new App Group as not available for a
+  minute; a later try worked.
 - Candidate IPAs go to `../final-ipas/flowstate/testing/` (its README owns promotion). Installed
   with Impactor on Nov 30, 2026 (profile expires Dec 7, 2026): 0.13.0 build 16 from
   `7ac7bb9`, SHA-256

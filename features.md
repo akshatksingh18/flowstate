@@ -129,8 +129,8 @@ screen.
   day, without comment (plans of when and where: a small effect, 0.31,
   [Bélanger-Gravel 2013](https://doi.org/10.1080/17437199.2011.560095)). Send puts the next 2 weeks'
   runs (up to 15) in the Watch's Workout app at 07:00 through WorkoutKit, replacing FlowState's earlier ones.
-- **Widgets** (Akshat's request; the widgets IPA only, [setup.md](setup.md)): Today's scores, food left
-  and the plan's line on the home screen (small, medium) and lock screen, after the app opens; a lift
+- **Widgets** (Akshat's request): Today's scores, food left
+  and the plan's line on the home screen (small, medium) and lock screen, brought up to date whenever you leave the app; a lift
   rest counts down on the lock screen and in the Dynamic Island, then says "Rest over".
 - **Caffeine:** caffeine on foods, written to Apple Health, and the day's last caffeine against bedtime on
   Today's evening card ([design.md](design.md#food), [scores.md](scores.md)).

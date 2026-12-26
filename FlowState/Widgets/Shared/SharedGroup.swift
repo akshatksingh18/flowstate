@@ -2,7 +2,7 @@ import Foundation
 
 /// The App Group FlowState shares with its widgets. The signer may rename it (Impactor appends the
 /// team ID), so the granted name is read from the embedded provisioning profile. A build without a
-/// profile granting it (the plain IPA, the simulator, CI's ad-hoc build) has no shared file and
+/// profile granting it (the simulator, CI's ad-hoc build) has no shared file and
 /// never asks for the container.
 enum SharedGroup {
     static let requested = "group.com.akshat.personal.flowstate"

@@ -123,7 +123,7 @@ Routine time estimates live in `Lifts/RoutineTiming.swift`. The shared `SessionC
 |---|---|
 | The icon's long press | `Shortcuts/` (`QuickAction` its items, `QuickActionItems` iOS's side, `LaunchRequest` what it opens) |
 | Siri and Shortcuts: what each does, what it says, its card | `Shortcuts/` (`LogUsualMealIntent`, `LogFoodIntent`, `DailyIntents`, `TagLastNightIntent`, `FlowShortcuts`; `ShortcutWords`; `MealCard`) |
-| Widgets and the lock-screen rest timer: the snapshot, App Group, words and Live Activity shared with the extension (`Widgets/Shared/`); writing Today for them (`Widgets/WidgetShare.swift`); starting the rest activity (`Widgets/RestActivity.swift`, from `RestAlerts`) | `Widgets/`; the extension `FlowStateWidget/` (widgets IPA only) |
+| Widgets and the lock-screen rest timer: the snapshot, App Group, words and Live Activity shared with the extension (`Widgets/Shared/`); writing Today for them (`Widgets/WidgetShare.swift`); starting the rest activity (`Widgets/RestActivity.swift`, from `RestAlerts`) | `Widgets/`; the extension `FlowStateWidget/` |
 | The widget extension: the bundle and its colours, Today's widget in each size, the rest timer's Live Activity | `FlowStateWidget/` (`FlowStateWidgets`, `TodayWidget`, `RestLiveActivity`) |
 | The diagnostic screen; its check that a planned workout reaches the Watch's Workout app; RMSSD against Apple's | `Probe/` (`ProbeView`; `PlannedWorkout`, `PlannedWorkoutProbe`; `RMSSDComparisonSection`), `Scores/RMSSDComparison.swift` |
 | The phase 1 gate's record (first launch, background wakes); what the signer granted, from the provisioning profile | `Probe/ProbeLog.swift`, `ProvisioningProfile.swift` |

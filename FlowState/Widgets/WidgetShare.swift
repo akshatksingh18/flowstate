@@ -2,7 +2,7 @@ import Foundation
 import WidgetKit
 
 /// Hands Today to the widgets: the snapshot goes to the App Group's file and the widgets reload.
-/// A build without the group (the plain IPA, the simulator) writes nothing.
+/// A build without the group (the simulator) writes nothing.
 @MainActor
 enum WidgetShare {
     private static var last: WidgetSnapshot?

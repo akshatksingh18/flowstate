@@ -187,43 +187,14 @@ screen's facts live: [design.md](design.md), [features.md](features.md).
 - [ ] Read `physicalEffort` and flights climbed against the 1.3 awake factor
   ([calories.md](calories.md)); read and add nothing until compared on real days.
 
-### 3.10 Widgets: does a free-signed FlowState carry them?
+### 3.10 Widgets and the lock-screen rest timer
 
-The widgets IPA (from build 74) is FlowState with its widget extension (setup.md); it installs over FlowState and
-keeps the data, and adds 1 of the 10 App IDs a week.
+Free signing carries them: on the spare iPhone the home and lock screen widgets, the shared data and the
+rest timer all work.
 
-- [ ] Back up first (Settings → Backup and transfer). From `flowstate-ipa-<run>`, check
-  `FlowState-widgets-<version>-<build>-<commit>.ipa` against `SHA256SUMS` and install it in Impactor.
-- [ ] Open FlowState once. Home screen: add FlowState's Today widget (small or medium); lock screen:
-  the rectangular or circular one. They show today's scores, food left and the week plan's line.
-- [ ] In a lift session, log a set and lock the phone: the rest counts down on the lock screen and
-  in the Dynamic Island, "Rest over" at the end; finishing the session removes it.
-- [ ] Failure: record Impactor's error ("maximum number of apps" means the extension counts as an
-  app), then install the plain `FlowState-…` IPA over it; the data stays. Widget Check below then
-  narrows down which part fails.
-
-Widget Check is a separate test app (`com.akshat.personal.widgetcheck` plus `.widget`): it never
-replaces FlowState and holds no data.
-
-- [ ] Before: it needs one of the three free app slots and 2 of the 10 App IDs a week. If FlowState,
-  WHOOP and another sideloaded app fill the slots, decide which one to remove; never FlowState.
-- [ ] Install: from the `probe/widget` run of the iOS workflow, download
-  `flowstate-widget-check-<run>`, check `FlowState-widget-check.ipa` against `SHA256SUMS`, and
-  install it in Impactor with the same Apple ID and default options (Mode Install).
-- [ ] Open Widget Check. Signing lists the App Groups granted (expected
-  `group.com.akshat.personal.widgetcheck.<team>` and two longer ones); Shared reads "Wrote <time>".
-- [ ] Home screen: long press, Edit, Add Widget, search Widget Check, add the small "FlowState widget
-  check". Lock screen: long press, Customize, Lock Screen, add the rectangular one under the clock.
-  Each shows "FlowState widget check", today's date and "App wrote <time>"; tap Write again in the
-  app and the time follows.
-- [ ] In the app, Start a 2-minute rest timer and lock the phone: it counts down on the lock screen
-  and in the Dynamic Island; End removes it.
-- [ ] Success: the widget and its date show (extensions sign), "App wrote" shows (App Groups work),
-  the timer shows (Live Activities work). Failure: record Impactor's error ("maximum number of apps
-  for free development profiles" means the extension counts as an app), a widget missing from the
-  gallery, or the line "No shared data: …". Then FlowState and WHOOP still open.
-- [ ] Remove: long press the Widget Check icon, Remove App, Delete App; its widgets go with it. Its
-  App IDs expire by themselves after 7 days.
+- [ ] On the main iPhone: scores from real Watch data, and the rest timer in the Dynamic Island.
+- [ ] Retire the Widget Check probe (`WidgetCheck/`, its CI job, script and entitlements): nothing left for it to
+  answer.
 
 ## 4. Daily use
 

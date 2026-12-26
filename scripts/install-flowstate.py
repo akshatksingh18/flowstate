@@ -147,7 +147,7 @@ def package_info(archive, signed=False):
     prefix = infos[0].removesuffix("Info.plist")
     require(not any(name.startswith(prefix + folder + "/") for name in names
                     for folder in ("PlugIns", "Watch", "AppClips", "Extensions")),
-            "This installer supports the plain IPA only.")
+            "This script can't sign extensions such as the widgets. Use IPA Installer.")
     require(signed or prefix + "embedded.mobileprovision" not in names, "Expected a plain, CI-built IPA.")
     return prefix, plistlib.loads(archive.read(infos[0]))
 

@@ -44,8 +44,8 @@ data. No backend, account, telemetry or LLM calls.
   (icon long press, Siri), `Features/` (design system and screens), `Assets.xcassets` (app icon), `Probe/` (diagnostic screen), `Widgets/` (what the
   widgets share); where each change goes is the [code map](code-map.md).
   `Support/*.entitlements` — capabilities applied by the CI ad-hoc signature (setup.md).
-- `FlowStateWidget/` — the widget extension (Today widgets, the rest timer's Live Activity), only in
-  the widgets IPA.
+- `FlowStateWidget/` — the widget extension (Today widgets, the rest timer's Live Activity); CI
+  adds it when packaging the IPA.
 - `Tests/` — unit tests, run on the simulator in CI.
 - `WidgetCheck/` — the widget signing probe, a separate app with a widget extension and its tests
   (todo.md 3.10); not in FlowState's scheme. `scripts/check-widget-check.py` checks its IPA.

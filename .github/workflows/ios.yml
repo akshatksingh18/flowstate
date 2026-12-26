@@ -129,28 +129,9 @@ jobs:
             --entitlements Support/FlowState.entitlements "$APP_PATH"
           python3 scripts/check-app.py "$APP_PATH"
 
-      - name: Package and check the IPA
-        run: |
-          set -euo pipefail
-          build=$(plutil -extract CFBundleVersion raw "$APP_PATH/Info.plist")
-          version=$(plutil -extract CFBundleShortVersionString raw "$APP_PATH/Info.plist")
-          out="$GITHUB_WORKSPACE/dist"
-          ipa="$out/FlowState-$version-$build-${GITHUB_SHA:0:12}.ipa"
-          mkdir -p "$RUNNER_TEMP/package/Payload" "$out"
-          ditto "$APP_PATH" "$RUNNER_TEMP/package/Payload/FlowState.app"
-          (cd "$RUNNER_TEMP/package" && zip -qry "$ipa" Payload)
-          python3 scripts/check-app.py "$ipa"
-          (cd "$out" && shasum -a 256 "${ipa##*/}" > SHA256SUMS)
-          {
-            echo "commit=$GITHUB_SHA"
-            echo "version=$version"
-            echo "build=$build"
-            xcodebuild -version
-          } > "$out/build-info.txt"
-
-      # The widgets IPA: the same app with the widget extension, its App Group and Live Activities.
-      # Free signing of an extension is unproven (todo.md 3.10), so the plain IPA stays the fallback.
-      - name: Build and package the widgets IPA
+      # The one IPA: the app with its widget extension, App Group and Live Activities. A second IPA of
+      # the same build would tie with it when IPA Installer renews.
+      - name: Add the widgets, package and check the IPA
         run: |
           set -euo pipefail
           xcodebuild build -project "$PROJECT_PATH" -scheme FlowStateWidget \
@@ -172,10 +153,17 @@ jobs:
           build=$(plutil -extract CFBundleVersion raw "$app/Info.plist")
           version=$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")
           out="$GITHUB_WORKSPACE/dist"
-          ipa="$out/FlowState-widgets-$version-$build-${GITHUB_SHA:0:12}.ipa"
+          mkdir -p "$out"
+          ipa="$out/FlowState-$version-$build-${GITHUB_SHA:0:12}.ipa"
           (cd "$RUNNER_TEMP/widgets" && zip -qry "$ipa" Payload)
           python3 scripts/check-app.py --widgets "$ipa"
-          (cd "$out" && shasum -a 256 "${ipa##*/}" >> SHA256SUMS)
+          (cd "$out" && shasum -a 256 "${ipa##*/}" > SHA256SUMS)
+          {
+            echo "commit=$GITHUB_SHA"
+            echo "version=$version"
+            echo "build=$build"
+            xcodebuild -version
+          } > "$out/build-info.txt"
 
       - name: Upload the IPA
         uses: actions/upload-artifact@v6.0.0
