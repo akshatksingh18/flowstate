@@ -25,7 +25,7 @@ struct LiftSessionView: View {
     struct SetEdit {
         let exercise: LiftExercise
         let set: LiftSet
-        var sides: Bool { set.sides != nil || exercise.perSide == true }
+        var sides: Bool { self.set.sides != nil || exercise.perSide == true }
     }
 
     struct Problem {

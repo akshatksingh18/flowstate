@@ -71,14 +71,14 @@ struct LiftGear: Equatable {
     /// The load one step up or down, never below zero: with your own plates, the nearest one at
     /// least a usual step away that they make.
     func stepped(_ load: Double, up: Bool, mode: LoadMode, unit: LoadUnit) -> Double {
-        let step = step(mode, unit)
+        let step = self.step(mode, unit)
         let target = max(0, load + (up ? step : -step))
         return loadable(target, up: up, mode: mode, unit: unit) ?? target
     }
 
     /// `load` rounded to one that can be loaded: the unit's step, or the nearest your own plates make.
     func rounded(_ load: Double, mode: LoadMode, unit: LoadUnit) -> Double {
-        let step = step(mode, unit)
+        let step = self.step(mode, unit)
         let plain = max(0, (load / step).rounded() * step)
         guard let under = loadable(max(0, load), up: false, mode: mode, unit: unit),
               let over = loadable(max(0, load), up: true, mode: mode, unit: unit) else { return plain }
@@ -89,7 +89,7 @@ struct LiftGear: Equatable {
     /// decides: none chosen, another kind of load, or a total lighter than the bar.
     private func loadable(_ target: Double, up: Bool, mode: LoadMode, unit: LoadUnit) -> Double? {
         guard plates?[unit.rawValue] != nil, target.isFinite else { return nil }
-        let sizes = sizes(unit)
+        let sizes = self.sizes(unit)
         switch mode {
         case .platesPerSide, .weightLoaded:
             return LiftPlates.nearest(target, up: up, sizes: sizes)

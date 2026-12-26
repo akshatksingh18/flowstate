@@ -317,6 +317,7 @@ extension LiftSessionView {
         let right = exercise.perSide == true ? NextSetBlock<Field>.Right(
             text: Binding(get: { rightText[id] ?? "" }, set: { rightText[id] = $0; clearProblem(id) }),
             prompt: sides(exercise, left: values.reps).map { "\($0.right)" }, field: .right(id)) : nil
+        let holdSide: String? = exercise.perSide != true ? nil : timesRight(exercise) ? "right" : "left"
         let leftTitle = warmUp || drop || Superset.partner(of: exercise, in: workout.exercises) != nil ? nil
             : LiftPlan.setsLeftTitle(planned(exercise, last: last) - exercise.working.count)
         return NextSetBlock(
@@ -330,7 +331,7 @@ extension LiftSessionView {
             focus: $focus, loadField: .load(id), repsField: .reps(id),
             toggleWarmUp: { toggleWarmUp(id) },
             step: { part, up in change(exercise, values, part, up: up) },
-            hold: exercise.loadMode == .timed ? (start: holdStart(exercise), side: exercise.perSide == true ? (timesRight(exercise) ? "right" : "left") : nil, toggle: { toggleHold(exercise) }) : nil,
+            hold: exercise.loadMode == .timed ? (start: holdStart(exercise), side: holdSide, toggle: { toggleHold(exercise) }) : nil,
             log: { log(exercise, last: last, suggestion: suggestion) },
             logDrop: warmUp || (exercise.loadMode == .timed && entered(exercise, suggestion: suggestion).load == 0) ? nil : { log(exercise, last: last, suggestion: suggestion, thenDrop: true) },
             logSetsLeft: leftTitle.map { title in (title: title, action: { logSetsLeft(exercise, last: last, suggestion: suggestion) }) }

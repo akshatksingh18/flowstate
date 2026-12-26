@@ -14,7 +14,7 @@ struct SessionEditView: View {
         let exercise: LiftExercise
         /// Nil adds a set.
         let set: LiftSet?
-        var sides: Bool { set.map { $0.sides != nil } ?? (exercise.perSide == true) }
+        var sides: Bool { self.set.map { $0.sides != nil } ?? (exercise.perSide == true) }
     }
 
     static let shortest: TimeInterval = 5 * 60
