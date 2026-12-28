@@ -1,18 +1,19 @@
 # Setup
 
-FlowState 0.68.1 build 101 (`a3fd4df`): [one full run](https://github.com/akshatksingh18/flowstate/actions/runs/51994954560)
-built, signed and checked the IPA, passed all 820 tests and took every screenshot. The Widget Check probe
-wasn't run.
+FlowState 0.69.0 build 104 (`0e1fb6b`): [one single-Mac run](https://github.com/akshatksingh18/flowstate/actions/runs/52350512625)
+built, signed and checked the IPA, passed all 821 tests and took its 40 screenshots. The other pages' screenshots
+come from builds 102 and 103, whose separate unit-test jobs never got a Mac, so the suite wasn't run on the iOS 26
+simulator for 0.69.0. The Widget Check probe wasn't run.
 
-- SHA-256 `73ce3e3ffeeb14b14ba9acc1e289d7bb1c3cc8ca8b049fce3aeebdc14e127465`
+- SHA-256 `ce1178acdfd5aca8ad5ba80b6393f003eb25485e84ac067c9e23133e7ff2f70d`
 
 When GitHub has no free Mac, a job ends as cancelled after about 15 minutes without starting ("not acquired by
 Runner"): `gh run rerun <id> --failed`.
 
-Installed on Dec 26, 2026 by IPA Installer, with HealthKit, background delivery and the shared data granted
-(profile expires Jan 2): on the spare iPhone, with made-up data, and on the main one over build 94.
-Akshat confirmed that the main one kept its data and
-shows its scores on Today; the [device review](todo.md) is open.
+Installed on the spare iPhone only, on Dec 28, 2026 by IPA Installer, with HealthKit, background delivery and the
+shared data granted (profile expires Jan 4). The main iPhone has build 101 (`a3fd4df`, installed Dec 26, profile
+expires Jan 2); Akshat confirmed that it kept its data and shows its scores on Today. The [device review](todo.md)
+is open.
 
 ## Identity
 

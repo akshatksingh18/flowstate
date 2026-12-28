@@ -134,26 +134,26 @@ Akshat's request.
 ## Iteration 28: the whole app on the iPhone
 
 Every reachable screen of build 94 walked on the phone, then every button of build 95 tried on a
-second iPhone with made-up data. The fixes are in builds 95 and 96, and the last three rows wait for the next build.
+second iPhone with made-up data. The fixes are in builds 95 and 96, and the open rows need data or a person the spare iPhone doesn't have.
 
-- [ ] **Rows take a tap anywhere:** Steps, Log food and other rows answered only on their words; Steps'
+- [ ] **Rows take a tap anywhere** (checked on Food and Train; the spare had no Steps row): Steps, Log food and other rows answered only on their words; Steps'
   middle folded the section above it.
 - [ ] **Filled buttons are readable:** seven had pale text on the light accent; `check-docs.py` now fails on one.
 - [ ] **Weekly change** compares only with the week just before, so a gap of months is no longer one bar.
-- [ ] **A way out:** Discard on a treadmill session, Cancel on the weigh-in sheet, and the session page
+- [x] **A way out:** Discard on a treadmill session, Cancel on the weigh-in sheet, and the session page
   closes after its summary instead of staying blank.
-- [ ] **Top of the page:** Body, Trends and Train no longer show text through the bar; search fields always show.
-- [ ] **Plain words:** dates and times read "Today at 18:22", problem reports say what iOS did, and
+- [x] **Top of the page:** Body, Trends and Train no longer show text through the bar; search fields always show.
+- [ ] **Plain words** (dates and renewal checked; there was no problem report to read): dates and times read "Today at 18:22", problem reports say what iOS did, and
   renewal names IPA Installer.
-- [ ] **Nothing typed is lost:** forms ask before a swipe or Cancel throws away changes.
-- [ ] **Everything can be undone:** tape sessions can be corrected or deleted, a saved food or recipe
+- [x] **Nothing typed is lost:** a swipe down no longer closes a form you typed in; Cancel does, without asking.
+- [ ] **Everything can be undone** (goals and a saved food are checked; tape sessions and a recipe aren't): tape sessions can be corrected or deleted, a saved food or recipe
   deleted from its own page, and a calorie or body goal removed.
-- [ ] **Bigger tap areas:** small text buttons take a 44-point tap, and greyed-out buttons look it.
+- [x] **Bigger tap areas:** small text buttons take a 44-point tap, and greyed-out buttons look it.
 - [x] **Goal keeps its targets:** on a Partial log day Goal opened blank, so Save would have wiped them; on
   a past day it offered that day's old ones.
 - [x] **Only what you log is kept:** looking at a USDA food no longer adds it to My foods.
-- [ ] **Lift counts:** drop sets no longer fill the plan, a swap keeps its planned sets, and every page
-  says Sick day.
+- [ ] **Lift counts:** drop sets no longer fill the plan and a swap keeps its planned sets (both checked); every
+  page says Sick day.
 - [ ] **Not testable without the person or a Watch:** Watch data, Face ID lock, sending runs to the
   Watch, reading a real barcode or label, restore and export, widgets.
 
@@ -173,7 +173,7 @@ Fixes from that check, in build 98:
 - [x] **A set with no load:** a hold or bodyweight set can be corrected with the load left empty, and
   "last 50 s" no longer names a unit. Column headings go when no rows are under them.
 - [x] **A Save that can't be used looks it.**
-- [ ] **The same for Add exercise's Add and a meal item's Done,** found on the phone; they come after build 98.
+- [x] **The same for Add exercise's Add and a meal item's Done,** found on the phone; they come after build 98.
 - [x] **Small ones:** Train's Week plan link is orange, fewer seconds show a real minus, Stop timing keeps
   one spoken name, no drop set after an unweighted hold, the line under the muscle picture is gone.
 
@@ -187,16 +187,32 @@ Build 100: widgets follow a change made on any page once you leave the app, the 
 lock screen plan fits, and the widgets come in the one IPA. On the spare iPhone a meal logged on Food, and its
 undo, reached the home and lock screen widgets without opening Today. Build 101 shortens What's new.
 
-## Iteration 31: the rest timer's buttons (build 102)
+## Iteration 31: the rest timer's buttons (builds 102–104)
 
 From the StrongSplit and openGym comparison, plus the rows still open in iterations 28 and 29.
 
-- [ ] **Rest timer on the lock screen:** +15 s and Skip while it counts down, Done once it is over.
-- [ ] **One timer at a time:** a rest started after the last one ran out takes over its lock-screen card.
+Checked on the spare iPhone:
+
+- [x] **Rest timer on the lock screen:** +15 s and Skip work while it counts down, also with the app closed;
+  pressed after the rest ran out, +15 s gives 15 seconds from now (build 103).
+- [x] **One timer at a time:** a rest started after the last one ran out takes over its lock-screen card.
+- [x] **After the last planned set** the card and alert say "Next: add a set or finish" (build 104).
+- [x] **One task today** on Today answers above and below its words (build 104).
+
+Left for the next iteration:
+
+- [ ] **"Rest over" and Done on the card:** iOS didn't redraw it on time, so it stays at 0:00 with +15 s and Skip. The
+  alert does arrive on time.
+- [ ] **The alert's icon** was blank minutes after an install, though the app's icon is right elsewhere; look again on
+  an install a day old.
+- [ ] **Discard session's question** in a lift session points at the top of the page, not at its button.
+- [ ] **Today's Strain tile** cuts off its caption ("from 60 min of he…") early in the day.
+- [ ] **iOS asks whether to keep allowing Live Activities** on the lock screen; the answer is Akshat's.
 
 ## Next iterations
 
-A scheduled run on Akshat's PC starts the next iteration on Mondays, Wednesdays and Fridays, one at a time.
+A scheduled run on Akshat's PC starts the next iteration on Mondays, Wednesdays and Fridays, one at a time. No build is pushed or staged from the evening of Dec 29, 2026 until
+Dec 30's signing renewals are done.
 
 Before a change alters a rule, search the tests for the old behaviour: build 70 first failed on a
 test that pinned "no warm-up offer without history".
