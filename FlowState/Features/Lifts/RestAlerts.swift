@@ -68,7 +68,7 @@ final class RestAlerts: NSObject, UNUserNotificationCenterDelegate {
         var problems: [String] = []
         let content = UNMutableNotificationContent()
         content.title = "Rest over"
-        content.body = "Next set: \(exercise)"
+        content.body = "Next: \(exercise)"
         content.sound = .default
         let request = UNNotificationRequest(identifier: Self.identifier, content: content,
                                             trigger: UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false))

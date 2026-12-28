@@ -4,6 +4,9 @@ import UIKit
 /// What a lift session's taps do: warm-ups, logging and correcting sets, swaps and removals,
 /// finishing, last time's sets, and the rest that counts down after a set.
 extension LiftSessionView {
+    /// What the rest counts down to when every planned set is done.
+    private static let nothingPlanned = "add a set or finish"
+
     /// Makes the next set a warm-up or a counted set; an open drop set goes back to a straight set.
     func toggleWarmUp(_ id: UUID) {
         if dropping == id {
@@ -60,7 +63,7 @@ extension LiftSessionView {
         let lasts = lastTimes()
         let next = LiftPlan.current(updated) { planned($0, last: lasts[$0.id]) }
         let seconds = LiftPlan.restAfter(done, in: updated, split: split) { planned($0, last: lasts[$0.id]) }
-        startRest(seconds, next: updated.exercises.first { $0.id == next }?.name ?? name)
+        startRest(seconds, next: updated.exercises.first { $0.id == next }?.name ?? Self.nothingPlanned)
     }
 
     /// Logs every planned set left at the values shown, with no rest after: done as planned and
@@ -263,7 +266,7 @@ extension LiftSessionView {
 
     func updateRestTarget(_ id: UUID?) {
         guard let end = restEndDate, end > .now else { return }
-        schedule(end, next: workout.exercises.first { $0.id == id }?.name ?? name)
+        schedule(end, next: workout.exercises.first { $0.id == id }?.name ?? Self.nothingPlanned)
     }
 
     /// Vibrates as the rest runs out, unless the app was away at that moment.

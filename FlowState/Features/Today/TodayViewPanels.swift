@@ -100,7 +100,7 @@ extension TodayView {
                     }
                     Spacer()
                     OneTaskButton(data: data, day: day, title: back == nil ? "One task today" : "Ease back in", symbol: "leaf")
-                }.font(.subheadline)
+                }.font(.subheadline).buttonStyle(TapArea())
             }
             if prefs.openingFocus == .food && focus != .resume && focus != .food { mealEvent(model) }
             if !earlySleep { night(model) }
