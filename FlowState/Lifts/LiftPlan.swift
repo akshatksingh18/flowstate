@@ -262,8 +262,9 @@ enum LiftPlan {
     }
 
     /// The rest moved by its buttons, in the session or on the lock screen; nil when that ends it.
+    /// More rest once it has run out counts from now: iOS can leave the lock screen's buttons as they were.
     static func movedRest(ends: Date, length: Int, by seconds: TimeInterval, now: Date) -> (ends: Date, length: Int)? {
-        let moved = ends.addingTimeInterval(seconds)
+        let moved = (seconds > 0 ? max(ends, now) : ends).addingTimeInterval(seconds)
         return moved > now ? (moved, max(1, length + Int(seconds))) : nil
     }
 

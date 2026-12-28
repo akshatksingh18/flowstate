@@ -117,7 +117,8 @@ final class LiftPlanTests: XCTestCase {
         XCTAssertEqual(more?.length, 105)
         XCTAssertEqual(LiftPlan.movedRest(ends: now.addingTimeInterval(20), length: 10, by: -15, now: now)?.length, 1)
         XCTAssertNil(LiftPlan.movedRest(ends: now.addingTimeInterval(15), length: 90, by: -15, now: now), "nothing left ends it")
-        XCTAssertNil(LiftPlan.movedRest(ends: now.addingTimeInterval(-20), length: 90, by: 15, now: now), "over for longer than it adds")
+        XCTAssertEqual(LiftPlan.movedRest(ends: now.addingTimeInterval(-60), length: 90, by: 15, now: now)?.ends,
+                       now.addingTimeInterval(15), "more rest after it ran out counts from now")
         XCTAssertEqual(LiftText.over(25), "+0:25")
         XCTAssertEqual(LiftText.spoken(150), "2 minutes 30 seconds")
         XCTAssertEqual(LiftText.spoken(60), "1 minute")

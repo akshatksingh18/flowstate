@@ -131,7 +131,7 @@ screen.
   runs (up to 15) in the Watch's Workout app at 07:00 through WorkoutKit, replacing FlowState's earlier ones.
 - **Widgets** (Akshat's request): Today's scores, food left
   and the plan's line on the home screen (small, medium) and lock screen, brought up to date whenever you leave the app; a lift
-  rest counts down on the lock screen and in the Dynamic Island, with +15 s and Skip, then says "Rest over".
+  rest counts down on the lock screen and in the Dynamic Island, with +15 s and Skip, and an alert says when it is over.
 - **Caffeine:** caffeine on foods, written to Apple Health, and the day's last caffeine against bedtime on
   Today's evening card ([design.md](design.md#food), [scores.md](scores.md)).
 - **Night tags:** open Tag last night on Today before noon to tap Alcohol (with drinks), Travel, Stress or
