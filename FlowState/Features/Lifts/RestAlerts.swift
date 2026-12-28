@@ -16,6 +16,26 @@ final class RestAlerts: NSObject, UNUserNotificationCenterDelegate {
 
     func install() {
         center.delegate = self
+        RestControl.run = { await RestAlerts.shared.answer($0) }
+    }
+
+    /// A tap on the lock screen's rest timer, done before it returns: iOS may suspend the app after.
+    private func answer(_ action: RestControl.Action, defaults: UserDefaults = .standard) async {
+        let rest = (ends: defaults.double(forKey: Self.endsKey), length: defaults.integer(forKey: Self.lengthKey))
+        guard action == .more, rest.ends > 0,
+              let moved = LiftPlan.movedRest(ends: Date(timeIntervalSince1970: rest.ends), length: rest.length, by: LiftPlan.restStep, now: .now) else {
+            defaults.set(0, forKey: Self.endsKey)
+            defaults.set(0, forKey: Self.lengthKey)
+            removeAlert()
+            await RestActivity.shared.end()
+            return
+        }
+        defaults.set(moved.ends.timeIntervalSince1970, forKey: Self.endsKey)
+        defaults.set(moved.length, forKey: Self.lengthKey)
+        removeAlert()
+        for problem in await start(until: moved.ends, next: RestActivity.shared.next ?? "your next set") {
+            ScreenData.shared.report(problem)
+        }
     }
 
     /// Asks once; returns a message when the request itself failed.
@@ -33,28 +53,32 @@ final class RestAlerts: NSObject, UNUserNotificationCenterDelegate {
     /// Replaces any pending alert with one at `date`; a failure to set it goes to `onError`.
     func schedule(at date: Date, next exercise: String, onError: @escaping (String) -> Void) {
         removeAlert()
+        Task {
+            for problem in await start(until: date, next: exercise) { onError(problem) }
+        }
+    }
+
+    /// Sets the alert and counts down on the lock screen; the words of what failed.
+    private func start(until date: Date, next exercise: String) async -> [String] {
         let interval = date.timeIntervalSinceNow
         guard interval >= 1 else {
-            Task { await RestActivity.shared.end() }
-            return
+            await RestActivity.shared.end()
+            return []
         }
-        Task {
-            if let message = await RestActivity.shared.show(ends: date, next: exercise) { onError(message) }
-        }
+        var problems: [String] = []
         let content = UNMutableNotificationContent()
         content.title = "Rest over"
         content.body = "Next set: \(exercise)"
         content.sound = .default
         let request = UNNotificationRequest(identifier: Self.identifier, content: content,
                                             trigger: UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false))
-        let center = center
-        Task {
-            do {
-                try await center.add(request)
-            } catch {
-                onError("The rest alert couldn't be set: \(error.localizedDescription)")
-            }
+        do {
+            try await center.add(request)
+        } catch {
+            problems.append("The rest alert couldn't be set: \(error.localizedDescription)")
         }
+        if let message = await RestActivity.shared.show(ends: date, next: exercise) { problems.append(message) }
+        return problems
     }
 
     func cancel() {

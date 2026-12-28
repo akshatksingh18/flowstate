@@ -111,6 +111,13 @@ final class LiftPlanTests: XCTestCase {
         XCTAssertEqual(LiftPlan.restOver(endsAt: now.addingTimeInterval(-900), now: now), 900)
         XCTAssertNil(LiftPlan.restOver(endsAt: now.addingTimeInterval(-901), now: now))
         XCTAssertNil(LiftPlan.restOver(endsAt: nil, now: now))
+
+        let more = LiftPlan.movedRest(ends: now.addingTimeInterval(20), length: 90, by: 15, now: now)
+        XCTAssertEqual(more?.ends, now.addingTimeInterval(35))
+        XCTAssertEqual(more?.length, 105)
+        XCTAssertEqual(LiftPlan.movedRest(ends: now.addingTimeInterval(20), length: 10, by: -15, now: now)?.length, 1)
+        XCTAssertNil(LiftPlan.movedRest(ends: now.addingTimeInterval(15), length: 90, by: -15, now: now), "nothing left ends it")
+        XCTAssertNil(LiftPlan.movedRest(ends: now.addingTimeInterval(-20), length: 90, by: 15, now: now), "over for longer than it adds")
         XCTAssertEqual(LiftText.over(25), "+0:25")
         XCTAssertEqual(LiftText.spoken(150), "2 minutes 30 seconds")
         XCTAssertEqual(LiftText.spoken(60), "1 minute")

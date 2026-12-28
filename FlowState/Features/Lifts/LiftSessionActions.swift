@@ -252,13 +252,12 @@ extension LiftSessionView {
 
     func moveRest(by seconds: TimeInterval) {
         guard let end = restEndDate else { return }
-        let moved = end.addingTimeInterval(seconds)
-        guard moved > .now else {
+        guard let moved = LiftPlan.movedRest(ends: end, length: restLength, by: seconds, now: .now) else {
             endRest()
             return
         }
-        restEnds = moved.timeIntervalSince1970
-        restLength = max(1, restLength + Int(seconds))
+        restEnds = moved.ends.timeIntervalSince1970
+        restLength = moved.length
         updateRestTarget(current(lastTimes()))
     }
 

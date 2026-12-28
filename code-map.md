@@ -9,7 +9,7 @@ and their rules, `*Progress.swift` the pure analysis. An area's tests are in
 `Tests/<Area>Tests.swift`. Cross-tab cases live in `Tests/SagePlanTests.swift`, `Tests/ExperienceTests.swift` and `Tests/EverydayFlowTests.swift`.
 
 `Widgets/` sits beside the screens: `WidgetShare` reads Today's model and the lift session starts
-`RestActivity`. `Widgets/Shared/` imports only Foundation and ActivityKit and is compiled into the
+`RestActivity`. `Widgets/Shared/` imports only Foundation, ActivityKit and AppIntents and is compiled into the
 widget extension too. Paths below are under `FlowState/` unless they start with another top-level
 folder.
 
@@ -123,7 +123,7 @@ Routine time estimates live in `Lifts/RoutineTiming.swift`. The shared `SessionC
 |---|---|
 | The icon's long press | `Shortcuts/` (`QuickAction` its items, `QuickActionItems` iOS's side, `LaunchRequest` what it opens) |
 | Siri and Shortcuts: what each does, what it says, its card | `Shortcuts/` (`LogUsualMealIntent`, `LogFoodIntent`, `DailyIntents`, `TagLastNightIntent`, `FlowShortcuts`; `ShortcutWords`; `MealCard`) |
-| Widgets and the lock-screen rest timer: the snapshot, App Group, words and Live Activity shared with the extension (`Widgets/Shared/`); writing Today for them (`Widgets/WidgetShare.swift`); starting the rest activity (`Widgets/RestActivity.swift`, from `RestAlerts`) | `Widgets/`; the extension `FlowStateWidget/` |
+| Widgets and the lock-screen rest timer: the snapshot, App Group, words and Live Activity shared with the extension (`Widgets/Shared/`); writing Today for them (`Widgets/WidgetShare.swift`); starting the rest activity (`Widgets/RestActivity.swift`, from `RestAlerts`); its lock-screen buttons (`Widgets/Shared/RestIntents.swift`, answered by `RestAlerts`) | `Widgets/`; the extension `FlowStateWidget/` |
 | The widget extension: the bundle and its colours, Today's widget in each size, the rest timer's Live Activity | `FlowStateWidget/` (`FlowStateWidgets`, `TodayWidget`, `RestLiveActivity`) |
 | The diagnostic screen; its check that a planned workout reaches the Watch's Workout app; RMSSD against Apple's | `Probe/` (`ProbeView`; `PlannedWorkout`, `PlannedWorkoutProbe`; `RMSSDComparisonSection`), `Scores/RMSSDComparison.swift` |
 | The phase 1 gate's record (first launch, background wakes); what the signer granted, from the provisioning profile | `Probe/ProbeLog.swift`, `ProvisioningProfile.swift` |

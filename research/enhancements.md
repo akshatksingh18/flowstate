@@ -26,7 +26,8 @@ Compared Dec 2026 ([strongsplit.com](https://strongsplit.com/),
 has splits, supersets, drop sets, left and right reps, loads from the plates you own, warm-up ramps, short sessions, help with a stall, swaps, weekly sets per
 muscle, a muscle picture, timed holds, session corrections and the rest timer. Missing here; not accepted:
 
-- **Rest timer on the lock screen:** tick a set, add 15 seconds or skip (S–M).
+- **Log a set from the lock screen:** beside the rest timer's +15 s and Skip. The next set's typed numbers,
+  warm-up and drop choices live only in the open session, so they would move to the stored one first (M).
 
 Smaller: a training year at a glance, a before and after photo slider, a planned backup exercise per
 slot. Left out: AI coach, accounts, sync, sharing, Watch rep counting, thousands of animated demos.

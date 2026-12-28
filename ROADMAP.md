@@ -187,6 +187,13 @@ Build 100: widgets follow a change made on any page once you leave the app, the 
 lock screen plan fits, and the widgets come in the one IPA. On the spare iPhone a meal logged on Food, and its
 undo, reached the home and lock screen widgets without opening Today. Build 101 shortens What's new.
 
+## Iteration 31: the rest timer's buttons (build 102)
+
+From the StrongSplit and openGym comparison, plus the rows still open in iterations 28 and 29.
+
+- [ ] **Rest timer on the lock screen:** +15 s and Skip while it counts down, Done once it is over.
+- [ ] **One timer at a time:** a rest started after the last one ran out takes over its lock-screen card.
+
 ## Next iterations
 
 A scheduled run on Akshat's PC starts the next iteration on Mondays, Wednesdays and Fridays, one at a time.

@@ -261,6 +261,12 @@ enum LiftPlan {
         return max(0, endsAt.timeIntervalSince(now))
     }
 
+    /// The rest moved by its buttons, in the session or on the lock screen; nil when that ends it.
+    static func movedRest(ends: Date, length: Int, by seconds: TimeInterval, now: Date) -> (ends: Date, length: Int)? {
+        let moved = ends.addingTimeInterval(seconds)
+        return moved > now ? (moved, max(1, length + Int(seconds))) : nil
+    }
+
     /// How long a rest keeps counting past its end: longer than this is a break, not rest.
     static let restOverLimit: TimeInterval = 15 * 60
 

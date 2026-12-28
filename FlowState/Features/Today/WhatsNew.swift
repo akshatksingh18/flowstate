@@ -16,6 +16,9 @@ enum WhatsNew {
 
     /// Newest first: a build with news adds its entry at the top.
     static let entries: [Entry] = [
+        Entry(build: 102, lines: [
+            "**Rest timer:** add 15 seconds or skip the rest right on the lock screen, without opening FlowState.",
+        ]),
         Entry(build: 100, lines: [
             "**Widgets** for the home and lock screens now come with every update: touch and hold the screen, then add FlowState. In a lift session, the lock screen counts down your rest.",
         ]),
@@ -25,9 +28,6 @@ enum WhatsNew {
         Entry(build: 97, lines: [
             "**A colourful new look:** each area has its own colour, with bold headings and an app icon.",
             "**Train:** tap a finished session to correct or re-date it, or log a past one. Time planks, hangs and carries in seconds. A body picture shows the muscles you trained this week.",
-        ]),
-        Entry(build: 96, lines: [
-            "**Tidied after trying every button on the iPhone:** rows and buttons take a tap anywhere, typed changes ask before they're thrown away, measurements and goals can be corrected or removed, and a finished session closes by itself.",
         ]),
         Entry(build: 94, lines: [
             "**Food** remembers portions by meal. **Train** learns routine times and swaps. Set up **My support plan** in Pause or export health trends from Settings → Backup and transfer. Try **Gentle mode** for meal notes, find **My notes** in Trends or set a finish time in Edit workout.",

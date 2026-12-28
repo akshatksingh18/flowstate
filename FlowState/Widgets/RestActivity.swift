@@ -14,12 +14,20 @@ final class RestActivity {
         return FileManager.default.fileExists(atPath: plugIns.appendingPathComponent(extensionName).path)
     }
 
+    private var running: Activity<RestActivityAttributes>? {
+        Activity<RestActivityAttributes>.activities.first { $0.activityState == .active || $0.activityState == .stale }
+    }
+
+    /// The exercise of the next set, as the lock screen names it.
+    var next: String? { running?.content.state.next }
+
     /// Starts the activity, or moves the running one to the new end; the error's words when it
     /// couldn't start.
     func show(ends: Date, next: String, now: Date = .now) async -> String? {
         guard Self.hasExtension, ActivityAuthorizationInfo().areActivitiesEnabled, ends > now else { return nil }
         let content = ActivityContent(state: RestActivityAttributes.ContentState(started: now, ends: ends, next: next), staleDate: ends)
-        if let running = Activity<RestActivityAttributes>.activities.first(where: { $0.activityState == .active }) {
+        // A rest that ran out is stale but still on the lock screen; it takes the next one.
+        if let running {
             await running.update(content)
             return nil
         }

@@ -34,4 +34,15 @@ final class WidgetTests: XCTestCase {
         let decoded = try JSONDecoder().decode(WidgetSnapshot.self, from: JSONEncoder().encode(snapshot))
         XCTAssertEqual(decoded, snapshot)
     }
+
+    @MainActor
+    func testTheRestTimersButtonsReachTheApp() async throws {
+        let before = RestControl.run
+        defer { RestControl.run = before }
+        var taps: [RestControl.Action] = []
+        RestControl.run = { taps.append($0) }
+        _ = try await MoreRestIntent().perform()
+        _ = try await SkipRestIntent().perform()
+        XCTAssertEqual(taps, [.more, .skip])
+    }
 }
