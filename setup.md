@@ -70,20 +70,20 @@ is open.
 - Free Apple Personal Team. Apple's
   [capability table](https://developer.apple.com/help/account/reference/supported-capabilities-ios/)
   lists HealthKit for free "Apple Developer" accounts; push notifications, Time Sensitive
-  Notifications and HealthKit Estimate Recalibration are not. **Sideloadly does not work for FlowState:** it never enables
-  HealthKit on the App ID, so its profile carries only `get-task-allow` (probe result, build 1).
-- Signer: Impactor (open source, native Windows ARM64 build), with default options: no custom
+  Notifications and HealthKit Estimate Recalibration are not. **Install, update and renew with IPA Installer
+  (below), not Sideloadly,** which stays closed: it never enables HealthKit on the App ID, so its profile carries only `get-task-allow` (probe result, build 1).
+- Fallback signer: Impactor (open source, native Windows ARM64 build), with default options: no custom
   entitlements file, Mode Install, Signing Apple ID. It reads the binary's
   entitlements and enables each matching capability on the App ID unless the capability is on
   its free-account blocklist; HealthKit is not on it. On the phone its profile grants HealthKit
   and background delivery. With a free
-  account it may revoke an existing certificate to make its own, which would stop the
-  Sideloadly-signed WHOOP until it is re-signed. Refresh is from the computer,
+  account it may revoke an existing certificate to make its own, which would stop
+  apps signed with the old one, such as WHOOP, until they are re-signed. Refresh is from the computer,
   every seven days. Pilot copy: v2.7.3 `Impactor-windows-arm64-portable.exe` from the
   `claration/impactor` GitHub release, SHA-256
   `ef4a1fdceece04b35a14b099c336bc24fb81489a3297fca38727b34a754fc4a7` (matches the release
   digest), in `../installers/impactor-2.7.3/`. It needs Apple's device drivers (iTunes or Apple
-  Devices), as Sideloadly does.
+  Devices).
 - **IPA Installer** (`../ipa-installer/`, its `setup.md`) installs and renews FlowState; its first
   automatic renewal is unverified. Impactor holds no FlowState refresh entry; do not enable Auto
   Refresh there, since it could put an older build back. `install-flowstate.py --status` reads only
@@ -165,7 +165,7 @@ is open.
 5. Tap the write test: it saves a 70 kg weight, reads it back and deletes it.
 6. Verify IPA Installer's renewal advances the profile expiry before the seven days run out.
    Afterwards, First launch keeps its date and the Background wakes count has risen.
-7. Check WHOOP still opens; re-sign it in Sideloadly if a certificate was revoked.
+7. Check WHOOP still opens; if a certificate was revoked, sign it again with IPA Installer (untried for WHOOP).
 
 If Signing shows HealthKit not granted, or the access request fails, the free route does not
 work; phase 1's fallback applies (todo.md).
